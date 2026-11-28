@@ -68,7 +68,7 @@ test("129.1 la mappa copre tutti gli esercizi che descrive, e chi manca è dichi
    * confermate in chat che hanno una voce propria nel catalogo. «Hip thrust»
    * nel catalogo si chiama «Hip Thrust» (parola sua, non una voce nuova): la
    * riga aggiornata è quella, con anca principale e ginocchio + caviglia. */
-  assert.equal(senzaRiga.length, 373, "le voci senza riga sono 373: le 375 meno le due con voce propria");
+  assert.equal(senzaRiga.length, 369, "le voci senza riga sono 369: le 373 meno le quattro confermate sulle schede vere (Affondi singoli allo squat pendulum, Leg curl singola al cavo basso, Plank, Push down con corda)");
   senzaRiga.forEach((v) => {
     const a = articolazioniDi(v.n);
     if (a.nonMappato) {

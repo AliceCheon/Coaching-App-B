@@ -224,6 +224,10 @@ export const MAPPA_ARTICOLARE = Object.freeze({
   "Hip thrust": { p: "anca", s: ["ginocchio", "caviglia"] },
   "Crunch inverso": { p: "colonna lombare", s: ["anca"] },
   "Crab walk con elastico": { p: "anca", s: ["ginocchio"] },
+  "Affondi singoli allo squat pendulum": { p: "anca", s: ["ginocchio", "caviglia"] },
+  "Leg curl singola al cavo basso": { p: "ginocchio", s: ["anca"] },
+  "Plank": { p: "colonna lombare", s: ["spalla"] },
+  "Push down con corda": { p: "gomito", s: ["spalla"] },
 });
 
 /* PASSO 10: i doppioni e la tolleranza dei nomi stanno in un posto solo —
