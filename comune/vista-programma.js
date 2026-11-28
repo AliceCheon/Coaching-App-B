@@ -450,8 +450,14 @@ export function apriEditorProgressione(doc, dati, o) {
   const soloNome = d.soloNome === true;
   /* «corrente» = la custom che questa finestra sta modificando, se esiste già
    * in B. Su una formula (o su «Crea») parte a null: è una copia da salvare. */
-  let corrente = d.azione === "modifica" && custom && custom.id
-    ? { id: String(custom.id), nome: nomePulito(custom.nome) }
+  /* Passo 36 — se la finestra è aperta su una custom ESISTENTE, «Aggiorna»
+   * deve aggiornare quella, con qualunque id arrivi: se l'oggetto non porta
+   * l'id (o lo porta in `idCustom`), la finestra si ricorda comunque il NOME
+   * con cui è stata aperta e la scrittura ritrova la voce da lì. Prima un id
+   * mancante faceva ricadere la finestra su «crea», e «Aggiorna» faceva una
+   * copia nuova. */
+  let corrente = d.azione === "modifica" && custom
+    ? { id: String(custom.id || custom.idCustom || ""), nome: nomePulito(custom.nome) }
     : null;
   /* Le custom che conosciamo: la lista passata dalla pagina è una fotografia,
    * e dopo un salvataggio è vecchia. Si tiene aggiornata con l'elenco che
@@ -581,7 +587,13 @@ export function apriEditorProgressione(doc, dati, o) {
       if (soloNome) {
         richiesta = { idProgramma: opz.idProgramma, azione: "rinomina", id: custom ? custom.id : "", nome: nomeScritto };
       } else if (corrente) {
-        richiesta = { idProgramma: opz.idProgramma, azione: "settimane", id: corrente.id, coppie: coppieDalleCelle(), nome: nomeScritto };
+        richiesta = {
+          idProgramma: opz.idProgramma, azione: "settimane", id: corrente.id,
+          /* Il nome con cui la finestra è stata aperta: serve alla scrittura per
+           * ritrovare la custom se l'id non arrivasse. Non è un testo da
+           * disegnare (per questo non passa da nomePulito). */
+          nomePrima: corrente["nome"], coppie: coppieDalleCelle(), nome: nomeScritto
+        };
       } else {
         richiesta = {
           idProgramma: opz.idProgramma, azione: "crea", nome: nomeScritto,
@@ -2260,8 +2272,10 @@ function tabellaEsercizi(doc, scheda, r) {
     const settimaneRiga = (e.prescrizione && e.prescrizione.elencoSettimane) || [];
     const baseRiga = baseDaSettimane(settimaneRiga);
     const opzProg = opzioniProgressione(r, baseRiga, baseMancante(settimaneRiga));
+    /* Passo 36 — il nome va com'è nel documento: la ricerca per nome (righe
+     * senza id) lo confronta col dato, non con quello mostrato. */
     const applicaRiga = (voce) => mod.onCambia({
-      idScheda: scheda.id, idEsercizio: e.id, esercizio: nomePulito(e.nome), campo: "progressione",
+      idScheda: scheda.id, idEsercizio: e.id, esercizio: String(e.nome == null ? "" : e.nome).trim(), campo: "progressione",
       progressione: voce.id,
       coppieCustom: voce.tipo === "custom" ? voce.coppie : null,
       nomeProgressione: voce.tipo === "custom" ? nomePulito(voce.nome) : ""
@@ -2652,7 +2666,9 @@ function barraStrumenti(doc, scheda, r) {
     ? pulsanteVivo(doc, "pr-btn", "+ Riga", "aggiunge una riga alla scheda", () => apriSelettoreRigaB(doc, btRiga))
     : pulsanteSpento(doc, "pr-btn", "+ Riga", "aspetta che il programma sia caricato");
   bar.appendChild(btRiga);
-  bar.appendChild(pulsanteInArrivo(doc, "pr-btn", "Periodizzazione", "apre il generatore di periodizzazione: costruisce le otto settimane dai carichi"));
+  /* Passo 36 — il tasto «Periodizzazione» esce dalla barra: la voce resta
+   * «messa da parte» (non si costruisce), e Alice l'ha chiesta via dalla
+   * pagina Programmi. Le altre voci restano dove sono, senza buchi. */
   /* PASSO 4b — il tasto è vivo: la pillola «demo» se n'è andata con il
    * riquadro dentro la pagina. La copia vale dentro il programma attivo:
    * mai da un atleta all'altro, mai fuori dalle schede di questo programma. */
@@ -2872,7 +2888,7 @@ function pannelloScheda(doc, scheda, r) {
   p.appendChild(filtriDistretti(doc, scheda, p));
 
   const note = n(doc, "div", "pr-note");
-  note.appendChild(n(doc, "div", "pr-note-h", "📌 NOTE SCHEDA " + scheda.codice + " — si salvano uscendo dal campo, visibili nell'export/stampa"));
+  note.appendChild(n(doc, "div", "pr-note-h", "📌 NOTE SCHEDA " + scheda.codice + " — si salvano mentre scrivi, visibili nell'export/stampa"));
   /* PASSO 20 — la nota si scrive. Prima nasceva `readOnly = true`: si vedeva
    * e non si poteva toccare. Ora e' un campo vero: `data-pr-c` la lega alla
    * scheda, e la pagina non si ridisegna mentre il fuoco e' dentro (vedi
@@ -2883,7 +2899,7 @@ function pannelloScheda(doc, scheda, r) {
   ta.value = scheda.note ? nomePulito(scheda.note) : "";
   ta.setAttribute("data-pr-c", "scheda-nota");
   ta.setAttribute("aria-label", "note della scheda " + scheda.codice);
-  ta.setAttribute("title", "scrivi qui: la nota si salva quando esci dal campo (o premi Ctrl+Invio)");
+  ta.setAttribute("title", "scrivi qui: la nota si salva mentre scrivi, e subito quando esci dal campo (o premi Ctrl+Invio)");
   ta.setAttribute("placeholder", "Riscaldamento, prehab, note generali per l'atleta…");
   /* Il testo iniziale anche come contenuto: la textarea lo mostra dal `value`,
    * ma chi legge il documento (e le stampe) lo trova qui. */
@@ -3055,17 +3071,17 @@ function schede(doc, r) {
 
   /* Le linguette che nel v31 stanno accanto alle schede. «Analisi
    * programmazione» mostra le due carte che stanno qui sotto (sono letture);
-   * Stress, Scheletri e Periodizzazione si vedono e non si aprono. */
+   * Stress e Scheletri si vedono e non si aprono. «Periodizzazione» (passo 36)
+   * non c'è più: la voce resta messa da parte e Alice l'ha chiesta via. */
   /* La barretta del v31: separa le schede dai pannelli di lettura. */
   linguette.appendChild(n(doc, "span", "pr-tabs-sep"));
 
   const extra = [];
-  ["Stress", "Scheletri", "Analisi programmazione", "Periodizzazione"].forEach((titolo) => {
+  ["Stress", "Scheletri", "Analisi programmazione"].forEach((titolo) => {
     const spenta = titolo !== "Analisi programmazione" && !(titolo === "Scheletri" && Array.isArray(r.scheletri));
     const COSA_ARRIVA = {
       Stress: "mostra lo stress percepito settimana per settimana (arriva col passo 6)",
       Scheletri: "apre la pagina Scheletri: la raccolta salvata in B, con Applica ed Elimina",
-      Periodizzazione: "apre il generatore di periodizzazione: costruisce le otto settimane dai carichi",
     };
     const b = spenta
       ? pulsanteInArrivo(doc, "pr-ntab pr-ntab-extra", titolo, COSA_ARRIVA[titolo] || titolo)

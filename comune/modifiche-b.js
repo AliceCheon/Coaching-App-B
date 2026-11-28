@@ -25,9 +25,10 @@ import { prescrizione } from "./schede-v2.js";
 
 import { rigaTecnica as costruisciRigaTecnica, nomeTecnica, tecnicaCambiata, notaAutomatica as notaAutoTecnica, parametriValidi, eTecnica } from "./tecniche-b.js";
 import {
-  coppieRiga, coppieScheda, baseDaSettimane, nomeProgressione, voceScheda,
+  coppieRiga, coppieScheda, baseDaSettimane, baseMancante, nomeProgressione, voceScheda,
   PREFISSO_CUSTOM, CAMPO_CUSTOM
 } from "./progressioni-b.js";
+import { nomePulito } from "./nome-pulito.js";
 
 /* Il nome del campo che dice "a questa scheda ho messo mano in B". */
 import { validaSettimana, validaVolume, settimaneScheda, leggiPiano } from "./piano-scheda.js";
@@ -171,11 +172,18 @@ function trovaEsercizio(elenco, richiesta) {
     }
     return -1;
   }
+  /* Passo 36 — una riga senza `id` si ritrova per nome. Il nome che arriva
+   * dalla pagina può essere quello MOSTRATO (`nomePulito`: niente trattini
+   * bassi, iniziale maiuscola) mentre nel documento è quello vero: si
+   * confrontano tutti e due, altrimenti «Applica progressione» su una riga
+   * senza id diceva «l'esercizio non si ritrova» e non applicava niente. */
   const nome = testo(richiesta.esercizio);
   if (!nome || nome === "—") return -1;
+  const cercato = nomePulito(nome);
   const trovati = [];
   for (let i = 0; i < elenco.length; i += 1) {
-    if (nomeDi(elenco[i]) === nome) trovati.push(i);
+    const suo = nomeDi(elenco[i]);
+    if (suo === nome || nomePulito(suo) === cercato) trovati.push(i);
   }
   return trovati.length === 1 ? trovati[0] : -1;
 }
@@ -580,10 +588,24 @@ export function applicaProgressione(dati, richiesta, opzioni) {
    * pagina (lette dallo stesso documento del programma) e qui si controlla che
    * siano davvero otto. Senza, non si scrive niente. */
   const custom = pid.indexOf(PREFISSO_CUSTOM) === 0;
+  const settimaneRiga = prescrizione(esercizio).elencoSettimane;
+  /* Passo 36 — una FORMULA parte dalla settimana 1 della riga: se la riga non
+   * ha né serie né ripetizioni non c'è niente da cui partire, e il ripiego
+   * (3 × 8-10) scriverebbe numeri che Alice non ha mai scritto. Si dice, e non
+   * si scrive. Una custom porta le sue otto settimane: quelle si applicano. */
+  const mancaBase = custom ? null : baseMancante(settimaneRiga);
+  const senzaPartenza = Boolean(mancaBase && mancaBase.serie && mancaBase.ripetizioni);
   const coppie = custom
     ? coppieDaRichiesta(r.coppieCustom)
-    : coppieRiga(pid, baseDaSettimane(prescrizione(esercizio).elencoSettimane));
+    : (senzaPartenza ? null : coppieRiga(pid, baseDaSettimane(settimaneRiga)));
   if (!coppie) {
+    if (senzaPartenza) {
+      return {
+        ok: false,
+        motivo: "la riga «" + nomeDi(esercizio) + "» non ha serie né ripetizioni nella settimana 1: " +
+          "scrivile in una cella e poi applica la progressione. Non ho scritto niente"
+      };
+    }
     return {
       ok: false,
       motivo: custom

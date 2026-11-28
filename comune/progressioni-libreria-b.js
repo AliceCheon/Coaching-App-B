@@ -30,6 +30,7 @@
 import { cambiaProgressioni, elencoCustom, coppieCustom } from "./progressioni-custom-b.js";
 import { CAMPO_CUSTOM, SETTIMANE_CUSTOM } from "./progressioni-b.js";
 import { idVoceRegistro, versioneDi } from "./modifiche-b.js";
+import { nomePulito } from "./nome-pulito.js";
 
 export const TIPO_DOCUMENTO = "progressione";
 export const TIPO_VOCE = "progressioni-libreria";
@@ -237,6 +238,14 @@ export function cambiaLibreria(elenco, richiesta, opzioni) {
   let bersaglio = null;
   if (azione === "settimane" || azione === "rinomina" || azione === "elimina") {
     bersaglio = trova(r.id);
+    /* Passo 36 — se l'id non arriva (o non c'è più), una MODIFICA ritrova la
+     * voce dal nome con cui la finestra è stata aperta (`nomePrima`), purché
+     * sia una sola: così «Aggiorna» aggiorna e non crea. Su una voce ambigua
+     * non si sceglie a caso. */
+    if (!bersaglio && azione !== "elimina" && testo(r.nomePrima)) {
+      const stessoNome = prima.filter((v) => nomePulito(v.nome) === nomePulito(r.nomePrima));
+      if (stessoNome.length === 1) bersaglio = stessoNome[0];
+    }
     if (!bersaglio) return { ok: false, motivo: "la progressione custom non c'\u00e8 pi\u00f9: non ho scritto niente" };
   }
 
@@ -244,7 +253,10 @@ export function cambiaLibreria(elenco, richiesta, opzioni) {
   const finto = {
     progressioniCustom: prima.map((v) => ({ id: v.id, nome: v.nome, da: v.da, settimane: v.settimane }))
   };
-  const esito = cambiaProgressioni(finto, Object.assign({}, r), { quando: quando, uid: o.uid });
+  /* L'id risolto (per id o per nome) è quello che il motore deve trovare nel
+   * documento finto: senza, l'aggiornamento per nome non passerebbe di qui. */
+  const richiestaMotore = Object.assign({}, r, bersaglio ? { id: bersaglio.id } : {});
+  const esito = cambiaProgressioni(finto, richiestaMotore, { quando: quando, uid: o.uid });
   if (!esito.ok) return esito;
 
   const dopo = (Array.isArray(esito.elenco) ? esito.elenco : []).map(copiaVoce);

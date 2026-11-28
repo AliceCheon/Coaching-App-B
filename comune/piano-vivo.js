@@ -159,32 +159,62 @@ export function collegaPiano(doc, opzioni) {
       vol.addEventListener("change", () => { scriviScarico(vol); });
     }
 
-    /* PASSO 20 — la nota della scheda si scrive. Si salva al cambio (uscendo
-     * dal campo, o con Ctrl+Invio), mai a ogni tasto; mentre il fuoco e'
-     * dentro la pagina non si ridisegna (cellaInModifica in app-v31), cosi'
+    /* PASSO 36 — la nota della scheda si scrive, e si salva anche MENTRE si
+     * scrive.
+     *
+     * Alice (28/11/2026): «note scheda A b c d se scrivo dentro e poi aggiorno
+     * la pagina il testo scompare». Riprodotto: scrivendo e ricaricando senza
+     * uscire dal campo il salvataggio non partiva mai, perché l'unico evento
+     * ascoltato era `change` (che arriva solo all'uscita dal campo o con
+     * Ctrl+Invio). Il testo non era mai arrivato in B: non era un problema di
+     * rilettura.
+     *
+     * Adesso si ascolta anche `input` con un'attesa breve (900 ms): il
+     * salvataggio parte mentre si scrive, così una ricarica non porta via
+     * niente. `change`/Ctrl+Invio restano la strada immediata. La pagina non
+     * si ridisegna mentre il fuoco è dentro (cellaInModifica in app-v31):
      * il testo non si perde a metà. Un rifiuto si dice, e il testo scritto
      * resta nel campo per correggerlo. */
     const nota = riquadro.querySelector('[data-pr-c="scheda-nota"]');
     if (nota && typeof editor.notaScheda === "function") {
       legati += 1;
       let salvata = String(nota.value || "");
+      let attesaNota = null;
       const salvaNota = () => {
+        if (attesaNota) { clearTimeout(attesaNota); attesaNota = null; }
         const valore = String(nota.value || "");
         if (valore === salvata) return Promise.resolve();
+        /* Il testo che parte con questa scrittura: se nel frattempo Alice
+         * continua a scrivere, la risposta non deve dichiarare «salvato» un
+         * testo che è già più avanti nel campo. */
+        const inPartenza = valore;
         return Promise.resolve(editor.notaScheda({ idScheda: idScheda, valore: valore })).then((esito) => {
           if (!esito || !esito.ok) {
             segnala("Nota non salvata: " + ((esito && esito.motivo) || "non ho scritto niente"), "errore");
             return null;
           }
-          salvata = valore;
-          segnala((valore.trim() ? "nota della scheda salvata" : "nota tolta dalla scheda")
+          if (inPartenza === salvata || String(nota.value || "") === inPartenza) {
+            salvata = inPartenza;
+          }
+          const nelCampo = String(nota.value || "");
+          segnala((inPartenza.trim() ? "nota della scheda salvata" : "nota tolta dalla scheda")
             + (esito.avvisoRegistro ? " \u00b7 MA: " + esito.avvisoRegistro : ""), "ok");
-          return dopoIlFuoco(nota, () => sincronizza());
+          /* Se nel campo c'è già altro, il salvataggio di quel testo è
+           * un'altra scrittura: non si ridisegna sopra le dita. */
+          if (nelCampo === salvata || nelCampo === inPartenza) return dopoIlFuoco(nota, () => sincronizza());
+          return null;
         }, (e) => {
           segnala("Nota non salvata: " + (e && e.message ? e.message : "scrittura non riuscita"), "errore");
           return null;
         });
       };
+      nota.addEventListener("input", () => {
+        if (attesaNota) clearTimeout(attesaNota);
+        attesaNota = setTimeout(() => {
+          attesaNota = null;
+          salvaNota();
+        }, 900);
+      });
       nota.addEventListener("change", salvaNota);
       nota.addEventListener("keydown", (ev) => {
         if (ev && (ev.key === "Enter" || ev.key === "Invio") && (ev.ctrlKey || ev.metaKey)) {

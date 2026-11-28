@@ -901,3 +901,68 @@ body[data-theme="light"] .pr-arrivo{color:#7b4bbf;border-color:#7b4bbf;opacity:1
 #pag-progressioni .pr-card .pr-cmeta{font-size:9.5px;margin-left:auto}
 #pag-progressioni .pr-card .pr-esempio{margin:0;font-size:10.5px;line-height:1.45;color:var(--lav)}
 #pag-progressioni .pr-libbar .pr-btn{margin-left:auto}
+
+/* ---------- passo 36 — il tema chiaro, i testi che si leggevano male -------
+ * Alice (28/11/2026): «aggiustare tema chiaro, alcuni testi sono troppo chiari
+ * rispetto allo sfondo», con due schermate (Progressioni e Pianificazione).
+ * Il problema non è il testo principale — quello è scuro — ma i testi
+ * SECONDARI che stanno direttamente sul gradiente lilla o sulle carte chiare:
+ * occhielli, sottotitoli, righe di aiuto, pastiglie di conteggio, etichette
+ * piccole dentro le carte, intestazioni della tabella.
+ *
+ * Qui si cambia SOLO il colore del testo nel tema chiaro. Il gradiente non si
+ * tocca (piace), il tema scuro nemmeno, le dimensioni nemmeno. I valori sono
+ * scelti col contrasto WCAG misurato sul fondo vero: la guardia 185 li
+ * ricalcola (4,5:1 per il testo normale, 3:1 per il grande) sulle tinte
+ * campionate dalle schermate di Alice. */
+
+/* Testo che sta sul gradiente (il punto più scuro misurato è #9870cb) */
+body[data-theme="light"] .v-occhiello,
+body[data-theme="light"] #pag-progressioni .pr-occhiello,
+body[data-theme="light"] #pag-progressioni .pr-libn,
+body[data-theme="light"] #pag-progressioni .pr-sub,
+body[data-theme="light"] #pag-progressioni .pr-libhint {
+  color: #25103A;
+}
+
+/* L'occhiello della Pianificazione è rosa: sul lilla resta rosa, ma profondo */
+body[data-theme="light"] .pz-oc { color: #4F1230; }
+
+/* Le etichette piccole delle carte KPI: sul lilla valgono come testo normale */
+body[data-theme="light"] .ck-met-t,
+body[data-theme="light"] .ck-met-u,
+body[data-theme="light"] .ck-met-n { color: #2E1246; }
+
+/* Intestazioni e numeri della tabella del prospetto (sono su carta chiara) */
+body[data-theme="light"] .pz-intestazione .pz-giorno,
+body[data-theme="light"] .pz-intestazione .pz-sett,
+body[data-theme="light"] .pz-intestazione .pz-conteggio,
+body[data-theme="light"] .pz-sett,
+body[data-theme="light"] .pz-conteggio,
+body[data-theme="light"] .pz-donut-lab { color: #3A1660; }
+body[data-theme="light"] .pz-riga.vuota .pz-sett { color: #4A2468; opacity: 1; }
+body[data-theme="light"] .pz-cella.vuota { color: #5B3E73; opacity: .82; }
+body[data-theme="light"] .pz-pillola,
+body[data-theme="light"] .pz-manca-r span { color: #3A1660; }
+
+/* Le carte della libreria Progressioni: descrizioni e riga d'esempio */
+body[data-theme="light"] #pag-progressioni .pr-card p { color: #3A1660; }
+body[data-theme="light"] #pag-progressioni .pr-card .pr-esempio { color: #4A1F72; }
+body[data-theme="light"] #pag-progressioni .pr-card h3 span { color: #3A1660; border-color: rgba(58, 22, 96, .42); }
+body[data-theme="light"] #pag-progressioni .pr-card .pr-cmeta { color: #4A2468; }
+
+/* I fili delle carte: un po' più presenti, senza cambiare tinta */
+body[data-theme="light"] #pag-progressioni .pr-card,
+body[data-theme="light"] .ck-met,
+body[data-theme="light"] .pz-prospetto { border-color: rgba(58, 22, 96, .26); }
+body[data-theme="light"] .pz-intestazione { border-bottom-color: rgba(58, 22, 96, .34); }
+
+/* ---------- passo 36 — Study time nel tema chiaro -------------------------
+ * I numeri grandi delle cinque stanze erano lilla su carta bianca (1,9:1) e
+ * il paragrafo d'apertura lilla sul gradiente (1,5:1): si leggevano male. Il
+ * lilla resta il colore delle stanze, ma più profondo; il testo sul gradiente
+ * va nel prugna scuro. */
+body[data-theme="light"] #pag-study-time .st-kpi b { color: #7A3FD1; }
+body[data-theme="light"] #pag-study-time .st-intro { color: #3D1A5C; }
+body[data-theme="light"] #pag-study-time .st-h3 { color: #25103A; }
+body[data-theme="light"] #pag-study-time .st-kpi > div { border-color: rgba(58, 22, 96, .26); }

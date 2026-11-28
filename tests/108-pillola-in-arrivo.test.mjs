@@ -62,10 +62,11 @@ const pillola = (b) => b.querySelector("i.pr-arrivo");
 
 test("108.1 la pillola sta dentro i tasti che restano spenti", () => {
   const s = scena();
+  /* Passo 36: «Periodizzazione» non è più nella barra (Alice l'ha chiesta
+   * via): restano i due tasti in arrivo della testata. */
   [
     [".pr-acts", "Copia da un altro programma"],
-    [".pr-acts", "Salva in Libreria"],
-    [".pr-bar", "Periodizzazione"]
+    [".pr-acts", "Salva in Libreria"]
   ].forEach(([zona, parola]) => {
     const b = tasto(s, zona, parola);
     assert.equal(b.disabled, true, "\u00ab" + parola + "\u00bb resta spento");
@@ -80,8 +81,7 @@ test("108.2 il tooltip dice cosa fara' il tasto", () => {
   const s = scena();
   const attesi = [
     [".pr-acts", "Copia da un altro programma", "copia gli esercizi"],
-    [".pr-acts", "Salva in Libreria", "libreria"],
-    [".pr-bar", "Periodizzazione", "otto settimane"]
+    [".pr-acts", "Salva in Libreria", "libreria"]
   ];
   attesi.forEach(([zona, parola, pezzo]) => {
     const b = tasto(s, zona, parola);
@@ -112,12 +112,12 @@ test("108.3 Suggerimenti resta spento e senza pillola; Spiegazioni ora apre (pas
   assert.equal(pillola(sp), null, "\u00abSpiegazioni (4/4)\u00bb NON porta la pillola in arrivo");
 });
 
-test("108.4 senza elenco le linguette spente portano la pillola: Stress, Scheletri, Periodizzazione", () => {
+test("108.4 senza elenco le linguette spente portano la pillola: Stress e Scheletri", () => {
   const s = scena();
   assert.equal(Array.isArray(s.r.scheletri), false, "questa prova guarda il caso senza elenco (la faccia con l'elenco sta nella 128.8)");
   const linguette = Array.from(s.contenitore.querySelectorAll(".pr-ntab-extra"));
   const trova = (parola) => linguette.find((b) => (b.textContent || "").indexOf(parola) === 0);
-  [["Stress", "stress percepito"], ["Scheletri", "raccolta salvata in B"], ["Periodizzazione", "otto settimane"]].forEach(([parola, pezzo]) => {
+  [["Stress", "stress percepito"], ["Scheletri", "raccolta salvata in B"]].forEach(([parola, pezzo]) => {
     const b = trova(parola);
     assert.ok(b, "la linguetta " + parola + " c'e'");
     assert.equal(b.disabled, true, "la linguetta " + parola + " resta spenta");

@@ -213,7 +213,8 @@ test("128.7 applicare lo scheletro non porta nessun carico nella scheda", () => 
 
 /* extra-3 — la linguetta accesa: quando la vista riceve l'elenco degli
  * scheletri (anche vuoto) la linguetta Scheletri e' viva, non porta la pillola
- * e apre la pagina; Stress e Periodizzazione restano spente con la pillola.
+ * e apre la pagina; Stress resta spenta con la pillola (dal passo 36
+ * Periodizzazione non c'è più in pagina).
  * E' la faccia (b) della 108.4, che guarda la faccia (a): senza elenco, tutte
  * e tre spente. */
 test("128.8 con l'elenco la linguetta Scheletri e' accesa e apre la pagina", () => {
@@ -228,7 +229,7 @@ test("128.8 con l'elenco la linguetta Scheletri e' accesa e apre la pagina", () 
   assert.equal(String(sk.title || "").indexOf("in arrivo"), -1, "una linguetta viva non dice in arrivo: " + sk.title);
   sk.dispatchEvent(new s.dom.window.Event("click"));
   assert.equal(carta(s).parentNode.hidden, false, "la linguetta viva apre davvero la pagina Scheletri");
-  [["Stress", "stress percepito"], ["Periodizzazione", "otto settimane"]].forEach(([parola, pezzo]) => {
+  [["Stress", "stress percepito"]].forEach(([parola, pezzo]) => {
     const b = trova(parola);
     assert.ok(b, "la linguetta " + parola + " c'e'");
     assert.equal(b.disabled, true, "la linguetta " + parola + " resta spenta");

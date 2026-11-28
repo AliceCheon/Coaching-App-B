@@ -1162,16 +1162,25 @@ export async function avvia(doc, win) {
                   return { ok: false, motivo: esito.motivo || "non ho scritto niente" };
                 });
             }
+            /* Passo 36 — prima la rilettura che serve DAVVERO.
+             *
+             * Un campo che cambia le righe disegnate (progressione, aggiunta,
+             * rimozione…) deve rileggere e ridisegnare, sempre: l'impronta
+             * della pagina guarda la STRUTTURA (schede, id degli esercizi) e
+             * non le settimane, quindi un «Applica progressione» che ha scritto
+             * otto settimane nuove non cambiava l'impronta. Se in quel momento
+             * c'era anche un controllo rimandato, il ramo qui sotto prendeva
+             * la rilettura senza «forza», che usciva subito: la scrittura in B
+             * era giusta e la tabella restava coi numeri vecchi.
+             */
+            if (chiedeRilettura(richiesta)) {
+              return sincronizza(utente, { forza: true, motivo: "progressione" });
+            }
             /* Passo 16 — il dato appena scritto e' gia' nella cella: non si
              * rilegge e non si ridisegna da zero. Se un controllo era stato
              * rimandato perche' si stava scrivendo, ora si puo' fare: l'impronta
              * (struttura) dira' se c'e' davvero qualcosa di nuovo. */
             if (rinvioAutomatico) { rinvioAutomatico = false; return sincronizza(utente, { motivo: "controllo rimandato" }); }
-            /* Passo 20 — le otto settimane le ha calcolate B, non la cella:
-             * senza rileggere, a schermo non cambierebbe niente. */
-            if (chiedeRilettura(richiesta)) {
-              return sincronizza(utente, { forza: true, motivo: "progressione" });
-            }
             return Object.assign({ ridisegnato: false }, esito);
           }, (e) => {
             /* Passo 24 — un rifiuto non puo' piu' bloccare la pagina: si
