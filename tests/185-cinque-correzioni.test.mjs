@@ -18,7 +18,10 @@
  *  185.5  i colori del tema chiaro che Alice ha segnalato rispettano il
  *         contrasto minimo (4,5:1 per il testo normale, 3:1 per il grande)
  *         calcolato qui sui valori veri del foglio e sul fondo vero misurato
- *         nelle sue schermate.
+ *         nelle sue schermate. Dal passo 38 la guardia usa i token del
+ *         mockup: il testo non è più nero ma il viola profondo #241238, e
+ *         nessun colore di testo del tema chiaro può essere più scuro di
+ *         quello (Alice, 29/11/2026: «le scritte sono troppo nere»).
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -305,7 +308,28 @@ function contrasto(a, b) {
   return (alto + 0.05) / (basso + 0.05);
 }
 
-/* Il colore che il foglio dichiara per quel selettore, nel tema chiaro. */
+/* Il colore che il foglio dichiara per quel selettore, nel tema chiaro:
+ * può essere un hex oppure un var(--token), che si scioglie sui valori del
+ * tema chiaro scritti in desktop/index.html. */
+function tokenDelChiaro(html) {
+  const apre = html.indexOf('body[data-theme="light"] {');
+  const blocco = html.slice(apre, html.indexOf("}", apre));
+  const mappa = {};
+  const re = /--([\w-]+)\s*:\s*([^;]+);/g;
+  let m;
+  while ((m = re.exec(blocco))) mappa[m[1]] = m[2].trim();
+  return mappa;
+}
+const TOKEN_CHIARO = tokenDelChiaro(HTML);
+function sciogli(valore, profondita) {
+  const v = String(valore).trim();
+  const giro = profondita || 0;
+  const m = /^var\(\s*--([\w-]+)\s*\)$/.exec(v);
+  if (!m) return v;
+  assert.ok(giro < 8, "catena di var() troppo lunga: " + v);
+  assert.ok(TOKEN_CHIARO[m[1]], "il tema chiaro non definisce --" + m[1]);
+  return sciogli(TOKEN_CHIARO[m[1]], giro + 1);
+}
 function coloreDichiarato(css, selettore) {
   /* I commenti via: un commento prima della regola finirebbe nel selettore. */
   const regole = String(css).replace(/\/\*[\s\S]*?\*\//g, "").split("}");
@@ -315,11 +339,17 @@ function coloreDichiarato(css, selettore) {
     if (apre < 0) continue;
     const selettori = r.slice(0, apre).split(",").map((s) => s.trim());
     if (selettori.indexOf(selettore) === -1) continue;
-    const m = /(?:^|;)\s*color\s*:\s*(#[0-9a-fA-F]{6})/.exec(r.slice(apre + 1));
-    if (m) return "#" + m[1].slice(1).toLowerCase();
+    const m = /(?:^|;)\s*color\s*:\s*([^;]+)/.exec(r.slice(apre + 1));
+    if (!m) continue;
+    const v = sciogli(m[1]);
+    const h = /^#([0-9a-fA-F]{6})$/.exec(v);
+    if (h) return "#" + h[1].toLowerCase();
   }
   return null;
 }
+
+/* Il testo non può essere più scuro del viola profondo del mockup. */
+const VIOLA_PROFONDO = "#241238";
 
 /* I punti corretti: selettore, fondo VERO misurato nelle schermate di Alice,
  * minimo (4,5 testo normale / 3 testo grande) e dove si trova. */
@@ -333,12 +363,21 @@ const PUNTI_CHIARO = [
   ["body[data-theme=\"light\"] .ck-met-u", "#aa84d4", 4.5, "unità delle carte KPI"],
   ["body[data-theme=\"light\"] #pag-study-time .st-kpi b", "#fffafd", 3.0, "numeri delle cinque stanze (21 px, grande)"],
   ["body[data-theme=\"light\"] #pag-study-time .st-intro", "#b596dc", 4.5, "paragrafo d'apertura di Study time"],
-  ["body[data-theme=\"light\"] #pag-study-time .st-h3", "#b897db", 4.5, "intestazioni delle stanze"]
+  ["body[data-theme=\"light\"] #pag-study-time .st-h3", "#b897db", 4.5, "intestazioni delle stanze"],
+  /* Passo 38: i testi che stanno DENTRO le carte chiare, riportati al tono del
+   * mockup (secondari e didascalie) invece che al nero del passo 36. */
+  ["body[data-theme=\"light\"] #pag-progressioni .pr-card p", "#fffafd", 4.5, "descrizione delle carte Progressioni"],
+  ["body[data-theme=\"light\"] #pag-progressioni .pr-card .pr-esempio", "#fffafd", 4.5, "riga d'esempio delle carte"],
+  ["body[data-theme=\"light\"] #pag-progressioni .pr-card .pr-cmeta", "#fffafd", 4.5, "formula in coda alla carta"],
+  ["body[data-theme=\"light\"] .pz-sett", "#fffafd", 4.5, "settimane del prospetto Pianificazione"],
+  ["body[data-theme=\"light\"] .pz-conteggio", "#d9d4d7", 4.5, "conteggi del prospetto, riga zebrata"],
+  ["body[data-theme=\"light\"] .pz-donut-lab", "#f9f4f7", 4.5, "etichetta della ciambella"],
+  ["body[data-theme=\"light\"] .pz-pillola", "#fffafd", 4.5, "pillola di stato della Pianificazione"]
 ];
 
 test("185.5 i colori del tema chiaro passano il contrasto minimo", () => {
   PUNTI_CHIARO.forEach(([selettore, fondo, minimo, dove]) => {
-    const colore = coloreDichiarato(CSS, selettore);
+    const colore = coloreDichiarato(CSS, selettore) || coloreDichiarato(HTML, selettore);
     assert.ok(colore, "il foglio non dichiara un colore per «" + selettore + "» (" + dove + ")");
     const rapporto = contrasto(colore, fondo);
     assert.ok(rapporto >= minimo - 0.01,
@@ -346,12 +385,37 @@ test("185.5 i colori del tema chiaro passano il contrasto minimo", () => {
   });
 });
 
+test("185.6 nessun testo del tema chiaro è più scuro del viola profondo", () => {
+  const soglia = luminanza(VIOLA_PROFONDO);
+  const colpevoli = [];
+  for (const foglio of [CSS, HTML]) {
+    const regole = String(foglio).replace(/\/\*[\s\S]*?\*\//g, "").split("}");
+    for (const r of regole) {
+      const apre = r.indexOf("{");
+      if (apre < 0) continue;
+      const sel = r.slice(0, apre).trim();
+      if (!/data-theme="?light"?/.test(sel)) continue;
+      const re = /(?:^|;)\s*color\s*:\s*([^;]+)/g;
+      let m;
+      while ((m = re.exec(r.slice(apre + 1)))) {
+        const v = sciogli(m[1]);
+        const h = /^#([0-9a-fA-F]{6})$/.exec(v);
+        if (!h) continue;
+        const hex = "#" + h[1].toLowerCase();
+        if (luminanza(hex) < soglia - 0.0002) colpevoli.push(hex + " in " + sel.slice(0, 62).replace(/\s+/g, " "));
+      }
+    }
+  }
+  assert.deepEqual(colpevoli, [],
+    "testi del tema chiaro più scuri di " + VIOLA_PROFONDO + ": " + colpevoli.join(" | "));
+});
+
 /* ---------- 185.6 · nel browser: «Applica» e la tabella subito ---------- */
 
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript",
   ".mjs": "text/javascript", ".css": "text/css", ".png": "image/png" };
 
-test("185.6 nel browser «Applica» scrive e la tabella mostra subito i numeri nuovi", async () => {
+test("185.7 nel browser «Applica» scrive e la tabella mostra subito i numeri nuovi", async () => {
   const server = createServer(async (req, res) => {
     try {
       const u = new URL(req.url, "http://x");

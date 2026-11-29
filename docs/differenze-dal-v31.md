@@ -23,190 +23,194 @@ Scheletri, Programma 1 (`#programma-attivo`), Impostazioni e Study time erano st
 
 Una riga per blocco: il numero di riga (o l'intervallo) in `desktop/index.html` e la prima riga cambiata. Se una modifica futura non sta qui, la guardia `tests/42-identita-desktop-pc.test.mjs` diventa rossa.
 
-- righe 40-48 — --zebra-a: #fffafd;
-- righe 75-83 — --zebra-a: #14132d;
-- righe 142-151 — /* ---- TENDINE: il menu nativo segue il tema (UN SOLO posto) ----
-- righe 230 — .nastro{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 12px;margin:0 58px 20px 
-- righe 612-634 — .ck-red-cla{margin-top:11px;border-top:1px solid var(--linea);padding-top:9px;display:flex;flex-dire
-- righe 816-818 — /* Passo 34: una linguetta spenta si vede che è spenta (e il motivo sta nel tooltip). */
-- righe 830-832 — /* Passo 36: qui c'era overflow:hidden - l'elenco degli esercizi, che esce sotto la
-- righe 866-869 — .sk-sug.on{display:block;z-index:90}
-- righe 885-892 — /* Passo 35: il secondo tasto - crea un programma nuovo, non tocca l'attivo. */
-- righe 897-900 — /* Passo 39: la riga che dice «stai modificando questo scheletro». */
-- righe 918 — #sk-legenda{padding:0 12px 10px;display:flex;flex-direction:column;gap:5px}
-- righe 1067-1069 — /* La guida che si apre sotto il tasto (passo 19): un riquadro di testo, niente di piu'. */
-- righe 1097 — .dc-banner[hidden]{display:none}
-- righe 1140-1142 — #pag-study-time{--st-fig-h:150px}
-- righe 1148-1160 — #pag-study-time .st-fig{flex:0 0 auto;margin:0;width:clamp(150px,32%,250px);min-height:var(--st-fig-
-- righe 1177-1181 — #pag-study-time .st-card.st-wide{flex-direction:column;padding-bottom:34px;position:relative}
-- righe 1470-1471 — .st-nota{margin:2px 0 0;font:600 11.5px/1.45 'Nunito Sans',sans-serif;color:#C7AEE2}
-- righe 1524-1645 — </style>
-- righe 1661 — var b=document.getElementById('bd-ver');if(b)b.textContent=buildVera()+' \u00b7 '+id;
-- righe 1665-1681 — /* Versione dell'app: un punto solo. Il menu qui sotto, Impostazioni -> Build e
-- righe 1687-1688 — <div class="chi">atleta<em>coach</em></div>
-- righe 1713 — <button class="voce" data-vista="programma-1" onclick="BDVAI(this.getAttribute('data-vista'),this)">
-- righe 1732 — <span style="display:inline-block;margin-top:7px;color:#8A6FA8">Versione B &middot; in prova sui tuo
-- righe 1755-1756 — <b class="db-titolo">Il consiglio di oggi</b>
-- righe 1765-1766 — <h2>Benvenuta, <i id="ck-nome">atleta</i>!</h2>
-- righe 1778-1779 — <text x="48" y="52" text-anchor="middle" \1&mdash;\2/text>
-- righe 1785-1788 — <h3>Readiness media <span class="ck-slash">-</span> <b>non registrato</b></h3>
-- righe 1793 — <div class="ck-chips"><span class="ck-chip"><em>Energia</em><b>&mdash;</b></span><span class="ck-chi
-- righe 1805 — <div class="ck-mets">            <article class="ck-met"><div class="ck-met-t"><svg class="ck-ic" vi
-- righe 1827 — <!-- ============ 4 · PESO + SONNO ============ -->
-- righe 1830-1834 — <header class="ck-h"><h4><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" s
-- righe 1854 — <div class="ck-red-num"><b data-reds-num>-</b><span class="ck-pill mute" data-reds-stato>non calcola
-- righe 1857 — <div class="ck-red-cla" data-reds-classifica></div>
-- righe 1860 — <div class="ck-dove-r"><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" str
-- righe 1864-1865 — <div class="ck-avviso"><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" str
-- righe 1883-1885 — <p data-ck-bio-sotto>check-in · scala 1-5 · non ancora letto</p></div></header>
-- righe 1895-1898 — <div class="ck-fare-tit">Nessuna decisione automatica <span class="ck-tag">motore non attivo</span><
-- righe 1977-1983 — <button class="ck-link" type="button" data-vai="riepilogo-volume">Apri analisi completa →</button>
-- righe 2002-2007 — <div class="dc-av">-</div>
-- righe 2012 — <p>Anagrafica, Anamnesi, Biofeedback e Questionari</p>
-- righe 2018 — <button class="dc-tab" data-dc="biofeedback">Biofeedback</button>
-- righe 2033-2035 — <div class="dc-banner" id="dc-banner-cognome" hidden>
-- righe 2077-2083 — <!-- Passo 25: «Domande» esce (tornerà quando ci sarà un senso), e
-- righe 2113-2114 — <div class="dc-pan" data-pan="biofeedback"><div class="dc-card"><div class="dc-vuot"><b>Biofeedback:
-- righe 2125 — <div class="sr-who"><b>atleta</b> · <span data-sr-ck>check-in non ancora letto</span> · <span data-s
-- righe 2134-2137 — <div class="sr-i" data-sr-i="sleep"><span>Sonno percepito</span><b>-</b><i>non registrato</i></div>
-- righe 2142-2150 — <div class="sr-boxh"><b data-sr-ck-tit>Check-in di oggi</b><span class="sr-legend">scala 1-5 · 5 = i
-- righe 2168 — <p class="sr-legend" style="margin:10px 0 0">RPE medio <b style="color:var(--core)" id="sr-mrpe">-</
-- righe 2176 — <p class="sr-note"><b>Nessun giudizio senza il dato.</b> RPE medio <span id="sr-nota-rpe">-</span> (
-- righe 2179 — <script>
-- righe 2202 — <div class="ms-who"><b>atleta</b> &middot; altezza, et&agrave; e sessioni non registrate: nessuna mi
-- righe 2227-2229 — <div class="ms-k"><span>BMI</span><b id="ms-bmi">-</b><i id="ms-bmih">mancano altezza e peso</i></di
-- righe 2238-2240 — <div id="ms-copy-esito" role="status"></div>
-- righe 2319 — <div id="ms-import-esito" role="status"></div>
-- righe 2330 — (riga vuota)
-- righe 2402 — var S=null;
-- righe 2410 — var S=null;
-- righe 2466-2470 — /* Passo 23: le sessioni salvate in locale si rileggono all'apertura. Prima
-- righe 2479-2481 — b.innerHTML='<i></i>Caricati dalla scheda · '+ST.sessioni.length+(ST.sessioni.length===1?' sessione'
-- righe 2506-2517 — if(q("ms-bmih")){
-- righe 2561 — '<br><span id="ms-cn">Ora: '+serie7.length+' rilevazion'+(serie7.length===1?"e":"i")+' utilizzabil'+
-- righe 2588-2592 — function report(r,txt,dove){
-- righe 2597-2602 — var corpo=h+(txt?'<p class="ms-note2">'+txt+'</p>':"");
-- righe 2688-2699 — render();
-- righe 2703-2757 — var de=q("ms-copy-esito");
-- righe 2825 — <div class="p7-note3"><b>Da dove vengono i numeri:</b> il peso dalle rilevazioni <b>della scheda del
-- righe 2836-2838 — <div class="mp-who"><b>atleta</b> · <span data-peso-profilo>altezza e età non registrate</span> · <s
-- righe 2844 — <div class="mp-boxh"><b>Andamento peso</b><span class="mp-legend">linea del peso · le pesate registr
-- righe 2850-2852 — <!-- Passo 24: la coppia «Pesate / Mesi» torna com'era. Il passo 21 l'aveva tolta
-- righe 2874-2876 — <div class="mp-note"><b>Perché qui non c'è la media a 7 giorni.</b> Le pesate sono poche e distanti 
-- righe 2889 — <div class="v-stato">Cosa conterr&agrave;: nome, dose, orario, periodo, note e l&rsquo;avviso di fin
-- righe 2906 — <div class="dperche" id="ov-p1">programma non ancora letto</div>
-- righe 2913 — <div class="dperche" id="ov-p2">logbook non ancora letto</div>
-- righe 2947 — <p class="p7-note2" id="lb-nota-b" hidden></p>
-- righe 2961-2964 — var sed=function(){return (window.BD_LB_SEED&&window.BD_LB_SEED.sedute)//[];};
-- righe 2978 — var cand=sed().filter(function(x){return x.d===dd;});
-- righe 2991 — aggiornaMappa();
-- righe 3004 — if(cnt&&(fv//fo))cnt.textContent=vis+" di "+sed().length+" sedute";
-- righe 3016 — <div id="pianificazione-viva"></div>
-- righe 3024-3027 — <h2>DB Esercizi <i id="db-conteggio-testa">551 esercizi</i></h2>
-- righe 3031-3032 — <select id="db-sel" class="db-sel"><option value="all">Tutti i distretti</option><option value="Addo
-- righe 3041-3594 — </thead><tbody id="db-body"><tr class="riga" data-n="curl cavo basso con bilancere piccolo" data-g="
-- righe 3598 — <p class="rv-nota">Nel tuo gestionale la testata dice <b>267 esercizi · 62 prehab</b>; qui ci sono i
-- righe 3611 — <p class="pr-sub">Le regole con cui le settimane salgono. Per applicare una progressione alla singol
-- righe 3621 — <div class="rv" id="rv-vivo"></div><style>.rv,.sp,.db2{display:block}
-- righe 3826-3859 — <script id="db-aggiunte-js">
-- righe 3869-3870 — </div><button class="sp-btn" id="sp-guida">Guida Specializzazione</button></div>
-- righe 3874 — (riga vuota)
-- righe 3877-3879 — <div class="v-occhiello">Programmi &middot; Curve di forza</div>
-- righe 3882-3884 — <div class="cv-card" id="cv-real" data-curva="non-calcolata">
-- righe 3887 — <section class="voce-pag" id="pag-scheletri">
-- righe 3893 — scegli le serie. Quando salvi, lo scheletro entra nella tua raccolta e da lì lo applichi a una sched
-- righe 3897-3898 — <button class="sk-tab" type="button" disabled aria-disabled="true" title="spento: i template della l
-- righe 3914-3916 — <label class="sk-check" title="C'è una sola atleta: non c'è a chi altro renderlo disponibile"><input
-- righe 3919 — <button class="sk-crea" id="sk-crea-programma" type="button" title="dallo scheletro nasce un program
-- righe 3930-3931 — <div class="sk-qh">Questionario</div>
-- righe 3941 — <section class="voce-pag" id="pag-programma-1"><div class="pg-wrap"><div id="programma-attivo"></div
-- righe 3983 — <div class="pr-acts"><button class="pr-btn" id="pr-confronta" type="button">Confronta con un altro p
-- righe 3996 — (riga vuota)
-- righe 4017 — (riga vuota)
-- righe 4024-4025 — <button class="pr-btn" id="pr-sugg" type="button" title="spento: i suggerimenti automatici non ci so
-- righe 4058 — <div class="p8-box" id="box-A"><div class="p8-head"><div><div class="p8-nome">Scheda A - Dorsali, Sp
-- righe 4069 — (riga vuota)
-- righe 4102 — (riga vuota)
-- righe 4106 — <p class="pr-mhint">I programmi salvati. La libreria degli esercizi sta nel <b>Database esercizi</b>
-- righe 4122-4123 — <div><b>Scarico</b><p>La settimana che la scheda segna come scarico tiene la tecnica e toglie volume
-- righe 4182 — </div></div></section><section class="voce-pag" id="pag-impostazioni">
-- righe 4187-4189 — <p><span class="st-badge on" id="st-sync-badge">● cloud · zona B</span></p>
-- righe 4192-4193 — <p class="st-nota" id="st-coda-nota" role="status">Sto controllando la coda locale…</p>
-- righe 4196 — <p class="st-nota" id="st-esporta-nota" role="status" hidden></p>
-- righe 4205-4209 — <div class="st-row"><span>Build</span><b id="st-ver"></b></div>
-- righe 4213-4217 — <p>Quello che questa pagina non fa ancora, e il motivo vero.</p>
-- righe 4862 — <p class="v-testo">Tutti i programmi del backup, attivo compreso: si leggono, non si modificano. Ser
-- righe 4866 — <tbody id="archivio-corpo"></tbody>
-- righe 4871 — <li>Le sedute del 2026 che non hanno un programma associato vengono dallo storico Excel, prima che l
-- righe 6019-6027 — { /* B.14l: il testo a pezzi, la data dentro uno span vero: prima il tag si
-- righe 6113 — (riga vuota)
-- righe 6115-6118 — /* Passo 39: quando uno scheletro viene riaperto dal suo elenco, qui resta il
-- righe 6125-6133 — /* PASSO 33 - il suggerimento degli scheletri leggeva la COPIA del catalogo
-- righe 6136 — var out = catalogoVivo().filter(function(e){
-- righe 6225 — (riga vuota)
-- righe 6290 — apriSug(sug, t);
-- righe 6307 — apriSug(sug, t);
-- righe 6311-6338 — /* L'elenco si apre sotto, ma se la riga è in fondo alla finestra si apre
-- righe 6341-6342 — function rinumera(){
-- righe 6352 — stato.idModificato = null;
-- righe 6357 — (riga vuota)
-- righe 6360-6408 — /* Passo 34: «Salva Scheletro» scrive nella raccolta vera (comune/vista-scheletri-pagina.js).
-- righe 6584-6586 — /* Passo 40: le tabelle dentro i pannelli hanno la loro intestazione (thead):
-- righe 6731 — "pag-database-esercizi":[["Cinquecentoquarantasei esercizi veri.","Nell'OVERLAP il pallino pieno è i
-- righe 6744 — var LABEL={"pag-dashboard":"Dashboard","pag-dati-cliente":"Dati cliente","pag-salute-recupero":"Salu
-- righe 6968 — "impostazioni":["Impostazioni","Quello che l'app sa di s\u00e9: dove salva, cosa manca, che versione
-- righe 7003 — if(navigator.userActivation&&navigator.userActivation.hasBeenActive===false)return;/* niente audio p
-- righe 7024-7092 — /* ---- ricordare la chiusura, pagina per pagina, in questa sessione ---- */
-- righe 7097-7108 — if(!esplicito&&chiusaQui()){ bub.classList.add('off'); return; }
-- righe 7114-7116 — d.setAttribute('data-s',v[2]); sistema(true);
-- righe 7130-7131 — ava.addEventListener('pointerup',function(){ if(!on)return; on=false; if(mv) sistema(); });
-- righe 7135 — if(v){ setTimeout(parla,120); setTimeout(function(){ if(!chiusaQui()) sistema(); },700); }
-- righe 7192-7196 — /* la spia «Test» (B.16a-2): un insieme solo - nascosta senza .on, visibile
-- righe 7331 — <input id="bdsw-q" type="text" placeholder="cerca un esercizio nel catalogo…" autocomplete="off">
-- righe 7703 — (riga vuota)
-- righe 7714 — (riga vuota)
-- righe 7867-7868 — <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e
-- righe 7933-7939 — #pag-programma-1 .pr-sw.off,
-- righe 8002-8038 — #pag-programma-1 .pr-shd-f{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-end
-- righe 8150-8445 — /* Passo 41/42: il pannello di «Cambia» - l'elenco dei programmi di B.
-- righe 8476 — (riga vuota)
-- righe 8503-8530 — /* ---- zebra (B.14h): un tono per esercizio, classi z-a/z-b; i due toni per
-- righe 8575 — html body #pag-programma-1 td.c-rec .rec,html body #pag-programma-1 td.c-ese .ese-name{white-space:n
-- righe 8621 — (riga vuota)
-- righe 8671-8672 — /* ---- settimane: due celle, SER e REPS affiancate (niente RM) ---- */
-- righe 8745 — html body .p7-donut .dperche{max-width:150px;text-align:center;font:500 9px/1.3 'Inter',system-ui,sa
-- righe 9024 — window.BD_LB_SEED = null; /* passo 3c: tolto il seme di esempio del logbook; le sedute vere arrivano
-- righe 9181 — ese.push('<div class="lb-ex"><b>' + sc(e.np // e.n) + '</b>' + (window.BD_LB_EXCAT && BD_LB_EXCAT[e.
-- righe 9283 — if (cont) cont.textContent = this.filtrate().length + (this.filtrate().length === 1 ? ' seduta' : ' 
-- righe 9287-9289 — for (i2 = 0; i2 < a2.length; i2++) a2[i2].textContent = (this.fonte // 'istantanea incorporata') + '
-- righe 9488 — listaModal('Confronta con un altro programma', 'Confronto tra programmi: nel mockup la vista di diff
-- righe 9493 — listaModal('Copia da un altro programma', 'I programmi della Libreria: la copia reale non è collegat
-- righe 9569-9570 — /* Passo B.20b: anche la Stampa da Compilare vive in comune/vista-programma.js
-- righe 10023 — var SEED = {config:{}, sessioni:[]};
-- righe 10038-10041 — var P_ST = window.BDPesoB ? window.BDPesoB.leggiPeso() : { stato:'non-letto', pesate:[], motivo:'il 
-- righe 10065-10068 — var P_PROF = window.BDPesoB ? window.BDPesoB.leggiProfilo(null) : { confermato:false, altezza:null, 
-- righe 10075-10105 — /* ---------- Passo 18: l'Overview conta dal programma letto e dal logbook ----------
-- righe 10108-10113 — function logbookVivo(){
-- righe 10116-10119 — function pittaOverview(){
-- righe 10122-10161 — var aderE = OV ? OV.aderenza({ sedute: LV.sedute, letto: LV.letto, motivoLogbook: LV.motivo, giorni:
-- righe 10174-10176 — var delta = (ultimo && primo) ? (ultimo.w - primo.w) : null;
-- righe 10182-10184 — {l:'Carico', v: cOk ? it(carE.serie) : '-', u: cOk ? 'serie S' + carE.settimana : '',
-- righe 10187 — return '<div class="p7-k' + (k.on ? '' : ' nd') + '"' + (k.id ? ' id="' + k.id + '"' : '') + '><div 
-- righe 10193 — PV.righe.forEach(function(r){ var v = r.serie[0]; if(!r.dist // r.dist === '-' // v === null) return
-- righe 10201-10203 — el('ov-barsn').textContent = PV.letto
-- righe 10206-10209 — /* Passo 32: disegno nelle misure vere del riquadro (prima era un 100x34
-- righe 10213-10220 — var xdi = function(i){ return 8 + i * ((W - 18) / (pesi.length - 1)); };
-- righe 10223 — el('ov-pesot').textContent = 'Andamento peso · ' + P_TESTO;
-- righe 10231-10251 — el('ov-sed').innerHTML = '<span class="p7-chip">' + (LV.letto ? 'nessuna seduta nel logbook' : LV.mo
-- righe 10254-10266 — if(el('tb-bmr') && (!P_PROF.confermato // P_PROF.mancanti.length // PESO === null)){
-- righe 10305 — bf = GRASSO === null ? ' · massa magra non registrata: Katch non calcolabile' : ' · grasso stimato '
-- righe 10356 — if(false){
-- righe 10553 — '<div class="ese-chips2">' +
-- righe 11104-11107 — /* I riquadri dell'analisi non sono in pagina (la linguetta mostra la tabella):
-- righe 11112 — kpi.innerHTML =
-- righe 11287-11296 — // Passo 30: nei campi si lascia al browser la cronologia del testo.
-- righe 11406 — (riga vuota)
-- righe 11450-11785 — <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e
+- righe 40-54 — --zebra-a: #fffafd;
+- righe 59-60 — --line: #9C7ABF;
+- righe 63-66 — --dim: #6A5478;
+- righe 81-89 — --zebra-a: #14132d;
+- righe 113-118 — /* ---- Tema chiaro: testi che stanno direttamente sul fondo lilla (non dentro una card) ----
+- righe 125 — body[data-theme="light"] .ck-sez *{color:var(--text-primary)}
+- righe 151-160 — /* ---- TENDINE: il menu nativo segue il tema (UN SOLO posto) ----
+- righe 239 — .nastro{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 12px;margin:0 58px 20px 
+- righe 621-643 — .ck-red-cla{margin-top:11px;border-top:1px solid var(--linea);padding-top:9px;display:flex;flex-dire
+- righe 825-827 — /* Passo 34: una linguetta spenta si vede che è spenta (e il motivo sta nel tooltip). */
+- righe 839-841 — /* Passo 36: qui c'era overflow:hidden - l'elenco degli esercizi, che esce sotto la
+- righe 875-878 — .sk-sug.on{display:block;z-index:90}
+- righe 894-901 — /* Passo 35: il secondo tasto - crea un programma nuovo, non tocca l'attivo. */
+- righe 906-909 — /* Passo 39: la riga che dice «stai modificando questo scheletro». */
+- righe 927 — #sk-legenda{padding:0 12px 10px;display:flex;flex-direction:column;gap:5px}
+- righe 1076-1078 — /* La guida che si apre sotto il tasto (passo 19): un riquadro di testo, niente di piu'. */
+- righe 1106 — .dc-banner[hidden]{display:none}
+- righe 1149-1151 — #pag-study-time{--st-fig-h:150px}
+- righe 1157-1169 — #pag-study-time .st-fig{flex:0 0 auto;margin:0;width:clamp(150px,32%,250px);min-height:var(--st-fig-
+- righe 1186-1190 — #pag-study-time .st-card.st-wide{flex-direction:column;padding-bottom:34px;position:relative}
+- righe 1479-1480 — .st-nota{margin:2px 0 0;font:600 11.5px/1.45 'Nunito Sans',sans-serif;color:#C7AEE2}
+- righe 1533-1654 — </style>
+- righe 1670 — var b=document.getElementById('bd-ver');if(b)b.textContent=buildVera()+' \u00b7 '+id;
+- righe 1674-1690 — /* Versione dell'app: un punto solo. Il menu qui sotto, Impostazioni -> Build e
+- righe 1696-1697 — <div class="chi">atleta<em>coach</em></div>
+- righe 1722 — <button class="voce" data-vista="programma-1" onclick="BDVAI(this.getAttribute('data-vista'),this)">
+- righe 1741 — <span style="display:inline-block;margin-top:7px;color:#8A6FA8">Versione B &middot; in prova sui tuo
+- righe 1764-1765 — <b class="db-titolo">Il consiglio di oggi</b>
+- righe 1774-1775 — <h2>Benvenuta, <i id="ck-nome">atleta</i>!</h2>
+- righe 1787-1788 — <text x="48" y="52" text-anchor="middle" \1&mdash;\2/text>
+- righe 1794-1797 — <h3>Readiness media <span class="ck-slash">-</span> <b>non registrato</b></h3>
+- righe 1802 — <div class="ck-chips"><span class="ck-chip"><em>Energia</em><b>&mdash;</b></span><span class="ck-chi
+- righe 1814 — <div class="ck-mets">            <article class="ck-met"><div class="ck-met-t"><svg class="ck-ic" vi
+- righe 1836 — <!-- ============ 4 · PESO + SONNO ============ -->
+- righe 1839-1843 — <header class="ck-h"><h4><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" s
+- righe 1863 — <div class="ck-red-num"><b data-reds-num>-</b><span class="ck-pill mute" data-reds-stato>non calcola
+- righe 1866 — <div class="ck-red-cla" data-reds-classifica></div>
+- righe 1869 — <div class="ck-dove-r"><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" str
+- righe 1873-1874 — <div class="ck-avviso"><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" str
+- righe 1892-1894 — <p data-ck-bio-sotto>check-in · scala 1-5 · non ancora letto</p></div></header>
+- righe 1904-1907 — <div class="ck-fare-tit">Nessuna decisione automatica <span class="ck-tag">motore non attivo</span><
+- righe 1986-1992 — <button class="ck-link" type="button" data-vai="riepilogo-volume">Apri analisi completa →</button>
+- righe 2011-2016 — <div class="dc-av">-</div>
+- righe 2021 — <p>Anagrafica, Anamnesi, Biofeedback e Questionari</p>
+- righe 2027 — <button class="dc-tab" data-dc="biofeedback">Biofeedback</button>
+- righe 2042-2044 — <div class="dc-banner" id="dc-banner-cognome" hidden>
+- righe 2086-2092 — <!-- Passo 25: «Domande» esce (tornerà quando ci sarà un senso), e
+- righe 2122-2123 — <div class="dc-pan" data-pan="biofeedback"><div class="dc-card"><div class="dc-vuot"><b>Biofeedback:
+- righe 2134 — <div class="sr-who"><b>atleta</b> · <span data-sr-ck>check-in non ancora letto</span> · <span data-s
+- righe 2143-2146 — <div class="sr-i" data-sr-i="sleep"><span>Sonno percepito</span><b>-</b><i>non registrato</i></div>
+- righe 2151-2159 — <div class="sr-boxh"><b data-sr-ck-tit>Check-in di oggi</b><span class="sr-legend">scala 1-5 · 5 = i
+- righe 2177 — <p class="sr-legend" style="margin:10px 0 0">RPE medio <b style="color:var(--core)" id="sr-mrpe">-</
+- righe 2185 — <p class="sr-note"><b>Nessun giudizio senza il dato.</b> RPE medio <span id="sr-nota-rpe">-</span> (
+- righe 2188 — <script>
+- righe 2211 — <div class="ms-who"><b>atleta</b> &middot; altezza, et&agrave; e sessioni non registrate: nessuna mi
+- righe 2236-2238 — <div class="ms-k"><span>BMI</span><b id="ms-bmi">-</b><i id="ms-bmih">mancano altezza e peso</i></di
+- righe 2247-2249 — <div id="ms-copy-esito" role="status"></div>
+- righe 2328 — <div id="ms-import-esito" role="status"></div>
+- righe 2339 — (riga vuota)
+- righe 2411 — var S=null;
+- righe 2419 — var S=null;
+- righe 2475-2479 — /* Passo 23: le sessioni salvate in locale si rileggono all'apertura. Prima
+- righe 2488-2490 — b.innerHTML='<i></i>Caricati dalla scheda · '+ST.sessioni.length+(ST.sessioni.length===1?' sessione'
+- righe 2515-2526 — if(q("ms-bmih")){
+- righe 2570 — '<br><span id="ms-cn">Ora: '+serie7.length+' rilevazion'+(serie7.length===1?"e":"i")+' utilizzabil'+
+- righe 2597-2601 — function report(r,txt,dove){
+- righe 2606-2611 — var corpo=h+(txt?'<p class="ms-note2">'+txt+'</p>':"");
+- righe 2697-2708 — render();
+- righe 2712-2766 — var de=q("ms-copy-esito");
+- righe 2834 — <div class="p7-note3"><b>Da dove vengono i numeri:</b> il peso dalle rilevazioni <b>della scheda del
+- righe 2845-2847 — <div class="mp-who"><b>atleta</b> · <span data-peso-profilo>altezza e età non registrate</span> · <s
+- righe 2853 — <div class="mp-boxh"><b>Andamento peso</b><span class="mp-legend">linea del peso · le pesate registr
+- righe 2859-2861 — <!-- Passo 24: la coppia «Pesate / Mesi» torna com'era. Il passo 21 l'aveva tolta
+- righe 2883-2885 — <div class="mp-note"><b>Perché qui non c'è la media a 7 giorni.</b> Le pesate sono poche e distanti 
+- righe 2898 — <div class="v-stato">Cosa conterr&agrave;: nome, dose, orario, periodo, note e l&rsquo;avviso di fin
+- righe 2915 — <div class="dperche" id="ov-p1">programma non ancora letto</div>
+- righe 2922 — <div class="dperche" id="ov-p2">logbook non ancora letto</div>
+- righe 2956 — <p class="p7-note2" id="lb-nota-b" hidden></p>
+- righe 2970-2973 — var sed=function(){return (window.BD_LB_SEED&&window.BD_LB_SEED.sedute)//[];};
+- righe 2987 — var cand=sed().filter(function(x){return x.d===dd;});
+- righe 3000 — aggiornaMappa();
+- righe 3013 — if(cnt&&(fv//fo))cnt.textContent=vis+" di "+sed().length+" sedute";
+- righe 3025 — <div id="pianificazione-viva"></div>
+- righe 3033-3036 — <h2>DB Esercizi <i id="db-conteggio-testa">551 esercizi</i></h2>
+- righe 3040-3041 — <select id="db-sel" class="db-sel"><option value="all">Tutti i distretti</option><option value="Addo
+- righe 3050-3603 — </thead><tbody id="db-body"><tr class="riga" data-n="curl cavo basso con bilancere piccolo" data-g="
+- righe 3607 — <p class="rv-nota">Nel tuo gestionale la testata dice <b>267 esercizi · 62 prehab</b>; qui ci sono i
+- righe 3620 — <p class="pr-sub">Le regole con cui le settimane salgono. Per applicare una progressione alla singol
+- righe 3630 — <div class="rv" id="rv-vivo"></div><style>.rv,.sp,.db2{display:block}
+- righe 3835-3868 — <script id="db-aggiunte-js">
+- righe 3878-3879 — </div><button class="sp-btn" id="sp-guida">Guida Specializzazione</button></div>
+- righe 3883 — (riga vuota)
+- righe 3886-3888 — <div class="v-occhiello">Programmi &middot; Curve di forza</div>
+- righe 3891-3893 — <div class="cv-card" id="cv-real" data-curva="non-calcolata">
+- righe 3896 — <section class="voce-pag" id="pag-scheletri">
+- righe 3902 — scegli le serie. Quando salvi, lo scheletro entra nella tua raccolta e da lì lo applichi a una sched
+- righe 3906-3907 — <button class="sk-tab" type="button" disabled aria-disabled="true" title="spento: i template della l
+- righe 3923-3925 — <label class="sk-check" title="C'è una sola atleta: non c'è a chi altro renderlo disponibile"><input
+- righe 3928 — <button class="sk-crea" id="sk-crea-programma" type="button" title="dallo scheletro nasce un program
+- righe 3939-3940 — <div class="sk-qh">Questionario</div>
+- righe 3950 — <section class="voce-pag" id="pag-programma-1"><div class="pg-wrap"><div id="programma-attivo"></div
+- righe 3992 — <div class="pr-acts"><button class="pr-btn" id="pr-confronta" type="button">Confronta con un altro p
+- righe 4005 — (riga vuota)
+- righe 4026 — (riga vuota)
+- righe 4033-4034 — <button class="pr-btn" id="pr-sugg" type="button" title="spento: i suggerimenti automatici non ci so
+- righe 4067 — <div class="p8-box" id="box-A"><div class="p8-head"><div><div class="p8-nome">Scheda A - Dorsali, Sp
+- righe 4078 — (riga vuota)
+- righe 4111 — (riga vuota)
+- righe 4115 — <p class="pr-mhint">I programmi salvati. La libreria degli esercizi sta nel <b>Database esercizi</b>
+- righe 4131-4132 — <div><b>Scarico</b><p>La settimana che la scheda segna come scarico tiene la tecnica e toglie volume
+- righe 4191 — </div></div></section><section class="voce-pag" id="pag-impostazioni">
+- righe 4196-4198 — <p><span class="st-badge on" id="st-sync-badge">● cloud · zona B</span></p>
+- righe 4201-4202 — <p class="st-nota" id="st-coda-nota" role="status">Sto controllando la coda locale…</p>
+- righe 4205 — <p class="st-nota" id="st-esporta-nota" role="status" hidden></p>
+- righe 4214-4218 — <div class="st-row"><span>Build</span><b id="st-ver"></b></div>
+- righe 4222-4226 — <p>Quello che questa pagina non fa ancora, e il motivo vero.</p>
+- righe 4871 — <p class="v-testo">Tutti i programmi del backup, attivo compreso: si leggono, non si modificano. Ser
+- righe 4875 — <tbody id="archivio-corpo"></tbody>
+- righe 4880 — <li>Le sedute del 2026 che non hanno un programma associato vengono dallo storico Excel, prima che l
+- righe 6028-6036 — { /* B.14l: il testo a pezzi, la data dentro uno span vero: prima il tag si
+- righe 6122 — (riga vuota)
+- righe 6124-6127 — /* Passo 39: quando uno scheletro viene riaperto dal suo elenco, qui resta il
+- righe 6134-6142 — /* PASSO 33 - il suggerimento degli scheletri leggeva la COPIA del catalogo
+- righe 6145 — var out = catalogoVivo().filter(function(e){
+- righe 6234 — (riga vuota)
+- righe 6299 — apriSug(sug, t);
+- righe 6316 — apriSug(sug, t);
+- righe 6320-6347 — /* L'elenco si apre sotto, ma se la riga è in fondo alla finestra si apre
+- righe 6350-6351 — function rinumera(){
+- righe 6361 — stato.idModificato = null;
+- righe 6366 — (riga vuota)
+- righe 6369-6417 — /* Passo 34: «Salva Scheletro» scrive nella raccolta vera (comune/vista-scheletri-pagina.js).
+- righe 6593-6595 — /* Passo 40: le tabelle dentro i pannelli hanno la loro intestazione (thead):
+- righe 6740 — "pag-database-esercizi":[["Cinquecentoquarantasei esercizi veri.","Nell'OVERLAP il pallino pieno è i
+- righe 6753 — var LABEL={"pag-dashboard":"Dashboard","pag-dati-cliente":"Dati cliente","pag-salute-recupero":"Salu
+- righe 6977 — "impostazioni":["Impostazioni","Quello che l'app sa di s\u00e9: dove salva, cosa manca, che versione
+- righe 7012 — if(navigator.userActivation&&navigator.userActivation.hasBeenActive===false)return;/* niente audio p
+- righe 7033-7101 — /* ---- ricordare la chiusura, pagina per pagina, in questa sessione ---- */
+- righe 7106-7117 — if(!esplicito&&chiusaQui()){ bub.classList.add('off'); return; }
+- righe 7123-7125 — d.setAttribute('data-s',v[2]); sistema(true);
+- righe 7139-7140 — ava.addEventListener('pointerup',function(){ if(!on)return; on=false; if(mv) sistema(); });
+- righe 7144 — if(v){ setTimeout(parla,120); setTimeout(function(){ if(!chiusaQui()) sistema(); },700); }
+- righe 7201-7205 — /* la spia «Test» (B.16a-2): un insieme solo - nascosta senza .on, visibile
+- righe 7340 — <input id="bdsw-q" type="text" placeholder="cerca un esercizio nel catalogo…" autocomplete="off">
+- righe 7712 — (riga vuota)
+- righe 7723 — (riga vuota)
+- righe 7876-7877 — <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e
+- righe 7942-7948 — #pag-programma-1 .pr-sw.off,
+- righe 8011-8047 — #pag-programma-1 .pr-shd-f{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-end
+- righe 8159-8454 — /* Passo 41/42: il pannello di «Cambia» - l'elenco dei programmi di B.
+- righe 8485 — (riga vuota)
+- righe 8512-8539 — /* ---- zebra (B.14h): un tono per esercizio, classi z-a/z-b; i due toni per
+- righe 8584 — html body #pag-programma-1 td.c-rec .rec,html body #pag-programma-1 td.c-ese .ese-name{white-space:n
+- righe 8630 — (riga vuota)
+- righe 8680-8681 — /* ---- settimane: due celle, SER e REPS affiancate (niente RM) ---- */
+- righe 8754 — html body .p7-donut .dperche{max-width:150px;text-align:center;font:500 9px/1.3 'Inter',system-ui,sa
+- righe 9033 — window.BD_LB_SEED = null; /* passo 3c: tolto il seme di esempio del logbook; le sedute vere arrivano
+- righe 9190 — ese.push('<div class="lb-ex"><b>' + sc(e.np // e.n) + '</b>' + (window.BD_LB_EXCAT && BD_LB_EXCAT[e.
+- righe 9292 — if (cont) cont.textContent = this.filtrate().length + (this.filtrate().length === 1 ? ' seduta' : ' 
+- righe 9296-9298 — for (i2 = 0; i2 < a2.length; i2++) a2[i2].textContent = (this.fonte // 'istantanea incorporata') + '
+- righe 9497 — listaModal('Confronta con un altro programma', 'Confronto tra programmi: nel mockup la vista di diff
+- righe 9502 — listaModal('Copia da un altro programma', 'I programmi della Libreria: la copia reale non è collegat
+- righe 9578-9579 — /* Passo B.20b: anche la Stampa da Compilare vive in comune/vista-programma.js
+- righe 10032 — var SEED = {config:{}, sessioni:[]};
+- righe 10047-10050 — var P_ST = window.BDPesoB ? window.BDPesoB.leggiPeso() : { stato:'non-letto', pesate:[], motivo:'il 
+- righe 10074-10077 — var P_PROF = window.BDPesoB ? window.BDPesoB.leggiProfilo(null) : { confermato:false, altezza:null, 
+- righe 10084-10114 — /* ---------- Passo 18: l'Overview conta dal programma letto e dal logbook ----------
+- righe 10117-10122 — function logbookVivo(){
+- righe 10125-10128 — function pittaOverview(){
+- righe 10131-10170 — var aderE = OV ? OV.aderenza({ sedute: LV.sedute, letto: LV.letto, motivoLogbook: LV.motivo, giorni:
+- righe 10183-10185 — var delta = (ultimo && primo) ? (ultimo.w - primo.w) : null;
+- righe 10191-10193 — {l:'Carico', v: cOk ? it(carE.serie) : '-', u: cOk ? 'serie S' + carE.settimana : '',
+- righe 10196 — return '<div class="p7-k' + (k.on ? '' : ' nd') + '"' + (k.id ? ' id="' + k.id + '"' : '') + '><div 
+- righe 10202 — PV.righe.forEach(function(r){ var v = r.serie[0]; if(!r.dist // r.dist === '-' // v === null) return
+- righe 10210-10212 — el('ov-barsn').textContent = PV.letto
+- righe 10215-10218 — /* Passo 32: disegno nelle misure vere del riquadro (prima era un 100x34
+- righe 10222-10229 — var xdi = function(i){ return 8 + i * ((W - 18) / (pesi.length - 1)); };
+- righe 10232 — el('ov-pesot').textContent = 'Andamento peso · ' + P_TESTO;
+- righe 10240-10260 — el('ov-sed').innerHTML = '<span class="p7-chip">' + (LV.letto ? 'nessuna seduta nel logbook' : LV.mo
+- righe 10263-10275 — if(el('tb-bmr') && (!P_PROF.confermato // P_PROF.mancanti.length // PESO === null)){
+- righe 10314 — bf = GRASSO === null ? ' · massa magra non registrata: Katch non calcolabile' : ' · grasso stimato '
+- righe 10365 — if(false){
+- righe 10562 — '<div class="ese-chips2">' +
+- righe 11113-11116 — /* I riquadri dell'analisi non sono in pagina (la linguetta mostra la tabella):
+- righe 11121 — kpi.innerHTML =
+- righe 11296-11305 — // Passo 30: nei campi si lascia al browser la cronologia del testo.
+- righe 11415 — (riga vuota)
+- righe 11459-11794 — <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e
 
 ### Cosa è cambiato, per passi (prosa, non blocchi)
 
@@ -253,3 +257,5 @@ Una riga per blocco: il numero di riga (o l'intervallo) in `desktop/index.html` 
 - **Passo 23 (giro di controllo, primo blocco)** — le voci che si potevano correggere senza decidere niente di nuovo, una per una. (1) Il nastro non dice più «35 esercizi» dal costruttore d'esempio del v31: conta gli esercizi del programma aperto (lo stesso numero della carta, «1 scheda · 6 esercizi») e, senza programma, dice che non c'è; la data dell'ultima seduta resta quella vera del logbook. (2) «Compila / Modifica» in Dati cliente → Anamnesi non è più muto: apre la riga «Patologie o infortuni», le mette il fuoco e lo dice nella riga d'avviso; non scrive niente da sé. (3) «Importa» e «Copia i dati (JSON)» di Misure scrivono l'esito DOVE SI GUARDA: accanto al tasto e nella riga di stato (prima finiva nella linguetta Misure, nascosta); l'errore del JSON e il rifiuto degli appunti si leggono anche loro lì. (4) Il Database esercizi usa il catalogo condiviso col selettore: i dieci doppioni da codifica (il simbolo ° letto come «Â°») sono uniti, 186 → **176** voci, e restano come alias nel riconoscimento; la tabella è rigenerata dal catalogo, con i sette esercizi del passo 20 che prima mancavano (senza BS/TUT, dichiarato nella riga). (5) La settimana del blocco è UNA funzione, `comune/settimana-blocco.js`, usata da Dashboard, Overview e Pianificazione: le tre dicono «settimana 8 di 8» (o la stessa frase col motivo quando i dati mancano). (6) Archivio: Sedute e Ultima leggono lo stesso logbook dell'Overview (una seduta si attribuisce a un programma solo se il codice della scheda è di un programma solo) — 1 e 26/10/2026, non più «non registrato»; quelle non attribuibili restano fuori e la nota lo dice. (7) Impostazioni mostra la build vera di `app-config-b.js` e conta schede ed esercizi dai dati; «Alice Clemente» scritto a mano in cinque punti (barra laterale, Dati cliente, Salute, Misure, Monitor peso) ora viene dall'account e dall'anagrafica: senza cognome nel profilo si legge solo «Alice». (9) La nota da sviluppatori nell'Overview è una frase per l'utente: «1 seduta letta dal logbook; il diario non è collegato». (12) Il BMI dice QUALE dato manca (con il peso e senza altezza: «manca l'altezza»), e «SESSIONI» è diventato «Sessioni di plicometria». Minori: «Suggerimenti: non disponibili» col perché nel titolo, il pannello «Applica progressione» si chiude con Esc, i singolari («1 seduta», «1 sessione»), e «Confronta con un altro programma» / «Copia da un altro programma» scritti interi. Mascotte, fumetto, Study time e lampadina restano al blocco dopo (impaginazione da guardare insieme). I dieci doppioni uniti nel catalogo (copia rovinata dalla codifica → nome tenuto): «Alzata laterale su panca inclinata 30Â°» → «Alzata laterale su panca inclinata 30°»; «Alzate laterali + alzate frontali panca 70Â°» → «… 70°»; «Crunch gambe 90Â°» → «Crunch gambe 90°»; «Curls martello panca inlinata 45Â°» → «… 45°»; «Curls panca 45Â°» → «Curls panca 45°»; «French press panca 40Â°» → «French press panca 40°»; «Military al multypower panca70Â°» → «… panca70°»; «Pressa 45Â°» → «Pressa 45°»; «Pressa45Â° piedi alti schienale chiuso» → «Pressa45° piedi alti schienale chiuso»; «Rematore manubri panca 30Â°» → «Rematore manubri panca 30°».
 
 - **Passo 32 — il catalogo si prende gli esercizi di Barbell Diva A** — dal backup di A (587 record) entrano **370 esercizi** che B non aveva, con il distretto preso dai muscoli del record, dal distretto che A scrive, o dal nome (parole di palestra, non la ricerca grezza: «lat» dentro «laterali» avrebbe dato Dorsali a tutte le alzate laterali). I nomi sono puliti (niente underscore) e in ordine alfabetico; le 176 voci di prima non cambiano nome né distretto. Restano fuori **31 nomi** senza un distretto riconoscibile (o con due esercizi in una riga) e **19 righe** che non sono esercizi (2 frasi, 1 segnaposto, 16 nomi di WOD). Il catalogo passa da 176 a **546**. Le 370 righe nuove non stanno nel DOM all'avvio: stanno nel blocco `#db-aggiunte` e la tabella le prende la prima volta che si apre **Database esercizi** (la guardia 183 le confronta nome per nome); il filtro per distretto guadagna «Adduttori» e «Attivazione». Le articolazioni dei nuovi non sono inventate: le voci che non hanno una riga nella tabella di Alice escono «non mappate», senza punti (guardia 129 aggiornata). Il diff col v31 ha superato 1 MB e `execFileSync` lo troncava: `maxBuffer` alzato nella guardia 42 e in `rigenera-blocchi`.
+
+- **Tema chiaro, build b0.82 (passo 38 della serie b0.8x) — i colori di Barbell Diva A, non i neri del passo 36** — Alice: «le scritte sono troppo nere e lo sfondo si è un po' scurito». Il gradiente lilla resta quello di prima (è identico al suo mockup, stop per stop): era il nero dei testi e dei fili a farlo sembrare cupo. I quattro grigi del tema chiaro tornano ai valori del mockup — secondari `#4A3364` (erano `#705b82`, 2,9:1), `--dim #6A5478`, `--line #9C7ABF`, `--line-soft #DFCFEE` — insieme all'ombra morbida del mockup (`0 18px 44px rgba(78,37,111,.16)`), che con i 60px al 18% di prima scuriva gli spazi fra le carte. Il testo principale resta il viola profondo `#241238`: via i `#170a26` di `desktop/index.html` e i `#25103A`/`#2E1246`/`#3A1660`/`#4A2468`/`#4A1F72`/`#3D1A5C` del passo 36, sostituiti da `var(--text-primary)`, `var(--text-secondary)` e `var(--dim)` secondo il fondo vero (sul lilla passa solo il viola profondo; dentro le carte i secondari fanno 10,4:1 e le didascalie 6,4:1). I fili delle tabelle restano chiari (`--line-soft`), il bordo `#9C7ABF` resta ai controlli come nel mockup. La guardia 185.5 ora scioglie i `var()` e controlla i nuovi punti; 185.6 e la nuova guardia 186 pretendono che nessun testo del tema chiaro sia più scuro di `#241238` e che i token del chiaro siano quelli del mockup, uno per uno. Il tema scuro non è stato toccato.

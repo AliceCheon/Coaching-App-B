@@ -46,18 +46,24 @@ body[data-theme="light"] {
   --sup-cornice-a: #D6247F;
   --sup-cornice-b: #7A3FD1;
   --sup-cornice-alone: rgba(214, 36, 127, 0.14);
-  --text-secondary: #705b82;
-  --border-soft: rgba(105, 55, 145, .18);
+  /* passo 38 — i quattro grigi del chiaro, presi dal mockup di Alice:
+   * secondari #4A3364 (erano #705b82, 2,9:1 sul lilla), --dim #6A5478
+   * (era #88749a, 2,1:1), fili #9C7ABF e #DFCFEE (erano quasi invisibili).
+   * Il testo principale resta #241238: viola molto scuro, non nero. */
+  --text-secondary: #4A3364;
+  --border-soft: var(--line-soft);
   --bg: var(--bg-main);
   --phone: var(--bg-secondary);
   --card: var(--surface);
   --card-2: var(--surface-raised);
-  --line: rgba(107, 58, 145, .18);
-  --line-soft: rgba(84, 43, 116, .10);
+  --line: #9C7ABF;
+  --line-soft: #DFCFEE;
   --text: var(--text-primary);
   --muted: var(--text-secondary);
-  --dim: #88749a;
-  --shadow: 0 22px 60px rgba(78, 37, 111, .18), 0 3px 14px rgba(78, 37, 111, .08);
+  --dim: #6A5478;
+  /* ombra morbida come nel mockup: la vecchia (60px, .18) scuriva il lilla
+   * negli spazi fra le carte e faceva sembrare tutto il fondo più cupo. */
+  --shadow: 0 18px 44px rgba(78, 37, 111, .16), 0 2px 8px rgba(78, 37, 111, .07);
   color: var(--text-primary);
   background:
     radial-gradient(circle at 8% 4%,  rgba(104, 49, 174, .34), transparent 28%),
@@ -104,16 +110,19 @@ body[data-theme="dark"] {
 body[data-theme="light"] .coach-program-day { background: #fff; color: #281738; }
 body[data-theme="light"] .coach-set-group-header td { background: linear-gradient(90deg, #ead8ff, #fff0f8); }
 
-/* ---- Tema chiaro: testi che stanno direttamente sul fondo lilla (non dentro una card) ---- */
-body[data-theme="light"] .pg-tit{background:none;color:#170a26;-webkit-text-fill-color:currentColor}
-body[data-theme="light"] .ck-testa h2{color:#170a26}
+/* ---- Tema chiaro: testi che stanno direttamente sul fondo lilla (non dentro una card) ----
+ * Passo 38: erano #170a26 (quasi nero, e Alice li ha visti «troppo neri»).
+ * Ora sono il viola profondo del mockup, --text-primary #241238: sul punto
+ * più scuro del gradiente fa 4,5:1, il minimo per il testo piccolo. */
+body[data-theme="light"] .pg-tit{background:none;color:var(--text-primary);-webkit-text-fill-color:currentColor}
+body[data-theme="light"] .ck-testa h2{color:var(--text-primary)}
 body[data-theme="light"] .p8-nome{background:linear-gradient(92deg,#b01b6b,#8b3bd6 60%,#ff2d95);-webkit-background-clip:text;background-clip:text;color:transparent}
 body[data-theme="light"] .pg-sub,
 body[data-theme="light"] .ck-testa p,
 body[data-theme="light"] .ck-testa h2 i,
 body[data-theme="light"] .ck-testa .sep,
 body[data-theme="light"] .ck-sez,
-body[data-theme="light"] .ck-sez *{color:#170a26}
+body[data-theme="light"] .ck-sez *{color:var(--text-primary)}
 
 /* ============================================================
    VALORI CALCOLATI DAL BROWSER (la verità da raggiungere)
@@ -11448,7 +11457,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b0.81-passo36-37-correzioni-e-articolazioni"></script>
+<script src="../app-config-b.js?v=b0.82-passo38-tema-chiaro-come-A"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -11781,7 +11790,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./app-v31.js?v=b0.81-passo36-37-correzioni-e-articolazioni"></script>
+<script type="module" src="./app-v31.js?v=b0.82-passo38-tema-chiaro-come-A"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 </body>
 </html>

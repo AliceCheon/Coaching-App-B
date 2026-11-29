@@ -902,67 +902,90 @@ body[data-theme="light"] .pr-arrivo{color:#7b4bbf;border-color:#7b4bbf;opacity:1
 #pag-progressioni .pr-card .pr-esempio{margin:0;font-size:10.5px;line-height:1.45;color:var(--lav)}
 #pag-progressioni .pr-libbar .pr-btn{margin-left:auto}
 
-/* ---------- passo 36 — il tema chiaro, i testi che si leggevano male -------
- * Alice (28/11/2026): «aggiustare tema chiaro, alcuni testi sono troppo chiari
- * rispetto allo sfondo», con due schermate (Progressioni e Pianificazione).
- * Il problema non è il testo principale — quello è scuro — ma i testi
- * SECONDARI che stanno direttamente sul gradiente lilla o sulle carte chiare:
- * occhielli, sottotitoli, righe di aiuto, pastiglie di conteggio, etichette
- * piccole dentro le carte, intestazioni della tabella.
+/* ---------- passo 38 — il tema chiaro come Barbell Diva A e il mockup ------
+ * Alice (29/11/2026): «non mi piace il tema chiaro, le scritte sono troppo
+ * nere e lo sfondo si è un po' scurito», con tre schermate della sua app vera
+ * (Barbell Diva A) e il mockup che le piace.
  *
- * Qui si cambia SOLO il colore del testo nel tema chiaro. Il gradiente non si
- * tocca (piace), il tema scuro nemmeno, le dimensioni nemmeno. I valori sono
- * scelti col contrasto WCAG misurato sul fondo vero: la guardia 185 li
- * ricalcola (4,5:1 per il testo normale, 3:1 per il grande) sulle tinte
- * campionate dalle schermate di Alice. */
+ * Il passo 36 aveva ragione sul problema (i testi secondari erano troppo
+ * chiari) ma l'ha risolto col nero: #25103A, #2E1246, #3A1660, #4A2468,
+ * #170a26 — praticamente neri, e su una pagina tutta lilla fanno l'effetto
+ * «spento». Qui i colori sono quelli del mockup, non nuovi:
+ *   testo principale  var(--text-primary) = #241238  (viola molto scuro)
+ *   secondari         var(--text-secondary) = #4A3364
+ *   didascalie        var(--dim) = #6A5478
+ * Nessun testo del tema chiaro è più scuro di #241238, e la guardia 186 lo
+ * ricalcola insieme al contrasto minimo (4,5:1 normale, 3:1 grande).
+ *
+ * Regola di scelta, per chi verrà dopo: sul gradiente lilla passa solo il
+ * viola profondo — secondari e didascalie lì non arrivano a 4,5:1; dentro le
+ * carte chiare, sì (10:1 e 6,4:1). */
 
-/* Testo che sta sul gradiente (il punto più scuro misurato è #9870cb) */
+/* Sul gradiente: sempre il viola profondo (fondo più scuro #9870cb → 4,5:1) */
 body[data-theme="light"] .v-occhiello,
 body[data-theme="light"] #pag-progressioni .pr-occhiello,
 body[data-theme="light"] #pag-progressioni .pr-libn,
 body[data-theme="light"] #pag-progressioni .pr-sub,
 body[data-theme="light"] #pag-progressioni .pr-libhint {
-  color: #25103A;
+  color: var(--text-primary);
 }
 
-/* L'occhiello della Pianificazione è rosa: sul lilla resta rosa, ma profondo */
-body[data-theme="light"] .pz-oc { color: #4F1230; }
+/* L'occhiello della Pianificazione è rosa: sul lilla resta rosa, non nero */
+body[data-theme="light"] .pz-oc { color: #5F1436; }
 
 /* Le etichette piccole delle carte KPI: sul lilla valgono come testo normale */
 body[data-theme="light"] .ck-met-t,
 body[data-theme="light"] .ck-met-u,
-body[data-theme="light"] .ck-met-n { color: #2E1246; }
+body[data-theme="light"] .ck-met-n { color: var(--text-primary); }
 
-/* Intestazioni e numeri della tabella del prospetto (sono su carta chiara) */
+/* Intestazioni della tabella del prospetto: sono su carta chiara, quindi
+ * possono stare sul tono delle didascalie del mockup. */
 body[data-theme="light"] .pz-intestazione .pz-giorno,
 body[data-theme="light"] .pz-intestazione .pz-sett,
 body[data-theme="light"] .pz-intestazione .pz-conteggio,
+body[data-theme="light"] .pz-donut-lab { color: var(--dim); }
 body[data-theme="light"] .pz-sett,
-body[data-theme="light"] .pz-conteggio,
-body[data-theme="light"] .pz-donut-lab { color: #3A1660; }
-body[data-theme="light"] .pz-riga.vuota .pz-sett { color: #4A2468; opacity: 1; }
-body[data-theme="light"] .pz-cella.vuota { color: #5B3E73; opacity: .82; }
+body[data-theme="light"] .pz-conteggio { color: var(--text-secondary); }
+body[data-theme="light"] .pz-riga.vuota .pz-sett { color: var(--dim); opacity: 1; }
+body[data-theme="light"] .pz-cella.vuota { color: var(--dim); opacity: 1; }
 body[data-theme="light"] .pz-pillola,
-body[data-theme="light"] .pz-manca-r span { color: #3A1660; }
+body[data-theme="light"] .pz-manca-r span { color: var(--text-primary); }
 
 /* Le carte della libreria Progressioni: descrizioni e riga d'esempio */
-body[data-theme="light"] #pag-progressioni .pr-card p { color: #3A1660; }
-body[data-theme="light"] #pag-progressioni .pr-card .pr-esempio { color: #4A1F72; }
-body[data-theme="light"] #pag-progressioni .pr-card h3 span { color: #3A1660; border-color: rgba(58, 22, 96, .42); }
-body[data-theme="light"] #pag-progressioni .pr-card .pr-cmeta { color: #4A2468; }
+body[data-theme="light"] #pag-progressioni .pr-card p { color: var(--text-secondary); }
+body[data-theme="light"] #pag-progressioni .pr-card .pr-esempio { color: var(--dim); }
+body[data-theme="light"] #pag-progressioni .pr-card h3 span { color: var(--text-secondary); border-color: var(--line); }
+body[data-theme="light"] #pag-progressioni .pr-card .pr-cmeta { color: var(--dim); }
 
-/* I fili delle carte: un po' più presenti, senza cambiare tinta */
+/* I fili delle carte: quelli morbidi del mockup (#DFCFEE), non righe scure */
 body[data-theme="light"] #pag-progressioni .pr-card,
 body[data-theme="light"] .ck-met,
-body[data-theme="light"] .pz-prospetto { border-color: rgba(58, 22, 96, .26); }
-body[data-theme="light"] .pz-intestazione { border-bottom-color: rgba(58, 22, 96, .34); }
+body[data-theme="light"] .pz-prospetto { border-color: var(--line-soft); }
+body[data-theme="light"] .pz-intestazione { border-bottom-color: var(--line); }
 
-/* ---------- passo 36 — Study time nel tema chiaro -------------------------
+/* I fili delle TABELLE restano chiari: il #9C7ABF pieno serve ai controlli
+ * (campi, pastiglie, tasti), dove nel mockup --line borda i bottoni; come
+ * griglia di tabella farebbe il reticolo scuro che Alice non vuole. */
+body[data-theme="light"] .prog-table th,
+body[data-theme="light"] .prog-table td,
+body[data-theme="light"] .ck-giorn li { border-color: var(--line-soft); }
+body[data-theme="light"] .p8-scroll,
+body[data-theme="light"] .p8-box { border-color: var(--line-soft); }
+body[data-theme="light"] .pz-cella.vuota { border-color: var(--line-soft); }
+/* Le due regole della tabella del Programma stanno in index.html con
+ * specificità alta (html body #pag-programma-1 …): qui la stessa forma. */
+body[data-theme="light"] #pag-programma-1 .p8-tab tbody tr.p8-r td,
+body[data-theme="light"] #pag-programma-1 .p8-tab thead th,
+body[data-theme="light"] #pag-programma-1 .p8-tab tbody td {
+  border-color: var(--line-soft);
+}
+
+/* ---------- Study time nel tema chiaro -----------------------------------
  * I numeri grandi delle cinque stanze erano lilla su carta bianca (1,9:1) e
  * il paragrafo d'apertura lilla sul gradiente (1,5:1): si leggevano male. Il
  * lilla resta il colore delle stanze, ma più profondo; il testo sul gradiente
- * va nel prugna scuro. */
+ * va nel viola profondo del mockup. */
 body[data-theme="light"] #pag-study-time .st-kpi b { color: #7A3FD1; }
-body[data-theme="light"] #pag-study-time .st-intro { color: #3D1A5C; }
-body[data-theme="light"] #pag-study-time .st-h3 { color: #25103A; }
-body[data-theme="light"] #pag-study-time .st-kpi > div { border-color: rgba(58, 22, 96, .26); }
+body[data-theme="light"] #pag-study-time .st-intro { color: var(--text-primary); }
+body[data-theme="light"] #pag-study-time .st-h3 { color: var(--text-primary); }
+body[data-theme="light"] #pag-study-time .st-kpi > div { border-color: var(--line-soft); }
