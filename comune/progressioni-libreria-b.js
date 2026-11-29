@@ -36,8 +36,130 @@ export const TIPO_DOCUMENTO = "progressione";
 export const TIPO_VOCE = "progressioni-libreria";
 export const TIPO_VOCE_MIGRAZIONE = "progressioni-libreria-migrazione";
 
+/* 29/11/2026 — le FORMULE del v31 che Alice non usa si possono togliere di
+ * mezzo. Non si cancellano: sono ricette dell'app, uguali per tutti. Si
+ * segnano come nascoste, e l'elenco delle nascoste vive in un documento DENTRO
+ * la stessa raccolta `progressioni` (regola gia' pubblicata: nessuna regola
+ * Firestore nuova):
+ *
+ *   id: "preferenze-libreria"
+ *   { tipo: "preferenze", id, versione, nascoste: ["linear-load", ...],
+ *     aggiornatoIl }
+ *
+ * L'app legge tutta la raccolta: quel documento NON e' una progressione e va
+ * escluso ovunque (lettura, unione, migrazione), altrimenti comparirebbe come
+ * una custom senza settimane. */
+export const TIPO_PREFERENZE = "preferenze";
+export const ID_PREFERENZE = "preferenze-libreria";
+export const TIPO_VOCE_PREFERENZE = "progressioni-preferenze";
+
 function testo(valore) {
   return valore == null ? "" : String(valore).trim();
+}
+
+/* Il documento delle preferenze? Si riconosce dal tipo e, in mancanza di tipo,
+ * dall'id: un documento scritto da una versione precedente non deve passare
+ * per una progressione. */
+export function ePreferenze(documento) {
+  const d = documento || {};
+  const dati = d.dati && typeof d.dati === "object" ? d.dati : d;
+  if (!dati || typeof dati !== "object") return false;
+  if (testo(dati.tipo) === TIPO_PREFERENZE) return true;
+  const id = d.id != null ? d.id : dati.id;
+  return testo(id) === ID_PREFERENZE;
+}
+
+/* Solo le progressioni: i documenti di servizio (le preferenze) si lasciano
+ * fuori. */
+function soloProgressioni(documenti) {
+  return (Array.isArray(documenti) ? documenti : []).filter((d) => d && !ePreferenze(d));
+}
+
+/* Le preferenze della libreria lette dalla raccolta: quali formule sono
+ * nascoste, con la versione del documento (serve a scrivere senza
+ * sovrascrivere una modifica fatta nel frattempo). */
+export function preferenzeLibreria(documenti) {
+  const doc = (Array.isArray(documenti) ? documenti : []).filter((d) => d && ePreferenze(d))[0] || null;
+  const dati = doc && doc.dati && typeof doc.dati === "object" ? doc.dati : {};
+  const viste = Object.create(null);
+  const nascoste = [];
+  (Array.isArray(dati.nascoste) ? dati.nascoste : []).forEach((x) => {
+    const id = testo(x);
+    if (!id || viste[id]) return;
+    viste[id] = true;
+    nascoste.push(id);
+  });
+  return {
+    presente: Boolean(doc),
+    nascoste: nascoste,
+    versione: Number(dati.versione) || 0,
+    aggiornatoIl: testo(dati.aggiornatoIl)
+  };
+}
+
+/* Il documento delle preferenze. La versione la mette la scrittura
+ * (`salvaProgressioneConVersione`), come per ogni altra voce della raccolta. */
+export function documentoPreferenze(nascoste, opzioni) {
+  const o = opzioni || {};
+  const quando = testo(o.quando) || new Date().toISOString();
+  const viste = Object.create(null);
+  const elenco = [];
+  (Array.isArray(nascoste) ? nascoste : []).forEach((x) => {
+    const id = testo(x);
+    if (!id || viste[id]) return;
+    viste[id] = true;
+    elenco.push(id);
+  });
+  return {
+    tipo: TIPO_PREFERENZE,
+    id: ID_PREFERENZE,
+    nascoste: elenco,
+    aggiornatoIl: quando
+  };
+}
+
+/* Nascondere una formula (o piu' d'una) e riportarle tutte indietro. Funzioni
+ * pure: l'elenco che torna e' quello che si scrive. */
+export function nascondiFormule(nascoste, ids) {
+  const elenco = (Array.isArray(nascoste) ? nascoste : []).map(testo).filter(Boolean);
+  (Array.isArray(ids) ? ids : [ids]).forEach((x) => {
+    const id = testo(x);
+    if (id && elenco.indexOf(id) === -1) elenco.push(id);
+  });
+  return elenco;
+}
+
+export function ripristinaFormule() {
+  return [];
+}
+
+/* L'elenco delle voci senza le formule nascoste: le custom non si toccano mai
+ * (si nascondono solo le formule del v31, che hanno un id proprio). */
+export function applicaNascoste(voci, nascoste) {
+  const presi = Object.create(null);
+  (Array.isArray(nascoste) ? nascoste : []).forEach((x) => { presi[testo(x)] = true; });
+  return (Array.isArray(voci) ? voci : []).filter((v) => {
+    if (!v || String(v.tipo || "") !== "formula") return true;
+    return !presi[testo(v.id)];
+  });
+}
+
+/* Quante voci di questo elenco sono davvero nascoste: serve alla barra per non
+ * dire «1 formula nascosta» quando quell'id non c'e' piu'. */
+export function nascostePresenti(voci, nascoste) {
+  const idDelleVoci = Object.create(null);
+  (Array.isArray(voci) ? voci : []).forEach((v) => {
+    if (v && String(v.tipo || "") === "formula") idDelleVoci[testo(v.id)] = true;
+  });
+  const visti = Object.create(null);
+  let quante = 0;
+  (Array.isArray(nascoste) ? nascoste : []).forEach((x) => {
+    const id = testo(x);
+    if (!id || visti[id] || !idDelleVoci[id]) return;
+    visti[id] = true;
+    quante += 1;
+  });
+  return quante;
 }
 
 /* Una voce come la conoscono pagina e pannello: otto settimane sempre. */
@@ -63,7 +185,7 @@ export function chiaveVoce(v) {
  * versione resta accanto alla voce: serve a scrivere senza sovrascrivere una
  * modifica fatta nel frattempo. */
 export function elencoLibreria(documenti) {
-  const righe = (Array.isArray(documenti) ? documenti : [])
+  const righe = soloProgressioni(documenti)
     .filter((d) => d && d.dati && typeof d.dati === "object")
     .map((d) => {
       const dati = d.dati || {};
@@ -108,7 +230,12 @@ export function elencoVecchie(programmi) {
  * state copiate. Una voce con lo stesso nome e le stesse settimane di una gia'
  * in raccolta non si mostra due volte. */
 export function unisciSenzaDoppioni(libreria, vecchie) {
-  const fuori = (Array.isArray(libreria) ? libreria : []).map(copiaVoce);
+  /* Anche se qualcuno passasse la raccolta GREZZA, il documento delle
+   * preferenze non e' una progressione: senza questo filtro diventerebbe una
+   * custom senza settimane e senza nome. */
+  const fuori = (Array.isArray(libreria) ? libreria : [])
+    .filter((v) => v && !ePreferenze(v) && testo(v.id) !== ID_PREFERENZE && String(v.tipo || "") !== TIPO_PREFERENZE)
+    .map(copiaVoce);
   const visti = Object.create(null);
   fuori.forEach((v) => { visti[chiaveVoce(v)] = true; });
   (Array.isArray(vecchie) ? vecchie : []).forEach((v) => {
@@ -175,10 +302,12 @@ export function pianoMigrazione(programmi, libreria, opzioni) {
   const quando = testo(o.quando) || new Date().toISOString();
   const contenuti = Object.create(null);
   const idPresi = Object.create(null);
-  (Array.isArray(libreria) ? libreria : []).forEach((v) => {
-    contenuti[chiaveVoce(v)] = true;
-    if (testo(v.id)) idPresi[testo(v.id)] = true;
-  });
+  (Array.isArray(libreria) ? libreria : [])
+    .filter((v) => v && !ePreferenze(v) && String(v.tipo || "") !== TIPO_PREFERENZE)
+    .forEach((v) => {
+      contenuti[chiaveVoce(v)] = true;
+      if (testo(v.id)) idPresi[testo(v.id)] = true;
+    });
   const copie = [];
   const daPulire = [];
   let trovate = 0;
@@ -230,10 +359,12 @@ export function cambiaLibreria(elenco, richiesta, opzioni) {
   const o = opzioni || {};
   const quando = testo(o.quando) || new Date().toISOString();
   const azione = testo(r.azione);
-  const prima = (Array.isArray(elenco) ? elenco : []).map((v) => Object.assign(copiaVoce(v), {
-    versione: Number(v && v.versione) || 0,
-    creatoIl: testo(v && v.creatoIl)
-  }));
+  const prima = (Array.isArray(elenco) ? elenco : [])
+    .filter((v) => v && !ePreferenze(v) && String(v.tipo || "") !== TIPO_PREFERENZE)
+    .map((v) => Object.assign(copiaVoce(v), {
+      versione: Number(v && v.versione) || 0,
+      creatoIl: testo(v && v.creatoIl)
+    }));
   const trova = (id) => prima.filter((v) => v.id === testo(id))[0] || null;
   let bersaglio = null;
   if (azione === "settimane" || azione === "rinomina" || azione === "elimina") {
@@ -327,11 +458,15 @@ export function cambiaLibreria(elenco, richiesta, opzioni) {
 export function pianoAnnulla(prima, attuale, opzioni) {
   const o = opzioni || {};
   const quando = testo(o.quando) || new Date().toISOString();
-  const volute = (Array.isArray(prima) ? prima : []).map(copiaVoce).filter((v) => v.id);
-  const adesso = (Array.isArray(attuale) ? attuale : []).map((v) => Object.assign(copiaVoce(v), {
-    versione: Number(v && v.versione) || 0,
-    creatoIl: testo(v && v.creatoIl)
-  }));
+  const volute = (Array.isArray(prima) ? prima : [])
+    .filter((v) => v && !ePreferenze(v) && String(v.tipo || "") !== TIPO_PREFERENZE)
+    .map(copiaVoce).filter((v) => v.id);
+  const adesso = (Array.isArray(attuale) ? attuale : [])
+    .filter((v) => v && !ePreferenze(v) && String(v.tipo || "") !== TIPO_PREFERENZE)
+    .map((v) => Object.assign(copiaVoce(v), {
+      versione: Number(v && v.versione) || 0,
+      creatoIl: testo(v && v.creatoIl)
+    }));
   const perId = Object.create(null);
   adesso.forEach((v) => { perId[v.id] = v; });
   const crea = [];
@@ -382,6 +517,55 @@ export function programmaSenzaCustom(dati, opzioni) {
   };
   nuovo.versione = versioneDi(dati) + 1;
   return nuovo;
+}
+
+/* Il piano di una scrittura sulle preferenze: nascondere una o piu' formule,
+ * oppure riportarle tutte indietro. Non scrive: dice cosa scrivere, con la
+ * versione attesa e l'elenco di prima (serve all'Annulla). */
+export function pianoPreferenze(preferenze, richiesta, opzioni) {
+  const p = preferenze || {};
+  const r = richiesta || {};
+  const azione = testo(r.azione);
+  const viste = Object.create(null);
+  const prima = [];
+  (Array.isArray(p.nascoste) ? p.nascoste : []).forEach((x) => {
+    const id = testo(x);
+    if (!id || viste[id]) return;
+    viste[id] = true;
+    prima.push(id);
+  });
+  let dopo;
+  if (azione === "nascondi") {
+    const ids = (Array.isArray(r.ids) ? r.ids : [r.id]).map(testo).filter(Boolean);
+    if (!ids.length) return { ok: false, motivo: "non e' arrivata nessuna formula da togliere di mezzo" };
+    dopo = nascondiFormule(prima, ids);
+    if (dopo.length === prima.length) {
+      return { ok: false, motivo: "quella formula era gia' nascosta: non ho scritto niente" };
+    }
+  } else if (azione === "ripristina") {
+    if (!prima.length) return { ok: false, motivo: "non c'e' nessuna formula nascosta da riportare" };
+    dopo = ripristinaFormule();
+  } else {
+    return { ok: false, motivo: "azione sconosciuta sulle preferenze: " + azione };
+  }
+  const quando = testo(opzioni && opzioni.quando) || new Date().toISOString();
+  return {
+    ok: true,
+    azione: azione,
+    prima: prima,
+    dopo: dopo,
+    versioneAttesa: Number(p.versione) || 0,
+    documento: documentoPreferenze(dopo, { quando: quando })
+  };
+}
+
+/* La frase che la riga di stato dice dopo un nascondi/ripristina. */
+export function frasePreferenze(azione, quante) {
+  const n = Number(quante) || 0;
+  if (azione === "ripristina") {
+    return n === 1 ? "1 formula riportata nella libreria" : n + " formule riportate nella libreria";
+  }
+  return n === 1 ? "1 formula tolta di mezzo: resta fra le ricette di B" : n + " formule tolte di mezzo: restano fra le ricette di B";
 }
 
 /* La frase della migrazione: la riga di stato dice quante ne ha trovate e

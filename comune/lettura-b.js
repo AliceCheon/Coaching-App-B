@@ -20,7 +20,7 @@
 import { SOTTO_B } from "./modello-dati.js";
 import { leggiZonaB, leggiFotografia } from "./scritture-b.js";
 import { ricostruisciSchede } from "./schede-v2.js";
-import { elencoLibreria } from "./progressioni-libreria-b.js";
+import { elencoLibreria, preferenzeLibreria } from "./progressioni-libreria-b.js";
 
 function testo(valore) {
   return valore == null ? "" : String(valore).trim();
@@ -298,6 +298,10 @@ export async function leggiZonaBCompleta(db, uid) {
     schedeV2,
     scheletri: documentiScheletri,
     progressioni: elencoLibreria(documentiProgressioni),
+    /* 29/11/2026 — quali formule del v31 sono state tolte di mezzo. Vivono
+     * nello stesso documento di raccolta (`preferenze-libreria`), ma non sono
+     * una progressione: qui arrivano a parte. */
+    preferenzeProgressioni: preferenzeLibreria(documentiProgressioni),
     esclusioni,
     registro: registroE.valore,
     registroErrore: registroE.errore,

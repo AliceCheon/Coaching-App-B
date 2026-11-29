@@ -16,6 +16,7 @@
  */
 import { ZONA_B, SOTTO_B, ErroreZonaNonAmmessa } from "./modello-dati.js";
 import { conDeletedAt } from "./esclusioni.js";
+import { ID_PREFERENZE } from "./progressioni-libreria-b.js";
 
 export { ZONA_B, ErroreZonaNonAmmessa };
 
@@ -343,4 +344,19 @@ export async function eliminaProgressioneB(db, uid, id) {
   if (!letto.esiste) throw new ErroreVersione("la progressione non e' piu' in B: niente da eliminare");
   await riferimentoB(db, uid, SOTTO_B.progressioni, id).delete();
   return { id: String(id) };
+}
+
+/* ---------- Le preferenze della libreria (29/11/2026) --------------------
+ * Quali formule del v31 Alice ha tolto di mezzo. Vive nello STESSO documento
+ * di raccolta delle progressioni (`id: "preferenze-libreria"`): la regola
+ * Firestore e' quella che ha gia' pubblicato, nessuna regola nuova. Si legge e
+ * si scrive con le stesse funzioni delle progressioni, con la versione
+ * attesa: due finestre aperte non si sovrascrivono in silenzio.
+ */
+export function leggiPreferenzeB(db, uid) {
+  return leggiProgressioneB(db, uid, ID_PREFERENZE);
+}
+
+export function salvaPreferenzeConVersione(db, uid, dati, versioneAttesa) {
+  return salvaProgressioneConVersione(db, uid, ID_PREFERENZE, dati, versioneAttesa);
 }

@@ -19,7 +19,8 @@ import {
   leggiProgrammaB,
   salvaProgrammaConVersione,
   salvaProgressioneConVersione,
-  eliminaProgressioneB
+  eliminaProgressioneB,
+  salvaPreferenzeConVersione
 } from "./scritture-b.js";
 import {
   cambiaSerieRipetizioni,
@@ -62,8 +63,13 @@ import {
   pianoMigrazione,
   programmaSenzaCustom,
   fraseMigrazione,
+  preferenzeLibreria as preferenzeDaiDocumenti,
+  pianoPreferenze,
+  documentoPreferenze,
+  frasePreferenze,
   TIPO_VOCE,
-  TIPO_VOCE_MIGRAZIONE
+  TIPO_VOCE_MIGRAZIONE,
+  TIPO_VOCE_PREFERENZE
 } from "./progressioni-libreria-b.js";
 
 /* codice scheda -> id del documento in B. Se lo stesso codice compare su due
@@ -453,6 +459,10 @@ export function creaEditorSchede(opzioni) {
        * l'Annulla riscrive li' l'elenco di prima. */
       if (String(voce.tipo || "") === TIPO_VOCE) return annullaLibreria(voce);
 
+      /* 29/11/2026 — le formule nascoste della libreria: l'Annulla rimette
+       * l'elenco di prima delle nascoste. */
+      if (String(voce.tipo || "") === TIPO_VOCE_PREFERENZE) return annullaPreferenze(voce);
+
       const idScheda = documentoScheda(voce.scheda);
       if (!idScheda) {
         return { ok: false, motivo: "la voce del registro non porta a una scheda di B · " + schedaNonTrovata(voce.scheda) };
@@ -527,6 +537,109 @@ export function creaEditorSchede(opzioni) {
         elenco: esito.elenco,
         testo: esito.testo,
         avvisoRegistro: avvisoVoce
+      };
+    });
+  }
+
+  /* 29/11/2026 — le FORMULE del v31 che Alice non usa si tolgono di mezzo.
+   * Non si cancellano: sono ricette dell'app, uguali per tutti. Il documento
+   * `preferenze-libreria` (dentro la raccolta delle progressioni) porta
+   * l'elenco delle formule nascoste: una scrittura sola, con la versione
+   * attesa e la voce di registro, come le custom. */
+  function preferenzeLibreria(richiesta) {
+    const r = richiesta || {};
+    return coda.esegui("programma", async () => {
+      const documenti = await conScadenza(leggiZonaB(db, uid, "progressioni"), "la lettura delle preferenze della libreria");
+      const attuali = preferenzeDaiDocumenti(documenti);
+      const piano = pianoPreferenze(attuali, r, { quando: quando() });
+      if (!piano.ok) return piano;
+      try {
+        await conScadenza(salvaPreferenzeConVersione(db, uid, piano.documento, piano.versioneAttesa), "la scrittura delle preferenze");
+      } catch (e) {
+        return { ok: false, motivo: e && e.message ? e.message : "scrittura non riuscita" };
+      }
+      const adesso = quando();
+      const quante = piano.azione === "ripristina" ? piano.prima.length : piano.dopo.length - piano.prima.length;
+      const voceRegistro = {
+        idVoce: idVoceRegistro(adesso),
+        quando: adesso,
+        tipo: TIPO_VOCE_PREFERENZE,
+        origine: "modifica-fatta-in-B",
+        programma: "",
+        scheda: "",
+        codice: "",
+        esercizio: "",
+        idEsercizio: "",
+        settimana: null,
+        campo: "progressioni-preferenze",
+        azione: piano.azione,
+        prima: piano.prima,
+        dopo: piano.dopo,
+        dopoTesto: frasePreferenze(piano.azione, quante),
+        versionePrima: piano.versioneAttesa,
+        versioneDopo: piano.versioneAttesa + 1
+      };
+      const avvisoVoce = await scriviVoceSicura(voceRegistro);
+      ultima = voceRegistro;
+      return {
+        ok: true,
+        azione: piano.azione,
+        nascoste: piano.dopo,
+        prima: piano.prima,
+        quante: quante,
+        testo: voceRegistro.dopoTesto,
+        voce: voceRegistro,
+        avvisoRegistro: avvisoVoce
+      };
+    });
+  }
+
+  /* L'Annulla di una scrittura sulle preferenze: torna l'elenco di prima
+   * (l'Annulla della modifica che ha nascosto o riportato le formule). */
+  function annullaPreferenze(voce) {
+    const v = voce || {};
+    return coda.esegui("programma", async () => {
+      const documenti = await conScadenza(leggiZonaB(db, uid, "progressioni"), "la lettura delle preferenze della libreria");
+      const attuali = preferenzeDaiDocumenti(documenti);
+      const volute = (Array.isArray(v.prima) ? v.prima : []).map((x) => String(x == null ? "" : x).trim()).filter(Boolean);
+      const adesso = quando();
+      if (volute.join("|") === attuali.nascoste.join("|")) {
+        return { ok: false, motivo: "le formule erano gia' come prima: non ho scritto niente" };
+      }
+      try {
+        await conScadenza(salvaPreferenzeConVersione(db, uid,
+          documentoPreferenze(volute, { quando: adesso }), attuali.versione), "la scrittura delle preferenze");
+      } catch (e) {
+        return { ok: false, motivo: e && e.message ? e.message : "scrittura non riuscita" };
+      }
+      const voceNuova = {
+        idVoce: idVoceRegistro(adesso),
+        quando: adesso,
+        tipo: "annulla-modifica",
+        origine: "annullamento-in-B",
+        annullaDi: String(v.idVoce || ""),
+        programma: "",
+        scheda: "",
+        codice: "",
+        esercizio: "",
+        idEsercizio: "",
+        settimana: null,
+        campo: "progressioni-preferenze",
+        prima: Array.isArray(v.dopo) ? v.dopo : [],
+        dopo: Array.isArray(v.prima) ? v.prima : [],
+        dopoTesto: "formule nascoste rimesse com'erano",
+        versionePrima: attuali.versione,
+        versioneDopo: attuali.versione + 1
+      };
+      const avviso = await scriviVoceSicura(voceNuova);
+      const registro = await conScadenza(leggiZonaB(db, uid, "registro"), "la lettura del registro");
+      ultima = ultimaAnnullabile((Array.isArray(registro) ? registro : []).concat([{ id: voceNuova.idVoce, dati: voceNuova }]));
+      return {
+        ok: true,
+        voce: voceNuova,
+        nascoste: volute,
+        testo: "formule nascoste rimesse com'erano",
+        avvisoRegistro: avviso
       };
     });
   }
@@ -1285,6 +1398,7 @@ export function creaEditorSchede(opzioni) {
     modifica: modifica,
     testataProgramma: testataProgramma,
     progressioniLibreria: progressioniLibreria,
+    preferenzeLibreria: preferenzeLibreria,
     migraProgressioniCustom: migraProgressioniCustom,
     notaScheda: notaScheda,
     /* L'avviso «questa scheda è in due documenti»: la riga di stato lo mostra. */

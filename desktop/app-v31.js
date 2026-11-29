@@ -697,6 +697,16 @@ export async function avvia(doc, win) {
      * settimane = una voce sola: niente doppioni a schermo. */
     const vecchieProgressioni = elencoVecchie(zona.programmi);
     const progressioniCustom = unisciSenzaDoppioni(zona.progressioni || [], vecchieProgressioni);
+    /* 29/11/2026 — le formule del v31 che Alice ha tolto di mezzo: l'elenco
+     * arriva dal documento `preferenze-libreria` della stessa raccolta e non
+     * e' una progressione. Serve alla pagina e ai pannelli per non proporre
+     * quello che ha nascosto.
+     * Se le progressioni non si sono lette non si nasconde niente: un elenco
+     * vuoto mostrerebbe tutte le formule come se non avesse mai nascosto
+     * niente, e non e' la stessa cosa di «non lo so». */
+    const formuleNascoste = zona.preferenzeProgressioni && !zona.erroriLettura.progressioni
+      ? (zona.preferenzeProgressioni.nascoste || []).slice()
+      : [];
     const schedeV2 = zona.schedeV2;
     /* PASSO 14d — «Patologie o infortuni» vive nel registro: la dichiarazione
      * e' l'ultima voce che nessuno ha annullato. Se il registro non si e' letto,
@@ -1004,6 +1014,26 @@ export async function avvia(doc, win) {
           .then(() => ({ ok: false, motivo: e && e.message ? e.message : "errore" }));
       });
     };
+    /* 29/11/2026 — nascondere una formula della libreria (o riportarle tutte
+     * indietro): una scrittura sola, con versione, voce di registro e Annulla.
+     * La usa la pagina «Progressioni». */
+    const salvaPreferenzeLibreria = (richiesta) => {
+      modificheInVolo += 1;
+      return editor.preferenzeLibreria(richiesta).then((esito) => {
+        modificheInVolo = Math.max(0, modificheInVolo - 1);
+        if (esito && esito.ok) {
+          segnalaModifica((esito.testo || "formule della libreria aggiornate") + (esito.avvisoRegistro ? " \u00b7 MA: " + esito.avvisoRegistro : ""), "ok");
+        } else {
+          segnalaModifica((esito && esito.motivo) || "non ho scritto niente", "errore");
+        }
+        return sincronizza(utente, { forza: true, motivo: "formule nascoste" }).then(() => esito);
+      }, (e) => {
+        modificheInVolo = Math.max(0, modificheInVolo - 1);
+        segnalaModifica("formule della libreria non salvate: " + (e && e.message ? e.message : "errore"), "errore");
+        return sincronizza(utente, { forza: true, motivo: "formule nascoste non riuscite" })
+          .then(() => ({ ok: false, motivo: e && e.message ? e.message : "errore" }));
+      });
+    };
     const scorrimentoPrima = prendiScorrimento(doc, win);
     if (contenitore) {
       stato.ridisegni += 1;
@@ -1015,7 +1045,10 @@ export async function avvia(doc, win) {
        * programma si sia aperto. `id` resta per i tasti che scrivono. */
       progressioni: {
         id: attivo && attivo.programma ? String(attivo.programma.docId || attivo.programma.id || "") : "",
-        custom: progressioniCustom
+        custom: progressioniCustom,
+        /* 29/11/2026 — le formule tolte di mezzo: il pannello «Applica
+         * progressione» non le propone. */
+        nascoste: formuleNascoste
       },
       modifica: {
         attivo: true,
@@ -1126,6 +1159,8 @@ export async function avvia(doc, win) {
         /* Passo 21 — le progressioni custom (la funzione sta sopra: la usa
          * anche la pagina «Progressioni»). */
         onProgressioniCustom: salvaProgressioneCustom,
+        /* 29/11/2026 — le formule tolte di mezzo nella libreria. */
+        onPreferenzeLibreria: salvaPreferenzeLibreria,
         onAnnulla: () => {
           editor.annulla().then((esito) => {
             segnalaModifica(esito.ok
@@ -1253,7 +1288,12 @@ export async function avvia(doc, win) {
     montaPaginaProgressioni(doc, {
       idProgramma: attivo && attivo.programma ? String(attivo.programma.docId || attivo.programma.id || "") : "",
       custom: progressioniCustom,
-      salvaCustom: salvaProgressioneCustom
+      salvaCustom: salvaProgressioneCustom,
+      /* 29/11/2026 — «Elimina» sulle formule del v31: non si cancellano, si
+       * nascondono (il documento `preferenze-libreria`), e si riportano con
+       * un tasto solo. */
+      nascoste: formuleNascoste,
+      salvaPreferenze: salvaPreferenzeLibreria
     });
 
     if (nomeVoce) nomeVoce.textContent = attivo ? nomePulito(rp.profilo.nome) : "nessun programma letto";
@@ -1647,6 +1687,7 @@ function doveVoce(voce) {
   }
   if (tipo === "nota-esercizio") return "descr./setup di " + nomePulito(v.esercizio || "");
   if (tipo === "progressioni-libreria") return "progressione «" + nomePulito(v.nome || "") + "» nella libreria";
+  if (tipo === "progressioni-preferenze") return "le formule tolte di mezzo nella libreria";
   if (tipo === "cancella-riga") return "riga tolta: " + nomePulito(v.esercizio || "");
   if (tipo === "sostituzione-riga") return "sostituzione: «" + nomePulito((v.prima || {}).nome || "") + "» con «" + nomePulito(v.esercizio || "") + "»";
   if (tipo === "annulla-modifica") {
@@ -1656,6 +1697,7 @@ function doveVoce(voce) {
     if (v.campo === "superserie") return "superserie rimessa come prima";
     if (v.campo === "nota-esercizio") return "la descr./setup di «" + nomePulito(v.esercizio || "") + "» rimessa";
     if (v.campo === "progressioni-libreria") return "le progressioni della libreria rimesse com'erano";
+    if (v.campo === "progressioni-preferenze") return "le formule nascoste della libreria rimesse com'erano";
   }
   if (v.settimana) return "S" + v.settimana + " " + v.campo;
   const nome = v.campo === "recupero" ? "rec" : "TUT";

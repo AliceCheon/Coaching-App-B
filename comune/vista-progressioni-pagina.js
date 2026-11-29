@@ -22,7 +22,8 @@
  */
 import { PROG, PRG, coppieRiga, coppieScheda } from "./progressioni-b.js";
 import { coppieCustom, riassuntoCustom } from "./progressioni-custom-b.js";
-import { apriTabellaProgressione, apriEditorProgressione, apriModificaVoce, puoModificareVoce, apriConfermaProgressione } from "./vista-programma.js";
+import { apriTabellaProgressione, apriEditorProgressione, apriModificaVoce, puoModificareVoce, apriConfermaProgressione, apriConfermaFormulaProgressione, apriConfermaRipristinoFormule } from "./vista-programma.js";
+import { applicaNascoste, nascostePresenti } from "./progressioni-libreria-b.js";
 import { nomePulito } from "./nome-pulito.js";
 
 /* La base d'esempio per le formule della riga: la pagina non sa quale riga
@@ -50,8 +51,9 @@ function tasto(doc, classe, testo, titolo, alClic) {
 }
 
 /* Tutte le voci della libreria: prima le custom (sono di Alice), poi le 21
- * formule della riga, poi le 13 della scheda. */
-export function vociLibreria(custom) {
+ * formule della riga, poi le 13 della scheda. Le formule che Alice ha tolto di
+ * mezzo (`nascoste`) non entrano nell'elenco; le custom restano sempre tutte. */
+export function vociLibreria(custom, nascoste) {
   const voci = [];
   (Array.isArray(custom) ? custom : []).forEach((c) => {
     voci.push({
@@ -75,7 +77,15 @@ export function vociLibreria(custom) {
       formula: v.d, coppie: v.w ? coppieScheda(v.id, null) : null
     });
   });
-  return voci;
+  return applicaNascoste(voci, nascoste);
+}
+
+/* Il conteggio della barra: solo le voci VISIBILI, più quante formule sono
+ * state tolte di mezzo. «N progressioni · X custom · 1 formula nascosta». */
+function testoConteggio(quante, quanteCustom, nascoste) {
+  return quante + (quante === 1 ? " progressione" : " progressioni") +
+    (quanteCustom ? " \u00b7 " + quanteCustom + " custom" : "") +
+    (nascoste ? " \u00b7 " + nascoste + (nascoste === 1 ? " formula nascosta" : " formule nascoste") : "");
 }
 
 /* Disegna la pagina dentro #pag-progressioni. Ritorna quante voci ha scritto.
@@ -88,25 +98,49 @@ export function montaPaginaProgressioni(doc, opzioni) {
   const barra = pagina.querySelector(".pr-libbar");
   if (!griglia) return 0;
 
+  /* Lo stato della pagina in questo disegno: le formule che Alice ha tolto di
+   * mezzo si possono aggiungere qui (una carta sparisce subito, senza
+   * aspettare la rilettura) e si riportano tutte indietro con un tasto solo. */
+  const stato = {
+    custom: Array.isArray(o.custom) ? o.custom : [],
+    nascoste: (Array.isArray(o.nascoste) ? o.nascoste : []).map((x) => String(x == null ? "" : x)).filter(Boolean)
+  };
   const opz = {
     idProgramma: String(o.idProgramma || ""),
-    custom: Array.isArray(o.custom) ? o.custom : [],
+    custom: stato.custom,
     base: BASE_ESEMPIO,
     baseMancante: null,
-    salvaCustom: typeof o.salvaCustom === "function" ? o.salvaCustom : null
+    salvaCustom: typeof o.salvaCustom === "function" ? o.salvaCustom : null,
+    salvaPreferenze: typeof o.salvaPreferenze === "function" ? o.salvaPreferenze : null,
+    /* Quando una formula sparisce davvero, la carta si toglie subito: la
+     * finestra di conferma la chiama dopo la scrittura riuscita. */
+    cartaSparita: null
   };
   const puoScrivere = Boolean(opz.idProgramma) && typeof opz.salvaCustom === "function";
-  const voci = vociLibreria(opz.custom);
+  const puoNascondere = puoScrivere && typeof opz.salvaPreferenze === "function";
 
-  /* La barra: conteggio vero e il tasto per crearne una. */
-  if (barra) {
+  const disegnaBarra = () => {
+    if (!barra) return;
+    const tutte = vociLibreria(stato.custom);
+    const voci = applicaNascoste(tutte, stato.nascoste);
+    const nascosteQui = nascostePresenti(tutte, stato.nascoste);
     while (barra.firstChild) barra.firstChild.remove();
-    const conta = n(doc, "span", "pr-libn", voci.length + (voci.length === 1 ? " progressione" : " progressioni") +
-      (opz.custom.length ? " · " + opz.custom.length + " custom" : ""));
+    const conta = n(doc, "span", "pr-libn", testoConteggio(voci.length, stato.custom.length, nascosteQui));
     conta.id = "pr-libn";
     barra.appendChild(conta);
     barra.appendChild(n(doc, "span", "pr-libhint",
       "Ogni voce si vede (le otto settimane) o si modifica; da l\u00ec si aggiorna o si salva con un nome nuovo."));
+    /* 29/11/2026 — un tasto solo, in un posto solo, per riportare indietro
+     * tutte le formule tolte di mezzo: una scrittura sola. */
+    if (nascosteQui > 0) {
+      const ripristina = tasto(doc, "pr-btn", "Ripristina formule nascoste (" + nascosteQui + ")",
+        "riporta nella libreria tutte le formule che hai tolto di mezzo (chiede conferma)", () => {
+          apriConfermaRipristinoFormule(doc, { quante: nascosteQui, nascoste: stato.nascoste.slice() }, opz);
+        });
+      ripristina.setAttribute("data-lib-ripristina", String(nascosteQui));
+      if (!puoNascondere) ripristina.disabled = true;
+      barra.appendChild(ripristina);
+    }
     const nuova = tasto(doc, "pr-btn pri", "\uff0b Crea progressione custom", "una tabella nuova di otto settimane da compilare a mano", () => {
       apriEditorProgressione(doc, { azione: "crea", nome: "", coppie: [], da: "" }, opz);
     });
@@ -115,11 +149,24 @@ export function montaPaginaProgressioni(doc, opzioni) {
       nuova.title = "apri un programma dalla zona B per salvare una progressione custom";
     }
     barra.appendChild(nuova);
-  }
+  };
+
+  /* Una formula tolta di mezzo: la sua carta esce dalla griglia SUBITO (la
+   * scrittura è già passata), e la barra si riconta. */
+  opz.cartaSparita = (id) => {
+    const carta = griglia.querySelector('.pr-card[data-lib-id="' + String(id).replace(/"/g, "") + '"]');
+    if (carta && carta.parentNode) carta.parentNode.removeChild(carta);
+    if (stato.nascoste.indexOf(String(id)) === -1) stato.nascoste.push(String(id));
+    disegnaBarra();
+  };
+
+  disegnaBarra();
 
   while (griglia.firstChild) griglia.firstChild.remove();
+  const voci = applicaNascoste(vociLibreria(stato.custom), stato.nascoste);
   voci.forEach((v) => {
     const carta = n(doc, "article", "pr-card" + (v.tipo === "custom" ? " custom" : ""));
+    carta.setAttribute("data-lib-id", String(v.id));
     const h = n(doc, "h3");
     h.appendChild(n(doc, "span", "", v.tipo === "custom" ? "custom" : v.gruppo));
     h.appendChild(doc.createTextNode(nomePulito(v.nome)));
@@ -161,6 +208,21 @@ export function montaPaginaProgressioni(doc, opzioni) {
       elimina.setAttribute("data-lib-elimina", v.idCustom);
       if (!puoScrivere) elimina.disabled = true;
       piedi.appendChild(elimina);
+    } else {
+      /* 29/11/2026 — Alice: «il tasto elimina non c'è» sulle carte delle
+       * formule. Ora c'è, con la stessa veste dei tasti pericolosi (leggibile
+       * anche nel tema chiaro, passo 40). Non cancella la ricetta: la toglie
+       * dalla SUA libreria, e si riporta con «Ripristina». */
+      const nascondi = tasto(doc, "pr-btn danger", "Elimina",
+        "toglie questa formula dalla tua libreria (chiede conferma): resta fra le ricette di B, e si riporta con Ripristina", () => {
+          apriConfermaFormulaProgressione(doc, v, opz);
+        });
+      nascondi.setAttribute("data-lib-elimina", String(v.id));
+      if (!puoNascondere) {
+        nascondi.disabled = true;
+        nascondi.title = "apri un programma dalla zona B per togliere una formula dalla libreria";
+      }
+      piedi.appendChild(nascondi);
     }
     piedi.appendChild(n(doc, "span", "pr-cmeta", v.tipo === "custom" ? "nella libreria, tutti i programmi" : "formula del v31"));
     carta.appendChild(piedi);

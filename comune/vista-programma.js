@@ -34,6 +34,7 @@ import {
 import { nomePulito } from "./nome-pulito.js";
 import { PROG, PRG, coppieRiga, coppieScheda, baseDaSettimane, baseMancante, PREFISSO_CUSTOM, SETTIMANE_CUSTOM } from "./progressioni-b.js";
 import { coppieCustom, riassuntoCustom } from "./progressioni-custom-b.js";
+import { applicaNascoste } from "./progressioni-libreria-b.js";
 
 /* 29/11/2026 — la scheda su cui si sta lavorando («Alice: se faccio una
  * modifica qualunque dentro la scheda il sito mi porta la pagina in alto e
@@ -693,6 +694,79 @@ export function apriConfermaProgressione(doc, voce, o) {
   scatola.appendChild(piedi);
 }
 
+/* 29/11/2026 — «Elimina» sulle FORMULE del v31. Non si cancella la ricetta
+ * (e' uguale per tutti): la formula sparisce dalla libreria di Alice e si
+ * riporta con «Ripristina». Testo chiaro, due tasti: «Elimina» e «Annulla». */
+export function apriConfermaFormulaProgressione(doc, voce, o) {
+  const opz = o || {};
+  const v = voce || {};
+  const finestra = apriModaleProg(doc, "Togliere \u00ab" + nomePulito(v.nome) + "\u00bb dalla libreria?", "formula del v31");
+  const scatola = finestra.scatola;
+  scatola.appendChild(n(doc, "p", "prog-origine",
+    "La formula sparisce dalla tua libreria: non la vedi pi\u00f9 qui, e nemmeno in \u00abApplica progressione\u00bb. Resta fra le ricette di B: la riporti quando vuoi con \u00abRipristina formule nascoste\u00bb. Le schede gi\u00e0 scritte non cambiano."));
+  const piedi = n(doc, "div", "prog-piedi");
+  const elimina = pulsanteVivo(doc, "prog-btn danger", "Elimina", "toglie la formula dalla tua libreria", () => {
+    if (!opz.idProgramma || typeof opz.salvaPreferenze !== "function") {
+      erroreModale(doc, scatola, "Questa pagina non ha un programma aperto: non tocco niente.");
+      return;
+    }
+    elimina.disabled = true;
+    Promise.resolve(opz.salvaPreferenze({
+      idProgramma: opz.idProgramma, azione: "nascondi", ids: [String(v.id || "")]
+    })).then((esito) => {
+      elimina.disabled = false;
+      if (esito && esito.ok) {
+        /* La carta esce subito, senza aspettare un altro giro di lettura. */
+        if (typeof opz.cartaSparita === "function") opz.cartaSparita(v.id);
+        finestra.chiudi();
+        return;
+      }
+      erroreModale(doc, scatola, (esito && esito.motivo) || "non ho toccato niente");
+    }, (e) => {
+      elimina.disabled = false;
+      erroreModale(doc, scatola, "non ho toccato niente: " + (e && e.message ? e.message : "errore"));
+    });
+  });
+  piedi.appendChild(elimina);
+  piedi.appendChild(pulsanteVivo(doc, "prog-btn", "Annulla", "lasciala dov'\u00e8", () => finestra.chiudi()));
+  scatola.appendChild(piedi);
+}
+
+/* Il tasto unico del ripristino: riporta indietro TUTTE le formule nascoste,
+ * con una scrittura sola. */
+export function apriConfermaRipristinoFormule(doc, dati, o) {
+  const opz = o || {};
+  const d = dati || {};
+  const quante = Number(d.quante) || 0;
+  const finestra = apriModaleProg(doc,
+    quante === 1 ? "Riportare la formula nascosta?" : "Riportare le " + quante + " formule nascoste?",
+    "libreria");
+  const scatola = finestra.scatola;
+  scatola.appendChild(n(doc, "p", "prog-origine",
+    quante === 1
+      ? "La formula che hai tolto di mezzo torna nella libreria, con le altre."
+      : "Tornano tutte insieme le " + quante + " formule che hai tolto di mezzo: le rivedi qui e in \u00abApplica progressione\u00bb. Una scrittura sola."));
+  const piedi = n(doc, "div", "prog-piedi");
+  const ripristina = pulsanteVivo(doc, "prog-btn pri", "Ripristina", "riporta le formule nascoste nella libreria", () => {
+    if (!opz.idProgramma || typeof opz.salvaPreferenze !== "function") {
+      erroreModale(doc, scatola, "Questa pagina non ha un programma aperto: non tocco niente.");
+      return;
+    }
+    ripristina.disabled = true;
+    Promise.resolve(opz.salvaPreferenze({ idProgramma: opz.idProgramma, azione: "ripristina" })).then((esito) => {
+      ripristina.disabled = false;
+      if (esito && esito.ok) { finestra.chiudi(); return; }
+      erroreModale(doc, scatola, (esito && esito.motivo) || "non ho toccato niente");
+    }, (e) => {
+      ripristina.disabled = false;
+      erroreModale(doc, scatola, "non ho toccato niente: " + (e && e.message ? e.message : "errore"));
+    });
+  });
+  piedi.appendChild(ripristina);
+  piedi.appendChild(pulsanteVivo(doc, "prog-btn", "Annulla", "lascia le cose come stanno", () => finestra.chiudi()));
+  scatola.appendChild(piedi);
+}
+
 function apriProgressioni(doc, bottone, voci, etichetta, alScelta, opzioni) {
   chiudiProgressioni();
   const opz = opzioni || {};
@@ -836,9 +910,13 @@ function opzioniProgressione(r, base, mancante) {
   return {
     idProgramma: prog ? String(prog.id || "") : "",
     custom: prog && Array.isArray(prog.custom) ? prog.custom : [],
+    /* 29/11/2026 — le formule che Alice ha tolto di mezzo: il pannello non le
+     * propone (le custom restano tutte). */
+    nascoste: prog && Array.isArray(prog.nascoste) ? prog.nascoste : [],
     base: base || null,
     baseMancante: mancante || null,
-    salvaCustom: mod && typeof mod.onProgressioniCustom === "function" ? mod.onProgressioniCustom : null
+    salvaCustom: mod && typeof mod.onProgressioniCustom === "function" ? mod.onProgressioniCustom : null,
+    salvaPreferenze: mod && typeof mod.onPreferenzeLibreria === "function" ? mod.onPreferenzeLibreria : null
   };
 }
 
@@ -857,19 +935,19 @@ function vociCustom(custom) {
 /* Le custom stanno in cima: sono quelle che Alice ha scritto, e con ventuno
  * formule sotto resterebbero fuori dallo schermo. L'etichetta «custom» le
  * distingue comunque dalle formule. */
-function vociRiga(base, custom) {
+function vociRiga(base, custom, nascoste) {
   const out = PROG.map((v) => ({
     id: v[0], nome: v[1], descrizione: v[2], tipo: "formula", origine: "riga",
     coppie: coppieRiga(v[0], base)
   }));
-  return vociCustom(custom).concat(out);
+  return vociCustom(custom).concat(applicaNascoste(out, nascoste));
 }
-function vociScheda(custom) {
+function vociScheda(custom, nascoste) {
   const out = PRG.map((v) => ({
     id: v.id, nome: v.n, descrizione: v.d, tipo: "formula", origine: "scheda",
     formula: v.d, coppie: v.w ? coppieScheda(v.id, null) : null
   }));
-  return vociCustom(custom).concat(out);
+  return vociCustom(custom).concat(applicaNascoste(out, nascoste));
 }
 
 function pulsanteSpento(doc, classe, testo, titolo) {
@@ -2302,7 +2380,7 @@ function tabellaEsercizi(doc, scheda, r) {
     });
     const prog = mod
       ? pulsanteVivo(doc, "tb-prog btn-prog", "", "applica progressione", () => apriProgressioni(doc, prog,
-        vociRiga(baseRiga, opzProg.custom), "progressioni importate dalla tab Progressioni \u00b7 applica alle 8 settimane",
+        vociRiga(baseRiga, opzProg.custom, opzProg.nascoste), "progressioni importate dalla tab Progressioni \u00b7 applica alle 8 settimane",
         applicaRiga, opzProg))
       : pulsanteSpento(doc, "tb-prog btn-prog", "", "applica progressione");
     /* Passo 28: il v31 intercetta .btn-prog sul document in cattura e
@@ -2311,7 +2389,7 @@ function tabellaEsercizi(doc, scheda, r) {
     if (mod) {
       prog.setAttribute("data-b-progressione", "true");
       prog.__bdApriProgressioni = () => apriProgressioni(doc, prog,
-        vociRiga(baseRiga, opzProg.custom), "progressioni importate dalla tab Progressioni \u00b7 applica alle 8 settimane",
+        vociRiga(baseRiga, opzProg.custom, opzProg.nascoste), "progressioni importate dalla tab Progressioni \u00b7 applica alle 8 settimane",
         applicaRiga, opzProg);
       const win = doc.defaultView;
       if (win && !doc.__bdClicProgressione) {
@@ -2719,7 +2797,7 @@ function barraStrumenti(doc, scheda, r) {
     if (!modificaCorrente) return;
     const idScheda = idSchedaVicino(btProgScheda);
     const opzScheda = opzioniProgressione(r, null, null);
-    apriProgressioni(doc, btProgScheda, vociScheda(opzScheda.custom),
+    apriProgressioni(doc, btProgScheda, vociScheda(opzScheda.custom, opzScheda.nascoste),
       "Le 8 settimane di tutte le righe di questa scheda vengono riscritte. Puoi annullare subito dopo.",
       (voce) => modificaCorrente.onCambia({
         idScheda: idScheda, campo: "progressione-scheda", progressione: voce.id,
