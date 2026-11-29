@@ -100,6 +100,11 @@ export function mappaCodici(documenti) {
 export function mappaSchede(documenti) {
   const perId = Object.create(null);
   const doppi = Object.create(null);
+  /* 29/11/2026 — quando un id cade su due documenti la modifica si rifiutava e
+   * basta: la scheda A di Alice era proprio in questo stato, e lì le note e le
+   * modifiche non si salvavano più. Ora i candidati si tengono, così la
+   * scrittura può scegliere quello del programma aperto invece di fermarsi. */
+  const candidati = Object.create(null);
   (Array.isArray(documenti) ? documenti : []).forEach((d) => {
     if (!d || !d.id) return;
     const dati = d.dati || {};
@@ -108,15 +113,18 @@ export function mappaSchede(documenti) {
     if (idDocumento.indexOf("program-v2-archived-") === 0) return;
     const foglio = dati.sheet;
     if (!foglio || typeof foglio !== "object") return;
+    const programma = String(dati.programId || "");
     [dati.sheetId, foglio.id].forEach((grezza) => {
       const k = String(grezza == null ? "" : grezza).trim();
       if (!k) return;
+      const elenco = candidati[k] || (candidati[k] = []);
+      if (!elenco.some((c) => c.doc === idDocumento)) elenco.push({ doc: idDocumento, programma: programma });
       if (perId[k] && perId[k] !== idDocumento) { doppi[k] = true; return; }
       perId[k] = idDocumento;
     });
   });
   Object.keys(doppi).forEach((k) => { delete perId[k]; });
-  return { perId: perId, doppi: doppi };
+  return { perId: perId, doppi: doppi, candidati: candidati };
 }
 
 export function creaEditorSchede(opzioni) {
@@ -133,6 +141,12 @@ export function creaEditorSchede(opzioni) {
   const mappe = mappaSchede(documenti);
   const perIdScheda = mappe.perId;
   const doppiScheda = mappe.doppi;
+  const candidatiScheda = mappe.candidati || Object.create(null);
+  /* Il programma aperto: serve a scegliere fra due documenti con lo stesso id. */
+  const idProgrammaAperto = String(o.idProgramma || "").trim();
+  /* Se uno scrittura ha dovuto scegliere fra due documenti lo dice, invece di
+   * farlo di nascosto. Lo legge `sincronizza` e lo mostra la riga di stato. */
+  let avvisoDoppia = "";
   documenti.forEach((d) => { if (d && d.id) versioni[d.id] = versioneDi(d.dati); });
   let ultima = o.ultimaVoce || null;
   let contatore = 0;
@@ -182,7 +196,33 @@ export function creaEditorSchede(opzioni) {
   /* id della scheda -> id del documento. Il legame e' per id, non per lettera. */
   function documentoScheda(idScheda) {
     const k = String(idScheda == null ? "" : idScheda).trim();
-    return k ? (perIdScheda[k] || "") : "";
+    if (!k) return "";
+    if (perIdScheda[k]) return perIdScheda[k];
+    if (!doppiScheda[k]) return "";
+    /* Doppio: la scheda esiste in due documenti di B. Si sceglie quello del
+     * programma aperto; se non basta, quello scritto più di recente. */
+    const elenco = Array.isArray(candidatiScheda[k]) ? candidatiScheda[k].slice() : [];
+    if (!elenco.length) return "";
+    let scelti = elenco;
+    if (idProgrammaAperto) {
+      const suoi = elenco.filter((c) => c.programma === idProgrammaAperto);
+      if (suoi.length === 1) scelti = suoi;
+      else if (suoi.length > 1) scelti = suoi;
+    }
+    let scelto = scelti[0];
+    if (scelti.length > 1) {
+      scelti.sort((a, b) => (Number(versioni[b.doc]) || 0) - (Number(versioni[a.doc]) || 0));
+      scelto = scelti[0];
+    }
+    avvisoDoppia = "la scheda " + k + " \u00e8 in due documenti di B: ho scritto su " + scelto.doc;
+    return scelto.doc;
+  }
+
+  /* L'avviso dell'ultima scelta, per la riga di stato. Si svuota leggendolo. */
+  function avvisoSchedaDoppia() {
+    const a = avvisoDoppia;
+    avvisoDoppia = "";
+    return a;
   }
 
   /* Il rifiuto dice sempre QUALE id si e' cercato: senza, non si capisce
@@ -1241,6 +1281,10 @@ export function creaEditorSchede(opzioni) {
     progressioniLibreria: progressioniLibreria,
     migraProgressioniCustom: migraProgressioniCustom,
     notaScheda: notaScheda,
+    /* L'avviso «questa scheda è in due documenti»: la riga di stato lo mostra. */
+    avvisoSchedaDoppia: avvisoSchedaDoppia,
+    /* L'avviso «questa scheda è in due documenti»: la riga di stato lo mostra. */
+
     togliScheda: togliScheda,
     copiaEsercizi: copiaEsercizi,
     proponiScaricoTutte: proponiScaricoTutte,

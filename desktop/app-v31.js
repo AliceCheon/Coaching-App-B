@@ -772,9 +772,14 @@ export async function avvia(doc, win) {
     stato.impronta = impronta;
     /* nel frattempo puo' essersi aperta una cella: si ricontrolla prima di
      * toccare la pagina, non dopo */
+    const aperto1 = programmaAttivo(programmi.programmi || []);
+    /* 29/11/2026 — il programma aperto serve a scegliere fra due documenti con
+     * lo stesso id di scheda (il caso della scheda A). `attivo` nasce più sotto
+     * e qui non c'è ancora: si legge dai programmi già letti. */
     const editor = creaEditorSchede({
       db: db,
       uid: utente.uid,
+      idProgramma: aperto1 && aperto1.programma ? String(aperto1.programma.docId || aperto1.programma.id || "") : "",
       documenti: schedeGrezze,
       fotografia: fotografiaB,
       fotografiaApertura: aperturaSchede,
@@ -1144,7 +1149,9 @@ export async function avvia(doc, win) {
               if (annullaB && richiesta && ["serie", "ripetizioni", "recupero", "tempo"].indexOf(richiesta.campo) !== -1) annullaB.disabled = !editor.annullabile;
               /* Passo 24 — il messaggio di Alice, con l'avviso del registro
                * se la voce non e' passata (il salvataggio resta valido). */
-              segnalaModifica(testoEsito(richiesta, esito) + (esito.avvisoRegistro ? " · MA: " + esito.avvisoRegistro : ""), "ok");
+              const doppia = typeof editor.avvisoSchedaDoppia === "function" ? editor.avvisoSchedaDoppia() : "";
+              segnalaModifica(testoEsito(richiesta, esito) + (esito.avvisoRegistro ? " · MA: " + esito.avvisoRegistro : "")
+                + (doppia ? " · attenzione: " + doppia : ""), "ok");
             } else {
               segnalaModifica(esito.motivo || "non ho scritto niente", "errore");
               /* Passo 16/24 — una scrittura non riuscita puo' voler dire che il
@@ -1207,7 +1214,10 @@ export async function avvia(doc, win) {
      * dopo la scrittura la pagina deve rileggere, o la colonna dello scarico
      * resta quella di prima. */
     if (editor && typeof editor === "object") editor.rilegge = () => sincronizza(utente, { forza: true, motivo: "applica sett./scarico a tutte le schede" });
-    const pianiSchede = pianiDalleSchede(schedeGrezze);
+    const idProgrammaAperto = attivo && attivo.programma
+      ? String(attivo.programma.docId || attivo.programma.id || "")
+      : "";
+    const pianiSchede = pianiDalleSchede(schedeGrezze, { idProgramma: idProgrammaAperto });
     collegaPiano(doc, {
       editor: editor,
       piani: pianiSchede,

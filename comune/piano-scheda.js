@@ -63,8 +63,15 @@ export function settimaneScheda(dati) {
  * appena scritto (difetto del 18/11/2026): la scrittura andava a buon fine, la
  * lettura dopo il ridisegno cercava un'altra chiave. Qui si indicizza con
  * TUTTI, cosi' scrittura e lettura non possono piu' divergere. */
-export function pianiDalleSchede(documenti) {
-  const piani = Object.create(null);
+export function pianiDalleSchede(documenti, contesto) {
+  const o = contesto || {};
+  const idProgramma = String(o.idProgramma || "").trim();
+  /* 29/11/2026 — se lo stesso id di scheda esiste in due documenti di B, la
+   * lettura non deve prendere «l'ultimo letto» e la scrittura un altro: si
+   * sceglierebbe la scheda al buio. Qui si sceglie UNA volta con la stessa
+   * regola della scrittura (EditorSchede): il documento del programma aperto,
+   * altrimenti quello con la versione più alta. */
+  const candidati = Object.create(null);
   (Array.isArray(documenti) ? documenti : []).forEach((d) => {
     if (!d || !d.id) return;
     const dati = d.dati || {};
@@ -73,10 +80,32 @@ export function pianiDalleSchede(documenti) {
     const f = dati.sheet;
     if (!f || typeof f !== "object") return;
     const piano = leggiPiano(dati);
+    const voce = {
+      piano: piano,
+      doc: String(d.id),
+      programma: String(dati.programId || ""),
+      versione: Number(dati.versione) || 0
+    };
     [dati.sheetId, f.id, d.id].forEach((grezza) => {
       const k = String(grezza == null ? "" : grezza).trim();
-      if (k) piani[k] = piano;
+      if (!k) return;
+      const elenco = candidati[k] || (candidati[k] = []);
+      if (!elenco.some((c) => c.doc === voce.doc)) elenco.push(voce);
     });
+  });
+  const piani = Object.create(null);
+  Object.keys(candidati).forEach((k) => {
+    let elenco = candidati[k];
+    if (elenco.length > 1 && idProgramma) {
+      const suoi = elenco.filter((c) => c.programma === idProgramma);
+      if (suoi.length) elenco = suoi;
+    }
+    let scelta = elenco[0];
+    if (elenco.length > 1) {
+      elenco = elenco.slice().sort((a, b) => b.versione - a.versione);
+      scelta = elenco[0];
+    }
+    piani[k] = scelta.piano;
   });
   return piani;
 }

@@ -13,3 +13,6 @@ nul
 
 # bundle di lavoro (mai nel repo)
 *.bundle
+
+# cartelle di lavoro degli agenti: mai nel repository (29/11/2026)
+workspace/

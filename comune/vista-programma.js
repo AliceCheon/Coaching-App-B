@@ -34,6 +34,13 @@ import {
 import { nomePulito } from "./nome-pulito.js";
 import { PROG, PRG, coppieRiga, coppieScheda, baseDaSettimane, baseMancante, PREFISSO_CUSTOM, SETTIMANE_CUSTOM } from "./progressioni-b.js";
 import { coppieCustom, riassuntoCustom } from "./progressioni-custom-b.js";
+
+/* 29/11/2026 — la scheda su cui si sta lavorando («Alice: se faccio una
+ * modifica qualunque dentro la scheda il sito mi porta la pagina in alto e
+ * nella scheda A»). Il ridisegno dopo una scrittura ricostruisce i pannelli e
+ * finiva sempre su `accendi(0)`. Qui si ricorda, per programma, quale
+ * linguetta era accesa: il ridisegno riparte da quella. */
+const SCHEDA_ACCESA = Object.create(null);
 import { creaSelettoreEserciziB } from "./selettore-esercizi-b.js";
 import { supAttivi } from "./modifiche-b.js";
 import { apriConsultabile } from "./vista-programma-consultabile.js";
@@ -638,6 +645,19 @@ export function apriEditorProgressione(doc, dati, o) {
       });
     });
   if (!soloNome) piedi.appendChild(salvaCome);
+
+  /* 29/11/2026 — Alice: «hai eliminato il tasto elimina dentro le progressioni».
+   * Dentro la finestra di modifica di una custom ESISTENTE deve esserci anche
+   * «Elimina», con la stessa conferma della libreria: chi sta modificando una
+   * progressione non deve chiudere, cercarla nell'elenco e tornare qui. */
+  if (!soloNome && corrente && corrente.id && typeof opz.salvaCustom === "function") {
+    const eliminaQui = pulsanteVivo(doc, "prog-btn danger", "Elimina",
+      "elimina questa progressione custom dopo la conferma", () => {
+        if (inCorso) return;
+        apriConfermaProgressione(doc, { idCustom: corrente.id, nome: nomePulito(corrente.nome) }, opz);
+      });
+    piedi.appendChild(eliminaQui);
+  }
   piedi.appendChild(pulsanteVivo(doc, "prog-btn", "Annulla", "non salvare niente", () => finestra.chiudi()));
   scatola.appendChild(piedi);
   if (nome.focus) { try { nome.focus(); } catch (e) { /* senza fuoco si scrive lo stesso */ } }
@@ -3042,7 +3062,13 @@ function schede(doc, r) {
   const pannelli = n(doc, "div", "pr-pannelli");
   const bottoni = [];
 
+  /* Il programma di questa vista: la memoria della linguetta è per lui. */
+  const chiaveProgramma = String(
+    (r && ((r.progressioni && r.progressioni.id) || r.idProgramma || r.programmaId || r.id || (r.meta && r.meta.id)))
+    || "senza-programma");
+
   const accendi = (indice) => {
+    if (indice >= 0 && indice < elenco.length) SCHEDA_ACCESA[chiaveProgramma] = String(elenco[indice].codice || indice);
     bottoni.forEach((b, i) => {
       if (!b.classList.contains("pr-ntab-extra")) {
         const suo = i === indice;
@@ -3121,7 +3147,16 @@ function schede(doc, r) {
   }
 
   c.appendChild(pannelli);
-  accendi(0);
+  /* Si riparte dalla scheda su cui si stava lavorando (29/11/2026): prima era
+   * sempre `accendi(0)`, e ogni scrittura riportava la pagina alla scheda A. */
+  const ricordata = SCHEDA_ACCESA[chiaveProgramma];
+  let partenza = 0;
+  if (ricordata != null) {
+    for (let i = 0; i < elenco.length; i += 1) {
+      if (String(elenco[i].codice || i) === String(ricordata)) { partenza = i; break; }
+    }
+  }
+  accendi(partenza);
 
   return c;
 }
