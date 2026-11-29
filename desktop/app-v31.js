@@ -779,7 +779,8 @@ export async function avvia(doc, win) {
     const editor = creaEditorSchede({
       db: db,
       uid: utente.uid,
-      idProgramma: aperto1 && aperto1.programma ? String(aperto1.programma.docId || aperto1.programma.id || "") : "",
+      idProgramma: aperto1 && aperto1.programma ? String(aperto1.programma.id || "") : "",
+      idProgrammaDoc: aperto1 && aperto1.programma ? String(aperto1.programma.docId || "") : "",
       documenti: schedeGrezze,
       fotografia: fotografiaB,
       fotografiaApertura: aperturaSchede,
@@ -1214,10 +1215,10 @@ export async function avvia(doc, win) {
      * dopo la scrittura la pagina deve rileggere, o la colonna dello scarico
      * resta quella di prima. */
     if (editor && typeof editor === "object") editor.rilegge = () => sincronizza(utente, { forza: true, motivo: "applica sett./scarico a tutte le schede" });
-    const idProgrammaAperto = attivo && attivo.programma
-      ? String(attivo.programma.docId || attivo.programma.id || "")
-      : "";
-    const pianiSchede = pianiDalleSchede(schedeGrezze, { idProgramma: idProgrammaAperto });
+    const pianiSchede = pianiDalleSchede(schedeGrezze, {
+      idProgramma: attivo && attivo.programma ? String(attivo.programma.id || "") : "",
+      idProgrammaDoc: attivo && attivo.programma ? String(attivo.programma.docId || "") : ""
+    });
     collegaPiano(doc, {
       editor: editor,
       piani: pianiSchede,

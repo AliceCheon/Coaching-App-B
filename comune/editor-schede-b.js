@@ -143,7 +143,13 @@ export function creaEditorSchede(opzioni) {
   const doppiScheda = mappe.doppi;
   const candidatiScheda = mappe.candidati || Object.create(null);
   /* Il programma aperto: serve a scegliere fra due documenti con lo stesso id. */
+  /* Il programma aperto arriva con DUE nomi: l'id del documento
+   * ("program-v2-meta-prg-x") e l'id dentro il meta ("prg-x"). Le schede
+   * portano quello del meta in `dati.programId`: se si cerca solo l'altro, il
+   * confronto non trova mai nessuno e si finisce a scegliere la versione più
+   * alta — cioè la copia vecchia (29/11/2026). */
   const idProgrammaAperto = String(o.idProgramma || "").trim();
+  const idProgrammaDoc = String(o.idProgrammaDoc || "").trim();
   /* Se uno scrittura ha dovuto scegliere fra due documenti lo dice, invece di
    * farlo di nascosto. Lo legge `sincronizza` e lo mostra la riga di stato. */
   let avvisoDoppia = "";
@@ -204,10 +210,10 @@ export function creaEditorSchede(opzioni) {
     const elenco = Array.isArray(candidatiScheda[k]) ? candidatiScheda[k].slice() : [];
     if (!elenco.length) return "";
     let scelti = elenco;
-    if (idProgrammaAperto) {
-      const suoi = elenco.filter((c) => c.programma === idProgrammaAperto);
-      if (suoi.length === 1) scelti = suoi;
-      else if (suoi.length > 1) scelti = suoi;
+    const nomiDelProgramma = [idProgrammaAperto, idProgrammaDoc].filter(Boolean);
+    if (nomiDelProgramma.length) {
+      const suoi = elenco.filter((c) => nomiDelProgramma.indexOf(c.programma) !== -1);
+      if (suoi.length) scelti = suoi;
     }
     let scelto = scelti[0];
     if (scelti.length > 1) {

@@ -66,6 +66,8 @@ export function settimaneScheda(dati) {
 export function pianiDalleSchede(documenti, contesto) {
   const o = contesto || {};
   const idProgramma = String(o.idProgramma || "").trim();
+  const idProgrammaDoc = String(o.idProgrammaDoc || "").trim();
+  const nomiProgramma = [idProgramma, idProgrammaDoc].filter(Boolean);
   /* 29/11/2026 — se lo stesso id di scheda esiste in due documenti di B, la
    * lettura non deve prendere «l'ultimo letto» e la scrittura un altro: si
    * sceglierebbe la scheda al buio. Qui si sceglie UNA volta con la stessa
@@ -96,8 +98,8 @@ export function pianiDalleSchede(documenti, contesto) {
   const piani = Object.create(null);
   Object.keys(candidati).forEach((k) => {
     let elenco = candidati[k];
-    if (elenco.length > 1 && idProgramma) {
-      const suoi = elenco.filter((c) => c.programma === idProgramma);
+    if (elenco.length > 1 && nomiProgramma.length) {
+      const suoi = elenco.filter((c) => nomiProgramma.indexOf(c.programma) !== -1);
       if (suoi.length) elenco = suoi;
     }
     let scelta = elenco[0];
