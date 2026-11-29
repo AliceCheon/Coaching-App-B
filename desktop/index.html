@@ -1568,6 +1568,18 @@ html body[data-theme="light"] #pag-programma-1 .p8-scroll{background:var(--surfa
 body[data-theme="light"] #pag-programma-1 .pr-demo{color:#A43369;border-color:#A43369;opacity:1;font-weight:800}
 body[data-theme="light"] #pag-programma-1 .pr-btn.danger{color:#A43369;border-color:rgba(184,24,99,.55);background:#FDEEF5}
 body[data-theme="light"] #pag-programma-1 .pr-btn.danger:hover{background:#FBDFEC;border-color:#A43369}
+/* 29/11/2026 — «il tasto elimina continua a non esserci». In chiaro i tasti
+ * pericolosi prendevano il rosa chiaro del tema (`--pink-soft` #ffb8dc) su una
+ * carta bianca: c'erano nel DOM ma erano invisibili fuori dal Programma, che
+ * aveva già la sua regola. Ora vale ovunque, e non tocca il tema scuro. */
+body[data-theme="light"] :is(.pr-btn,.prog-btn,.prog-act).danger{color:#A43369;border-color:rgba(184,24,99,.55);background:#FDEEF5}
+body[data-theme="light"] :is(.pr-btn,.prog-btn,.prog-act).danger:hover{background:#FBDFEC;border-color:#A43369;color:#8B2557}
+/* «Elimina» nella finestra delle progressioni e nel pannello (29/11/2026):
+ * erano rosa chiaro (#FFC9E4) su carta bianca — nel DOM e illeggibili. */
+body[data-theme="light"] .prog-btn.danger{color:#A43369;border-color:rgba(184,24,99,.55);background:#FDEEF5}
+body[data-theme="light"] .prog-btn.danger:hover{background:#FBDFEC;border-color:#A43369;color:#8B2557}
+body[data-theme="light"] .prog-act.danger{color:#A43369;border-color:rgba(184,24,99,.5);background:#FDEEF5}
+body[data-theme="light"] .prog-act.danger:hover{background:#FBDFEC;border-color:#A43369;color:#8B2557}
 button.tec-x{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:6px;vertical-align:2px;padding:0;border:1px solid rgba(255,107,129,.40);border-radius:999px;background:transparent;color:#ff6b81;font:800 8px/1 'JetBrains Mono',monospace;cursor:pointer}
 button.tec-x:hover{background:rgba(255,107,129,.18);border-color:#ff6b81}button.tec-x:disabled{opacity:.42;cursor:default;pointer-events:none}
 /* passo B.13: la tecnica si legge una volta sola, in corsivo dentro la capsula */
@@ -8667,7 +8679,12 @@ html body #pag-programma-1 .p8-r .btn-prog{margin-top:6px;padding:4px 3px;justif
 #pag-progressioni .pr-card h3 span{font:700 8px/1 'Inter',system-ui,sans-serif;letter-spacing:.1em;
   text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:2px 5px}
 #pag-progressioni .pr-card p{margin:0;font:400 11.5px/1.5 'Inter',system-ui,sans-serif;color:var(--muted);flex:1}
-#pag-progressioni .pr-card .pr-cfoot{display:flex;align-items:center;gap:8px;margin-top:2px}
+/* 29/11/2026 — le carte custom hanno TRE tasti («Vedi la tabella», «Modifica»,
+ * «Elimina») più la nota di destra: nella riga sola non ci stavano, e siccome la
+ * carta ha `overflow:hidden` l'ultimo — «Elimina» — finiva tagliato fuori e non
+ * si vedeva più. Qui la nota va a capo e i tasti possono andare a capo. */
+#pag-progressioni .pr-card .pr-cfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;row-gap:6px;margin-top:2px}
+#pag-progressioni .pr-card .pr-cmeta{flex:1 0 100%}
 #pag-progressioni .pr-card button{font:700 10px/1 'Inter',system-ui,sans-serif;letter-spacing:.03em;
   background:transparent;border:1px solid var(--purple);color:var(--text);border-radius:6px;
   padding:5px 9px;cursor:pointer}
@@ -11457,7 +11474,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b0.83-passo39-elimina-e-scheda-doppia"></script>
+<script src="../app-config-b.js?v=b0.84-passo40-elimina-visibile-in-chiaro"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -11790,7 +11807,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./app-v31.js?v=b0.83-passo39-elimina-e-scheda-doppia"></script>
+<script type="module" src="./app-v31.js?v=b0.84-passo40-elimina-visibile-in-chiaro"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 </body>
 </html>
