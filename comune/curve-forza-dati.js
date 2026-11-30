@@ -17,7 +17,7 @@
  */
 
 import { nomePulito } from "./nome-pulito.js";
-import { muscoliEsercizio } from "./muscoli-b.js";
+import { muscoliEsercizio, normalizzaNome } from "./muscoli-b.js";
 
 /* Number(null) fa 0 e Number("") fa 0: un peso non scritto non è zero chili. */
 export function numero(valore) {
@@ -60,16 +60,38 @@ export function dataCorta(testo) {
   return s || "\u2014";
 }
 
-/* Il distretto principale dell'esercizio, dal catalogo. Se il catalogo non lo
- * conosce resta vuoto: la pagina lo dichiara, non lo inventa. */
-function distrettoDi(nome, cache) {
+/* Il distretto principale dell'esercizio.
+ *
+ * Passo 50 — prima il CATALOGO VIVO (quello che Alice vede nel Database, con
+ * le categorie che ha cambiato a mano e gli esercizi custom): la mappa dei
+ * muscoli di `muscoli-b.js` è quella confermata a novembre, ma se nel
+ * Database lei ha spostato «Leg extension» in Glutei, questa pagina deve dire
+ * Glutei. Solo se il catalogo vivo non c'è o non conosce il nome si ripiega
+ * sulla mappa. Se nessuno dei due lo conosce resta vuoto: la pagina lo
+ * dichiara, non lo inventa. */
+function indiceCatalogo(catalogo) {
+  const indice = Object.create(null);
+  (Array.isArray(catalogo) ? catalogo : []).forEach((v) => {
+    const nome = normalizzaNome(v && (v.n || v.nome));
+    const gruppo = String((v && (v.g || v.distretto)) || "").trim();
+    if (nome && gruppo && indice[nome] === undefined) indice[nome] = gruppo;
+  });
+  return indice;
+}
+
+function distrettoDi(nome, cache, indice) {
   if (cache[nome] !== undefined) return cache[nome];
   let d = "";
-  try {
-    const m = muscoliEsercizio(nome, "", null);
-    d = m && m.primari && m.primari.length ? String(m.primari[0] || "") : "";
-  } catch (e) {
-    d = "";
+  const dalCatalogo = indice ? indice[normalizzaNome(nome)] : undefined;
+  if (dalCatalogo) {
+    d = dalCatalogo;
+  } else {
+    try {
+      const m = muscoliEsercizio(nome, "", null);
+      d = m && m.primari && m.primari.length ? String(m.primari[0] || "") : "";
+    } catch (e) {
+      d = "";
+    }
   }
   cache[nome] = d;
   return d;
@@ -78,6 +100,7 @@ function distrettoDi(nome, cache) {
 /* Il cuore: da sedute → serie, punti per esercizio, settimane, distretti. */
 export function datiCurve(sedute, opzioni) {
   const o = opzioni && typeof opzioni === "object" ? opzioni : {};
+  const indiceDistretti = indiceCatalogo(o.catalogo);
   const cacheDistretti = Object.create(null);
   const per = Object.create(null);
   const seduteOut = [];
@@ -124,7 +147,7 @@ export function datiCurve(sedute, opzioni) {
       if (!per[nome]) {
         per[nome] = {
           nome: nome,
-          distretto: distrettoDi(nome, cacheDistretti),
+          distretto: distrettoDi(nome, cacheDistretti, indiceDistretti),
           punti: [],
           serie: 0,
           settimane: []
@@ -214,29 +237,34 @@ export function datiCurve(sedute, opzioni) {
       };
     });
 
-  /* Il distretto: serie spese e risposta dell'e1RM. Solo gli esercizi che il
-   * catalogo riconosce entrano nel conto; gli altri vanno in «non
-   * riconosciuto» e la pagina lo dichiara. */
+  /* Il distretto: serie spese e risposta dell'e1RM. Gli esercizi che né il
+   * catalogo vivo né la mappa conoscono finiscono in fondo, sotto un nome che
+   * si capisce («Non in catalogo»), con i loro nomi elencati: prima erano in
+   * cima come «non riconosciuto» con centinaia di serie, e sembrava un errore
+   * della pagina invece che un nome da sistemare nel Database (30/11/2026). */
   const perDistretto = Object.create(null);
+  const nonRiconosciuti = [];
   esercizi.forEach((e) => {
-    const nome = e.distretto || "non riconosciuto";
-    if (!perDistretto[nome]) perDistretto[nome] = { nome: nome, set: 0, esercizi: 0, conRisposta: [] };
+    const noto = Boolean(e.distretto);
+    const nome = noto ? e.distretto : "Non in catalogo";
+    if (!noto && nonRiconosciuti.indexOf(e.nome) === -1) nonRiconosciuti.push(e.nome);
+    if (!perDistretto[nome]) perDistretto[nome] = { nome: nome, set: 0, esercizi: 0, conRisposta: [], noto: noto };
     const d = perDistretto[nome];
     d.set += e.serie;
     d.esercizi += 1;
-    if (e.e1rmDeltaPct != null) d.conRisposta.push(e.e1rmDeltaPct);
+    if (noto && e.e1rmDeltaPct != null) d.conRisposta.push(e.e1rmDeltaPct);
   });
   const distretti = Object.keys(perDistretto).map((k) => {
     const d = perDistretto[k];
     const media = d.conRisposta.length
       ? arrotonda(d.conRisposta.reduce((a, b) => a + b, 0) / d.conRisposta.length, 1) : null;
     return {
-      nome: d.nome, set: d.set, esercizi: d.esercizi,
+      nome: d.nome, set: d.set, esercizi: d.esercizi, noto: d.noto,
       risposta: media,
       conRisposta: d.conRisposta.length,
-      esito: media == null ? "" : media > 1 ? "sale" : media < -1 ? "cala" : "fermo"
+      esito: !d.noto ? "ignoto" : media == null ? "" : media > 1 ? "sale" : media < -1 ? "cala" : "fermo"
     };
-  }).sort((a, b) => b.set - a.set || a.nome.localeCompare(b.nome, "it"));
+  }).sort((a, b) => (a.noto === b.noto ? (b.set - a.set || a.nome.localeCompare(b.nome, "it")) : a.noto ? -1 : 1));
 
   /* Le zone, sull'ultima seduta di ogni esercizio (reps del carico massimo). */
   const zone = { forza: { esercizi: 0, set: 0 }, ipertrofia: { esercizi: 0, set: 0 }, resistenza: { esercizi: 0, set: 0 } };
@@ -253,6 +281,7 @@ export function datiCurve(sedute, opzioni) {
     sedute: seduteOut.sort((a, b) => (a.chiave || 0) - (b.chiave || 0)),
     settimane: settimane,
     distretti: distretti,
+    nonRiconosciuti: nonRiconosciuti,
     zone: zone,
     conteggi: {
       seduteConCarico: seduteConCarico,

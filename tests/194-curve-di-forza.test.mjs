@@ -269,3 +269,38 @@ test("194.17 il fumetto della Diva si riposiziona dopo il disegno e a ogni lingu
   assert.match(pagina, /window\.BDDIVA=\{parla:parla,el:d,sistema:sistema\}/,
     "la pagina espone `sistema` (senza, il fumetto non si può spostare)");
 });
+
+test("194.18 un nome che il catalogo non conosce va in fondo, spiegato, non in cima", () => {
+  const { box } = paginaNuova([
+    seduta("2026-10-05", [ex("Esercizio strano", [[40, 8, null, null]]), ex("Panca piana", [[60, 8, null, null]])], { w: 1 }),
+    seduta("2026-10-12", [ex("Esercizio strano", [[45, 8, null, null]]), ex("Panca piana", [[65, 8, null, null]])], { w: 2 })
+  ]);
+  box.querySelector('[data-tab="stimoli"]').click();
+  const righe = [...box.querySelectorAll(".cf-tabella tbody tr")];
+  assert.ok(righe.length >= 2, "la tabella dei distretti ha le righe");
+  const ultima = righe[righe.length - 1];
+  assert.match(ultima.textContent, /Non in catalogo/, "il gruppo senza distretto sta in fondo e si chiama così");
+  assert.match(ultima.textContent, /non calcolabile/, "e non finge un verdetto");
+  assert.match(box.textContent, /Esercizio strano/, "il nome da sistemare è scritto nella nota");
+});
+
+test("194.19 il catalogo vivo comanda: una categoria cambiata a mano vale anche qui", () => {
+  /* «Leg extension» è Quadricipiti nella mappa dei muscoli; Alice l'ha
+   * spostata in Glutei nel Database, e la curva deve seguire il Database. */
+  const dom = domCondiviso || (domCondiviso = new JSDOM(pagina));
+  const precedente = dom.window.BD_CATALOGO;
+  dom.window.BD_CATALOGO = [
+    { n: "Leg extension", g: "Glutei" },
+    { n: "Panca piana", g: "Pettorali" }
+  ];
+  const box = dom.window.document.getElementById("cv-real");
+  renderCurvaForza(dom.window.document, box, [
+    seduta("2026-10-05", [ex("Leg extension", [[40, 10, null, null]]), ex("Panca piana", [[60, 8, null, null]])], { w: 1 }),
+    seduta("2026-10-12", [ex("Leg extension", [[45, 10, null, null]]), ex("Panca piana", [[65, 8, null, null]])], { w: 2 })
+  ], {});
+  box.querySelector('[data-tab="stimoli"]').click();
+  const nomi = [...box.querySelectorAll(".cf-tabella tbody tr td.en")].map((e) => e.textContent.trim());
+  assert.ok(nomi.indexOf("Glutei") > -1, "Leg extension conta nei Glutei, come nel Database: " + nomi.join(" · "));
+  assert.equal(nomi.indexOf("Quadricipiti"), -1, "non resta nei Quadricipiti");
+  dom.window.BD_CATALOGO = precedente;
+});

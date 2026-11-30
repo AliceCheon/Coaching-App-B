@@ -594,18 +594,26 @@ function linguettaStimoli(doc, dati) {
     tr.appendChild(n(doc, "td", "num", String(d.esercizi)));
     tr.appendChild(n(doc, "td", "num " + (d.esito === "sale" ? "su" : d.esito === "cala" ? "giu" : ""), d.risposta == null ? "\u2014" : percentoTesto(d.risposta)));
     const cV = n(doc, "td");
-    cV.appendChild(pillola(doc, d.esito === "sale" ? "risponde" : d.esito === "cala" ? "non risponde" : "stabile",
-      d.esito === "sale" ? "ok" : d.esito === "cala" ? "no" : "lv"));
+    cV.appendChild(d.esito === "ignoto"
+      ? pillola(doc, "non calcolabile", "lv")
+      : pillola(doc, d.esito === "sale" ? "risponde" : d.esito === "cala" ? "non risponde" : "stabile",
+        d.esito === "sale" ? "ok" : d.esito === "cala" ? "no" : "lv"));
     tr.appendChild(cV);
     tb.appendChild(tr);
   });
   tab.appendChild(tb);
   distrettiCard.appendChild(tab);
-  const senzaDistretto = dati.esercizi.filter((e) => !e.distretto).length;
+  const senzaDistretto = (dati.nonRiconosciuti || []).length;
+  const nomiIgnoti = (dati.nonRiconosciuti || []).slice(0, 8).join(", ");
+  const altriIgnoti = Math.max(0, senzaDistretto - 8);
   distrettiCard.appendChild(n(doc, "p", "cf-nota",
     "Risposta = media dei Δ e1RM degli esercizi del distretto, dal primo all'ultimo punto. Il catalogo ne riconosce "
     + (dati.esercizi.length - senzaDistretto) + " su " + dati.esercizi.length
-    + (senzaDistretto ? ": gli altri " + senzaDistretto + " restano fuori." : ".")));
+    + (senzaDistretto
+      ? ". I nomi che non conosce restano fuori ("
+        + nomiIgnoti + (altriIgnoti ? " e altri " + altriIgnoti : "")
+        + "): aggiungili o correggine il nome nel Database esercizi e rientrano qui."
+      : ".")));
   principale.appendChild(distrettiCard);
   due.appendChild(principale);
 
@@ -1010,7 +1018,12 @@ function linguettaAtleta(doc, dati, stato, opzioni, ridisegna) {
 export function renderCurvaForza(doc, contenitore, sedute, opzioni) {
   if (!doc || !contenitore) return null;
   const o = opzioni && typeof opzioni === "object" ? opzioni : {};
-  const dati = datiCurve(sedute, o);
+  /* Passo 50 — il catalogo vivo (colore del Database): categorie cambiate a
+   * mano e esercizi custom valgono anche qui. Se non c'è, i conti usano la
+   * mappa dei muscoli come prima. */
+  const win = doc.defaultView || (typeof window !== "undefined" ? window : null);
+  const vivo = win && Array.isArray(win.BD_CATALOGO) ? win.BD_CATALOGO : null;
+  const dati = datiCurve(sedute, vivo && vivo.length ? Object.assign({}, o, { catalogo: vivo }) : o);
   const stato = {
     tab: "storica",
     periodo: 0,
