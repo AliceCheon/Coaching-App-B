@@ -50,7 +50,7 @@ import { apriConsultabile } from "../comune/vista-programma-consultabile.js";
 import { pianoCopiaProgramma, scriviProgrammaCopiato } from "../comune/salva-come-programma.js";
 import { seduteLogbook } from "../comune/logbook.js";
 import { renderCurvaForza } from "../comune/vista-curva-forza.js";
-import { montaEditorCatalogo, catalogoConOverride } from "../comune/esercizi-custom-b.js";
+import { montaEditorCatalogo, pubblicaCatalogo } from "../comune/esercizi-custom-b.js";
 import { leggiCatalogoEsercizi, salvaCatalogoEserciziConVersione } from "../comune/scritture-b.js";
 import { applicaEsclusioni } from "../comune/esclusioni.js";
 import { riempiRischioDaZonaBSicuro } from "../comune/vista-reds.js";
@@ -686,6 +686,13 @@ export async function avvia(doc, win) {
       mostraZonaBIncompleta(doc, win, zona.esito.avviso);
       return;
     }
+    /* Passo 47 (30/11/2026) — il catalogo con gli esercizi custom e le
+     * categorie cambiate si pubblica a OGNI lettura, non solo montando la
+     * pagina Database: il selettore dei Programmi legge `BD_CATALOGO` e prima
+     * restava fermo al catalogo di partenza. Se la raccolta non si è letta
+     * non si tocca niente: un catalogo vuoto farebbe sparire le modifiche di
+     * Alice, e «non lo so» non è «non ce ne sono». */
+    if (!zona.erroriLettura.progressioni) pubblicaCatalogo(win, zona.catalogoEsercizi);
     const sedute = zona.sedute;
     /* Le esclusioni decise da Alice vivono in bdB_atleti/{uid}/esclusioni:
      * arrivano con la zona B e si applicano prima di qualunque schermata.
@@ -786,13 +793,18 @@ export async function avvia(doc, win) {
     if (doc.querySelector("#db-body")) {
       montaEditorCatalogo(doc, {
         leggi: () => leggiCatalogoEsercizi(db, utente.uid).then((letto) => {
-          /* Il catalogo modificato vale anche per il selettore esercizi, che
-           * legge window.BD_CATALOGO quando si apre. */
+          /* Anche qui: il catalogo modificato vale per il selettore esercizi. */
           const dati = letto && letto.dati && typeof letto.dati === "object" ? letto.dati : {};
-          window.BD_CATALOGO = catalogoConOverride(CATALOGO_ESERCIZI_B, dati);
+          pubblicaCatalogo(win, dati);
           return letto;
         }),
-        salva: (documento, versione) => salvaCatalogoEserciziConVersione(db, utente.uid, documento, versione)
+        salva: (documento, versione) => Promise.resolve(salvaCatalogoEserciziConVersione(db, utente.uid, documento, versione))
+          .then((esito) => {
+            /* Il documento appena scritto è il catalogo più fresco che abbiamo:
+             * si pubblica subito, così il selettore non aspetta la rilettura. */
+            pubblicaCatalogo(win, documento);
+            return esito;
+          })
       });
     }
     stato.impronta = impronta;

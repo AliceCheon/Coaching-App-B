@@ -14,6 +14,8 @@
  * cambierebbe i conti di programmi già fatti, e non è quello che ha chiesto.
  */
 
+import { CATALOGO_ESERCIZI_B } from "./catalogo-esercizi-b.js";
+
 const CAMPO_CUSTOM = "eserciziCustom";
 const CAMPO_CATEGORIE = "categorieEsercizi";
 const CAMPO_EXTRA = "dettagliEsercizi";
@@ -65,11 +67,16 @@ export function leggiEserciziCustom(preferenze) {
  * cima. `catalogo` è l'elenco di {nome, distretto, ...} del file del catalogo. */
 export function catalogoConOverride(catalogo, preferenze) {
   const { custom, categorie } = leggiEserciziCustom(preferenze);
+  /* Il catalogo vero ha le chiavi corte (`n` nome, `g` gruppo); altrove si
+   * usano `nome`/`distretto`. Qui si tengono tutte e due, così la pagina e il
+   * selettore leggono la stessa voce senza convertire niente. */
   const base = (Array.isArray(catalogo) ? catalogo : []).map((v, i) => {
-    const nome = testo(v && (v.nome || v.name));
+    const nome = testo(v && (v.n || v.nome || v.name));
     const chiave = chiaveEsercizio(nome);
-    const distretto = categorie[chiave] || testo(v && (v.distretto || v.muscolo || v.muscle));
+    const distretto = categorie[chiave] || testo(v && (v.distretto || v.muscolo || v.muscle || v.g));
     return Object.assign({}, v, {
+      n: nome,
+      g: distretto,
       nome: nome,
       distretto: distretto,
       indice: i,
@@ -82,6 +89,8 @@ export function catalogoConOverride(catalogo, preferenze) {
   const aggiunti = custom
     .filter((c) => !nomi[chiaveEsercizio(c.nome)])
     .map((c, i) => ({
+      n: c.nome,
+      g: c.distretto,
       nome: c.nome,
       distretto: c.distretto,
       nota: c.nota,
@@ -90,6 +99,30 @@ export function catalogoConOverride(catalogo, preferenze) {
       categoriaCambiata: false
     }));
   return aggiunti.concat(base);
+}
+
+/* Il documento del catalogo dentro la raccolta `progressioni`. La lettura
+ * della zona B porta già tutti i documenti della raccolta: qui si ritrova
+ * quello che porta le modifiche di Alice (`catalogo-esercizi`), senza una
+ * seconda lettura. */
+export function preferenzeCatalogo(documenti) {
+  const doc = (Array.isArray(documenti) ? documenti : [])
+    .filter((d) => d && String((d.id != null ? d.id : (d.dati && d.dati.id)) || "") === "catalogo-esercizi")[0] || null;
+  const dati = doc && doc.dati && typeof doc.dati === "object" ? doc.dati : {};
+  return dati;
+}
+
+/* Passo 47 — il catalogo con le modifiche vale per TUTTI quelli che lo
+ * leggono: la pagina Database (che è HTML statico e legge
+ * `window.BD_CATALOGO`) e il selettore esercizi dei Programmi. Prima
+ * `BD_CATALOGO` si aggiornava solo montando la pagina Database: creando o
+ * cambiando un esercizio e poi andando in Programmi, il selettore mostrava
+ * ancora il catalogo di partenza — l'esercizio nuovo non c'era e quello
+ * cambiato restava nel gruppo vecchio (30/11/2026, richiesta di Alice). */
+export function pubblicaCatalogo(win, preferenze) {
+  const catalogo = catalogoConOverride(CATALOGO_ESERCIZI_B, preferenze);
+  if (win && typeof win === "object") win.BD_CATALOGO = catalogo;
+  return catalogo;
 }
 
 /* Il documento da scrivere: parte da quello che c'è e sostituisce i due campi.
@@ -358,12 +391,23 @@ export function montaEditorCatalogo(doc, opzioni) {
     base.aggiornatoIl = new Date().toISOString();
     return base;
   };
+  const pubblica = (dati) => {
+    /* La finestra della pagina: in browser coincide con `window`, nei test
+     * con il JSDOM. Senza finestra (modulo usato per i soli dati) non si fa
+     * niente. */
+    const win = (doc && doc.defaultView) || null;
+    if (win) pubblicaCatalogo(win, dati);
+  };
+
   let applica = () => { applicaEserciziAlDom(doc, documento(stato.custom, stato.categorie, stato.extra)); };
 
   const scrivi = (custom, categorie, extra) => {
     stato = { custom: custom, categorie: categorie, extra: extra };
     const dati = documento(custom, categorie, extra);
     applica();
+    /* Il catalogo nuovo esce subito, senza aspettare la scrittura: se Alice
+     * crea un esercizio e va in Programmi, il selettore lo vede. */
+    pubblica(dati);
     if (typeof o.salva === "function") {
       const attesa = versione;
       Promise.resolve(o.salva(dati, attesa)).then((esito) => {
@@ -449,6 +493,7 @@ export function montaEditorCatalogo(doc, opzioni) {
       const dati = letto && letto.dati && typeof letto.dati === "object" ? letto.dati : {};
       versione = Number(letto && (letto.versione || (letto.dati && letto.dati.versione))) || 0;
       stato = leggiEserciziCustom(dati);
+      pubblica(dati);
       applica();
       matite();
     }, () => { applica(); matite(); });

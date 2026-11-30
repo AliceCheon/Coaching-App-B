@@ -21,6 +21,7 @@ import { SOTTO_B } from "./modello-dati.js";
 import { leggiZonaB, leggiFotografia } from "./scritture-b.js";
 import { ricostruisciSchede } from "./schede-v2.js";
 import { elencoLibreria, preferenzeLibreria } from "./progressioni-libreria-b.js";
+import { preferenzeCatalogo } from "./esercizi-custom-b.js";
 
 function testo(valore) {
   return valore == null ? "" : String(valore).trim();
@@ -302,6 +303,10 @@ export async function leggiZonaBCompleta(db, uid) {
      * nello stesso documento di raccolta (`preferenze-libreria`), ma non sono
      * una progressione: qui arrivano a parte. */
     preferenzeProgressioni: preferenzeLibreria(documentiProgressioni),
+    /* Passo 47 — le modifiche al catalogo esercizi (custom e categorie
+     * cambiate) viaggiano con la stessa lettura della raccolta `progressioni`:
+     * niente letture in piu', e il selettore esercizi le vede da ogni pagina. */
+    catalogoEsercizi: preferenzeCatalogo(documentiProgressioni),
     esclusioni,
     registro: registroE.valore,
     registroErrore: registroE.errore,

@@ -18,7 +18,7 @@
  * Le classi bdsel-* sono nuove: nessun tocco al CSS esistente di B. I colori
  * sono quelli del modal del v31 (#221531, bordi #C9A7FF, accento #FF4FA3). */
 
-import { CATALOGO_ESERCIZI_B, cercaNelCatalogoB, conteggioCatalogoB } from "./catalogo-esercizi-b.js";
+import { CATALOGO_ESERCIZI_B } from "./catalogo-esercizi-b.js";
 
 /* Un documento ha il suo selettore, una volta sola: come il pannello delle
  * progressioni, si crea al primo uso e si riusa. */
@@ -93,17 +93,43 @@ export function creaSelettoreEserciziB(doc, opzioni) {
   const menu = velo.querySelector(".bdsel-sel");
 
   /* Le voci del menù: «Tutti» in testa, poi i gruppi VERI del catalogo,
-   * nell'ordine di prima comparsa. Nessun gruppo inventato. */
-  const gruppi = [];
-  CATALOGO_ESERCIZI_B.forEach((v) => {
-    if (gruppi.indexOf(v.g) === -1) gruppi.push(v.g);
-  });
-  ["Tutti"].concat(gruppi).forEach((g) => {
-    const o = doc.createElement("option");
-    o.value = g === "Tutti" ? "" : g;
-    o.textContent = g;
-    menu.appendChild(o);
-  });
+   * nell'ordine di prima comparsa. Nessun gruppo inventato.
+   *
+   * Passo 47 (30/11/2026) — Alice: «se voglio cambiare un esercizio dentro
+   * programmi e lo voglio scegliere, quello nuovo o comunque quello modificato
+   * non compare». Il selettore leggeva sempre la copia fissa del catalogo:
+   * l'esercizio custom e la categoria cambiata restavano fuori. Ora legge
+   * `BD_CATALOGO`, che app-v31.js e la pagina Database tengono aggiornato con
+   * le modifiche di Alice; la copia fissa resta solo come ultima risorsa.
+   * Si legge a ogni apertura e a ogni tasto, perché una modifica può arrivare
+   * mentre il selettore è già in pagina. */
+  const finestra = () => (doc && doc.defaultView) || (typeof window !== "undefined" ? window : null);
+  const elenco = () => {
+    const w = finestra();
+    const vivo = w && Array.isArray(w.BD_CATALOGO) ? w.BD_CATALOGO : null;
+    return vivo && vivo.length ? vivo : CATALOGO_ESERCIZI_B;
+  };
+  const nomeDi = (v) => String(v && (v.n || v.nome) || "");
+  const gruppoDi = (v) => String(v && (v.g || v.distretto) || "");
+
+  function popolaMenu() {
+    const prima = menu.value || "";
+    const gruppi = [];
+    elenco().forEach((v) => {
+      const g = gruppoDi(v);
+      if (g && gruppi.indexOf(g) === -1) gruppi.push(g);
+    });
+    while (menu.firstChild) menu.removeChild(menu.firstChild);
+    ["Tutti"].concat(gruppi).forEach((g) => {
+      const o = doc.createElement("option");
+      o.value = g === "Tutti" ? "" : g;
+      o.textContent = g;
+      menu.appendChild(o);
+    });
+    /* Il gruppo scelto prima resta scelto se esiste ancora. */
+    menu.value = gruppi.indexOf(prima) > -1 ? prima : "";
+  }
+  popolaMenu();
 
   /* Il gruppo scelto nel menù: stringa vuota = tutti. */
   let gruppoAttivo = "";
@@ -112,12 +138,17 @@ export function creaSelettoreEserciziB(doc, opzioni) {
    * testo cerca sta nel nome o nel distretto, senza maiuscole. Il gruppo del
    * menù, se c'e', restringe il risultato della ricerca. */
   function disegna(domanda) {
-    let voci = cercaNelCatalogoB(domanda);
-    if (gruppoAttivo) voci = voci.filter((v) => v.g === gruppoAttivo);
+    const domandaPulita = String(domanda == null ? "" : domanda).toLowerCase().trim();
+    let voci = elenco().filter((v) => {
+      if (!domandaPulita) return true;
+      return nomeDi(v).toLowerCase().indexOf(domandaPulita) > -1
+        || gruppoDi(v).toLowerCase().indexOf(domandaPulita) > -1;
+    });
+    if (gruppoAttivo) voci = voci.filter((v) => gruppoDi(v) === gruppoAttivo);
     let html = "";
     voci.forEach((v) => {
-      html += '<button type="button" class="bdsel-it" data-n="' + scampa(v.n) +
-        '" data-g="' + scampa(v.g) + '"><b>' + scampa(v.n) + "</b><em>" + scampa(v.g) + "</em></button>";
+      html += '<button type="button" class="bdsel-it" data-n="' + scampa(nomeDi(v)) +
+        '" data-g="' + scampa(gruppoDi(v)) + '"><b>' + scampa(nomeDi(v)) + "</b><em>" + scampa(gruppoDi(v)) + "</em></button>";
     });
     griglia.innerHTML = html || '<p class="bdsel-vuoto">nessun esercizio trovato</p>';
     contatore.textContent = String(voci.length) + (voci.length === 1 ? " esercizio" : " esercizi");
@@ -125,6 +156,10 @@ export function creaSelettoreEserciziB(doc, opzioni) {
 
   function apri() {
     gruppoAttivo = "";
+    /* Il menù si ricostruisce a ogni apertura: un gruppo nuovo (esercizio
+     * custom) deve comparire senza ricaricare la pagina. Si riparte sempre da
+     * «Tutti», come prima. */
+    popolaMenu();
     menu.value = "";
     velo.hidden = false;
     casella.value = "";
