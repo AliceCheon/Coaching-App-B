@@ -854,6 +854,7 @@ function linguettaAtleta(doc, dati, stato, opzioni, ridisegna) {
   box.appendChild(selettore);
 
   const sett = n(doc, "div", "cf-settimane");
+  sett.appendChild(n(doc, "span", "cf-sett-lab", "Settimana"));
   const voci = [{ numero: 0, testo: "Tutte" }];
   for (let i = 1; i <= quante; i += 1) voci.push({ numero: i, testo: "S" + i });
   voci.forEach((v) => {
@@ -879,6 +880,17 @@ function linguettaAtleta(doc, dati, stato, opzioni, ridisegna) {
   } else {
     box.appendChild(n(doc, "p", "cf-nota", "Nessuna seduta del Logbook con la scheda " + scheda.codice + ": di questa scheda si legge solo il prescritto."));
   }
+
+  /* L'intestazione S1…S8 una volta sola, sulle stesse colonne delle righe:
+   * il mockup la ripete dentro ogni esercizio, ma otto etichette per blocco
+   * sono proprio le cose che si ripetono. La settimana scelta si accende. */
+  const testaSett = n(doc, "div", "cf-sett-testa");
+  for (let i = 1; i <= quante; i += 1) {
+    const c = n(doc, "u", settimana === i ? "now" : "", "S" + i);
+    c.setAttribute("title", "settimana " + i);
+    testaSett.appendChild(c);
+  }
+  box.appendChild(testaSett);
 
   scheda.esercizi.forEach((e) => {
     const blocco = n(doc, "section", "cf-exb");

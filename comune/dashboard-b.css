@@ -1137,12 +1137,25 @@ body[data-theme="light"] #pag-study-time .st-kpi > div { border-color: var(--lin
 .cf-sch{font-family:inherit;font-size:12px;font-weight:800;padding:6px 14px;border-radius:9px;
   border:1px solid var(--linea);background:var(--surface);color:var(--fioco);cursor:pointer}
 .cf-sch.on{background:var(--surface2);border-color:rgba(255,79,163,.55);color:var(--testo)}
-.cf-settimane{display:flex;border:1px solid var(--linea);border-radius:9px;overflow:hidden;flex-wrap:wrap}
-.cf-sett{flex:1;min-width:44px;text-align:center;font-family:var(--mono);font-size:11px;cursor:pointer;
-  color:var(--fioco);padding:6px 0;border-right:1px solid var(--linea);background:var(--surface)}
-.cf-sett:last-child{border-right:0}
-.cf-sett:hover{color:var(--testo)}
-.cf-sett.on{background:linear-gradient(180deg,rgba(255,79,163,.28),rgba(168,85,247,.2));color:var(--testo);font-weight:700}
+/* Il selettore della settimana: tasti tondi, non una barra lunga. Prima era
+ * una striscia a tutta larghezza uguale alla riga dei numeri qui sotto, e
+ * sembrava l'intestazione di una tabella che non combaciava (30/11/2026). */
+.cf-settimane{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.cf-sett-lab{font-family:var(--mono);font-size:9px;color:var(--fioco);letter-spacing:.12em;
+  text-transform:uppercase;margin-right:5px}
+.cf-sett{font-family:var(--mono);font-size:10.5px;cursor:pointer;color:var(--fioco);
+  padding:5px 10px;border:1px solid var(--linea);border-radius:8px;background:var(--surface)}
+.cf-sett:hover{color:var(--testo);border-color:rgba(255,79,163,.45)}
+.cf-sett.on{background:linear-gradient(180deg,rgba(255,79,163,.26),rgba(168,85,247,.18));
+  border-color:rgba(255,79,163,.6);color:var(--testo);font-weight:700}
+
+/* L'intestazione delle settimane, una volta sola sopra tutti gli esercizi:
+ * le stesse otto colonne delle righe (margine 13px = il padding di
+ * .cf-exbody), così i numeri si leggono senza ripetere S1…S8 per ogni blocco. */
+.cf-sett-testa{display:flex;margin:0 13px 2px}
+.cf-sett-testa u{flex:1;text-align:center;font-family:var(--mono);font-size:9px;color:var(--fioco);
+  text-decoration:none;letter-spacing:.06em}
+.cf-sett-testa u.now{color:var(--pink);font-weight:700}
 
 .cf-ultima{border:1px solid var(--linea);border-left:3px solid var(--pink);border-radius:12px;
   padding:11px 14px;background:rgba(255,79,163,.05)}
