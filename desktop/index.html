@@ -3718,6 +3718,17 @@ document.addEventListener('DOMContentLoaded',function(){
 .rv-ponte p{margin:0;font-size:12px;color:var(--muto)}
 .rv-vai{background:linear-gradient(135deg,#FF4FA3,#A855F7);border:0;color:#fff;font-family:inherit;font-size:12px;font-weight:900;padding:9px 15px;border-radius:10px;cursor:pointer}
 .rv-vai:hover{filter:brightness(1.06)}
+/* PASSO 46 — esercizi custom e matitina nel Database. */
+.ec-matita{background:none;border:0;color:var(--lav);font-size:12px;cursor:pointer;padding:0 0 0 6px;opacity:.75;font-family:inherit}
+.ec-matita:hover{opacity:1;color:var(--rosa)}
+tr.riga.custom td.nm b,tr.riga.custom td{border-left:2px solid #FF4FA3}
+.ec-velo{position:fixed;inset:0;background:rgba(9,9,24,.62);display:grid;place-items:center;z-index:80}
+.ec-box{background:var(--surface);border:1px solid var(--linea);border-radius:14px;padding:18px 20px;width:min(420px,92vw);display:grid;gap:10px}
+.ec-box h3{margin:0;font-size:15px}
+.ec-et{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--fioco);font-weight:800}
+.ec-input{background:var(--bg);border:1px solid var(--linea);color:var(--testo);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13px;width:100%}
+.ec-nome{margin:0;font-weight:800;color:var(--testo)}
+.ec-piedi{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
 /* PASSO 45 — la curva di forza: una linea, i punti, gli assi. */
 .cv-tela{margin:10px 0 14px}
 .cv-grafico{display:block;width:100%;height:auto;aspect-ratio:1000/260}
@@ -11538,7 +11549,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b0.90-passo45b-curva-leggibile"></script>
+<script src="../app-config-b.js?v=b0.91-passo46-esercizi-custom"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -11871,7 +11882,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./app-v31.js?v=b0.90-passo45b-curva-leggibile"></script>
+<script type="module" src="./app-v31.js?v=b0.91-passo46-esercizi-custom"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 </body>
 </html>

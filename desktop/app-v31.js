@@ -50,6 +50,8 @@ import { apriConsultabile } from "../comune/vista-programma-consultabile.js";
 import { pianoCopiaProgramma, scriviProgrammaCopiato } from "../comune/salva-come-programma.js";
 import { seduteLogbook } from "../comune/logbook.js";
 import { renderCurvaForza } from "../comune/vista-curva-forza.js";
+import { montaEditorCatalogo, catalogoConOverride } from "../comune/esercizi-custom-b.js";
+import { leggiCatalogoEsercizi, salvaCatalogoEserciziConVersione } from "../comune/scritture-b.js";
 import { applicaEsclusioni } from "../comune/esclusioni.js";
 import { riempiRischioDaZonaBSicuro } from "../comune/vista-reds.js";
 import { riconosciArticolazioni, dichiarazioneDalRegistro } from "../comune/anamnesi-b.js";
@@ -1415,6 +1417,19 @@ export async function avvia(doc, win) {
       settimanaCorrente: settimanaBlocco && settimanaBlocco.numero ? settimanaBlocco.numero : null
     });
     /* B.14k: la Specializzazione conta dal programma attivo, stessa regola del Riepilogo volume. */
+    /* Passo 46 — esercizi custom e categorie cambiate, nella pagina Database. */
+    if (doc.querySelector("#db-body")) {
+      montaEditorCatalogo(doc, {
+        leggi: () => leggiCatalogoEsercizi(db, utente.uid).then((letto) => {
+          /* Il catalogo modificato vale anche per il selettore esercizi, che
+           * legge window.BD_CATALOGO quando si apre. */
+          const dati = letto && letto.dati && typeof letto.dati === "object" ? letto.dati : {};
+          window.BD_CATALOGO = catalogoConOverride(CATALOGO_ESERCIZI_B, dati);
+          return letto;
+        }),
+        salva: (documento, versione) => salvaCatalogoEserciziConVersione(db, utente.uid, documento, versione)
+      });
+    }
     /* Passo 45 — la curva di forza: carico massimo per seduta, dal Logbook. */
     renderCurvaForza(doc, doc.querySelector("#cv-real"), lb.sedute, {});
     renderSpecializzazione(doc, doc.querySelector("#sp-corpo"), rp.schede, {

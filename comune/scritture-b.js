@@ -360,3 +360,17 @@ export function leggiPreferenzeB(db, uid) {
 export function salvaPreferenzeConVersione(db, uid, dati, versioneAttesa) {
   return salvaProgressioneConVersione(db, uid, ID_PREFERENZE, dati, versioneAttesa);
 }
+
+/* Passo 46 — il catalogo modificato da Alice (esercizi custom e categorie
+ * cambiate). Sta in un documento suo dentro la stessa raccolta `progressioni`:
+ * la regola Firestore che ha pubblicato copre già tutto, e il documento non
+ * viene mai letto come se fosse una progressione (porta `tipo: "preferenze"`). */
+export const ID_CATALOGO_ESERCIZI = "catalogo-esercizi";
+
+export function leggiCatalogoEsercizi(db, uid) {
+  return leggiProgressioneB(db, uid, ID_CATALOGO_ESERCIZI);
+}
+
+export function salvaCatalogoEserciziConVersione(db, uid, dati, versioneAttesa) {
+  return salvaProgressioneConVersione(db, uid, ID_CATALOGO_ESERCIZI, dati, versioneAttesa);
+}
