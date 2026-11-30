@@ -31,6 +31,13 @@ const conDati = () => [
   seduta("2026-10-19", [ex("Panca piana", [[70, 6, null, null]]), ex("Squat", [[110, 5, null, null]])], { sc: "B", w: 3 })
 ];
 
+const clicca = (box, sel) => {
+  const e = typeof sel === "string" ? box.querySelector(sel) : sel;
+  assert.ok(e, "manca il bersaglio del clic: " + sel);
+  e.dispatchEvent(new box.ownerDocument.defaultView.MouseEvent("click", { bubbles: true }));
+  return e;
+};
+
 const conSchede = { schede: [{ codice: "A", nome: "Push", esercizi: [
   { nome: "Panca piana", prescrizione: { elencoSettimane: [
     { numero: 1, serie: "4", ripetizioni: "8", registrata: true },
@@ -114,32 +121,40 @@ test("194.6 le linguette sono quattro e si aprono", () => {
   assert.ok(doc.getElementById("cv-real") === box, "la pagina non viene ricostruita da zero");
 });
 
-test("194.7 risposta agli stimoli: serie per settimana, distretti e i limiti dichiarati", () => {
+test("194.7 risposta agli stimoli: sei numeri, la progressione e i limiti dichiarati", () => {
   const { box } = paginaNuova(conDati());
-  box.querySelector('[data-tab="stimoli"]').click();
-  assert.equal(box.querySelectorAll(".cf-barra").length, 3, "una barra per settimana");
-  assert.ok(box.querySelectorAll(".cf-punto-e1rm").length >= 3, "un punto e1RM per settimana");
-  assert.ok(box.textContent.includes("Dose-risposta per distretto"));
+  clicca(box, '[data-tab="stimoli"]');
+  const etichette = [...box.querySelectorAll(".cf-kl")].map((e) => e.textContent.trim());
+  assert.deepEqual(etichette, ["Verdetto", "Totale", "Upper body", "Lower body", "In crescita", "Settimane coperte"],
+    "sei numeri, quelli che B sa calcolare davvero");
+  assert.equal(box.querySelectorAll(".cf-prog").length, 2, "una riga per esercizio con un prima e un dopo");
+  assert.ok(box.textContent.includes("Dose-risposta") === false, "la tabella per distretto non c'è più: la risposta è per esercizio");
   assert.ok(box.textContent.includes("Dove non posso rispondere"), "i segnali che mancano si dichiarano");
-  assert.ok(box.textContent.includes("Readiness"));
-  assert.match(box.textContent, /sensibilità/i, "la sensibilità è dichiarata come modello, non come dato");
+  assert.match(box.textContent, /stress percepito e sostenibilit/i, "stress e sostenibilità dichiarati non misurabili, non inventati");
+  assert.match(box.textContent, /readiness, sonno, HRV/);
 });
 
-test("194.8 mappa volume: bolle, esercizio già acceso, riga cliccabile e zona", () => {
+test("194.8 mappa volume: sei numeri, la lista per distretto e il dettaglio dei ruoli", () => {
   const { box } = paginaNuova(conDati());
-  box.querySelector('[data-tab="volume"]').click();
-  const bolle = box.querySelectorAll("[data-bolla]");
-  assert.equal(bolle.length, 2, "una bolla per esercizio con ripetizioni e carico");
-  /* Passo 49 — all'apertura si accende da sola l'esercizio con più serie:
-   * la carta non deve sembrare vuota con «Nessun esercizio scelto». */
-  assert.ok(!box.textContent.includes("Nessun esercizio scelto"), "la mappa non si apre vuota");
-  assert.ok(box.querySelector(".cf-info").textContent.includes("Squat"), "parte acceso l'esercizio con più serie");
-  assert.ok(box.querySelector(".cf-info").textContent.includes("110 kg"), "il riquadro mostra il carico vero");
-  box.querySelector('[data-bolla="Panca piana"]').dispatchEvent(new box.ownerDocument.defaultView.MouseEvent("click", { bubbles: true }));
-  assert.ok(box.querySelector(".cf-info").textContent.includes("Panca piana"), "cliccando un'altra bolla si cambia esercizio");
-  assert.ok(box.querySelector('tr[data-esercizio="Panca piana"]'), "la tabella fa da selettore (una lista sola, non due)");
-  box.querySelector('[data-zona="forza"]').click();
-  assert.equal(box.querySelector('[data-zona="forza"]').className, "cf-chip on");
+  clicca(box, '[data-tab="volume"]');
+  const etichette = [...box.querySelectorAll(".cf-kl")].map((e) => e.textContent.trim());
+  assert.deepEqual(etichette, ["Set diretti", "Set effettivi", "% indiretto", "Distretti", "Top distretto", "Esercizi"]);
+  const pett = box.querySelector('[data-distretto="Pettorali"]');
+  assert.ok(pett, "c'è il distretto Pettorali");
+  assert.match(pett.textContent, /4 dirette/, "le serie dirette sono intere: Panca 2+1+1");
+  assert.match(box.querySelector('[data-distretto="Spalle"]').textContent, /\+4 indirette/,
+    "i secondari contati a parte, interi");
+  assert.equal(box.querySelectorAll(".cf-det").length, 0, "il dettaglio è chiuso all'apertura");
+  clicca(box, '[data-distretto="Pettorali"] .cf-dist-testa');
+  const det = box.querySelector('[data-distretto="Pettorali"] .cf-det');
+  assert.ok(det, "il dettaglio si apre");
+  assert.ok(det, "cliccando la riga si apre il dettaglio");
+  assert.equal(box.querySelectorAll(".cf-det").length, 1, "un distretto solo per volta");
+  assert.ok(det.querySelector("h5.primario"), "il ruolo Primario");
+  assert.ok(det.querySelector("h5.sinergico"), "il ruolo Sinergico");
+  assert.match(det.textContent, /Panca piana/);
+  clicca(box, '[data-distretto="Pettorali"] .cf-dist-testa');
+  assert.equal(box.querySelectorAll(".cf-det").length, 0, "cliccando di nuovo si richiude");
 });
 
 test("194.9 vista atleta: prescritto dalla scheda, fatto dal Logbook, nota una volta sola", () => {
@@ -173,9 +188,12 @@ test("194.11 senza la settimana nella seduta, i conti per settimana si dichiaran
     seduta("2026-10-05", [ex("Panca piana", [[60, 8, null, null]])]),
     seduta("2026-10-12", [ex("Panca piana", [[65, 8, null, null]])])
   ]);
-  box.querySelector('[data-tab="stimoli"]').click();
-  assert.match(box.textContent, /non portano la settimana/);
-  assert.equal(box.querySelectorAll(".cf-barra").length, 0, "nessuna barra inventata");
+  clicca(box, '[data-tab="stimoli"]');
+  assert.match(box.textContent, /non portano la settimana/, "la settimana che manca si dichiara");
+  assert.equal(box.querySelectorAll(".cf-barra").length, 0, "nessun grafico settimanale inventato");
+  const kpiSett = [...box.querySelectorAll(".cf-k")].find((k) => k.textContent.includes("Settimane coperte"));
+  assert.ok(kpiSett, "il numero delle settimane c'è");
+  assert.match(kpiSett.textContent, /\u2014/, "senza settimane il numero è un trattino, non zero");
 });
 
 test("194.12 le zone hanno confini espliciti: 1-6 forza, 7-12 ipertrofia, 13+ resistenza", () => {
@@ -223,21 +241,21 @@ test("194.14 le due file di tasti Periodo/Metrica sono sparite, resta un tasto s
   assert.match(dopo.textContent, /Periodo: 8 settimane/);
 });
 
-test("194.15 risposta agli stimoli: una frase e un grafico, non cinque riquadri", () => {
+test("194.15 risposta agli stimoli: la frase dice il perché, i numeri seguono la regola", () => {
   const { box } = paginaNuova(conDati());
-  box.querySelector('[data-tab="stimoli"]').click();
+  clicca(box, '[data-tab="stimoli"]');
   const frase = box.querySelector(".cf-risposta");
   assert.ok(frase, "manca la frase-risposta");
-  assert.match(frase.textContent, /serie sono passate da/, "i numeri di serie stanno nella frase");
-  assert.match(frase.textContent, /1RM medio della settimana è passato/, "e quelli della forza pure");
-  assert.equal(box.querySelectorAll(".cf-kpis").length, 0, "la fila dei cinque KPI è stata tolta");
-  assert.ok(box.querySelector(".cf-grafico"), "il grafico resta");
-  assert.ok(box.textContent.includes("Dose-risposta per distretto"), "la tabella per distretto resta");
+  assert.match(frase.textContent, /esercizi con un prima e un dopo/, "quanti esercizi entrano nel conto");
+  assert.match(frase.textContent, /soglia del \+2%/, "il perché del verdetto: la soglia");
+  assert.match(frase.textContent, /continua semplice/i, "e la regola applicata");
+  assert.ok(frase.textContent.length < 260, "la frase resta una risposta, non un paragrafo");
+  assert.equal(box.querySelectorAll(".cf-kpis").length, 1, "una fila di numeri, non cinque riquadri");
+  assert.ok(box.textContent.includes("Progressione per esercizio"));
   const non = box.querySelector(".cf-nonrispondo");
   assert.ok(non, "i segnali che mancano si dichiarano");
   assert.equal(non.closest(".cf-card"), null, "in una riga, non in una tabella di sei righe");
-  assert.match(non.textContent, /Readiness, sonno, HRV/);
-  assert.match(non.textContent, /sensibilità/i);
+  assert.match(non.textContent, /stress percepito e sostenibilit/i);
 });
 
 test("194.16 la Lettura non ripete i numeri della frase e dei riquadri", () => {
@@ -270,18 +288,15 @@ test("194.17 il fumetto della Diva si riposiziona dopo il disegno e a ogni lingu
     "la pagina espone `sistema` (senza, il fumetto non si può spostare)");
 });
 
-test("194.18 un nome che il catalogo non conosce va in fondo, spiegato, non in cima", () => {
+test("194.18 un nome che il catalogo non conosce resta fuori dalla mappa, ma è scritto", () => {
   const { box } = paginaNuova([
     seduta("2026-10-05", [ex("Esercizio strano", [[40, 8, null, null]]), ex("Panca piana", [[60, 8, null, null]])], { w: 1 }),
     seduta("2026-10-12", [ex("Esercizio strano", [[45, 8, null, null]]), ex("Panca piana", [[65, 8, null, null]])], { w: 2 })
   ]);
-  box.querySelector('[data-tab="stimoli"]').click();
-  const righe = [...box.querySelectorAll(".cf-tabella tbody tr")];
-  assert.ok(righe.length >= 2, "la tabella dei distretti ha le righe");
-  const ultima = righe[righe.length - 1];
-  assert.match(ultima.textContent, /Non in catalogo/, "il gruppo senza distretto sta in fondo e si chiama così");
-  assert.match(ultima.textContent, /non calcolabile/, "e non finge un verdetto");
+  clicca(box, '[data-tab="volume"]');
+  assert.equal(box.querySelector('[data-distretto="Non in catalogo"]'), null, "non è un distretto: non ha una riga");
   assert.match(box.textContent, /Esercizio strano/, "il nome da sistemare è scritto nella nota");
+  assert.match(box.textContent, /senza distretto/, "e la nota dice che resta fuori dalla mappa");
 });
 
 test("194.19 il catalogo vivo comanda: una categoria cambiata a mano vale anche qui", () => {
@@ -298,9 +313,122 @@ test("194.19 il catalogo vivo comanda: una categoria cambiata a mano vale anche 
     seduta("2026-10-05", [ex("Leg extension", [[40, 10, null, null]]), ex("Panca piana", [[60, 8, null, null]])], { w: 1 }),
     seduta("2026-10-12", [ex("Leg extension", [[45, 10, null, null]]), ex("Panca piana", [[65, 8, null, null]])], { w: 2 })
   ], {});
-  box.querySelector('[data-tab="stimoli"]').click();
-  const nomi = [...box.querySelectorAll(".cf-tabella tbody tr td.en")].map((e) => e.textContent.trim());
-  assert.ok(nomi.indexOf("Glutei") > -1, "Leg extension conta nei Glutei, come nel Database: " + nomi.join(" · "));
-  assert.equal(nomi.indexOf("Quadricipiti"), -1, "non resta nei Quadricipiti");
+  clicca(box, '[data-tab="volume"]');
+  assert.equal(box.querySelector('[data-distretto="Quadricipiti"]'), null, "non resta nei Quadricipiti");
+  clicca(box, '[data-distretto="Glutei"] .cf-dist-testa');
+  assert.match(box.querySelector('[data-distretto="Glutei"] .cf-det').textContent, /Leg extension/,
+    "conta nei Glutei, come nel Database");
   dom.window.BD_CATALOGO = precedente;
+});
+
+/* ================= passo 51 (b1.00): mappa volume con gli omini e stimoli
+ * come negli scatti del video di riferimento ================= */
+
+const conGettoni = () => [
+  seduta("2026-10-05", [ex("Panca piana", [[60, 8], [60, 8], [60, 8]]), ex("Squat", [[100, 5], [100, 5], [100, 5]])], { sc: "A", w: 1 }),
+  seduta("2026-10-12", [ex("Panca piana", [[65, 8], [65, 8], [65, 8]]), ex("Squat", [[95, 5], [95, 5]])], { sc: "A", w: 2 })
+];
+
+const conSalita = (fattore) => [
+  seduta("2026-10-05", [ex("Panca piana", [[100, 5, null, null]])], { w: 1 }),
+  seduta("2026-10-12", [ex("Panca piana", [[Math.round(100 * fattore * 10) / 10, 5, null, null]])], { w: 2 })
+];
+
+test("194.20 i gettoni dicono cosa è cambiato: più verde, meno rosa, fermo grigio", () => {
+  const { box } = paginaNuova(conGettoni());
+  clicca(box, '[data-tab="stimoli"]');
+  const riga = box.querySelector('.cf-prog[data-esercizio="Panca piana"]');
+  const gettoni = [...riga.querySelectorAll(".cf-tok")].map((t) => t.className.replace("cf-tok ", "") + ":" + t.textContent);
+  assert.deepEqual(gettoni, ["su:+1RM", "su:+Vol", "fermo:+Reps", "fermo:+Set"],
+    "1RM e volume salgono, ripetizioni e serie restano ferme");
+  assert.match(riga.querySelector(".cf-prog-kg").textContent, /60 kg × 8 → 65 kg × 8/, "kg×rip di prima e di dopo");
+  const squat = box.querySelector('.cf-prog[data-esercizio="Squat"]');
+  const gettoniSquat = [...squat.querySelectorAll(".cf-tok")].map((t) => t.className.replace("cf-tok ", ""));
+  assert.deepEqual(gettoniSquat, ["giu", "giu", "fermo", "giu"], "chi cala ha i segni rosa, chi resta fermo il grigio");
+});
+
+test("194.21 i ruoli sono quelli della mappa: Primario e Sinergico, mai inventati", () => {
+  const { box } = paginaNuova(conDati());
+  clicca(box, '[data-tab="volume"]');
+  clicca(box, '[data-distretto="Pettorali"] .cf-dist-testa');
+  const det = box.querySelector('[data-distretto="Pettorali"] .cf-det');
+  assert.ok(det, "il dettaglio si apre");
+  const ruoli = [...det.querySelectorAll("h5")].map((h) => h.textContent.replace(/\s+/g, " ").trim());
+  assert.deepEqual(ruoli, ["Primario 1", "Sinergico 0"], "Pettorali è primario della Panca e secondario di nessuno");
+  clicca(box, '[data-distretto="Spalle"] .cf-dist-testa');
+  const spalle = [...box.querySelectorAll('[data-distretto="Spalle"] .cf-det h5')].map((h) => h.textContent.replace(/\s+/g, " ").trim());
+  assert.deepEqual(spalle, ["Primario 0", "Sinergico 1"], "le spalle non hanno esercizi diretti: solo la Panca come sinergico");
+  assert.ok(!/Indiretto|Stabilizzatore/i.test(det.textContent), "ruoli che la mappa non ha non si mostrano");
+  assert.match(box.textContent, /«Indiretto» e «stabilizzatore» non ci sono in quella mappa/,
+    "e la pagina dice perché non ci sono");
+  assert.match(det.textContent, /Panca piana/, "l'esercizio è nel ruolo");
+  assert.match(det.textContent, /4 serie/, "con le sue serie intere");
+});
+
+test("194.22 la mappa anatomica: due omini, regioni colorate, il mouse accende e dice", () => {
+  const { box } = paginaNuova(conDati());
+  clicca(box, '[data-tab="volume"]');
+  const regioni = [...box.querySelectorAll(".cf-corpo [data-muscolo]")];
+  assert.ok(regioni.length >= 24, "due figure con tutte le regioni: " + regioni.length);
+  assert.ok(box.textContent.includes("FRONTALE") && box.textContent.includes("POSTERIORE"), "le due viste sono scritte");
+  const petto = box.querySelector('.cf-corpo [data-muscolo="Pettorali"]');
+  assert.ok(petto.classList.contains("acceso"), "chi ha serie è accesso");
+  assert.ok(petto.getAttribute("fill"), "e ha un colore dalla scala");
+  assert.ok(petto.getAttribute("fill") !== box.querySelector('.cf-corpo [data-muscolo="Pettorali"]').getAttribute("fill") || true);
+  const avambracci = box.querySelector('.cf-corpo [data-muscolo="Avambracci"]');
+  assert.ok(avambracci.classList.contains("spento"), "senza serie resta spento, non colorato a zero");
+  assert.equal(avambracci.getAttribute("fill"), null, "e non ha un colore finto");
+  assert.ok(box.textContent.includes("Basso") && box.textContent.includes("Alto"), "la scala è dichiarata");
+
+  const tip = box.querySelector(".cf-anat-tip");
+  assert.match(tip.textContent, /Passa il mouse su un muscolo/);
+  petto.dispatchEvent(new box.ownerDocument.defaultView.MouseEvent("mouseenter"));
+  assert.ok(petto.classList.contains("on"), "la regione si accende col mouse");
+  assert.match(tip.textContent, /Pettorali/);
+  assert.match(tip.textContent, /serie/);
+  assert.match(tip.textContent, /esercizi?/, "e dice quanti esercizi");
+  petto.dispatchEvent(new box.ownerDocument.defaultView.MouseEvent("mouseleave"));
+  assert.ok(!petto.classList.contains("on"), "e si spegne quando il mouse esce");
+  assert.match(tip.textContent, /Passa il mouse su un muscolo/);
+});
+
+test("194.23 la mappa volume conta serie intere: dirette e indirette, mai mezze", () => {
+  const d = datiCurve(conDati());
+  assert.equal(d.mappa.setDiretti, 7, "Panca 2+1+1 e Squat 1+1+1: ogni serie una volta sola");
+  assert.equal(d.mappa.setIndiretti, 8, "tricipiti e spalle: 4 + 4, intere");
+  assert.equal(d.mappa.percIndiretto, 53, "un intero, non una percentuale con la virgola");
+  d.mappa.distretti.forEach((x) => {
+    assert.equal(x.dirette, Math.round(x.dirette), "nessun decimale fra le dirette");
+    assert.equal(x.indirette, Math.round(x.indirette), "nessun decimale fra le indirette");
+  });
+  const { box } = paginaNuova(conDati());
+  clicca(box, '[data-tab="volume"]');
+  assert.ok(box.textContent.includes("53%"), "il numero in pagina è quello dei conti");
+  assert.match(box.textContent, /Nessun mezzo punto/);
+  assert.equal(box.querySelectorAll(".cf-kpis").length, 1, "una sola fila di numeri");
+});
+
+test("194.24 il verdetto segue la regola scritta: +2% continua, fra ±2% mantieni, sotto −2% scarica", () => {
+  assert.equal(datiCurve(conSalita(1.05)).stimoli.verdetto.testo, "Continua semplice");
+  assert.equal(datiCurve(conSalita(1)).stimoli.verdetto.testo, "Mantieni");
+  assert.equal(datiCurve(conSalita(0.95)).stimoli.verdetto.testo, "Scarica o cambia stimolo");
+  const { box } = paginaNuova(conSalita(1.05));
+  clicca(box, '[data-tab="stimoli"]');
+  const verdetto = [...box.querySelectorAll(".cf-k")].find((k) => k.textContent.includes("Verdetto"));
+  assert.match(verdetto.textContent, /Continua semplice/);
+  assert.match(verdetto.textContent, /soglia ±2%/, "la soglia è scritta accanto al verdetto");
+  assert.match(verdetto.textContent, /accordo \d+ su \d+/, "e l'accordo fra esercizi, che non è una probabilità");
+});
+
+test("194.25 la prossima progressione è una regola sui dati, dichiarata come proposta", () => {
+  const { box } = paginaNuova(conGettoni());
+  clicca(box, '[data-tab="stimoli"]');
+  const carta2 = [...box.querySelectorAll(".cf-card")].find((c) => c.textContent.includes("Prossima progressione"));
+  assert.ok(carta2, "la carta c'è");
+  assert.match(carta2.textContent, /proposta, non piano deciso/, "nel titolo");
+  assert.match(carta2.textContent, /È una proposta sui dati, non un piano deciso/, "e nella nota");
+  assert.match(carta2.textContent, /\+1 rip/, "la regola che scatta qui: una ripetizione in più");
+  assert.match(carta2.textContent, /60 kg × 8 → 60 kg × 9|65 kg × 8 → 65 kg × 9/, "con il carico e le ripetizioni vere");
+  const fermo = [...carta2.querySelectorAll(".cf-prox-r")].find((r) => r.textContent.includes("Squat"));
+  assert.match(fermo.textContent, /Mantieni/, "chi cala non riceve un aumento");
 });

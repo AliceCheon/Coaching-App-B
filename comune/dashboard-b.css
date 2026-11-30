@@ -1235,3 +1235,140 @@ body[data-theme="light"] .cf-coach { background: linear-gradient(150deg, rgba(12
 body[data-theme="light"] .cf-risposta b,
 body[data-theme="light"] .cf-nonrispondo b { color: #7A3FD1; }
 body[data-theme="light"] .cf-ultima { background: rgba(164,51,105,.05); }
+
+/* ===== Passo 51 — le due linguette rifatte sugli scatti del video =====
+   Mappa volume con gli omini e la lista per distretto che si espande;
+   risposta agli stimoli con i sei numeri e la progressione per esercizio.
+   Solo classi cf-: niente tocca il resto della pagina. */
+.cf-k6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.cf-k6 .cf-kv{font-size:21px}
+.cf-k6 .cf-kv .cf-verd-nome{font-size:19px;line-height:1.25}
+.cf-verd{font-family:var(--ff);font-size:15px;font-weight:900;letter-spacing:-.01em;line-height:1.15;display:inline-block}
+.cf-verd.su{color:var(--verde)}
+.cf-verd.giu{color:#FF6FAE}
+.cf-verd.fermo{color:var(--lav)}
+
+.cf-filtri{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:2px 0}
+.cf-filtri .cf-chips{margin:0}
+
+/* --- mappa volume: due colonne --- */
+.cf-vol-due{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:12px;align-items:start}
+.cf-vol-due.solo-barra,.cf-vol-due.solo-corpo{grid-template-columns:minmax(0,1fr)}
+.cf-vol-due>section{min-width:0}
+
+.cf-dist-lista{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.cf-dist{border:1px solid var(--linea);border-radius:11px;padding:7px 10px 6px;
+  background:color-mix(in srgb,var(--surface) 62%,transparent);transition:border-color .14s,background .14s}
+.cf-dist:hover{border-color:rgba(255,79,163,.4)}
+.cf-dist.aperto{border-color:rgba(255,79,163,.5);background:rgba(255,79,163,.05)}
+.cf-dist-testa{display:grid;grid-template-columns:9px 148px minmax(0,1fr) 40px 12px;align-items:center;gap:9px;cursor:pointer}
+.cf-dist-punto{width:7px;height:7px;border-radius:2px;display:block}
+.cf-dist-nome b{display:block;font-size:13px;font-weight:800;color:var(--testo);line-height:1.2}
+.cf-dist-nome span{display:block;font-family:var(--mono);font-size:9.5px;color:var(--fioco)}
+.cf-dist-barra{display:flex;height:9px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden}
+.cf-dist-barra u{display:block;height:100%;border-radius:5px 0 0 5px;text-decoration:none}
+.cf-dist-barra s{display:block;height:100%;text-decoration:none;opacity:.62;
+  background-image:repeating-linear-gradient(135deg,rgba(25,10,35,.5) 0 2px,transparent 2px 5px)}
+.cf-dist-tot{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--testo);text-align:right;font-style:normal}
+.cf-freccia{font-size:9px;color:var(--fioco);transition:transform .14s;text-align:center}
+.cf-dist.aperto .cf-freccia{transform:rotate(180deg);color:var(--pink)}
+.cf-dist-cifre{display:flex;gap:12px;margin:3px 0 0 18px;font-family:var(--mono);font-size:9.5px;color:var(--fioco)}
+.cf-dist.aperto .cf-dist-cifre{display:none}
+.cf-det{margin-top:8px;border-top:1px solid var(--linea);padding-top:8px}
+.cf-det-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cf-det-ruolo h5{font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;font-weight:800;margin:0 0 5px}
+.cf-det-ruolo h5 s{text-decoration:none;font-family:var(--mono);color:var(--fioco);margin-left:5px}
+.cf-det-ruolo h5.primario{color:var(--verde)}
+.cf-det-ruolo h5.sinergico{color:var(--lav)}
+.cf-det-ruolo ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.cf-det-ruolo li{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muto);line-height:1.35}
+.cf-det-ruolo li b{color:var(--testo);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cf-det-ruolo li s{text-decoration:none;font-family:var(--mono);font-size:10px;color:var(--fioco);white-space:nowrap;flex:none}
+
+/* --- ruoli muscolari --- */
+.cf-ruoli{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+.cf-ruolo{border:1px solid var(--linea);border-radius:10px;padding:8px 10px}
+.cf-ruolo-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cf-ruolo-h b{font-size:12.5px;color:var(--testo);text-transform:capitalize;font-weight:800}
+.cf-ruolo-h span{font-family:var(--mono);font-size:9px;color:var(--fioco);white-space:nowrap}
+.cf-ruolo-p{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 6px}
+
+/* --- mappa anatomica --- */
+.cf-anat-box{border:1px solid var(--linea);border-radius:12px;overflow:hidden;margin-top:4px;padding:4px 6px 2px;
+  background:linear-gradient(180deg,rgba(255,255,255,.035),transparent)}
+.cf-corpo{display:block;width:100%;height:auto}
+.cf-corpo .cf-sagoma circle,.cf-corpo .cf-sagoma rect,.cf-corpo .cf-sagoma path{fill:var(--linea);fill-opacity:.28;stroke:none}
+.cf-musc{stroke:transparent;stroke-width:1.2}
+.cf-musc.spento{fill:var(--linea);fill-opacity:.15}
+.cf-musc.acceso{fill-opacity:.92}
+.cf-musc.on{stroke:var(--testo);stroke-width:1.7;fill-opacity:1}
+.cf-anat-lab{fill:var(--fioco);font-family:var(--mono);font-size:8px;letter-spacing:.1em}
+.cf-anat-scala{display:flex;align-items:center;gap:8px;margin-top:6px;font-family:var(--mono);font-size:9px;color:var(--fioco)}
+.cf-anat-scala i{flex:1;height:6px;border-radius:4px;display:block}
+.cf-anat-tip{margin:6px 0 0;font-size:11px;color:var(--fioco);font-style:italic;min-height:16px}
+.cf-anat-tip.on{color:var(--testo);font-style:normal;font-weight:700}
+
+/* --- progressione per esercizio --- */
+.cf-prog-lista{display:flex;flex-direction:column}
+.cf-prog{display:grid;grid-template-columns:6px minmax(0,1fr) 166px;column-gap:10px;row-gap:3px;
+  padding:7px 2px;border-bottom:1px solid var(--linea);align-items:start}
+.cf-prog:last-child{border-bottom:0}
+.cf-punto-s{grid-column:1;grid-row:1/3;width:6px;height:6px;border-radius:50%;display:block;margin-top:6px;background:var(--lav)}
+.cf-punto-s.su{background:var(--verde)}
+.cf-punto-s.giu{background:#FF6FAE}
+.cf-punto-s.fermo{background:var(--lav)}
+.cf-prog-nome{grid-column:2;grid-row:1;min-width:0}
+.cf-prog-nome b{display:block;font-size:12.5px;font-weight:800;color:var(--testo);line-height:1.25;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cf-prog-sub{display:block;font-family:var(--mono);font-size:9.5px;color:var(--fioco);margin-top:1px}
+.cf-prog-cifre{grid-column:3;grid-row:1;text-align:right}
+.cf-prog-cifre s{display:block;text-decoration:none;font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--fioco)}
+.cf-prog-cifre s.su{color:var(--verde)}
+.cf-prog-cifre s.giu{color:#FF6FAE}
+.cf-prog-cifre .cf-gauge{margin-top:5px;height:6px;background:rgba(255,255,255,.13)}
+.cf-prog-kg{grid-column:2;grid-row:2;font-family:var(--mono);font-size:10.5px;color:var(--fioco)}
+.cf-prog-kg b{color:var(--testo);font-weight:600}
+.cf-prog-tok{grid-column:3;grid-row:2;display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap}
+.cf-tok{font-family:var(--mono);font-size:9px;padding:2px 6px;border-radius:5px;border:1px solid var(--linea);color:var(--fioco);white-space:nowrap}
+.cf-tok.su{color:var(--verde);border-color:rgba(123,224,168,.4);background:rgba(123,224,168,.09)}
+.cf-tok.giu{color:#FF6FAE;border-color:rgba(255,45,149,.4);background:rgba(255,45,149,.09)}
+.cf-tok.fermo{color:var(--fioco);border-color:var(--linea);background:transparent;opacity:.75}
+.cf-gauge i.su{background:linear-gradient(90deg,#7BE0A8,#A855F7)}
+.cf-gauge i.giu{background:linear-gradient(90deg,#FF6FAE,#A855F7)}
+.cf-gauge i.fermo{background:var(--lav)}
+
+/* --- prossima progressione --- */
+.cf-prox-lista{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.cf-prox-r{border-bottom:1px solid var(--linea);padding-bottom:7px}
+.cf-prox-r:last-child{border-bottom:0;padding-bottom:0}
+.cf-prox-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cf-prox-h b{font-size:12px;color:var(--testo);font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cf-prox-r p{font-family:var(--mono);font-size:11px;color:var(--testo);margin:3px 0 1px}
+.cf-prox-r em{font-size:10px;color:var(--fioco);font-style:italic}
+
+@media(max-width:1180px){
+  .cf-vol-due{grid-template-columns:1fr}
+  .cf-k6{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cf-ruoli{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cf-dist-testa{grid-template-columns:9px 118px minmax(0,1fr) 36px 12px}
+}
+@media(max-width:820px){
+  .cf-k6{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cf-det-g{grid-template-columns:1fr}
+}
+
+/* tema chiaro: i verdi e i rosa accesi prendono la versione profonda */
+body[data-theme="light"] .cf-verd.su,
+body[data-theme="light"] .cf-prog-cifre s.su,
+body[data-theme="light"] .cf-tok.su,
+body[data-theme="light"] .cf-det-ruolo h5.primario{color:#1E7A4C}
+body[data-theme="light"] .cf-verd.giu,
+body[data-theme="light"] .cf-prog-cifre s.giu,
+body[data-theme="light"] .cf-tok.giu{color:#A43369}
+body[data-theme="light"] .cf-verd.fermo,
+body[data-theme="light"] .cf-det-ruolo h5.sinergico{color:#6B3BB0}
+body[data-theme="light"] .cf-dist-barra,body[data-theme="light"] .cf-prog-cifre .cf-gauge{background:rgba(36,18,56,.14)}
+body[data-theme="light"] .cf-anat-box{background:linear-gradient(180deg,rgba(248,234,250,.9),rgba(255,250,253,.6))}
+body[data-theme="light"] .cf-musc.on{stroke:#241238}
+body[data-theme="light"] .cf-tok.su{border-color:rgba(30,122,76,.35);background:rgba(30,122,76,.08)}
+body[data-theme="light"] .cf-tok.giu{border-color:rgba(164,51,105,.35);background:rgba(164,51,105,.08)}

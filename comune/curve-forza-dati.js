@@ -97,11 +97,56 @@ function distrettoDi(nome, cache, indice) {
   return d;
 }
 
+/* I muscoli di un nome, una volta sola: la mappa è la stessa per tutte le
+ * sedute, e chiamarla a ogni riga sarebbe lavoro inutile. */
+function muscoliDiFactory() {
+  const cache = Object.create(null);
+  return (nome) => {
+    if (cache[nome] !== undefined) return cache[nome];
+    let m = null;
+    try {
+      m = muscoliEsercizio(nome, "", null);
+    } catch (e) {
+      m = null;
+    }
+    const out = m
+      ? { primari: (m.primari || []).slice(), secondari: (m.secondari || []).slice() }
+      : { primari: [], secondari: [] };
+    cache[nome] = out;
+    return out;
+  };
+}
+
+/* Il segno di un gettone: + quando cresce, − quando cala, fermo quando non
+ * cambia. `soglia` è la differenza minima perché conti (l'e1RM ha mezzo chilo
+ * di tolleranza, le serie e le ripetizioni nessuna). */
+function segnoDelta(prima, dopo, soglia) {
+  const a = numero(prima);
+  const b = numero(dopo);
+  if (a == null || b == null || a === 0) return "fermo";
+  const d = b - a;
+  if (Math.abs(d) <= soglia) return "fermo";
+  return d > 0 ? "su" : "giu";
+}
+
+/* Il corpo in due metà, come nel video di riferimento: sopra e sotto. Il
+ * distretto decide; quello che non si sa finisce in «altro» e si dichiara. */
+const DISTRETTI_ALTO = ["Spalle", "Pettorali", "Dorsali", "Bicipiti", "Tricipiti", "Centro schiena"];
+const DISTRETTI_BASSO = ["Quadricipiti", "Femorali", "Glutei", "Adduttori", "Polpacci"];
+export function classeDi(distretto) {
+  const d = String(distretto || "").trim();
+  if (!d) return "altro";
+  if (DISTRETTI_ALTO.indexOf(d) !== -1) return "alto";
+  if (DISTRETTI_BASSO.indexOf(d) !== -1) return "basso";
+  return "altro";
+}
+
 /* Il cuore: da sedute → serie, punti per esercizio, settimane, distretti. */
 export function datiCurve(sedute, opzioni) {
   const o = opzioni && typeof opzioni === "object" ? opzioni : {};
   const indiceDistretti = indiceCatalogo(o.catalogo);
   const cacheDistretti = Object.create(null);
+  const muscoliDi = muscoliDiFactory();
   const per = Object.create(null);
   const seduteOut = [];
   const perSettimana = Object.create(null);
@@ -127,15 +172,32 @@ export function datiCurve(sedute, opzioni) {
       let migliore = null;
       let set = 0;
       let volume = 0;
+      let ripMin = null;
+      let ripMax = null;
+      let primaAlMax = null;
       (Array.isArray(e.cs) ? e.cs : []).forEach((c) => {
         const kg = numero(c && c[0]);
         if (kg == null) { seriesenzaCarico += 1; return; }
         const reps = numero(c && c[1]);
         set += 1;
-        if (reps != null && reps > 0) volume += kg * reps;
+        if (reps != null && reps > 0) {
+          volume += kg * reps;
+          ripMin = ripMin == null ? reps : Math.min(ripMin, reps);
+          ripMax = ripMax == null ? reps : Math.max(ripMax, reps);
+        }
         if (!migliore || kg > migliore.kg) migliore = { kg: kg, reps: reps };
       });
       if (!migliore) return;
+      /* La PRIMA serie al carico massimo della seduta: è quella su cui la
+       * «prossima progressione» propone una ripetizione in più, come nel video
+       * di riferimento. Si cerca dopo aver letto tutte le serie. */
+      for (let i = 0; i < (Array.isArray(e.cs) ? e.cs.length : 0); i += 1) {
+        const c = e.cs[i];
+        if (numero(c && c[0]) === migliore.kg) {
+          primaAlMax = { kg: migliore.kg, reps: numero(c && c[1]) };
+          break;
+        }
+      }
       conCarico = true;
       const reps = migliore.reps != null && migliore.reps > 0 ? migliore.reps : null;
       const e1rm = reps != null && reps >= 1 && reps <= 12
@@ -156,8 +218,11 @@ export function datiCurve(sedute, opzioni) {
       per[nome].serie += set;
       per[nome].punti.push({
         data: data, chiave: chiave, settimana: settimana,
+        scheda: String(s.sc || "").trim(),
         kg: migliore.kg, reps: reps, e1rm: e1rm,
-        serie: set, volume: volume
+        serie: set, volume: volume,
+        ripMin: ripMin, ripMax: ripMax,
+        primaAlMax: primaAlMax || { kg: migliore.kg, reps: reps }
       });
       serieSeduta.push({ nome: nome, kg: migliore.kg, reps: reps, serie: set, e1rm: e1rm });
     });
@@ -206,13 +271,44 @@ export function datiCurve(sedute, opzioni) {
     const e1rmUltima = e1rmPunti.length ? e1rmPunti[e1rmPunti.length - 1].e1rm : null;
     const deltaPct = prima && ultima && prima.kg > 0
       ? arrotonda(((ultima.kg - prima.kg) / prima.kg) * 100, 1) : null;
+    /* Passo 51 — i muscoli dell'esercizio, dalla mappa di B (primari e
+     * secondari). Servono alla mappa anatomica e ai ruoli: primario =
+     * distretto su cui l'esercizio è contato (il primo primario, o la
+     * categoria del Database), sinergico = gli altri muscoli della mappa.
+     * La mappa non ha «indiretto» né «stabilizzatore»: non si inventano. */
+    const muscoli = muscoliDi(voce.nome);
+    const secondari = (muscoli.secondari || []).filter((d) => d !== voce.distretto);
+    const settimaneViste = [];
+    punti.forEach((x) => {
+      if (x.settimana != null && settimaneViste.indexOf(x.settimana) === -1) settimaneViste.push(x.settimana);
+    });
+    /* Le sedute possono portare schede diverse: la scheda dell'esercizio è
+     * quella dell'ultima seduta in cui compare (quella che si sta facendo). */
+    const scheda = ultima && ultima.scheda ? ultima.scheda : "";
+    const tokens = {
+      e1rm: segnoDelta(prima && prima.e1rm, ultima && ultima.e1rm, 0.5),
+      volume: segnoDelta(prima && prima.volume, ultima && ultima.volume, 0),
+      reps: segnoDelta(prima && prima.reps, ultima && ultima.reps, 0),
+      serie: segnoDelta(prima && prima.serie, ultima && ultima.serie, 0)
+    };
     return {
       nome: voce.nome,
       distretto: voce.distretto,
+      muscoli: muscoli,
+      secondari: secondari,
+      classe: classeDi(voce.distretto),
+      scheda: scheda,
+      settimane: settimaneViste.length,
+      serieSettimana: settimaneViste.length ? arrotonda(voce.serie / settimaneViste.length, 1) : null,
+      tokens: tokens,
       punti: punti,
       serie: voce.serie,
       prima: prima,
       ultima: ultima,
+      /* La serie su cui si propone la progressione: la prima al carico
+       * massimo della prima e dell'ultima seduta. */
+      primaAlMax: prima ? prima.primaAlMax : null,
+      ultimaAlMax: ultima ? ultima.primaAlMax : null,
       delta: prima && ultima ? arrotonda(ultima.kg - prima.kg, 1) : null,
       deltaPct: deltaPct,
       e1rmPrima: e1rmPrima,
@@ -248,23 +344,111 @@ export function datiCurve(sedute, opzioni) {
     const noto = Boolean(e.distretto);
     const nome = noto ? e.distretto : "Non in catalogo";
     if (!noto && nonRiconosciuti.indexOf(e.nome) === -1) nonRiconosciuti.push(e.nome);
-    if (!perDistretto[nome]) perDistretto[nome] = { nome: nome, set: 0, esercizi: 0, conRisposta: [], noto: noto };
+    if (!perDistretto[nome]) {
+      perDistretto[nome] = {
+        nome: nome, set: 0, esercizi: 0, conRisposta: [], noto: noto,
+        dirette: 0, indirette: 0, primario: [], sinergico: []
+      };
+    }
     const d = perDistretto[nome];
     d.set += e.serie;
-    d.esercizi += 1;
     if (noto && e.e1rmDeltaPct != null) d.conRisposta.push(e.e1rmDeltaPct);
+    /* Passo 51 — serie DIRETTE sul distretto in cui l'esercizio è contato
+     * (una volta sola, intere: la regola del passo 43), e serie INDIRETTE sui
+     * suoi secondari, contate a parte, anch'esse intere. */
+    d.dirette += e.serie;
+    d.primario.push({ nome: e.nome, serie: e.serie, scheda: e.scheda });
+    (e.secondari || []).forEach((sec) => {
+      if (!perDistretto[sec]) {
+        perDistretto[sec] = {
+          nome: sec, set: 0, esercizi: 0, conRisposta: [], noto: true,
+          dirette: 0, indirette: 0, primario: [], sinergico: []
+        };
+      }
+      const s = perDistretto[sec];
+      s.indirette += e.serie;
+      s.sinergico.push({ nome: e.nome, serie: e.serie, scheda: e.scheda });
+    });
   });
   const distretti = Object.keys(perDistretto).map((k) => {
     const d = perDistretto[k];
     const media = d.conRisposta.length
       ? arrotonda(d.conRisposta.reduce((a, b) => a + b, 0) / d.conRisposta.length, 1) : null;
+    /* Gli esercizi del distretto: primari e sinergici insieme, senza contare
+     * due volte lo stesso nome (un esercizio può esserlo in due ruoli). */
+    const visti = Object.create(null);
+    d.primario.forEach((x) => { visti[x.nome] = true; });
+    d.sinergico.forEach((x) => { visti[x.nome] = true; });
     return {
-      nome: d.nome, set: d.set, esercizi: d.esercizi, noto: d.noto,
+      nome: d.nome, set: d.set, esercizi: Object.keys(visti).length, noto: d.noto,
       risposta: media,
       conRisposta: d.conRisposta.length,
-      esito: !d.noto ? "ignoto" : media == null ? "" : media > 1 ? "sale" : media < -1 ? "cala" : "fermo"
+      esito: !d.noto ? "ignoto" : media == null ? "" : media > 1 ? "sale" : media < -1 ? "cala" : "fermo",
+      /* Passo 51 — la mappa volume: dirette/indirette intere, e i ruoli come
+       * li ha la mappa dei muscoli (primario e secondario). */
+      dirette: d.dirette,
+      indirette: d.indirette,
+      totale: d.dirette + d.indirette,
+      primario: d.primario.slice().sort((a, b) => b.serie - a.serie || a.nome.localeCompare(b.nome, "it")),
+      sinergico: d.sinergico.slice().sort((a, b) => b.serie - a.serie || a.nome.localeCompare(b.nome, "it"))
     };
-  }).sort((a, b) => (a.noto === b.noto ? (b.set - a.set || a.nome.localeCompare(b.nome, "it")) : a.noto ? -1 : 1));
+  }).sort((a, b) => (a.noto === b.noto ? (b.totale - a.totale || a.nome.localeCompare(b.nome, "it")) : a.noto ? -1 : 1));
+
+  /* I sei numeri della mappa volume: tutti somme di serie intere. La «serie
+   * diretta» è quella contata sul distretto principale dell'esercizio; una
+   * serie non si conta due volte nel totale. */
+  const noti = distretti.filter((d) => d.noto);
+  const mappa = {
+    distretti: distretti,
+    setDiretti: noti.reduce((a, d) => a + d.dirette, 0),
+    setIndiretti: noti.reduce((a, d) => a + d.indirette, 0),
+    setDaSecondari: distretti.filter((d) => !d.noto).length,
+    distrettiConSerie: noti.filter((d) => d.dirette > 0).length,
+    esercizi: esercizi.length,
+    massimo: noti.reduce((a, d) => Math.max(a, d.totale), 0)
+  };
+  mappa.setEffettivi = mappa.setDiretti + mappa.setIndiretti;
+  mappa.percIndiretto = mappa.setEffettivi
+    ? Math.round((mappa.setIndiretti / mappa.setEffettivi) * 100) : 0;
+  mappa.top = noti.slice().sort((a, b) => b.totale - a.totale)[0] || null;
+
+  /* La risposta agli stimoli: la media dei Δ e1RM, per tutti e per le due
+   * metà del corpo. Il verdetto è una REGOLA DICHIARATA, non un giudizio:
+   * oltre +2% continua, fra −2% e +2% mantieni, sotto −2% scarica o cambia.
+   * La «confidenza» è quanti esercizi vanno nella stessa direzione del
+   * totale: un accordo fra esercizi, non una probabilità. */
+  const conDelta = esercizi.filter((e) => e.e1rmDeltaPct != null);
+  const mediaDi = (elenco) => {
+    const valori = elenco.map((e) => e.e1rmDeltaPct).filter((v) => v != null);
+    return valori.length ? arrotonda(valori.reduce((a, b) => a + b, 0) / valori.length, 1) : null;
+  };
+  const totale = mediaDi(conDelta);
+  const alto = mediaDi(conDelta.filter((e) => e.classe === "alto"));
+  const basso = mediaDi(conDelta.filter((e) => e.classe === "basso"));
+  const altri = mediaDi(conDelta.filter((e) => e.classe === "altro"));
+  const direzione = totale == null ? "" : totale > 2 ? "su" : totale < -2 ? "giu" : "fermo";
+  const accordo = conDelta.filter((e) => {
+    if (direzione === "su") return e.e1rmDeltaPct > 0;
+    if (direzione === "giu") return e.e1rmDeltaPct < 0;
+    return Math.abs(e.e1rmDeltaPct) <= 2;
+  }).length;
+  const stimoli = {
+    totale: totale,
+    alto: alto,
+    basso: basso,
+    altri: altri,
+    eserciziConDelta: conDelta.length,
+    eserciziInCrescita: conDelta.filter((e) => e.e1rmDeltaPct > 0.5).length,
+    eserciziInCalo: conDelta.filter((e) => e.e1rmDeltaPct < -0.5).length,
+    accordo: accordo,
+    settimane: settimane.length,
+    settimaneCoperte: settimane.filter((s) => s.set > 0).length,
+    verdetto: {
+      chiave: direzione,
+      testo: direzione === "su" ? "Continua semplice"
+        : direzione === "giu" ? "Scarica o cambia stimolo" : "Mantieni"
+    }
+  };
 
   /* Le zone, sull'ultima seduta di ogni esercizio (reps del carico massimo). */
   const zone = { forza: { esercizi: 0, set: 0 }, ipertrofia: { esercizi: 0, set: 0 }, resistenza: { esercizi: 0, set: 0 } };
@@ -281,6 +465,8 @@ export function datiCurve(sedute, opzioni) {
     sedute: seduteOut.sort((a, b) => (a.chiave || 0) - (b.chiave || 0)),
     settimane: settimane,
     distretti: distretti,
+    mappa: mappa,
+    stimoli: stimoli,
     nonRiconosciuti: nonRiconosciuti,
     zone: zone,
     conteggi: {

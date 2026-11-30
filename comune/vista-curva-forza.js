@@ -47,8 +47,8 @@ const PERIODO_SEGUENTE = { 0: 8, 8: 4, 4: 0 };
 /* Il testo della guida: le stesse parole del mockup, senza numeri finti. */
 const GUIDA = [
   ["Curva storica", "il carico massimo di ogni esercizio, seduta per seduta. L'e1RM è una stima (carico × (1 + ripetizioni ÷ 30)): non è un massimale provato."],
-  ["Risposta agli stimoli", "le barre sono le serie che hai messo, i punti l'e1RM medio di quella settimana. Se le serie calano e la forza sale, la risposta è buona."],
-  ["Mappa volume", "ogni bolla è un esercizio: ripetizioni in orizzontale, chili in verticale, dimensione = numero di serie dell'ultima seduta. Clicchi la bolla o la riga e si accende."],
+  ["Risposta agli stimoli", "sei numeri in testa: il verdetto segue una regola scritta (sopra +2% continua, fra −2% e +2% mantieni, sotto −2% scarica o cambia stimolo), e l'accordo dice quanti esercizi vanno nella stessa direzione. Sotto, esercizio per esercizio: il carico di prima e di dopo, il Δ dell'1RM stimato e i gettoni di quello che è cambiato. Stress e sostenibilità non sono nel Logbook: non ci sono."],
+  ["Mappa volume", "le serie per distretto: barra piena = serie dirette, tratteggiata = indirette. Gli omini colorano i muscoli secondo il carico (freddo poco, caldo molto); clicchi un distretto e si apre il dettaglio con i ruoli. Indiretto e stabilizzatore non sono nella mappa dei muscoli di B, quindi non si mostrano."],
   ["Vista atleta", "la scheda come è scritta, settimana per settimana, accanto a quello che il Logbook ha davvero registrato."]
 ];
 
@@ -468,181 +468,227 @@ function cssQuota(testo) {
 
 /* ---------------- linguetta 2: risposta agli stimoli ---------------- */
 
-function graficoStimolo(doc, settimane) {
-  const L = 52, R = 16, T = 26, B = 34, W = 1000, H = 300;
-  const tela = svg(doc, "svg", { viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "xMidYMid meet", class: "cf-grafico", role: "img" });
-  if (!settimane.length) return tela;
+/* Passo 51 — la linguetta rifatta sugli scatti del video di riferimento
+ * («Curva di Forza Atleta»): sei numeri in testa, poi la progressione esercizio
+ * per esercizio con i gettoni, e a destra la Lettura e la prossima
+ * progressione. Quello che B non misura (stress, sostenibilità, sonno) si
+ * dichiara: non si inventa un numero. */
 
-  const massimoSet = Math.max.apply(null, settimane.map((s) => s.set)) || 1;
-  const e1rms = settimane.map((s) => s.e1rm).filter((v) => v != null);
-  const massimoE = e1rms.length ? Math.max.apply(null, e1rms) : 1;
-  const minimoE = e1rms.length ? Math.min.apply(null, e1rms) : 0;
-  const spanE = massimoE - minimoE || 1;
-  const passo = (W - L - R) / settimane.length;
-  const larghezza = Math.min(46, passo * 0.46);
-  const base = H - B;
-  const altezza = base - T;
+/* La riga di un esercizio: pallino, nome, distretto · scheda · settimane ·
+ * serie/sett, kg×rip → kg×rip, barra, percentuale e i quattro gettoni. */
+function rigaProgressione(doc, e) {
+  const r = n(doc, "div", "cf-prog");
+  r.setAttribute("data-esercizio", e.nome);
+  const segnoClasse = e.e1rmDeltaPct > 0.5 ? "su" : e.e1rmDeltaPct < -0.5 ? "giu" : "fermo";
 
-  [0, 0.5, 1].forEach((q) => {
-    const yy = base - q * altezza;
-    tela.appendChild(svg(doc, "line", { x1: L, x2: W - R, y1: yy, y2: yy, class: "cf-griglia" }));
+  const punto = n(doc, "i", "cf-punto-s " + segnoClasse);
+  r.appendChild(punto);
+
+  const nome = n(doc, "div", "cf-prog-nome");
+  nome.appendChild(n(doc, "b", "", e.nome));
+  const sotto = [];
+  if (e.distretto) sotto.push(e.distretto);
+  if (e.scheda) sotto.push("Scheda " + e.scheda);
+  if (e.settimane) sotto.push(e.settimane + (e.settimane === 1 ? " settimana" : " settimane"));
+  if (e.serieSettimana != null) sotto.push(segno(e.serieSettimana, 1) + " serie/sett");
+  nome.appendChild(n(doc, "span", "cf-prog-sub", sotto.join(" \u00b7 ") || "dati insufficienti"));
+  r.appendChild(nome);
+
+  const cifre = n(doc, "div", "cf-prog-cifre");
+  cifre.appendChild(n(doc, "s", segnoClasse, e.e1rmDeltaPct == null ? "\u2014" : percentoTesto(e.e1rmDeltaPct)));
+  if (e.e1rmDeltaPct != null) {
+    const barra = n(doc, "div", "cf-gauge");
+    const pieno = n(doc, "i", segnoClasse);
+    pieno.style.width = Math.max(4, Math.min(100, Math.round(Math.abs(e.e1rmDeltaPct)))) + "%";
+    barra.appendChild(pieno);
+    cifre.appendChild(barra);
+  }
+  r.appendChild(cifre);
+
+  const kg = n(doc, "div", "cf-prog-kg");
+  const prima = e.primaAlMax || e.prima;
+  const ultima = e.ultimaAlMax || e.ultima;
+  if (prima && ultima) {
+    const a = kgTesto(prima.kg) + " \u00d7 " + (prima.reps == null ? "?" : prima.reps);
+    const b = kgTesto(ultima.kg) + " \u00d7 " + (ultima.reps == null ? "?" : ultima.reps);
+    kg.appendChild(doc.createTextNode(a + " \u2192 "));
+    kg.appendChild(n(doc, "b", "", b));
+  } else {
+    kg.textContent = "nessuna serie con carico";
+  }
+  r.appendChild(kg);
+
+  const gettoni = n(doc, "div", "cf-prog-tok");
+  [["e1rm", "1RM"], ["volume", "Vol"], ["reps", "Reps"], ["serie", "Set"]].forEach(([chiave, testo]) => {
+    const tono = (e.tokens && e.tokens[chiave]) || "fermo";
+    const t = n(doc, "span", "cf-tok " + tono, "+" + testo);
+    t.setAttribute("data-gettone", testo);
+    t.setAttribute("title", tono === "fermo"
+      ? testo + ": non cambia fra la prima e l'ultima seduta"
+      : testo + ": " + (tono === "su" ? "cresce" : "cala") + " fra la prima e l'ultima seduta");
+    gettoni.appendChild(t);
   });
-
-  settimane.forEach((s, i) => {
-    const cx = L + passo * i + passo / 2;
-    const h = Math.max(2, (s.set / massimoSet) * altezza);
-    tela.appendChild(svg(doc, "rect", {
-      x: (cx - larghezza / 2).toFixed(1), y: (base - h).toFixed(1), width: larghezza.toFixed(1), height: h.toFixed(1),
-      rx: 5, class: "cf-barra"
-    }));
-    const et = svg(doc, "text", { x: cx.toFixed(1), y: (base - h - 7).toFixed(1), class: "cf-valore-barra", "text-anchor": "middle" });
-    et.textContent = String(s.set);
-    tela.appendChild(et);
-
-    if (s.e1rm != null) {
-      const yE = base - ((s.e1rm - minimoE) / spanE) * (altezza * 0.78) - altezza * 0.1;
-      const c = svg(doc, "circle", { cx: cx.toFixed(1), cy: yE.toFixed(1), r: "5.4", class: "cf-punto-e1rm" });
-      const t = svg(doc, "title");
-      t.textContent = "S" + s.numero + " · " + kgTesto(s.e1rm) + " e1RM medio";
-      c.appendChild(t);
-      tela.appendChild(c);
-    }
-
-    const etichetta = svg(doc, "text", { x: cx.toFixed(1), y: H - 10, class: "cf-asse", "text-anchor": "middle" });
-    etichetta.textContent = "S" + s.numero;
-    tela.appendChild(etichetta);
-  });
-
-  const nodo = svg(doc, "text", { x: L - 10, y: T + 4, class: "cf-asse", "text-anchor": "end" });
-  nodo.textContent = "serie";
-  tela.appendChild(nodo);
-  const destro = svg(doc, "text", { x: W - R, y: T + 4, class: "cf-asse", "text-anchor": "end" });
-  destro.textContent = "e1RM";
-  tela.appendChild(destro);
-  tela.setAttribute("aria-label", "serie ed e1RM per settimana, " + settimane.length + " settimane");
-  return tela;
+  r.appendChild(gettoni);
+  return r;
 }
 
-function linguettaStimoli(doc, dati) {
+/* La regola della prossima progressione, in chiaro. Tre casi soli, sui dati
+ * che ci sono: e1RM che sale e ripetizioni sotto 12, e1RM che sale con
+ * ripetizioni al limite, e tutto il resto (fermo o in calo). */
+function propostaCarico(e) {
+  const ultima = e.ultimaAlMax || e.ultima;
+  if (!ultima || ultima.reps == null || ultima.kg == null) return null;
+  const pct = e.e1rmDeltaPct;
+  if (pct == null) return null;
+  if (pct > 1.5 && ultima.reps < 12) {
+    return {
+      tono: "su", gettone: "+1 rip", regola: "e1RM in salita e meno di 12 ripetizioni",
+      da: kgTesto(ultima.kg) + " \u00d7 " + ultima.reps,
+      a: kgTesto(ultima.kg) + " \u00d7 " + (ultima.reps + 1)
+    };
+  }
+  if (pct > 1.5 && ultima.reps >= 12) {
+    const nuovo = Math.round(ultima.kg * 1.025 * 2) / 2;
+    return {
+      tono: "su", gettone: "+2,5%", regola: "e1RM in salita e ripetizioni al limite alto",
+      da: kgTesto(ultima.kg) + " \u00d7 " + ultima.reps,
+      a: kgTesto(nuovo) + " \u00d7 10"
+    };
+  }
+  return {
+    tono: "fermo", gettone: "Mantieni", regola: pct < -1.5 ? "e1RM in calo: prima si consolida" : "e1RM fermo",
+    da: kgTesto(ultima.kg) + " \u00d7 " + ultima.reps,
+    a: kgTesto(ultima.kg) + " \u00d7 " + ultima.reps
+  };
+}
+
+function linguettaStimoli(doc, dati, stato, ridisegna) {
   const box = n(doc, "div", "cf-wrap");
-  if (!dati.settimane.length) {
+  const s = dati.stimoli;
+  if (!dati.esercizi.length) {
     box.appendChild(vuoto(doc, dati.conteggi.seduteConCarico
-      ? "Le sedute del Logbook non portano la settimana del blocco: i conti per settimana non si possono fare. Il grafico per seduta resta in «Curva storica»."
-      : "Nessuna seduta con carico nel Logbook: non c'è né stimolo né risposta da confrontare."));
+      ? "Le sedute del Logbook non portano la settimana del blocco: i conti per settimana non si possono fare. Il grafico per seduta resta in \u00abCurva storica\u00bb."
+      : "Nessuna seduta con carico nel Logbook: non c'\u00e8 n\u00e9 stimolo n\u00e9 risposta da confrontare."));
     return box;
   }
-  const settimane = dati.settimane;
-  const conE = settimane.filter((s) => s.e1rm != null);
-  const e1rmInizio = conE.length ? conE[0].e1rm : null;
-  const e1rmFine = conE.length ? conE[conE.length - 1].e1rm : null;
-  const variazione = e1rmInizio && e1rmFine ? Math.round(((e1rmFine - e1rmInizio) / e1rmInizio) * 1000) / 10 : null;
 
-  /* Passo 49 — la fila di cinque riquadri è sparita: la risposta sta in una
-   * frase, e i numeri di serie e volume stanno dentro quella frase. */
-  box.appendChild(risposta(doc, fraseStimoli(settimane, conE)));
+  /* La frase che risponde, con il PERCH\u00c9 del verdetto: la regola \u00e8
+   * scritta, non \u00e8 un giudizio nascosto. */
+  box.appendChild(risposta(doc, fraseStimoli(dati, s)));
 
-  const graficoCard = carta(doc, "Stimolo vs risposta", "barre = serie · punti = e1RM medio");
-  graficoCard.appendChild(graficoStimolo(doc, settimane));
-  const legenda = n(doc, "div", "cf-legenda");
-  const voceBarra = n(doc, "span", "cf-lg-statico");
-  const quadrato = n(doc, "i");
-  quadrato.style.background = "#A855F7";
-  voceBarra.appendChild(quadrato);
-  voceBarra.appendChild(doc.createTextNode("Serie della settimana"));
-  legenda.appendChild(voceBarra);
-  const vocePunto = n(doc, "span", "cf-lg-statico");
-  const cerchio = n(doc, "i");
-  cerchio.style.background = "#FF2D95";
-  cerchio.style.borderRadius = "50%";
-  vocePunto.appendChild(cerchio);
-  vocePunto.appendChild(doc.createTextNode("e1RM medio della settimana"));
-  legenda.appendChild(vocePunto);
-  graficoCard.appendChild(legenda);
-  graficoCard.appendChild(n(doc, "p", "cf-nota", "Se le serie calano e l'e1RM sale, il carico lavora più delle ripetizioni."));
-  box.appendChild(graficoCard);
+  const kpiBox = n(doc, "div", "cf-kpis cf-k6");
+  kpiBox.appendChild(kpi(doc, "Verdetto",
+    "<span class=\"cf-verd " + s.verdetto.chiave + "\">" + s.verdetto.testo + "</span>",
+    "soglia \u00b12% \u00b7 accordo " + s.accordo + " su " + s.eserciziConDelta, s.verdetto.chiave === "su" ? "su" : s.verdetto.chiave === "giu" ? "giu" : ""));
+  kpiBox.appendChild(kpi(doc, "Totale", s.totale == null ? "\u2014" : percentoTesto(s.totale),
+    "media su " + s.eserciziConDelta + (s.eserciziConDelta === 1 ? " esercizio" : " esercizi"), s.totale > 0 ? "su" : s.totale < 0 ? "giu" : ""));
+  const schedeDi = (classe) => {
+    const viste = [];
+    dati.esercizi.forEach((e) => { if (e.classe === classe && e.scheda && viste.indexOf(e.scheda) === -1) viste.push(e.scheda); });
+    return viste.length ? "schede " + viste.join(", ") : "senza scheda";
+  };
+  kpiBox.appendChild(kpi(doc, "Upper body", s.alto == null ? "\u2014" : percentoTesto(s.alto),
+    s.alto == null ? "nessun esercizio" : schedeDi("alto"), s.alto != null && s.alto > 0 ? "su" : s.alto != null && s.alto < 0 ? "giu" : ""));
+  kpiBox.appendChild(kpi(doc, "Lower body", s.basso == null ? "\u2014" : percentoTesto(s.basso),
+    s.basso == null ? "nessun esercizio" : schedeDi("basso"), s.basso != null && s.basso > 0 ? "su" : s.basso != null && s.basso < 0 ? "giu" : ""));
+  kpiBox.appendChild(kpi(doc, "In crescita",
+    String(s.eserciziInCrescita) + " <small>su " + s.eserciziConDelta + "</small>",
+    "rispetto alla prima seduta"));
+  kpiBox.appendChild(kpi(doc, "Settimane coperte",
+    s.settimaneCoperte ? String(s.settimaneCoperte) : "\u2014",
+    s.settimaneCoperte
+      ? (s.settimaneCoperte === 1 ? "settimana con sedute" : "settimane con sedute")
+      : "le sedute non portano la settimana"));
+  box.appendChild(kpiBox);
+
+  /* Le due file di tasti: per met\u00e0 del corpo e per ordine, come nel video. */
+  const filtri = n(doc, "div", "cf-filtri");
+  const gruppoM = n(doc, "div", "cf-chips");
+  gruppoM.appendChild(n(doc, "span", "cf-lb", "Esercizi"));
+  const conta = { tutti: s.eserciziConDelta, alto: dati.esercizi.filter((e) => e.classe === "alto" && e.e1rmDeltaPct != null).length,
+    basso: dati.esercizi.filter((e) => e.classe === "basso" && e.e1rmDeltaPct != null).length,
+    altro: dati.esercizi.filter((e) => e.classe === "altro" && e.e1rmDeltaPct != null).length };
+  [["tutti", "Tutti"], ["alto", "Upper"], ["basso", "Lower"], ["altro", "Other"]].forEach(([val, testo]) => {
+    const b = n(doc, "button", "cf-chip" + ((stato.meta || "tutti") === val ? " on" : ""), testo + " " + conta[val]);
+    b.type = "button";
+    b.setAttribute("data-meta", val);
+    b.onclick = () => { stato.meta = val; ridisegna(); };
+    gruppoM.appendChild(b);
+  });
+  filtri.appendChild(gruppoM);
+  const gruppoO = n(doc, "div", "cf-chips");
+  gruppoO.appendChild(n(doc, "span", "cf-lb", "Ordine"));
+  [["migliori", "Migliori"], ["peggiori", "Peggiori"], ["volume", "Volume"]].forEach(([val, testo]) => {
+    const b = n(doc, "button", "cf-chip" + ((stato.ordine || "migliori") === val ? " on" : ""), testo);
+    b.type = "button";
+    b.setAttribute("data-ordine", val);
+    b.onclick = () => { stato.ordine = val; ridisegna(); };
+    gruppoO.appendChild(b);
+  });
+  filtri.appendChild(gruppoO);
+  box.appendChild(filtri);
 
   const due = n(doc, "div", "cf-due");
   const principale = n(doc, "div");
+  const elenco = n(doc, "div");
+  const esibiti = dati.esercizi
+    .filter((e) => e.e1rmDeltaPct != null)
+    .filter((e) => (stato.meta || "tutti") === "tutti" || e.classe === stato.meta)
+    .slice()
+    .sort((a, b) => {
+      if ((stato.ordine || "migliori") === "peggiori") return a.e1rmDeltaPct - b.e1rmDeltaPct;
+      if (stato.ordine === "volume") return (b.ultima.volume || 0) - (a.ultima.volume || 0);
+      return b.e1rmDeltaPct - a.e1rmDeltaPct;
+    });
 
-  /* il distretto: serie spese e risposta dei carichi. Solo esercizi che il
-   * catalogo sa collocare — gli altri sono dichiarati nella nota. */
-  const distrettiCard = carta(doc, "Dose-risposta per distretto", "serie del periodo → Δ e1RM");
-  const tab = n(doc, "table", "cf-tabella");
-  colonne(doc, tab, ["32%", "26%", "14%", "14%", "14%"]);
-  const thead = n(doc, "thead");
-  const trh = n(doc, "tr");
-  [["Distretto", ""], ["Serie", "num"], ["Esercizi", "num"], ["Risposta", "num"], ["Verdetto", ""]].forEach(([t, c]) => {
-    const th = n(doc, "th", c, t);
-    if (c) th.style.textAlign = "right";
-    trh.appendChild(th);
-  });
-  thead.appendChild(trh);
-  tab.appendChild(thead);
-  const tb = n(doc, "tbody");
-  const massimoSet = Math.max.apply(null, dati.distretti.map((d) => d.set)) || 1;
-  dati.distretti.forEach((d) => {
-    const tr = n(doc, "tr");
-    tr.appendChild(n(doc, "td", "en", d.nome));
-    const cSet = n(doc, "td", "num");
-    cSet.appendChild(n(doc, "b", "", String(d.set)));
-    const barra = n(doc, "div", "cf-gauge");
-    const pieno = n(doc, "i");
-    pieno.style.width = Math.max(4, Math.round((d.set / massimoSet) * 100)) + "%";
-    barra.appendChild(pieno);
-    cSet.appendChild(barra);
-    tr.appendChild(cSet);
-    tr.appendChild(n(doc, "td", "num", String(d.esercizi)));
-    tr.appendChild(n(doc, "td", "num " + (d.esito === "sale" ? "su" : d.esito === "cala" ? "giu" : ""), d.risposta == null ? "\u2014" : percentoTesto(d.risposta)));
-    const cV = n(doc, "td");
-    cV.appendChild(d.esito === "ignoto"
-      ? pillola(doc, "non calcolabile", "lv")
-      : pillola(doc, d.esito === "sale" ? "risponde" : d.esito === "cala" ? "non risponde" : "stabile",
-        d.esito === "sale" ? "ok" : d.esito === "cala" ? "no" : "lv"));
-    tr.appendChild(cV);
-    tb.appendChild(tr);
-  });
-  tab.appendChild(tb);
-  distrettiCard.appendChild(tab);
-  const senzaDistretto = (dati.nonRiconosciuti || []).length;
-  const nomiIgnoti = (dati.nonRiconosciuti || []).slice(0, 8).join(", ");
-  const altriIgnoti = Math.max(0, senzaDistretto - 8);
-  distrettiCard.appendChild(n(doc, "p", "cf-nota",
-    "Risposta = media dei Δ e1RM degli esercizi del distretto, dal primo all'ultimo punto. Il catalogo ne riconosce "
-    + (dati.esercizi.length - senzaDistretto) + " su " + dati.esercizi.length
-    + (senzaDistretto
-      ? ". I nomi che non conosce restano fuori ("
-        + nomiIgnoti + (altriIgnoti ? " e altri " + altriIgnoti : "")
-        + "): aggiungili o correggine il nome nel Database esercizi e rientrano qui."
-      : ".")));
-  principale.appendChild(distrettiCard);
+  const lista = carta(doc, "Progressione per esercizio",
+    esibiti.length + (esibiti.length === 1 ? " esercizio" : " esercizi") + " \u00b7 kg\u00d7rip \u2192 kg\u00d7rip");
+  const corpoLista = n(doc, "div", "cf-prog-lista");
+  if (!esibiti.length) {
+    corpoLista.appendChild(n(doc, "p", "cf-nota", "Nessun esercizio in questa met\u00e0 del corpo: cambia il tasto \u00abTutti\u00bb."));
+  }
+  esibiti.forEach((e) => corpoLista.appendChild(rigaProgressione(doc, e)));
+  lista.appendChild(corpoLista);
+  lista.appendChild(n(doc, "p", "cf-nota",
+    "La percentuale \u00e8 il \u0394 dell'1RM stimato (Epley, 1\u201312 ripetizioni). I gettoni dicono cosa \u00e8 cambiato fra la prima e l'ultima seduta: verde cresce, rosa cala, grigio non cambia."));
+  elenco.appendChild(lista);
+  principale.appendChild(elenco);
   due.appendChild(principale);
 
+  /* La colonna di destra: la Lettura, la proposta di carico, e i segnali che
+   * B non ha — dichiarati, non finti. */
   const stretta = n(doc, "div");
-  const migliore = dati.distretti.slice().sort((a, b) => (b.risposta || -999) - (a.risposta || -999))[0];
-  const peggiore = dati.distretti.slice().sort((a, b) => (a.risposta == null ? 999 : a.risposta) - (b.risposta == null ? 999 : b.risposta))[0];
-  const totaleSerie = settimane.reduce((a, s) => a + s.set, 0);
-  const fatti = [
-    migliore
-      ? "Risponde meglio <b>" + migliore.nome + "</b> (" + (migliore.risposta == null ? "\u2014" : percentoTesto(migliore.risposta)) + ")."
-      : "Nessun distretto riconosciuto: la risposta non si può attribuire.",
-    peggiore && peggiore !== migliore
-      ? "Risponde meno <b>" + peggiore.nome + "</b> (" + (peggiore.risposta == null ? "\u2014" : percentoTesto(peggiore.risposta)) + ")."
-      : "Un distretto solo: il confronto fra distretti non c'è.",
-    "In tutto <b>" + totaleSerie + "</b> serie in " + (settimane.length === 1 ? "una settimana." : settimane.length + " settimane.")
-  ].filter(Boolean);
-  const verdetto = variazione == null
-    ? "Serve un'altra settimana con carichi validi per dire se la risposta c'è."
-    : (variazione > 1 ? "La forza è salita: lo stimolo del blocco è bastato."
-      : variazione < -1 ? "La forza scende: il blocco chiede più recupero."
-        : "La forza è ferma: lo stimolo non è bastato a muoverla.");
-  stretta.appendChild(lettura(doc, fatti, verdetto));
+  const fatti = letturaStimoli(dati, s);
+  stretta.appendChild(lettura(doc, fatti, null));
 
-  /* Passo 49 — i segnali che B non ha, dichiarati in una riga sola invece che
-   * in una tabella di sei righe. */
+  const props = dati.esercizi
+    .filter((e) => e.e1rmDeltaPct != null)
+    .slice()
+    .sort((a, b) => b.e1rmDeltaPct - a.e1rmDeltaPct)
+    .map((e) => ({ e: e, p: propostaCarico(e) }))
+    .filter((x) => x.p);
+  const prox = carta(doc, "Prossima progressione di carico", "proposta, non piano deciso");
+  const listaProx = n(doc, "div", "cf-prox-lista");
+  props.slice(0, 5).forEach((x) => {
+    const r = n(doc, "div", "cf-prox-r");
+    const h = n(doc, "div", "cf-prox-h");
+    h.appendChild(n(doc, "b", "", x.e.nome));
+    h.appendChild(n(doc, "span", "cf-tok " + x.p.tono, x.p.gettone));
+    r.appendChild(h);
+    r.appendChild(n(doc, "p", "", x.p.da + " \u2192 " + x.p.a));
+    r.appendChild(n(doc, "em", "", "regola: " + x.p.regola));
+    listaProx.appendChild(r);
+  });
+  if (!props.length) listaProx.appendChild(n(doc, "p", "cf-nota", "Nessun esercizio con confronto valido: non c'\u00e8 una proposta da fare."));
+  prox.appendChild(listaProx);
+  prox.appendChild(n(doc, "p", "cf-nota",
+    "Regola scritta: e1RM in salita e sotto 12 ripetizioni \u2192 +1 ripetizione nella prima serie del carico; a 12 ripetizioni \u2192 +2,5% e riparti da 10; e1RM fermo o in calo \u2192 mantieni. \u00c8 una proposta sui dati, non un piano deciso."));
+  stretta.appendChild(prox);
+
   const nonRispondo = n(doc, "p", "cf-nota cf-nonrispondo");
   nonRispondo.appendChild(n(doc, "b", "", "Dove non posso rispondere: "));
   nonRispondo.appendChild(doc.createTextNode(
-    "Readiness, sonno, HRV, ciclo, latenza e sensibilità non sono nel Logbook: la lettura resta sui carichi, senza inventare."));
+    "stress percepito e sostenibilit\u00e0 non sono nel Logbook: non misurabili qui. Anche readiness, sonno, HRV, ciclo, latenza e sensibilit\u00e0 mancano: la lettura resta sui carichi, senza inventare."));
   stretta.appendChild(nonRispondo);
   due.appendChild(stretta);
 
@@ -650,232 +696,407 @@ function linguettaStimoli(doc, dati) {
   return box;
 }
 
-/* La frase-risposta della seconda linguetta (passo 49): serie e forza, con i
- * due numeri che contano, e in una riga la risposta. */
-function fraseStimoli(settimane, conE) {
-  const prima = settimane[0];
-  const ultima = settimane[settimane.length - 1];
-  const serieTesto = settimane.length === 1
-    ? "Nella prima settimana sono <b>" + prima.set + "</b> serie"
-    : "Da S" + prima.numero + " a S" + ultima.numero + " le serie sono passate da <b>" + prima.set + "</b> a <b>" + ultima.set + "</b> a settimana";
-  if (conE.length < 2) {
-    return serieTesto + "; manca più di una settimana con e1RM per dire se la forza ha risposto.";
+/* La frase-risposta della seconda linguetta: che cosa \u00e8 cambiato e perch\u00e9
+ * il verdetto \u00e8 quello che \u00e8. */
+function fraseStimoli(dati, s) {
+  if (s.eserciziConDelta < 1) {
+    return "Nel Logbook non c'\u00e8 ancora un esercizio con due sedute confrontabili: senza un prima e un dopo la risposta non si calcola.";
   }
-  const a = conE[0];
-  const b = conE[conE.length - 1];
-  const forzaTesto = "l'1RM medio della settimana è passato da <b>" + kgTesto(a.e1rm) + "</b> a <b>" + kgTesto(b.e1rm) + "</b>";
-  const serieGiu = ultima.set < prima.set;
-  const serieSu = ultima.set > prima.set;
-  const forzaSu = b.e1rm > a.e1rm * 1.01;
-  const forzaGiu = b.e1rm < a.e1rm * 0.99;
-  const esito = forzaSu
-    ? (serieGiu ? "la risposta è buona" : (serieSu ? "la risposta c'è, ma è salito anche il volume" : "la risposta c'è"))
-    : (forzaGiu
-      ? (serieGiu ? "volume e forza calano insieme: è il momento di scaricare" : "più serie e meno forza: lo stimolo non è bastato")
-      : (serieSu ? "più serie e forza ferma: lo stimolo non si è trasformato in carico" : "la forza è ferma"));
-  return serieTesto + " e " + forzaTesto + ": " + esito + ".";
+  const sett = s.settimaneCoperte;
+  const varTesto = s.totale == null ? "nessuna variazione calcolabile"
+    : "l'1RM stimato \u00e8 " + (s.totale > 0 ? "salito" : s.totale < 0 ? "sceso" : "rimasto") + " del <b>"
+      + percentoTesto(s.totale).replace("+", "").replace("\u2212", "") + "</b>";
+  const teste = "Su <b>" + s.eserciziConDelta + "</b> esercizi con un prima e un dopo, in "
+    + sett + (sett === 1 ? " settimana" : " settimane") + ", " + varTesto + ".";
+  const perche = s.verdetto.chiave === "su"
+    ? " Sopra la soglia del <b>+2%</b>: la regola dice \u00abcontinua semplice\u00bb."
+    : s.verdetto.chiave === "giu"
+      ? " Sotto la soglia del <b>\u22122%</b>: la regola dice \u00abscarica o cambia stimolo\u00bb."
+      : " Fra <b>\u22122% e +2%</b>: la regola dice \u00abmantieni\u00bb.";
+  return teste + perche;
+}
+
+/* Tre punti che dicono tre cose diverse: il passo migliore, quello pi\u00f9
+ * indietro (mai lo stesso esercizio) e il distretto che risponde meglio. */
+function letturaStimoli(dati, s) {
+  const conDelta = dati.esercizi.filter((e) => e.e1rmDeltaPct != null);
+  const perDelta = conDelta.slice().sort((a, b) => b.e1rmDeltaPct - a.e1rmDeltaPct);
+  const migliore = perDelta[0] || null;
+  const peggiore = perDelta.length > 1 ? perDelta[perDelta.length - 1] : null;
+  const distretti = (dati.distretti || []).filter((d) => d.noto && d.risposta != null);
+  const distretto = distretti.slice().sort((a, b) => b.risposta - a.risposta)[0] || null;
+  const fatti = [];
+  fatti.push(migliore
+    ? "Il passo pi\u00f9 lungo \u00e8 <b>" + migliore.nome + "</b>: " + kgTesto(migliore.e1rmPrima) + " \u2192 " + kgTesto(migliore.e1rmUltima) + " di e1RM stimato."
+    : "Nessun esercizio ha due sedute confrontabili.");
+  fatti.push(peggiore && peggiore.e1rmDeltaPct < 0
+    ? "Quello pi\u00f9 indietro \u00e8 <b>" + peggiore.nome + "</b>: " + kgTesto(peggiore.e1rmPrima) + " \u2192 " + kgTesto(peggiore.e1rmUltima) + "."
+    : (peggiore ? "Nessun esercizio chiude sotto il punto di partenza." : "Un esercizio solo: non c'\u00e8 un confronto."));
+  fatti.push(distretto
+    ? "Il distretto che risponde meglio \u00e8 <b>" + distretto.nome + "</b> (" + percentoTesto(distretto.risposta)
+      + " di media su " + distretto.conRisposta + (distretto.conRisposta === 1 ? " esercizio)." : " esercizi).")
+    : "Nessun distretto con una risposta calcolabile: i nomi degli esercizi non sono nel catalogo.");
+  return fatti;
 }
 
 /* ---------------- linguetta 3: mappa volume ---------------- */
 
-function mappaBolle(doc, esercizi, zonaScelta, scelto, onScegli) {
-  const L = 54, R = 18, T = 30, B = 44, W = 880, H = 306;
-  const tela = svg(doc, "svg", { viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "xMidYMid meet", class: "cf-mappa", role: "img" });
-  const punti = esercizi.filter((e) => e.ultima && e.ultima.reps != null && e.ultima.kg > 0);
-  if (!punti.length) return tela;
+/* La scala dell'intensit\u00e0: dal freddo (poco carico) al caldo (molto), nei
+ * colori di B. Un distretto senza serie resta spento, non colorato a zero. */
+const SCALA_CALDO = ["#5B8DEF", "#A855F7", "#FF4FA3", "#FF8A3D", "#FFD166"];
 
-  const maxReps = Math.max(20, Math.ceil(Math.max.apply(null, punti.map((e) => e.ultima.reps)) / 5) * 5);
-  const maxKg = Math.max(50, Math.ceil((Math.max.apply(null, punti.map((e) => e.ultima.kg)) * 1.08) / 10) * 10);
-  const x = (r) => L + (Math.min(maxReps, r) / maxReps) * (W - L - R);
-  const y = (kg) => H - B - (kg / maxKg) * (H - T - B);
+function mescolaColore(a, b, f) {
+  const da = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const a2 = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  const c = da.map((v, i) => Math.round(v + (a2[i] - v) * f));
+  return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
+}
 
-  const zone = [
-    { chiave: "forza", da: 0, a: 6, colore: "#FFE066" },
-    { chiave: "ipertrofia", da: 6, a: 12, colore: "#C9A7FF" },
-    { chiave: "resistenza", da: 12, a: maxReps, colore: "#7BE0A8" }
-  ];
-  zone.forEach((z) => {
-    tela.appendChild(svg(doc, "rect", {
-      x: x(z.da).toFixed(1), y: T, width: (x(z.a) - x(z.da)).toFixed(1), height: H - T - B,
-      fill: z.colore, "fill-opacity": zonaScelta && zonaScelta !== z.chiave ? "0.02" : "0.06"
-    }));
-    const t = svg(doc, "text", { x: ((x(z.da) + x(z.a)) / 2).toFixed(1), y: T - 8, class: "cf-zona-t", "text-anchor": "middle" });
-    t.textContent = ZONA_TESTO[z.chiave].toUpperCase() + " · " + ZONA_RANGE[z.chiave];
-    t.setAttribute("fill", z.colore);
-    tela.appendChild(t);
-  });
+export function coloreIntensita(t) {
+  const x = Math.max(0, Math.min(1, Number(t) || 0)) * (SCALA_CALDO.length - 1);
+  const i = Math.min(SCALA_CALDO.length - 2, Math.floor(x));
+  return mescolaColore(SCALA_CALDO[i], SCALA_CALDO[i + 1], x - i);
+}
 
-  /* Righe tonde anche qui: 0/50/100/150, non 0/37,5/75/112,5. */
-  const passoKg = maxKg <= 100 ? 20 : (maxKg <= 200 ? 50 : 100);
-  for (let kg = 0; kg <= maxKg; kg += passoKg) {
-    tela.appendChild(svg(doc, "line", { x1: L, x2: W - R, y1: y(kg).toFixed(1), y2: y(kg).toFixed(1), class: "cf-griglia" }));
-    const t = svg(doc, "text", { x: L - 10, y: (y(kg) + 4).toFixed(1), class: "cf-asse", "text-anchor": "end" });
-    t.textContent = String(kg);
-    tela.appendChild(t);
+/* Le regioni dei due omini. `x` \u00e8 lo scostamento della figura (frontale a
+ * sinistra, posteriore a destra): le forme sono le stesse, cambia dove stanno. */
+function regioniCorpo(doc, dx, dietro, onHover) {
+  const g = svg(doc, "g", { transform: "translate(" + dx + ",0)" });
+  const R = (tag, attr, muscolo) => {
+    const e = svg(doc, tag, attr);
+    e.setAttribute("class", "cf-musc spento");
+    e.setAttribute("data-muscolo", muscolo);
+    e.addEventListener("mouseenter", () => onHover(muscolo, e));
+    e.addEventListener("mouseleave", () => onHover("", e));
+    g.appendChild(e);
+    return e;
+  };
+  const el = (cx, cy, rx, ry, muscolo, rot) => {
+    const a = { cx: cx, cy: cy, rx: rx, ry: ry };
+    if (rot) a.transform = "rotate(" + rot + " " + cx + " " + cy + ")";
+    return R("ellipse", a, muscolo);
+  };
+  /* spalle: davanti e dietro sono lo stesso distretto */
+  el(31, 52, 8, 8.5, "Spalle");
+  el(89, 52, 8, 8.5, "Spalle");
+  if (dietro) {
+    el(29, 78, 6, 11, "Tricipiti", -6);
+    el(91, 78, 6, 11, "Tricipiti", 6);
+    /* dorsali: due ali */
+    R("path", { d: "M46,56 Q33,72 42,96 Q56,92 54,62 Z" }, "Dorsali");
+    R("path", { d: "M74,56 Q87,72 78,96 Q64,92 66,62 Z" }, "Dorsali");
+    R("rect", { x: 55, y: 48, width: 10, height: 46, rx: 4 }, "Centro schiena");
+    el(50, 122, 10, 9.5, "Glutei");
+    el(70, 122, 10, 9.5, "Glutei");
+    el(51, 154, 8.5, 21, "Femorali", 3);
+    el(69, 154, 8.5, 21, "Femorali", -3);
+  } else {
+    el(29, 78, 6, 11, "Bicipiti", -6);
+    el(91, 78, 6, 11, "Bicipiti", 6);
+    el(49, 59, 9.5, 9.5, "Pettorali", -8);
+    el(71, 59, 9.5, 9.5, "Pettorali", 8);
+    R("rect", { x: 52, y: 72, width: 16, height: 26, rx: 5 }, "Addominali");
+    el(51, 142, 9, 24, "Quadricipiti", 2);
+    el(69, 142, 9, 24, "Quadricipiti", -2);
   }
-  [0, 6, 12, maxReps].forEach((r) => {
-    tela.appendChild(svg(doc, "line", { x1: x(r).toFixed(1), x2: x(r).toFixed(1), y1: T, y2: H - B, class: "cf-griglia-punteggiata" }));
-    const t = svg(doc, "text", { x: x(r).toFixed(1), y: H - 18, class: "cf-asse", "text-anchor": "middle" });
-    t.textContent = String(r);
-    tela.appendChild(t);
-  });
-  const asse = svg(doc, "text", { x: (L + W - R) / 2, y: H - 2, class: "cf-asse", "text-anchor": "middle" });
-  asse.textContent = "ripetizioni per serie";
-  tela.appendChild(asse);
+  el(27, 104, 5.5, 12, "Avambracci", -4);
+  el(93, 104, 5.5, 12, "Avambracci", 4);
+  el(52, 196, 7, 16, "Polpacci", 2);
+  el(68, 196, 7, 16, "Polpacci", -2);
+  return g;
+}
 
-  const massimoSet = Math.max.apply(null, punti.map((e) => e.ultima.serie || 1));
-  const COLORE_ZONA = { forza: "#FFE066", ipertrofia: "#C9A7FF", resistenza: "#7BE0A8" };
-  punti.forEach((e) => {
-    const z = zonaDi(e.ultima.reps);
-    const spento = zonaScelta && zonaScelta !== z;
-    const colore = COLORE_ZONA[z] || "#FF4FA3";
-    const r = 5 + Math.round(((e.ultima.serie || 1) / massimoSet) * 7);
-    const cerchio = svg(doc, "circle", {
-      cx: x(e.ultima.reps).toFixed(1), cy: y(e.ultima.kg).toFixed(1), r: r,
-      fill: colore, "fill-opacity": spento ? "0.08" : "0.5", stroke: colore, "stroke-width": e.nome === scelto ? "3.4" : "1.8",
-      "data-bolla": e.nome, style: "cursor:pointer" + (spento ? ";opacity:.28" : "")
-    });
-    const t = svg(doc, "title");
-    t.textContent = e.nome + " · " + e.ultima.reps + " rip · " + kgTesto(e.ultima.kg) + " · " + (e.ultima.serie || 0) + " serie";
-    cerchio.appendChild(t);
-    cerchio.addEventListener("click", () => onScegli(e.nome === scelto ? "" : e.nome));
-    tela.appendChild(cerchio);
+/* La sagoma, disegnata una volta: testa, collo, busto, braccia, gambe. Non \u00e8
+ * un disegno anatomico, \u00e8 una figura che si legge: le zone colorate sono
+ * quello che conta. */
+function sagoma(doc, dx) {
+  const g = svg(doc, "g", { transform: "translate(" + dx + ",0)", class: "cf-sagoma" });
+  const forma = (tag, attr) => { g.appendChild(svg(doc, tag, attr)); };
+  forma("circle", { cx: 60, cy: 20, r: 12 });
+  forma("rect", { x: 55, y: 31, width: 10, height: 8, rx: 3 });
+  forma("path", { d: "M44,40 Q60,34 76,40 L80,56 Q82,72 78,88 L76,102 Q79,114 74,120 L46,120 Q41,114 44,102 L42,88 Q38,72 40,56 Z" });
+  forma("rect", { x: 23, y: 48, width: 13, height: 44, rx: 6.5, transform: "rotate(6 30 48)" });
+  forma("rect", { x: 84, y: 48, width: 13, height: 44, rx: 6.5, transform: "rotate(-6 90 48)" });
+  forma("rect", { x: 20, y: 88, width: 12, height: 42, rx: 6, transform: "rotate(4 26 88)" });
+  forma("rect", { x: 88, y: 88, width: 12, height: 42, rx: 6, transform: "rotate(-4 94 88)" });
+  forma("rect", { x: 44, y: 116, width: 14, height: 62, rx: 7 });
+  forma("rect", { x: 62, y: 116, width: 14, height: 62, rx: 7 });
+  forma("rect", { x: 45, y: 176, width: 12, height: 52, rx: 6 });
+  forma("rect", { x: 63, y: 176, width: 12, height: 52, rx: 6 });
+  forma("rect", { x: 45, y: 226, width: 14, height: 8, rx: 3 });
+  forma("rect", { x: 61, y: 226, width: 14, height: 8, rx: 3 });
+  return g;
+}
+
+/* La mappa anatomica: due omini, la scala e la riga dei dettagli. Il fumetto
+ * non si muove col mouse: sta in fondo alla carta, cos\u00ec non copre niente. */
+function mappaAnatomica(doc, distretti, modalita, grande) {
+  const tela = svg(doc, "svg", {
+    viewBox: "0 0 260 250", preserveAspectRatio: "xMidYMid meet",
+    class: "cf-corpo" + (grande ? " cf-corpo-grande" : ""), role: "img"
   });
-  tela.setAttribute("aria-label", punti.length + " esercizi sulla mappa volume");
-  return tela;
+  const indice = Object.create(null);
+  distretti.forEach((d) => { indice[d.nome] = d; });
+  const massimo = distretti.reduce((a, d) => Math.max(a, modalita === "diretto" ? d.dirette : d.totale), 0) || 1;
+
+  const tip = n(doc, "p", "cf-anat-tip", "Passa il mouse su un muscolo per dettagli");
+  const accendi = (muscolo, regione) => {
+    /* Spegnere tutte e riaccendere solo quelle del muscolo: due figure hanno
+     * lo stesso distretto (spalle, polpacci, avambracci) e si accendono insieme. */
+    tela.querySelectorAll(".cf-musc").forEach((x) => x.classList.remove("on"));
+    if (muscolo) tela.querySelectorAll('.cf-musc[data-muscolo="' + muscolo + '"]').forEach((x) => x.classList.add("on"));
+    if (!muscolo) {
+      tip.textContent = "Passa il mouse su un muscolo per dettagli";
+      tip.className = "cf-anat-tip";
+      return;
+    }
+    const d = indice[muscolo];
+    const serie = d ? (modalita === "diretto" ? d.dirette : d.totale) : 0;
+    tip.className = "cf-anat-tip on";
+    tip.textContent = !d || serie === 0
+      ? muscolo + " \u00b7 nessuna serie nel Logbook"
+      : muscolo + " \u00b7 " + serie + " serie \u00b7 "
+        + d.esercizi + (d.esercizi === 1 ? " esercizio" : " esercizi");
+    if (regione) tip.setAttribute("data-muscolo", muscolo);
+  };
+
+  tela.appendChild(sagoma(doc, 6));
+  tela.appendChild(sagoma(doc, 134));
+  tela.appendChild(regioniCorpo(doc, 6, false, accendi));
+  tela.appendChild(regioniCorpo(doc, 134, true, accendi));
+
+  const lf = svg(doc, "text", { x: 66, y: 246, class: "cf-anat-lab", "text-anchor": "middle" });
+  lf.textContent = "\u25c0 FRONTALE";
+  tela.appendChild(lf);
+  const lp = svg(doc, "text", { x: 194, y: 246, class: "cf-anat-lab", "text-anchor": "middle" });
+  lp.textContent = "POSTERIORE \u25b6";
+  tela.appendChild(lp);
+  tela.setAttribute("aria-label", "mappa anatomica: due omini, intensit\u00e0 per distretto");
+
+  /* I colori: quelli caldi per chi ha serie, spento per chi non ne ha. */
+  tela.querySelectorAll("[data-muscolo]").forEach((r) => {
+    const d = indice[r.getAttribute("data-muscolo")];
+    const serie = d ? (modalita === "diretto" ? d.dirette : d.totale) : 0;
+    if (!serie) {
+      r.classList.add("spento");
+      r.classList.remove("acceso");
+      r.removeAttribute("fill");
+      return;
+    }
+    r.classList.remove("spento");
+    r.classList.add("acceso");
+    r.setAttribute("fill", coloreIntensita(serie / massimo));
+  });
+
+  const scala = n(doc, "div", "cf-anat-scala");
+  scala.appendChild(n(doc, "span", "", "Basso"));
+  const barra = n(doc, "i");
+  barra.style.background = "linear-gradient(90deg," + SCALA_CALDO.join(",") + ")";
+  scala.appendChild(barra);
+  scala.appendChild(n(doc, "span", "", "Alto"));
+  return { tela: tela, scala: scala, tip: tip };
+}
+
+/* La riga della lista per distretto: pallino, nome, barra piena (dirette) e
+ * tratteggiata (indirette), il totale e la freccia del dettaglio. */
+function rigaDistretto(doc, d, massimo, modalita, aperto, onApri) {
+  const riga2 = n(doc, "div", "cf-dist" + (aperto ? " aperto" : ""));
+  riga2.setAttribute("data-distretto", d.nome);
+  const serie = modalita === "diretto" ? d.dirette : d.totale;
+  const colore = serie ? coloreIntensita(serie / (massimo || 1)) : "var(--linea)";
+
+  const testa = n(doc, "div", "cf-dist-testa");
+  testa.setAttribute("role", "button");
+  testa.setAttribute("tabindex", "0");
+  const punto = n(doc, "i", "cf-dist-punto");
+  punto.style.background = colore;
+  testa.appendChild(punto);
+  const nome = n(doc, "div", "cf-dist-nome");
+  nome.appendChild(n(doc, "b", "", d.nome));
+  nome.appendChild(n(doc, "span", "", (d.esercizi || 0) + (d.esercizi === 1 ? " esercizio" : " esercizi")));
+  testa.appendChild(nome);
+
+  const barra = n(doc, "div", "cf-dist-barra");
+  const tot = massimo || 1;
+  const piena = n(doc, "u");
+  piena.style.width = Math.max(d.dirette ? 2 : 0, Math.round((d.dirette / tot) * 100)) + "%";
+  piena.style.backgroundColor = colore;
+  barra.appendChild(piena);
+  if (modalita !== "diretto" && d.indirette) {
+    const tratteggio = n(doc, "s");
+    tratteggio.style.width = Math.max(2, Math.round((d.indirette / tot) * 100)) + "%";
+    tratteggio.style.backgroundColor = colore;
+    barra.appendChild(tratteggio);
+  }
+  testa.appendChild(barra);
+  testa.appendChild(n(doc, "em", "cf-dist-tot", String(serie)));
+  testa.appendChild(n(doc, "span", "cf-freccia", "\u25be"));
+  riga2.appendChild(testa);
+
+  const cifre = n(doc, "div", "cf-dist-cifre");
+  cifre.appendChild(n(doc, "span", "", d.dirette + (d.dirette === 1 ? " diretta" : " dirette")));
+  if (modalita !== "diretto" && d.indirette) cifre.appendChild(n(doc, "span", "", "+" + d.indirette + (d.indirette === 1 ? " indiretta" : " indirette")));
+  riga2.appendChild(cifre);
+
+  if (aperto) {
+    const det = n(doc, "div", "cf-det");
+    const griglia = n(doc, "div", "cf-det-g");
+    const gruppo = (titolo, elenco, tono) => {
+      const c = n(doc, "div", "cf-det-ruolo");
+      const h = n(doc, "h5", tono, titolo + " ");
+      h.appendChild(n(doc, "s", "", String(elenco.length)));
+      c.appendChild(h);
+      if (!elenco.length) {
+        c.appendChild(n(doc, "p", "cf-nota", "Nessuno in questo ruolo."));
+      } else {
+        const ul = n(doc, "ul");
+        elenco.forEach((x) => {
+          const li = n(doc, "li");
+          li.appendChild(n(doc, "b", "", x.nome));
+          li.appendChild(n(doc, "s", "", x.serie + " serie" + (x.scheda ? " \u00b7 " + x.scheda : "")));
+          ul.appendChild(li);
+        });
+        c.appendChild(ul);
+      }
+      return c;
+    };
+    griglia.appendChild(gruppo("Primario", d.primario, "primario"));
+    griglia.appendChild(gruppo("Sinergico", d.sinergico, "sinergico"));
+    det.appendChild(griglia);
+    riga2.appendChild(det);
+  }
+
+  testa.onclick = onApri;
+  return riga2;
+}
+
+/* Le schede dei ruoli (vista «Ruoli»): un riquadro per distretto, con le
+ * pillole dei ruoli che la mappa dei muscoli ha davvero. */
+function schedeRuoli(doc, distretti, massimo) {
+  const griglia = n(doc, "div", "cf-ruoli");
+  distretti.filter((d) => d.noto).forEach((d) => {
+    const c = n(doc, "div", "cf-ruolo");
+    c.setAttribute("data-distretto", d.nome);
+    const h = n(doc, "div", "cf-ruolo-h");
+    h.appendChild(n(doc, "b", "", d.nome.toLowerCase()));
+    h.appendChild(n(doc, "span", "", "carico totale " + d.totale));
+    c.appendChild(h);
+    const p = n(doc, "div", "cf-ruolo-p");
+    p.appendChild(pillola(doc, "Primario " + d.primario.length, d.primario.length ? "ok" : "lv"));
+    p.appendChild(pillola(doc, "Sinergico " + d.sinergico.length, d.sinergico.length ? "lv" : "no"));
+    c.appendChild(p);
+    const barra = n(doc, "div", "cf-gauge");
+    const pieno = n(doc, "i");
+    pieno.style.width = Math.max(4, Math.round((d.totale / (massimo || 1)) * 100)) + "%";
+    barra.appendChild(pieno);
+    c.appendChild(barra);
+    griglia.appendChild(c);
+  });
+  return griglia;
 }
 
 function linguettaVolume(doc, dati, stato, ridisegna) {
   const box = n(doc, "div", "cf-wrap");
-  const conUltima = dati.esercizi.filter((e) => e.ultima && e.ultima.reps != null && e.ultima.kg > 0);
-  if (!conUltima.length) {
-    box.appendChild(vuoto(doc, "Nessun esercizio con ripetizioni e carico registrati: la mappa non si disegna. Appena il Logbook porta una serie completa, compare qui."));
+  const m = dati.mappa;
+  const noti = m.distretti.filter((d) => d.noto);
+  if (!noti.length) {
+    box.appendChild(vuoto(doc, "Nessun esercizio con serie e un distretto riconosciuto: la mappa non si disegna. Appena il Logbook porta serie di esercizi del catalogo, compare qui."));
     return box;
   }
-  const zona = stato.zona || "";
+  const modalita = stato.modalita || "tutto";
+  const vista = stato.vista || "tutto";
 
-  const chips = n(doc, "div", "cf-chips");
-  chips.appendChild(n(doc, "span", "cf-lb", "Zona"));
-  [["Tutte", ""], ["Forza 1-6", "forza"], ["Ipertrofia 7-12", "ipertrofia"], ["Resistenza 13+", "resistenza"]].forEach(([testo, val]) => {
-    const b = n(doc, "button", "cf-chip" + (zona === val ? " on" : ""), testo);
+  /* I sei numeri, tutti somme di serie intere. */
+  const kpiBox = n(doc, "div", "cf-kpis cf-k6");
+  kpiBox.appendChild(kpi(doc, "Set diretti", String(m.setDiretti), "sul distretto principale"));
+  kpiBox.appendChild(kpi(doc, "Set effettivi", String(m.setEffettivi), "con i secondari dentro"));
+  kpiBox.appendChild(kpi(doc, "% indiretto", m.percIndiretto + "%", "quanto pesano le sinergie"));
+  kpiBox.appendChild(kpi(doc, "Distretti", String(m.distrettiConSerie), "con almeno una serie"));
+  kpiBox.appendChild(kpi(doc, "Top distretto",
+    m.top ? "<span class=\"cf-verd cf-verd-nome\">" + m.top.nome + "</span>" : "\u2014",
+    m.top ? m.top.totale + " serie" : "nessun dato"));
+  kpiBox.appendChild(kpi(doc, "Esercizi", String(m.esercizi), "con serie nel Logbook"));
+  box.appendChild(kpiBox);
+
+  /* Le due file di tasti: modalit\u00e0 e vista. */
+  const filtri = n(doc, "div", "cf-filtri");
+  const gruppoM = n(doc, "div", "cf-chips");
+  gruppoM.appendChild(n(doc, "span", "cf-lb", "Modalit\u00e0"));
+  [["diretto", "Solo diretto"], ["tutto", "Diretto + indiretti"]].forEach(([val, testo]) => {
+    const b = n(doc, "button", "cf-chip" + (modalita === val ? " on" : ""), testo);
     b.type = "button";
-    b.setAttribute("data-zona", val || "tutte");
-    b.onclick = () => { stato.zona = val; ridisegna(); };
-    chips.appendChild(b);
+    b.setAttribute("data-modalita", val);
+    b.onclick = () => { stato.modalita = val; ridisegna(); };
+    gruppoM.appendChild(b);
   });
-  chips.appendChild(n(doc, "span", "cf-cnt", conUltima.length + " esercizi · " + conUltima.reduce((a, e) => a + (e.ultima.serie || 0), 0) + " serie nell'ultima seduta"));
-  box.appendChild(chips);
+  filtri.appendChild(gruppoM);
+  const gruppoV = n(doc, "div", "cf-chips");
+  gruppoV.appendChild(n(doc, "span", "cf-lb", "Vista"));
+  [["tutto", "Tutto"], ["barre", "Barre"], ["corpo", "Mappa corpo"], ["ruoli", "Ruoli"]].forEach(([val, testo]) => {
+    const b = n(doc, "button", "cf-chip" + (vista === val ? " on" : ""), testo);
+    b.type = "button";
+    b.setAttribute("data-vista", val);
+    b.onclick = () => { stato.vista = val; ridisegna(); };
+    gruppoV.appendChild(b);
+  });
+  filtri.appendChild(gruppoV);
+  box.appendChild(filtri);
 
-  const due = n(doc, "div", "cf-due");
-  const principale = n(doc, "div");
+  const massimo = noti.reduce((a, d) => Math.max(a, modalita === "diretto" ? d.dirette : d.totale), 0) || 1;
 
-  const mappaCard = carta(doc, "Distribuzione carico × ripetizioni", "bolla grande = più serie");
-
-  /* Passo 49 — all'apertura si accende da sola l'esercizio con più serie:
-   * prima il riquadro diceva «Nessun esercizio scelto» e la carta sembrava
-   * vuota. Chi vuole spegnerla lo fa cliccando la bolla o la riga. */
-  if (!conUltima.some((e) => e.nome === stato.esercizio)) {
-    const piuSerie = conUltima.slice().sort((a, b) => (b.ultima.serie || 0) - (a.ultima.serie || 0)
-      || (b.ultima.kg || 0) - (a.ultima.kg || 0))[0];
-    stato.esercizio = piuSerie ? piuSerie.nome : "";
+  if (vista === "ruoli") {
+    const carta2 = carta(doc, "Ruoli muscolari", noti.length + " distretti \u00b7 carico totale");
+    carta2.appendChild(schedeRuoli(doc, noti, massimo));
+    carta2.appendChild(n(doc, "p", "cf-nota",
+      "I ruoli sono quelli della mappa dei muscoli di B: primario e sinergico, con le serie intere. \u00abIndiretto\u00bb e \u00abstabilizzatore\u00bb non ci sono in quella mappa, quindi qui non si mostrano."));
+    box.appendChild(carta2);
+    return box;
   }
-  const cornice = n(doc, "div", "cf-mappa-box");
 
-  cornice.appendChild(mappaBolle(doc, conUltima, zona, stato.esercizio, (nome) => { stato.esercizio = nome; ridisegna(); }));
-  mappaCard.appendChild(cornice);
+  const due = n(doc, "div", "cf-vol-due" + (vista === "barre" ? " solo-barra" : vista === "corpo" ? " solo-corpo" : ""));
 
-  const scelto = conUltima.find((e) => e.nome === stato.esercizio);
-  const info = n(doc, "div", "cf-info");
-  if (scelto) {
-    info.appendChild(n(doc, "b", "", scelto.nome));
-    const griglia = n(doc, "div", "cf-info-g");
-    [["Ripetizioni", String(scelto.ultima.reps)], ["Carico", kgTesto(scelto.ultima.kg)],
-      ["Serie", String(scelto.ultima.serie || 0)], ["Zona", ZONA_TESTO[zonaDi(scelto.ultima.reps)] || "\u2014"]].forEach(([a, b]) => {
-      const d = n(doc, "div");
-      d.appendChild(doc.createTextNode(a));
-      d.appendChild(n(doc, "u", "", b));
-      griglia.appendChild(d);
+  if (vista !== "corpo") {
+    const lista = carta(doc, "Volume per distretto", noti.length + " distretti \u00b7 clicca per il dettaglio");
+    const elenco = n(doc, "div", "cf-dist-lista");
+    const aperto = stato.aperto || "";
+    noti.forEach((d) => {
+      elenco.appendChild(rigaDistretto(doc, d, massimo, modalita, aperto === d.nome, () => {
+        stato.aperto = aperto === d.nome ? "" : d.nome;
+        ridisegna();
+      }));
     });
-    info.appendChild(griglia);
-  } else {
-    info.appendChild(n(doc, "b", "", "Nessun esercizio scelto"));
-    const griglia = n(doc, "div", "cf-info-g");
-    const d = n(doc, "div");
-    d.appendChild(doc.createTextNode("Clicca una bolla o una riga qui sotto"));
-    d.appendChild(n(doc, "u", "", "\u2014"));
-    griglia.appendChild(d);
-    info.appendChild(griglia);
+    lista.appendChild(elenco);
+    if (m.distretti.some((d) => !d.noto)) {
+      const ignoti = m.distretti.filter((d) => !d.noto);
+      const nota = n(doc, "p", "cf-nota");
+      nota.appendChild(n(doc, "b", "", (dati.nonRiconosciuti || []).length + " esercizi senza distretto: "));
+      nota.appendChild(doc.createTextNode("restano fuori dai distretti e dalla mappa \u2014 "
+        + (dati.nonRiconosciuti || []).slice(0, 6).join(", ")
+        + ((dati.nonRiconosciuti || []).length > 6 ? " e altri" : "") + ". Correggine il nome nel Database e rientrano qui."
+        + " (" + ignoti[0].dirette + " serie in tutto: quelle s\u00ec, contate a parte.)"));
+      lista.appendChild(nota);
+    }
+    lista.appendChild(n(doc, "p", "cf-nota",
+      "Una serie conta intera sul distretto principale e i secondari si contano a parte, interi: sono le barre tratteggiate. Nessun mezzo punto."));
+    lista.appendChild(n(doc, "p", "cf-nota",
+      "I ruoli sono quelli della mappa dei muscoli di B: primario e sinergico. \u00abIndiretto\u00bb e \u00abstabilizzatore\u00bb non ci sono in quella mappa, quindi non si mostrano."));
+    due.appendChild(lista);
   }
-  mappaCard.appendChild(info);
-  mappaCard.appendChild(n(doc, "p", "cf-nota", "Ogni esercizio è preso dalla sua ultima seduta registrata: la bolla è un'istantanea, non una media."));
-  principale.appendChild(mappaCard);
 
-  /* una tabella sola: nome, distretto, ripetizioni, carico, serie e la
-   * differenza dal primo punto. La lista e la «Progressione» del mockup
-   * dicevano le stesse cose due volte: qui stanno insieme, e le righe si
-   * cliccano. */
-  const tabCard = carta(doc, "Esercizi", "clic per accendere la bolla · Δ dal primo all'ultimo punto");
-  const tab = n(doc, "table", "cf-tabella cf-tabella-righe");
-  colonne(doc, tab, ["28%", "18%", "10%", "14%", "12%", "18%"]);
-  const thead = n(doc, "thead");
-  const trh = n(doc, "tr");
-  [["Esercizio", ""], ["Distretto", ""], ["Rip.", "num"], ["Carico", "num"], ["Serie", "num"], ["Δ e1RM", "num"]].forEach(([t, c]) => {
-    const th = n(doc, "th", c, t);
-    if (c) th.style.textAlign = "right";
-    trh.appendChild(th);
-  });
-  thead.appendChild(trh);
-  tab.appendChild(thead);
-  const tb = n(doc, "tbody");
-  const ordinate = conUltima.slice().sort((a, b) => (b.ultima.kg || 0) - (a.ultima.kg || 0));
-  ordinate.forEach((e) => {
-    const tr = n(doc, "tr");
-    if (e.nome === stato.esercizio) tr.className = "sel";
-    tr.setAttribute("data-esercizio", e.nome);
-    tr.onclick = () => { stato.esercizio = e.nome === stato.esercizio ? "" : e.nome; ridisegna(); };
-    tr.appendChild(n(doc, "td", "en", e.nome));
-    tr.appendChild(n(doc, "td", "", e.distretto || "\u2014"));
-    tr.appendChild(n(doc, "td", "num", String(e.ultima.reps)));
-    tr.appendChild(n(doc, "td", "num", kgTesto(e.ultima.kg)));
-    tr.appendChild(n(doc, "td", "num", String(e.ultima.serie || 0)));
-    tr.appendChild(n(doc, "td", "num " + (e.e1rmDeltaPct > 0 ? "su" : e.e1rmDeltaPct < 0 ? "giu" : ""),
-      e.e1rmDeltaPct == null ? "\u2014" : percentoTesto(e.e1rmDeltaPct)));
-    tb.appendChild(tr);
-  });
-  tab.appendChild(tb);
-  tabCard.appendChild(tab);
-  tabCard.appendChild(n(doc, "p", "cf-nota", "La dimensione della bolla è il numero di serie, non il carico. Il Δ è sul carico stimato (e1RM)."));
-  principale.appendChild(tabCard);
-  due.appendChild(principale);
+  if (vista !== "barre") {
+    const anat = carta(doc, "Mappa anatomica", "intensit\u00e0 = serie del distretto");
+    const pezzi = mappaAnatomica(doc, noti, modalita, vista === "corpo");
+    const cornice = n(doc, "div", "cf-anat-box");
+    cornice.appendChild(pezzi.tela);
+    anat.appendChild(cornice);
+    anat.appendChild(pezzi.scala);
+    anat.appendChild(pezzi.tip);
+    due.appendChild(anat);
+  }
 
-  const stretta = n(doc, "div");
-  const zoneCard = carta(doc, "Zone", "dove sei adesso");
-  const righeZone = n(doc, "div", "cf-righe");
-  [["forza", "#FFE066"], ["ipertrofia", "#C9A7FF"], ["resistenza", "#7BE0A8"]].forEach(([z, colore]) => {
-    const r = n(doc, "div", "cf-r");
-    const s = n(doc, "span");
-    const punto = n(doc, "i", "cf-punto");
-    punto.style.background = colore;
-    s.appendChild(punto);
-    s.appendChild(doc.createTextNode(ZONA_TESTO[z] + " " + ZONA_RANGE[z]));
-    r.appendChild(s);
-    r.appendChild(n(doc, "s", "", dati.zone[z].esercizi + (dati.zone[z].esercizi === 1 ? " esercizio" : " esercizi")
-      + " · " + dati.zone[z].set + (dati.zone[z].set === 1 ? " serie" : " serie")));
-    righeZone.appendChild(r);
-  });
-  zoneCard.appendChild(righeZone);
-  stretta.appendChild(zoneCard);
-
-  const inIpertrofia = dati.zone.ipertrofia.esercizi;
-  const inForza = dati.zone.forza.esercizi;
-  const fatti = [
-    "<b>" + inIpertrofia + "</b> esercizi su " + conUltima.length + " stanno in zona ipertrofia.",
-    inForza ? "<b>" + inForza + "</b> in zona forza." : "In zona forza non c'è quasi nulla.",
-    dati.zone.resistenza.esercizi ? "<b>" + dati.zone.resistenza.esercizi + "</b> in resistenza (13 ripetizioni o più)." : "Nessun esercizio in zona resistenza."
-  ];
-  stretta.appendChild(lettura(doc, fatti, "Ipertrofia piena, forza vuota: è il disegno del blocco, non un giudizio."));
-  due.appendChild(stretta);
   box.appendChild(due);
+  box.appendChild(n(doc, "p", "cf-nota",
+    "Il colore va dal freddo (poco carico) al caldo (molto): un muscolo senza serie resta spento, non \u00e8 zero lavoro. Le schede con i ruoli sono nella vista \u00abRuoli\u00bb."));
   return box;
 }
 
@@ -1031,7 +1252,14 @@ export function renderCurvaForza(doc, contenitore, sedute, opzioni) {
     zona: "",
     esercizio: "",
     scheda: "",
-    settimana: 0
+    settimana: 0,
+    /* Passo 51 — le due linguette rifatte hanno i loro tasti: modalità e vista
+     * della mappa, metà del corpo e ordine della progressione. */
+    modalita: "tutto",
+    vista: "tutto",
+    aperto: "",
+    meta: "tutti",
+    ordine: "migliori"
   };
 
   const disegna = () => {
@@ -1099,7 +1327,7 @@ export function renderCurvaForza(doc, contenitore, sedute, opzioni) {
       return dati;
     }
 
-    if (stato.tab === "stimoli") contenitore.appendChild(linguettaStimoli(doc, dati));
+    if (stato.tab === "stimoli") contenitore.appendChild(linguettaStimoli(doc, dati, stato, disegna));
     else if (stato.tab === "volume") contenitore.appendChild(linguettaVolume(doc, dati, stato, disegna));
     else if (stato.tab === "atleta") contenitore.appendChild(linguettaAtleta(doc, dati, stato, o, disegna));
     else contenitore.appendChild(linguettaStorica(doc, dati, stato, disegna));
