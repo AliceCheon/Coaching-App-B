@@ -15,10 +15,16 @@
  */
 
 import { CATALOGO_ESERCIZI_B } from "./catalogo-esercizi-b.js";
+import { coppieDoppioni, chiResta } from "./doppioni-b.js";
 
 const CAMPO_CUSTOM = "eserciziCustom";
 const CAMPO_CATEGORIE = "categorieEsercizi";
 const CAMPO_EXTRA = "dettagliEsercizi";
+/* Passo 55 — doppioni e nomi uguali: `alias` porta i nomi perdenti sul
+ * vincente, `doppioniIgnorati` le coppie segnate «Sono diversi». Stanno nello
+ * stesso documento del catalogo: nessuna raccolta nuova. */
+const CAMPO_ALIAS = "alias";
+const CAMPO_IGNORATI = "doppioniIgnorati";
 
 function testo(valore) {
   return valore == null ? "" : String(valore).trim();
@@ -60,13 +66,25 @@ export function leggiEserciziCustom(preferenze) {
       recupero: testo(v.recupero)
     };
   });
-  return { custom: custom, categorie: categorie, extra: extra };
+  /* Passo 55 — i nomi uniti e le coppie chiuse stanno nello stesso documento
+   * del catalogo. */
+  const grezziAlias = p[CAMPO_ALIAS] && typeof p[CAMPO_ALIAS] === "object" ? p[CAMPO_ALIAS] : {};
+  const alias = Object.create(null);
+  Object.keys(grezziAlias).forEach((k) => {
+    const da = chiaveEsercizio(k);
+    const a = chiaveEsercizio(grezziAlias[k]);
+    if (da && a && da !== a) alias[da] = a;
+  });
+  const ignorati = (Array.isArray(p[CAMPO_IGNORATI]) ? p[CAMPO_IGNORATI] : [])
+    .map((v) => testo(v).split("|").map(chiaveEsercizio).filter(Boolean).sort().join("|"))
+    .filter((v) => v.indexOf("|") !== -1);
+  return { custom: custom, categorie: categorie, extra: extra, alias: alias, ignorati: ignorati };
 }
 
 /* Il catalogo con le modifiche di Alice sopra: categoria cambiata e custom in
  * cima. `catalogo` è l'elenco di {nome, distretto, ...} del file del catalogo. */
 export function catalogoConOverride(catalogo, preferenze) {
-  const { custom, categorie } = leggiEserciziCustom(preferenze);
+  const { custom, categorie, alias } = leggiEserciziCustom(preferenze);
   /* Il catalogo vero ha le chiavi corte (`n` nome, `g` gruppo); altrove si
    * usano `nome`/`distretto`. Qui si tengono tutte e due, così la pagina e il
    * selettore leggono la stessa voce senza convertire niente. */
@@ -83,11 +101,11 @@ export function catalogoConOverride(catalogo, preferenze) {
       custom: false,
       categoriaCambiata: Boolean(categorie[chiave])
     });
-  });
+  }).filter((v) => !alias[chiaveEsercizio(v.nome)]);
   const nomi = Object.create(null);
   base.forEach((v) => { nomi[chiaveEsercizio(v.nome)] = true; });
   const aggiunti = custom
-    .filter((c) => !nomi[chiaveEsercizio(c.nome)])
+    .filter((c) => !alias[chiaveEsercizio(c.nome)] && !nomi[chiaveEsercizio(c.nome)])
     .map((c, i) => ({
       n: c.nome,
       g: c.distretto,
@@ -125,14 +143,18 @@ export function pubblicaCatalogo(win, preferenze) {
     win.BD_CATALOGO = catalogo;
     /* Passo 54 — anche le categorie assegnate a mano: la pagina «Curve di
      * forza» le legge da qui, senza aprire una lettura sua. */
-    win.BD_CATEGORIE = leggiEserciziCustom(preferenze).categorie;
+    const lette = leggiEserciziCustom(preferenze);
+    win.BD_CATEGORIE = lette.categorie;
+    /* Passo 55 — anche gli alias: «Curve di forza» li usa per contare le
+     * sedute vecchie nel distretto del nome vincente. */
+    win.BD_ALIAS = lette.alias;
   }
   return catalogo;
 }
 
 /* Il documento da scrivere: parte da quello che c'è e sostituisce i due campi.
  * Non tocca `nascoste` né altro che stia nello stesso documento. */
-export function documentoConEsercizi(preferenze, custom, categorie, extraGrezzi) {
+export function documentoConEsercizi(preferenze, custom, categorie, extraGrezzi, alias, ignorati) {
   if (!extraGrezzi || typeof extraGrezzi !== "object") extraGrezzi = Object.create(null);
   const base = Object.assign({}, preferenze && typeof preferenze === "object" ? preferenze : {});
   base[CAMPO_CUSTOM] = (Array.isArray(custom) ? custom : [])
@@ -158,6 +180,32 @@ export function documentoConEsercizi(preferenze, custom, categorie, extraGrezzi)
     };
   });
   base[CAMPO_EXTRA] = extra;
+
+  /* Passo 55 — `alias` e `doppioniIgnorati`. Se non arrivano da fuori si
+   * riportano quelli che c'erano nel documento: un salvataggio del Database
+   * non deve cancellare le unioni già fatte. */
+  const precedenti = preferenze && typeof preferenze === "object" ? preferenze : {};
+  const sorgenteAlias = alias == null ? (precedenti[CAMPO_ALIAS] || {}) : alias;
+  const aliasPuliti = Object.create(null);
+  Object.keys(sorgenteAlias && typeof sorgenteAlias === "object" ? sorgenteAlias : {}).forEach((k) => {
+    const da = chiaveEsercizio(k);
+    const a = chiaveEsercizio(sorgenteAlias[k]);
+    if (da && a && da !== a) aliasPuliti[da] = a;
+  });
+  base[CAMPO_ALIAS] = aliasPuliti;
+  const visti = Object.create(null);
+  const ignoratiPuliti = [];
+  const elenco = Array.isArray(ignorati) ? ignorati
+    : (Array.isArray(precedenti[CAMPO_IGNORATI]) ? precedenti[CAMPO_IGNORATI] : []);
+  elenco.forEach((voce) => {
+    const pezzi = testo(voce).split("|").map(chiaveEsercizio).filter(Boolean);
+    if (pezzi.length !== 2) return;
+    const k = pezzi.slice().sort().join("|");
+    if (visti[k]) return;
+    visti[k] = true;
+    ignoratiPuliti.push(k);
+  });
+  base[CAMPO_IGNORATI] = ignoratiPuliti;
   return base;
 }
 
@@ -166,7 +214,7 @@ export function documentoConEsercizi(preferenze, custom, categorie, extraGrezzi)
  * (sono 551 righe statiche): tocca solo quello che serve. */
 export function applicaEserciziAlDom(doc, preferenze) {
   if (!doc || !doc.querySelector) return 0;
-  const { custom, categorie } = leggiEserciziCustom(preferenze);
+  const { custom, categorie, alias } = leggiEserciziCustom(preferenze);
   const corpo = doc.querySelector("#db-body");
   if (!corpo) return 0;
   let toccate = 0;
@@ -174,6 +222,9 @@ export function applicaEserciziAlDom(doc, preferenze) {
   Array.from(corpo.querySelectorAll("tr.riga")).forEach((tr) => {
     const nome = tr.getAttribute("data-n") || "";
     const chiave = chiaveEsercizio(nome);
+    /* Passo 55 — un nome unito a un altro non esce più nel Database: la riga
+     * si toglie (la voce resta nel file base e nei dati vecchi). */
+    if (alias[chiave]) { tr.remove(); return; }
     const nuova = categorie[chiave];
     if (!nuova) return;
     const vecchia = tr.getAttribute("data-g") || "";
@@ -200,6 +251,7 @@ export function applicaEserciziAlDom(doc, preferenze) {
 
   Array.from(corpo.querySelectorAll('tr[data-custom="1"]')).forEach((tr) => tr.remove());
   custom.slice().reverse().forEach((c) => {
+    if (alias[chiaveEsercizio(c.nome)]) return;
     const tr = doc.createElement("tr");
     tr.className = "riga custom";
     tr.setAttribute("data-custom", "1");
@@ -387,11 +439,18 @@ export function montaEditorCatalogo(doc, opzioni) {
   const barra = doc.querySelector("#db-pan-db .db-bar");
   const corpo = doc.querySelector("#db-body");
   if (!barra || !corpo) return null;
-  let stato = { custom: [], categorie: Object.create(null), extra: Object.create(null) };
+  let stato = { custom: [], categorie: Object.create(null), extra: Object.create(null), alias: Object.create(null), ignorati: [] };
   let versione = 0;
+  /* Passo 55 — il catalogo vivo (per le coppie) e le coppie a schermo. */
+  let ultimoCatalogo = [];
+  let coppieOra = [];
+  /* Chiuso di partenza: le righe si costruiscono solo all'apertura (192
+   * coppie sul catalogo base non servono a nessuno finché non si guardano). */
+  let apertoDop = false;
 
-  const documento = (custom, categorie, extra) => {
-    const base = documentoConEsercizi({ tipo: "preferenze", id: "catalogo-esercizi" }, custom, categorie, extra);
+  const documento = (custom, categorie, extra, alias, ignorati) => {
+    const base = documentoConEsercizi({ tipo: "preferenze", id: "catalogo-esercizi" }, custom, categorie, extra,
+      alias === undefined ? stato.alias : alias, ignorati === undefined ? stato.ignorati : ignorati);
     base.versione = versione + 1;
     base.aggiornatoIl = new Date().toISOString();
     return base;
@@ -401,15 +460,21 @@ export function montaEditorCatalogo(doc, opzioni) {
      * con il JSDOM. Senza finestra (modulo usato per i soli dati) non si fa
      * niente. */
     const win = (doc && doc.defaultView) || null;
-    if (win) pubblicaCatalogo(win, dati);
+    if (win) {
+      const cat = pubblicaCatalogo(win, dati);
+      ultimoCatalogo = Array.isArray(cat) ? cat : [];
+      return cat;
+    }
+    return null;
   };
 
   let applica = () => { applicaEserciziAlDom(doc, documento(stato.custom, stato.categorie, stato.extra)); };
 
   const scrivi = (custom, categorie, extra) => {
-    stato = { custom: custom, categorie: categorie, extra: extra };
+    stato = { custom: custom, categorie: categorie, extra: extra, alias: stato.alias, ignorati: stato.ignorati };
     const dati = documento(custom, categorie, extra);
     applica();
+    disegnaDoppioni();
     /* Il catalogo nuovo esce subito, senza aspettare la scrittura: se Alice
      * crea un esercizio e va in Programmi, il selettore lo vede. */
     pubblica(dati);
@@ -423,6 +488,151 @@ export function montaEditorCatalogo(doc, opzioni) {
     }
     return dati;
   };
+
+  /* Passo 55 — «Doppioni e nomi uguali». Sta sopra la tabella, chiuso di
+   * partenza: dice quante coppie ci sono e si apre al clic. */
+  const vecchioPannello = doc.querySelector("#db-dop");
+  if (vecchioPannello) vecchioPannello.remove();
+  const pannello = el(doc, "div", "db-dop");
+  pannello.id = "db-dop";
+  const testaDop = el(doc, "button", "db-dop-testa");
+  testaDop.type = "button";
+  testaDop.setAttribute("data-dop", "testa");
+  testaDop.appendChild(el(doc, "span", "db-dop-titolo", "Doppioni e nomi uguali (0)"));
+  testaDop.appendChild(el(doc, "i", "db-dop-freccia", "apri"));
+  pannello.appendChild(testaDop);
+  const corpoDop = el(doc, "div", "db-dop-corpo");
+  pannello.appendChild(corpoDop);
+  const ancoraPannello = doc.querySelector("#db-pan-db .db-chips") || barra;
+  ancoraPannello.parentNode.insertBefore(pannello, ancoraPannello.nextSibling);
+  testaDop.onclick = () => {
+    apertoDop = !apertoDop;
+    pannello.classList.toggle("on", apertoDop);
+    const freccia = testaDop.querySelector(".db-dop-freccia");
+    if (freccia) freccia.textContent = apertoDop ? "chiudi" : "apri";
+    disegnaDoppioni();
+  };
+
+  const messaggioDop = (ok, errore) => {
+    let m = corpoDop.querySelector(".db-dop-msg");
+    if (!m) {
+      m = el(doc, "p", "db-dop-msg");
+      corpoDop.appendChild(m);
+    }
+    m.className = "db-dop-msg" + (errore ? " errore" : (ok ? " ok" : ""));
+    m.textContent = errore || ok || "";
+  };
+
+  /* Salva alias e coppie chiuse nello stesso documento, con la versione letta.
+   * Se la scrittura non riesce non si tocca niente: l'elenco resta com'è. */
+  const salvaDoppioni = (alias, ignorati, ok) => {
+    const dati = documento(stato.custom, stato.categorie, stato.extra, alias, ignorati);
+    const attesa = versione;
+    const fatto = () => {
+      stato = { custom: stato.custom, categorie: stato.categorie, extra: stato.extra, alias: alias, ignorati: ignorati };
+      applica();
+      pubblica(dati);
+      disegnaDoppioni();
+      messaggioDop(ok, "");
+    };
+    if (typeof o.salva !== "function") { fatto(); return Promise.resolve(); }
+    return Promise.resolve(o.salva(dati, attesa)).then((esito) => {
+      versione = attesa + 1;
+      if (esito && Number.isFinite(Number(esito.versione))) versione = Number(esito.versione);
+      fatto();
+    }).catch((e) => {
+      const perche = e && e.message ? e.message : "la progressione è cambiata nel frattempo";
+      messaggioDop("", "Non ho salvato: " + perche + ". Le coppie restano qui: riprova.");
+    });
+  };
+
+  function rigaDoppione(c) {
+    const r = el(doc, "div", "db-dop-r");
+    r.setAttribute("data-coppia", c.chiave);
+    r.setAttribute("data-a", c.a.nome);
+    r.setAttribute("data-b", c.b.nome);
+    const nomi = el(doc, "div", "db-dop-nomi");
+    nomi.appendChild(el(doc, "b", "", c.a.nome));
+    nomi.appendChild(el(doc, "span", "db-dop-o", "\u00b7"));
+    nomi.appendChild(el(doc, "b", "", c.b.nome));
+    r.appendChild(nomi);
+    const meta = el(doc, "div", "db-dop-meta");
+    meta.textContent = (c.a.distretto || "senza distretto") + " \u00b7 Logbook " + c.usoA.logbook
+      + " \u00b7 Schede " + c.usoA.schede + "  \u2014  " + (c.b.distretto || "senza distretto")
+      + " \u00b7 Logbook " + c.usoB.logbook + " \u00b7 Schede " + c.usoB.schede;
+    r.appendChild(meta);
+    const azioni = el(doc, "div", "db-dop-az");
+    const stesso = el(doc, "button", "db-btn-mini", "Sono lo stesso");
+    stesso.type = "button";
+    stesso.setAttribute("data-unisci", "1");
+    azioni.appendChild(stesso);
+    const diversi = el(doc, "button", "db-btn-mini piatto", "Sono diversi");
+    diversi.type = "button";
+    diversi.setAttribute("data-diversi", "1");
+    azioni.appendChild(diversi);
+    r.appendChild(azioni);
+
+    diversi.onclick = () => {
+      salvaDoppioni(stato.alias, stato.ignorati.concat([c.chiave]),
+        "Segnata come diversa: non ve la propongo pi\u00f9.");
+    };
+
+    stesso.onclick = () => {
+      if (r.querySelector(".db-dop-scelta")) return;
+      const scelta = el(doc, "div", "db-dop-scelta");
+      scelta.appendChild(el(doc, "p", "db-dop-domanda", "Quale nome resta?"));
+      const scelto = chiResta(c.a.nome, c.b.nome, o.usi);
+      [c.a, c.b].forEach((v) => {
+        const b = el(doc, "button", "db-dop-vince" + (v.nome === scelto.vince ? " on" : ""));
+        b.type = "button";
+        b.setAttribute("data-vince", v.nome);
+        b.appendChild(el(doc, "b", "", v.nome));
+        if (v.nome === scelto.vince) b.appendChild(el(doc, "i", "", scelto.perche));
+        scelta.appendChild(b);
+      });
+      const conferma = el(doc, "button", "rv-vai", "Unisci questi due");
+      conferma.type = "button";
+      conferma.setAttribute("data-conferma", "1");
+      conferma.onclick = () => {
+        const on = scelta.querySelector(".db-dop-vince.on");
+        const vince = on ? on.getAttribute("data-vince") : scelto.vince;
+        const perdente = vince === c.a.nome ? c.b.nome : c.a.nome;
+        const alias = Object.assign(Object.create(null), stato.alias);
+        alias[chiaveEsercizio(perdente)] = chiaveEsercizio(vince);
+        salvaDoppioni(alias, stato.ignorati,
+          "Unito: \u00ab" + perdente + "\u00bb non esce pi\u00f9 dal catalogo, conta come \u00ab" + vince + "\u00bb.");
+      };
+      scelta.appendChild(conferma);
+      r.appendChild(scelta);
+      /* Il tasto scelto si sposta solo qui dentro: niente checkbox, niente
+       * gergo, si vede subito quale nome resta. */
+      scelta.addEventListener("click", (ev) => {
+        const b = ev.target && ev.target.closest ? ev.target.closest("[data-vince]") : null;
+        if (!b) return;
+        Array.from(scelta.querySelectorAll(".db-dop-vince")).forEach((x) => {
+          x.classList.toggle("on", x === b);
+        });
+      });
+    };
+    return r;
+  }
+
+  function disegnaDoppioni() {
+    const win = (doc && doc.defaultView) || null;
+    const vivo = ultimoCatalogo.length ? ultimoCatalogo : ((win && win.BD_CATALOGO) || []);
+    coppieOra = coppieDoppioni(vivo, { alias: stato.alias, ignorati: stato.ignorati, usi: o.usi });
+    const titolo = testaDop.querySelector(".db-dop-titolo");
+    if (titolo) titolo.textContent = "Doppioni e nomi uguali (" + coppieOra.length + ")";
+    corpoDop.innerHTML = "";
+    corpoDop.appendChild(el(doc, "p", "db-dop-nota",
+      "Sono proposte: nessuna unione parte da sola. \u00abSono lo stesso\u00bb fa sparire il nome perdente dal catalogo (i dati restano); \u00abSono diversi\u00bb chiude la coppia per sempre."));
+    if (!apertoDop) return;
+    if (!coppieOra.length) {
+      corpoDop.appendChild(el(doc, "p", "db-dop-vuoto", "Nessuna coppia da rivedere."));
+      return;
+    }
+    coppieOra.forEach((c) => corpoDop.appendChild(rigaDoppione(c)));
+  }
 
   const bottone = el(doc, "button", "db-btn", "+ Crea esercizio");
   bottone.type = "button";
@@ -500,6 +710,7 @@ export function montaEditorCatalogo(doc, opzioni) {
       stato = leggiEserciziCustom(dati);
       pubblica(dati);
       applica();
+      disegnaDoppioni();
       matite();
     }, () => { applica(); matite(); });
   };
@@ -525,5 +736,5 @@ export function montaEditorCatalogo(doc, opzioni) {
   }
 
   carica();
-  return { applica: applica, matite: matite, stato: () => stato };
+  return { applica: applica, matite: matite, stato: () => stato, doppioni: () => coppieOra };
 }

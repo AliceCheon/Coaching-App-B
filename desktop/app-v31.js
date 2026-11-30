@@ -51,6 +51,7 @@ import { pianoCopiaProgramma, scriviProgrammaCopiato } from "../comune/salva-com
 import { seduteLogbook } from "../comune/logbook.js";
 import { renderCurvaForza } from "../comune/vista-curva-forza.js";
 import { montaEditorCatalogo, pubblicaCatalogo, leggiEserciziCustom, documentoConEsercizi } from "../comune/esercizi-custom-b.js";
+import { contaUsi } from "../comune/doppioni-b.js";
 import { normalizzaNome } from "../comune/riconoscimento-esercizio.js";
 import { leggiCatalogoEsercizi, salvaCatalogoEserciziConVersione } from "../comune/scritture-b.js";
 import { applicaEsclusioni } from "../comune/esclusioni.js";
@@ -793,6 +794,9 @@ export async function avvia(doc, win) {
     /* Passo 46 — esercizi custom e categorie cambiate, nella pagina Database. */
     if (doc.querySelector("#db-body")) {
       montaEditorCatalogo(doc, {
+        /* Passo 55 — quante volte un nome compare: dai dati già letti per la
+         * pagina (Logbook e schede), senza aprire nessuna lettura nuova. */
+        usi: contaUsi(sedutePulite.sedute, schedeGrezze),
         leggi: () => leggiCatalogoEsercizi(db, utente.uid).then((letto) => {
           /* Anche qui: il catalogo modificato vale per il selettore esercizi. */
           const dati = letto && letto.dati && typeof letto.dati === "object" ? letto.dati : {};
@@ -1457,6 +1461,9 @@ export async function avvia(doc, win) {
        * Qui si rilegge quello stesso documento (nessuna raccolta nuova) e si
        * scrive con il controllo di versione, come fa il Database. */
       categorie: win.BD_CATEGORIE || null,
+      /* Passo 55 — i nomi uniti: le sedute vecchie contano nel distretto del
+       * nome che resta. */
+      alias: win.BD_ALIAS || null,
       caricaCategorie: () => leggiCatalogoEsercizi(db, utente.uid).then((letto) => {
         const datiCatalogo = letto && letto.dati && typeof letto.dati === "object" ? letto.dati : {};
         pubblicaCatalogo(win, datiCatalogo);
@@ -1468,7 +1475,7 @@ export async function avvia(doc, win) {
         const lettoOra = leggiEserciziCustom(datiCatalogo);
         const mappa = Object.assign(Object.create(null), lettoOra.categorie);
         mappa[normalizzaNome(nome)] = distretto;
-        const documento = documentoConEsercizi(datiCatalogo, lettoOra.custom, mappa, lettoOra.extra);
+        const documento = documentoConEsercizi(datiCatalogo, lettoOra.custom, mappa, lettoOra.extra, lettoOra.alias, lettoOra.ignorati);
         return Promise.resolve(salvaCatalogoEserciziConVersione(db, utente.uid, documento, versione))
           .then((esito) => {
             pubblicaCatalogo(win, documento);

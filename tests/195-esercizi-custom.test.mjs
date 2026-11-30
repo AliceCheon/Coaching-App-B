@@ -160,3 +160,118 @@ test("195.8 creando un esercizio dal Database, il selettore lo vede subito", asy
   const vivo = dom.window.BD_CATALOGO || [];
   assert.ok(vivo.find((v) => v.n === "Curl cavo nuovo"), "il catalogo della pagina non ha l'esercizio appena creato");
 });
+
+/* ============ passo 55 (b1.04): doppioni e nomi uguali ============ */
+import { datiCurve } from "../comune/curve-forza-dati.js";
+
+test("195.9 un nome con l'alias non esce più dal catalogo vivo", () => {
+  const dopo = catalogoConOverride([
+    { n: "Pull down sbarra", g: "Dorsali" },
+    { n: "pulldown sbarra", g: "Dorsali" },
+    { n: "Panca piana", g: "Pettorali" }
+  ], { alias: { "pulldown sbarra": "pull down sbarra" } });
+  assert.equal(dopo.length, 2, "il nome perdente non deve restare nel catalogo");
+  assert.equal(dopo.find((v) => chiaveEsercizio(v.n) === "pulldown sbarra"), undefined);
+  assert.ok(dopo.find((v) => v.n === "Pull down sbarra"));
+
+  const conCustom = catalogoConOverride([{ n: "Panca piana", g: "Pettorali" }], {
+    eserciziCustom: [{ nome: "Panca piana 30", distretto: "Pettorali" }],
+    alias: { "panca piana 30": "panca piana" }
+  });
+  assert.equal(conCustom.length, 1, "anche un custom unito deve sparire");
+  assert.equal(conCustom[0].n, "Panca piana");
+});
+
+test("195.10 il nome perdente conta nel distretto del vincente", () => {
+  const sedute = [
+    { d: "2026-11-02", w: 1, ex: [{ n: "pulldown sbarra", np: "pulldown sbarra", cs: [[60, 10], [60, 10]] }] },
+    { d: "2026-11-09", w: 2, ex: [{ n: "pulldown sbarra", np: "pulldown sbarra", cs: [[62.5, 10]] }] }
+  ];
+  const catalogo = [{ n: "Pull down sbarra", g: "Dorsali" }];
+  const conAlias = datiCurve(sedute, { catalogo: catalogo, alias: { "pulldown sbarra": "pull down sbarra" } });
+  const voce = conAlias.esercizi.find((e) => String(e.nome).toLowerCase() === "pulldown sbarra");
+  assert.ok(voce, "l'esercizio deve esserci");
+  assert.equal(voce.distretto, "Dorsali", "l'alias deve portarlo nei Dorsali");
+  assert.deepEqual(conAlias.nonRiconosciuti, [], "e non deve restare fuori catalogo");
+
+  /* Prova che segue davvero l'alias: il vincente sta in una categoria scelta
+   * a mano, che la mappa dei muscoli non conosce. */
+  const conCategoria = datiCurve(sedute, {
+    catalogo: [],
+    categorie: { "pull down sbarra": "Centro schiena" },
+    alias: { "pulldown sbarra": "pull down sbarra" }
+  });
+  const v2 = conCategoria.esercizi.find((e) => String(e.nome).toLowerCase() === "pulldown sbarra");
+  assert.equal(v2.distretto, "Centro schiena", "deve seguire l'alias fino alla categoria del vincente");
+});
+
+test("195.11 il pannello propone la coppia esatta per prima e «Sono diversi» la chiude", async () => {
+  const dom = new JSDOM(pagina);
+  const doc = dom.window.document;
+  const scritti = [];
+  montaEditorCatalogo(doc, {
+    leggi: () => Promise.resolve({ dati: {}, versione: 2 }),
+    salva: (dati, versione) => { scritti.push({ dati: dati, versione: versione }); return Promise.resolve({ ok: true, versione: versione + 1 }); }
+  });
+  await new Promise((r) => setTimeout(r, 0));
+  const testa = doc.querySelector("#db-dop .db-dop-testa");
+  assert.ok(testa, "manca il pannello dei doppioni");
+  assert.match(testa.textContent, /Doppioni e nomi uguali \(\d+\)/);
+  assert.equal(doc.querySelectorAll("#db-dop .db-dop-r").length, 0, "chiuso di partenza: nessuna riga");
+  testa.click();
+  const prima = doc.querySelector("#db-dop .db-dop-r");
+  assert.equal(prima.getAttribute("data-a"), "Pull down sbarra", "la coppia esatta deve stare per prima");
+  assert.equal(prima.getAttribute("data-b"), "pulldown sbarra");
+  prima.querySelector("[data-diversi]").click();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(scritti.length, 1, "la decisione non è stata scritta");
+  assert.deepEqual(scritti[0].dati.doppioniIgnorati, ["pull down sbarra|pulldown sbarra"]);
+  assert.equal(doc.querySelector('#db-dop [data-coppia="pull down sbarra|pulldown sbarra"]'), null,
+    "la coppia chiusa non deve tornare");
+});
+
+test("195.12 «Sono lo stesso» unisce: il perdente esce dal catalogo e resta come alias", async () => {
+  const dom = new JSDOM(pagina);
+  const doc = dom.window.document;
+  const scritti = [];
+  montaEditorCatalogo(doc, {
+    leggi: () => Promise.resolve({ dati: {}, versione: 5 }),
+    salva: (dati, versione) => { scritti.push({ dati: dati, versione: versione }); return Promise.resolve({ ok: true, versione: versione + 1 }); }
+  });
+  await new Promise((r) => setTimeout(r, 0));
+  doc.querySelector("#db-dop .db-dop-testa").click();
+  const prima = doc.querySelector("#db-dop .db-dop-r");
+  prima.querySelector("[data-unisci]").click();
+  const scelta = prima.querySelector(".db-dop-scelta");
+  assert.ok(scelta, "manca la scelta di quale nome resta");
+  assert.equal(scelta.querySelectorAll(".db-dop-vince").length, 2, "la scelta deve offrire i due nomi");
+  assert.equal(scelta.querySelector(".db-dop-vince.on").getAttribute("data-vince"), "Pull down sbarra",
+    "a parità di uso resta il nome scritto meglio");
+  scelta.querySelector("[data-conferma]").click();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(scritti.length, 1, "l'unione non è stata scritta");
+  assert.equal(scritti[0].dati.alias["pulldown sbarra"], "pull down sbarra");
+  assert.equal(scritti[0].versione, 5, "scrive con la versione letta");
+  assert.equal(doc.querySelector('tr[data-n="pulldown sbarra"]'), null, "la riga del perdente deve uscire");
+  const vivo = dom.window.BD_CATALOGO || [];
+  assert.ok(vivo.find((v) => chiaveEsercizio(v.n) === "pull down sbarra"));
+  assert.equal(vivo.find((v) => chiaveEsercizio(v.n) === "pulldown sbarra"), undefined, "il perdente non deve essere nel catalogo vivo");
+});
+
+test("195.13 se il salvataggio fallisce le coppie restano a schermo", async () => {
+  const dom = new JSDOM(pagina);
+  const doc = dom.window.document;
+  montaEditorCatalogo(doc, {
+    leggi: () => Promise.resolve({ dati: {}, versione: 1 }),
+    salva: () => Promise.reject(new Error("versione vecchia"))
+  });
+  await new Promise((r) => setTimeout(r, 0));
+  doc.querySelector("#db-dop .db-dop-testa").click();
+  const prima = doc.querySelector("#db-dop .db-dop-r");
+  prima.querySelector("[data-unisci]").click();
+  prima.querySelector("[data-conferma]").click();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.match(doc.querySelector("#db-dop .db-dop-msg").textContent, /Non ho salvato/);
+  assert.ok(doc.querySelector('#db-dop [data-coppia="pull down sbarra|pulldown sbarra"]'), "la coppia non deve sparire");
+  assert.ok(doc.querySelector('tr[data-n="pulldown sbarra"]'), "e la riga del catalogo resta");
+});
