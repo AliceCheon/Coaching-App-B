@@ -782,6 +782,19 @@ export async function avvia(doc, win) {
     if (o.forza !== true && impronta === improntaPrima) return { ridisegnato: false };
     /* l'impronta si aggiorna quando il disegno parte davvero: un secondo giro
      * che arriva mentre il primo disegna non puo' ridisegnare lo stesso stato. */
+    /* Passo 46 — esercizi custom e categorie cambiate, nella pagina Database. */
+    if (doc.querySelector("#db-body")) {
+      montaEditorCatalogo(doc, {
+        leggi: () => leggiCatalogoEsercizi(db, utente.uid).then((letto) => {
+          /* Il catalogo modificato vale anche per il selettore esercizi, che
+           * legge window.BD_CATALOGO quando si apre. */
+          const dati = letto && letto.dati && typeof letto.dati === "object" ? letto.dati : {};
+          window.BD_CATALOGO = catalogoConOverride(CATALOGO_ESERCIZI_B, dati);
+          return letto;
+        }),
+        salva: (documento, versione) => salvaCatalogoEserciziConVersione(db, utente.uid, documento, versione)
+      });
+    }
     stato.impronta = impronta;
     /* nel frattempo puo' essersi aperta una cella: si ricontrolla prima di
      * toccare la pagina, non dopo */
@@ -1417,19 +1430,6 @@ export async function avvia(doc, win) {
       settimanaCorrente: settimanaBlocco && settimanaBlocco.numero ? settimanaBlocco.numero : null
     });
     /* B.14k: la Specializzazione conta dal programma attivo, stessa regola del Riepilogo volume. */
-    /* Passo 46 — esercizi custom e categorie cambiate, nella pagina Database. */
-    if (doc.querySelector("#db-body")) {
-      montaEditorCatalogo(doc, {
-        leggi: () => leggiCatalogoEsercizi(db, utente.uid).then((letto) => {
-          /* Il catalogo modificato vale anche per il selettore esercizi, che
-           * legge window.BD_CATALOGO quando si apre. */
-          const dati = letto && letto.dati && typeof letto.dati === "object" ? letto.dati : {};
-          window.BD_CATALOGO = catalogoConOverride(CATALOGO_ESERCIZI_B, dati);
-          return letto;
-        }),
-        salva: (documento, versione) => salvaCatalogoEserciziConVersione(db, utente.uid, documento, versione)
-      });
-    }
     /* Passo 45 — la curva di forza: carico massimo per seduta, dal Logbook. */
     renderCurvaForza(doc, doc.querySelector("#cv-real"), lb.sedute, {});
     renderSpecializzazione(doc, doc.querySelector("#sp-corpo"), rp.schede, {

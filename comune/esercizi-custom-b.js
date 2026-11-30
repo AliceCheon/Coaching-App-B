@@ -16,6 +16,7 @@
 
 const CAMPO_CUSTOM = "eserciziCustom";
 const CAMPO_CATEGORIE = "categorieEsercizi";
+const CAMPO_EXTRA = "dettagliEsercizi";
 
 function testo(valore) {
   return valore == null ? "" : String(valore).trim();
@@ -44,7 +45,20 @@ export function leggiEserciziCustom(preferenze) {
     const valore = testo(grezze[k]);
     if (chiave && valore) categorie[chiave] = valore;
   });
-  return { custom: custom, categorie: categorie };
+  const grezziExtra = p[CAMPO_EXTRA] && typeof p[CAMPO_EXTRA] === "object" ? p[CAMPO_EXTRA] : {};
+  const extra = Object.create(null);
+  Object.keys(grezziExtra).forEach((k) => {
+    const chiave = chiaveEsercizio(k);
+    const v = grezziExtra[k];
+    if (!chiave || !v || typeof v !== "object") return;
+    extra[chiave] = {
+      secondari: (Array.isArray(v.secondari) ? v.secondari : []).map(testo).filter(Boolean),
+      nota: testo(v.nota),
+      tempo: testo(v.tempo),
+      recupero: testo(v.recupero)
+    };
+  });
+  return { custom: custom, categorie: categorie, extra: extra };
 }
 
 /* Il catalogo con le modifiche di Alice sopra: categoria cambiata e custom in
@@ -80,7 +94,8 @@ export function catalogoConOverride(catalogo, preferenze) {
 
 /* Il documento da scrivere: parte da quello che c'è e sostituisce i due campi.
  * Non tocca `nascoste` né altro che stia nello stesso documento. */
-export function documentoConEsercizi(preferenze, custom, categorie) {
+export function documentoConEsercizi(preferenze, custom, categorie, extraGrezzi) {
+  if (!extraGrezzi || typeof extraGrezzi !== "object") extraGrezzi = Object.create(null);
   const base = Object.assign({}, preferenze && typeof preferenze === "object" ? preferenze : {});
   base[CAMPO_CUSTOM] = (Array.isArray(custom) ? custom : [])
     .map((v) => ({ nome: testo(v && v.nome), distretto: testo(v && v.distretto), nota: testo(v && v.nota) }))
@@ -92,6 +107,19 @@ export function documentoConEsercizi(preferenze, custom, categorie) {
     if (chiave && valore) pulite[chiave] = valore;
   });
   base[CAMPO_CATEGORIE] = pulite;
+  const extra = Object.create(null);
+  Object.keys(extraGrezzi).forEach((k) => {
+    const chiave = chiaveEsercizio(k);
+    if (!chiave) return;
+    const v = extraGrezzi[k] || {};
+    extra[chiave] = {
+      secondari: (Array.isArray(v.secondari) ? v.secondari : []).map(testo).filter(Boolean),
+      nota: testo(v.nota),
+      tempo: testo(v.tempo),
+      recupero: testo(v.recupero)
+    };
+  });
+  base[CAMPO_EXTRA] = extra;
   return base;
 }
 
@@ -167,27 +195,37 @@ function el(doc, tag, classe, testo) {
   return e;
 }
 
-/* La finestrella: un nome (solo per i custom nuovi) e il distretto. */
-function apriFinestra(doc, voci, alSalva, alElimina) {
+/* La pagina dell'esercizio — come in Barbell Diva A: si apre dalla matitina
+ * (o dal tasto «+ Crea esercizio») e mostra tutti i campi, non solo il
+ * distretto. Qui stanno quelli che il catalogo di B sa leggere: nome,
+ * distretto principale, distretti secondari, tempo sotto tensione, recupero,
+ * nota tecnica. Si salva con una scrittura sola. */
+function apriPaginaEsercizio(doc, voci, alSalva, alElimina) {
   const vecchia = doc.querySelector(".ec-velo");
   if (vecchia) vecchia.remove();
   const velo = el(doc, "div", "ec-velo");
-  const scatola = el(doc, "div", "ec-box");
-  scatola.appendChild(el(doc, "h3", "", voci.nuovo ? "Nuovo esercizio" : "Cambia categoria"));
+  const pagina = el(doc, "div", "ec-pagina");
+  const testa = el(doc, "div", "ec-pagtesta");
+  testa.appendChild(el(doc, "div", "v-occhiello", voci.nuovo ? "Database · nuovo esercizio" : "Database · esercizio"));
+  const titolo = el(doc, "h2", "", voci.nuovo ? "Nuovo esercizio" : voci.nome);
+  testa.appendChild(titolo);
+  if (!voci.nuovo) testa.appendChild(el(doc, "p", "v-testo", "Il nome è la chiave dell'esercizio: cambiarlo vorrebbe dire un esercizio nuovo. Qui si cambiano distretto e dettagli."));
+  pagina.appendChild(testa);
+
+  const corpo = el(doc, "div", "ec-corpo");
   if (voci.nuovo) {
-    const et = el(doc, "label", "ec-et", "Nome dell'esercizio");
-    scatola.appendChild(et);
+    const blocco = el(doc, "div", "ec-campo");
+    blocco.appendChild(el(doc, "label", "ec-et", "Nome dell'esercizio"));
     const nome = el(doc, "input", "ec-input");
     nome.type = "text";
-    nome.value = "";
     nome.setAttribute("data-campo", "nome");
-    scatola.appendChild(nome);
-  } else {
-    const nome = el(doc, "p", "ec-nome", voci.nome);
-    scatola.appendChild(nome);
+    nome.placeholder = "es. Curl cavo basso";
+    blocco.appendChild(nome);
+    corpo.appendChild(blocco);
   }
-  const et2 = el(doc, "label", "ec-et", "Distretto");
-  scatola.appendChild(et2);
+
+  const riga1 = el(doc, "div", "ec-campo");
+  riga1.appendChild(el(doc, "label", "ec-et", "Distretto principale"));
   const sel = doc.createElement("select");
   sel.className = "ec-input";
   sel.setAttribute("data-campo", "distretto");
@@ -198,20 +236,62 @@ function apriFinestra(doc, voci, alSalva, alElimina) {
     if (d === voci.distretto) o.selected = true;
     sel.appendChild(o);
   });
-  scatola.appendChild(sel);
+  riga1.appendChild(sel);
+  corpo.appendChild(riga1);
+
+  const riga2 = el(doc, "div", "ec-campo");
+  riga2.appendChild(el(doc, "label", "ec-et", "Distretti secondari (facoltativo)"));
+  const chips = el(doc, "div", "ec-chips");
+  (voci.secondari || []).forEach((d) => {
+    const c = el(doc, "button", "ec-chip on", d);
+    c.type = "button";
+    c.setAttribute("data-secondario", d);
+    c.onclick = () => { c.classList.toggle("on"); };
+    chips.appendChild(c);
+  });
+  if (!(voci.secondari || []).length) {
+    const vuoto = el(doc, "span", "ec-vuoto", "Nessun secondario registrato: scegline dalla riga sotto.");
+    chips.appendChild(vuoto);
+  }
+  riga2.appendChild(chips);
+  const aggiungi = el(doc, "div", "ec-chips");
+  DISTRETTI.filter((d) => d !== voci.distretto).forEach((d) => {
+    if ((voci.secondari || []).indexOf(d) !== -1) return;
+    const c = el(doc, "button", "ec-chip", "+ " + d);
+    c.type = "button";
+    c.onclick = () => { c.classList.toggle("on", true); c.setAttribute("data-secondario", d); };
+    aggiungi.appendChild(c);
+  });
+  riga2.appendChild(aggiungi);
+  corpo.appendChild(riga2);
+
+  const riga3 = el(doc, "div", "ec-due");
+  [["tempo", "Tempo sotto tensione", voci.tempo || "", "es. 3-1-1"],
+   ["recupero", "Recupero", voci.recupero || "", "es. 90\""]].forEach(([campo, etichetta, valore, suggerimento]) => {
+    const b = el(doc, "div", "ec-campo");
+    b.appendChild(el(doc, "label", "ec-et", etichetta));
+    const input = el(doc, "input", "ec-input");
+    input.type = "text";
+    input.value = valore;
+    input.placeholder = suggerimento;
+    input.setAttribute("data-campo", campo);
+    b.appendChild(input);
+    riga3.appendChild(b);
+  });
+  corpo.appendChild(riga3);
+
+  const riga4 = el(doc, "div", "ec-campo");
+  riga4.appendChild(el(doc, "label", "ec-et", "Nota tecnica (facoltativa)"));
+  const nota = el(doc, "textarea", "ec-input ec-nota");
+  nota.rows = 3;
+  nota.value = voci.nota || "";
+  nota.placeholder = "come si esegue, dove si sente, cosa evitare";
+  nota.setAttribute("data-campo", "nota");
+  riga4.appendChild(nota);
+  corpo.appendChild(riga4);
+  pagina.appendChild(corpo);
 
   const piedi = el(doc, "div", "ec-piedi");
-  const salva = el(doc, "button", "rv-vai", voci.nuovo ? "Crea esercizio" : "Salva");
-  salva.type = "button";
-  salva.setAttribute("data-azione", "salva");
-  salva.onclick = () => {
-    const nome = voci.nuovo ? String((scatola.querySelector('[data-campo="nome"]') || {}).value || "").trim() : voci.nome;
-    const distretto = String((scatola.querySelector('[data-campo="distretto"]') || {}).value || "").trim();
-    if (!nome) { nome && null; velo.remove(); alSalva({ nome: "", distretto: distretto, errore: "il nome manca" }); return; }
-    velo.remove();
-    alSalva({ nome: nome, distretto: distretto });
-  };
-  piedi.appendChild(salva);
   if (!voci.nuovo && voci.custom) {
     const via = el(doc, "button", "pr-btn danger", "Elimina");
     via.type = "button";
@@ -224,38 +304,54 @@ function apriFinestra(doc, voci, alSalva, alElimina) {
   chiudi.setAttribute("data-azione", "chiudi");
   chiudi.onclick = () => velo.remove();
   piedi.appendChild(chiudi);
-  scatola.appendChild(piedi);
-  velo.appendChild(scatola);
+  const salva = el(doc, "button", "rv-vai", voci.nuovo ? "Crea esercizio" : "Salva");
+  salva.type = "button";
+  salva.setAttribute("data-azione", "salva");
+  salva.onclick = () => {
+    const nome = voci.nuovo ? String((pagina.querySelector('[data-campo="nome"]') || {}).value || "").trim() : voci.nome;
+    const distretto = String((pagina.querySelector('[data-campo="distretto"]') || {}).value || "").trim();
+    if (!nome || !distretto) return;
+    const secondari = Array.from(pagina.querySelectorAll("[data-secondario].on")).map((c) => c.getAttribute("data-secondario"));
+    const valore = (campo) => String((pagina.querySelector('[data-campo="' + campo + '"]') || {}).value || "").trim();
+    velo.remove();
+    alSalva({ nome: nome, distretto: distretto, secondari: secondari, tempo: valore("tempo"), recupero: valore("recupero"), nota: valore("nota") });
+  };
+  piedi.appendChild(salva);
+  pagina.appendChild(piedi);
+  velo.appendChild(pagina);
   velo.onclick = (ev) => { if (ev.target === velo) velo.remove(); };
   doc.body.appendChild(velo);
-  return scatola;
+  return pagina;
 }
 
 /* Monta i comandi. `opzioni.leggi()` → promise `{dati, versione}`,
- * `opzioni.salva(dati, versione)` → promise. La pagina non aspetta la lettura:
- * i comandi compaiono subito e si riempiono quando i dati arrivano. */
+ * `opzioni.salva(dati, versione)` → promise.
+ *
+ * I comandi si riattaccano da soli quando la tabella viene ridisegnata (i
+ * filtri e le pagine la ricostruiscono): un `MutationObserver` sul corpo della
+ * tabella rimette le matite. Senza questo, dopo un filtro sparivano — ed è
+ * quello che è successo appena pubblicato.
+ */
 export function montaEditorCatalogo(doc, opzioni) {
   const o = opzioni && typeof opzioni === "object" ? opzioni : {};
   if (!doc || !doc.querySelector) return null;
   const barra = doc.querySelector("#db-pan-db .db-bar");
   const corpo = doc.querySelector("#db-body");
   if (!barra || !corpo) return null;
-  let stato = { custom: [], categorie: Object.create(null) };
+  let stato = { custom: [], categorie: Object.create(null), extra: Object.create(null) };
   let versione = 0;
-  let caricato = false;
 
-  const documento = (custom, categorie) => {
-    const base = documentoConEsercizi({ tipo: "preferenze", id: "catalogo-esercizi" }, custom, categorie);
+  const documento = (custom, categorie, extra) => {
+    const base = documentoConEsercizi({ tipo: "preferenze", id: "catalogo-esercizi" }, custom, categorie, extra);
     base.versione = versione + 1;
     base.aggiornatoIl = new Date().toISOString();
     return base;
   };
+  let applica = () => { applicaEserciziAlDom(doc, documento(stato.custom, stato.categorie, stato.extra)); };
 
-  const applica = () => { applicaEserciziAlDom(doc, documento(stato.custom, stato.categorie)); };
-
-  const scrivi = (custom, categorie) => {
-    stato = { custom: custom, categorie: categorie };
-    const dati = documento(custom, categorie);
+  const scrivi = (custom, categorie, extra) => {
+    stato = { custom: custom, categorie: categorie, extra: extra };
+    const dati = documento(custom, categorie, extra);
     applica();
     if (typeof o.salva === "function") {
       const attesa = versione;
@@ -272,14 +368,54 @@ export function montaEditorCatalogo(doc, opzioni) {
   bottone.type = "button";
   bottone.id = "ec-crea";
   bottone.onclick = () => {
-    apriFinestra(doc, { nuovo: true, distretto: DISTRETTI[0] }, ({ nome, distretto }) => {
-      if (!nome) return;
-      const chiave = chiaveEsercizio(nome);
+    apriPaginaEsercizio(doc, { nuovo: true, distretto: DISTRETTI[0], secondari: [] }, (dati) => {
+      const chiave = chiaveEsercizio(dati.nome);
       if (stato.custom.some((c) => chiaveEsercizio(c.nome) === chiave)) return;
-      scrivi(stato.custom.concat([{ nome: nome, distretto: distretto }]), stato.categorie);
+      const extra = Object.assign({}, stato.extra);
+      extra[chiave] = { secondari: dati.secondari, nota: dati.nota, tempo: dati.tempo, recupero: dati.recupero };
+      scrivi(stato.custom.concat([{ nome: dati.nome, distretto: dati.distretto, nota: dati.nota }]), stato.categorie, extra);
     }, () => {});
   };
   if (!barra.querySelector("#ec-crea")) barra.appendChild(bottone);
+
+  const dettagliDi = (nome) => {
+    const e = stato.extra[chiaveEsercizio(nome)] || {};
+    return { secondari: e.secondari || [], nota: e.nota || "", tempo: e.tempo || "", recupero: e.recupero || "" };
+  };
+
+  const apri = (nome, custom) => {
+    const row = doc.querySelector('tr[data-n="' + nome + '"]');
+    const distretto = row ? (row.getAttribute("data-g") || "") : "";
+    const det = dettagliDi(nome);
+    apriPaginaEsercizio(doc, Object.assign({ nuovo: false, nome: nome, custom: custom, distretto: distretto }, det), (dati) => {
+      const categoria = Object.assign({}, stato.categorie);
+      const extra = Object.assign({}, stato.extra);
+      categoria[chiaveEsercizio(dati.nome)] = dati.distretto;
+      extra[chiaveEsercizio(dati.nome)] = { secondari: dati.secondari, nota: dati.nota, tempo: dati.tempo, recupero: dati.recupero };
+      if (custom) {
+        scrivi(stato.custom.map((c) => (chiaveEsercizio(c.nome) === chiaveEsercizio(dati.nome)
+          ? { nome: c.nome, distretto: dati.distretto, nota: dati.nota } : c)), categoria, extra);
+      } else {
+        scrivi(stato.custom, categoria, extra);
+      }
+    }, () => {
+      scrivi(stato.custom.filter((c) => chiaveEsercizio(c.nome) !== chiaveEsercizio(nome)), stato.categorie, stato.extra);
+    });
+  };
+
+  /* Delegazione: una sola volta, sul contenitore che non viene ricostruito. */
+  if (!corpo.getAttribute("data-ec-delegato")) {
+    corpo.setAttribute("data-ec-delegato", "1");
+    corpo.addEventListener("click", (ev) => {
+      const b = ev.target && ev.target.closest ? ev.target.closest("[data-matita]") : null;
+      if (!b) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      const tr = b.closest("tr.riga");
+      if (!tr) return;
+      apri(tr.getAttribute("data-n") || "", tr.getAttribute("data-custom") === "1");
+    });
+  }
 
   const matite = () => {
     Array.from(corpo.querySelectorAll("tr.riga")).forEach((tr) => {
@@ -290,27 +426,8 @@ export function montaEditorCatalogo(doc, opzioni) {
       const b = el(doc, "button", "ec-matita", "\u270e");
       b.type = "button";
       b.setAttribute("data-matita", "1");
-      b.setAttribute("aria-label", "modifica " + nome);
-      b.onclick = (ev) => {
-        if (ev && ev.stopPropagation) ev.stopPropagation();
-        const custom = tr.getAttribute("data-custom") === "1";
-        apriFinestra(doc, {
-          nuovo: false, nome: nome, custom: custom,
-          distretto: tr.getAttribute("data-g") || ""
-        }, ({ distretto }) => {
-          if (!distretto) return;
-          if (custom) {
-            scrivi(stato.custom.map((c) => (chiaveEsercizio(c.nome) === chiaveEsercizio(nome)
-              ? { nome: c.nome, distretto: distretto, nota: c.nota } : c)), stato.categorie);
-          } else {
-            const categorie = Object.assign({}, stato.categorie);
-            categorie[chiaveEsercizio(nome)] = distretto;
-            scrivi(stato.custom, categorie);
-          }
-        }, () => {
-          scrivi(stato.custom.filter((c) => chiaveEsercizio(c.nome) !== chiaveEsercizio(nome)), stato.categorie);
-        });
-      };
+      b.setAttribute("aria-label", "apri " + nome);
+      b.title = "apri la pagina dell'esercizio";
       cella.appendChild(b);
     });
   };
@@ -318,15 +435,34 @@ export function montaEditorCatalogo(doc, opzioni) {
   const carica = () => {
     if (typeof o.leggi !== "function") { applica(); matite(); return Promise.resolve(); }
     return Promise.resolve(o.leggi()).then((letto) => {
-      const dati = letto && letto.dati && typeof letto.dati === "object" ? letto.dati : (letto && letto.dati ? letto.dati : {});
+      const dati = letto && letto.dati && typeof letto.dati === "object" ? letto.dati : {};
       versione = Number(letto && (letto.versione || (letto.dati && letto.dati.versione))) || 0;
       stato = leggiEserciziCustom(dati);
-      caricato = true;
       applica();
       matite();
     }, () => { applica(); matite(); });
   };
 
+  /* L'osservatore serve solo a rimettere le matite dopo un ridisegno: si
+   * spegne mentre siamo noi a toccare la tabella, o si richiamerebbe da solo
+   * all'infinito. */
+  if (doc.defaultView && typeof doc.defaultView.MutationObserver === "function") {
+    let osservatore = null;
+    let zitto = false;
+    const conCalma = (azione) => {
+      if (zitto) return;
+      zitto = true;
+      if (osservatore) osservatore.disconnect();
+      azione();
+      if (osservatore) osservatore.observe(corpo, { childList: true });
+      zitto = false;
+    };
+    osservatore = new doc.defaultView.MutationObserver(() => { if (!zitto) conCalma(matite); });
+    osservatore.observe(corpo, { childList: true });
+    const applicaOsservata = applica;
+    applica = () => { if (zitto) { applicaOsservata(); return; } zitto = true; if (osservatore) osservatore.disconnect(); applicaOsservata(); matite(); if (osservatore) osservatore.observe(corpo, { childList: true }); zitto = false; };
+  }
+
   carica();
-  return { applica: applica, matite: matite, stato: () => stato, caricato: () => caricato };
+  return { applica: applica, matite: matite, stato: () => stato };
 }
