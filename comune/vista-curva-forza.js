@@ -753,7 +753,12 @@ function mescolaColore(a, b, f) {
 }
 
 export function coloreIntensita(t) {
-  const x = Math.max(0, Math.min(1, Number(t) || 0)) * (SCALA_CALDO.length - 1);
+  /* La scala non è lineare: con i distretti tutti fra metà e fondo scala, il
+   * lineare lasciava tutto giallo e il freddo non si vedeva mai. L'esponente
+   * stende i valori bassi verso il blu e tiene il giallo per chi è davvero in
+   * cima. */
+  const grezzo = Math.max(0, Math.min(1, Number(t) || 0));
+  const x = Math.pow(grezzo, 1.6) * (SCALA_CALDO.length - 1);
   const i = Math.min(SCALA_CALDO.length - 2, Math.floor(x));
   return mescolaColore(SCALA_CALDO[i], SCALA_CALDO[i + 1], x - i);
 }
