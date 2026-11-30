@@ -216,7 +216,7 @@ test("195.11 il pannello propone la coppia esatta per prima e «Sono diversi» l
   await new Promise((r) => setTimeout(r, 0));
   const testa = doc.querySelector("#db-dop .db-dop-testa");
   assert.ok(testa, "manca il pannello dei doppioni");
-  assert.match(testa.textContent, /Doppioni e nomi uguali \(\d+\)/);
+  assert.match(testa.textContent, /Doppioni e nomi uguali \(\d+( \u00b7 [^)]*)?\)/);
   assert.equal(doc.querySelectorAll("#db-dop .db-dop-r").length, 0, "chiuso di partenza: nessuna riga");
   testa.click();
   const prima = doc.querySelector("#db-dop .db-dop-r");

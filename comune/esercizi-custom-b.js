@@ -622,7 +622,14 @@ export function montaEditorCatalogo(doc, opzioni) {
     const vivo = ultimoCatalogo.length ? ultimoCatalogo : ((win && win.BD_CATALOGO) || []);
     coppieOra = coppieDoppioni(vivo, { alias: stato.alias, ignorati: stato.ignorati, usi: o.usi });
     const titolo = testaDop.querySelector(".db-dop-titolo");
-    if (titolo) titolo.textContent = "Doppioni e nomi uguali (" + coppieOra.length + ")";
+    if (titolo) {
+      const conta = (t) => coppieOra.filter((c) => c.tipo === t).length;
+      const parti = [];
+      if (conta("esatto")) parti.push(conta("esatto") + " identici");
+      if (conta("vicino")) parti.push(conta("vicino") + " quasi uguali");
+      if (conta("dentro")) parti.push(conta("dentro") + " varianti");
+      titolo.textContent = "Doppioni e nomi uguali (" + coppieOra.length + (parti.length ? " · " + parti.join(", ") : "") + ")";
+    }
     corpoDop.innerHTML = "";
     corpoDop.appendChild(el(doc, "p", "db-dop-nota",
       "Sono proposte: nessuna unione parte da sola. \u00abSono lo stesso\u00bb fa sparire il nome perdente dal catalogo (i dati restano); \u00abSono diversi\u00bb chiude la coppia per sempre."));
@@ -631,7 +638,34 @@ export function montaEditorCatalogo(doc, opzioni) {
       corpoDop.appendChild(el(doc, "p", "db-dop-vuoto", "Nessuna coppia da rivedere."));
       return;
     }
-    coppieOra.forEach((c) => corpoDop.appendChild(rigaDoppione(c)));
+    /* Passo 55 — tre gruppi, non un elenco unico: gli identici e i quasi
+     * uguali sono pochi e si leggono, le «varianti» (uno dentro l'altro) sono
+     * centinaia e quasi sempre sono esercizi diversi: stanno chiuse. */
+    const gruppi = [
+      ["esatto", "Identici", "lo stesso nome scritto in due modi"],
+      ["vicino", "Quasi uguali", "differenza di una o due lettere: quasi sempre un refuso"],
+      ["dentro", "Varianti (uno dentro l'altro)", "di solito sono esercizi diversi: aprili solo se vuoi"]
+    ];
+    gruppi.forEach(([tipo, nomeGruppo, notaGruppo]) => {
+      const lista = coppieOra.filter((c) => c.tipo === tipo);
+      if (!lista.length) return;
+      const sezione = el(doc, "div", "db-dop-sez");
+      const gruppo = el(doc, "button", "db-dop-gruppo", nomeGruppo + " (" + lista.length + ")");
+      gruppo.type = "button";
+      const corpoGruppo = el(doc, "div", "db-dop-gruppo-corpo");
+      const chiuso = tipo === "dentro";
+      corpoGruppo.hidden = chiuso;
+      gruppo.setAttribute("aria-expanded", chiuso ? "false" : "true");
+      gruppo.onclick = () => {
+        corpoGruppo.hidden = !corpoGruppo.hidden;
+        gruppo.setAttribute("aria-expanded", corpoGruppo.hidden ? "false" : "true");
+      };
+      sezione.appendChild(gruppo);
+      sezione.appendChild(corpoGruppo);
+      if (notaGruppo) corpoGruppo.appendChild(el(doc, "p", "db-dop-nota", notaGruppo));
+      lista.forEach((c) => corpoGruppo.appendChild(rigaDoppione(c)));
+      corpoDop.appendChild(sezione);
+    });
   }
 
   const bottone = el(doc, "button", "db-btn", "+ Crea esercizio");
