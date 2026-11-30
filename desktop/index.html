@@ -7148,6 +7148,17 @@ window.BD_DIVA_MIA=true;
      if(r.bottom<0||r.top>innerHeight) continue;
      out.push(r);
    }
+   /* Passo 49 — sulla pagina «Curve di forza» contano anche le CARTE, non solo
+    * il testo: il grafico e la mappa sono disegni senza parole dentro, e il
+    * fumetto ci finiva sopra (visto a 1440). Se non resta un posto libero il
+    * fumetto si chiude, che su una pagina piena è la cosa giusta. */
+   if(pag.id==='pag-curve-forza'){
+     var carte=pag.querySelectorAll('.cf-card,.cf-exb,.cf-ultima,.cf-coach,.cf-kpis,.cf-risposta,.cf-tabbar');
+     for(var c=0;c<carte.length;c++){
+       var cr=carte[c].getBoundingClientRect();
+       if(cr.width>3&&cr.height>3&&cr.bottom>0&&cr.top<innerHeight) out.push(cr);
+     }
+   }
    return out;
  }
  function libero(r,ost){
@@ -7238,7 +7249,9 @@ window.BD_DIVA_MIA=true;
    var v=e.target.closest&&e.target.closest('.voce[data-vista]');
    if(v){ setTimeout(parla,120); setTimeout(function(){ if(!chiusaQui()) sistema(); },700); }
  },true);
- window.BDDIVA={parla:parla,el:d};
+ /* Passo 49 — la pagina curva richiama `sistema` dopo aver disegnato: senza,
+  * il fumetto resta dove stava quando la pagina era vuota e copre le carte. */
+ window.BDDIVA={parla:parla,el:d,sistema:sistema};
 })();
 </script>
 
@@ -11557,7 +11570,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b0.96-passo48b-curve-settimana-in-chiaro"></script>
+<script src="../app-config-b.js?v=b0.97-passo49-curve-piu-chiare"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -11890,7 +11903,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./app-v31.js?v=b0.96-passo48b-curve-settimana-in-chiaro"></script>
+<script type="module" src="./app-v31.js?v=b0.97-passo49-curve-piu-chiare"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 </body>
 </html>

@@ -39,6 +39,11 @@ const LINGUETTE = [
   { chiave: "atleta", testo: "Vista atleta" }
 ];
 
+/* Passo 49 — il periodo del grafico è un tasto solo, che dice sempre lo stato
+ * in cui sei. Le due file di «PERIODO» e «METRICA» non servivano a capire. */
+const ETICHETTE_PERIODO = { 0: "Periodo: tutto", 8: "Periodo: 8 settimane", 4: "Periodo: 4 settimane" };
+const PERIODO_SEGUENTE = { 0: 8, 8: 4, 4: 0 };
+
 /* Il testo della guida: le stesse parole del mockup, senza numeri finti. */
 const GUIDA = [
   ["Curva storica", "il carico massimo di ogni esercizio, seduta per seduta. L'e1RM è una stima (carico × (1 + ripetizioni ÷ 30)): non è un massimale provato."],
@@ -116,6 +121,14 @@ function riga(doc, etichetta, valore, tono) {
 
 function vuoto(doc, testo) {
   return n(doc, "p", "pg-vuoto", testo);
+}
+
+/* Passo 49 — la risposta in chiaro, la prima cosa sotto le linguette: una riga
+ * leggibile (non in mono) che dice cosa è successo. */
+function risposta(doc, html) {
+  const p = n(doc, "p", "cf-risposta");
+  p.innerHTML = html;
+  return p;
 }
 
 /* La lettura: solo fatti che escono dai conti, nessun consiglio. */
@@ -242,52 +255,13 @@ function linguettaStorica(doc, dati, stato, ridisegna) {
   }
 
   const periodo = stato.periodo || 0;
-  const metrica = stato.metrica || "e1rm";
+  const metrica = "e1rm";
   const ultimaChiave = Math.max.apply(null, eserciziConPunti.map((e) => (e.ultima && e.ultima.chiave) || 0));
-  const taglia = (punti) => {
-    if (!periodo) return punti;
-    const soglia = sogliaGiorni(ultimaChiave, periodo);
-    return punti.filter((p) => p.chiave >= soglia);
-  };
+  const soglia = periodo ? sogliaGiorni(ultimaChiave, periodo) : 0;
 
-  /* i controlli */
-  const chips = n(doc, "div", "cf-chips");
-  chips.appendChild(n(doc, "span", "cf-lb", "Periodo"));
-  [["Tutto", 0], ["8 sett", 8], ["4 sett", 4]].forEach(([testo, val]) => {
-    const b = n(doc, "button", "cf-chip" + (periodo === val ? " on" : ""), testo);
-    b.type = "button";
-    b.setAttribute("data-periodo", String(val));
-    b.onclick = () => { stato.periodo = val; ridisegna(); };
-    chips.appendChild(b);
-  });
-  chips.appendChild(n(doc, "span", "cf-dv"));
-  chips.appendChild(n(doc, "span", "cf-lb", "Metrica"));
-  [["e1RM stimato", "e1rm"], ["Carico reale", "kg"]].forEach(([testo, val]) => {
-    const b = n(doc, "button", "cf-chip" + (metrica === val ? " on" : ""), testo);
-    b.type = "button";
-    b.setAttribute("data-metrica", val);
-    b.onclick = () => { stato.metrica = val; ridisegna(); };
-    chips.appendChild(b);
-  });
-  const conto = n(doc, "span", "cf-cnt", eserciziConPunti.length + (eserciziConPunti.length === 1 ? " esercizio" : " esercizi") + " · " + dati.conteggi.seduteConCarico + " sedute");
-  chips.appendChild(conto);
-  box.appendChild(chips);
-
-  /* i KPI: gli stessi quattro numeri una volta sola. Il «Confronto periodi»
-   * del mockup li ripeteva: non c'è. */
-  const settimana = dati.settimane.length ? dati.settimane[dati.settimane.length - 1] : null;
-  const ultimi = eserciziConPunti.map((e) => e.e1rmUltima).filter((v) => v != null);
-  const e1rmMedio = ultimi.length ? Math.round((ultimi.reduce((a, b) => a + b, 0) / ultimi.length) * 10) / 10 : null;
-  const kpiBox = n(doc, "div", "cf-kpis");
-  kpiBox.appendChild(kpi(doc, "e1RM medio", e1rmMedio == null ? "\u2014" : segno(e1rmMedio, 1) + " <small>kg</small>",
-    "media fra " + ultimi.length + (ultimi.length === 1 ? " esercizio" : " esercizi") + " · ultima seduta", "su"));
-  kpiBox.appendChild(kpi(doc, "Carico / settimana", settimana ? volumeTesto(settimana.volume) + " <small>kg·rip</small>" : "\u2014",
-    settimana ? "settimana " + settimana.numero : "nessuna settimana scritta"));
-  kpiBox.appendChild(kpi(doc, "Serie / settimana", settimana ? String(settimana.set) : "\u2014",
-    settimana ? "settimana " + settimana.numero : "nessuna settimana scritta"));
-  kpiBox.appendChild(kpi(doc, "Sedute", String(dati.conteggi.seduteConCarico),
-    "nel Logbook" + (dati.conteggi.seduteSenza ? " · " + dati.conteggi.seduteSenza + " senza carico" : "")));
-  box.appendChild(kpiBox);
+  /* Passo 49 — la pagina dice una cosa per volta. Prima di tutto la frase che
+   * risponde: che cosa è successo ai carichi, dal primo giorno all'ultimo. */
+  box.appendChild(risposta(doc, fraseCurva(eserciziConPunti, soglia)));
 
   /* Grafico: i quattro esercizi con il carico massimo più alto, una linea a
    * testa. Non i «primi quattro» per numero di sedute: mettere la pressa (130
@@ -301,13 +275,22 @@ function linguettaStorica(doc, dati, stato, ridisegna) {
     nome: e.nome,
     colore: COLORI[i % COLORI.length],
     unita: metrica,
-    punti: taglia(e.punti).map((p) => ({ chiave: p.chiave, data: p.data, reps: p.reps, valore: metrica === "e1rm" ? p.e1rm : p.kg }))
+    punti: e.punti
+      .filter((p) => !soglia || p.chiave >= soglia)
+      .map((p) => ({ chiave: p.chiave, data: p.data, reps: p.reps, valore: metrica === "e1rm" ? p.e1rm : p.kg }))
   }));
-  const colonna = n(doc, "div", "cf-due");
-  const principale = n(doc, "div");
 
-  const graficoCard = carta(doc, metrica === "e1rm" ? "Andamento del carico stimato" : "Andamento del carico reale",
-    metrica === "e1rm" ? "e1RM · kg · per seduta" : "kg · per seduta");
+  /* Il grafico, con un solo tasto piccolo per il periodo: le due file di
+   * «PERIODO» e «METRICA» sono sparite (passo 49). La metrica non serve —
+   * l'e1RM è quello che questa pagina spiega. */
+  const graficoCard = carta(doc, "Andamento del carico stimato", "e1RM stimato · kg · per seduta");
+  const testaGrafico = graficoCard.querySelector(".cf-ch");
+  const periodoBtn = n(doc, "button", "cf-chip cf-chip-mini", ETICHETTE_PERIODO[periodo] || ETICHETTE_PERIODO[0]);
+  periodoBtn.type = "button";
+  periodoBtn.setAttribute("data-periodo", String(periodo));
+  periodoBtn.setAttribute("aria-label", "Periodo del grafico: " + (ETICHETTE_PERIODO[periodo] || ETICHETTE_PERIODO[0]));
+  periodoBtn.onclick = () => { stato.periodo = PERIODO_SEGUENTE[periodo] || 0; ridisegna(); };
+  if (testaGrafico) testaGrafico.appendChild(periodoBtn);
   graficoCard.appendChild(graficoCurve(doc, serie, "cf-grafico"));
   const legenda = n(doc, "div", "cf-legenda");
   scelti.forEach((e, i) => {
@@ -318,8 +301,6 @@ function linguettaStorica(doc, dati, stato, ridisegna) {
     punto.style.background = COLORI[i % COLORI.length];
     b.appendChild(punto);
     b.appendChild(doc.createTextNode(e.nome));
-    const cifra = n(doc, "b", "", e.e1rmDeltaPct != null ? percentoTesto(e.e1rmDeltaPct) : (e.deltaPct != null ? percentoTesto(e.deltaPct) : "\u2014"));
-    b.appendChild(cifra);
     b.onclick = () => {
       const spento = b.classList.toggle("off");
       graficoCard.querySelectorAll('[data-ser="' + cssQuota(e.nome) + '"]').forEach((g) => { g.style.display = spento ? "none" : ""; });
@@ -328,10 +309,60 @@ function linguettaStorica(doc, dati, stato, ridisegna) {
   });
   graficoCard.appendChild(legenda);
   graficoCard.appendChild(n(doc, "p", "cf-nota",
-    "Le linee sono i quattro esercizi con il carico massimo più alto; gli altri stanno nella tabella delle sedute e nella mappa volume. Clicca una voce in legenda per spegnere quella linea. L'e1RM è una stima (Epley, solo serie da 1 a 12 ripetizioni), non un massimale provato."));
-  principale.appendChild(graficoCard);
+    "Clicca una voce in legenda per spegnere quella linea. L'e1RM è una stima, non un massimale provato."));
+  box.appendChild(graficoCard);
 
-  /* la tabella delle sedute: il dettaglio, che il grafico non dà */
+  /* Tre numeri: etichetta di una parola, nessuna didascalia (passo 49).
+   * Quello che le didascalie dicevano sta qui sotto nella Lettura e nella
+   * Guida, non ripetuto sotto ogni numero. */
+  const ultimi = eserciziConPunti.map((e) => e.e1rmUltima).filter((v) => v != null);
+  const e1rmMedio = ultimi.length ? Math.round((ultimi.reduce((a, b) => a + b, 0) / ultimi.length) * 10) / 10 : null;
+  const serieTotali = eserciziConPunti.reduce((a, e) => a + (e.serie || 0), 0);
+  const kpiBox = n(doc, "div", "cf-kpis cf-k3");
+  kpiBox.appendChild(kpi(doc, "e1RM", e1rmMedio == null ? "\u2014" : segno(e1rmMedio, 1) + " <small>kg</small>", null, "su"));
+  kpiBox.appendChild(kpi(doc, "Sedute", String(dati.conteggi.seduteConCarico), null));
+  kpiBox.appendChild(kpi(doc, "Serie", String(serieTotali), null));
+  box.appendChild(kpiBox);
+
+  /* La Lettura: tre punti che dicono cose diverse — quanto è larga la salita,
+   * quanto è grande il passo migliore, dove si è perso — e il verdetto. I
+   * numeri della frase in chiaro e dei tre riquadri non si ripetono qui. */
+  const crescono = eserciziConPunti.filter((e) => e.e1rmDelta != null && e.e1rmDelta > 0);
+  const ferme = eserciziConPunti.filter((e) => e.e1rmDelta != null && Math.abs(e.e1rmDelta) <= 0.05);
+  const migliore = eserciziConPunti.slice().sort((a, b) => (b.e1rmDelta || 0) - (a.e1rmDelta || 0))[0];
+  const cala = eserciziConPunti.filter((e) => e.e1rmDelta != null && e.e1rmDelta < 0);
+  /* Il terzo punto non ripete il primo esercizio: se il maggiore aumento è
+   * anche quello che chiude in calo (capita quando un esercizio sale molto e
+   * poi paga lo scarico), meglio dire il passo più corto — è un'altra cosa. */
+  const piuCorto = crescono.slice()
+    .filter((e) => !migliore || e.nome !== migliore.nome)
+    .sort((a, b) => a.e1rmDelta - b.e1rmDelta)[0];
+  const fatti = [
+    "La curva sale in <b>" + crescono.length + "</b> esercizi su " + eserciziConPunti.length + ".",
+    migliore && migliore.e1rmDelta != null && migliore.e1rmDelta > 0
+      ? "Il maggiore aumento è <b>" + migliore.nome + "</b>: " + kgTesto(migliore.e1rmDelta) + " di e1RM."
+      : "Nessun esercizio ha alzato l'e1RM nel periodo.",
+    cala.length
+      ? "Chiude in calo <b>" + cala.slice().sort((a, b) => a.e1rmDelta - b.e1rmDelta)[0].nome + "</b>: "
+        + kgTesto(cala.slice().sort((a, b) => a.e1rmDelta - b.e1rmDelta)[0].e1rmDelta) + " di e1RM."
+      : (piuCorto ? "Il passo più corto è <b>" + piuCorto.nome + "</b>: " + kgTesto(piuCorto.e1rmDelta) + " di e1RM."
+        : (ferme.length ? "Fermi allo stesso carico: <b>" + ferme.slice(0, 3).map((e) => e.nome).join(", ") + "</b>." : "Tutti allo stesso carico."))
+  ];
+  const primoE = eserciziConPunti.find((e) => e.e1rmPrima != null && e.e1rmUltima != null);
+  const verdetto = !primoE
+    ? "Il periodo è troppo corto per una lettura: serve più di una seduta con carico."
+    : (crescono.length === 0
+      ? "Nel periodo la forza non è salita: nessun esercizio ha alzato l'1RM."
+      : (cala.length === 0
+        ? "Nessuno chiude più basso di dove ha cominciato: la salita è uniforme."
+        : "La salita non è uniforme: <u>" + cala.length + "</u> "
+          + (cala.length === 1 ? "esercizio scende" : "esercizi scendono") + " mentre gli altri salgono."));
+  box.appendChild(lettura(doc, fatti, verdetto));
+
+  /* Il dettaglio, in fondo e affiancato: la tabella delle sedute e i record.
+   * Sono il «perché» dei numeri di sopra, non un secondo riassunto. */
+  const fondo = n(doc, "div", "cf-due");
+  const principale = n(doc, "div");
   const seduteCard = carta(doc, "Sedute registrate", "dal Logbook");
   const tab = n(doc, "table", "cf-tabella");
   colonne(doc, tab, ["16%", "14%", "16%", "30%", "24%"]);
@@ -363,45 +394,59 @@ function linguettaStorica(doc, dati, stato, ridisegna) {
         ? "Le " + dati.conteggi.seduteSenza + " sedute senza carico scritto restano fuori dal carico (non diventano zeri)."
         : "Tutte le sedute del Logbook hanno almeno un carico scritto.")));
   principale.appendChild(seduteCard);
-  colonna.appendChild(principale);
-
-  /* la colonna stretta */
-  const stretta = n(doc, "div");
+  fondo.appendChild(principale);
 
   const recordCard = carta(doc, "Record personali", "carico massimo");
   const record = eserciziConPunti.filter((e) => e.record).sort((a, b) => b.record.kg - a.record.kg).slice(0, 5);
   const elencoRecord = n(doc, "div", "cf-righe");
   record.forEach((e) => {
-    const r = riga(doc, e.nome, kgTesto(e.record.kg) + (e.record.settimana ? " · S" + e.record.settimana : " · " + dataCorta(e.record.data)), "su");
-    elencoRecord.appendChild(r);
+    elencoRecord.appendChild(riga(doc, e.nome, kgTesto(e.record.kg), "su"));
   });
   recordCard.appendChild(elencoRecord);
+  recordCard.appendChild(n(doc, "p", "cf-nota", "Il massimo registrato, non l'e1RM stimato."));
+  const stretta = n(doc, "div");
   stretta.appendChild(recordCard);
+  fondo.appendChild(stretta);
+  box.appendChild(fondo);
 
-  const crescono = eserciziConPunti.filter((e) => e.e1rmDelta != null && e.e1rmDelta > 0);
-  const ferme = eserciziConPunti.filter((e) => e.e1rmDelta != null && Math.abs(e.e1rmDelta) <= 0.05);
-  const migliore = eserciziConPunti.slice().sort((a, b) => (b.e1rmDelta || 0) - (a.e1rmDelta || 0))[0];
-  const cala = eserciziConPunti.filter((e) => e.e1rmDelta != null && e.e1rmDelta < 0);
-  const calo = caloPiuNetto(eserciziConPunti);
-  const fatti = [
-    "La curva sale in <b>" + crescono.length + "</b> esercizi su " + eserciziConPunti.length + ".",
-    migliore && migliore.e1rmDelta != null && migliore.e1rmDelta > 0
-      ? "Il maggiore aumento è <b>" + migliore.nome + "</b>: " + kgTesto(migliore.e1rmDelta) + " di e1RM."
-      : "Nessun esercizio ha alzato l'e1RM nel periodo.",
-    calo
-      ? "Il calo più netto è <b>" + calo.nome + "</b>: " + kgTesto(calo.kg) + (calo.daSettimana && calo.aSettimana ? " (da S" + calo.daSettimana + " a S" + calo.aSettimana + ")" : "") + "."
-      : (ferme.length ? "Fermi allo stesso carico: <b>" + ferme.slice(0, 3).map((e) => e.nome).join(", ") + "</b>." : "Nessun calo fra una seduta e la successiva.")
-  ];
-  const primoE = eserciziConPunti.find((e) => e.e1rmPrima != null && e.e1rmUltima != null);
-  const verdetto = primoE
-    ? "Dal <u>" + dataCorta(primoE.prima.data) + "</u> al <u>" + dataCorta(primoE.ultima.data) + "</u> il carico è cambiato in "
-      + crescono.length + " esercizi su " + eserciziConPunti.length + "."
-    : "Il periodo è troppo corto per una lettura: serve più di una seduta con carico.";
-  stretta.appendChild(lettura(doc, fatti, verdetto));
-  colonna.appendChild(stretta);
-
-  box.appendChild(colonna);
   return box;
+}
+
+/* La frase-risposta della curva storica (passo 49): una riga, in chiaro, con
+ * le due date, i due valori e la variazione. Stessi conti della pagina: nessun
+ * numero inventato, e se il periodo è una seduta sola lo dice. */
+function fraseCurva(esercizi, soglia) {
+  const coppie = [];
+  esercizi.forEach((e) => {
+    const punti = e.punti.filter((p) => p.e1rm != null && (!soglia || p.chiave >= soglia));
+    if (!punti.length) return;
+    coppie.push({ nome: e.nome, prima: punti[0], ultima: punti[punti.length - 1] });
+  });
+  if (!coppie.length) {
+    return "Nessuna serie fra 1 e 12 ripetizioni nel periodo: senza ripetizioni valide l'1RM non si stima, e qui non si inventa.";
+  }
+  const media = (k) => coppie.reduce((a, c) => a + c[k].e1rm, 0) / coppie.length;
+  const inizio = media("prima");
+  const fine = media("ultima");
+  let da = coppie[0].prima;
+  let a = coppie[0].ultima;
+  coppie.forEach((c) => {
+    if (c.prima.chiave < da.chiave) da = c.prima;
+    if (c.ultima.chiave > a.chiave) a = c.ultima;
+  });
+  const soggetto = coppie.length === 1
+    ? "l'1RM stimato del <b>" + coppie[0].nome + "</b>"
+    : "l'1RM stimato";
+  if (da.chiave === a.chiave) {
+    return "Con una sola seduta con carico " + soggetto + " è <b>" + kgTesto(fine) + "</b>: la curva comincia dalla seconda.";
+  }
+  const pct = inizio > 0 ? Math.round(((fine - inizio) / inizio) * 1000) / 10 : null;
+  const daTesto = "Dal <b>" + dataCorta(da.data) + "</b> al <b>" + dataCorta(a.data) + "</b> ";
+  if (pct == null || Math.abs(pct) < 1) {
+    return daTesto + soggetto + " resta intorno a <b>" + kgTesto(fine) + "</b>: non è cambiato.";
+  }
+  return daTesto + soggetto + " è passato da <b>" + kgTesto(inizio) + "</b> a <b>" + kgTesto(fine)
+    + "</b>: <b>" + percentoTesto(pct) + "</b>.";
 }
 
 /* La soglia in giorni per i chip del periodo: la data è un numero aaaa/mm/gg,
@@ -416,22 +461,6 @@ function sogliaGiorni(chiave, settimane) {
 
 function cssQuota(testo) {
   return String(testo).replace(/["\\]/g, "\\$&");
-}
-
-/* Il calo più profondo fra due sedute consecutive, con le settimane. */
-function caloPiuNetto(esercizi) {
-  let peggiore = null;
-  esercizi.forEach((e) => {
-    for (let i = 1; i < e.punti.length; i += 1) {
-      const a = e.punti[i - 1];
-      const b = e.punti[i];
-      const d = b.kg - a.kg;
-      if (d < 0 && (!peggiore || d < peggiore.kg)) {
-        peggiore = { nome: e.nome, kg: d, daSettimana: a.settimana, aSettimana: b.settimana };
-      }
-    }
-  });
-  return peggiore;
 }
 
 /* ---------------- linguetta 2: risposta agli stimoli ---------------- */
@@ -501,26 +530,13 @@ function linguettaStimoli(doc, dati) {
   }
   const settimane = dati.settimane;
   const conE = settimane.filter((s) => s.e1rm != null);
-  const mediaSet = Math.round((settimane.reduce((a, s) => a + s.set, 0) / settimane.length) * 10) / 10;
-  const mediaVolume = Math.round(settimane.reduce((a, s) => a + s.volume, 0) / settimane.length);
   const e1rmInizio = conE.length ? conE[0].e1rm : null;
   const e1rmFine = conE.length ? conE[conE.length - 1].e1rm : null;
   const variazione = e1rmInizio && e1rmFine ? Math.round(((e1rmFine - e1rmInizio) / e1rmInizio) * 1000) / 10 : null;
 
-  const kpiBox = n(doc, "div", "cf-kpis cf-k5");
-  kpiBox.appendChild(kpi(doc, "Stimolo / sett.", mediaSet + " <small>serie</small>", "media S" + settimane[0].numero + "–S" + settimane[settimane.length - 1].numero));
-  kpiBox.appendChild(kpi(doc, "Volume / sett.", volumeTesto(mediaVolume) + " <small>kg·rip</small>", "media del periodo"));
-  kpiBox.appendChild(kpi(doc, "Risposta", variazione == null ? "\u2014" : percentoTesto(variazione),
-    "Δ e1RM S" + (conE[0] ? conE[0].numero : "?") + " → S" + (conE[conE.length - 1] ? conE[conE.length - 1].numero : "?"),
-    variazione != null ? (variazione > 1 ? "su" : variazione < -1 ? "giu" : "") : ""));
-  const crescono = dati.esercizi.filter((e) => e.e1rmDeltaPct != null && e.e1rmDeltaPct > 1).length;
-  const conRisposta = dati.esercizi.filter((e) => e.e1rmDeltaPct != null).length;
-  kpiBox.appendChild(kpi(doc, "Esercizi in crescita", crescono + " <small>su " + conRisposta + "</small>", "e1RM in salita"));
-  kpiBox.appendChild(kpi(doc, "Settimane", String(settimane.length), "con almeno una seduta"));
-  box.appendChild(kpiBox);
-
-  const due = n(doc, "div", "cf-due");
-  const principale = n(doc, "div");
+  /* Passo 49 — la fila di cinque riquadri è sparita: la risposta sta in una
+   * frase, e i numeri di serie e volume stanno dentro quella frase. */
+  box.appendChild(risposta(doc, fraseStimoli(settimane, conE)));
 
   const graficoCard = carta(doc, "Stimolo vs risposta", "barre = serie · punti = e1RM medio");
   graficoCard.appendChild(graficoStimolo(doc, settimane));
@@ -539,8 +555,11 @@ function linguettaStimoli(doc, dati) {
   vocePunto.appendChild(doc.createTextNode("e1RM medio della settimana"));
   legenda.appendChild(vocePunto);
   graficoCard.appendChild(legenda);
-  graficoCard.appendChild(n(doc, "p", "cf-nota", "Se le serie calano e l'e1RM sale, la risposta è buona: il carico lavora più delle ripetizioni."));
-  principale.appendChild(graficoCard);
+  graficoCard.appendChild(n(doc, "p", "cf-nota", "Se le serie calano e l'e1RM sale, il carico lavora più delle ripetizioni."));
+  box.appendChild(graficoCard);
+
+  const due = n(doc, "div", "cf-due");
+  const principale = n(doc, "div");
 
   /* il distretto: serie spese e risposta dei carichi. Solo esercizi che il
    * catalogo sa collocare — gli altri sono dichiarati nella nota. */
@@ -581,48 +600,69 @@ function linguettaStimoli(doc, dati) {
   distrettiCard.appendChild(tab);
   const senzaDistretto = dati.esercizi.filter((e) => !e.distretto).length;
   distrettiCard.appendChild(n(doc, "p", "cf-nota",
-    "Risposta = media dei Δ e1RM degli esercizi del distretto, dal primo all'ultimo punto. Il catalogo riconosce "
-    + (dati.esercizi.length - senzaDistretto) + " esercizi su " + dati.esercizi.length
-    + (senzaDistretto ? ": gli altri " + senzaDistretto + " restano fuori, non vengono attribuiti a caso." : ".")));
+    "Risposta = media dei Δ e1RM degli esercizi del distretto, dal primo all'ultimo punto. Il catalogo ne riconosce "
+    + (dati.esercizi.length - senzaDistretto) + " su " + dati.esercizi.length
+    + (senzaDistretto ? ": gli altri " + senzaDistretto + " restano fuori." : ".")));
   principale.appendChild(distrettiCard);
   due.appendChild(principale);
 
   const stretta = n(doc, "div");
   const migliore = dati.distretti.slice().sort((a, b) => (b.risposta || -999) - (a.risposta || -999))[0];
   const peggiore = dati.distretti.slice().sort((a, b) => (a.risposta == null ? 999 : a.risposta) - (b.risposta == null ? 999 : b.risposta))[0];
+  const totaleSerie = settimane.reduce((a, s) => a + s.set, 0);
   const fatti = [
-    "Il volume medio è <b>" + mediaSet + " serie</b> a settimana su " + settimane.length + " settimane.",
-    conE.length > 1
-      ? "L'e1RM medio va da <b>" + kgTesto(e1rmInizio) + "</b> (S" + conE[0].numero + ") a <b>" + kgTesto(e1rmFine) + "</b> (S" + conE[conE.length - 1].numero + ")."
-      : "Manca più di una settimana con e1RM calcolabile: la risposta non si legge.",
     migliore
-      ? "Risponde meglio <b>" + migliore.nome + "</b> (" + (migliore.risposta == null ? "—" : percentoTesto(migliore.risposta)) + ")."
-      : "Nessun distretto riconosciuto: la risposta per distretto non si può attribuire."
-  ];
-  if (peggiore && peggiore !== migliore) {
-    fatti.push("Risponde meno <b>" + peggiore.nome + "</b> (" + (peggiore.risposta == null ? "—" : percentoTesto(peggiore.risposta)) + ").");
-  }
-  stretta.appendChild(lettura(doc, fatti, variazione == null
+      ? "Risponde meglio <b>" + migliore.nome + "</b> (" + (migliore.risposta == null ? "\u2014" : percentoTesto(migliore.risposta)) + ")."
+      : "Nessun distretto riconosciuto: la risposta non si può attribuire.",
+    peggiore && peggiore !== migliore
+      ? "Risponde meno <b>" + peggiore.nome + "</b> (" + (peggiore.risposta == null ? "\u2014" : percentoTesto(peggiore.risposta)) + ")."
+      : "Un distretto solo: il confronto fra distretti non c'è.",
+    "In tutto <b>" + totaleSerie + "</b> serie in " + (settimane.length === 1 ? "una settimana." : settimane.length + " settimane.")
+  ].filter(Boolean);
+  const verdetto = variazione == null
     ? "Serve un'altra settimana con carichi validi per dire se la risposta c'è."
-    : (variazione > 1 ? "La forza è salita di <u>" + percentoTesto(variazione) + "</u> nel periodo." : "La forza non è salita: <u>" + percentoTesto(variazione) + "</u> nel periodo.")));
+    : (variazione > 1 ? "La forza è salita: lo stimolo del blocco è bastato."
+      : variazione < -1 ? "La forza scende: il blocco chiede più recupero."
+        : "La forza è ferma: lo stimolo non è bastato a muoverla.");
+  stretta.appendChild(lettura(doc, fatti, verdetto));
 
-  const nonRispondo = carta(doc, "Dove non posso rispondere", "trasparenza");
-  const righeNon = n(doc, "div", "cf-righe");
-  [
-    ["Readiness", "non registrata"],
-    ["Ciclo mestruale", "fase non nota"],
-    ["Sonno", "nessun dato"],
-    ["HRV / FC", "nessuna misura"],
-    ["Latenza", "non misurata"],
-    ["Sensibilità", "non è un dato"]
-  ].forEach(([a, b]) => righeNon.appendChild(riga(doc, a, b)));
-  nonRispondo.appendChild(righeNon);
-  nonRispondo.appendChild(n(doc, "p", "cf-nota", "Senza questi segnali la lettura resta sui carichi: qui non si inventano."));
+  /* Passo 49 — i segnali che B non ha, dichiarati in una riga sola invece che
+   * in una tabella di sei righe. */
+  const nonRispondo = n(doc, "p", "cf-nota cf-nonrispondo");
+  nonRispondo.appendChild(n(doc, "b", "", "Dove non posso rispondere: "));
+  nonRispondo.appendChild(doc.createTextNode(
+    "Readiness, sonno, HRV, ciclo, latenza e sensibilità non sono nel Logbook: la lettura resta sui carichi, senza inventare."));
   stretta.appendChild(nonRispondo);
   due.appendChild(stretta);
 
   box.appendChild(due);
   return box;
+}
+
+/* La frase-risposta della seconda linguetta (passo 49): serie e forza, con i
+ * due numeri che contano, e in una riga la risposta. */
+function fraseStimoli(settimane, conE) {
+  const prima = settimane[0];
+  const ultima = settimane[settimane.length - 1];
+  const serieTesto = settimane.length === 1
+    ? "Nella prima settimana sono <b>" + prima.set + "</b> serie"
+    : "Da S" + prima.numero + " a S" + ultima.numero + " le serie sono passate da <b>" + prima.set + "</b> a <b>" + ultima.set + "</b> a settimana";
+  if (conE.length < 2) {
+    return serieTesto + "; manca più di una settimana con e1RM per dire se la forza ha risposto.";
+  }
+  const a = conE[0];
+  const b = conE[conE.length - 1];
+  const forzaTesto = "l'1RM medio della settimana è passato da <b>" + kgTesto(a.e1rm) + "</b> a <b>" + kgTesto(b.e1rm) + "</b>";
+  const serieGiu = ultima.set < prima.set;
+  const serieSu = ultima.set > prima.set;
+  const forzaSu = b.e1rm > a.e1rm * 1.01;
+  const forzaGiu = b.e1rm < a.e1rm * 0.99;
+  const esito = forzaSu
+    ? (serieGiu ? "la risposta è buona" : (serieSu ? "la risposta c'è, ma è salito anche il volume" : "la risposta c'è"))
+    : (forzaGiu
+      ? (serieGiu ? "volume e forza calano insieme: è il momento di scaricare" : "più serie e meno forza: lo stimolo non è bastato")
+      : (serieSu ? "più serie e forza ferma: lo stimolo non si è trasformato in carico" : "la forza è ferma"));
+  return serieTesto + " e " + forzaTesto + ": " + esito + ".";
 }
 
 /* ---------------- linguetta 3: mappa volume ---------------- */
@@ -719,7 +759,17 @@ function linguettaVolume(doc, dati, stato, ridisegna) {
   const principale = n(doc, "div");
 
   const mappaCard = carta(doc, "Distribuzione carico × ripetizioni", "bolla grande = più serie");
+
+  /* Passo 49 — all'apertura si accende da sola l'esercizio con più serie:
+   * prima il riquadro diceva «Nessun esercizio scelto» e la carta sembrava
+   * vuota. Chi vuole spegnerla lo fa cliccando la bolla o la riga. */
+  if (!conUltima.some((e) => e.nome === stato.esercizio)) {
+    const piuSerie = conUltima.slice().sort((a, b) => (b.ultima.serie || 0) - (a.ultima.serie || 0)
+      || (b.ultima.kg || 0) - (a.ultima.kg || 0))[0];
+    stato.esercizio = piuSerie ? piuSerie.nome : "";
+  }
   const cornice = n(doc, "div", "cf-mappa-box");
+
   cornice.appendChild(mappaBolle(doc, conUltima, zona, stato.esercizio, (nome) => { stato.esercizio = nome; ridisegna(); }));
   mappaCard.appendChild(cornice);
 
@@ -1029,6 +1079,7 @@ export function renderCurvaForza(doc, contenitore, sedute, opzioni) {
         ? "Nessun carico registrato: nel Logbook ci sono " + dati.conteggi.seriesenzaCarico
           + " serie senza peso, quindi non c'è niente da disegnare. Appena scrivi i chili, la curva compare qui."
         : "Nessuna seduta nel Logbook: quando registri una seduta con i carichi, qui compare la curva."));
+      sistemaDiva(doc);
       return dati;
     }
 
@@ -1036,10 +1087,23 @@ export function renderCurvaForza(doc, contenitore, sedute, opzioni) {
     else if (stato.tab === "volume") contenitore.appendChild(linguettaVolume(doc, dati, stato, disegna));
     else if (stato.tab === "atleta") contenitore.appendChild(linguettaAtleta(doc, dati, stato, o, disegna));
     else contenitore.appendChild(linguettaStorica(doc, dati, stato, disegna));
+    sistemaDiva(doc);
     return dati;
   };
 
   return disegna();
+}
+
+/* Passo 49 — il fumetto della Diva si era posizionato quando la pagina era
+ * ancora vuota: finiva sopra la colonna di destra, cioè sopra la Lettura. Ora
+ * la pagina curva richiama il posizionamento quando ha finito di disegnare e a
+ * ogni cambio di linguetta. Se il posto libero non c'è, `sistema` chiude il
+ * fumetto da solo: è il comportamento giusto su una pagina piena. */
+function sistemaDiva(doc) {
+  const win = doc && doc.defaultView;
+  if (!win) return;
+  const bot = win.BDDIVA;
+  if (bot && typeof bot.sistema === "function") bot.sistema(false);
 }
 
 /* Retrocompatibilità con il passo 45 (guardia 194 e la pagina la leggono

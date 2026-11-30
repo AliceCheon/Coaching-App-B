@@ -1452,6 +1452,11 @@ export async function avvia(doc, win) {
       settimana: settimanaBlocco && settimanaBlocco.numero ? settimanaBlocco.numero : 0,
       settimane: rp.profilo && rp.profilo.durata ? rp.profilo.durata : 0
     });
+    /* Passo 49 — la pagina è piena: il fumetto della Diva si riposiziona dopo
+     * il disegno (e si chiude se non c'è un posto libero) invece di restare
+     * sopra la colonna della Lettura. Il richiamo c'è anche dentro
+     * renderCurvaForza, a ogni cambio linguetta; questo copre il primo giro. */
+    if (win.BDDIVA && typeof win.BDDIVA.sistema === "function") win.BDDIVA.sistema(false);
     renderSpecializzazione(doc, doc.querySelector("#sp-corpo"), rp.schede, {
       quante: 8,
       programma: rp.profilo && rp.profilo.presente ? nomePulito(rp.profilo.nome) : "",

@@ -39,9 +39,13 @@ const conSchede = { schede: [{ codice: "A", nome: "Push", esercizi: [
   ] } }
 ] }] };
 
+/* Un JSDOM solo per tutto il file: la pagina di B è grossa e diciassette
+ * copie sfondavano il tetto di memoria di node. Ogni prova ridisegna dentro
+ * `#cv-real` con uno stato nuovo, quindi le prove restano indipendenti. */
+let domCondiviso = null;
 function paginaNuova(sedute, opzioni) {
-  const dom = new JSDOM(pagina);
-  const doc = dom.window.document;
+  if (!domCondiviso) domCondiviso = new JSDOM(pagina);
+  const doc = domCondiviso.window.document;
   const box = doc.getElementById("cv-real");
   assert.ok(box, "la pagina ha il posto della curva");
   renderCurvaForza(doc, box, sedute, opzioni || {});
@@ -118,19 +122,22 @@ test("194.7 risposta agli stimoli: serie per settimana, distretti e i limiti dic
   assert.ok(box.textContent.includes("Dose-risposta per distretto"));
   assert.ok(box.textContent.includes("Dove non posso rispondere"), "i segnali che mancano si dichiarano");
   assert.ok(box.textContent.includes("Readiness"));
-  assert.ok(box.textContent.includes("Sensibilità"), "la sensibilità è dichiarata come modello, non come dato");
+  assert.match(box.textContent, /sensibilità/i, "la sensibilità è dichiarata come modello, non come dato");
 });
 
-test("194.8 mappa volume: bolle, zona accesa, riga cliccabile e riquadro dell'esercizio", () => {
+test("194.8 mappa volume: bolle, esercizio già acceso, riga cliccabile e zona", () => {
   const { box } = paginaNuova(conDati());
   box.querySelector('[data-tab="volume"]').click();
   const bolle = box.querySelectorAll("[data-bolla]");
   assert.equal(bolle.length, 2, "una bolla per esercizio con ripetizioni e carico");
-  box.querySelector('[data-bolla="Squat"]').dispatchEvent(new box.ownerDocument.defaultView.MouseEvent("click", { bubbles: true }));
-  assert.ok(box.querySelector(".cf-info").textContent.includes("Squat"), "cliccando la bolla si accende l'esercizio");
+  /* Passo 49 — all'apertura si accende da sola l'esercizio con più serie:
+   * la carta non deve sembrare vuota con «Nessun esercizio scelto». */
+  assert.ok(!box.textContent.includes("Nessun esercizio scelto"), "la mappa non si apre vuota");
+  assert.ok(box.querySelector(".cf-info").textContent.includes("Squat"), "parte acceso l'esercizio con più serie");
   assert.ok(box.querySelector(".cf-info").textContent.includes("110 kg"), "il riquadro mostra il carico vero");
-  const riga = box.querySelector('tr[data-esercizio="Panca piana"]');
-  assert.ok(riga, "la tabella fa da selettore (una lista sola, non due)");
+  box.querySelector('[data-bolla="Panca piana"]').dispatchEvent(new box.ownerDocument.defaultView.MouseEvent("click", { bubbles: true }));
+  assert.ok(box.querySelector(".cf-info").textContent.includes("Panca piana"), "cliccando un'altra bolla si cambia esercizio");
+  assert.ok(box.querySelector('tr[data-esercizio="Panca piana"]'), "la tabella fa da selettore (una lista sola, non due)");
   box.querySelector('[data-zona="forza"]').click();
   assert.equal(box.querySelector('[data-zona="forza"]').className, "cf-chip on");
 });
@@ -156,7 +163,9 @@ test("194.10 niente cose ripetute: i numeri del mockup stanno una volta sola", (
   assert.ok(!box.textContent.includes("Seleziona esercizi"), "la lista degli esercizi è fusa con la tabella");
   assert.ok(!box.textContent.includes("Progressione\n"), "la tabella «Progressione» del mockup è dentro l'unica tabella");
   const kpi = [...box.querySelectorAll(".cf-kl")].map((e) => e.textContent.trim());
-  assert.equal(kpi.filter((k) => k === "e1RM medio").length, 1, "l'e1RM medio è un solo KPI, non due");
+  assert.equal(kpi.filter((k) => k === "e1RM").length, 1, "l'e1RM è un solo KPI, non due");
+  assert.equal(kpi.length, 3, "passo 49: al massimo tre numeri in fila");
+  assert.equal(box.querySelectorAll(".cf-kn").length, 0, "nessuna didascalia sotto i numeri");
 });
 
 test("194.11 senza la settimana nella seduta, i conti per settimana si dichiarano impossibili", () => {
@@ -178,4 +187,81 @@ test("194.12 le zone hanno confini espliciti: 1-6 forza, 7-12 ipertrofia, 13+ re
   const d = datiCurve(conDati());
   assert.equal(d.conteggi.settimaneCoperte, 3, "tre settimane scritte nelle sedute");
   assert.equal(d.settimane[0].set, 3, "Panca 2 serie + Squat 1 nella S1");
+});
+
+/* ---------------- passo 49: meno numeri, una risposta per linguetta ------- */
+
+test("194.13 curva storica: la frase-risposta viene prima dei numeri", () => {
+  const { box } = paginaNuova(conDati());
+  const frase = box.querySelector(".cf-risposta");
+  assert.ok(frase, "manca la risposta in chiaro");
+  assert.match(frase.textContent, /Dal 05\/10 al 19\/10/, "le due date del periodo");
+  assert.match(frase.textContent, /\+/, "la variazione in percentuale");
+  assert.match(frase.textContent, /kg/, "i due valori in chili");
+  /* la frase sta sopra il grafico e sopra i numeri */
+  const ordine = [...box.querySelectorAll(".cf-risposta, .cf-grafico, .cf-kpis")];
+  assert.deepEqual(ordine.map((e) => (e.getAttribute("class") || "").split(" ")[0]),
+    ["cf-risposta", "cf-grafico", "cf-kpis"]);
+  assert.ok(!box.querySelector(".cf-kl").textContent.includes("medio"), "etichette di una parola");
+});
+
+test("194.14 le due file di tasti Periodo/Metrica sono sparite, resta un tasto solo", () => {
+  const { box } = paginaNuova(conDati());
+  assert.equal(box.querySelectorAll('[data-metrica]').length, 0, "la metrica non è più un controllo");
+  const periodi = [...box.querySelectorAll("[data-periodo]")];
+  assert.equal(periodi.length, 1, "un solo tasto per il periodo, accanto al titolo del grafico");
+  assert.equal(periodi[0].getAttribute("data-periodo"), "0", "parte da tutto il periodo");
+  assert.ok(periodi[0].closest(".cf-card"), "il tasto sta nella carta del grafico");
+  assert.ok(!box.textContent.includes("PERIODO"), "la fila con l'etichetta PERIODO non c'è");
+  periodi[0].click();
+  const dopo = box.querySelector("[data-periodo]");
+  assert.equal(dopo.getAttribute("data-periodo"), "8", "cliccando si passa alle ultime 8 settimane");
+  assert.match(dopo.textContent, /Periodo: 8 settimane/);
+});
+
+test("194.15 risposta agli stimoli: una frase e un grafico, non cinque riquadri", () => {
+  const { box } = paginaNuova(conDati());
+  box.querySelector('[data-tab="stimoli"]').click();
+  const frase = box.querySelector(".cf-risposta");
+  assert.ok(frase, "manca la frase-risposta");
+  assert.match(frase.textContent, /serie sono passate da/, "i numeri di serie stanno nella frase");
+  assert.match(frase.textContent, /1RM medio della settimana è passato/, "e quelli della forza pure");
+  assert.equal(box.querySelectorAll(".cf-kpis").length, 0, "la fila dei cinque KPI è stata tolta");
+  assert.ok(box.querySelector(".cf-grafico"), "il grafico resta");
+  assert.ok(box.textContent.includes("Dose-risposta per distretto"), "la tabella per distretto resta");
+  const non = box.querySelector(".cf-nonrispondo");
+  assert.ok(non, "i segnali che mancano si dichiarano");
+  assert.equal(non.closest(".cf-card"), null, "in una riga, non in una tabella di sei righe");
+  assert.match(non.textContent, /Readiness, sonno, HRV/);
+  assert.match(non.textContent, /sensibilità/i);
+});
+
+test("194.16 la Lettura non ripete i numeri della frase e dei riquadri", () => {
+  const { box } = paginaNuova(conDati());
+  const frase = box.querySelector(".cf-risposta").textContent;
+  const kpi = [...box.querySelectorAll(".cf-kv")].map((e) => e.textContent.trim());
+  const punti = [...box.querySelectorAll(".cf-coach li")].slice(0, 3).map((e) => e.textContent);
+  assert.ok(punti.length <= 3, "la Lettura ha al massimo tre punti");
+  assert.equal(new Set(punti).size, punti.length, "i tre punti dicono cose diverse");
+  const sopra = (frase.match(/\d+(?:,\d+)? kg|\d+(?:,\d+)?%/g) || []).concat(kpi);
+  punti.forEach((p) => {
+    sopra.forEach((v) => {
+      assert.ok(!p.includes(v), "il punto ripete «" + v + "», che è già scritto sopra: " + p);
+    });
+  });
+  assert.ok(box.querySelector(".cf-verdetto"), "il verdetto resta");
+});
+
+test("194.17 il fumetto della Diva si riposiziona dopo il disegno e a ogni linguetta", () => {
+  const dom = new JSDOM(pagina);
+  const doc = dom.window.document;
+  let chiamate = 0;
+  dom.window.BDDIVA = { sistema: () => { chiamate += 1; } };
+  renderCurvaForza(doc, doc.getElementById("cv-real"), conDati(), {});
+  assert.ok(chiamate >= 1, "dopo il primo disegno la Diva ricalcola il posto");
+  const box = doc.getElementById("cv-real");
+  box.querySelector('[data-tab="stimoli"]').click();
+  assert.ok(chiamate >= 2, "e a ogni cambio di linguetta");
+  assert.match(pagina, /window\.BDDIVA=\{parla:parla,el:d,sistema:sistema\}/,
+    "la pagina espone `sistema` (senza, il fumetto non si può spostare)");
 });
