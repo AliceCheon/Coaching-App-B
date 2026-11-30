@@ -49,6 +49,7 @@ import { esportaProgramma } from "../comune/esporta-esercizi-b.js";
 import { apriConsultabile } from "../comune/vista-programma-consultabile.js";
 import { pianoCopiaProgramma, scriviProgrammaCopiato } from "../comune/salva-come-programma.js";
 import { seduteLogbook } from "../comune/logbook.js";
+import { renderCurvaForza } from "../comune/vista-curva-forza.js";
 import { applicaEsclusioni } from "../comune/esclusioni.js";
 import { riempiRischioDaZonaBSicuro } from "../comune/vista-reds.js";
 import { riconosciArticolazioni, dichiarazioneDalRegistro } from "../comune/anamnesi-b.js";
@@ -1414,6 +1415,8 @@ export async function avvia(doc, win) {
       settimanaCorrente: settimanaBlocco && settimanaBlocco.numero ? settimanaBlocco.numero : null
     });
     /* B.14k: la Specializzazione conta dal programma attivo, stessa regola del Riepilogo volume. */
+    /* Passo 45 — la curva di forza: carico massimo per seduta, dal Logbook. */
+    renderCurvaForza(doc, doc.querySelector("#cv-real"), lb.sedute, {});
     renderSpecializzazione(doc, doc.querySelector("#sp-corpo"), rp.schede, {
       quante: 8,
       programma: rp.profilo && rp.profilo.presente ? nomePulito(rp.profilo.nome) : "",

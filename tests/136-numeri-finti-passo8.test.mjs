@@ -23,10 +23,10 @@ function sezione(id) {
 
 test("136.1 Curve di forza: la pagina dichiara che i grafici non sono calcolati", () => {
   const s = sezione("pag-curve-forza");
-  assert.match(s, /data-curva="non-calcolata"/, "la carta dichiara lo stato");
-  assert.match(s, /non ancora calcolato/, "e lo scrive nel titolo");
-  assert.match(s, /arriveranno dal logbook/, "dice da dove verranno i punti");
-  assert.match(s, /carico massimo delle serie completate/, "e quale misura: carico massimo per seduta");
+  /* Passo 45: non è più un segnaposto — la curva la disegna
+   * comune/vista-curva-forza.js dai carichi del Logbook. */
+  assert.match(s, /id="cv-real"/, "la pagina ha il posto della curva");
+  assert.match(pagina, /vista-curva-forza\.js/, "e c'è la vista che la disegna");
 });
 
 test("136.2 Curve di forza: niente punti disegnati, niente data del backup", () => {
