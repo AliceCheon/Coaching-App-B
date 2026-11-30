@@ -3674,6 +3674,70 @@ document.addEventListener('DOMContentLoaded',function(){
 .rv-mini i{display:block;height:8px;background:linear-gradient(90deg,#FF4FA3,#A855F7);border-radius:4px}
 .rv-nota{font-size:11px;line-height:1.55;color:var(--fioco);margin:10px 0 0}
 .rv-nota b{color:var(--lav)}
+/* PASSO 44 (30/11/2026) — il disegno del mockup: barre, numeri, colonne.
+   Token del tema (--surface, --linea, --testo, --fioco, --lav, --rosa):
+   gli stessi colori valgono in chiaro e in scuro. */
+.rv-wrap{display:grid;gap:16px;min-width:0;max-width:100%}
+.rv-wrap>*{min-width:0}
+.rv-testa{flex-wrap:wrap}
+.rv-testa>div{min-width:0;flex:1 1 420px}
+.rv-contesto{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:var(--muto);font-weight:700;margin-top:6px;min-width:0}
+.rv-viso{color:var(--fioco)}
+.rv-link{background:none;border:0;color:var(--testo);font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+.rv-link:hover{color:var(--rosa)}
+.rv-numeri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rv-numero{background:var(--surface);border:1px solid var(--linea);border-radius:13px;padding:12px 14px}
+.rv-et{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.11em;color:var(--fioco);font-weight:800}
+.rv-cifra{display:block;font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:800;color:var(--testo);line-height:1.1;margin:6px 0 4px}
+.rv-numero .rv-nota{margin:0}
+.rv-ch h3{font-size:14.5px;font-weight:900;margin:0}
+.rv-chnota{font-size:11px;color:var(--fioco);font-weight:700}
+.rv-spiega{font-size:11.5px;line-height:1.55;color:var(--muto);margin:0}
+.rv-selriga{display:flex;margin:2px 0 6px}
+.rv-seg-sett button{padding:4px 8px;font-size:11px}
+.rv-barra{display:grid;grid-template-columns:120px minmax(0,1fr) 74px;gap:10px;align-items:center;padding:4px 0}
+.rv-bnome{font-size:12px;font-weight:800;color:var(--testo)}
+.rv-bin{height:9px;border-radius:5px;background:var(--bg);border:1px solid var(--linea);overflow:hidden}
+.rv-bin i{display:block;height:100%;background:linear-gradient(90deg,#FF4FA3,#A855F7)}
+.rv-bnum{display:flex;gap:4px;align-items:baseline;justify-content:flex-end}
+.rv-bnum b{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--lav)}
+.rv-bnum span{font-size:9.5px;color:var(--fioco);font-weight:700}
+.rv-asse{display:flex;justify-content:space-between;font-size:9.5px;color:var(--fioco);font-weight:700;margin:2px 84px 0 130px}
+.rv-colonne{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;align-items:end;padding-top:6px}
+.rv-col{display:grid;gap:6px;justify-items:center}
+.rv-colval{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--testo);font-weight:700}
+.rv-coltorre{height:104px;width:100%;display:flex;align-items:flex-end;background:var(--bg);border:1px solid var(--linea);border-radius:7px;overflow:hidden}
+.rv-coltorre i{display:block;width:100%;background:linear-gradient(180deg,#A855F7,#FF4FA3)}
+.rv-col.oggi .rv-colet{color:var(--rosa);font-weight:900}
+.rv-colet{font-size:10.5px;color:var(--fioco);font-weight:800}
+.rv-aparte{list-style:none;margin:0;padding:0}
+.rv-aparte li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--linea);font-size:12px;color:var(--muto)}
+.rv-aparte li b{color:var(--testo)}
+.rv-aquanto{font-family:'JetBrains Mono',monospace;color:var(--lav);font-weight:700;white-space:nowrap}
+.rv-ponte{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--linea);padding-top:14px}
+.rv-ponte p{margin:0;font-size:12px;color:var(--muto)}
+.rv-vai{background:linear-gradient(135deg,#FF4FA3,#A855F7);border:0;color:#fff;font-family:inherit;font-size:12px;font-weight:900;padding:9px 15px;border-radius:10px;cursor:pointer}
+.rv-vai:hover{filter:brightness(1.06)}
+/* PASSO 44 — l'ordine dei distretti (Specializzazione): barra, linea della media,
+   differenza. Stessi token del tema. */
+.sp-ordine{display:grid;gap:6px;margin-top:10px}
+.sp-ord{display:grid;grid-template-columns:132px minmax(0,1fr) 54px 44px;gap:10px;align-items:center;
+  background:none;border:1px solid transparent;border-radius:9px;padding:4px 6px;cursor:pointer;
+  font-family:inherit;text-align:left;width:100%}
+.sp-ord:hover{border-color:var(--linea)}
+.sp-ord.on{border-color:var(--rosa);background:var(--surface2)}
+.sp-ordnome{font-size:12px;font-weight:800;color:var(--testo)}
+.sp-ordbin{position:relative;display:block;height:9px;border-radius:5px;background:var(--bg);border:1px solid var(--linea)}
+.sp-ordbin i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#FF4FA3,#A855F7)}
+.sp-ordmedia{position:absolute;top:-3px;bottom:-3px;width:0;border-left:1px dashed var(--lav);opacity:.9}
+.sp-orddiff{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--muto);text-align:right}
+.sp-ord.spinge .sp-orddiff{color:var(--rosa)}
+.sp-ord.indietro .sp-orddiff{color:var(--lav)}
+.sp-ordnum{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:800;color:var(--lav);text-align:right}
+.sp-fasce{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+.sp-fascia{font-size:10px;font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:20px;border:1px solid var(--linea);color:var(--muto)}
+.sp-fascia.spinge{color:var(--rosa);border-color:var(--rosa)}
+.sp-fascia.indietro{color:var(--lav);border-color:var(--lav)}
 .rv-due{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}
 .sp-due{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
 .sp-rank{display:flex;flex-direction:column;gap:7px}
@@ -3883,11 +3947,9 @@ document.addEventListener('DOMContentLoaded',function(){
     <section class="voce-pag" id="pag-specializzazione">
 
 <div class="sp">
-  <div class="sp-testa"><div>
-    <div class="v-occhiello">Programmi · Specializzazione</div>
-    <h2>Il distretto <i>che spinge</i></h2>
-    <p class="v-testo">Quante serie a settimana paga ogni distretto, contate intere sul distretto principale dell'esercizio; i secondari si vedono a parte.</p>
-  </div><button class="sp-btn" id="sp-guida">Guida Specializzazione</button></div>
+  <!-- Passo 44: la testata la disegna la vista (comune/vista-specializzazione.js),
+       così le due pagine hanno lo stesso tono del mockup e non due titoli. -->
+  <div class="sp-testa" style="justify-content:flex-end"><button class="sp-btn" id="sp-guida">Guida Specializzazione</button></div>
   <div class="sp-corpo" id="sp-corpo"></div>
   </div>
 </section>
@@ -11474,7 +11536,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b0.87-passo43-tasti-e-serie-intere"></script>
+<script src="../app-config-b.js?v=b0.88-passo44-volume-e-specializzazione"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -11807,7 +11869,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./app-v31.js?v=b0.87-passo43-tasti-e-serie-intere"></script>
+<script type="module" src="./app-v31.js?v=b0.88-passo44-volume-e-specializzazione"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 </body>
 </html>

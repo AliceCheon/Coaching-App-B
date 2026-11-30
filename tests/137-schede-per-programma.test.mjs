@@ -91,16 +91,17 @@ test("137.4 pagina vera: Riepilogo volume e Specializzazione mostrano le otto se
   assert.ok(spec, "la pagina vera ha #sp-corpo");
   renderVolume(doc, volume, r.schede, { quante: 8 });
   renderSpecializzazione(doc, spec, r.schede, { quante: 8 });
-  const settimane = Array.from(volume.querySelectorAll(".rv-hh")).map((x) => x.textContent.trim()).filter((t) => /^S\d+$/.test(t));
+  const settimane = Array.from(volume.querySelectorAll("[data-col]")).map((x) => x.getAttribute("data-col"));
   assert.deepEqual(settimane, ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"], "le otto settimane: " + settimane.join(" "));
   assert.equal(volume.querySelectorAll(".pg-vuoto").length, 0, "il volume non e' vuoto");
-  const celle = Array.from(volume.querySelectorAll(".rv-hc")).map((x) => x.textContent.trim());
-  assert.ok(celle.some((t) => /\d/.test(t)), "le celle portano numeri veri: " + celle.slice(0, 8).join(", "));
-  const media = Array.from(volume.querySelectorAll(".rv-kpi *")).map((x) => x.textContent.trim()).join(" ");
-  assert.doesNotMatch(media, /Media settimana\s*—/, "la media settimana non e' un trattino");
+  const celle = Array.from(volume.querySelectorAll("[data-col]")).map((x) => x.getAttribute("data-serie"));
+  assert.ok(celle.length >= 8, "le colonne delle settimane ci sono: " + celle.length);
+  assert.ok(celle.some((t) => Number(t) > 0), "le colonne portano numeri veri: " + celle.slice(0, 8).join(", "));
+  const media = String((volume.querySelector('[data-numero="media"] .rv-cifra') || {}).textContent || "").trim();
+  assert.match(media, /\d/, "la media per distretto deve essere un numero, non un trattino: " + media);
   assert.equal(spec.querySelectorAll(".pg-vuoto").length, 0, "la Specializzazione non e' vuota");
-  assert.ok(spec.querySelector(".sp-kpi"), "e mostra i suoi KPI");
-  assert.ok(spec.querySelectorAll(".sp-r").length >= 1, "con la classifica dei distretti");
+  assert.ok(spec.querySelector(".sp-ordine"), "e mostra l'ordine dei distretti");
+  assert.ok(spec.querySelectorAll(".sp-ord").length >= 1, "con la classifica dei distretti");
 });
 
 test("137.5 una sola ricerca: vista-reds non tiene piu' il suo duplicato", () => {

@@ -155,14 +155,63 @@ function selettoreScheda(doc, codici, scelta, onScegli) {
   return box;
 }
 
-/* La pagina: il guscio (testata, guida) resta nel markup, qui si riempie
- * #sp-corpo. Nessun numero se non c'e' un programma che ne vale la pena. */
+/* PASSO 44 (30/11/2026) — il disegno del mockup di Alice: la Specializzazione
+ * risponde a un'ALTRA domanda del Riepilogo volume. Là «quanto e dove», qui
+ * «chi sta davanti e chi resta indietro». Stessi numeri, letti in fila. */
+function mediaDeiDistretti(calcolo) {
+  const n = calcolo.classifica.length;
+  if (!n) return null;
+  return calcolo.somma / n;
+}
+
+function vaiAlla(doc, id) {
+  const w = doc && doc.defaultView;
+  if (w && typeof w.BDVAI === "function") { w.BDVAI(id); return true; }
+  return false;
+}
+
+function numeroUno(valore) {
+  if (valore == null || !Number.isFinite(valore)) return "\u2014";
+  const arrotondato = Math.round(valore * 10) / 10;
+  return (Math.abs(arrotondato - Math.round(arrotondato)) < 0.05
+    ? String(Math.round(arrotondato))
+    : arrotondato.toFixed(1).replace(".", ","));
+}
+
+/* La riga dell'ordine: nome, barra, differenza dalla media, serie. */
+function rigaOrdine(doc, voce, massimo, media, fascia, scelto, onScegli) {
+  const riga = n(doc, "button", "sp-ord" + (scelto ? " on" : "") + " " + fascia);
+  riga.setAttribute("type", "button");
+  riga.setAttribute("data-distretto", voce.distretto);
+  riga.setAttribute("data-serie", String(voce.serie));
+  const nm = n(doc, "span", "sp-ordnome", voce.distretto);
+  riga.appendChild(nm);
+  const bin = n(doc, "span", "sp-ordbin");
+  const pieno = n(doc, "i");
+  pieno.style.width = massimo ? Math.round((voce.serie / massimo) * 100) + "%" : "0%";
+  bin.appendChild(pieno);
+  /* la linea della media */
+  const linea = n(doc, "span", "sp-ordmedia");
+  linea.style.left = massimo ? Math.round((media / massimo) * 100) + "%" : "0%";
+  bin.appendChild(linea);
+  riga.appendChild(bin);
+  const diff = voce.serie - media;
+  const d = n(doc, "span", "sp-orddiff", (diff > 0 ? "+" : diff < 0 ? "\u2212" : "") + numeroUno(Math.abs(diff)));
+  riga.appendChild(d);
+  riga.appendChild(n(doc, "span", "sp-ordnum", formattaNumero(voce.serie)));
+  riga.onclick = () => onScegli(voce.distretto);
+  return riga;
+}
+
 export function renderSpecializzazione(doc, contenitore, schede, opzioni) {
   if (!doc || !contenitore) return null;
   const o = opzioni && typeof opzioni === "object" ? opzioni : {};
   const quante = Number.isFinite(Number(o.quante)) && Number(o.quante) > 0 ? Math.floor(Number(o.quante)) : 8;
   const programma = String(o.programma == null ? "" : o.programma).trim();
+  const corrente = Number.isFinite(Number(o.settimanaCorrente)) && Number(o.settimanaCorrente) > 0
+    ? Number(o.settimanaCorrente) : null;
   let scelta = String(o.scheda == null ? "" : o.scheda).trim();
+  let aperto = "";
 
   const disegna = () => {
     const usate = schedeScelte(schede, scelta);
@@ -172,146 +221,168 @@ export function renderSpecializzazione(doc, contenitore, schede, opzioni) {
     contenitore.textContent = "";
 
     if (!Array.isArray(righe) || !righe.length) {
-      contenitore.appendChild(n(doc, "p", "pg-vuoto", "Nessun programma attivo: quando c'e' un programma in corso, qui si vede dove va il volume. Nessun numero inventato."));
+      contenitore.appendChild(n(doc, "p", "pg-vuoto", "Nessun programma attivo: quando c'e' un programma in corso, qui si vede chi sta davanti e chi resta indietro."));
       return null;
     }
     const calcolo = calcolaSpecializzazioneSerie(righe, { quante: quante });
     if (calcolo.vuoto) {
-      contenitore.appendChild(n(doc, "p", "pg-vuoto", "Nessun programma attivo con esercizi leggibili: le schede non portano distretti riconoscibili, la pagina non mostra numeri."));
+      const senzaDistretti = calcolo.conto && calcolo.conto.righeSenzaDistretto;
+      contenitore.appendChild(n(doc, "p", "pg-vuoto", senzaDistretti
+        ? "Niente da mettere in fila: le schede non portano distretti riconoscibili, e qui i numeri non si inventano."
+        : "Nessun programma attivo con esercizi leggibili: le schede non portano serie scritte, e qui i numeri non si inventano."));
       return calcolo;
     }
 
-    const testa = n(doc, "div", "sp-testa");
+    const media = mediaDeiDistretti(calcolo);
+    const massimo = calcolo.classifica[0].serie;
+    const sogliaAlta = Math.round(media * 1.25);
+    const sogliaBassa = Math.round(media * 0.75);
+    const fasciaDi = (v) => v >= sogliaAlta ? "spinge" : (v < sogliaBassa ? "indietro" : "in-linea");
+    if (!aperto) aperto = calcolo.classifica[0].distretto;
+
+    const wrap = n(doc, "div", "rv-wrap sp-wrap");
+
+    const testa = n(doc, "header", "rv-testa");
     const colonna = n(doc, "div");
-    colonna.appendChild(rigaScheda(doc, { programma: programma, schede: usate, scelta: scelta }));
+    colonna.appendChild(n(doc, "div", "v-occhiello", "Programmi \u00b7 Specializzazione"));
+    const titolo = n(doc, "h2");
+    titolo.appendChild(doc.createTextNode("Chi "));
+    titolo.appendChild(n(doc, "i", "", "spinge"));
+    titolo.appendChild(doc.createTextNode(" di pi\u00f9"));
+    colonna.appendChild(titolo);
+    colonna.appendChild(n(doc, "p", "v-testo",
+      "Sono gli stessi numeri dell'altra pagina, messi in fila dal pi\u00f9 allenato al meno. Qui non conta quanto lavori in tutto: conta l'ordine."));
+    const dove = n(doc, "div", "rv-contesto");
+    const chi = n(doc, "span", "", etichetta.testo);
+    chi.setAttribute("data-scheda-etichetta", "1");
+    dove.appendChild(chi);
+    dove.appendChild(n(doc, "span", "rv-viso", "\u00b7"));
+    dove.appendChild(n(doc, "span", "", "Stesse " + formattaNumero(calcolo.somma) + " serie del Riepilogo volume"));
+    const indietro = n(doc, "button", "rv-link", "\u2190 torna ai numeri");
+    indietro.setAttribute("type", "button");
+    indietro.setAttribute("data-vai-volume", "1");
+    indietro.onclick = () => { vaiAlla(doc, "riepilogo-volume"); };
+    dove.appendChild(indietro);
+    colonna.appendChild(dove);
     testa.appendChild(colonna);
-    const selettore = selettoreScheda(doc, etichetta.schede, scelta, (k) => { scelta = k; disegna(); });
-    if (selettore) testa.appendChild(selettore);
-    contenitore.appendChild(testa);
+    const selScheda = selettoreScheda(doc, etichetta.schede, scelta, (k) => { scelta = k; aperto = ""; disegna(); });
+    if (selScheda) testa.appendChild(selScheda);
+    wrap.appendChild(testa);
 
     const regola = n(doc, "p", "rv-nota");
     regola.appendChild(doc.createTextNode("La regola, una sola: "));
     regola.appendChild(n(doc, "b", "", "una serie conta una volta, sul distretto principale"));
-    regola.appendChild(doc.createTextNode(". Niente mezzi punti e niente percentuali: i numeri sono serie intere, e la media di serie a settimana \u00e8 l'unico calcolo."));
-    contenitore.appendChild(regola);
+    regola.appendChild(doc.createTextNode(". I numeri sono serie intere; l'unico calcolo \u00e8 la differenza dalla media."));
+    wrap.appendChild(regola);
 
-    const kpi = n(doc, "div", "sp-kpi");
-    kpi.appendChild(cartaKpi(doc, "In testa", calcolo.inTesta.distretto, calcolo.inTesta.serie + (calcolo.inTesta.serie === 1 ? " serie" : " serie")));
-    kpi.appendChild(cartaKpi(doc, "Serie in tutto", formattaNumero(calcolo.somma), "serie intere contate"));
-    kpi.appendChild(cartaKpi(doc, "Media settimana", testoMedia(calcolo.mediaSettimana), "serie a settimana, in media"));
-    kpi.appendChild(cartaKpi(doc, "Distretti contati", String(calcolo.classifica.length), "distretti principali"));
-    kpi.appendChild(cartaKpi(doc, "Secondari", String(calcolo.soloSecondari), "distretti coinvolti di sponda"));
-    contenitore.appendChild(kpi);
-
-    const due = n(doc, "div", "sp-due");
-
-    const cardRank = n(doc, "div", "sp-card");
-    const ch1 = n(doc, "div", "sp-ch");
-    ch1.appendChild(n(doc, "h4", "", "Classifica per serie"));
-    const sub1 = n(doc, "span", "", etichetta.testo);
-    sub1.setAttribute("data-scheda-etichetta", "1");
-    ch1.appendChild(sub1);
-    cardRank.appendChild(ch1);
-    const rank = n(doc, "div", "sp-rank");
-    calcolo.classifica.forEach((d, i) => {
-      const r = n(doc, "div", "sp-r");
-      r.setAttribute("data-d", d.distretto);
-      r.appendChild(n(doc, "span", "sp-pr", String(i + 1)));
-      const nm = n(doc, "div", "sp-nm");
-      nm.appendChild(n(doc, "b", "", d.distretto));
-      const bt = n(doc, "div", "sp-bt");
-      const barra = n(doc, "i");
-      barra.style.width = (calcolo.inTesta.serie > 0 ? (d.serie / calcolo.inTesta.serie * 100).toFixed(1) : "0") + "%";
-      bt.appendChild(barra);
-      nm.appendChild(bt);
-      r.appendChild(nm);
-      r.appendChild(n(doc, "span", "sp-v", formattaNumero(d.serie)));
-      r.appendChild(n(doc, "span", "sp-q", d.settimane.length + (d.settimane.length === 1 ? " sett." : " sett.")));
-      rank.appendChild(r);
+    /* --- l'ordine dei distretti --- */
+    const cardOrdine = n(doc, "section", "rv-card");
+    const chO = n(doc, "div", "rv-ch");
+    chO.appendChild(n(doc, "h3", "", "L'ordine dei distretti"));
+    chO.appendChild(n(doc, "span", "rv-chnota", "media: " + numeroUno(media) + " serie"));
+    cardOrdine.appendChild(chO);
+    cardOrdine.appendChild(n(doc, "p", "rv-spiega",
+      "La linea in mezzo a ogni barra \u00e8 la media di " + numeroUno(media) + " serie. Chi sta a destra spinge, chi sta a sinistra \u00e8 indietro; il numero a fianco sono le serie in pi\u00f9 o in meno."));
+    const fasce = n(doc, "div", "sp-fasce");
+    [["spinge", "spinge \u00b7 " + sogliaAlta + " o pi\u00f9"], ["in-linea", "in linea \u00b7 da " + sogliaBassa + " a " + (sogliaAlta - 1)], ["indietro", "indietro \u00b7 meno di " + sogliaBassa]]
+      .forEach(([k, t]) => { const s = n(doc, "span", "sp-fascia " + k, t); fasce.appendChild(s); });
+    cardOrdine.appendChild(fasce);
+    const lista = n(doc, "div", "sp-ordine");
+    calcolo.classifica.forEach((voce) => {
+      lista.appendChild(rigaOrdine(doc, voce, massimo, media, fasciaDi(voce.serie), voce.distretto === aperto, (nome) => { aperto = nome; disegna(); }));
     });
-    cardRank.appendChild(rank);
-    cardRank.appendChild(n(doc, "p", "rv-nota", "Conto dichiarato: una serie conta una volta, sul distretto principale dell'esercizio. Stesso conto del Riepilogo volume."));
-    due.appendChild(cardRank);
+    cardOrdine.appendChild(lista);
+    wrap.appendChild(cardOrdine);
 
-    const cardSettimane = n(doc, "div", "sp-card");
-    const ch2 = n(doc, "div", "sp-ch");
-    ch2.appendChild(n(doc, "h4", "", "Settimana per settimana"));
-    ch2.appendChild(n(doc, "span", "", "chi guida, in serie intere"));
-    cardSettimane.appendChild(ch2);
-    const focus = n(doc, "div", "sp-focus");
-    calcolo.leaders.forEach((l) => {
-      const dietro = calcolo.classifica
-        .map((d) => {
-          const c = (calcolo.conto.perDistrettoSettimana[d.distretto] || []).find((x) => x.numero === l.numero);
-          return { distretto: d.distretto, serie: c ? c.serie : 0 };
-        })
-        .sort((a, b) => b.serie - a.serie)
-        .find((x) => x.distretto !== l.distretto && x.serie > 0);
-      const riga = n(doc, "div", "sp-f");
-      riga.appendChild(n(doc, "b", "", "S" + l.numero));
-      riga.appendChild(n(doc, "em", "", l.distretto));
-      riga.appendChild(n(doc, "i", "", l.serie + " serie" + (dietro ? " \u00b7 poi " + dietro.distretto + " " + dietro.serie : "")));
-      focus.appendChild(riga);
-    });
-    if (!calcolo.leaders.length) focus.appendChild(n(doc, "p", "rv-nota", "Nessuna settimana con serie scritte."));
-    cardSettimane.appendChild(focus);
-
-    const ch3 = n(doc, "div", "sp-ch");
-    ch3.style.margin = "16px 0 8px";
-    ch3.appendChild(n(doc, "h4", "", "In chiaro"));
-    ch3.appendChild(n(doc, "span", "", "fatti, non soglie"));
-    cardSettimane.appendChild(ch3);
-    const avvisi = n(doc, "ul", "sp-avvisi");
-    const liBuono = n(doc, "li", "g");
-    liBuono.appendChild(n(doc, "b", "", calcolo.inTesta.distretto));
-    liBuono.appendChild(doc.createTextNode(" guida il blocco con " + calcolo.inTesta.serie + (calcolo.inTesta.serie === 1 ? " serie" : " serie") + " contate sul distretto principale."));
-    avvisi.appendChild(liBuono);
-    if (calcolo.soloSecondari) {
-      const li = n(doc, "li", "w");
-      li.appendChild(n(doc, "b", "", calcolo.serieSecondarie + (calcolo.serieSecondarie === 1 ? " serie" : " serie")));
-      li.appendChild(doc.createTextNode(" arrivano da distretti coinvolti come secondari (" + calcolo.secondari.map((s) => s.distretto).join(", ") + "): si contano a parte, intere."));
-      avvisi.appendChild(li);
-    } else {
-      const li = n(doc, "li");
-      li.appendChild(doc.createTextNode("Nessun distretto secondario registrato: ogni esercizio conta solo sul suo principale."));
-      avvisi.appendChild(li);
+    /* --- il distretto scelto --- */
+    const scelto = calcolo.classifica.find((d) => d.distretto === aperto) || calcolo.classifica[0];
+    if (scelto) {
+      const cardDett = n(doc, "section", "rv-card");
+      const chD = n(doc, "div", "rv-ch");
+      chD.appendChild(n(doc, "h3", "", scelto.distretto));
+      chD.appendChild(n(doc, "span", "rv-chnota", fasciaDi(scelto.serie) === "spinge" ? "spinge" : fasciaDi(scelto.serie) === "indietro" ? "indietro" : "in linea"));
+      cardDett.appendChild(chD);
+      const tre = n(doc, "div", "rv-numeri");
+      [["Serie a settimana", formattaNumero(scelto.serie), "contate sul principale"],
+       ["Differenza dalla media", (scelto.serie - media > 0 ? "+" : scelto.serie - media < 0 ? "\u2212" : "") + numeroUno(Math.abs(scelto.serie - media)), "media " + numeroUno(media)],
+       ["Serie sul totale", formattaNumero(scelto.serie) + " di " + formattaNumero(calcolo.somma), "niente percentuali"]]
+        .forEach(([et, cifra, nota]) => {
+          const c = n(doc, "div", "rv-numero");
+          c.appendChild(n(doc, "span", "rv-et", et));
+          c.appendChild(n(doc, "b", "rv-cifra", cifra));
+          c.appendChild(n(doc, "p", "rv-nota", nota));
+          tre.appendChild(c);
+        });
+      cardDett.appendChild(tre);
+      if (scelto.esercizi && scelto.esercizi.length) {
+        cardDett.appendChild(n(doc, "p", "rv-spiega", "Da dove viene: " + scelto.esercizi.slice(0, 6).join(", ") + (scelto.esercizi.length > 6 ? " e altri." : ".")));
+      }
+      wrap.appendChild(cardDett);
     }
-    cardSettimane.appendChild(avvisi);
-    due.appendChild(cardSettimane);
-    contenitore.appendChild(due);
 
-    if (calcolo.secondari.length) {
-      const cardSecondari = n(doc, "div", "sp-card");
-      const ch4 = n(doc, "div", "sp-ch");
-      ch4.appendChild(n(doc, "h4", "", "Distretti secondari"));
-      ch4.appendChild(n(doc, "span", "", "coinvolto come secondario"));
-      cardSecondari.appendChild(ch4);
-      const tab = n(doc, "table", "rv-tab");
-      const thead = n(doc, "thead");
-      const trh = n(doc, "tr");
-      trh.appendChild(n(doc, "th", "", "Distretto"));
-      trh.appendChild(n(doc, "th", "num", "Serie in cui compare"));
-      thead.appendChild(trh);
-      tab.appendChild(thead);
-      const tb = n(doc, "tbody");
-      calcolo.secondari.forEach((s) => {
-        const tr = n(doc, "tr");
-        const td = n(doc, "td");
-        td.appendChild(n(doc, "b", "", s.distretto));
-        tr.appendChild(td);
-        tr.appendChild(n(doc, "td", "num", formattaNumero(s.serie)));
-        tb.appendChild(tr);
+    /* --- quanto ti costa --- */
+    const ultimi = calcolo.classifica.slice(-3).reverse();
+    if (ultimi.length >= 2) {
+      const cardCosto = n(doc, "section", "rv-card");
+      const chC = n(doc, "div", "rv-ch");
+      chC.appendChild(n(doc, "h3", "", "Quanto ti costa"));
+      cardCosto.appendChild(chC);
+      cardCosto.appendChild(n(doc, "p", "rv-spiega",
+        "Ogni serie che dai a un distretto la togli a un altro. Questi " + (ultimi.length === 3 ? "tre" : "due") + " sono quelli che restano indietro."));
+      const ul = n(doc, "ul", "rv-aparte");
+      ultimi.forEach((d) => {
+        const li = n(doc, "li");
+        const cosa = n(doc, "span", "rv-acosa");
+        cosa.appendChild(n(doc, "b", "", d.distretto));
+        li.appendChild(cosa);
+        li.appendChild(n(doc, "span", "rv-aquanto", formattaNumero(d.serie) + " serie"));
+        ul.appendChild(li);
       });
-      tab.appendChild(tb);
-      cardSecondari.appendChild(tab);
-      contenitore.appendChild(cardSecondari);
+      cardCosto.appendChild(ul);
+      const sommaUltimi = ultimi.reduce((a, d) => a + d.serie, 0);
+      const frase = n(doc, "p", "rv-spiega");
+      frase.appendChild(doc.createTextNode("In " + ultimi.length + " distretti fai "));
+      frase.appendChild(n(doc, "b", "", formattaNumero(sommaUltimi) + " serie in tutto"));
+      frase.appendChild(doc.createTextNode(". " + calcolo.inTesta.distretto + " da soli ne fanno " + formattaNumero(calcolo.inTesta.serie) + ". Non è un errore: è una scelta. Ma è meglio saperlo."));
+      cardCosto.appendChild(frase);
+      wrap.appendChild(cardCosto);
     }
 
-    const nota = n(doc, "p", "rv-nota");
-    nota.appendChild(n(doc, "b", "", calcolo.senzaSecondari + " esercizi su " + calcolo.righeContate));
-    nota.appendChild(doc.createTextNode(" non hanno i secondari registrati: contano solo sul distretto principale. Nessun secondario a occhio."));
-    contenitore.appendChild(nota);
+    /* --- cosa non so ancora --- */
+    const cardSo = n(doc, "section", "rv-card");
+    const chSo = n(doc, "div", "rv-ch");
+    chSo.appendChild(n(doc, "h3", "", "Cosa non so ancora"));
+    chSo.appendChild(n(doc, "span", "rv-chnota", "tre cose che mancano"));
+    cardSo.appendChild(chSo);
+    const ul = n(doc, "ul", "rv-aparte");
+    const punti = [
+      corrente
+        ? "La settimana che stai facendo è la " + corrente + " di " + quante + ". Con una settimana sola non posso dire se è un ciclo o un'abitudine."
+        : "Non so quale settimana stai facendo: il programma non porta la data di inizio, quindi non ti dico «oggi sei alla S4».",
+      "Quanto vuoi che cresca ogni distretto: nel programma non c'è scritto. Questa pagina legge quello che fai, non quello che dovresti fare.",
+      "Le serie dei secondari: se un esercizio per le spalle carica anche il petto, quel lavoro qui non si vede. Sta nel Riepilogo volume, contato a parte."
+    ];
+    punti.forEach((t) => {
+      const li = n(doc, "li");
+      li.appendChild(n(doc, "span", "rv-acosa", t));
+      ul.appendChild(li);
+    });
+    cardSo.appendChild(ul);
+    wrap.appendChild(cardSo);
 
+    const ponte = n(doc, "div", "rv-ponte");
+    const p1 = n(doc, "p");
+    p1.appendChild(n(doc, "b", "", "Ti serve il numero secco?"));
+    p1.appendChild(doc.createTextNode(" Le stesse serie, con le settimane una per una, stanno nel Riepilogo volume."));
+    ponte.appendChild(p1);
+    const vai = n(doc, "button", "rv-vai", "\u2190 Torna al Riepilogo volume");
+    vai.setAttribute("type", "button");
+    vai.setAttribute("data-vai-volume", "1");
+    vai.onclick = () => { vaiAlla(doc, "riepilogo-volume"); };
+    ponte.appendChild(vai);
+    wrap.appendChild(ponte);
+
+    contenitore.appendChild(wrap);
     return calcolo;
   };
 

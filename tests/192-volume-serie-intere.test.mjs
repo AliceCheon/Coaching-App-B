@@ -105,7 +105,10 @@ test("192.3 il selettore conta la scheda scelta, e solo quella", () => {
   const dopo = box.textContent;
   assert.match(dopo, /scheda B/, "dopo il tocco non si legge più quale scheda conta: " + dopo.slice(0, 160));
   assert.equal(/Dorsali/.test(dopo), false, "con la B accesa conta ancora la A");
-  assert.match(dopo, /Serie in tutto6/, "la scheda B deve contare 6 serie: " + dopo.slice(0, 120));
+  const numero = box.querySelector('[data-numero="settimana"] .rv-cifra');
+  assert.ok(numero, "manca il numero delle serie della settimana");
+  assert.equal(String(numero.textContent || "").trim(), "6",
+    "la scheda B deve contare 6 serie nella settimana: " + String(numero.textContent || ""));
 });
 
 /* ======================================================================== */

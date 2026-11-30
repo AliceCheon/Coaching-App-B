@@ -114,7 +114,7 @@ test("140.2 se i v2 ci sono vincono loro: distretti veri, e il v1 e' dichiarato 
   renderVolume(doc, doc.querySelector("#rv"), r.schede, { quante: 8 });
   const testo = doc.querySelector("#rv").textContent;
   assert.match(testo, /3 righe lette · 0 senza nome · 0 fuori volume/);
-  assert.match(testo, /Serie per distretto/);
+  assert.match(testo, /Dove va il lavoro/);
   assert.equal(/Nessun distretto riconosciuto/.test(testo), false);
 
   /* Specializzazione: stessa fonte, stessi distretti. */

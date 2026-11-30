@@ -144,15 +144,15 @@ test("138.3 le schede con nomi veri: Volume e Specializzazione mostrano distrett
   assert.doesNotMatch(testoVolume, /Nessun distretto attribuito/);
   assert.match(testoVolume, /Dorsali/);
   assert.match(testoVolume, /Quadricipiti/);
-  assert.ok(box.querySelectorAll(".rv-hl").length >= 3, "la mappa deve avere le righe dei distretti");
+  assert.ok(box.querySelectorAll(".rv-barra").length >= 3, "le barre devono avere una riga per distretto");
 
   const sp = documento.querySelector("#sp-corpo");
   renderSpecializzazione(documento, sp, [schedaVera], { quante: 8 });
   const testoSp = sp.textContent;
   assert.doesNotMatch(testoSp, /distretti riconoscibili/);
-  assert.ok(sp.querySelectorAll(".sp-r").length >= 3, "la classifica deve avere i distretti");
-  const kpi = [...sp.querySelectorAll(".sp-k b")].map((x) => x.textContent);
-  assert.ok(kpi.length >= 5);
+  assert.ok(sp.querySelectorAll(".sp-ord").length >= 3, "la classifica deve avere i distretti");
+  const kpi = [...sp.querySelectorAll(".rv-numero .rv-cifra")].map((x) => x.textContent);
+  assert.ok(kpi.length >= 3);
   assert.ok(kpi.every((v) => v && v !== "—"), "nessun KPI a trattino: i numeri sono veri");
 });
 
@@ -169,11 +169,11 @@ test("138.4 una riga davvero sconosciuta resta dichiarata e non dà punti", () =
   const documento = doc();
   const sp = documento.querySelector("#sp-corpo");
   renderSpecializzazione(documento, sp, [schedaIgnota], { quante: 8 });
-  assert.match(sp.textContent, /le schede non portano distretti riconoscibili/);
+  assert.match(sp.textContent, /non portano distretti riconoscibili/);
 
   const box = documento.querySelector("#rv-vivo");
   renderVolume(documento, box, [schedaIgnota], { quante: 8 });
-  assert.match(box.textContent, /nessun distretto attribuito/i);
+  assert.match(box.textContent, /nessun distretto riconosciuto/i);
 
   /* e la carta RED-S non inventa articolazioni per lo stesso nome */
   const art = articolazioniDi("Esercizio Inventato 3000");

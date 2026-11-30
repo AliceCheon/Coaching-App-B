@@ -1409,12 +1409,15 @@ export async function avvia(doc, win) {
      * arriva qui, e la scheda la sceglie il selettore (o resta «tutte»). */
     renderVolume(doc, doc.querySelector("#rv-vivo"), rp.schede, {
       quante: 8,
-      programma: rp.profilo && rp.profilo.presente ? nomePulito(rp.profilo.nome) : ""
+      programma: rp.profilo && rp.profilo.presente ? nomePulito(rp.profilo.nome) : "",
+      /* Passo 44 — la settimana che sta facendo: la stessa della Dashboard. */
+      settimanaCorrente: settimanaBlocco && settimanaBlocco.numero ? settimanaBlocco.numero : null
     });
     /* B.14k: la Specializzazione conta dal programma attivo, stessa regola del Riepilogo volume. */
     renderSpecializzazione(doc, doc.querySelector("#sp-corpo"), rp.schede, {
       quante: 8,
-      programma: rp.profilo && rp.profilo.presente ? nomePulito(rp.profilo.nome) : ""
+      programma: rp.profilo && rp.profilo.presente ? nomePulito(rp.profilo.nome) : "",
+      settimanaCorrente: settimanaBlocco && settimanaBlocco.numero ? settimanaBlocco.numero : null
     });
     notaLogbook(doc, lb);
     /* Passo 23 — i tre numeri che erano scritti a mano. */

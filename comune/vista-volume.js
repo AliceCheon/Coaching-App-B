@@ -26,91 +26,6 @@ function n(doc, tag, classe, testo) {
   return e;
 }
 
-function cartaKpi(doc, etichetta, valore, sotto) {
-  const k = n(doc, "div", "rv-k");
-  k.appendChild(n(doc, "span", "", etichetta));
-  k.appendChild(n(doc, "b", "", valore));
-  if (sotto) k.appendChild(n(doc, "em", "", sotto));
-  return k;
-}
-
-function tabella(doc, intestazioni, righe) {
-  const t = n(doc, "table", "rv-tab");
-  const thead = n(doc, "thead");
-  const trh = n(doc, "tr");
-  intestazioni.forEach((voce, i) => trh.appendChild(n(doc, "th", i ? "num" : "", voce)));
-  thead.appendChild(trh);
-  t.appendChild(thead);
-  const tb = n(doc, "tbody");
-  righe.forEach((celle) => {
-    const tr = n(doc, "tr");
-    celle.forEach((voce, i) => {
-      const td = n(doc, "td", i ? "num" : "");
-      if (i === 0) td.appendChild(n(doc, "b", "", voce));
-      else td.textContent = String(voce);
-      tr.appendChild(td);
-    });
-    tb.appendChild(tr);
-  });
-  t.appendChild(tb);
-  return t;
-}
-
-function numeroOTrattino(valore) {
-  return valore == null ? "\u2014" : formattaNumero(valore);
-}
-
-/* La settimana 0 non e' «S0»: e' il secchio di chi la settimana non la porta. */
-function nomeSettimana(numero) {
-  return numero > 0 ? "S" + numero : "senza sett.";
-}
-
-/* La scala dei colori della mappa: rosa con trasparenza crescente, cosi' legge
- * bene sia sul tema scuro sia su quello chiaro. */
-function tintaPeso(quota) {
-  const q = Math.max(0, Math.min(1, Number(quota) || 0));
-  if (q === 0) return "transparent";
-  const alpha = (0.10 + q * 0.55).toFixed(2);
-  return "rgba(255,79,163," + alpha + ")";
-}
-
-/* Mappa distretto x settimana: una riga per distretto, una colonna per
- * settimana, il numero di serie dentro la cella, il totale a fine riga. */
-function mappaSettimane(doc, conto, quante) {
-  const distretti = conto.distretti.map((d) => d.distretto);
-  const settimane = [];
-  for (let w = 1; w <= quante; w += 1) settimane.push(w);
-  const griglia = n(doc, "div", "rv-heat");
-  griglia.appendChild(n(doc, "div"));
-  settimane.forEach((w) => griglia.appendChild(n(doc, "div", "rv-hh", "S" + w)));
-  griglia.appendChild(n(doc, "div", "rv-hh", "Totale"));
-
-  let massimo = 0;
-  distretti.forEach((d) => {
-    const per = conto.perDistrettoSettimana[d] || [];
-    per.forEach((c) => { if (c.serie > massimo) massimo = c.serie; });
-  });
-  if (!massimo) massimo = 1;
-
-  distretti.forEach((d) => {
-    griglia.appendChild(n(doc, "div", "rv-hl", d));
-    const per = conto.perDistrettoSettimana[d] || [];
-    const perNumero = Object.create(null);
-    per.forEach((c) => { perNumero[c.numero] = c; });
-    settimane.forEach((w) => {
-      const c = perNumero[w];
-      const v = c ? c.serie : 0;
-      const cella = n(doc, "div", "rv-hc" + (v ? "" : " vuoto"), v ? formattaNumero(v) : "\u2014");
-      cella.style.background = tintaPeso(v / massimo);
-      cella.title = d + " \u00b7 S" + w + " \u00b7 " + (v ? v + (v === 1 ? " serie" : " serie") : "niente di scritto");
-      griglia.appendChild(cella);
-    });
-    const riga = conto.distretti.find((x) => x.distretto === d);
-    griglia.appendChild(n(doc, "div", "rv-ht", riga ? formattaNumero(riga.serie) : "\u2014"));
-  });
-  return griglia;
-}
-
 /* La riga «su cosa sto contando»: nome del programma e schede (o la scheda
  * scelta). La stessa dicitura va in testa alla carta dei distretti. */
 function rigaScheda(doc, opzioni) {
@@ -149,13 +64,100 @@ export const FRASI_VUOTO_VOLUME = Object.freeze({
   nienteMappa: "Niente da disegnare: nessun distretto attribuito."
 });
 
+/* ---------------------------------------------------------------------------
+ * PASSO 44 (30/11/2026) — il disegno del mockup di Alice.
+ * Una pagina, una domanda: QUANTO e DOVE. La distribuzione settimana per
+ * settimana sta in testa (selettore S1…S8), i distretti sono barre, i
+ * secondari restano a parte. L'ordine dei distretti è nell'altra pagina.
+ * ------------------------------------------------------------------------- */
+
+function barra(doc, nome, serie, massimo) {
+  const riga = n(doc, "div", "rv-barra");
+  riga.setAttribute("data-barra", nome);
+  riga.setAttribute("data-serie", String(serie));
+  riga.appendChild(n(doc, "span", "rv-bnome", nome));
+  const binario = n(doc, "div", "rv-bin");
+  const pieno = n(doc, "i");
+  pieno.style.width = massimo > 0 ? Math.round((serie / massimo) * 100) + "%" : "0%";
+  binario.appendChild(pieno);
+  riga.appendChild(binario);
+  const q = n(doc, "span", "rv-bnum");
+  q.appendChild(n(doc, "b", "", formattaNumero(serie)));
+  q.appendChild(n(doc, "span", "", serie === 1 ? "serie" : "serie"));
+  riga.appendChild(q);
+  return riga;
+}
+
+function colonneSettimane(doc, conto, quante, corrente) {
+  const box = n(doc, "div", "rv-colonne");
+  const per = Object.create(null);
+  (conto.settimane || []).forEach((s) => { per[s.numero] = s.serie; });
+  let massimo = 0;
+  for (let w = 1; w <= quante; w += 1) if ((per[w] || 0) > massimo) massimo = per[w] || 0;
+  if (!massimo) massimo = 1;
+  for (let w = 1; w <= quante; w += 1) {
+    const v = per[w] || 0;
+    const col = n(doc, "div", "rv-col" + (corrente === w ? " oggi" : ""));
+    col.setAttribute("data-col", "S" + w);
+    col.setAttribute("data-serie", String(v));
+    col.appendChild(n(doc, "span", "rv-colval", v ? formattaNumero(v) : "\u2014"));
+    const torre = n(doc, "div", "rv-coltorre");
+    const pieno = n(doc, "i");
+    pieno.style.height = v ? Math.max(6, Math.round((v / massimo) * 100)) + "%" : "0%";
+    torre.appendChild(pieno);
+    col.appendChild(torre);
+    col.appendChild(n(doc, "span", "rv-colet", "S" + w));
+    col.title = "S" + w + " \u00b7 " + (v ? v + " serie" : "niente di scritto");
+    box.appendChild(col);
+  }
+  return box;
+}
+
+/* Il selettore di settimana: S1…S8 + «Tutte». Dice sempre qual è scelta. */
+function selettoreSettimana(doc, quante, scelta, onScegli) {
+  const box = n(doc, "div", "rv-seg rv-seg-sett");
+  box.setAttribute("role", "group");
+  box.setAttribute("aria-label", "settimana da mostrare");
+  box.setAttribute("data-scelta-settimana", "1");
+  const voci = [{ chiave: 0, testo: "Tutte" }];
+  for (let w = 1; w <= quante; w += 1) voci.push({ chiave: w, testo: "S" + w });
+  voci.forEach((v) => {
+    const b = n(doc, "button", scelta === v.chiave ? "on" : "", v.testo);
+    b.setAttribute("type", "button");
+    b.setAttribute("data-settimana", String(v.chiave));
+    if (scelta === v.chiave) b.setAttribute("aria-pressed", "true");
+    b.onclick = () => { if (scelta !== v.chiave) onScegli(v.chiave); };
+    box.appendChild(b);
+  });
+  return box;
+}
+
+function vaiAlla(doc, id) {
+  const w = doc && doc.defaultView;
+  if (w && typeof w.BDVAI === "function") { w.BDVAI(id); return true; }
+  return false;
+}
+
+/* I conteggi delle righe: una riga sola, sempre la stessa, in fondo. */
+function rigaConteggi(doc, conto) {
+  const nota = n(doc, "p", "rv-nota");
+  nota.appendChild(n(doc, "b", "", conto.righeLette + " righe lette"));
+  nota.appendChild(doc.createTextNode(" \u00b7 " + conto.righeSenzaNome + " senza nome \u00b7 "
+    + conto.fuoriVolume + " fuori volume \u00b7 " + conto.righeContate + " contate."));
+  return nota;
+}
+
 export function renderVolume(doc, contenitore, schede, opzioni) {
   if (!doc || !contenitore) return null;
   const o = opzioni && typeof opzioni === "object" ? opzioni : {};
   const quante = Number.isFinite(Number(o.quante)) && Number(o.quante) > 0 ? Math.floor(Number(o.quante)) : 8;
   const programma = String(o.programma == null ? "" : o.programma).trim();
-  /* `let`: il selettore cambia la scheda da contare e la pagina si rifà. */
+  const corrente = Number.isFinite(Number(o.settimanaCorrente)) && Number(o.settimanaCorrente) > 0
+    ? Number(o.settimanaCorrente) : null;
   let scelta = String(o.scheda == null ? "" : o.scheda).trim();
+  /* La settimana mostrata: quella corrente se il programma la dichiara,
+   * altrimenti l'ultima con serie scritte, altrimenti la prima. */
+  let settimana = corrente;
 
   const disegna = () => {
     const usate = schedeScelte(schede, scelta);
@@ -165,47 +167,40 @@ export function renderVolume(doc, contenitore, schede, opzioni) {
     const conto = contaSerieIntere(righe, { quante: quante });
     contenitore.textContent = "";
 
-    const testa = n(doc, "div", "rv-testa");
+    if (settimana == null) {
+      const conSerie = (conto.settimane || []).filter((s) => s.serie > 0);
+      settimana = conSerie.length ? conSerie[conSerie.length - 1].numero : 1;
+    }
+
+    const wrap = n(doc, "div", "rv-wrap");
+    const testa = n(doc, "header", "rv-testa");
     const colonna = n(doc, "div");
     colonna.appendChild(n(doc, "div", "v-occhiello", "Programmi \u00b7 Riepilogo volume"));
     const titolo = n(doc, "h2");
-    titolo.appendChild(doc.createTextNode("Quanto lavoro, "));
-    titolo.appendChild(n(doc, "i", "", "dove"));
+    titolo.appendChild(doc.createTextNode("Quanto "));
+    titolo.appendChild(n(doc, "i", "", "lavoro"));
+    titolo.appendChild(doc.createTextNode(" fai"));
     colonna.appendChild(titolo);
-    colonna.appendChild(rigaScheda(doc, { programma: programma, schede: usate, scelta: scelta }));
-    colonna.appendChild(n(doc, "p", "v-testo", "Il volume programmato: le serie scritte nella scheda, per distretto e per settimana. L'eseguito si legge nell'Overview atleta, dove sta il Logbook."));
+    colonna.appendChild(n(doc, "p", "v-testo",
+      "Le serie che fai in una settimana, distretto per distretto. Conti interi: una serie vale una volta sola, sul distretto principale."));
+    const dove = n(doc, "div", "rv-contesto");
+    const chi = n(doc, "span", "", etichetta.testo);
+    chi.setAttribute("data-scheda-etichetta", "1");
+    dove.appendChild(chi);
+    dove.appendChild(n(doc, "span", "rv-viso", "\u00b7"));
+    dove.appendChild(n(doc, "span", "", corrente
+      ? "Settimana " + corrente
+      : "Settimana corrente non registrata: guarda quella che scegli"));
+    const via = n(doc, "button", "rv-link", "vedi l'ordine dei distretti \u2192");
+    via.setAttribute("type", "button");
+    via.setAttribute("data-vai-specializzazione", "1");
+    via.onclick = () => { vaiAlla(doc, "specializzazione"); };
+    dove.appendChild(via);
+    colonna.appendChild(dove);
     testa.appendChild(colonna);
-    const selettore = selettoreScheda(doc, etichetta.schede, scelta, (k) => { scelta = k; disegna(); });
-    if (selettore) testa.appendChild(selettore);
-    contenitore.appendChild(testa);
-
-    const regola = n(doc, "p", "rv-nota");
-    regola.appendChild(doc.createTextNode("La regola, una sola: "));
-    regola.appendChild(n(doc, "b", "", "una serie conta una volta, sul distretto principale"));
-    regola.appendChild(doc.createTextNode(". Niente mezzi punti e niente decimali: i totali sono serie intere. L'unico numero calcolato \u00e8 la media di serie a settimana. I distretti secondari si contano a parte, interi."));
-    contenitore.appendChild(regola);
-
-    const kpi = n(doc, "div", "rv-kpi");
-    kpi.appendChild(cartaKpi(doc, "Serie in tutto", numeroOTrattino(conto.totale.serie), "serie intere contate"));
-    kpi.appendChild(cartaKpi(doc, "Media settimana", testoMedia(conto.mediaSettimana), "serie a settimana, in media"));
-    kpi.appendChild(cartaKpi(doc, "Settimane contate", String(conto.settimaneContate), conto.settimaneContate === 1 ? "settimana con serie" : "settimane con serie"));
-    kpi.appendChild(cartaKpi(
-      doc, "Settimana pi\u00f9 carica",
-      conto.piuSettimana ? "S" + conto.piuSettimana.numero : "\u2014",
-      conto.piuSettimana ? conto.piuSettimana.serie + " serie" : "nessuna serie scritta"
-    ));
-    kpi.appendChild(cartaKpi(
-      doc, "Distretto in testa",
-      conto.distretti.length ? conto.distretti[0].distretto : "\u2014",
-      conto.distretti.length ? conto.distretti[0].serie + " serie" : "nessun distretto"
-    ));
-    contenitore.appendChild(kpi);
-
-    const conteggi = n(doc, "p", "rv-nota");
-    conteggi.appendChild(n(doc, "b", "", conto.righeLette + " righe lette"));
-    conteggi.appendChild(doc.createTextNode(" \u00b7 " + conto.righeSenzaNome + " senza nome \u00b7 "
-      + conto.fuoriVolume + " fuori volume \u00b7 " + conto.righeContate + " contate"));
-    contenitore.appendChild(conteggi);
+    const selScheda = selettoreScheda(doc, etichetta.schede, scelta, (k) => { scelta = k; disegna(); });
+    if (selScheda) testa.appendChild(selScheda);
+    wrap.appendChild(testa);
 
     if (!conto.righeUtili) {
       const frase = conto.righeSenzaNome
@@ -213,79 +208,147 @@ export function renderVolume(doc, contenitore, schede, opzioni) {
           + (conto.righeSenzaNome === 1 ? " riga letta non porta" : " righe lette non portano")
           + " il nome dell'esercizio, e senza nome il distretto non si riconosce. Il conto non lo inventa."
         : FRASI_VUOTO_VOLUME.nessunaRiga;
-      contenitore.appendChild(n(doc, "p", "pg-vuoto", frase));
+      wrap.appendChild(n(doc, "p", "pg-vuoto", frase));
+      wrap.appendChild(rigaConteggi(doc, conto));
+      contenitore.appendChild(wrap);
       return conto;
     }
 
-    const cardDistretti = n(doc, "div", "rv-card");
-    const ch1 = n(doc, "div", "rv-ch");
-    ch1.appendChild(n(doc, "h4", "", "Serie per distretto"));
-    const sub1 = n(doc, "span", "", etichetta.testo);
-    sub1.setAttribute("data-scheda-etichetta", "1");
-    ch1.appendChild(sub1);
-    cardDistretti.appendChild(ch1);
-    if (!conto.distretti.length) {
-      const frase = conto.righeSenzaSettimane
-        ? FRASI_VUOTO_VOLUME.nessunaSettimana
-        : FRASI_VUOTO_VOLUME.nessunDistretto;
-      cardDistretti.appendChild(n(doc, "p", "pg-vuoto", frase));
+    /* --- i tre numeri --- */
+    const perSettimana = Object.create(null);
+    (conto.settimane || []).forEach((s) => { perSettimana[s.numero] = s.serie; });
+    const serieSettimana = settimana ? (perSettimana[settimana] || 0) : conto.totale.serie;
+    const distrettiConSerie = conto.distretti.filter((d) => d.serie > 0).length;
+    const numeri = n(doc, "div", "rv-numeri");
+    const uno = n(doc, "div", "rv-numero");
+    uno.setAttribute("data-numero", "settimana");
+    uno.appendChild(n(doc, "span", "rv-et", settimana ? "Serie in S" + settimana : "Serie in tutto"));
+    uno.appendChild(n(doc, "b", "rv-cifra", formattaNumero(serieSettimana)));
+    uno.appendChild(n(doc, "p", "rv-nota", settimana
+      ? "Tutte le serie della settimana " + settimana + ", sommate."
+      : "Tutte le serie del blocco, sommate."));
+    numeri.appendChild(uno);
+    const due = n(doc, "div", "rv-numero");
+    due.setAttribute("data-numero", "media");
+    due.appendChild(n(doc, "span", "rv-et", "Media per distretto"));
+    due.appendChild(n(doc, "b", "rv-cifra", distrettiConSerie
+      ? (Math.round((serieSettimana / distrettiConSerie) * 10) / 10).toString().replace(".", ",")
+      : "\u2014"));
+    due.appendChild(n(doc, "p", "rv-nota", distrettiConSerie
+      ? formattaNumero(serieSettimana) + " serie divise in " + distrettiConSerie + " distretti."
+      : "Nessun distretto da dividere."));
+    numeri.appendChild(due);
+    const tre = n(doc, "div", "rv-numero");
+    tre.setAttribute("data-numero", "distretti");
+    tre.appendChild(n(doc, "span", "rv-et", "Distretti allenati"));
+    tre.appendChild(n(doc, "b", "rv-cifra", distrettiConSerie + " su " + conto.distretti.length));
+    tre.appendChild(n(doc, "p", "rv-nota", distrettiConSerie === conto.distretti.length
+      ? "Nessuno a zero."
+      : (conto.distretti.length - distrettiConSerie) + (conto.distretti.length - distrettiConSerie === 1 ? " distretto a zero." : " distretti a zero.")));
+    numeri.appendChild(tre);
+    wrap.appendChild(numeri);
+
+    /* --- dove va il lavoro --- */
+    const cardBarre = n(doc, "section", "rv-card");
+    const chB = n(doc, "div", "rv-ch");
+    chB.appendChild(n(doc, "h3", "", "Dove va il lavoro"));
+    cardBarre.appendChild(chB);
+    cardBarre.appendChild(n(doc, "p", "rv-spiega", settimana
+      ? "Una barra per distretto: le serie di quella settimana, contate sul distretto principale dell'esercizio."
+      : "Una barra per distretto: tutte le serie del blocco, contate sul distretto principale dell'esercizio."));
+    const rigaSel = n(doc, "div", "rv-selriga");
+    rigaSel.appendChild(selettoreSettimana(doc, quante, settimana, (w) => { settimana = w; disegna(); }));
+    cardBarre.appendChild(rigaSel);
+    const valori = conto.distretti.map((d) => {
+      if (!settimana) return d.serie;
+      const c = (d.settimane || []).find((x) => x.numero === settimana);
+      return c ? c.serie : 0;
+    });
+    let massimo = 0;
+    valori.forEach((v) => { if (v > massimo) massimo = v; });
+    if (conto.distretti.length) {
+      conto.distretti.forEach((d, idx) => {
+        const riga = barra(doc, d.distretto, valori[idx], massimo);
+        const c = settimana ? (d.settimane || []).find((x) => x.numero === settimana) : null;
+        const nomi = c && Array.isArray(c.esercizi) ? c.esercizi : (d.esercizi || []);
+        riga.title = d.distretto + (settimana ? " \u00b7 S" + settimana : " \u00b7 tutte le settimane")
+          + ": " + valori[idx] + " serie" + (nomi.length ? " \u2014 " + nomi.join(" + ") : "");
+        cardBarre.appendChild(riga);
+      });
+      const asse = n(doc, "div", "rv-asse");
+      asse.appendChild(n(doc, "span", "", "0"));
+      asse.appendChild(n(doc, "span", "", formattaNumero(massimo) + " serie"));
+      cardBarre.appendChild(asse);
     } else {
-      cardDistretti.appendChild(tabella(
-        doc,
-        ["Distretto", "Serie", "Settimane"],
-        conto.distretti.map((d) => [
-          d.distretto,
-          formattaNumero(d.serie),
-          String(d.settimane.length)
-        ])
-      ));
+      cardBarre.appendChild(n(doc, "p", "pg-vuoto", conto.righeSenzaSettimane
+        ? FRASI_VUOTO_VOLUME.nessunaSettimana
+        : FRASI_VUOTO_VOLUME.nessunDistretto));
     }
-    contenitore.appendChild(cardDistretti);
+    wrap.appendChild(cardBarre);
 
-    const cardMappa = n(doc, "div", "rv-card");
-    const ch2 = n(doc, "div", "rv-ch");
-    ch2.appendChild(n(doc, "h4", "", "Mappa settimana \u00d7 distretto"));
-    ch2.appendChild(n(doc, "span", "", "serie scritte, distretto principale"));
-    cardMappa.appendChild(ch2);
-    if (conto.distretti.length) cardMappa.appendChild(mappaSettimane(doc, conto, quante));
-    else cardMappa.appendChild(n(doc, "p", "pg-vuoto", FRASI_VUOTO_VOLUME.nienteMappa));
-    contenitore.appendChild(cardMappa);
+    /* --- settimana per settimana --- */
+    const cardSett = n(doc, "section", "rv-card");
+    const chS = n(doc, "div", "rv-ch");
+    chS.appendChild(n(doc, "h3", "", "Settimana per settimana"));
+    chS.appendChild(n(doc, "span", "rv-chnota", corrente ? "la S" + corrente + " è quella che stai facendo" : "le settimane non scritte restano vuote"));
+    cardSett.appendChild(chS);
+    cardSett.appendChild(colonneSettimane(doc, conto, quante, corrente));
+    const prime = (conto.settimane || []).filter((s) => s.serie > 0);
+    if (prime.length > 1) {
+      const da = prime[0];
+      const a = prime[prime.length - 1];
+      const diff = a.serie - da.serie;
+      const frase = n(doc, "p", "rv-spiega");
+      frase.appendChild(doc.createTextNode("Da S" + da.numero + " a S" + a.numero + " passi da "));
+      frase.appendChild(n(doc, "b", "", formattaNumero(da.serie) + " a " + formattaNumero(a.serie) + " serie"));
+      frase.appendChild(doc.createTextNode(diff === 0
+        ? ": uguale, il carico non sale."
+        : (diff > 0 ? ": " + formattaNumero(diff) + " in più." : ": " + formattaNumero(-diff) + " in meno.")));
+      cardSett.appendChild(frase);
+    }
+    wrap.appendChild(cardSett);
 
-    const cardSettimane = n(doc, "div", "rv-card");
-    const ch3 = n(doc, "div", "rv-ch");
-    ch3.appendChild(n(doc, "h4", "", "Settimana per settimana"));
-    ch3.appendChild(n(doc, "span", "", "le settimane non scritte restano vuote"));
-    cardSettimane.appendChild(ch3);
-    cardSettimane.appendChild(tabella(
-      doc,
-      ["Sett.", "Serie"],
-      conto.settimane.map((s) => [
-        nomeSettimana(s.numero),
-        s.serie > 0 ? formattaNumero(s.serie) : "\u2014"
-      ])
-    ));
-    contenitore.appendChild(cardSettimane);
-
+    /* --- contate a parte --- */
     if (conto.secondari.length) {
-      const cardSecondari = n(doc, "div", "rv-card");
-      const ch4 = n(doc, "div", "rv-ch");
-      ch4.appendChild(n(doc, "h4", "", "Distretti secondari"));
-      ch4.appendChild(n(doc, "span", "", "coinvolto come secondario"));
-      cardSecondari.appendChild(ch4);
-      cardSecondari.appendChild(n(doc, "p", "rv-nota", "Queste serie non si sommano ai totali qui sopra: sono le serie in cui il distretto compare coinvolto come secondario, contate intere (mai mezze)."));
-      cardSecondari.appendChild(tabella(
-        doc,
-        ["Distretto", "Serie in cui compare"],
-        conto.secondari.map((s) => [s.distretto, formattaNumero(s.serie)])
-      ));
-      contenitore.appendChild(cardSecondari);
+      const cardSec = n(doc, "section", "rv-card");
+      const chSec = n(doc, "div", "rv-ch");
+      chSec.appendChild(n(doc, "h3", "", "Contate a parte"));
+      cardSec.appendChild(chSec);
+      cardSec.appendChild(n(doc, "p", "rv-spiega",
+        "Quando un esercizio lavora anche un altro muscolo, quelle serie non entrano nel conteggio principale: stanno qui, intere e separate. Così il numero di sopra resta pulito."));
+      const lista = n(doc, "ul", "rv-aparte");
+      conto.secondari.forEach((s) => {
+        const li = n(doc, "li");
+        const cosa = n(doc, "span", "rv-acosa");
+        cosa.appendChild(n(doc, "b", "", s.distretto));
+        if (s.esercizi && s.esercizi.length) cosa.appendChild(doc.createTextNode(" \u2014 " + s.esercizi.slice(0, 3).join(", ")));
+        li.appendChild(cosa);
+        li.appendChild(n(doc, "span", "rv-aquanto", "+" + formattaNumero(s.serie) + " serie"));
+        lista.appendChild(li);
+      });
+      cardSec.appendChild(lista);
+      cardSec.appendChild(n(doc, "p", "rv-spiega",
+        conto.righeSenzaSecondari
+          ? "Il resto degli esercizi non ha i muscoli secondari scritti nella scheda. Non li ho messi a occhio: quelli mancano e basta."
+          : "Tutti gli esercizi hanno i muscoli secondari scritti nella scheda."));
+      wrap.appendChild(cardSec);
     }
 
-    const nota = n(doc, "p", "rv-nota");
-    nota.appendChild(n(doc, "b", "", conto.righeSenzaSecondari + " esercizi su " + conto.righeContate));
-    nota.appendChild(doc.createTextNode(" non hanno i secondari registrati: non compaiono fra i distretti secondari. Il conto non li inventa."));
-    contenitore.appendChild(nota);
+    const ponte = n(doc, "div", "rv-ponte");
+    const p1 = n(doc, "p");
+    p1.appendChild(n(doc, "b", "", "Il totale è questo."));
+    p1.appendChild(doc.createTextNode(" Se vuoi sapere chi sta davanti e chi resta indietro, c'è l'altra pagina."));
+    ponte.appendChild(p1);
+    const vai = n(doc, "button", "rv-vai", "Vai a Specializzazione \u2192");
+    vai.setAttribute("type", "button");
+    vai.setAttribute("data-vai-specializzazione", "1");
+    vai.onclick = () => { vaiAlla(doc, "specializzazione"); };
+    ponte.appendChild(vai);
+    wrap.appendChild(ponte);
 
+    wrap.appendChild(rigaConteggi(doc, conto));
+
+    contenitore.appendChild(wrap);
     return conto;
   };
 

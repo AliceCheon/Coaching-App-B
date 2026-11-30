@@ -22,7 +22,16 @@ import { contaNelVolume } from "./tecniche-b.js";
 import { settimaneDellaRiga, serieNellaSettimana, CAMPI_VOLUME } from "./volume-b.js";
 
 function cella() {
-  return { serie: 0 };
+  return { serie: 0, esercizi: [] };
+}
+
+/* Il nome dell'esercizio che porta le serie: serve a dire «da dove viene» un
+ * numero (Alice, 30/11: «mi sa che dà numeri a caso» → la pagina deve mostrare
+ * come nasce il numero). */
+function nomeRiga(riga, padre) {
+  const suo = testoCampo(primoCampoNome(riga));
+  if (suo) return suo;
+  return padre ? testoCampo(primoCampoNome(padre)) : "";
 }
 
 /* Un numero intero: le serie si contano intere. Una mezza serie scritta per
@@ -112,10 +121,13 @@ export function contaSerieIntere(righe, opzioni) {
       const n = numeroSettimana(grezza, k);
       if (!settimane[n]) settimane[n] = cella();
       settimane[n].serie += serie;
+      const nome = nomeRiga(riga, padre);
       const c = cellaDistretto(principale);
       c.serie += serie;
+      if (nome && c.esercizi.indexOf(nome) === -1) c.esercizi.push(nome);
       if (!mappa[principale][n]) mappa[principale][n] = cella();
       mappa[principale][n].serie += serie;
+      if (nome && mappa[principale][n].esercizi.indexOf(nome) === -1) mappa[principale][n].esercizi.push(nome);
       totale.serie += serie;
       /* I secondari: interi, una volta per distretto nella stessa riga. */
       const visti = Object.create(null);
@@ -141,8 +153,9 @@ export function contaSerieIntere(righe, opzioni) {
   const elencoDistretti = Object.keys(distretti).map((d) => ({
     distretto: d,
     serie: distretti[d].serie,
+    esercizi: distretti[d].esercizi.slice(),
     settimane: Object.keys(mappa[d]).map(Number).sort((a, b) => a - b)
-      .map((n) => ({ numero: n, serie: mappa[d][n].serie }))
+      .map((n) => ({ numero: n, serie: mappa[d][n].serie, esercizi: mappa[d][n].esercizi.slice() }))
   })).sort((a, b) => b.serie - a.serie || a.distretto.localeCompare(b.distretto, "it"));
 
   const perDistrettoSettimana = Object.create(null);
