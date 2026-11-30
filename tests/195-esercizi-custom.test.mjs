@@ -50,6 +50,8 @@ test("195.3 nel DOM: la cella del distretto cambia e la riga custom compare in c
   const dopo = corpo.querySelector('tr[data-n="leg extension"]');
   assert.equal(dopo.getAttribute("data-g"), "Glutei");
   assert.equal(dopo.querySelector(".db-dist").textContent, "Glutei");
+  assert.match(dopo.getAttribute("data-dett") || "", /distretto Glutei/, "il pannello della riga deve dire il distretto nuovo");
+  assert.doesNotMatch(dopo.getAttribute("data-dett") || "", /distretto Quadricipiti/, "il pannello non deve restare indietro");
   const custom = corpo.querySelector('tr[data-custom="1"]');
   assert.ok(custom, "manca la riga custom");
   assert.match(custom.textContent, /Curl cavo nuovo/);

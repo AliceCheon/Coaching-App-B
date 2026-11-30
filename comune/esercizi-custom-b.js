@@ -138,8 +138,19 @@ export function applicaEserciziAlDom(doc, preferenze) {
     const chiave = chiaveEsercizio(nome);
     const nuova = categorie[chiave];
     if (!nuova) return;
-    if (tr.getAttribute("data-g") === nuova) return;
+    const vecchia = tr.getAttribute("data-g") || "";
+    if (vecchia === nuova) return;
     tr.setAttribute("data-g", nuova);
+    /* Il pannello che si apre cliccando la riga legge `data-dett`, che porta
+     * il distretto scritto dentro: senza riscriverlo, la riga diceva «Glutei»
+     * e il pannello continuava a dire «Quadricipiti» (30/11/2026). */
+    const dett = tr.getAttribute("data-dett");
+    if (dett && vecchia) {
+      const cambiata = dett
+        .split("distretto " + vecchia).join("distretto " + nuova)
+        .split("Diretto: " + vecchia).join("Diretto: " + nuova);
+      if (cambiata !== dett) tr.setAttribute("data-dett", cambiata);
+    }
     tr.setAttribute("data-dist", nuova.toLowerCase());
     const cella = tr.querySelector("td .db-dist");
     if (cella) cella.textContent = nuova;
