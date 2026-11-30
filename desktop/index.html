@@ -3719,11 +3719,12 @@ document.addEventListener('DOMContentLoaded',function(){
 .rv-vai{background:linear-gradient(135deg,#FF4FA3,#A855F7);border:0;color:#fff;font-family:inherit;font-size:12px;font-weight:900;padding:9px 15px;border-radius:10px;cursor:pointer}
 .rv-vai:hover{filter:brightness(1.06)}
 /* PASSO 45 — la curva di forza: una linea, i punti, gli assi. */
-.cv-tela{height:190px;margin:8px 0 12px}
-.cv-grafico{display:block;width:100%;height:100%;overflow:visible}
-.cv-area{fill:rgba(255,79,163,.14)}
-.cv-linea{fill:none;stroke:#A855F7;stroke-width:1.1;stroke-linejoin:round;stroke-linecap:round}
-.cv-punto{fill:#FF4FA3;stroke:var(--surface);stroke-width:.4}
+.cv-tela{margin:10px 0 14px}
+.cv-grafico{display:block;width:100%;height:auto;aspect-ratio:1000/260}
+.cv-griglia{stroke:var(--linea);stroke-width:1;stroke-dasharray:4 5;opacity:.7}
+.cv-asse{fill:var(--fioco);font-family:'JetBrains Mono',monospace;font-size:11px}
+.cv-linea{fill:none;stroke:#A855F7;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.cv-punto{fill:#FF4FA3;stroke:var(--surface);stroke-width:1.5}
 .cv-tab{margin-top:6px;max-width:660px}
 #pag-curve-forza .rv-seg{flex-wrap:wrap;margin:2px 0 10px}
 /* PASSO 44 — l'ordine dei distretti (Specializzazione): barra, linea della media,
@@ -11537,7 +11538,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b0.89-passo45-curve-di-forza"></script>
+<script src="../app-config-b.js?v=b0.90-passo45b-curva-leggibile"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -11870,7 +11871,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./app-v31.js?v=b0.89-passo45-curve-di-forza"></script>
+<script type="module" src="./app-v31.js?v=b0.90-passo45b-curva-leggibile"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 </body>
 </html>

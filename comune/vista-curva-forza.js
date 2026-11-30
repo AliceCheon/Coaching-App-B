@@ -117,36 +117,76 @@ function dataCorta(testo) {
   return s || "\u2014";
 }
 
-/* Il grafico: una linea, i punti, i due estremi sull'asse. SVG da 0 a 100 in
- * larghezza, così si adatta alla carta senza misure in pixel. */
+/* Il grafico. Coordinate fisse (1000×260) e `preserveAspectRatio` che non
+ * deforma: così i tratti hanno sempre lo stesso spessore e i punti la stessa
+ * dimensione, anche su una finestra larga. Griglia, assi in kg e date scritte:
+ * un grafico si legge dagli assi, non dal colpo d'occhio. */
 function grafico(doc, punti) {
   const NS = "http://www.w3.org/2000/svg";
+  const L = 64;   /* margine sinistro per i kg */
+  const R = 18;
+  const T = 16;
+  const B = 34;   /* margine basso per le date */
+  const W = 1000;
+  const H = 260;
   const svg = doc.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", "0 0 100 46");
-  svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
   svg.setAttribute("class", "cv-grafico");
   svg.setAttribute("role", "img");
-  const kg = punti.map((p) => p.kg);
-  const max = Math.max.apply(null, kg);
-  const min = Math.min.apply(null, kg);
-  const span = max - min || 1;
-  const x = (i) => (punti.length === 1 ? 50 : 4 + (i * 92) / (punti.length - 1));
-  const y = (v) => 42 - ((v - min) / span) * 36;
 
-  const area = doc.createElementNS(NS, "path");
+  const kg = punti.map((p) => p.kg);
+  const massimoGrezzo = Math.max.apply(null, kg);
+  const minimoGrezzo = Math.min.apply(null, kg);
+  /* Il dominio non parte mai dallo zero se i carichi sono alti, ma non si
+   * stringe al millimetro: un filo di margine, e passi tondi. */
+  const margine = Math.max(2, (massimoGrezzo - minimoGrezzo) * 0.15);
+  const da = Math.max(0, Math.floor((minimoGrezzo - margine) / 5) * 5);
+  const a = Math.ceil((massimoGrezzo + margine) / 5) * 5;
+  const span = a - da || 1;
+  const x = (i) => (punti.length === 1 ? L + (W - L - R) / 2 : L + (i * (W - L - R)) / (punti.length - 1));
+  const y = (v) => T + (1 - (v - da) / span) * (H - T - B);
+
+  /* Griglia e scala dei kg: tre righe (minimo, metà, massimo del dominio). */
+  [da, da + span / 2, a].forEach((v) => {
+    const riga = doc.createElementNS(NS, "line");
+    riga.setAttribute("x1", String(L)); riga.setAttribute("x2", String(W - R));
+    riga.setAttribute("y1", y(v).toFixed(1)); riga.setAttribute("y2", y(v).toFixed(1));
+    riga.setAttribute("class", "cv-griglia");
+    svg.appendChild(riga);
+    const t = doc.createElementNS(NS, "text");
+    t.setAttribute("x", String(L - 10));
+    t.setAttribute("y", (y(v) + 4).toFixed(1));
+    t.setAttribute("class", "cv-asse");
+    t.setAttribute("text-anchor", "end");
+    t.textContent = String(Math.round(v * 10) / 10).replace(".", ",") + " kg";
+    svg.appendChild(t);
+  });
+
+  /* Le date: la prima, quella di mezzo, l'ultima — non venticinque etichette. */
+  const indici = punti.length <= 2 ? punti.map((p, i) => i)
+    : [0, Math.floor((punti.length - 1) / 2), punti.length - 1];
+  indici.forEach((i) => {
+    const t = doc.createElementNS(NS, "text");
+    const px = x(i);
+    t.setAttribute("x", px.toFixed(1));
+    t.setAttribute("y", String(H - 10));
+    t.setAttribute("class", "cv-asse");
+    t.setAttribute("text-anchor", i === 0 ? "start" : i === punti.length - 1 ? "end" : "middle");
+    t.textContent = dataCorta(punti[i].data);
+    svg.appendChild(t);
+  });
+
   const linea = doc.createElementNS(NS, "path");
-  const passi = punti.map((p, i) => (i ? "L" : "M") + x(i).toFixed(2) + " " + y(p.kg).toFixed(2)).join(" ");
-  linea.setAttribute("d", passi);
+  linea.setAttribute("d", punti.map((p, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p.kg).toFixed(1)).join(" "));
   linea.setAttribute("class", "cv-linea");
-  area.setAttribute("d", passi + " L" + x(punti.length - 1).toFixed(2) + " 44 L" + x(0).toFixed(2) + " 44 Z");
-  area.setAttribute("class", "cv-area");
-  svg.appendChild(area);
   svg.appendChild(linea);
+
   punti.forEach((p, i) => {
     const c = doc.createElementNS(NS, "circle");
-    c.setAttribute("cx", x(i).toFixed(2));
-    c.setAttribute("cy", y(p.kg).toFixed(2));
-    c.setAttribute("r", "1.1");
+    c.setAttribute("cx", x(i).toFixed(1));
+    c.setAttribute("cy", y(p.kg).toFixed(1));
+    c.setAttribute("r", "4.5");
     c.setAttribute("class", "cv-punto");
     const t = doc.createElementNS(NS, "title");
     t.textContent = dataCorta(p.data) + " \u00b7 " + kgTesto(p.kg) + (p.reps ? " \u00d7 " + p.reps : "");
