@@ -79,13 +79,37 @@ function indiceCatalogo(catalogo) {
   return indice;
 }
 
-function distrettoDi(nome, cache, indice) {
+/* Passo 54 — le categorie assegnate a mano dalla pagina («Nomi da
+ * sistemare»): stanno nel campo `categorieEsercizi` del documento del
+ * catalogo, con la chiave già normalizzata. Anche qui la chiave si
+ * normalizza, così «Pressa 45°» e «pressa 45» cadono sulla stessa voce. */
+function indiceCategorie(categorie) {
+  const indice = Object.create(null);
+  if (!categorie || typeof categorie !== "object") return indice;
+  Object.keys(categorie).forEach((k) => {
+    const chiave = normalizzaNome(k);
+    const valore = String(categorie[k] == null ? "" : categorie[k]).trim();
+    if (chiave && valore && indice[chiave] === undefined) indice[chiave] = valore;
+  });
+  return indice;
+}
+
+/* L'ordine (passo 54): prima il catalogo vivo (quello che Alice vede nel
+ * Database, con le categorie che ha cambiato e gli esercizi custom), poi le
+ * categorie assegnate a mano — che valgono anche per i nomi che il catalogo
+ * non ha —, e solo alla fine la mappa dei muscoli di B. Se nessuno dei tre
+ * conosce il nome resta vuoto: la pagina lo dichiara, non lo inventa. */
+function distrettoDi(nome, cache, indice, indiceCat) {
   if (cache[nome] !== undefined) return cache[nome];
   let d = "";
   const dalCatalogo = indice ? indice[normalizzaNome(nome)] : undefined;
   if (dalCatalogo) {
     d = dalCatalogo;
   } else {
+    const dallaCategoria = indiceCat ? indiceCat[normalizzaNome(nome)] : undefined;
+    if (dallaCategoria) d = dallaCategoria;
+  }
+  if (!d) {
     try {
       const m = muscoliEsercizio(nome, "", null);
       d = m && m.primari && m.primari.length ? String(m.primari[0] || "") : "";
@@ -159,6 +183,7 @@ export function classeDi(distretto) {
 export function datiCurve(sedute, opzioni) {
   const o = opzioni && typeof opzioni === "object" ? opzioni : {};
   const indiceDistretti = indiceCatalogo(o.catalogo);
+  const indiceCat = indiceCategorie(o.categorie);
   const cacheDistretti = Object.create(null);
   const muscoliDi = muscoliDiFactory();
   const per = Object.create(null);
@@ -223,7 +248,7 @@ export function datiCurve(sedute, opzioni) {
       if (!per[nome]) {
         per[nome] = {
           nome: nome,
-          distretto: distrettoDi(nome, cacheDistretti, indiceDistretti),
+          distretto: distrettoDi(nome, cacheDistretti, indiceDistretti, indiceCat),
           punti: [],
           serie: 0,
           settimane: []

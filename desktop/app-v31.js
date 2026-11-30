@@ -50,7 +50,8 @@ import { apriConsultabile } from "../comune/vista-programma-consultabile.js";
 import { pianoCopiaProgramma, scriviProgrammaCopiato } from "../comune/salva-come-programma.js";
 import { seduteLogbook } from "../comune/logbook.js";
 import { renderCurvaForza } from "../comune/vista-curva-forza.js";
-import { montaEditorCatalogo, pubblicaCatalogo } from "../comune/esercizi-custom-b.js";
+import { montaEditorCatalogo, pubblicaCatalogo, leggiEserciziCustom, documentoConEsercizi } from "../comune/esercizi-custom-b.js";
+import { normalizzaNome } from "../comune/riconoscimento-esercizio.js";
 import { leggiCatalogoEsercizi, salvaCatalogoEserciziConVersione } from "../comune/scritture-b.js";
 import { applicaEsclusioni } from "../comune/esclusioni.js";
 import { riempiRischioDaZonaBSicuro } from "../comune/vista-reds.js";
@@ -1450,7 +1451,30 @@ export async function avvia(doc, win) {
       schede: rp.schede,
       programma: rp.profilo && rp.profilo.presente ? nomePulito(rp.profilo.nome) : "",
       settimana: settimanaBlocco && settimanaBlocco.numero ? settimanaBlocco.numero : 0,
-      settimane: rp.profilo && rp.profilo.durata ? rp.profilo.durata : 0
+      settimane: rp.profilo && rp.profilo.durata ? rp.profilo.durata : 0,
+      /* Passo 54 — «Nomi da sistemare»: le categorie assegnate a mano
+       * stanno nel documento del catalogo che la pagina Database legge già.
+       * Qui si rilegge quello stesso documento (nessuna raccolta nuova) e si
+       * scrive con il controllo di versione, come fa il Database. */
+      categorie: win.BD_CATEGORIE || null,
+      caricaCategorie: () => leggiCatalogoEsercizi(db, utente.uid).then((letto) => {
+        const datiCatalogo = letto && letto.dati && typeof letto.dati === "object" ? letto.dati : {};
+        pubblicaCatalogo(win, datiCatalogo);
+        return leggiEserciziCustom(datiCatalogo).categorie;
+      }, () => null),
+      salvaDistretto: (nome, distretto) => leggiCatalogoEsercizi(db, utente.uid).then((letto) => {
+        const datiCatalogo = letto && letto.dati && typeof letto.dati === "object" ? letto.dati : {};
+        const versione = Number(datiCatalogo.versione) || 0;
+        const lettoOra = leggiEserciziCustom(datiCatalogo);
+        const mappa = Object.assign(Object.create(null), lettoOra.categorie);
+        mappa[normalizzaNome(nome)] = distretto;
+        const documento = documentoConEsercizi(datiCatalogo, lettoOra.custom, mappa, lettoOra.extra);
+        return Promise.resolve(salvaCatalogoEserciziConVersione(db, utente.uid, documento, versione))
+          .then((esito) => {
+            pubblicaCatalogo(win, documento);
+            return esito;
+          });
+      })
     });
     /* Passo 49 — la pagina è piena: il fumetto della Diva si riposiziona dopo
      * il disegno (e si chiude se non c'è un posto libero) invece di restare

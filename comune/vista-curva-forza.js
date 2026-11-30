@@ -15,8 +15,16 @@
 import { nomePulito } from "./nome-pulito.js";
 import { datiCurve, kgTesto, percentoTesto, dataCorta, dataChiave } from "./curve-forza-dati.js";
 import { formattaNumero } from "./volume-b.js";
+import { normalizzaNome } from "./riconoscimento-esercizio.js";
 
 const NS = "http://www.w3.org/2000/svg";
+
+/* I dodici distretti di casa, quelli della scheda e del Database: nel menù
+ * dei nomi da sistemare non si inventano voci nuove. */
+const DISTRETTI_CASA = [
+  "Pettorali", "Dorsali", "Centro schiena", "Spalle", "Bicipiti", "Tricipiti",
+  "Quadricipiti", "Femorali", "Glutei", "Polpacci", "Adduttori", "Addominali"
+];
 
 const LINGUETTE = [
   { chiave: "miglioro", testo: "Sto migliorando?" },
@@ -391,7 +399,7 @@ function elencoDove(doc, dati) {
   return card;
 }
 
-function linguettaDove(doc, dati, stato, ridisegna) {
+function linguettaDove(doc, dati, stato, ridisegna, salvaDistretto, categorie) {
   const box = n(doc, "div", "cf-wrap");
   if (!dati.esercizi.length) {
     box.appendChild(vuoto(doc, dati.conteggi.seriesenzaCarico
@@ -420,7 +428,7 @@ function linguettaDove(doc, dati, stato, ridisegna) {
 
   if ((stato.dove || "esercizio") === "distretto") {
     /* La mappa volume del passo 52, spostata e non ridisegnata. */
-    box.appendChild(linguettaVolume(doc, dati, stato, ridisegna));
+    box.appendChild(linguettaVolume(doc, dati, stato, ridisegna, salvaDistretto, categorie));
   } else {
     box.appendChild(elencoDove(doc, dati));
   }
@@ -689,7 +697,99 @@ function schedeRuoli(doc, distretti, massimo) {
   return griglia;
 }
 
-function linguettaVolume(doc, dati, stato, ridisegna) {
+/* Passo 54 — «Nomi da sistemare (N)»: i nomi del Logbook che nessuno dei
+ * tre livelli conosce (catalogo vivo, categorie assegnate, mappa dei muscoli).
+ * Si apre, si sceglie il distretto, si salva: al ritorno la pagina si
+ * ridisegna e il nome è nel suo distretto con le sue serie.
+ *
+ * Gli esercizi DAVVERO nuovi non si creano qui: per quelli c'è il Database
+ * esercizi, e il tasto in fondo apre quella pagina. */
+function pannelloNomi(doc, dati, stato, ridisegna, salvaDistretto, categorie) {
+  const nomi = (dati.esercizi || []).filter((e) => !e.distretto);
+  const box = n(doc, "section", "cf-nomi");
+  const testa = n(doc, "button", "cf-nomi-testa", "Nomi da sistemare (" + nomi.length + ")");
+  testa.type = "button";
+  testa.setAttribute("data-nomi", stato.nomiAperti ? "aperti" : "chiusi");
+  testa.setAttribute("aria-expanded", stato.nomiAperti ? "true" : "false");
+  testa.onclick = () => { stato.nomiAperti = !stato.nomiAperti; ridisegna(); };
+  box.appendChild(testa);
+  if (!stato.nomiAperti) return box;
+
+  const corpo = n(doc, "div", "cf-nomi-corpo");
+  const avviso = n(doc, "p", "cf-nomi-msg", "");
+  if (!nomi.length) {
+    corpo.appendChild(n(doc, "p", "cf-nota", "Nessun nome da sistemare: tutti gli esercizi del Logbook hanno un distretto."));
+  }
+  nomi.forEach((e) => {
+    const r = n(doc, "div", "cf-nome-r");
+    r.setAttribute("data-nome", e.nome);
+    const et = n(doc, "div", "cf-nome-et");
+    et.appendChild(n(doc, "b", "", e.nome));
+    et.appendChild(n(doc, "span", "", e.serie + (e.serie === 1 ? " serie registrata" : " serie registrate")
+      + (e.settimane ? " in " + e.settimane + (e.settimane === 1 ? " settimana" : " settimane") : "")));
+    r.appendChild(et);
+
+    const sel = doc.createElement("select");
+    sel.className = "cf-nome-sel";
+    sel.setAttribute("data-scelta", e.nome);
+    const vuota = doc.createElement("option");
+    vuota.value = "";
+    vuota.textContent = "Scegli il distretto";
+    sel.appendChild(vuota);
+    DISTRETTI_CASA.forEach((d) => {
+      const opzione = doc.createElement("option");
+      opzione.value = d;
+      opzione.textContent = d;
+      sel.appendChild(opzione);
+    });
+    r.appendChild(sel);
+
+    const salva = n(doc, "button", "cf-btn cf-btn-mini", "Salva");
+    salva.type = "button";
+    salva.setAttribute("data-salva", e.nome);
+    salva.onclick = () => {
+      const scelto = String((sel && sel.value) || "").trim();
+      if (!scelto) {
+        avviso.textContent = "Scegli un distretto prima di salvare.";
+        return;
+      }
+      if (typeof salvaDistretto !== "function") {
+        avviso.textContent = "Da questa pagina non posso salvare: il nome si sistema dal Database esercizi.";
+        return;
+      }
+      salva.disabled = true;
+      avviso.textContent = "Salvo " + e.nome + " in " + scelto + "…";
+      let attesa = null;
+      try {
+        attesa = salvaDistretto(e.nome, scelto);
+      } catch (err) {
+        attesa = Promise.reject(err);
+      }
+      Promise.resolve(attesa).then(() => {
+        categorie[normalizzaNome(e.nome)] = scelto;
+        ridisegna();
+      }, (err) => {
+        avviso.textContent = "Non ho salvato: " + (err && err.message ? err.message : "errore");
+        salva.disabled = false;
+      });
+    };
+    r.appendChild(salva);
+    corpo.appendChild(r);
+  });
+
+  const nota = n(doc, "p", "cf-nota cf-nomi-nota");
+  nota.appendChild(doc.createTextNode("Se è un esercizio nuovo, aggiungilo dal Database esercizi. "));
+  const vai = n(doc, "button", "cf-btn cf-btn-mini", "Apri Database esercizi");
+  vai.type = "button";
+  vai.setAttribute("data-vai", "database-esercizi");
+  nota.appendChild(vai);
+  corpo.appendChild(nota);
+  corpo.appendChild(avviso);
+  box.appendChild(corpo);
+  return box;
+}
+
+function linguettaVolume(doc, dati, stato, ridisegna, salvaDistretto, categorie) {
   const box = n(doc, "div", "cf-wrap");
   const m = dati.mappa;
   const noti = m.distretti.filter((d) => d.noto);
@@ -792,14 +892,7 @@ function linguettaVolume(doc, dati, stato, ridisegna) {
     });
     lista.appendChild(elenco);
     if (m.distretti.some((d) => !d.noto)) {
-      const ignoti = m.distretti.filter((d) => !d.noto);
-      const nota = n(doc, "p", "cf-nota");
-      nota.appendChild(n(doc, "b", "", (dati.nonRiconosciuti || []).length + " esercizi senza distretto: "));
-      nota.appendChild(doc.createTextNode("restano fuori dai distretti e dalla mappa \u2014 "
-        + (dati.nonRiconosciuti || []).slice(0, 6).join(", ")
-        + ((dati.nonRiconosciuti || []).length > 6 ? " e altri" : "") + ". Correggine il nome nel Database e rientrano qui."
-        + " (" + ignoti[0].dirette + " serie in tutto: quelle s\u00ec, contate a parte.)"));
-      lista.appendChild(nota);
+      lista.appendChild(pannelloNomi(doc, dati, stato, ridisegna, salvaDistretto, categorie));
     }
     lista.appendChild(n(doc, "p", "cf-nota",
       "Nessun mezzo punto: una serie conta intera sul distretto principale e i secondari si contano a parte, interi (le barre tratteggiate). Nel dettaglio le serie sono il totale del periodo, qui sopra è la media a settimana."));
@@ -1017,7 +1110,7 @@ function cartaProposta(doc, dati) {
   return c;
 }
 
-function linguettaFaccio(doc, dati, stato, opzioni, ridisegna) {
+function linguettaFaccio(doc, dati, stato, opzioni, ridisegna, salvaDistretto, categorie) {
   const box = n(doc, "div", "cf-wrap");
   box.appendChild(risposta(doc, fraseFaccio(dati)));
   box.appendChild(linguettaAtleta(doc, dati, stato, opzioni, ridisegna));
@@ -1035,7 +1128,18 @@ export function renderCurvaForza(doc, contenitore, sedute, opzioni) {
    * mappa dei muscoli come prima. */
   const win = doc.defaultView || (typeof window !== "undefined" ? window : null);
   const vivo = win && Array.isArray(win.BD_CATALOGO) ? win.BD_CATALOGO : null;
-  const dati = datiCurve(sedute, vivo && vivo.length ? Object.assign({}, o, { catalogo: vivo }) : o);
+  /* Passo 54 — le categorie assegnate a mano: arrivano dall'opzione (o da
+   * `BD_CATEGORIE`, che la pagina Database pubblica accanto al catalogo vivo).
+   * Non sono una lettura nuova: è lo stesso documento del catalogo. */
+  const categorie = Object.assign(Object.create(null),
+    (o.categorie && typeof o.categorie === "object" ? o.categorie : null)
+    || (win && win.BD_CATEGORIE && typeof win.BD_CATEGORIE === "object" ? win.BD_CATEGORIE : null)
+    || null);
+  const salvaDistretto = typeof o.salvaDistretto === "function" ? o.salvaDistretto : null;
+  /* I conti si rifanno a ogni disegno: dopo un salvataggio il nome deve
+   * sparire dai da-sistemare e comparire nel distretto scelto. */
+  const calcola = () => datiCurve(sedute, Object.assign({}, o,
+    vivo && vivo.length ? { catalogo: vivo } : null, { categorie: categorie }));
   const stato = {
     tab: "miglioro",
     /* Passo 53 \u2014 lo stato delle tre schede: l'interruttore di \u00abDove?\u00bb, i
@@ -1047,10 +1151,12 @@ export function renderCurvaForza(doc, contenitore, sedute, opzioni) {
     settimana: 0,
     modalita: "tutto",
     vista: "tutto",
-    aperto: ""
+    aperto: "",
+    nomiAperti: false
   };
 
   const disegna = () => {
+    const dati = calcola();
     contenitore.textContent = "";
     contenitore.setAttribute("data-curva", "calcolata");
     contenitore.setAttribute("data-linguetta", stato.tab);
@@ -1116,14 +1222,31 @@ export function renderCurvaForza(doc, contenitore, sedute, opzioni) {
       return dati;
     }
 
-    if (stato.tab === "dove") contenitore.appendChild(linguettaDove(doc, dati, stato, disegna));
-    else if (stato.tab === "faccio") contenitore.appendChild(linguettaFaccio(doc, dati, stato, o, disegna));
+    if (stato.tab === "dove") contenitore.appendChild(linguettaDove(doc, dati, stato, disegna, salvaDistretto, categorie));
+    else if (stato.tab === "faccio") contenitore.appendChild(linguettaFaccio(doc, dati, stato, o, disegna, salvaDistretto, categorie));
     else contenitore.appendChild(linguettaMiglioro(doc, dati, stato, disegna));
     sistemaDiva(doc);
     return dati;
   };
 
-  return disegna();
+  const primo = disegna();
+  /* Le categorie stanno nel documento del catalogo: se chi monta la pagina sa
+   * come leggerle, le chiede una volta sola e poi ridisegna. Senza, valgono
+   * quelle arrivate dall'opzione. */
+  if (typeof o.caricaCategorie === "function") {
+    let risposta = null;
+    try {
+      risposta = o.caricaCategorie();
+    } catch (e) {
+      risposta = null;
+    }
+    Promise.resolve(risposta).then((mappa) => {
+      if (!mappa || typeof mappa !== "object") return;
+      Object.assign(categorie, mappa);
+      disegna();
+    }, () => {});
+  }
+  return primo;
 }
 
 function sistemaDiva(doc) {

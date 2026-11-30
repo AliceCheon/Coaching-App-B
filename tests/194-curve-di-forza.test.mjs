@@ -370,3 +370,91 @@ test("194.21 il fumetto della Diva si riposiziona dopo il disegno e a ogni sched
   assert.match(pagina, /window\.BDDIVA=\{parla:parla,el:d,sistema:sistema\}/,
     "la pagina espone `sistema` (senza, il fumetto non si pu\u00f2 spostare)");
 });
+
+/* ================= passo 54 (b1.03): «Nomi da sistemare» ================= */
+
+const fuoriCatalogo = () => [
+  seduta("2026-10-05", [ex("Mystery press", [[40, 8], [40, 8]]), ex("Panca piana", [[60, 8]])], { w: 1 }),
+  seduta("2026-10-12", [ex("Mystery press", [[45, 8], [45, 8]]), ex("Panca piana", [[65, 8]])], { w: 2 })
+];
+
+const apriDistretti = (box) => {
+  clicca(box, '[data-tab="dove"]');
+  clicca(box, '[data-dove="distretto"]');
+};
+
+test("194.22 un nome fuori catalogo con la categoria assegnata finisce nel distretto giusto", () => {
+  const d = datiCurve(fuoriCatalogo(), { categorie: { "mystery press": "Dorsali" } });
+  const strano = d.esercizi.find((e) => e.nome === "Mystery press");
+  assert.equal(strano.distretto, "Dorsali", "la categoria assegnata vince sulla mappa dei muscoli");
+  assert.deepEqual(d.nonRiconosciuti, [], "e non resta fra i non riconosciuti");
+  assert.equal(d.distretti.find((x) => x.nome === "Dorsali").dirette, 4, "porta le sue 4 serie");
+
+  const { box } = paginaNuova(fuoriCatalogo(), { categorie: { "mystery press": "Dorsali" } });
+  apriDistretti(box);
+  assert.equal(box.querySelector(".cf-nomi"), null, "senza nomi da sistemare il pannello non c'è");
+  clicca(box, '[data-distretto="Dorsali"] .cf-dist-testa');
+  assert.match(box.querySelector('[data-distretto="Dorsali"] .cf-det').textContent, /Mystery press/,
+    "e in pagina sta nel distretto scelto");
+});
+
+test("194.23 senza assegnazione il nome resta in \u00abNon in catalogo\u00bb e il pannello lo elenca", () => {
+  const { box } = paginaNuova(fuoriCatalogo());
+  apriDistretti(box);
+  assert.equal(box.querySelector('[data-distretto="Dorsali"]'), null, "senza categoria non finisce nei Dorsali");
+  const testa = box.querySelector(".cf-nomi-testa");
+  assert.ok(testa, "il pannello c'è");
+  assert.match(testa.textContent, /Nomi da sistemare \(1\)/, "e dice quanti nomi mancano");
+  assert.equal(box.querySelectorAll(".cf-nome-r").length, 0, "chiuso di partenza: nessuna riga finché non si apre");
+  clicca(box, '[data-nomi="chiusi"]');
+  const riga = box.querySelector('.cf-nome-r[data-nome="Mystery press"]');
+  assert.ok(riga, "aperto, la riga del nome c'è");
+  assert.match(riga.textContent, /4 serie registrate/, "con quante serie porta");
+  const opzioni = [...riga.querySelectorAll("option")].map((o) => o.value);
+  assert.equal(opzioni.length, 13, "la voce vuota + i dodici distretti di casa");
+  ["Pettorali", "Dorsali", "Centro schiena", "Spalle", "Bicipiti", "Tricipiti",
+    "Quadricipiti", "Femorali", "Glutei", "Polpacci", "Adduttori", "Addominali"].forEach((x) => {
+    assert.ok(opzioni.indexOf(x) !== -1, "manca il distretto " + x);
+  });
+  assert.ok(riga.querySelector('[data-salva="Mystery press"]'), "e il tasto Salva");
+  assert.match(box.textContent, /Se \u00e8 un esercizio nuovo, aggiungilo dal Database esercizi/);
+  assert.ok(box.querySelector('[data-vai="database-esercizi"]'), "il tasto che apre il Database esercizi");
+});
+
+test("194.24 dopo l'assegnazione l'elenco si svuota e il nome compare nel distretto", async () => {
+  const salvati = [];
+  const { box } = paginaNuova(fuoriCatalogo(), {
+    salvaDistretto: (nome, distretto) => {
+      salvati.push([nome, distretto]);
+      return Promise.resolve({ ok: true, versione: 4 });
+    }
+  });
+  apriDistretti(box);
+  clicca(box, '[data-nomi="chiusi"]');
+  const riga = box.querySelector('.cf-nome-r[data-nome="Mystery press"]');
+  const sel = riga.querySelector("select");
+  sel.value = "Dorsali";
+  clicca(box, riga.querySelector('[data-salva="Mystery press"]'));
+  await new Promise((r) => setTimeout(r, 0));
+
+  assert.deepEqual(salvati, [["Mystery press", "Dorsali"]], "salva il nome con il distretto scelto");
+  assert.equal(box.querySelector(".cf-nomi"), null, "l'elenco si svuota: il pannello sparisce");
+  assert.ok(box.querySelector('[data-distretto="Dorsali"]'), "e il distretto compare");
+  clicca(box, '[data-distretto="Dorsali"] .cf-dist-testa');
+  assert.match(box.querySelector('[data-distretto="Dorsali"] .cf-det').textContent, /Mystery press/,
+    "con il nome dentro, non più fuori");
+});
+
+test("194.25 se il salvataggio non riesce, il nome resta e la pagina lo dice", async () => {
+  const { box } = paginaNuova(fuoriCatalogo(), {
+    salvaDistretto: () => Promise.reject(new Error("la progressione è cambiata nel frattempo"))
+  });
+  apriDistretti(box);
+  clicca(box, '[data-nomi="chiusi"]');
+  const riga = box.querySelector('.cf-nome-r[data-nome="Mystery press"]');
+  riga.querySelector("select").value = "Glutei";
+  clicca(box, riga.querySelector('[data-salva="Mystery press"]'));
+  await new Promise((r) => setTimeout(r, 0));
+  assert.match(box.querySelector(".cf-nomi-msg").textContent, /Non ho salvato/, "l'errore si vede in pagina");
+  assert.ok(box.querySelector('.cf-nome-r[data-nome="Mystery press"]'), "e il nome resta da sistemare");
+});

@@ -1414,3 +1414,21 @@ body[data-theme="light"] .cf-tok.giu{border-color:rgba(164,51,105,.35);backgroun
 .cf-proposta-perche{font-size:11.5px;line-height:1.55;color:var(--muto);margin:0 0 8px}
 .cf-proposta-regola{font-size:11.5px;line-height:1.6;color:var(--fioco);border-top:1px solid var(--linea);padding-top:8px;margin:0}
 .cf-proposta-regola b{color:var(--lav)}
+
+/* Passo 54 — «Nomi da sistemare»: una riga per nome, il menù e il tasto. */
+.cf-nomi{margin-top:10px;border:1px solid rgba(201,167,255,.35);border-radius:12px;background:rgba(201,167,255,.05);padding:9px 12px}
+.cf-nomi-testa{font-family:inherit;font-size:12.5px;font-weight:900;color:var(--lav);background:transparent;border:0;padding:0;cursor:pointer}
+.cf-nomi-testa:hover{color:var(--testo)}
+.cf-nomi-corpo{margin-top:9px;display:grid;gap:7px}
+.cf-nome-r{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--linea)}
+.cf-nome-r:first-child{border-top:0}
+.cf-nome-et{display:flex;flex-direction:column;gap:1px;min-width:190px;flex:1}
+.cf-nome-et b{font-size:12.5px;font-weight:800;color:var(--testo)}
+.cf-nome-et span{font-family:var(--mono);font-size:9.5px;color:var(--fioco)}
+.cf-nome-sel{font-family:inherit;font-size:12px;font-weight:700;color:var(--testo);background:var(--surface2);
+  border:1px solid var(--linea);border-radius:8px;padding:6px 9px;min-width:170px}
+.cf-nome-sel:focus{outline:0;border-color:rgba(255,79,163,.55)}
+.cf-nomi-nota{margin-top:2px}
+.cf-nomi-nota .cf-btn{margin-left:6px}
+.cf-nomi-msg{font-size:11px;line-height:1.5;color:var(--lav);margin:2px 0 0;min-height:15px}
+.cf-btn-mini{font-size:11.5px;padding:6px 12px;border-radius:8px}

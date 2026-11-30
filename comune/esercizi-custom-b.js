@@ -121,7 +121,12 @@ export function preferenzeCatalogo(documenti) {
  * cambiato restava nel gruppo vecchio (30/11/2026, richiesta di Alice). */
 export function pubblicaCatalogo(win, preferenze) {
   const catalogo = catalogoConOverride(CATALOGO_ESERCIZI_B, preferenze);
-  if (win && typeof win === "object") win.BD_CATALOGO = catalogo;
+  if (win && typeof win === "object") {
+    win.BD_CATALOGO = catalogo;
+    /* Passo 54 — anche le categorie assegnate a mano: la pagina «Curve di
+     * forza» le legge da qui, senza aprire una lettura sua. */
+    win.BD_CATEGORIE = leggiEserciziCustom(preferenze).categorie;
+  }
   return catalogo;
 }
 
