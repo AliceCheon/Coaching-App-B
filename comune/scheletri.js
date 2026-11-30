@@ -208,6 +208,84 @@ export function scheletroDaCostruttore(stato, opzioni) {
   };
 }
 
+/* ---------- PASSO 43 — uno scheletro da un PROGRAMMA intero ---------------
+ * Alice (30/11/2026): «il tasto salva in libreria non fa niente». Il programma
+ * aperto diventa uno scheletro nella raccolta che esiste gia': la stessa lista
+ * CHIUSA dei campi di una scheda (nome, distretto, serie, ripetizioni, nota,
+ * tecniche, superserie — niente carichi, niente settimane con i kg), dentro le
+ * sue schede, cosi' la pagina Scheletri mostra «Scheda A — ...».
+ *
+ * Entrano le schede come le legge la pagina (forma normalizzata di
+ * schede-v2.js): `codice`, `nome`, `esercizi[]` con `nome`, `muscolo`,
+ * `prescrizione`, e i legami `sup` / `tecniche`.
+ */
+export function scheletroDaProgramma(schede, opzioni) {
+  const o = opzioni || {};
+  const quando = o.quando instanceof Date && !isNaN(o.quando.getTime()) ? o.quando : new Date();
+  const elenco = Array.isArray(schede) ? schede.filter((s) => s && typeof s === "object") : [];
+  const piatto = [];
+  const struttura = [];
+  const settimanaPrima = (sc) => {
+    const sett = sc && sc.prescrizione && Array.isArray(sc.prescrizione.elencoSettimane) ? sc.prescrizione.elencoSettimane : [];
+    return sett[0] || null;
+  };
+  const serieDi = (sc) => {
+    const w = settimanaPrima(sc);
+    const daSettimana = w && w.serie != null ? numeroOppure(w.serie, null) : null;
+    if (daSettimana != null) return daSettimana;
+    return numeroOppure(sc && sc.prescrizione ? sc.prescrizione.serie : null, null);
+  };
+  const ripetizioniDi = (sc) => {
+    const w = settimanaPrima(sc);
+    const daSettimana = w && w.ripetizioni != null ? w.ripetizioni : null;
+    if (daSettimana != null) return testoPulito(daSettimana);
+    return testoPulito(sc && sc.prescrizione ? sc.prescrizione.ripetizioni : "");
+  };
+  elenco.forEach((scheda, i) => {
+    const lettera = testoPulito(scheda.codice) || String.fromCharCode(65 + i);
+    const esercizi = Array.isArray(scheda.esercizi) ? scheda.esercizi : [];
+    const tecniche = Array.isArray(scheda.tecniche) ? scheda.tecniche : [];
+    const dentro = [];
+    esercizi.forEach((e) => {
+      if (!e || typeof e !== "object") return;
+      const nome = testoPulito(e.nome || e.n);
+      if (!nome) return;
+      const distretto = testoPulito(e.muscolo || e.distretto);
+      const serie = serieDi(e);
+      const figlie = tecniche.filter((t) => t && String(t.padreId || "") === String(e.id || ""))
+        .map((t) => ({
+          tecnica: testoPulito(t.tecnica),
+          serie: (Array.isArray(t.settimane) && t.settimane[0] ? numeroOppure(t.settimane[0].serie, null) : null)
+        }))
+        .filter((t) => t.tecnica || t.serie != null);
+      const riga = {
+        nome: nome,
+        distretto: distretto,
+        serie: serie,
+        ripetizioni: ripetizioniDi(e),
+        nota: testoPulito(e.nota),
+        tecniche: figlie,
+        superserie: testoPulito(e.sup)
+      };
+      piatto.push(riga);
+      dentro.push({ nome: riga.nome, distretto: riga.distretto, serie: riga.serie });
+    });
+    if (dentro.length) {
+      struttura.push({ lettera: lettera, gruppo: testoPulito(scheda.nome), esercizi: dentro });
+    }
+  });
+  const nome = testoPulito(o.nome) || ("Scheletro del programma · " + dataInChiaro(quando.toISOString()));
+  return {
+    tipo: "scheletro",
+    nome: nome,
+    nomeScheda: "",
+    notaScheda: testoPulito(o.nota),
+    creatoIl: quando.toISOString(),
+    esercizi: piatto,
+    schede: struttura
+  };
+}
+
 /* Come per la scheda: costruisce, scrive, e se la scrittura non passa torna un
  * motivo da leggere — mai un «salvato» finto. */
 /* La scrittura di un documento già costruito: una strada sola, così versione,

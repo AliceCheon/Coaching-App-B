@@ -128,15 +128,21 @@ test("174.3 il Database esercizi usa il catalogo: 551 voci, nessun doppione, le 
 /* ------------------------------------------------------------------ 174.4 */
 
 test("174.4 la settimana del blocco è una sola e le tre pagine dicono la stessa cosa", () => {
+  /* Il blocco di prova parte quattro settimane prima di oggi: con una data
+   * fissa la prova scadeva (il 30/11/2026 le otto settimane dal 05/10 erano
+   * finite e la settimana tornava «—», non un numero). */
   const oggi = new Date();
-  const r = SET.settimanaDelBlocco({ programmaPresente: true, inizio: "2026-10-05", durata: 8, oggi });
-  const giorno = (oggi - new Date(2026, 9, 5)) / 86400000;
+  const inizio = new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() - 28);
+  const inizioIso = inizio.getFullYear() + "-" + String(inizio.getMonth() + 1).padStart(2, "0") + "-" + String(inizio.getDate()).padStart(2, "0");
+  const inizioIt = String(inizio.getDate()).padStart(2, "0") + "/" + String(inizio.getMonth() + 1).padStart(2, "0") + "/" + inizio.getFullYear();
+  const r = SET.settimanaDelBlocco({ programmaPresente: true, inizio: inizioIso, durata: 8, oggi });
+  const giorno = (oggi - inizio) / 86400000;
   assert.equal(r.numero, Math.floor(giorno / 7) + 1, "il conto è dalla data d'inizio, non dal «1»");
   assert.equal(r.etichetta, "settimana " + r.numero + " di 8");
 
   /* Overview: il carico usa la stessa funzione e dà lo stesso numero. */
   const serieOtto = [1, 2, 3, 4, 5, 6, 7, 8].map((s) => [3, 3, 3, 3, 3, 3, 3, 3]);
-  const carico = OV.carico({ letto: true, serie: serieOtto, inizio: "05/10/2026", oggi });
+  const carico = OV.carico({ letto: true, serie: serieOtto, inizio: inizioIt, oggi });
   assert.equal(carico.stato, "calcolata");
   assert.equal(carico.settimana, r.numero, "Overview e Dashboard devono dire lo stesso numero");
 
@@ -293,14 +299,20 @@ test("174.10 il pannello «Applica progressione» si chiude con Esc", () => {
 
 /* ------------------------------------------------------- la pagina vera --- */
 
+/* La data d'inizio si calcola da oggi (quattro settimane prima): la prova non
+ * scade più. */
+const INIZIO_OGGI = new Date();
+const INIZIO_BLOCCO = new Date(INIZIO_OGGI.getFullYear(), INIZIO_OGGI.getMonth(), INIZIO_OGGI.getDate() - 28);
+const INIZIO_ISO = INIZIO_BLOCCO.getFullYear() + "-" + String(INIZIO_BLOCCO.getMonth() + 1).padStart(2, "0") + "-" + String(INIZIO_BLOCCO.getDate()).padStart(2, "0");
+const INIZIO_IT = String(INIZIO_BLOCCO.getDate()).padStart(2, "0") + "/" + String(INIZIO_BLOCCO.getMonth() + 1).padStart(2, "0") + "/" + INIZIO_BLOCCO.getFullYear();
 const META = {
   id: "prg-174", name: "Programma 174", status: "active", phase: "Bulk",
-  startDate: "2026-10-05", durationWeeks: 8, daysPerWeek: 4, description: "", message: "",
+  startDate: INIZIO_ISO, durationWeeks: 8, daysPerWeek: 4, description: "", message: "",
   rotation: ["A"], createdAt: "2026-09-28T09:00:00.000Z", updatedAt: "2026-11-02T18:12:00.000Z"
 };
 const PROGRAMMA = {
   id: "prg-174", name: "Programma 174", status: "active", phase: "Bulk",
-  startDate: "2026-10-05", durationWeeks: 8, daysPerWeek: 4, versione: 3, rotation: ["A"],
+  startDate: INIZIO_ISO, durationWeeks: 8, daysPerWeek: 4, versione: 3, rotation: ["A"],
   sheets: [{ id: "sh-A", code: "A", name: "Dorsali" }]
 };
 const SEI = ["Trazioni assistite", "Lat machine", "Rematore bilanciere", "Pulley basso", "Curl bilanciere", "Alzate laterali"]
@@ -344,7 +356,7 @@ test("174.9 la pagina vera: nastro, settimana, archivio, nomi, versione e nota d
   }, 15000, "la pagina non ha mai scritto il nastro");
 
   const oggi = new Date();
-  const attesa = SET.settimanaDelBlocco({ programmaPresente: true, inizio: "2026-10-05", durata: 8, oggi });
+  const attesa = SET.settimanaDelBlocco({ programmaPresente: true, inizio: INIZIO_ISO, durata: 8, oggi });
 
   assert.equal(String(doc.getElementById("fr-nastro").textContent).trim(), "6 esercizi · ultima seduta 26/10/2026");
   assert.equal(String(doc.getElementById("ck-settimana").textContent).trim(), attesa.etichetta);
@@ -353,7 +365,7 @@ test("174.9 la pagina vera: nastro, settimana, archivio, nomi, versione e nota d
   const pian = String(doc.getElementById("pianificazione-viva").textContent || "");
   assert.ok(pian.includes(attesa.etichetta), "la Pianificazione non dice la stessa settimana: " + pian.slice(0, 200));
 
-  const carico = OV.carico({ letto: true, serie: [1, 2, 3, 4, 5, 6, 7, 8].map(() => [3, 3, 3, 3, 3, 3, 3, 3]), inizio: "05/10/2026", oggi });
+  const carico = OV.carico({ letto: true, serie: [1, 2, 3, 4, 5, 6, 7, 8].map(() => [3, 3, 3, 3, 3, 3, 3, 3]), inizio: INIZIO_IT, oggi });
   assert.equal(carico.settimana, attesa.numero);
 
   const riga = doc.querySelector("#archivio-corpo tr");

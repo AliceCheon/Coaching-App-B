@@ -44,30 +44,39 @@ test("151.3 la data di una seduta porta all'Archivio", () => {
   assert.match(codice, /voce\[data-vista="archivio"\]/, "il gestore non porta all'Archivio");
 });
 
-test("151.4 lo switch del Riepilogo volume cambia quello che si legge", async () => {
+test("151.4 il selettore della scheda nel Riepilogo volume cambia quello che si legge", async () => {
+  /* Passo 43 (30/11/2026): lo switch diretto/indiretto e' uscito insieme ai
+   * mezzi punti. Il controllo che deve davvero cambiare cosa si legge adesso e'
+   * il selettore della scheda: «Tutte / Scheda A / Scheda B». */
   const { renderVolume } = await import(join(radice, "comune", "vista-volume.js"));
   const dom = new JSDOM("<div id=\"c\"></div>");
   const doc = dom.window.document;
   const contenitore = doc.getElementById("c");
-  const settimana = (serie, rip) => ({ week: 1, sets: serie, reps: String(rip), rest: { seconds: 90 }, type: "normal", note: "", source: "manual" });
-  const schede = [{
-    id: "sh-A",
-    sheet: {
-      id: "sh-A",
-      exercises: [{
-        id: "ex1", name: "Lat machine",
-        distretto: "Dorsali", distrettoSecondario: "Bicipiti",
-        prescription: { rest: "1'" },
-        progression: { weeks: [settimana(4, 10)] }
-      }]
-    }
-  }];
-  renderVolume(doc, contenitore, schede, { quante: 1 });
+  const scheda = (codice, nome, esercizio, muscolo, serie) => ({
+    codice: codice,
+    nome: nome,
+    esercizi: [{
+      id: "ex-" + codice,
+      nome: esercizio,
+      muscolo: muscolo,
+      prescrizione: { elencoSettimane: [{ numero: 1, settimana: 1, serie: String(serie), ripetizioni: "10" }] }
+    }]
+  });
+  const schede = [scheda("A", "Dorsali e braccia", "Lat machine", "dorsali", 4),
+    scheda("B", "Petto e spalle", "Panca piana", "pettorali", 6)];
+  renderVolume(doc, contenitore, schede, { quante: 1, programma: "Prova" });
   const prima = contenitore.textContent;
-  const tasti = [...contenitore.querySelectorAll("button")];
-  assert.equal(tasti.length >= 2, true, "manca lo switch diretto/indiretto");
+  assert.match(prima, /Dorsali/, "la scheda A deve contare: " + prima.slice(0, 120));
+  assert.match(prima, /Pettorali/, "la scheda B deve contare: " + prima.slice(0, 120));
+  const tasti = [...contenitore.querySelectorAll("[data-scelta-scheda] button")];
+  assert.equal(tasti.length >= 3, true, "manca il selettore della scheda (Tutte / A / B)");
+  const b = tasti.filter((x) => x.getAttribute("data-scheda") === "B")[0];
+  assert.ok(b, "manca il tasto «Scheda B»");
   let errore = null;
-  try { tasti[0].click(); } catch (e) { errore = e; }
+  try { b.click(); } catch (e) { errore = e; }
   assert.equal(errore, null, "il tocco solleva: " + (errore && errore.message));
-  assert.notEqual(contenitore.textContent, prima, "il tocco non cambia niente: lo switch è morto");
+  const dopo = contenitore.textContent;
+  assert.notEqual(dopo, prima, "il tocco non cambia niente: il selettore è morto");
+  assert.match(dopo, /scheda B/, "dopo il tocco la pagina non dice più quale scheda conta: " + dopo.slice(0, 160));
+  assert.equal(/Dorsali/.test(dopo), false, "con la scheda B accesa conta ancora la scheda A");
 });

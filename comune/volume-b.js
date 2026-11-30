@@ -124,7 +124,9 @@ export function testoVolume(valore) {
   return formattaNumero(n);
 }
 
-function settimaneDellaRiga(riga) {
+/* Esportata dal passo 43: il contatore a serie intere (comune/serie-intere-b.js)
+ * legge le settimane con la STESSA regola di contaVolume, che resta intatto. */
+export function settimaneDellaRiga(riga) {
   if (!riga || typeof riga !== "object") return [];
   /* PASSO 13: prima l'elenco vero, poi il conteggio. `settimane: 2` non e' la
    * settimana: e' quante sono, e non deve zittire `elencoSettimane`. */
@@ -142,6 +144,20 @@ function settimaneDellaRiga(riga) {
   const fuori = grezza ? primoElenco(grezza, ["weeks", "settimane"]) : null;
   if (fuori) return fuori;
   return [];
+}
+
+/* Le serie di UNA settimana come le legge contaVolume (elenco di ripetizioni o
+ * numero scritto). Esportata dal passo 43 per il contatore a serie intere:
+ * contaVolume ne resta indipendente, con la sua regola 1 / 0,5. */
+export function serieNellaSettimana(grezza) {
+  const g = grezza && typeof grezza === "object" ? grezza : null;
+  if (!g) return null;
+  const ripGrezze = primoCampo(g, CAMPI_VOLUME.ripetizioni);
+  const perSerie = numeriDaElenco(ripGrezze);
+  const serieScritte = numeroDaTesto(primoCampo(g, CAMPI_VOLUME.serie));
+  const serie = serieScritte != null ? serieScritte : (perSerie ? perSerie.quanti : null);
+  if (serie == null || serie <= 0) return null;
+  return serie;
 }
 
 function cella() {

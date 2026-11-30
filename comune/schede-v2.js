@@ -428,6 +428,10 @@ export function ricostruisciSchede(documenti) {
     if (!dati.sheet) return;
     const scheda = schedaNormalizzata(dati.sheet, famiglia === "archiviata");
     if (!scheda.id) scheda.id = sheetId;
+    /* Passo 43 — il documento di B che porta questa scheda. Serve alla copia
+     * da un ALTRO programma: due programmi possono avere entrambi una scheda
+     * «sh-A», e l'id della scheda da solo non basta a scegliere il documento. */
+    scheda.documento = id;
     if (famiglia === "archiviata") {
       archiviate += 1;
       gruppo.archiviate.push(scheda);

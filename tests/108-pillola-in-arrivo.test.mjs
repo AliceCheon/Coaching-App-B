@@ -27,7 +27,8 @@ const meta = {
 };
 const schedaDoc = () => ({ id: "s-prg108-A", dati: { programId: "prg108", sheetId: "sh-A", kind: "sheet", sheet: { id: "sh-A", code: "A", name: "Dorsali A", exercises: [] } } });
 
-function scena() {
+function scena(opzioni) {
+  const o = opzioni || {};
   const dom = new JSDOM(pagina, { url: "https://alicecheon.github.io/Coaching-App-B/desktop/" });
   const doc = dom.window.document;
   dom.window.setTimeout = () => 0;
@@ -38,6 +39,13 @@ function scena() {
     onCambia: () => Promise.resolve({ ok: true }),
     svuotaProgramma: () => Promise.resolve({ ok: true })
   };
+  /* Passo 43 — i due tasti non sono piu' «in arrivo»: la pagina li accende
+   * quando l'editor sa scrivere. Il caso senza i due metodi serve a provare
+   * che restano visibili e dicono perché. */
+  if (!o.senzaTasti) {
+    mod.salvaProgrammaInLibreria = () => Promise.resolve({ ok: true });
+    mod.copiaDaAltroProgramma = () => Promise.resolve({ ok: true });
+  }
   const contenitore = doc.querySelector("#programma-attivo");
   assert.ok(contenitore, "la pagina vera ha #programma-attivo");
   const r = riepilogoProgramma(Object.assign({}, meta), [], {
@@ -60,34 +68,42 @@ function tasto(s, zona, parola) {
 }
 const pillola = (b) => b.querySelector("i.pr-arrivo");
 
-test("108.1 la pillola sta dentro i tasti che restano spenti", () => {
+test("108.1 i due tasti del passo 43 non portano più la pillola: si accendono davvero", () => {
   const s = scena();
-  /* Passo 36: «Periodizzazione» non è più nella barra (Alice l'ha chiesta
-   * via): restano i due tasti in arrivo della testata. */
+  /* Passo 43 (30/11/2026): «Copia da un altro programma» e «Salva in
+   * Libreria» erano segnaposto con la pillola «in arrivo». Adesso scrivono:
+   * non c'è più nessuna pillola e sono accesi. */
   [
     [".pr-acts", "Copia da un altro programma"],
     [".pr-acts", "Salva in Libreria"]
   ].forEach(([zona, parola]) => {
     const b = tasto(s, zona, parola);
-    assert.equal(b.disabled, true, "\u00ab" + parola + "\u00bb resta spento");
-    const p = pillola(b);
-    assert.ok(p, "\u00ab" + parola + "\u00bb porta la pillola in arrivo");
-    assert.equal(p.textContent, "in arrivo", "il testo della pillola e' \u00abin arrivo\u00bb");
-    assert.equal(p.closest("button"), b, "la pillola sta DENTRO il tasto, non accanto");
+    assert.equal(b.disabled, false, "\u00ab" + parola + "\u00bb deve essere acceso: scrive davvero");
+    assert.equal(pillola(b), null, "\u00ab" + parola + "\u00bb non deve più portare la pillola in arrivo");
+    assert.equal(b.title.indexOf("in arrivo:"), -1, "\u00ab" + parola + "\u00bb dice ancora «in arrivo» nel tooltip");
+  });
+
+  /* Se la pagina non sa scrivere, il tasto è spento e dice perché — mai muto,
+   * e senza la pillola del "non ancora fatto". */
+  const senza = scena({ senzaTasti: true });
+  ["Copia da un altro programma", "Salva in Libreria"].forEach((parola) => {
+    const b = tasto(senza, ".pr-acts", parola);
+    assert.equal(b.disabled, true, "\u00ab" + parola + "\u00bb deve dire che la pagina non sa scrivere");
+    assert.equal(pillola(b), null, "\u00ab" + parola + "\u00bb non deve tornare una promessa");
+    assert.match(b.title, /editor collegato/, "il perché manca in \u00ab" + parola + "\u00bb: " + b.title);
   });
 });
 
-test("108.2 il tooltip dice cosa fara' il tasto", () => {
+test("108.2 il tooltip dice cosa faranno i due tasti del passo 43", () => {
   const s = scena();
   const attesi = [
     [".pr-acts", "Copia da un altro programma", "copia gli esercizi"],
-    [".pr-acts", "Salva in Libreria", "libreria"]
+    [".pr-acts", "Salva in Libreria", "Scheletri"]
   ];
   attesi.forEach(([zona, parola, pezzo]) => {
     const b = tasto(s, zona, parola);
-    assert.ok(b.title.indexOf("in arrivo:") !== -1, "\u00ab" + parola + "\u00bb dice \u00abin arrivo:\u00bb nel tooltip");
+    assert.equal(b.title.indexOf("in arrivo:"), -1, "\u00ab" + parola + "\u00bb dice ancora «in arrivo»");
     assert.ok(b.title.indexOf(pezzo) !== -1, "\u00ab" + parola + "\u00bb spiega cosa fa: manca \u00ab" + pezzo + "\u00bb in \u00ab" + b.title + "\u00bb");
-    assert.ok(b.title.indexOf("spento") !== -1, "resta dichiarato spento");
   });
 });
 
@@ -143,9 +159,14 @@ test("108.5 la regola CSS e' quella della pillola demo, in lilla", () => {
 });
 
 test("108.6 la pillola non e' un tasto: nessun clic, nessun cambio di stato", () => {
+  /* Passo 43: i due tasti del .pr-acts non sono più «in arrivo». La pillola
+   * resta un <i> inerte sulle linguette che aspettano i dati (Stress). */
   const s = scena();
-  const b = tasto(s, ".pr-acts", "Salva in Libreria");
+  const linguette = Array.from(s.contenitore.querySelectorAll(".pr-ntab-extra"));
+  const b = linguette.find((x) => (x.textContent || "").indexOf("Stress") === 0);
+  assert.ok(b, "la linguetta Stress c'è");
   const p = pillola(b);
+  assert.ok(p, "la linguetta Stress deve portare la pillola");
   assert.equal(p.tagName.toLowerCase(), "i", "la pillola e' un <i>, non un <button>");
   assert.equal(b.getAttribute("aria-disabled"), "true", "il tasto resta dichiarato spento");
 });

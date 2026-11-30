@@ -1778,11 +1778,300 @@ function cartaStato(doc, r) {
    * modo confronto; scelto uno, si affacciano le grandezze vere (volume,
    * esercizi, schede, densità) e si dichiara quello che non c'è. */
   atti.appendChild(tastoConfronta(doc, r));
-  atti.appendChild(pulsanteInArrivo(doc, "pr-btn", "Copia da un altro programma", "copia gli esercizi di un altro programma dentro questo"));
-  atti.appendChild(pulsanteInArrivo(doc, "pr-btn", "⭐ Salva in Libreria", "salva questo programma nella libreria, per riusarlo come base"));
+  /* Passo 43 — i due tasti non sono piu' segnaposto: scrivono davvero. */
+  atti.appendChild(tastoCopiaDaAltroProgramma(doc, r));
+  atti.appendChild(tastoSalvaInLibreria(doc, r));
   c.appendChild(atti);
 
   return c;
+}
+
+/* ---------- PASSO 43 · i due tasti della carta «stato e strumenti» ------ */
+
+/* «⭐ Salva in Libreria»: il programma aperto diventa uno scheletro nella
+ * raccolta Scheletri, che esiste gia'. Se il programma non ha schede leggibili
+ * il tasto si spegne e dice perche' (mai muto). */
+function tastoSalvaInLibreria(doc, r) {
+  const mod = modificaCorrente;
+  const schede = Array.isArray(r && r.schede) ? r.schede : [];
+  if (!mod || typeof mod.salvaProgrammaInLibreria !== "function") {
+    return pulsanteSpento(doc, "pr-btn", "⭐ Salva in Libreria", "la pagina non ha un editor collegato a questo programma, non c'e' niente da salvare");
+  }
+  if (!schede.length) {
+    return pulsanteSpento(doc, "pr-btn", "⭐ Salva in Libreria", "questo programma non ha schede leggibili, quindi non c'e' niente da salvare in Scheletri");
+  }
+  const b = pulsanteVivo(doc, "pr-btn", "⭐ Salva in Libreria", "salva questo programma in Scheletri, per riusarlo come base", () => {
+    apriSalvaInLibreria(doc, b, r);
+  });
+  b.setAttribute("data-salva-libreria", "1");
+  return b;
+}
+
+function mostraEsitoLibreria(doc, bottone, esito, nome) {
+  const barra = bottone && bottone.parentNode ? bottone.parentNode : null;
+  if (!barra) return null;
+  let riga = barra.querySelector(".pr-esito");
+  if (!riga) { riga = n(doc, "p", "pr-esito"); barra.appendChild(riga); }
+  const ok = Boolean(esito && esito.ok === true);
+  const testo = ok
+    ? (String(esito.testo || "").trim() || ("salvato in Scheletri come «" + nome + "»"))
+    : ("Non ho salvato niente: " + (String((esito && (esito.motivo || esito.testo)) || "").trim() || "motivo non dichiarato"));
+  doc.__bdUltimoEsito = testo;
+  riga.textContent = testo;
+  riga.setAttribute("data-esito", ok ? "salvato" : "non-salvato");
+  return riga;
+}
+
+function apriSalvaInLibreria(doc, bottone, r) {
+  const mod = modificaCorrente;
+  if (!mod || typeof mod.salvaProgrammaInLibreria !== "function") { senzaEditor(doc, bottone, { titolo: "Non posso salvare in Libreria", riga: "La pagina non ha un editor collegato a questo programma: non ho salvato niente." }); return null; }
+  const schede = Array.isArray(r && r.schede) ? r.schede : [];
+  const proposto = nomePulito(r && r.profilo ? r.profilo.nome : "") || "Programma";
+  const scrivi = (nome) => {
+    try {
+      const attesa = mod.salvaProgrammaInLibreria({ nome: nome, schede: schede });
+      Promise.resolve(attesa)
+        .then((esito) => mostraEsitoLibreria(doc, bottone, esito, nome))
+        .catch((e) => mostraEsitoLibreria(doc, bottone, { ok: false, motivo: (e && e.message) || "errore" }, nome));
+    } catch (e) {
+      mostraEsitoLibreria(doc, bottone, { ok: false, motivo: (e && e.message) || "errore" }, nome);
+    }
+  };
+  const gia = (Array.isArray(r && r.scheletri) ? r.scheletri : [])
+    .map((s) => nomePulito(s && s.nome).trim().toLowerCase()).filter(Boolean);
+  return chiediConferma(doc, {
+    bottone: bottone,
+    titolo: "Salva in Libreria",
+    righe: ["Prendo questo programma e ne faccio uno scheletro nella pagina Scheletri: " + (schede.length === 1 ? "la sua scheda" : "le sue " + schede.length + " schede") + ", con esercizi, distretto, serie, ripetizioni e tecniche. Niente carichi e niente Logbook."],
+    campo: { etichetta: "Nome dello scheletro", valore: proposto },
+    avviso: "Da Scheletri lo riusi come base per un programma nuovo. Le schede del programma aperto non si toccano.",
+    conferma: "Salva in Scheletri",
+    segno: "salva-in-libreria",
+    onConferma: (scelto) => {
+      const nome = String(scelto == null ? "" : scelto).trim() || proposto;
+      if (gia.indexOf(nome.toLowerCase()) !== -1) {
+        chiediConferma(doc, {
+          bottone: bottone,
+          titolo: "Uno scheletro «" + nome + "» c'è già",
+          righe: ["In Scheletri c'è già uno scheletro con questo nome. Ne salvo un altro con lo stesso nome: quello che c'è non si tocca e non si sovrascrive."],
+          conferma: "Salva lo stesso",
+          segno: "salva-in-libreria",
+          onConferma: () => scrivi(nome)
+        });
+        return;
+      }
+      scrivi(nome);
+    }
+  });
+}
+
+/* «Copia da un altro programma»: si sceglie il programma, la sua scheda di
+ * partenza, gli esercizi e la scheda di QUESTO programma dove accodarli. Le
+ * righe vanno in fondo: nessuna riga esistente si tocca. */
+function tastoCopiaDaAltroProgramma(doc, r) {
+  const mod = modificaCorrente;
+  const schede = Array.isArray(r && r.schede) ? r.schede : [];
+  if (!mod || typeof mod.copiaDaAltroProgramma !== "function") {
+    return pulsanteSpento(doc, "pr-btn", "Copia da un altro programma", "la pagina non ha un editor collegato a questo programma, non ho dove accodare gli esercizi");
+  }
+  if (!schede.length) {
+    return pulsanteSpento(doc, "pr-btn", "Copia da un altro programma", "questo programma non ha schede leggibili, non c'e' dove accodare gli esercizi");
+  }
+  const b = pulsanteVivo(doc, "pr-btn", "Copia da un altro programma", "copia gli esercizi di un altro programma dentro questo, in fondo alla scheda che scegli", () => {
+    apriCopiaDaAltroProgramma(doc, b, r);
+  });
+  b.setAttribute("data-copia-altro", "1");
+  return b;
+}
+
+function serieDellEsercizio(e) {
+  const sett = e && e.prescrizione && Array.isArray(e.prescrizione.elencoSettimane) ? e.prescrizione.elencoSettimane : [];
+  const somma = sett.reduce((a, w) => {
+    const n = Number(String((w && w.serie) == null ? "" : w.serie).replace(",", "."));
+    return a + (Number.isFinite(n) && n > 0 ? Math.round(n) : 0);
+  }, 0);
+  if (somma) return somma;
+  const sola = Number(String((e && e.prescrizione && e.prescrizione.serie) == null ? "" : e.prescrizione.serie).replace(",", "."));
+  return Number.isFinite(sola) && sola > 0 ? Math.round(sola) : 0;
+}
+
+function schedeConEsercizi(p) {
+  const schede = p && p.gruppo && Array.isArray(p.gruppo.schede) ? p.gruppo.schede : [];
+  return schede.filter((s) => s && Array.isArray(s.esercizi) && s.esercizi.length);
+}
+
+function apriCopiaDaAltroProgramma(doc, bottone, r) {
+  const mod = modificaCorrente;
+  if (!mod || typeof mod.copiaDaAltroProgramma !== "function") { senzaEditor(doc, bottone, { titolo: "Non posso copiare da un altro programma", riga: "La pagina non ha un editor collegato a questo programma: non ho copiato niente." }); return null; }
+  const barra = bottone && bottone.parentNode ? bottone.parentNode : null;
+  if (!barra) return null;
+  const aperto = barra.querySelector(".pr-conf");
+  if (aperto) chiudiConferma(aperto);
+
+  const destinazioni = Array.isArray(r && r.schede) ? r.schede.filter((s) => s && s.id) : [];
+  const altri = (Array.isArray(r && r.altriProgrammi) ? r.altriProgrammi : [])
+    .filter((p) => p && p.attivo !== true && schedeConEsercizi(p).length);
+
+  const box = n(doc, "div", "pr-conf");
+  box.setAttribute("data-copia-box", "1");
+  box.setAttribute("data-copia-altro", "1");
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-label", "copia da un altro programma");
+  box.appendChild(n(doc, "p", "pr-conf-titolo", "Copia da un altro programma"));
+  if (!altri.length) {
+    box.appendChild(n(doc, "p", "pr-conf-avviso", "In B non c'è un secondo programma con esercizi da cui copiare: qui c'è un programma solo. Quando ne avrai un altro, comparirà in questo elenco."));
+    const f0 = n(doc, "div", "pr-conf-fila");
+    f0.appendChild(pulsanteVivo(doc, "pr-btn", "Chiudi", "chiudi", () => chiudiConferma(box)));
+    box.appendChild(f0);
+    barra.appendChild(box);
+    return box;
+  }
+
+  box.appendChild(n(doc, "span", "pr-conf-etichetta", "Programma di partenza"));
+  const selProgramma = n(doc, "select", "pr-sel");
+  selProgramma.setAttribute("data-pr-c", "copia-programma");
+  selProgramma.setAttribute("aria-label", "programma di partenza");
+  altri.forEach((p) => {
+    const o = doc.createElement("option");
+    o.value = String(p.id || "");
+    o.textContent = nomePulito(p.nome) || "(senza nome)";
+    selProgramma.appendChild(o);
+  });
+  box.appendChild(selProgramma);
+
+  box.appendChild(n(doc, "span", "pr-conf-etichetta", "Scheda di partenza"));
+  const selPartenza = n(doc, "select", "pr-sel");
+  selPartenza.setAttribute("data-pr-c", "copia-scheda-partenza");
+  selPartenza.setAttribute("aria-label", "scheda di partenza");
+  box.appendChild(selPartenza);
+
+  box.appendChild(n(doc, "span", "pr-conf-etichetta", "Esercizi da copiare"));
+  const elenco = n(doc, "div", "pr-conf-elenco");
+  box.appendChild(elenco);
+
+  box.appendChild(n(doc, "span", "pr-conf-etichetta", "Scheda di destinazione (questo programma)"));
+  const dest = n(doc, "select", "pr-sel");
+  dest.setAttribute("data-pr-c", "copia-destinazione");
+  dest.setAttribute("aria-label", "scheda di destinazione");
+  destinazioni.forEach((s) => {
+    const o = doc.createElement("option");
+    o.value = String(s.id || "");
+    o.textContent = "Scheda " + s.codice + suffissoNome(s);
+    dest.appendChild(o);
+  });
+  box.appendChild(dest);
+  box.appendChild(n(doc, "p", "pr-hint", "Le righe si accodano in fondo alla scheda di destinazione: nessuna riga che c'è già viene sovrascritta, e il programma di partenza non si tocca."));
+
+  const programmaScelto = () => altri.filter((p) => String(p.id || "") === String(selProgramma.value || ""))[0] || altri[0];
+  const schedaScelta = () => {
+    const p = programmaScelto();
+    return schedeConEsercizi(p).filter((s) => String(s.id || "") === String(selPartenza.value || ""))[0] || schedeConEsercizi(p)[0] || null;
+  };
+
+  const riempiPartenza = () => {
+    const p = programmaScelto();
+    const schedeDel = schedeConEsercizi(p);
+    while (selPartenza.firstChild) selPartenza.removeChild(selPartenza.firstChild);
+    schedeDel.forEach((s) => {
+      const o = doc.createElement("option");
+      o.value = String(s.id || "");
+      o.textContent = "Scheda " + (s.codice || "—") + suffissoNome(s);
+      selPartenza.appendChild(o);
+    });
+    riempiEsercizi();
+  };
+  const riempiEsercizi = () => {
+    const scheda = schedaScelta();
+    while (elenco.firstChild) elenco.removeChild(elenco.firstChild);
+    const esercizi = scheda && Array.isArray(scheda.esercizi) ? scheda.esercizi : [];
+    if (!esercizi.length) {
+      elenco.appendChild(n(doc, "p", "pr-conf-avviso", "Questa scheda non ha esercizi da copiare."));
+      return;
+    }
+    esercizi.forEach((e) => {
+      const riga = n(doc, "label", "pr-conf-es");
+      const c = n(doc, "input", "");
+      c.type = "checkbox";
+      c.value = String(e.id || "");
+      c.setAttribute("data-copia-es", String(e.id || ""));
+      riga.appendChild(c);
+      riga.appendChild(n(doc, "span", "", nomePulito(e.nome || "") + (serieDellEsercizio(e) ? " · " + serieDellEsercizio(e) + " serie" : "")));
+      elenco.appendChild(riga);
+    });
+  };
+  selProgramma.onchange = riempiPartenza;
+  selPartenza.onchange = riempiEsercizi;
+  riempiPartenza();
+
+  const fila = n(doc, "div", "pr-conf-fila");
+  fila.appendChild(pulsanteVivo(doc, "pr-btn", "Annulla", "non fare niente", () => chiudiConferma(box)));
+  const avanti = pulsanteVivo(doc, "pr-btn", "Avanti", "guarda il conto prima di scrivere", () => {
+    const scelti = eserciziSpuntati(box);
+    if (!scelti.length) { mostraEsitoCopia(doc, barra, "Spunta almeno un esercizio: non ho scritto niente.", false); return; }
+    const scheda = schedaScelta();
+    const p = programmaScelto();
+    const scelta = destinazioni.filter((s) => String(s.id || "") === String(dest.value || ""))[0] || null;
+    if (!scheda) { mostraEsitoCopia(doc, barra, "Scegli la scheda di partenza: non ho scritto niente.", false); return; }
+    if (!scelta) { mostraEsitoCopia(doc, barra, "Scegli la scheda di destinazione: non ho scritto niente.", false); return; }
+    const serie = (scheda.esercizi || []).filter((e) => scelti.indexOf(String(e.id || "")) !== -1)
+      .reduce((a, e) => a + serieDellEsercizio(e), 0);
+    const pezzi = [quanti(scelti.length, "esercizio", "esercizi")];
+    if (serie) pezzi.push(serie + (serie === 1 ? " serie" : " serie"));
+    const domanda = "Copio " + pezzi.join(" e ") + " dalla Scheda " + (scheda.codice || "") + " di «" + (nomePulito(p.nome) || "(senza nome)") + "» alla Scheda " + (scelta.codice || "") + " di questo programma?";
+    passoConfermaAltro(doc, box, barra, mod, {
+      idSchedaPartenza: String(scheda.id || ""),
+      idSchedaDestinazione: String(scelta.id || ""),
+      documentoPartenza: String(scheda.documento || ""),
+      documentoDestinazione: String(scelta.documento || ""),
+      idEsercizi: scelti,
+      modo: "copia",
+      doppioni: "aggiungi",
+      codiceDestinazione: String(scelta.codice || "")
+    }, domanda);
+  });
+  avanti.setAttribute("data-copia-avanti", "1");
+  fila.appendChild(avanti);
+  box.appendChild(fila);
+  box.addEventListener("keydown", (ev) => {
+    if (!ev) return;
+    if (ev.key === "Escape" || ev.keyCode === 27) { if (ev.preventDefault) ev.preventDefault(); chiudiConferma(box); }
+  });
+  barra.appendChild(box);
+  return box;
+}
+
+/* Il secondo passo: il conto esatto e il tasto che scrive. */
+function passoConfermaAltro(doc, box, barra, mod, richiesta, domanda) {
+  while (box.firstChild) box.removeChild(box.firstChild);
+  box.appendChild(n(doc, "p", "pr-conf-titolo", "Conferma"));
+  box.appendChild(n(doc, "p", "pr-conf-domanda", domanda));
+  box.appendChild(n(doc, "p", "pr-conf-avviso", "Si accodano in fondo: nessuna riga che c'è già viene sovrascritta e il programma di partenza non si tocca. Si può annullare subito dopo, e l'Annulla rimette la scheda di destinazione com'era."));
+  const fila = n(doc, "div", "pr-conf-fila");
+  fila.appendChild(pulsanteVivo(doc, "pr-btn", "Annulla", "non fare niente", () => chiudiConferma(box)));
+  const ok = pulsanteVivo(doc, "pr-btn danger", "Copia", "scrive davvero: accoda le righe in fondo alla destinazione", () => {
+    chiudiConferma(box);
+    eseguiCopiaAltro(doc, barra, mod, richiesta);
+  });
+  ok.setAttribute("data-copia-conferma", "1");
+  fila.appendChild(ok);
+  box.appendChild(fila);
+  return box;
+}
+
+function eseguiCopiaAltro(doc, barra, mod, richiesta) {
+  return Promise.resolve(mod.copiaDaAltroProgramma(richiesta)).then((esito) => {
+    if (esito && esito.ok === true) {
+      let testo = String(esito.testo || "esercizi copiati");
+      const gruppi = messaggioGruppiTagliati(esito.gruppiTagliati);
+      if (gruppi) testo += " · " + gruppi;
+      mostraEsitoCopia(doc, barra, testo, true);
+      return;
+    }
+    const m = String((esito && (esito.motivo || esito.testo)) || "").trim() || "non ho scritto niente";
+    mostraEsitoCopia(doc, barra, m, false);
+  }).catch((e) => {
+    mostraEsitoCopia(doc, barra, (e && e.message) || "errore", false);
+  });
 }
 
 /* Passo 41 — «Cambia»: l'elenco dei programmi che stanno in B, con «Apri».

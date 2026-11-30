@@ -113,7 +113,7 @@ Una riga per blocco: il numero di riga (o l'intervallo) in `desktop/index.html` 
 - righe 3632 — <p class="pr-sub">Le regole con cui le settimane salgono. Per applicare una progressione alla singol
 - righe 3642 — <div class="rv" id="rv-vivo"></div><style>.rv,.sp,.db2{display:block}
 - righe 3847-3880 — <script id="db-aggiunte-js">
-- righe 3890-3891 — </div><button class="sp-btn" id="sp-guida">Guida Specializzazione</button></div>
+- righe 3889-3891 — <p class="v-testo">Quante serie a settimana paga ogni distretto, contate intere sul distretto princi
 - righe 3895 — (riga vuota)
 - righe 3898-3900 — <div class="v-occhiello">Programmi &middot; Curve di forza</div>
 - righe 3903-3905 — <div class="cv-card" id="cv-real" data-curva="non-calcolata">

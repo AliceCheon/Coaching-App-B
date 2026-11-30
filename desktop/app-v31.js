@@ -1156,6 +1156,44 @@ export async function avvia(doc, win) {
             return sincronizza(utente, { forza: true, motivo: "copia non riuscita" });
           });
         },
+        /* Passo 43 — «⭐ Salva in Libreria»: il programma diventa uno scheletro
+         * nella raccolta Scheletri. La riga di stato lo dice, e la pagina si
+         * rilegge: lo scheletro compare in «Miei scheletri». */
+        salvaProgrammaInLibreria: (richiesta) => {
+          modificheInVolo += 1;
+          return editor.salvaProgrammaInLibreria(richiesta).then((esito) => {
+            modificheInVolo -= 1;
+            if (esito && esito.ok) {
+              segnalaModifica((esito.testo || "scheletro salvato") + (esito.avvisoRegistro ? " · MA: " + esito.avvisoRegistro : ""), "ok");
+            } else {
+              segnalaModifica("non ho salvato niente · " + ((esito && esito.motivo) || "motivo non dichiarato"), "errore");
+            }
+            return sincronizza(utente, { forza: true, motivo: "salva in libreria" }).then(() => esito);
+          }, (e) => {
+            modificheInVolo = Math.max(0, modificheInVolo - 1);
+            segnalaModifica("salvataggio non riuscito: " + (e && e.message ? e.message : "errore"), "errore");
+            return sincronizza(utente, { forza: true, motivo: "salvataggio non riuscito" }).then(() => ({ ok: false, motivo: e && e.message ? e.message : "errore" }));
+          });
+        },
+        /* Passo 43 — «Copia da un altro programma»: accoda le righe in fondo
+         * alla scheda scelta di QUESTO programma. Stessa riga di stato della
+         * copia fra due schede, e la pagina si rilegge per mostrare le righe. */
+        copiaDaAltroProgramma: (richiesta) => {
+          modificheInVolo += 1;
+          return editor.copiaDaAltroProgramma(richiesta).then((esito) => {
+            modificheInVolo -= 1;
+            if (esito && esito.ok) {
+              segnalaModifica((esito.testo || "esercizi copiati") + (esito.avvisoRegistro ? " · MA: " + esito.avvisoRegistro : ""), "ok");
+            } else {
+              segnalaModifica((esito && (esito.motivo || esito.testo)) || "non ho scritto niente", "errore");
+            }
+            return sincronizza(utente, { forza: true, motivo: "copia da un altro programma" }).then(() => esito);
+          }, (e) => {
+            modificheInVolo = Math.max(0, modificheInVolo - 1);
+            segnalaModifica("copia non riuscita: " + (e && e.message ? e.message : "errore"), "errore");
+            return sincronizza(utente, { forza: true, motivo: "copia non riuscita" }).then(() => ({ ok: false, motivo: e && e.message ? e.message : "errore" }));
+          });
+        },
         /* Passo 21 — le progressioni custom (la funzione sta sopra: la usa
          * anche la pagina «Progressioni»). */
         onProgressioniCustom: salvaProgressioneCustom,
@@ -1366,10 +1404,18 @@ export async function avvia(doc, win) {
         }
       });
     }
-    /* B.14f: il volume è solo quello programmato (le schede). */
-    renderVolume(doc, doc.querySelector("#rv-vivo"), rp.schede, { quante: 8 });
+    /* B.14f: il volume è solo quello programmato (le schede).
+     * Passo 43 — le due pagine dicono SU COSA contano: il nome del programma
+     * arriva qui, e la scheda la sceglie il selettore (o resta «tutte»). */
+    renderVolume(doc, doc.querySelector("#rv-vivo"), rp.schede, {
+      quante: 8,
+      programma: rp.profilo && rp.profilo.presente ? nomePulito(rp.profilo.nome) : ""
+    });
     /* B.14k: la Specializzazione conta dal programma attivo, stessa regola del Riepilogo volume. */
-    renderSpecializzazione(doc, doc.querySelector("#sp-corpo"), rp.schede, { quante: 8 });
+    renderSpecializzazione(doc, doc.querySelector("#sp-corpo"), rp.schede, {
+      quante: 8,
+      programma: rp.profilo && rp.profilo.presente ? nomePulito(rp.profilo.nome) : ""
+    });
     notaLogbook(doc, lb);
     /* Passo 23 — i tre numeri che erano scritti a mano. */
     aggiornaTestataDashboard(doc, rp, settimanaBlocco, attivo);

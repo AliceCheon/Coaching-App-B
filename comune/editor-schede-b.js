@@ -20,7 +20,8 @@ import {
   salvaProgrammaConVersione,
   salvaProgressioneConVersione,
   eliminaProgressioneB,
-  salvaPreferenzeConVersione
+  salvaPreferenzeConVersione,
+  salvaScheletroConVersione
 } from "./scritture-b.js";
 import {
   cambiaSerieRipetizioni,
@@ -51,7 +52,7 @@ import {
 
 , copiaEsercizi as applicaCopiaEsercizi, rimettiElencoEsercizi } from "./modifiche-b.js";
 import { contaScheda, svuotaScheda, ripristinaScheda, svuotaProgramma } from "./igiene-scheda.js";
-import { salvaScheletroDaScheda } from "./scheletri.js";
+import { salvaScheletroDaScheda, scheletroDaProgramma } from "./scheletri.js";
 import { applicaScheda, messaggioApplicato, messaggioNonApplicato, messaggioEliminato, messaggioNonEliminato } from "./scheletri.js";
 import { leggiScheletroB, eliminaScheletroB } from "./scritture-b.js";
 import { pianificaAttivazione, pianificaBozza, pianificaRipristino, TIPO_VOCE_ATTIVA, TIPO_VOCE_BOZZA } from "./attiva-programma.js";
@@ -415,6 +416,9 @@ export function creaEditorSchede(opzioni) {
       if (String(voce.tipo || "") === "copia-esercizi" || String(voce.tipo || "") === "sposta-esercizi") {
         return annullaCopia(voce);
       }
+      /* Passo 43 — lo scheletro salvato dal programma si toglie dalla sua
+       * raccolta: le schede e il programma non si toccano. */
+      if (String(voce.tipo || "") === "scheletro-programma") return annullaScheletroProgramma(voce);
       /* Passo 20 — la scheda tolta dal programma non e' piu' nella mappa delle
        * schede attive: si rimette leggendo il SUO documento per id, quello che
        * la voce porta. Se manca l'id, si dice invece di cercare a caso. */
@@ -813,6 +817,116 @@ export function creaEditorSchede(opzioni) {
   }
 
 
+  /* ---------- PASSO 43 (30/11/2026) — «⭐ Salva in Libreria» --------------
+   * Alice: «i tasti copia da un altro programma e salva in libreria non
+   * scrivono, non fanno niente». Erano segnaposto.
+   *
+   * Il programma aperto diventa uno SCHELETRO nella raccolta `scheletri` che
+   * esiste gia' (le regole Firestore di Alice la coprono): la stessa macchina
+   * di «Salva come scheletro» di una scheda, con la stessa lista chiusa dei
+   * campi (niente carichi, niente Logbook). Le schede restano scritte nella
+   * struttura, cosi' la pagina Scheletri le mostra.
+   *
+   * Una voce di registro (tipo `scheletro-programma`) e l'Annulla che toglie
+   * lo scheletro appena salvato.
+   */
+  function salvaProgrammaInLibreria(richiesta) {
+    const r = richiesta && typeof richiesta === "object" ? richiesta : {};
+    const schede = Array.isArray(r.schede) ? r.schede : [];
+    const nome = String(r.nome == null ? "" : r.nome).trim();
+    const documento = scheletroDaProgramma(schede, { nome: nome, quando: adesso() });
+    if (!documento.esercizi.length) {
+      return Promise.resolve({ ok: false, motivo: "questo programma non ha schede leggibili: non c'e' niente da salvare in Scheletri" });
+    }
+    return coda.esegui("scheletri", async () => {
+      const id = "skp-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+      try {
+        await conScadenza(salvaScheletroConVersione(db, uid, id, documento), "la scrittura dello scheletro");
+      } catch (e) {
+        return { ok: false, motivo: (e && e.message) || "la scrittura dello scheletro non e' passata" };
+      }
+      const idVoce = quando();
+      const voce = {
+        idVoce: idVoce,
+        quando: idVoce,
+        tipo: "scheletro-programma",
+        origine: "libreria-programma",
+        scheda: "",
+        codice: "",
+        esercizio: "",
+        idEsercizio: "",
+        settimana: null,
+        campo: "salva-in-libreria",
+        prima: null,
+        dopo: { scheletro: id, nome: documento.nome, schede: documento.schede.length, esercizi: documento.esercizi.length },
+        dopoTesto: "programma salvato in Scheletri come \u00ab" + documento.nome + "\u00bb",
+        scheletro: id,
+        nome: documento.nome
+      };
+      const avvisoVoce = await scriviVoceSicura(voce);
+      ultima = voce;
+      return {
+        ok: true,
+        voce: voce,
+        scheletro: id,
+        nome: documento.nome,
+        esercizi: documento.esercizi.length,
+        schede: documento.schede.length,
+        testo: "salvato in Scheletri come \u00ab" + documento.nome + "\u00bb",
+        avvisoRegistro: avvisoVoce
+      };
+    });
+  }
+
+  /* L'Annulla dello scheletro: lo toglie dalla raccolta. Non tocca schede ne'
+  programma. */
+  async function annullaScheletroProgramma(voce) {
+    const id = String((voce && voce.scheletro) || "").trim();
+    if (!id) return { ok: false, motivo: "la voce del registro non dice quale scheletro togliere: non ho fatto niente" };
+    const letto = await leggiScheletroB(db, uid, id);
+    if (!letto || !letto.esiste) return { ok: false, motivo: "lo scheletro non e' piu' in Scheletri: niente da togliere" };
+    try {
+      await conScadenza(eliminaScheletroB(db, uid, id), "la rimozione dello scheletro");
+    } catch (e) {
+      return { ok: false, motivo: (e && e.message) || "la rimozione dello scheletro non e' passata" };
+    }
+    const quandoOra = quando();
+    const voceNuova = {
+      idVoce: quandoOra,
+      quando: quandoOra,
+      tipo: "annulla-modifica",
+      origine: "annullamento-in-B",
+      annullaDi: String((voce && voce.idVoce) || ""),
+      scheda: "",
+      codice: "",
+      esercizio: "",
+      idEsercizio: "",
+      settimana: null,
+      campo: "salva-in-libreria",
+      prima: null,
+      dopo: null,
+      dopoTesto: "scheletro \u00ab" + String((voce && voce.nome) || "") + "\u00bb tolto da Scheletri"
+    };
+    const avvisoVoce = await scriviVoceSicura(voceNuova);
+    ultima = voceNuova;
+    return {
+      ok: true,
+      voce: voceNuova,
+      testo: "scheletro \u00ab" + String((voce && voce.nome) || "") + "\u00bb tolto da Scheletri",
+      avvisoRegistro: avvisoVoce
+    };
+  }
+
+  /* PASSO 43 — «Copia da un altro programma»: la stessa macchina della copia
+   * fra due schede, con due regole in piu' chieste da Alice:
+   *  - si copia SEMPRE (mai spostare: l'altro programma non si tocca);
+   *  - le righe si ACCODANO in fondo: nessuna riga esistente si tocca, e un
+   *    nome gia' presente si aggiunge ugualmente invece di sostituire. */
+  function copiaDaAltroProgramma(richiesta) {
+    const r = richiesta && typeof richiesta === "object" ? richiesta : {};
+    return copiaEsercizi(Object.assign({}, r, { modo: "copia", doppioni: "aggiungi" }));
+  }
+
   /* PASSO 4b — copia (o sposta) esercizi fra due schede dello stesso
    * programma. Tocca due documenti: prima la destinazione, poi la partenza
    * (solo per lo sposta). Una sola voce di registro per tutta l'operazione,
@@ -823,8 +937,16 @@ export function creaEditorSchede(opzioni) {
     const idDest = String(r.idSchedaDestinazione == null ? "" : r.idSchedaDestinazione).trim();
     if (!idPart || !idDest) return Promise.resolve({ ok: false, motivo: "la pagina non ha passato le due schede: non ho scritto niente" });
     if (idPart === idDest) return Promise.resolve({ ok: false, motivo: "la scheda di partenza e quella di destinazione sono la stessa: scegline un'altra" });
-    const docPart = documentoScheda(idPart);
-    const docDest = documentoScheda(idDest);
+    /* Passo 43 — la copia da un altro programma porta il DOCUMENTO della
+     * scheda: con due programmi che hanno entrambi una «sh-A», l'id della
+     * scheda non basta a capire quale documento leggere. Se il documento
+     * indicato c'e' fra quelli letti, vince lui; altrimenti la mappa. */
+    const docChiesto = (nome) => {
+      const k = String(r[nome] == null ? "" : r[nome]).trim();
+      return k && documenti.some((x) => x && String(x.id || "") === k) ? k : "";
+    };
+    const docPart = docChiesto("documentoPartenza") || documentoScheda(idPart);
+    const docDest = docChiesto("documentoDestinazione") || documentoScheda(idDest);
     if (!docPart) return Promise.resolve({ ok: false, motivo: "scheda di partenza non trovata in B · " + schedaNonTrovata(idPart) });
     if (!docDest) return Promise.resolve({ ok: false, motivo: "scheda di destinazione non trovata in B · " + schedaNonTrovata(idDest) });
     return coda.esegui("programma", async () => {
@@ -1407,6 +1529,8 @@ export function creaEditorSchede(opzioni) {
 
     togliScheda: togliScheda,
     copiaEsercizi: copiaEsercizi,
+    copiaDaAltroProgramma: copiaDaAltroProgramma,
+    salvaProgrammaInLibreria: salvaProgrammaInLibreria,
     proponiScaricoTutte: proponiScaricoTutte,
     applicaScaricoTutte: applicaScaricoTutte,
     annulla: annulla,
