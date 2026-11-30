@@ -5,7 +5,7 @@
  * farlo uguale (colori di B, via le cose ripetute). Qui si tiene fermo che:
  *  - il punto di una seduta è il carico MASSIMO di quella seduta;
  *  - le sedute senza carico si dichiarano e non diventano zeri;
- *  - l'1RM è una stima e si calcola solo fra 1 e 12 ripetizioni;
+ *  - l'1RM resta calcolato nei dati (Epley) ma NON è più il metro in pagina:
  *  - le quattro linguette esistono, si aprono e mostrano numeri veri;
  *  - dove il dato non c'è (readiness, sonno, HRV, ciclo, note per esercizio)
  *    la pagina lo DICHIARA, non lo inventa.
@@ -107,7 +107,7 @@ test("194.5 con i dati la curva si disegna, con legenda e tabella delle sedute",
   assert.deepEqual(legenda.sort(), ["Panca piana", "Squat"], "la legenda elenca gli esercizi con carico");
   const righe = box.querySelectorAll("table.cf-tabella tbody tr");
   assert.equal(righe.length, 3, "la tabella ha una riga per seduta (le ultime otto)");
-  assert.ok(box.textContent.includes("L'e1RM è una stima"), "la stima è dichiarata");
+  assert.ok(box.textContent.includes("nessuna stima"), "la stima è dichiarata");
 });
 
 test("194.6 le linguette sono quattro e si aprono", () => {
@@ -138,11 +138,11 @@ test("194.8 mappa volume: sei numeri, la lista per distretto e il dettaglio dei 
   const { box } = paginaNuova(conDati());
   clicca(box, '[data-tab="volume"]');
   const etichette = [...box.querySelectorAll(".cf-kl")].map((e) => e.textContent.trim());
-  assert.deepEqual(etichette, ["Set diretti", "Set effettivi", "% indiretto", "Distretti", "Top distretto", "Esercizi"]);
+  assert.deepEqual(etichette, ["Serie dir./sett", "Serie eff./sett", "% indiretto", "Distretti", "Top distretto", "Esercizi"]);
   const pett = box.querySelector('[data-distretto="Pettorali"]');
   assert.ok(pett, "c'è il distretto Pettorali");
-  assert.match(pett.textContent, /4 dirette/, "le serie dirette sono intere: Panca 2+1+1");
-  assert.match(box.querySelector('[data-distretto="Spalle"]').textContent, /\+4 indirette/,
+  assert.match(pett.textContent, /1,3 dir\.\/sett/, "le serie dirette sono intere: Panca 2+1+1");
+  assert.match(box.querySelector('[data-distretto="Spalle"]').textContent, /\+1,3 indir\.\/sett/,
     "i secondari contati a parte, interi");
   assert.equal(box.querySelectorAll(".cf-det").length, 0, "il dettaglio è chiuso all'apertura");
   clicca(box, '[data-distretto="Pettorali"] .cf-dist-testa');
@@ -178,7 +178,7 @@ test("194.10 niente cose ripetute: i numeri del mockup stanno una volta sola", (
   assert.ok(!box.textContent.includes("Seleziona esercizi"), "la lista degli esercizi è fusa con la tabella");
   assert.ok(!box.textContent.includes("Progressione\n"), "la tabella «Progressione» del mockup è dentro l'unica tabella");
   const kpi = [...box.querySelectorAll(".cf-kl")].map((e) => e.textContent.trim());
-  assert.equal(kpi.filter((k) => k === "e1RM medio").length, 1, "l'e1RM medio è un solo KPI, non due");
+  assert.equal(kpi.filter((k) => k === "Carico max").length, 1, "l'e1RM medio è un solo KPI, non due");
   assert.equal(kpi.length, 3, "passo 49: al massimo tre numeri in fila");
   assert.equal(box.querySelectorAll(".cf-kn").length, 0, "nessuna didascalia sotto i numeri");
 });
@@ -247,8 +247,8 @@ test("194.15 risposta agli stimoli: la frase dice il perché, i numeri seguono l
   const frase = box.querySelector(".cf-risposta");
   assert.ok(frase, "manca la frase-risposta");
   assert.match(frase.textContent, /esercizi con un prima e un dopo/, "quanti esercizi entrano nel conto");
-  assert.match(frase.textContent, /soglia del \+2%/, "il perché del verdetto: la soglia");
-  assert.match(frase.textContent, /continua semplice/i, "e la regola applicata");
+  assert.match(frase.textContent, /soglia del \u22122%/, "il perché del verdetto: la soglia");
+  assert.match(frase.textContent, /scarica o cambia stimolo/i, "e la regola applicata");
   assert.ok(frase.textContent.length < 260, "la frase resta una risposta, non un paragrafo");
   assert.equal(box.querySelectorAll(".cf-kpis").length, 1, "una fila di numeri, non cinque riquadri");
   assert.ok(box.textContent.includes("Progressione per esercizio"));
@@ -339,12 +339,12 @@ test("194.20 i gettoni dicono cosa è cambiato: più verde, meno rosa, fermo gri
   clicca(box, '[data-tab="stimoli"]');
   const riga = box.querySelector('.cf-prog[data-esercizio="Panca piana"]');
   const gettoni = [...riga.querySelectorAll(".cf-tok")].map((t) => t.className.replace("cf-tok ", "") + ":" + t.textContent);
-  assert.deepEqual(gettoni, ["su:+1RM", "su:+Vol", "fermo:+Reps", "fermo:+Set"],
-    "1RM e volume salgono, ripetizioni e serie restano ferme");
+  assert.deepEqual(gettoni, ["su:+kg", "fermo:+Reps", "fermo:+Set", "su:+Vol"],
+    "kg e volume salgono, ripetizioni e serie restano ferme");
   assert.match(riga.querySelector(".cf-prog-kg").textContent, /60 kg × 8 → 65 kg × 8/, "kg×rip di prima e di dopo");
   const squat = box.querySelector('.cf-prog[data-esercizio="Squat"]');
   const gettoniSquat = [...squat.querySelectorAll(".cf-tok")].map((t) => t.className.replace("cf-tok ", ""));
-  assert.deepEqual(gettoniSquat, ["giu", "giu", "fermo", "giu"], "chi cala ha i segni rosa, chi resta fermo il grigio");
+  assert.deepEqual(gettoniSquat, ["giu", "fermo", "giu", "giu"], "chi cala ha i segni rosa, chi resta fermo il grigio");
 });
 
 test("194.21 i ruoli sono quelli della mappa: Primario e Sinergico, mai inventati", () => {
@@ -409,13 +409,13 @@ test("194.23 la mappa volume conta serie intere: dirette e indirette, mai mezze"
 });
 
 test("194.24 il verdetto segue la regola scritta: +2% continua, fra ±2% mantieni, sotto −2% scarica", () => {
-  assert.equal(datiCurve(conSalita(1.05)).stimoli.verdetto.testo, "Continua semplice");
+  assert.equal(datiCurve(conSalita(1.05)).stimoli.verdetto.testo, "Continua così");
   assert.equal(datiCurve(conSalita(1)).stimoli.verdetto.testo, "Mantieni");
   assert.equal(datiCurve(conSalita(0.95)).stimoli.verdetto.testo, "Scarica o cambia stimolo");
   const { box } = paginaNuova(conSalita(1.05));
   clicca(box, '[data-tab="stimoli"]');
   const verdetto = [...box.querySelectorAll(".cf-k")].find((k) => k.textContent.includes("Verdetto"));
-  assert.match(verdetto.textContent, /Continua semplice/);
+  assert.match(verdetto.textContent, /Continua così/);
   assert.match(verdetto.textContent, /soglia ±2%/, "la soglia è scritta accanto al verdetto");
   assert.match(verdetto.textContent, /accordo \d+ su \d+/, "e l'accordo fra esercizi, che non è una probabilità");
 });
@@ -431,4 +431,39 @@ test("194.25 la prossima progressione è una regola sui dati, dichiarata come pr
   assert.match(carta2.textContent, /60 kg × 8 → 60 kg × 9|65 kg × 8 → 65 kg × 9/, "con il carico e le ripetizioni vere");
   const fermo = [...carta2.querySelectorAll(".cf-prox-r")].find((r) => r.textContent.includes("Squat"));
   assert.match(fermo.textContent, /Mantieni/, "chi cala non riceve un aumento");
+});
+
+/* ================= passo 52 (b1.01): volume a settimana e via l'1RM ====== */
+
+test("194.26 la mappa volume conta a settimana e gli esercizi sono quelli primari", () => {
+  const d = datiCurve(conDati());
+  assert.equal(d.mappa.settimane, 3, "tre settimane con carico");
+  assert.equal(d.mappa.serieDiretteSettimana, 2.3, "7 serie dirette divise su 3 settimane");
+  assert.equal(d.mappa.serieEffettiveSettimana, 5, "15 serie effettive: 5 a settimana");
+  assert.equal(d.mappa.eserciziDistinti, 2, "Panca e Squat: i sinergici non gonfiano il conto");
+  const spalle = d.distretti.find((x) => x.nome === "Spalle");
+  assert.equal(spalle.esercizi, 0, "nessun esercizio ha Spalle come primario");
+  assert.equal(spalle.sinergici, 1, "la Panca ci arriva come sinergico, contata a parte");
+  assert.equal(spalle.diretteSettimana, 0);
+  assert.equal(spalle.indiretteSettimana, 1.3);
+  const { box } = paginaNuova(conDati());
+  clicca(box, '[data-tab="volume"]');
+  assert.match(box.textContent, /Media a settimana su 3 settimane/);
+  assert.match(box.textContent, /Serie dir\.\/sett/);
+  assert.match(box.querySelector('[data-distretto="Spalle"]').textContent, /0 esercizi · 1 sinergici/);
+});
+
+test("194.27 l'1RM non è più un metro: nei testi della pagina non c'è", () => {
+  const { box } = paginaNuova(conGettoni());
+  assert.ok(!/1RM|Epley/i.test(box.textContent), "curva storica: niente 1RM");
+  clicca(box, '[data-tab="stimoli"]');
+  assert.ok(!/1RM|Epley/i.test(box.textContent), "risposta agli stimoli: niente 1RM");
+  const riga = box.querySelector('.cf-prog[data-esercizio="Panca piana"]');
+  assert.match(riga.textContent, /fascia 8–10 rip/, "la fascia più usata è scritta");
+  assert.match(riga.querySelector(".cf-prog-kg").textContent, /60 kg × 8 → 65 kg × 8/);
+  const gettoni = [...riga.querySelectorAll(".cf-tok")].map((t) => t.getAttribute("data-gettone"));
+  assert.deepEqual(gettoni, ["kg", "Reps", "Set", "Vol"], "+kg, +rip, +serie, +volume: quattro gettoni");
+  assert.match(box.textContent, /Come funziona questa pagina|Come funziona/);
+  clicca(box, '[data-tab="volume"]');
+  assert.match(box.textContent, /Dirette e indirette|dirette/);
 });

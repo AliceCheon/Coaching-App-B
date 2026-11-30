@@ -1006,6 +1006,7 @@ body[data-theme="light"] #pag-study-time .st-kpi > div { border-color: var(--lin
 .cf-btn:hover{border-color:var(--pink);color:var(--testo)}
 
 .cf-tabbar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+.cf-riga-tab{font-size:12px;line-height:1.5;color:var(--muto);margin:0 0 10px;max-width:860px}
 .cf-tab{font-family:inherit;font-size:12.5px;font-weight:800;padding:8px 14px;border-radius:10px;
   border:1px solid var(--linea);background:var(--surface);color:var(--muto);cursor:pointer;position:relative}
 .cf-tab:hover{color:var(--testo);border-color:rgba(255,79,163,.5)}
@@ -1065,6 +1066,8 @@ body[data-theme="light"] #pag-study-time .st-kpi > div { border-color: var(--lin
 .cf-ch h4{font-size:14.5px;font-weight:900;margin:0}
 .cf-ch span{font-family:var(--mono);font-size:10px;color:var(--fioco);font-weight:600}
 .cf-nota{font-size:11px;line-height:1.55;color:var(--fioco);margin:8px 0 0;font-style:italic}
+.cf-didascalia{margin:6px 0 10px;font-style:normal;color:var(--muto)}
+.cf-prog-fascia{display:block;font-family:var(--mono);font-size:9px;color:var(--fioco);font-style:normal;margin-top:2px}
 .cf-nota b{color:var(--lav)}
 
 .cf-grafico{display:block;width:100%;height:auto;margin-top:4px}
