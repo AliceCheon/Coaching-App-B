@@ -326,6 +326,35 @@ export function datiCurve(sedute, opzioni) {
      * l'ultima seduta: è il metro al posto dell'1RM. */
     const lavoroPct = prima && ultima && prima.volume > 0
       ? arrotonda(((ultima.volume - prima.volume) / prima.volume) * 100, 1) : null;
+    /* Passo 53 — una riga per settimana: il carico massimo e il lavoro di
+     * quella settimana. Serve a due domande: quante settimane di fila restano
+     * senza un nuovo massimo, e se il lavoro settimanale si è fermato. */
+    const perSett = Object.create(null);
+    punti.forEach((p) => {
+      if (p.settimana == null) return;
+      if (!perSett[p.settimana]) perSett[p.settimana] = { numero: p.settimana, kg: 0, volume: 0, serie: 0 };
+      const w = perSett[p.settimana];
+      if (p.kg > w.kg) w.kg = p.kg;
+      w.volume += p.volume || 0;
+      w.serie += p.serie || 0;
+    });
+    const settimaneE = Object.keys(perSett).map((k) => perSett[k]).sort((a, b) => a.numero - b.numero);
+    let recordKg = 0;
+    const nuoviMassimi = settimaneE.map((w) => {
+      const nuovo = w.kg > recordKg;
+      if (nuovo) recordKg = w.kg;
+      return nuovo;
+    });
+    let settimaneFerme = 0;
+    for (let i = nuoviMassimi.length - 1; i >= 0 && !nuoviMassimi[i]; i -= 1) settimaneFerme += 1;
+    const lavoroUltimaSett = settimaneE.length ? settimaneE[settimaneE.length - 1].volume : null;
+    const lavoroSettPrima = settimaneE.length > 1 ? settimaneE[settimaneE.length - 2].volume : null;
+    /* «Fermo» è una regola dichiarata: il lavoro dell'ultima settimana
+     * non supera del 2% quello della settimana prima. Senza una settimana
+     * prima non si può dire fermo, e non si dice. */
+    const volumeFermo = lavoroUltimaSett != null && lavoroSettPrima != null
+      ? lavoroUltimaSett <= lavoroSettPrima * 1.02 : false;
+
     const tokens = {
       kg: segnoDelta(prima && prima.kg, ultima && ultima.kg, 0),
       volume: segnoDelta(prima && prima.volume, ultima && ultima.volume, 0),
@@ -341,6 +370,8 @@ export function datiCurve(sedute, opzioni) {
       scheda: scheda,
       settimane: settimaneViste.length,
       serieSettimana: settimaneViste.length ? arrotonda(voce.serie / settimaneViste.length, 1) : null,
+      settimaneFerme: settimaneFerme,
+      volumeFermo: volumeFermo,
       /* Passo 52 — il lavoro e la fascia di ripetizioni al posto dell'1RM. */
       lavoroPct: lavoroPct,
       fascia: fascia ? fascia.fascia : null,
@@ -366,6 +397,24 @@ export function datiCurve(sedute, opzioni) {
       stimaUltima: ultima ? ultima.e1rm : null
     };
   }).sort((a, b) => b.punti.length - a.punti.length || a.nome.localeCompare(b.nome, "it"));
+
+  /* Passo 53 — «Sto migliorando?»: il lavoro di tutte le serie con le
+   * ripetizioni scritte, sommato su tutti gli esercizi, nella prima e
+   * nell'ultima seduta di ciascuno. È lo stesso conto della risposta agli
+   * stimoli, ma in chili veri invece che in percentuale media. */
+  const conConfronto = esercizi.filter((e) => e.lavoroPct != null && e.prima && e.ultima);
+  const lavoroPrima = conConfronto.reduce((a, e) => a + (e.prima.volume || 0), 0);
+  const lavoroUltima = conConfronto.reduce((a, e) => a + (e.ultima.volume || 0), 0);
+  const lavoro = {
+    prima: Math.round(lavoroPrima),
+    ultima: Math.round(lavoroUltima),
+    pct: lavoroPrima > 0 ? arrotonda(((lavoroUltima - lavoroPrima) / lavoroPrima) * 100, 1) : null,
+    eserciziConConfronto: conConfronto.length,
+    migliorati: conConfronto.filter((e) => e.lavoroPct > 0.5).length,
+    caricoSalito: conConfronto.filter((e) => e.delta != null && e.delta > 0).length,
+    settimane: Object.keys(perSettimana).length,
+    sedute: conConfronto.length ? Math.max.apply(null, conConfronto.map((e) => e.punti.length)) : 0
+  };
 
   const settimane = Object.keys(perSettimana)
     .map((k) => Number(k))
@@ -527,7 +576,36 @@ export function datiCurve(sedute, opzioni) {
     zone[z].set += e.ultima.serie || 0;
   });
 
+  /* Passo 53 — UNA proposta sola, scelta con una regola che sta scritta in
+   * pagina: l'esercizio con più settimane di fila senza un nuovo carico
+   * massimo e con il lavoro dell'ultima settimana non in salita. Se le
+   * ripetizioni sono già al limite alto della fascia → +2,5 kg; se no
+   * → una serie in più a settimana per due settimane. Nessuno fermo →
+   * niente da proporre, e si dice. */
+  const candidati = esercizi
+    .filter((e) => e.settimane >= 3 && e.settimaneFerme >= 2 && e.volumeFermo)
+    .sort((a, b) => b.settimaneFerme - a.settimaneFerme
+      || (a.lavoroPct == null ? 0 : a.lavoroPct) - (b.lavoroPct == null ? 0 : b.lavoroPct)
+      || b.serie - a.serie);
+  const proposta = { tipo: "nulla", esercizio: "", distretto: "", settimaneFerme: 0, settimane: 0, ultima: null, fascia: null };
+  if (candidati.length) {
+    const c = candidati[0];
+    const ultimaC = c.ultima;
+    const inAlto = Boolean(c.fascia && ultimaC && ultimaC.reps != null && ultimaC.reps >= c.fascia.b);
+    proposta.tipo = inAlto ? "kg" : "serie";
+    proposta.esercizio = c.nome;
+    proposta.distretto = c.distretto;
+    proposta.settimaneFerme = c.settimaneFerme;
+    proposta.settimane = c.settimane;
+    proposta.ultima = ultimaC ? { kg: ultimaC.kg, reps: ultimaC.reps } : null;
+    proposta.fascia = c.fascia ? { a: c.fascia.a, b: c.fascia.b, testo: c.fascia.testo } : null;
+    proposta.kgNuovo = ultimaC && ultimaC.kg != null ? arrotonda(ultimaC.kg + 2.5, 1) : null;
+    proposta.regola = inAlto ? "ripetizioni già al limite alto della fascia" : "ripetizioni non ancora al limite della fascia";
+  }
+
   return {
+    lavoro: lavoro,
+    proposta: proposta,
     esercizi: esercizi,
     sedute: seduteOut.sort((a, b) => (a.chiave || 0) - (b.chiave || 0)),
     settimane: settimane,

@@ -1,69 +1,47 @@
-/* Barbell Diva B — la pagina «Curve di forza» (passo 45, rifatta al passo 48).
+/* Barbell Diva B — la pagina «Curve di forza» (passo 45; rifatta ai passi 48,
+ * 51 e 52; passo 53, 1/12/2026 — da cruscotto a tre domande).
  *
- * PASSO 48 (30/11/2026) — Alice: «mi sono fatta fare un mockup prendendo gli
- * screen del video di riferimento e me ne ha fatto uno che va benissimo, fallo
- * uguale; se c'è qualcosa che non va risolvi; non mettere cose che si ripetono
- * cinquanta volte; mantieni i colori di Barbell Diva B».
+ * Alice: «Sostituisci le quattro linguette con TRE, ognuna con una domanda come
+ * titolo e una frase-risposta in chiaro come primo elemento». Le tre domande
+ * sono quelle che una persona si fa davanti ai suoi carichi: sto migliorando,
+ * dove, e cosa faccio adesso. Il resto — indirette, percentuali, ruoli — sta
+ * dietro il tasto «Dettagli»: in prima fila resta una cosa sola, la risposta.
  *
- * La struttura è quella del mockup — quattro linguette, KPI in testa, grafico
- * e carte a fianco — i colori e i componenti sono quelli di B, e i numeri sono
- * quelli del Logbook: questo file disegna, i conti stanno in
- * comune/curve-forza-dati.js.
- *
- * Cosa NON è stato copiato dal mockup, e perché:
- *  - i numeri d'esempio (119 sedute, +220% sullo Hack Squat): qui escono dai
- *    dati veri, e dove non ci sono la pagina lo dice;
- *  - le carte che ripetevano gli stessi tre numeri (in «Curva storica» il
- *    «Confronto periodi» rifaceva la riga dei KPI; in «Mappa volume» la
- *    tabella «Progressione» rifaceva nomi e kg della lista): restano una
- *    volta sola;
- *  - le sezioni che chiedono un dato che B non ha (readiness, sonno, HRV,
- *    ciclo, latenza, sensibilità) restano dichiarate in «Dove non posso
- *    rispondere», come fa già il mockup.
+ * Questo file disegna, i conti stanno in comune/curve-forza-dati.js. La mappa
+ * volume e gli omini del passo 51-52 non sono stati ridisegnati: sono stati
+ * spostati dentro la seconda scheda, come chiesto.
  */
 
 import { nomePulito } from "./nome-pulito.js";
-import {
-  datiCurve, kgTesto, percentoTesto, dataCorta, dataChiave,
-  zonaDi, ZONA_TESTO, ZONA_RANGE
-} from "./curve-forza-dati.js";
+import { datiCurve, kgTesto, percentoTesto, dataCorta, dataChiave } from "./curve-forza-dati.js";
 import { formattaNumero } from "./volume-b.js";
 
-const COLORI = ["#FF4FA3", "#A855F7", "#7BE0A8", "#C9A7FF", "#FFE066"];
 const NS = "http://www.w3.org/2000/svg";
 
 const LINGUETTE = [
-  { chiave: "storica", testo: "Curva storica" },
-  { chiave: "stimoli", testo: "Risposta agli stimoli" },
-  { chiave: "volume", testo: "Mappa volume" },
-  { chiave: "atleta", testo: "Vista atleta" }
+  { chiave: "miglioro", testo: "Sto migliorando?" },
+  { chiave: "dove", testo: "Dove?" },
+  { chiave: "faccio", testo: "Cosa faccio?" }
 ];
 
-/* Passo 49 — il periodo del grafico è un tasto solo, che dice sempre lo stato
- * in cui sei. Le due file di «PERIODO» e «METRICA» non servivano a capire. */
-const ETICHETTE_PERIODO = { 0: "Periodo: tutto", 8: "Periodo: 8 settimane", 4: "Periodo: 4 settimane" };
-const PERIODO_SEGUENTE = { 0: 8, 8: 4, 4: 0 };
-
-/* Passo 52 — una riga sotto le linguette dice cosa fa quella linguetta; il
- * pannello «Come funziona questa pagina» sta in quattro punti: cosa misura,
- * da dove vengono i numeri, cosa non può dire, e come si leggono dirette e
- * indirette. */
+/* Passo 53 — una riga sotto le linguette dice cosa risponde quella scheda. */
 const RIGA_TAB = {
-  storica: "Il carico massimo di ogni esercizio, seduta per seduta: la linea dice se sale o scende.",
-  stimoli: "Il lavoro fatto (kg \u00d7 ripetizioni) dalla prima all'ultima seduta, esercizio per esercizio.",
-  volume: "Quante serie arrivano a ogni distretto in una settimana: quelle dirette e quelle indirette.",
-  atleta: "La scheda come \u00e8 scritta accanto a quello che il Logbook ha registrato davvero."
+  miglioro: "Una curva sola: il lavoro che hai spostato in una settimana, e due numeri che dicono se sale.",
+  dove: "Esercizio per esercizio \u2014 o distretto per distretto \u2014 dove il lavoro \u00e8 cambiato davvero.",
+  faccio: "La scheda di questa settimana accanto al Logbook, e in fondo una sola proposta."
 };
 
+/* La guida riscritta per le tre schede: tre punti (uno per scheda) e cosa la
+ * pagina non pu\u00f2 dire. Niente gergo: la guida pu\u00f2 nominarlo, la pagina no. */
 const PANNELLO = [
-  ["Cosa misura",
-    "Il carico che hai davvero registrato nel Logbook: il massimo di ogni seduta, il lavoro (kg \u00d7 ripetizioni) e le serie per distretto. La mappa volume conta in serie a settimana, cos\u00ec un periodo lungo non fa sembrare enorme il numero."],
-  ["Da dove vengono i numeri",
-    "Solo dalle sedute del Logbook, dalle schede del programma e dal catalogo esercizi del Database. Nessuna lettura nuova e nessun dato inventato: quando un numero non c'\u00e8, la pagina scrive \u00abnon registrato\u00bb e dice il perch\u00e9."],
-  ["Cosa non pu\u00f2 dire",
-    "Readiness, sonno, HRV, ciclo, stress percepito e sostenibilit\u00e0 non stanno nel Logbook: qui non ci sono. La percentuale \u00e8 il \u0394 del lavoro fra la prima e l'ultima seduta, non un massimale e non un giudizio su come ti senti."],
-  ["Dirette e indirette",
-    "\u00abDirette\u00bb sono le serie in cui il muscolo lavora per primo (il distretto principale dell'esercizio). \u00abIndirette\u00bb sono le serie in cui il muscolo aiuta (i secondari): si contano a parte e non si sommano due volte."]
+  ["Sto migliorando?",
+    "Misura il lavoro fatto: kg \u00d7 ripetizioni, cio\u00e8 la somma di tutte le serie con le ripetizioni scritte. La curva ha un punto per settimana (o per seduta, se le sedute non portano la settimana) e i due numeri confrontano la prima con l'ultima seduta di ogni esercizio."],
+  ["Dove?",
+    "Per esercizio confronta il carico nella fascia di ripetizioni che usi di pi\u00f9 e dice cosa \u00e8 cambiato: chili, ripetizioni, serie, lavoro. Per distretto conta quante serie arrivano al muscolo in una settimana, dirette e con gli aiuti, e le disegna sulla mappa del corpo."],
+  ["Cosa faccio?",
+    "La scheda di questa settimana accanto a quello che il Logbook ha registrato. In fondo c'\u00e8 una proposta sola, scelta con una regola scritta in pagina: \u00e8 una proposta, non un piano deciso."],
+  ["Cosa la pagina non pu\u00f2 dire",
+    "Readiness, sonno, HRV, ciclo, stress percepito e sostenibilit\u00e0 non stanno nel Logbook: qui non ci sono e non si inventano. La pagina legge i carichi, non come ti senti."]
 ];
 
 function n(doc, tag, classe, testo) {
@@ -89,6 +67,15 @@ function volumeTesto(v) {
   return formattaNumero(v);
 }
 
+/* Le etichette dell'asse del lavoro: 43.800 kg\u00b7rip non ci sta in 60 px, e
+ * \u00ab43,8k\u00bb s\u00ec. Il valore intero resta nel tooltip del punto. */
+function lavoroBreve(v) {
+  if (v == null || !Number.isFinite(Number(v))) return "\u2014";
+  const x = Number(v);
+  if (Math.abs(x) >= 1000) return (Math.round(x / 100) / 10).toString().replace(".", ",") + "k";
+  return String(Math.round(x));
+}
+
 /* ---------------- pezzi comuni ---------------- */
 
 function carta(doc, titolo, sottotitolo, classe) {
@@ -100,6 +87,8 @@ function carta(doc, titolo, sottotitolo, classe) {
   return c;
 }
 
+/* Passo 53 — il numero in prima fila, con la riga in parole SOTTO: un numero
+ * che non si spiega non risponde a niente. */
 function kpi(doc, etichetta, valoreHtml, nota, tono) {
   const k = n(doc, "div", "cf-k");
   k.appendChild(n(doc, "span", "cf-kl", etichetta));
@@ -108,18 +97,6 @@ function kpi(doc, etichetta, valoreHtml, nota, tono) {
   k.appendChild(v);
   if (nota) k.appendChild(n(doc, "em", "cf-kn", nota));
   return k;
-}
-
-/* Le colonne fisse: senza, l'allineamento fra intestazione e celle cambia con
- * il contenuto e la tabella sembra sbilenca (visto nel primo scatto). */
-function colonne(doc, tabella, larghezze) {
-  const cg = doc.createElement("colgroup");
-  larghezze.forEach((w) => {
-    const c = doc.createElement("col");
-    c.style.width = w;
-    cg.appendChild(c);
-  });
-  tabella.appendChild(cg);
 }
 
 function pillola(doc, testo, tono) {
@@ -137,621 +114,317 @@ function vuoto(doc, testo) {
   return n(doc, "p", "pg-vuoto", testo);
 }
 
-/* Passo 49 — la risposta in chiaro, la prima cosa sotto le linguette: una riga
- * leggibile (non in mono) che dice cosa è successo. */
+function nota(doc, testo) {
+  return n(doc, "p", "cf-nota", testo);
+}
+
+/* La risposta in chiaro: la prima cosa sotto le linguette, e l'unica cosa che
+ * deve restare in testa. */
 function risposta(doc, html) {
   const p = n(doc, "p", "cf-risposta");
   p.innerHTML = html;
   return p;
 }
 
-/* La lettura: solo fatti che escono dai conti, nessun consiglio. */
-function lettura(doc, fatti, verdetto) {
-  const c = n(doc, "section", "cf-coach");
-  const testa = n(doc, "div", "cf-coach-h");
-  testa.appendChild(n(doc, "i", "", "D"));
-  testa.appendChild(n(doc, "b", "", "Lettura"));
-  c.appendChild(testa);
-  const ul = n(doc, "ul");
-  fatti.forEach((f) => {
-    const li = n(doc, "li");
-    li.innerHTML = f;
-    ul.appendChild(li);
-  });
-  c.appendChild(ul);
-  if (verdetto) {
-    const v = n(doc, "div", "cf-verdetto");
-    v.innerHTML = verdetto;
-    c.appendChild(v);
+/* Passo 53 — i numeri secondari stanno dietro un tasto. Chiuso di partenza:
+ * in prima fila c'\u00e8 solo ci\u00f2 che risponde alla domanda. */
+function dettagli(doc, stato, ridisegna, voci) {
+  const box = n(doc, "div", "cf-dettagli-box");
+  const b = n(doc, "button", "cf-chip cf-chip-mini", stato.dettagli ? "Dettagli aperti" : "Dettagli");
+  b.type = "button";
+  b.setAttribute("data-dettagli", stato.dettagli ? "aperti" : "chiusi");
+  b.onclick = () => { stato.dettagli = !stato.dettagli; ridisegna(); };
+  box.appendChild(b);
+  if (stato.dettagli) {
+    const c = n(doc, "div", "cf-dettagli");
+    voci.forEach((v) => c.appendChild(riga(doc, v[0], v[1])));
+    box.appendChild(c);
   }
-  return c;
+  return box;
 }
 
-/* ---------------- linguetta 1: curva storica ---------------- */
+/* ---------------- scheda 1: \u00abSto migliorando?\u00bb ---------------- */
 
-function graficoCurve(doc, serie, classe) {
-  const L = 62, R = 16, T = 18, B = 36, W = 1000, H = 300;
-  const tela = svg(doc, "svg", { viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "xMidYMid meet", class: classe || "cf-grafico", role: "img" });
+/* Una curva sola: il lavoro di ogni settimana (o di ogni seduta). Niente
+ * linee multiple, niente legenda: quello che conta \u00e8 la direzione. */
+function graficoLavoro(doc, punti, unita) {
+  const W = 1000, H = 300, L = 64, R = 16, T = 18, B = 36;
+  const tela = svg(doc, "svg", {
+    viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "xMidYMid meet",
+    class: "cf-grafico", role: "img",
+    "aria-label": "lavoro per " + unita + ", " + punti.length + " punti"
+  });
+  const validi = punti.filter((p) => p.valore != null && p.valore > 0);
+  if (!validi.length) return tela;
 
-  const chiavi = [];
-  serie.forEach((s) => s.punti.forEach((p) => { if (chiavi.indexOf(p.chiave) === -1) chiavi.push(p.chiave); }));
-  chiavi.sort((a, b) => a - b);
-  const valori = [];
-  serie.forEach((s) => s.punti.forEach((p) => { if (p.valore != null) valori.push(p.valore); }));
-  if (!chiavi.length || !valori.length) return tela;
-
+  const valori = validi.map((p) => p.valore);
   const massimo = Math.max.apply(null, valori);
   const minimo = Math.min.apply(null, valori);
-  const campo = massimo - minimo;
-  const margine = Math.max(2, campo * 0.1);
-  /* Passi tondi (5, 10, 20, 25, 50, 100 kg) e al massimo cinque righe di
-   * griglia: le etichette degli assi si leggono a colpo d'occhio, e non
-   * escono mai «143,3 kg». */
-  const passi = [5, 10, 20, 25, 50, 100];
-  let passo = passi[passi.length - 1];
-  for (let i = 0; i < passi.length; i += 1) {
-    if (campo / passi[i] <= 4.2) { passo = passi[i]; break; }
+  const campo = Math.max(massimo - minimo, massimo * 0.15, 1);
+  const grezzo = campo / 4;
+  const potenza = Math.pow(10, Math.floor(Math.log10(grezzo)));
+  const scalini = [1, 2, 2.5, 5, 10];
+  let passo = scalini[scalini.length - 1] * potenza;
+  for (let i = 0; i < scalini.length; i += 1) {
+    if (scalini[i] * potenza >= grezzo) { passo = scalini[i] * potenza; break; }
   }
-  const da = Math.max(0, Math.floor((minimo - margine) / passo) * passo);
-  const a = Math.ceil((massimo + margine) / passo) * passo;
-  const span = a - da || 1;
-  const x = (k) => (chiavi.length === 1 ? L + (W - L - R) / 2 : L + (chiavi.indexOf(k) * (W - L - R)) / (chiavi.length - 1));
-  const y = (v) => T + (1 - (v - da) / span) * (H - T - B);
+  const da = Math.max(0, Math.floor((minimo - campo * 0.12) / passo) * passo);
+  const a = Math.ceil((massimo + campo * 0.12) / passo) * passo;
+  const x = (i) => (validi.length === 1 ? L + (W - L - R) / 2 : L + (i * (W - L - R)) / (validi.length - 1));
+  const y = (v) => T + (1 - (v - da) / ((a - da) || 1)) * (H - T - B);
 
-  for (let v = da; v <= a; v += passo) {
+  for (let v = da; v <= a + passo / 2; v += passo) {
     tela.appendChild(svg(doc, "line", { x1: L, x2: W - R, y1: y(v).toFixed(1), y2: y(v).toFixed(1), class: "cf-griglia" }));
     const t = svg(doc, "text", { x: L - 10, y: (y(v) + 4).toFixed(1), class: "cf-asse", "text-anchor": "end" });
-    t.textContent = String(v) + " kg";
+    t.textContent = lavoroBreve(v);
     tela.appendChild(t);
   }
 
-  const dataDi = (k) => {
-    for (let i = 0; i < serie.length; i += 1) {
-      const p = serie[i].punti.find((x2) => x2.chiave === k);
-      if (p) return p.data;
-    }
-    return "";
-  };
-  const indici = chiavi.length <= 3 ? chiavi.map((k, i) => i)
-    : [0, Math.floor((chiavi.length - 1) / 3), Math.floor((2 * (chiavi.length - 1)) / 3), chiavi.length - 1];
+  let d = "";
+  validi.forEach((p, i) => { d += (i === 0 ? "M" : "L") + x(i).toFixed(1) + " " + y(p.valore).toFixed(1) + " "; });
+  if (validi.length > 1) {
+    tela.appendChild(svg(doc, "path", {
+      d: d.trim(), fill: "none", stroke: "#FF4FA3", "stroke-width": "2.6",
+      "stroke-linejoin": "round", "stroke-linecap": "round"
+    }));
+  }
+  validi.forEach((p, i) => {
+    const c = svg(doc, "circle", {
+      cx: x(i).toFixed(1), cy: y(p.valore).toFixed(1), r: "3.8",
+      fill: "#FF4FA3", stroke: "#0d0d24", "stroke-width": "1.4"
+    });
+    const t = svg(doc, "title");
+    t.textContent = p.etichetta + " \u00b7 " + volumeTesto(p.valore) + " kg \u00d7 rip";
+    c.appendChild(t);
+    tela.appendChild(c);
+  });
+
+  const indici = validi.length <= 3 ? validi.map((p, i) => i)
+    : [0, Math.floor((validi.length - 1) / 3), Math.floor((2 * (validi.length - 1)) / 3), validi.length - 1];
   indici.forEach((i) => {
     const t = svg(doc, "text", {
-      x: x(chiavi[i]).toFixed(1), y: H - 10, class: "cf-asse",
-      "text-anchor": i === 0 ? "start" : i === chiavi.length - 1 ? "end" : "middle"
+      x: x(i).toFixed(1), y: H - 10, class: "cf-asse",
+      "text-anchor": i === 0 ? "start" : i === validi.length - 1 ? "end" : "middle"
     });
-    t.textContent = dataCorta(dataDi(chiavi[i]));
+    t.textContent = validi[i].etichetta;
     tela.appendChild(t);
   });
-
-  serie.forEach((s) => {
-    const gruppo = svg(doc, "g", { "data-ser": s.nome });
-    let d = "";
-    let penultimo = null;
-    s.punti.forEach((p) => {
-      if (p.valore == null) { penultimo = null; return; }
-      d += (penultimo == null ? "M" : "L") + x(p.chiave).toFixed(1) + " " + y(p.valore).toFixed(1) + " ";
-      penultimo = p;
-    });
-    if (d) {
-      gruppo.appendChild(svg(doc, "path", {
-        d: d.trim(), fill: "none", stroke: s.colore, "stroke-width": "2.4",
-        "stroke-linejoin": "round", "stroke-linecap": "round"
-      }));
-    }
-    s.punti.forEach((p) => {
-      if (p.valore == null) return;
-      const c = svg(doc, "circle", {
-        cx: x(p.chiave).toFixed(1), cy: y(p.valore).toFixed(1), r: "3.6",
-        fill: s.colore, stroke: "#0d0d24", "stroke-width": "1.4"
-      });
-      const t = svg(doc, "title");
-      t.textContent = dataCorta(p.data) + " \u00b7 " + kgTesto(p.valore) + (s.unita === "kg" ? "" : " e1RM")
-        + (p.reps ? " \u00b7 " + p.reps + " rip" : "");
-      c.appendChild(t);
-      gruppo.appendChild(c);
-    });
-    tela.appendChild(gruppo);
-  });
-
-  tela.setAttribute("aria-label", "carico per seduta, " + chiavi.length + " rilevazioni");
   return tela;
 }
 
-function linguettaStorica(doc, dati, stato, ridisegna) {
+function fraseMiglioro(dati) {
+  const l = dati.lavoro;
+  if (l.pct == null || !l.eserciziConConfronto) {
+    return "Non c'\u00e8 ancora un prima e un dopo: serve almeno un esercizio con i chili scritti in due sedute diverse.";
+  }
+  const sett = l.settimane;
+  const quando = sett ? "in <b>" + sett + (sett === 1 ? " settimana" : " settimane") + "</b>" : "nelle tue sedute";
+  const pct = percentoTesto(l.pct);
+  const testa = l.pct > 2
+    ? "<b>S\u00ec</b>: " + quando + " hai spostato il <b>" + pct.replace("+", "") + " di lavoro in pi\u00f9</b>"
+    : l.pct < -2
+      ? "<b>No</b>: " + quando + " hai spostato il <b>" + pct.replace("\u2212", "") + " di lavoro in meno</b>"
+      : "<b>Pi\u00f9 o meno</b>: " + quando + " il lavoro \u00e8 cambiato di <b>" + pct + "</b>, cio\u00e8 poco";
+  const quanti = l.caricoSalito === 1 ? "esercizio" : "esercizi";
+  return testa + ", e il carico \u00e8 salito su <b>" + l.caricoSalito + "</b> " + quanti + " su <b>"
+    + l.eserciziConConfronto + "</b>.";
+}
+
+function linguettaMiglioro(doc, dati, stato, ridisegna) {
   const box = n(doc, "div", "cf-wrap");
-  const eserciziConPunti = dati.esercizi.filter((e) => e.punti.length);
-  if (!eserciziConPunti.length) {
+  if (!dati.esercizi.length) {
     box.appendChild(vuoto(doc, dati.conteggi.seriesenzaCarico
       ? "Nessun carico registrato: nel Logbook ci sono " + dati.conteggi.seriesenzaCarico
-        + " serie senza peso, quindi non c'è niente da disegnare. Appena scrivi i chili, la curva compare qui."
+        + " serie senza peso, quindi non c'\u00e8 niente da disegnare. Appena scrivi i chili, la curva compare qui."
       : "Nessuna seduta nel Logbook: quando registri una seduta con i carichi, qui compare la curva."));
     return box;
   }
 
-  const periodo = stato.periodo || 0;
-  const ultimaChiave = Math.max.apply(null, eserciziConPunti.map((e) => (e.ultima && e.ultima.chiave) || 0));
-  const soglia = periodo ? sogliaGiorni(ultimaChiave, periodo) : 0;
+  box.appendChild(risposta(doc, fraseMiglioro(dati)));
 
-  /* Passo 52 — via l'1RM: la linea è il carico massimo della seduta, in chili
-   * veri, non una stima. La frase-risposta viene prima dei numeri. */
-  box.appendChild(risposta(doc, fraseCurva(eserciziConPunti, soglia)));
+  /* Una curva sola: se le sedute portano la settimana, il punto \u00e8 la
+   * settimana; se non la portano, \u00e8 la seduta \u2014 e la pagina lo dice. */
+  const settimane = (dati.settimane || []).filter((s) => s.volume > 0);
+  const aSettimana = settimane.length >= 2;
+  const punti = aSettimana
+    ? settimane.map((s) => ({ etichetta: "S" + s.numero, valore: s.volume }))
+    : (dati.sedute || []).map((s) => ({ etichetta: dataCorta(s.data), valore: s.volume }));
 
-  /* Grafico: i quattro esercizi con il carico massimo più alto, una linea a
-   * testa. Non i «primi quattro» per numero di sedute: mettere la pressa (130
-   * kg) e le alzate (8 kg) sullo stesso asse schiacciava tutte le linee in
-   * fondo — il difetto visto nel primo scatto. */
-  const scelti = eserciziConPunti
-    .filter((e) => e.record)
-    .sort((a, b) => b.record.kg - a.record.kg)
-    .slice(0, 4);
-  const serie = scelti.map((e, i) => ({
-    nome: e.nome,
-    colore: COLORI[i % COLORI.length],
-    unita: "kg",
-    punti: e.punti
-      .filter((p) => !soglia || p.chiave >= soglia)
-      .map((p) => ({ chiave: p.chiave, data: p.data, reps: p.reps, valore: p.kg }))
-  }));
+  const card = carta(doc, aSettimana ? "Lavoro a settimana" : "Lavoro a seduta",
+    "kg \u00d7 ripetizioni \u00b7 dal Logbook");
+  card.appendChild(graficoLavoro(doc, punti, aSettimana ? "settimana" : "seduta"));
+  card.appendChild(nota(doc, aSettimana
+    ? "Ogni punto \u00e8 il lavoro di una settimana: la somma di kg \u00d7 ripetizioni di tutte le serie con le ripetizioni scritte. Un punto in alto vuol dire pi\u00f9 lavoro spostato, non per forza pi\u00f9 chili."
+    : "Le sedute del Logbook non portano la settimana del blocco: la curva va seduta per seduta, e i conti per settimana non si fanno \u2014 invece di dividerli per un numero inventato."));
+  box.appendChild(card);
 
-  const graficoCard = carta(doc, "Andamento del carico", "carico massimo · kg · per seduta");
-  const testaGrafico = graficoCard.querySelector(".cf-ch");
-  const periodoBtn = n(doc, "button", "cf-chip cf-chip-mini", ETICHETTE_PERIODO[periodo] || ETICHETTE_PERIODO[0]);
-  periodoBtn.type = "button";
-  periodoBtn.setAttribute("data-periodo", String(periodo));
-  periodoBtn.setAttribute("aria-label", "Periodo del grafico: " + (ETICHETTE_PERIODO[periodo] || ETICHETTE_PERIODO[0]));
-  periodoBtn.onclick = () => { stato.periodo = PERIODO_SEGUENTE[periodo] || 0; ridisegna(); };
-  if (testaGrafico) testaGrafico.appendChild(periodoBtn);
-  graficoCard.appendChild(graficoCurve(doc, serie, "cf-grafico"));
-  const legenda = n(doc, "div", "cf-legenda");
-  scelti.forEach((e, i) => {
-    const b = n(doc, "button", "cf-lg", "");
-    b.type = "button";
-    b.setAttribute("data-serie", e.nome);
-    const punto = n(doc, "i");
-    punto.style.background = COLORI[i % COLORI.length];
-    b.appendChild(punto);
-    b.appendChild(doc.createTextNode(e.nome));
-    b.onclick = () => {
-      const spento = b.classList.toggle("off");
-      graficoCard.querySelectorAll('[data-ser="' + cssQuota(e.nome) + '"]').forEach((g) => { g.style.display = spento ? "none" : ""; });
-    };
-    legenda.appendChild(b);
-  });
-  graficoCard.appendChild(legenda);
-  graficoCard.appendChild(n(doc, "p", "cf-nota",
-    "Clicca una voce in legenda per spegnere quella linea: ogni linea è un esercizio. Il punto è il carico massimo di quella seduta, preso dal Logbook: nessuna stima."));
-  box.appendChild(graficoCard);
-
-  /* Tre numeri: etichetta di una parola, nessuna didascalia (passo 49). */
-  const massimo = eserciziConPunti.reduce((a, e) => Math.max(a, e.record ? e.record.kg : 0), 0);
-  const serieTotali = eserciziConPunti.reduce((a, e) => a + (e.serie || 0), 0);
-  const kpiBox = n(doc, "div", "cf-kpis cf-k3");
-  kpiBox.appendChild(kpi(doc, "Carico max", massimo ? kgTesto(massimo) : "\u2014", null, "su"));
-  kpiBox.appendChild(kpi(doc, "Sedute", String(dati.conteggi.seduteConCarico), null));
-  kpiBox.appendChild(kpi(doc, "Serie", String(serieTotali), null));
+  const l = dati.lavoro;
+  const kpiBox = n(doc, "div", "cf-kpis cf-k2");
+  kpiBox.appendChild(kpi(doc, "Lavoro in pi\u00f9",
+    l.pct == null ? "\u2014" : percentoTesto(l.pct),
+    l.pct == null ? "serve un prima e un dopo"
+      : "da " + volumeTesto(l.prima) + " a " + volumeTesto(l.ultima) + " kg\u00d7rip, prima e ultima seduta",
+    l.pct != null && l.pct > 0 ? "su" : l.pct != null && l.pct < 0 ? "giu" : ""));
+  kpiBox.appendChild(kpi(doc, "Esercizi migliorati",
+    l.migliorati + " <small>su " + l.eserciziConConfronto + "</small>",
+    "hanno spostato pi\u00f9 lavoro di quando hanno cominciato"));
   box.appendChild(kpiBox);
 
-  /* La Lettura: tre punti che dicono cose diverse — quanto è larga la salita,
-   * quanto è grande il passo migliore, dove si è perso — e il verdetto. */
-  const crescono = eserciziConPunti.filter((e) => e.delta != null && e.delta > 0);
-  const ferme = eserciziConPunti.filter((e) => e.delta != null && Math.abs(e.delta) <= 0.05);
-  const migliore = eserciziConPunti.slice().sort((a, b) => (b.delta || 0) - (a.delta || 0))[0];
-  const cala = eserciziConPunti.filter((e) => e.delta != null && e.delta < 0);
-  const piuCorto = crescono.slice()
-    .filter((e) => !migliore || e.nome !== migliore.nome)
-    .sort((a, b) => a.delta - b.delta)[0];
-  const fatti = [
-    "Il carico sale in <b>" + crescono.length + "</b> esercizi su " + eserciziConPunti.length + ".",
-    migliore && migliore.delta != null && migliore.delta > 0
-      ? "Il maggiore aumento è <b>" + migliore.nome + "</b>: " + kgTesto(migliore.delta) + " di carico massimo."
-      : "Nessun esercizio ha alzato il carico nel periodo.",
-    cala.length
-      ? "Chiude in calo <b>" + cala.slice().sort((a, b) => a.delta - b.delta)[0].nome + "</b>: "
-        + kgTesto(cala.slice().sort((a, b) => a.delta - b.delta)[0].delta) + " di carico."
-      : (piuCorto ? "Il passo più corto è <b>" + piuCorto.nome + "</b>: " + kgTesto(piuCorto.delta) + " di carico."
-        : (ferme.length ? "Fermi allo stesso carico: <b>" + ferme.slice(0, 3).map((e) => e.nome).join(", ") + "</b>." : "Tutti allo stesso carico."))
-  ];
-  const primoE = eserciziConPunti.find((e) => e.prima && e.ultima);
-  const verdetto = !primoE
-    ? "Il periodo è troppo corto per una lettura: serve più di una seduta con carico."
-    : (crescono.length === 0
-      ? "Nel periodo il carico non è salito: nessun esercizio ha alzato il massimo."
-      : (cala.length === 0
-        ? "Nessuno chiude più basso di dove ha cominciato: la salita è uniforme."
-        : "La salita non è uniforme: <u>" + cala.length + "</u> "
-          + (cala.length === 1 ? "esercizio scende" : "esercizi scendono") + " mentre gli altri salgono."));
-  box.appendChild(lettura(doc, fatti, verdetto));
-
-  /* Il dettaglio, in fondo e affiancato: la tabella delle sedute e i record. */
-  const fondo = n(doc, "div", "cf-due");
-  const principale = n(doc, "div");
-  const seduteCard = carta(doc, "Sedute registrate", "dal Logbook");
-  const tab = n(doc, "table", "cf-tabella");
-  colonne(doc, tab, ["16%", "14%", "16%", "30%", "24%"]);
-  const thead = n(doc, "thead");
-  const trh = n(doc, "tr");
-  [["Data", ""], ["Scheda", ""], ["Serie", "num"], ["kg·rip", "num"], ["kg max", "num"]].forEach(([t, c]) => {
-    const th = n(doc, "th", c, t);
-    if (c) th.style.textAlign = "right";
-    trh.appendChild(th);
-  });
-  thead.appendChild(trh);
-  tab.appendChild(thead);
-  const tb = n(doc, "tbody");
-  dati.sedute.slice(-8).reverse().forEach((s2) => {
-    const tr = n(doc, "tr");
-    tr.appendChild(n(doc, "td", "", dataCorta(s2.data)));
-    tr.appendChild(n(doc, "td", "en", s2.scheda || "\u2014"));
-    tr.appendChild(n(doc, "td", "num", String(s2.set)));
-    tr.appendChild(n(doc, "td", "num", volumeTesto(s2.volume)));
-    const kgMax = s2.esercizi.reduce((a, x) => Math.max(a, x.kg || 0), 0);
-    tr.appendChild(n(doc, "td", "num", kgMax ? segno(kgMax, 1) : "\u2014"));
-    tb.appendChild(tr);
-  });
-  tab.appendChild(tb);
-  seduteCard.appendChild(tab);
-  seduteCard.appendChild(n(doc, "p", "cf-nota",
-    dati.conteggi.seduteSenza === 1
-      ? "La seduta senza carico scritto resta fuori dal carico (non diventa zero)."
-      : (dati.conteggi.seduteSenza
-        ? "Le " + dati.conteggi.seduteSenza + " sedute senza carico scritto restano fuori dal carico (non diventano zeri)."
-        : "Tutte le sedute del Logbook hanno almeno un carico scritto.")));
-  principale.appendChild(seduteCard);
-  fondo.appendChild(principale);
-
-  const recordCard = carta(doc, "Record personali", "carico massimo");
-  const record = eserciziConPunti.filter((e) => e.record).sort((a, b) => b.record.kg - a.record.kg).slice(0, 5);
-  const elencoRecord = n(doc, "div", "cf-righe");
-  record.forEach((e) => {
-    elencoRecord.appendChild(riga(doc, e.nome, kgTesto(e.record.kg), "su"));
-  });
-  recordCard.appendChild(elencoRecord);
-  recordCard.appendChild(n(doc, "p", "cf-nota", "Il massimo registrato nel Logbook, non una stima."));
-  const stretta = n(doc, "div");
-  stretta.appendChild(recordCard);
-  fondo.appendChild(stretta);
-  box.appendChild(fondo);
-
+  box.appendChild(dettagli(doc, stato, ridisegna, [
+    ["Sedute con carico", String(dati.conteggi.seduteConCarico)],
+    ["Settimane coperte", l.settimane ? String(l.settimane) : "\u2014"],
+    ["Esercizi con un prima e un dopo", String(l.eserciziConConfronto)],
+    ["Sedute senza carico scritto", dati.conteggi.seduteSenza
+      ? dati.conteggi.seduteSenza + " (restano fuori, non diventano zeri)" : "nessuna"]
+  ]));
   return box;
 }
 
-/* La frase-risposta della curva storica (passo 49): una riga, in chiaro, con
- * le due date, i due valori e la variazione. Stessi conti della pagina: nessun
- * numero inventato, e se il periodo è una seduta sola lo dice. */
-function fraseCurva(esercizi, soglia) {
-  const coppie = [];
-  esercizi.forEach((e) => {
-    const punti = e.punti.filter((p) => (!soglia || p.chiave >= soglia));
-    if (!punti.length) return;
-    coppie.push({ nome: e.nome, prima: punti[0], ultima: punti[punti.length - 1] });
-  });
-  if (!coppie.length) {
-    return "Nessuna seduta con carico nel periodo: senza chili registrati non c'è una curva da leggere, e qui non si inventa.";
+/* ---------------- scheda 2: \u00abDove?\u00bb ---------------- */
+
+function fraseDove(dati) {
+  const noti = (dati.distretti || []).filter((d) => d.noto && d.risposta != null);
+  const conDelta = dati.esercizi.filter((e) => e.lavoroPct != null);
+  if (!conDelta.length) {
+    return "Nessun esercizio ha due sedute confrontabili: senza un prima e un dopo non c'\u00e8 un \u00abdove\u00bb da indicare.";
   }
-  const media = (k) => coppie.reduce((a, c) => a + c[k].kg, 0) / coppie.length;
-  const inizio = media("prima");
-  const fine = media("ultima");
-  let da = coppie[0].prima;
-  let a = coppie[0].ultima;
-  coppie.forEach((c) => {
-    if (c.prima.chiave < da.chiave) da = c.prima;
-    if (c.ultima.chiave > a.chiave) a = c.ultima;
-  });
-  /* Con più esercizi la frase parla della MEDIA: il grafico invece disegna
-   * una linea per esercizio, e senza «medio» i due numeri sembrano
-   * contraddirsi. */
-  const soggetto = coppie.length === 1
-    ? "il carico massimo del <b>" + coppie[0].nome + "</b>"
-    : "il carico massimo medio";
-  if (da.chiave === a.chiave) {
-    return "Con una sola seduta con carico " + soggetto + " è <b>" + kgTesto(fine) + "</b>: la curva comincia dalla seconda.";
+  if (!noti.length) {
+    return "Il lavoro \u00e8 cambiato in <b>" + conDelta.length + "</b> esercizi, ma nessuno ha un distretto riconosciuto: qui sotto ci sono gli esercizi, uno per uno.";
   }
-  const pct = inizio > 0 ? Math.round(((fine - inizio) / inizio) * 1000) / 10 : null;
-  const daTesto = "Dal <b>" + dataCorta(da.data) + "</b> al <b>" + dataCorta(a.data) + "</b> ";
-  if (pct == null || Math.abs(pct) < 1) {
-    return daTesto + soggetto + " resta intorno a <b>" + kgTesto(fine) + "</b>: non è cambiato.";
+  const perRisposta = noti.slice().sort((a, b) => b.risposta - a.risposta);
+  const meglio = perRisposta[0];
+  const peggio = perRisposta[perRisposta.length - 1];
+  if (perRisposta.length === 1) {
+    return "Tutto passa da un distretto solo, <b>" + meglio.nome + "</b>: il lavoro l\u00ec \u00e8 cambiato di <b>"
+      + percentoTesto(meglio.risposta) + "</b>.";
   }
-  return daTesto + soggetto + " è passato da <b>" + kgTesto(inizio) + "</b> a <b>" + kgTesto(fine)
-    + "</b>: <b>" + percentoTesto(pct) + "</b> (il lavoro, cioè kg × ripetizioni, è la colonna che conta).";
+  const coda = peggio.risposta < -0.5
+    ? ", mentre <b>" + peggio.nome + "</b> chiude a <b>" + percentoTesto(peggio.risposta) + "</b>"
+    : ", e <b>" + peggio.nome + "</b> \u00e8 quello che si muove meno (<b>" + percentoTesto(peggio.risposta) + "</b>)";
+  return "Il lavoro sale di pi\u00f9 su <b>" + meglio.nome + "</b> (<b>" + percentoTesto(meglio.risposta) + "</b>)" + coda + ".";
 }
 
-/* La soglia in giorni per i chip del periodo: la data è un numero aaaa/mm/gg,
- * quindi si contano i giorni veri, non i mesi. */
-function sogliaGiorni(chiave, settimane) {
-  const a = String(chiave);
-  if (a.length !== 8) return 0;
-  const d = new Date(Number(a.slice(0, 4)), Number(a.slice(4, 6)) - 1, Number(a.slice(6, 8)));
-  d.setDate(d.getDate() - settimane * 7);
-  return Number(String(d.getFullYear()) + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0"));
-}
-
-function cssQuota(testo) {
-  return String(testo).replace(/["\\]/g, "\\$&");
-}
-
-/* ---------------- linguetta 2: risposta agli stimoli ---------------- */
-
-/* Passo 51 — la linguetta rifatta sugli scatti del video di riferimento
- * («Curva di Forza Atleta»): sei numeri in testa, poi la progressione esercizio
- * per esercizio con i gettoni, e a destra la Lettura e la prossima
- * progressione. Quello che B non misura (stress, sostenibilità, sonno) si
- * dichiara: non si inventa un numero. */
-
-/* La riga di un esercizio: pallino, nome, distretto · scheda · settimane ·
- * serie/sett, kg×rip → kg×rip, barra, percentuale e i quattro gettoni. */
-function bandaTesto(e) {
-  const a = e.bandaPrima;
-  const b = e.bandaUltima;
-  if (!a || !b) return "nessuna serie nella fascia";
-  return kgTesto(a.kg) + " \u00d7 " + (a.reps == null ? "?" : a.reps)
-    + " \u2192 " + kgTesto(b.kg) + " \u00d7 " + (b.reps == null ? "?" : b.reps);
-}
-
-/* La riga di un esercizio: pallino, nome, distretto · scheda · settimane ·
- * serie/sett, kg×rip → kg×rip nella fascia più usata, barra, percentuale del
- * LAVORO e i quattro gettoni. */
-function rigaProgressione(doc, e) {
-  const r = n(doc, "div", "cf-prog");
+/* La riga di un esercizio: nome, distretto, kg \u00d7 rip \u2192 kg \u00d7 rip, il
+ * meglio nella fascia pi\u00f9 usata, la barra del miglioramento e quattro
+ * gettoni. Tutto quello che serve per dire \u00abdove\u00bb, senza percentuali di
+ * distretto in prima fila. */
+function rigaDove(doc, e, massimo) {
+  const r = n(doc, "div", "cf-dove");
   r.setAttribute("data-esercizio", e.nome);
-  const segnoClasse = e.lavoroPct > 0.5 ? "su" : e.lavoroPct < -0.5 ? "giu" : "fermo";
+  const tono = e.lavoroPct == null ? "fermo" : e.lavoroPct > 0.5 ? "su" : e.lavoroPct < -0.5 ? "giu" : "fermo";
 
-  const punto = n(doc, "i", "cf-punto-s " + segnoClasse);
-  r.appendChild(punto);
+  const testa = n(doc, "div", "cf-dove-h");
+  testa.appendChild(n(doc, "b", "", e.nome));
+  testa.appendChild(n(doc, "span", "cf-dove-dist", e.distretto || "distretto non in catalogo"));
+  r.appendChild(testa);
 
-  const nome = n(doc, "div", "cf-prog-nome");
-  nome.appendChild(n(doc, "b", "", e.nome));
-  const sotto = [];
-  if (e.distretto) sotto.push(e.distretto);
-  if (e.scheda) sotto.push("Scheda " + e.scheda);
-  if (e.settimane) sotto.push(e.settimane + (e.settimane === 1 ? " settimana" : " settimane"));
-  if (e.serieSettimana != null) sotto.push(segno(e.serieSettimana, 1) + " serie/sett");
-  nome.appendChild(n(doc, "span", "cf-prog-sub", sotto.join(" \u00b7 ") || "dati insufficienti"));
-  r.appendChild(nome);
-
-  const cifre = n(doc, "div", "cf-prog-cifre");
-  cifre.appendChild(n(doc, "s", segnoClasse, e.lavoroPct == null ? "\u2014" : percentoTesto(e.lavoroPct)));
-  if (e.lavoroPct != null) {
-    const barra = n(doc, "div", "cf-gauge");
-    const pieno = n(doc, "i", segnoClasse);
-    pieno.style.width = Math.max(4, Math.min(100, Math.round(Math.abs(e.lavoroPct)))) + "%";
-    barra.appendChild(pieno);
-    cifre.appendChild(barra);
-  }
-  r.appendChild(cifre);
-
-  const kg = n(doc, "div", "cf-prog-kg");
   const a = e.bandaPrima;
   const b = e.bandaUltima;
+  const kg = n(doc, "div", "cf-dove-kg");
   if (a && b) {
-    kg.appendChild(doc.createTextNode(kgTesto(a.kg) + " \u00d7 " + (a.reps == null ? "?" : a.reps) + " \u2192 "));
+    kg.appendChild(doc.createTextNode(kgTesto(a.kg) + " \u00d7 " + (a.reps == null ? "?" : a.reps)));
+    kg.appendChild(n(doc, "i", "cf-freccia", "\u2192"));
     kg.appendChild(n(doc, "b", "", kgTesto(b.kg) + " \u00d7 " + (b.reps == null ? "?" : b.reps)));
   } else {
-    kg.textContent = "nessuna serie con carico";
+    kg.textContent = "nessuna serie con le ripetizioni scritte: il confronto non si fa";
   }
-  if (e.fascia) kg.appendChild(n(doc, "em", "cf-prog-fascia", "fascia " + e.fascia.testo + " rip"));
   r.appendChild(kg);
 
+  const meglio = n(doc, "p", "cf-dove-migl");
+  if (a && b && e.fascia) {
+    meglio.textContent = "il tuo meglio in " + e.fascia.testo + " rip: "
+      + kgTesto(a.kg) + " \u2192 " + kgTesto(b.kg);
+  } else if (a && b) {
+    meglio.textContent = "il tuo meglio: " + kgTesto(a.kg) + " \u2192 " + kgTesto(b.kg) + " (fascia di ripetizioni non determinabile)";
+  } else {
+    meglio.textContent = "senza ripetizioni scritte non c'\u00e8 un \u00abmeglio\u00bb da confrontare.";
+  }
+  r.appendChild(meglio);
+
+  const barra = n(doc, "div", "cf-dove-barra");
+  if (e.lavoroPct != null) {
+    const gauge = n(doc, "div", "cf-gauge");
+    const pieno = n(doc, "i", tono);
+    const quota = massimo > 0 ? Math.round((Math.abs(e.lavoroPct) / massimo) * 100) : 0;
+    pieno.style.width = Math.max(3, Math.min(100, quota)) + "%";
+    gauge.appendChild(pieno);
+    barra.appendChild(gauge);
+    const cifra = n(doc, "s", "cf-dove-pct " + tono, percentoTesto(e.lavoroPct));
+    cifra.setAttribute("title", "variazione del lavoro fra la prima e l'ultima seduta");
+    barra.appendChild(cifra);
+  } else {
+    barra.appendChild(n(doc, "em", "cf-dove-no", "una seduta sola: non c'\u00e8 una variazione da disegnare"));
+  }
+  r.appendChild(barra);
+
   const gettoni = n(doc, "div", "cf-prog-tok");
-  [["kg", "kg"], ["reps", "Reps"], ["serie", "Set"], ["volume", "Vol"]].forEach(([chiave, testo]) => {
-    const tono = (e.tokens && e.tokens[chiave]) || "fermo";
-    const t = n(doc, "span", "cf-tok " + tono, "+" + testo);
-    t.setAttribute("data-gettone", testo);
-    t.setAttribute("title", tono === "fermo"
-      ? testo + ": non cambia fra la prima e l'ultima seduta"
-      : testo + ": " + (tono === "su" ? "cresce" : "cala") + " fra la prima e l'ultima seduta");
+  [["kg", "kg"], ["reps", "Reps"], ["serie", "Set"], ["volume", "Vol"]].forEach((coppia) => {
+    const stato2 = (e.tokens && e.tokens[coppia[0]]) || "fermo";
+    const t = n(doc, "span", "cf-tok " + stato2, "+" + coppia[1]);
+    t.setAttribute("data-gettone", coppia[1]);
+    t.setAttribute("title", stato2 === "fermo"
+      ? coppia[1] + ": non cambia fra la prima e l'ultima seduta"
+      : coppia[1] + ": " + (stato2 === "su" ? "cresce" : "cala") + " fra la prima e l'ultima seduta");
     gettoni.appendChild(t);
   });
   r.appendChild(gettoni);
   return r;
 }
 
-/* La regola della prossima progressione, in chiaro. Tre casi soli, sui dati
- * che ci sono: e1RM che sale e ripetizioni sotto 12, e1RM che sale con
- * ripetizioni al limite, e tutto il resto (fermo o in calo). */
-function propostaCarico(e) {
-  const ultima = e.ultimaAlMax || e.ultima;
-  if (!ultima || ultima.reps == null || ultima.kg == null) return null;
-  const pct = e.lavoroPct;
-  if (pct == null) return null;
-  if (pct > 2 && ultima.reps < 12) {
-    return {
-      tono: "su", gettone: "+1 rip", regola: "lavoro in salita e meno di 12 ripetizioni",
-      da: kgTesto(ultima.kg) + " \u00d7 " + ultima.reps,
-      a: kgTesto(ultima.kg) + " \u00d7 " + (ultima.reps + 1)
-    };
+function elencoDove(doc, dati) {
+  const esibiti = dati.esercizi
+    .filter((e) => e.lavoroPct != null || e.punti.length)
+    .slice()
+    .sort((a, b) => (b.lavoroPct == null ? -999 : b.lavoroPct) - (a.lavoroPct == null ? -999 : a.lavoroPct)
+      || a.nome.localeCompare(b.nome, "it"));
+  const massimo = esibiti.reduce((m, e) => Math.max(m, Math.abs(e.lavoroPct || 0)), 0);
+  const card = carta(doc, "Esercizio per esercizio",
+    esibiti.length + (esibiti.length === 1 ? " esercizio" : " esercizi") + " \u00b7 la barra \u00e8 il miglioramento");
+  if (!esibiti.length) {
+    card.appendChild(nota(doc, "Nessun esercizio con carico nel Logbook."));
+    return card;
   }
-  if (pct > 2 && ultima.reps >= 12) {
-    const nuovo = Math.round(ultima.kg * 1.025 * 2) / 2;
-    return {
-      tono: "su", gettone: "+2,5%", regola: "lavoro in salita e ripetizioni al limite alto",
-      da: kgTesto(ultima.kg) + " \u00d7 " + ultima.reps,
-      a: kgTesto(nuovo) + " \u00d7 10"
-    };
-  }
-  return {
-    tono: "fermo", gettone: "Mantieni", regola: pct < -2 ? "lavoro in calo: prima si consolida" : "lavoro fermo",
-    da: kgTesto(ultima.kg) + " \u00d7 " + ultima.reps,
-    a: kgTesto(ultima.kg) + " \u00d7 " + ultima.reps
-  };
+  const lista = n(doc, "div", "cf-dove-lista");
+  esibiti.forEach((e) => lista.appendChild(rigaDove(doc, e, massimo)));
+  card.appendChild(lista);
+  card.appendChild(nota(doc, "La barra \u00e8 lunga quanto il miglioramento del lavoro: confronto fra la prima e l'ultima seduta, nella fascia di ripetizioni che usi di pi\u00f9. I gettoni dicono cosa \u00e8 cambiato: verde cresce, rosa cala, grigio resta."));
+  return card;
 }
 
-function linguettaStimoli(doc, dati, stato, ridisegna) {
+function linguettaDove(doc, dati, stato, ridisegna) {
   const box = n(doc, "div", "cf-wrap");
-  const s = dati.stimoli;
   if (!dati.esercizi.length) {
-    box.appendChild(vuoto(doc, dati.conteggi.seduteConCarico
-      ? "Le sedute del Logbook non portano la settimana del blocco: i conti per settimana non si possono fare. Il grafico per seduta resta in \u00abCurva storica\u00bb."
-      : "Nessuna seduta con carico nel Logbook: non c'\u00e8 n\u00e9 stimolo n\u00e9 risposta da confrontare."));
+    box.appendChild(vuoto(doc, dati.conteggi.seriesenzaCarico
+      ? "Nessun carico registrato: nel Logbook ci sono " + dati.conteggi.seriesenzaCarico
+        + " serie senza peso. Senza chili non c'\u00e8 un \u00abdove\u00bb da mostrare."
+      : "Nessuna seduta nel Logbook: quando registri i carichi, qui compare esercizio per esercizio."));
     return box;
   }
 
-  /* La frase che risponde, con il PERCH\u00c9 del verdetto: la regola \u00e8
-   * scritta, non \u00e8 un giudizio nascosto. */
-  box.appendChild(risposta(doc, fraseStimoli(dati, s)));
+  box.appendChild(risposta(doc, fraseDove(dati)));
 
-  const kpiBox = n(doc, "div", "cf-kpis cf-k6");
-  kpiBox.appendChild(kpi(doc, "Verdetto",
-    "<span class=\"cf-verd " + s.verdetto.chiave + "\">" + s.verdetto.testo + "</span>",
-    "soglia \u00b12% \u00b7 accordo " + s.accordo + " su " + s.eserciziConDelta, s.verdetto.chiave === "su" ? "su" : s.verdetto.chiave === "giu" ? "giu" : ""));
-  kpiBox.appendChild(kpi(doc, "Totale", s.totale == null ? "\u2014" : percentoTesto(s.totale),
-    "lavoro, media su " + s.eserciziConDelta + (s.eserciziConDelta === 1 ? " esercizio" : " esercizi"), s.totale > 0 ? "su" : s.totale < 0 ? "giu" : ""));
-  const schedeDi = (classe) => {
-    const viste = [];
-    dati.esercizi.forEach((e) => { if (e.classe === classe && e.scheda && viste.indexOf(e.scheda) === -1) viste.push(e.scheda); });
-    return viste.length ? "schede " + viste.join(", ") : "senza scheda";
-  };
-  kpiBox.appendChild(kpi(doc, "Upper body", s.alto == null ? "\u2014" : percentoTesto(s.alto),
-    s.alto == null ? "nessun esercizio" : schedeDi("alto"), s.alto != null && s.alto > 0 ? "su" : s.alto != null && s.alto < 0 ? "giu" : ""));
-  kpiBox.appendChild(kpi(doc, "Lower body", s.basso == null ? "\u2014" : percentoTesto(s.basso),
-    s.basso == null ? "nessun esercizio" : schedeDi("basso"), s.basso != null && s.basso > 0 ? "su" : s.basso != null && s.basso < 0 ? "giu" : ""));
-  kpiBox.appendChild(kpi(doc, "In crescita",
-    String(s.eserciziInCrescita) + " <small>su " + s.eserciziConDelta + "</small>",
-    "rispetto alla prima seduta"));
-  kpiBox.appendChild(kpi(doc, "Settimane coperte",
-    s.settimaneCoperte ? String(s.settimaneCoperte) : "\u2014",
-    s.settimaneCoperte
-      ? (s.settimaneCoperte === 1 ? "settimana con sedute" : "settimane con sedute")
-      : "le sedute non portano la settimana"));
-  box.appendChild(kpiBox);
-
-  /* Le due file di tasti: per met\u00e0 del corpo e per ordine, come nel video. */
-  const filtri = n(doc, "div", "cf-filtri");
-  const gruppoM = n(doc, "div", "cf-chips");
-  gruppoM.appendChild(n(doc, "span", "cf-lb", "Esercizi"));
-  const conta = { tutti: s.eserciziConDelta, alto: dati.esercizi.filter((e) => e.classe === "alto" && e.e1rmDeltaPct != null).length,
-    basso: dati.esercizi.filter((e) => e.classe === "basso" && e.e1rmDeltaPct != null).length,
-    altro: dati.esercizi.filter((e) => e.classe === "altro" && e.e1rmDeltaPct != null).length };
-  [["tutti", "Tutti"], ["alto", "Upper"], ["basso", "Lower"], ["altro", "Other"]].forEach(([val, testo]) => {
-    const b = n(doc, "button", "cf-chip" + ((stato.meta || "tutti") === val ? " on" : ""), testo + " " + conta[val]);
+  /* L'interruttore a due voci: per esercizio (predefinito) o per distretto. */
+  const sw = n(doc, "div", "cf-switch");
+  sw.setAttribute("role", "tablist");
+  [["esercizio", "Per esercizio"], ["distretto", "Per distretto"]].forEach((coppia) => {
+    const attivo = (stato.dove || "esercizio") === coppia[0];
+    const b = n(doc, "button", "cf-sw" + (attivo ? " on" : ""), coppia[1]);
     b.type = "button";
-    b.setAttribute("data-meta", val);
-    b.onclick = () => { stato.meta = val; ridisegna(); };
-    gruppoM.appendChild(b);
+    b.setAttribute("role", "tab");
+    b.setAttribute("data-dove", coppia[0]);
+    b.setAttribute("aria-selected", attivo ? "true" : "false");
+    b.onclick = () => { stato.dove = coppia[0]; ridisegna(); };
+    sw.appendChild(b);
   });
-  filtri.appendChild(gruppoM);
-  const gruppoO = n(doc, "div", "cf-chips");
-  gruppoO.appendChild(n(doc, "span", "cf-lb", "Ordine"));
-  [["migliori", "Migliori"], ["peggiori", "Peggiori"], ["volume", "Volume"]].forEach(([val, testo]) => {
-    const b = n(doc, "button", "cf-chip" + ((stato.ordine || "migliori") === val ? " on" : ""), testo);
-    b.type = "button";
-    b.setAttribute("data-ordine", val);
-    b.onclick = () => { stato.ordine = val; ridisegna(); };
-    gruppoO.appendChild(b);
-  });
-  filtri.appendChild(gruppoO);
-  box.appendChild(filtri);
+  box.appendChild(sw);
 
-  const due = n(doc, "div", "cf-due");
-  const principale = n(doc, "div");
-  const elenco = n(doc, "div");
-  const esibiti = dati.esercizi
-    .filter((e) => e.e1rmDeltaPct != null)
-    .filter((e) => (stato.meta || "tutti") === "tutti" || e.classe === stato.meta)
-    .slice()
-    .sort((a, b) => {
-      if ((stato.ordine || "migliori") === "peggiori") return a.e1rmDeltaPct - b.e1rmDeltaPct;
-      if (stato.ordine === "volume") return (b.ultima.volume || 0) - (a.ultima.volume || 0);
-      return b.e1rmDeltaPct - a.e1rmDeltaPct;
-    });
-
-  const lista = carta(doc, "Progressione per esercizio",
-    esibiti.length + (esibiti.length === 1 ? " esercizio" : " esercizi") + " \u00b7 fascia pi\u00f9 usata");
-  const corpoLista = n(doc, "div", "cf-prog-lista");
-  if (!esibiti.length) {
-    corpoLista.appendChild(n(doc, "p", "cf-nota", "Nessun esercizio in questa met\u00e0 del corpo: cambia il tasto \u00abTutti\u00bb."));
+  if ((stato.dove || "esercizio") === "distretto") {
+    /* La mappa volume del passo 52, spostata e non ridisegnata. */
+    box.appendChild(linguettaVolume(doc, dati, stato, ridisegna));
+  } else {
+    box.appendChild(elencoDove(doc, dati));
   }
-  esibiti.forEach((e) => corpoLista.appendChild(rigaProgressione(doc, e)));
-  lista.appendChild(corpoLista);
-  lista.appendChild(n(doc, "p", "cf-nota",
-    "La percentuale \u00e8 il \u0394 del lavoro (kg \u00d7 ripetizioni), calcolato nella fascia di ripetizioni pi\u00f9 usata. I gettoni dicono cosa \u00e8 cambiato fra la prima e l'ultima seduta: verde cresce, rosa cala, grigio non cambia."));
-  elenco.appendChild(lista);
-  principale.appendChild(elenco);
-  due.appendChild(principale);
-
-  /* La colonna di destra: la Lettura, la proposta di carico, e i segnali che
-   * B non ha — dichiarati, non finti. */
-  const stretta = n(doc, "div");
-  const fatti = letturaStimoli(dati, s);
-  stretta.appendChild(lettura(doc, fatti, null));
-
-  const props = dati.esercizi
-    .filter((e) => e.e1rmDeltaPct != null)
-    .slice()
-    .sort((a, b) => b.e1rmDeltaPct - a.e1rmDeltaPct)
-    .map((e) => ({ e: e, p: propostaCarico(e) }))
-    .filter((x) => x.p);
-  const prox = carta(doc, "Prossima progressione di carico", "proposta, non piano deciso");
-  const listaProx = n(doc, "div", "cf-prox-lista");
-  props.slice(0, 5).forEach((x) => {
-    const r = n(doc, "div", "cf-prox-r");
-    const h = n(doc, "div", "cf-prox-h");
-    h.appendChild(n(doc, "b", "", x.e.nome));
-    h.appendChild(n(doc, "span", "cf-tok " + x.p.tono, x.p.gettone));
-    r.appendChild(h);
-    r.appendChild(n(doc, "p", "", x.p.da + " \u2192 " + x.p.a));
-    r.appendChild(n(doc, "em", "", "regola: " + x.p.regola));
-    listaProx.appendChild(r);
-  });
-  if (!props.length) listaProx.appendChild(n(doc, "p", "cf-nota", "Nessun esercizio con confronto valido: non c'\u00e8 una proposta da fare."));
-  prox.appendChild(listaProx);
-  prox.appendChild(n(doc, "p", "cf-nota",
-    "Regola scritta: lavoro in salita (oltre +2%) e sotto 12 ripetizioni \u2192 +1 ripetizione nella prima serie del carico; a 12 ripetizioni \u2192 +2,5% e riparti da 10; lavoro fermo o in calo \u2192 mantieni. \u00c8 una proposta sui dati, non un piano deciso."));
-  stretta.appendChild(prox);
-
-  const nonRispondo = n(doc, "p", "cf-nota cf-nonrispondo");
-  nonRispondo.appendChild(n(doc, "b", "", "Dove non posso rispondere: "));
-  nonRispondo.appendChild(doc.createTextNode(
-    "stress percepito e sostenibilit\u00e0 non sono nel Logbook: non misurabili qui. Anche readiness, sonno, HRV, ciclo, latenza e sensibilit\u00e0 mancano: la lettura resta sui carichi, senza inventare."));
-  stretta.appendChild(nonRispondo);
-  due.appendChild(stretta);
-
-  box.appendChild(due);
   return box;
-}
-
-/* La frase-risposta della seconda linguetta: che cosa \u00e8 cambiato e perch\u00e9
- * il verdetto \u00e8 quello che \u00e8. */
-function fraseStimoli(dati, s) {
-  if (s.eserciziConDelta < 1) {
-    return "Nel Logbook non c'è ancora un esercizio con due sedute confrontabili: senza un prima e un dopo la risposta non si calcola.";
-  }
-  const sett = s.settimaneCoperte;
-  const varTesto = s.totale == null ? "nessuna variazione calcolabile"
-    : "il lavoro (kg \u00d7 ripetizioni) è " + (s.totale > 0 ? "salito" : s.totale < 0 ? "sceso" : "rimasto") + " del <b>"
-      + percentoTesto(s.totale).replace("+", "").replace("\u2212", "") + "</b>";
-  const teste = "Su <b>" + s.eserciziConDelta + "</b> esercizi con un prima e un dopo, in "
-    + sett + (sett === 1 ? " settimana" : " settimane") + ", " + varTesto + ".";
-  const perche = s.verdetto.chiave === "su"
-    ? " Sopra la soglia del <b>+2%</b>: la regola dice \u00abcontinua così\u00bb."
-    : s.verdetto.chiave === "giu"
-      ? " Sotto la soglia del <b>\u22122%</b>: la regola dice \u00abscarica o cambia stimolo\u00bb."
-      : " Fra <b>\u22122% e +2%</b>: la regola dice \u00abmantieni\u00bb.";
-  return teste + perche + " Il metro è il lavoro, non un massimale.";
-}
-
-/* Tre punti che dicono tre cose diverse: il passo migliore, quello pi\u00f9
- * indietro (mai lo stesso esercizio) e il distretto che risponde meglio. */
-function letturaStimoli(dati, s) {
-  const conDelta = dati.esercizi.filter((e) => e.lavoroPct != null);
-  const perDelta = conDelta.slice().sort((a, b) => b.lavoroPct - a.lavoroPct);
-  const migliore = perDelta[0] || null;
-  const peggiore = perDelta.length > 1 ? perDelta[perDelta.length - 1] : null;
-  const distretti = (dati.distretti || []).filter((d) => d.noto && d.risposta != null);
-  const distretto = distretti.slice().sort((a, b) => b.risposta - a.risposta)[0] || null;
-  const fatti = [];
-  fatti.push(migliore
-    ? "Il passo più lungo è <b>" + migliore.nome + "</b>: " + bandaTesto(migliore)
-      + " (" + percentoTesto(migliore.lavoroPct) + " di lavoro)."
-    : "Nessun esercizio ha due sedute confrontabili.");
-  fatti.push(peggiore && peggiore.lavoroPct < 0
-    ? "Quello più indietro è <b>" + peggiore.nome + "</b>: " + bandaTesto(peggiore)
-      + " (" + percentoTesto(peggiore.lavoroPct) + ")."
-    : (peggiore ? "Nessun esercizio chiude sotto il punto di partenza." : "Un esercizio solo: non c'è un confronto."));
-  fatti.push(distretto
-    ? "Il distretto che risponde meglio è <b>" + distretto.nome + "</b> (" + percentoTesto(distretto.risposta)
-      + " di lavoro, media su " + distretto.conRisposta + (distretto.conRisposta === 1 ? " esercizio)." : " esercizi).")
-    : "Nessun distretto con una risposta calcolabile: i nomi degli esercizi non sono nel catalogo.");
-  return fatti;
 }
 
 /* ---------------- linguetta 3: mappa volume ---------------- */
@@ -1026,25 +699,48 @@ function linguettaVolume(doc, dati, stato, ridisegna) {
   }
   const modalita = stato.modalita || "tutto";
   const vista = stato.vista || "tutto";
+  const dettagli = Boolean(stato.dettagli);
 
   /* Passo 52 — i sei numeri in unità per settimana: il valore non cresce con
    * le settimane, quindi si può confrontare. */
-  const kpiBox = n(doc, "div", "cf-kpis cf-k6");
-  kpiBox.appendChild(kpi(doc, "Serie dir./sett", segno(m.serieDiretteSettimana, 1), "sul distretto principale"));
-  kpiBox.appendChild(kpi(doc, "Serie eff./sett", segno(m.serieEffettiveSettimana, 1), "con i secondari dentro"));
-  kpiBox.appendChild(kpi(doc, "% indiretto", m.percIndiretto + "%", "quanto pesano le sinergie"));
-  kpiBox.appendChild(kpi(doc, "Distretti", String(m.distrettiConSerie), "con serie dirette"));
-  kpiBox.appendChild(kpi(doc, "Top distretto",
-    m.top ? "<span class=\"cf-verd cf-verd-nome\">" + m.top.nome + "</span>" : "\u2014",
-    m.top ? segno(m.top.totaleSettimana, 1) + " serie/sett" : "nessun dato"));
-  kpiBox.appendChild(kpi(doc, "Esercizi", String(m.eserciziDistinti), "con serie dirette"));
-  box.appendChild(kpiBox);
-  box.appendChild(n(doc, "p", "cf-nota cf-didascalia",
-    m.settimane
-      ? "Media a settimana su " + m.settimane + (m.settimane === 1 ? " settimana coperta" : " settimane coperte")
-        + ": un periodo lungo non gonfia il numero. Gli esercizi sono quelli che hanno il distretto come primario, contati una volta; i sinergici sono a parte."
-      : "Le sedute non portano la settimana del blocco: i numeri sono totali, non medie a settimana — e questo si dichiara invece di dividere per un numero inventato."));
+  /* Passo 53 — in prima fila un numero solo, con la riga in parole SOTTO;
+   * gli altri (serie con gli aiuti, % indiretto, ruoli) stanno dietro
+   * «Dettagli». La mappa, le barre e gli omini restano quelli del passo 52:
+   * qui sono solo spostati. */
+  const rigaPrimo = n(doc, "div", "cf-primario-riga");
+  const primo = n(doc, "div", "cf-primario");
+  primo.appendChild(n(doc, "b", "cf-primario-v", segno(m.serieEffettiveSettimana, 1)));
+  primo.appendChild(n(doc, "span", "cf-primario-l", "serie a settimana, su tutto il corpo"));
+  primo.appendChild(n(doc, "p", "cf-primario-spiega", segno(m.serieEffettiveSettimana, 1) + " serie a settimana: "
+    + segno(m.serieDiretteSettimana, 1) + " dirette + " + segno(m.serieIndiretteSettimana, 1)
+    + " dove il muscolo aiuta un altro esercizio."));
+  rigaPrimo.appendChild(primo);
+  const detBtn = n(doc, "button", "cf-chip cf-chip-mini", dettagli ? "Dettagli aperti" : "Dettagli");
+  detBtn.type = "button";
+  detBtn.setAttribute("data-dettagli", dettagli ? "aperti" : "chiusi");
+  detBtn.onclick = () => { stato.dettagli = !dettagli; ridisegna(); };
+  rigaPrimo.appendChild(detBtn);
+  box.appendChild(rigaPrimo);
 
+  if (dettagli) {
+    const detBox = n(doc, "div", "cf-dettagli");
+    const kpiBox = n(doc, "div", "cf-kpis cf-k6");
+    kpiBox.appendChild(kpi(doc, "Serie dir./sett", segno(m.serieDiretteSettimana, 1), "sul distretto principale"));
+    kpiBox.appendChild(kpi(doc, "Serie eff./sett", segno(m.serieEffettiveSettimana, 1), "con i secondari dentro"));
+    kpiBox.appendChild(kpi(doc, "% indiretto", m.percIndiretto + "%", "quanto pesano le sinergie"));
+    kpiBox.appendChild(kpi(doc, "Distretti", String(m.distrettiConSerie), "con serie dirette"));
+    kpiBox.appendChild(kpi(doc, "Top distretto",
+      m.top ? "<span class=\"cf-verd cf-verd-nome\">" + m.top.nome + "</span>" : "—",
+      m.top ? segno(m.top.totaleSettimana, 1) + " serie/sett" : "nessun dato"));
+    kpiBox.appendChild(kpi(doc, "Esercizi", String(m.eserciziDistinti), "con serie dirette"));
+    detBox.appendChild(kpiBox);
+    detBox.appendChild(n(doc, "p", "cf-nota cf-didascalia",
+      m.settimane
+        ? "Media a settimana su " + m.settimane + (m.settimane === 1 ? " settimana coperta" : " settimane coperte")
+          + ": un periodo lungo non gonfia il numero. Gli esercizi sono quelli che hanno il distretto come primario, contati una volta; i sinergici sono a parte."
+        : "Le sedute non portano la settimana del blocco: i numeri sono totali, non medie a settimana — e questo si dichiara invece di dividere per un numero inventato."));
+    box.appendChild(detBox);
+  }
   const filtri = n(doc, "div", "cf-filtri");
   const gruppoM = n(doc, "div", "cf-chips");
   gruppoM.appendChild(n(doc, "span", "cf-lb", "Modalit\u00e0"));
@@ -1058,7 +754,9 @@ function linguettaVolume(doc, dati, stato, ridisegna) {
   filtri.appendChild(gruppoM);
   const gruppoV = n(doc, "div", "cf-chips");
   gruppoV.appendChild(n(doc, "span", "cf-lb", "Vista"));
-  [["tutto", "Tutto"], ["barre", "Barre"], ["corpo", "Mappa corpo"], ["ruoli", "Ruoli"]].forEach(([val, testo]) => {
+  const vociVista = [["tutto", "Tutto"], ["barre", "Barre"], ["corpo", "Mappa corpo"]];
+  if (dettagli) vociVista.push(["ruoli", "Ruoli"]);
+  vociVista.forEach(([val, testo]) => {
     const b = n(doc, "button", "cf-chip" + (vista === val ? " on" : ""), testo);
     b.type = "button";
     b.setAttribute("data-vista", val);
@@ -1212,11 +910,14 @@ function linguettaAtleta(doc, dati, stato, opzioni, ridisegna) {
 
     const corpo = n(doc, "div", "cf-exbody");
     const risposta = dati.esercizi.find((x) => x.nome === nomePulito(e.nome));
-    if (risposta && risposta.e1rmDeltaPct != null) {
-      blocco.className += " " + (risposta.e1rmDeltaPct > 1 ? "cresce" : risposta.e1rmDeltaPct < -1 ? "cala" : "fermo");
-      const badge = n(doc, "span", "cf-badge " + (risposta.e1rmDeltaPct > 1 ? "g" : risposta.e1rmDeltaPct < -1 ? "o" : "p"),
-        (risposta.e1rmDeltaPct > 1 ? "Progressione · " : risposta.e1rmDeltaPct < -1 ? "Ricalibrazione · " : "Costante · ")
-        + "e1RM " + kgTesto(risposta.e1rmPrima) + " → " + kgTesto(risposta.e1rmUltima) + " · " + percentoTesto(risposta.e1rmDeltaPct));
+    if (risposta && risposta.lavoroPct != null) {
+      const tonoP = risposta.lavoroPct > 1 ? "g" : risposta.lavoroPct < -1 ? "o" : "p";
+      blocco.className += " " + (risposta.lavoroPct > 1 ? "cresce" : risposta.lavoroPct < -1 ? "cala" : "fermo");
+      const dove = risposta.bandaPrima && risposta.bandaUltima
+        ? " \u00b7 " + kgTesto(risposta.bandaPrima.kg) + " \u2192 " + kgTesto(risposta.bandaUltima.kg) : "";
+      const badge = n(doc, "span", "cf-badge " + tonoP,
+        (risposta.lavoroPct > 1 ? "Progressione \u00b7 " : risposta.lavoroPct < -1 ? "Ricalibrazione \u00b7 " : "Costante \u00b7 ")
+        + "lavoro " + percentoTesto(risposta.lavoroPct) + dove);
       corpo.appendChild(badge);
     } else {
       corpo.appendChild(n(doc, "span", "cf-badge p", "Numero di sedute insufficiente per una progressione"));
@@ -1261,32 +962,92 @@ function linguettaAtleta(doc, dati, stato, opzioni, ridisegna) {
   return box;
 }
 
+/* ---------------- scheda 3: \u00abCosa faccio?\u00bb ---------------- */
+
+function fraseFaccio(dati) {
+  const p = dati.proposta;
+  if (!p || p.tipo === "nulla") {
+    return "Nessun esercizio \u00e8 fermo: tutto in crescita, <b>mantieni la scheda com'\u00e8</b>. In fondo trovi la regola con cui l'ho deciso.";
+  }
+  const azione = p.tipo === "kg"
+    ? "<b>+2,5 kg</b> sul " + "<b>" + p.esercizio + "</b>"
+    : "<b>1 serie in pi\u00f9 a settimana per due settimane</b> su <b>" + p.esercizio + "</b>";
+  return "La proposta \u00e8 una sola: " + azione + " \u2014 \u00e8 fermo da <b>" + p.settimaneFerme
+    + "</b> settimane e il lavoro settimanale non sale. In fondo c'\u00e8 la regola, scritta.";
+}
+
+/* La proposta, una sola, con la regola per esteso sotto: \u00e8 una proposta sui
+ * dati, e la pagina lo dice due volte \u2014 nel sottotitolo e nella nota. */
+function cartaProposta(doc, dati) {
+  const p = dati.proposta;
+  const c = carta(doc, "La proposta", "proposta, non piano deciso", "cf-proposta");
+  if (!p || p.tipo === "nulla") {
+    c.appendChild(n(doc, "p", "cf-proposta-testo",
+      "Nessun esercizio ha due o pi\u00f9 settimane di fila senza un nuovo carico massimo con il lavoro fermo: non c'\u00e8 niente da cambiare. Tutto in crescita, mantieni."));
+  } else {
+    const testa = n(doc, "div", "cf-proposta-h");
+    testa.appendChild(n(doc, "b", "", p.esercizio));
+    if (p.distretto) testa.appendChild(n(doc, "span", "cf-dove-dist", p.distretto));
+    testa.appendChild(n(doc, "span", "cf-tok su", p.tipo === "kg" ? "+2,5 kg" : "+1 serie"));
+    c.appendChild(testa);
+
+    const testo = n(doc, "p", "cf-proposta-testo");
+    if (p.tipo === "kg") {
+      testo.innerHTML = "Porta il carico da <b>" + kgTesto(p.ultima ? p.ultima.kg : null) + "</b> a <b>"
+        + kgTesto(p.kgNuovo) + "</b>, stesse serie e stesse ripetizioni"
+        + (p.ultima && p.ultima.reps != null ? " (" + p.ultima.reps + " ripetizioni)" : "") + ".";
+    } else {
+      testo.innerHTML = "Aggiungi <b>1 serie a settimana</b> per due settimane, senza toccare il carico"
+        + (p.ultima && p.ultima.kg != null ? ": resta " + kgTesto(p.ultima.kg) : "") + ".";
+    }
+    c.appendChild(testo);
+
+    c.appendChild(n(doc, "p", "cf-proposta-perche",
+      "Perch\u00e9: " + p.settimaneFerme + (p.settimaneFerme === 1 ? " settimana" : " settimane")
+      + " di fila senza un nuovo carico massimo (su " + p.settimane + " settimane registrate) e il lavoro dell'ultima settimana non supera quello della settimana prima."));
+  }
+
+  const regola = n(doc, "p", "cf-proposta-regola");
+  regola.innerHTML = "<b>La regola, scritta:</b> si guarda l'esercizio con pi\u00f9 settimane di fila senza un nuovo carico massimo "
+    + "e con il lavoro dell'ultima settimana non in salita (tolleranza 2%). "
+    + "Se le ripetizioni sono gi\u00e0 al limite alto della fascia \u2192 <b>+2,5 kg</b>; se no \u2192 <b>1 serie in pi\u00f9 a settimana per due settimane</b>. "
+    + "Se nessun esercizio \u00e8 fermo \u2192 <b>mantieni</b>.";
+  c.appendChild(regola);
+  c.appendChild(nota(doc, "\u00c8 una proposta sui dati del Logbook, non un piano deciso: la scheda la cambi tu (o Genny), e questa pagina non tocca il programma."));
+  return c;
+}
+
+function linguettaFaccio(doc, dati, stato, opzioni, ridisegna) {
+  const box = n(doc, "div", "cf-wrap");
+  box.appendChild(risposta(doc, fraseFaccio(dati)));
+  box.appendChild(linguettaAtleta(doc, dati, stato, opzioni, ridisegna));
+  box.appendChild(cartaProposta(doc, dati));
+  return box;
+}
+
 /* ---------------- la pagina ---------------- */
 
 export function renderCurvaForza(doc, contenitore, sedute, opzioni) {
   if (!doc || !contenitore) return null;
   const o = opzioni && typeof opzioni === "object" ? opzioni : {};
-  /* Passo 50 — il catalogo vivo (colore del Database): categorie cambiate a
-   * mano e esercizi custom valgono anche qui. Se non c'è, i conti usano la
+  /* Passo 50 \u2014 il catalogo vivo (colore del Database): categorie cambiate a
+   * mano e esercizi custom valgono anche qui. Se non c'\u00e8, i conti usano la
    * mappa dei muscoli come prima. */
   const win = doc.defaultView || (typeof window !== "undefined" ? window : null);
   const vivo = win && Array.isArray(win.BD_CATALOGO) ? win.BD_CATALOGO : null;
   const dati = datiCurve(sedute, vivo && vivo.length ? Object.assign({}, o, { catalogo: vivo }) : o);
   const stato = {
-    tab: "storica",
-    periodo: 0,
-    metrica: "e1rm",
-    zona: "",
-    esercizio: "",
+    tab: "miglioro",
+    /* Passo 53 \u2014 lo stato delle tre schede: l'interruttore di \u00abDove?\u00bb, i
+     * Dettagli chiusi di partenza, e i tasti della mappa (che restano quelli
+     * del passo 52). */
+    dove: "esercizio",
+    dettagli: false,
     scheda: "",
     settimana: 0,
-    /* Passo 51 — le due linguette rifatte hanno i loro tasti: modalità e vista
-     * della mappa, metà del corpo e ordine della progressione. */
     modalita: "tutto",
     vista: "tutto",
-    aperto: "",
-    meta: "tutti",
-    ordine: "migliori"
+    aperto: ""
   };
 
   const disegna = () => {
@@ -1301,7 +1062,7 @@ export function renderCurvaForza(doc, contenitore, sedute, opzioni) {
     titolo.appendChild(doc.createTextNode("La curva "));
     titolo.appendChild(n(doc, "i", "", "di forza"));
     colonna.appendChild(titolo);
-    let sotto = "Il carico massimo di ogni esercizio, seduta per seduta, preso dal Logbook.";
+    let sotto = "Tre domande sui tuoi carichi, con i numeri del Logbook.";
     if (o.programma) {
       sotto = nomePulito(o.programma) + (o.settimana ? " \u00b7 settimana " + o.settimana : "") + " \u00b7 "
         + dati.conteggi.seduteConCarico + (dati.conteggi.seduteConCarico === 1 ? " seduta con carico" : " sedute con carico")
@@ -1338,27 +1099,26 @@ export function renderCurvaForza(doc, contenitore, sedute, opzioni) {
 
     const guida = n(doc, "div", "cf-guida");
     guida.appendChild(n(doc, "b", "", "Come funziona questa pagina"));
-    PANNELLO.forEach(([titolo2, testo]) => {
+    PANNELLO.forEach((voce) => {
       const p = n(doc, "p");
-      p.appendChild(n(doc, "b", "", titolo2 + " \u2014 "));
-      p.appendChild(doc.createTextNode(testo));
+      p.appendChild(n(doc, "b", "", voce[0] + " \u2014 "));
+      p.appendChild(doc.createTextNode(voce[1]));
       guida.appendChild(p);
     });
     contenitore.appendChild(guida);
 
-    if (!dati.esercizi.length && stato.tab !== "atleta") {
+    if (!dati.esercizi.length && stato.tab !== "faccio") {
       contenitore.appendChild(vuoto(doc, dati.conteggi.seriesenzaCarico
         ? "Nessun carico registrato: nel Logbook ci sono " + dati.conteggi.seriesenzaCarico
-          + " serie senza peso, quindi non c'è niente da disegnare. Appena scrivi i chili, la curva compare qui."
+          + " serie senza peso, quindi non c'\u00e8 niente da disegnare. Appena scrivi i chili, la curva compare qui."
         : "Nessuna seduta nel Logbook: quando registri una seduta con i carichi, qui compare la curva."));
       sistemaDiva(doc);
       return dati;
     }
 
-    if (stato.tab === "stimoli") contenitore.appendChild(linguettaStimoli(doc, dati, stato, disegna));
-    else if (stato.tab === "volume") contenitore.appendChild(linguettaVolume(doc, dati, stato, disegna));
-    else if (stato.tab === "atleta") contenitore.appendChild(linguettaAtleta(doc, dati, stato, o, disegna));
-    else contenitore.appendChild(linguettaStorica(doc, dati, stato, disegna));
+    if (stato.tab === "dove") contenitore.appendChild(linguettaDove(doc, dati, stato, disegna));
+    else if (stato.tab === "faccio") contenitore.appendChild(linguettaFaccio(doc, dati, stato, o, disegna));
+    else contenitore.appendChild(linguettaMiglioro(doc, dati, stato, disegna));
     sistemaDiva(doc);
     return dati;
   };
@@ -1366,11 +1126,6 @@ export function renderCurvaForza(doc, contenitore, sedute, opzioni) {
   return disegna();
 }
 
-/* Passo 49 — il fumetto della Diva si era posizionato quando la pagina era
- * ancora vuota: finiva sopra la colonna di destra, cioè sopra la Lettura. Ora
- * la pagina curva richiama il posizionamento quando ha finito di disegnare e a
- * ogni cambio di linguetta. Se il posto libero non c'è, `sistema` chiude il
- * fumetto da solo: è il comportamento giusto su una pagina piena. */
 function sistemaDiva(doc) {
   const win = doc && doc.defaultView;
   if (!win) return;

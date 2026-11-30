@@ -1375,3 +1375,42 @@ body[data-theme="light"] .cf-anat-box{background:linear-gradient(180deg,rgba(248
 body[data-theme="light"] .cf-musc.on{stroke:#241238}
 body[data-theme="light"] .cf-tok.su{border-color:rgba(30,122,76,.35);background:rgba(30,122,76,.08)}
 body[data-theme="light"] .cf-tok.giu{border-color:rgba(164,51,105,.35);background:rgba(164,51,105,.08)}
+
+/* Passo 53 — tre domande: un numero in prima fila, i secondari dietro «Dettagli»,
+   e la riga di un esercizio che si legge da sinistra a destra. */
+.cf-k2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cf-switch{display:inline-flex;gap:4px;padding:3px;border:1px solid var(--linea);border-radius:11px;background:var(--surface);margin:0 0 10px;flex-wrap:wrap}
+.cf-sw{font-family:inherit;font-size:12.5px;font-weight:800;padding:7px 16px;border-radius:8px;border:0;background:transparent;color:var(--muto);cursor:pointer}
+.cf-sw:hover{color:var(--testo)}
+.cf-sw.on{background:var(--surface2);color:var(--testo);box-shadow:inset 0 0 0 1px rgba(255,79,163,.45)}
+.cf-primario-riga{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  border:1px solid var(--linea);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.cf-primario{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cf-primario-v{font-family:var(--mono);font-size:30px;font-weight:600;color:var(--testo);line-height:1;letter-spacing:-.02em}
+.cf-primario-l{font-size:12.5px;font-weight:800;color:var(--muto)}
+.cf-primario-spiega{flex-basis:100%;margin:6px 0 0;font-size:11.5px;color:var(--fioco);font-family:var(--mono);line-height:1.5;font-style:normal}
+.cf-dettagli-box{display:grid;gap:10px;justify-items:start}
+.cf-dettagli{width:100%;background:var(--surface);border:1px solid var(--linea);border-radius:12px;padding:10px 14px}
+.cf-dove{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:2px 14px;padding:10px 2px;border-bottom:1px solid var(--linea)}
+.cf-dove:last-child{border-bottom:0}
+.cf-dove-h{grid-column:1;grid-row:1;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
+.cf-dove-h b{font-size:13px;font-weight:800;color:var(--testo)}
+.cf-dove-dist{font-family:var(--mono);font-size:9.5px;color:var(--fioco);text-transform:uppercase;letter-spacing:.08em}
+.cf-dove-kg{grid-column:1;grid-row:2;font-family:var(--mono);font-size:12.5px;color:var(--muto);margin-top:2px}
+.cf-dove-kg b{color:var(--verde);font-weight:600}
+.cf-freccia{font-style:normal;color:var(--fioco);margin:0 7px}
+.cf-dove-migl{grid-column:1;grid-row:3;font-size:11px;color:var(--fioco);margin:2px 0 0}
+.cf-dove-barra{grid-column:2;grid-row:2;display:flex;align-items:center;gap:7px;justify-content:flex-end}
+.cf-dove-pct{font-family:var(--mono);font-size:11px;color:var(--muto);flex:none}
+.cf-dove-pct.su{color:var(--verde)}
+.cf-dove-pct.giu{color:#FF6FAE}
+.cf-dove-no{font-size:10.5px;color:var(--fioco);font-style:italic}
+.cf-dove .cf-prog-tok{grid-column:2;grid-row:1;display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap}
+.cf-proposta{border-color:rgba(255,79,163,.45);background:linear-gradient(180deg,rgba(255,79,163,.07),transparent 62%)}
+.cf-proposta-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.cf-proposta-h b{font-size:15px;font-weight:900;color:var(--testo)}
+.cf-proposta-testo{font-size:13px;line-height:1.6;color:var(--testo);margin:0 0 6px}
+.cf-proposta-testo b{color:var(--lav)}
+.cf-proposta-perche{font-size:11.5px;line-height:1.55;color:var(--muto);margin:0 0 8px}
+.cf-proposta-regola{font-size:11.5px;line-height:1.6;color:var(--fioco);border-top:1px solid var(--linea);padding-top:8px;margin:0}
+.cf-proposta-regola b{color:var(--lav)}
