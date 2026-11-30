@@ -777,8 +777,8 @@ function regioniCorpo(doc, dx, dietro, onHover) {
     return R("ellipse", a, muscolo);
   };
   /* spalle: davanti e dietro sono lo stesso distretto */
-  el(31, 52, 8, 8.5, "Spalle");
-  el(89, 52, 8, 8.5, "Spalle");
+  el(31, 52, 7, 7.5, "Spalle");
+  el(89, 52, 7, 7.5, "Spalle");
   if (dietro) {
     el(29, 78, 6, 11, "Tricipiti", -6);
     el(91, 78, 6, 11, "Tricipiti", 6);
@@ -793,8 +793,8 @@ function regioniCorpo(doc, dx, dietro, onHover) {
   } else {
     el(29, 78, 6, 11, "Bicipiti", -6);
     el(91, 78, 6, 11, "Bicipiti", 6);
-    el(49, 59, 9.5, 9.5, "Pettorali", -8);
-    el(71, 59, 9.5, 9.5, "Pettorali", 8);
+    el(49, 59, 10, 8, "Pettorali", -6);
+    el(71, 59, 10, 8, "Pettorali", 6);
     R("rect", { x: 52, y: 72, width: 16, height: 26, rx: 5 }, "Addominali");
     el(51, 142, 9, 24, "Quadricipiti", 2);
     el(69, 142, 9, 24, "Quadricipiti", -2);
