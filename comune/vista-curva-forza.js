@@ -309,7 +309,7 @@ function linguettaStorica(doc, dati, stato, ridisegna) {
   });
   graficoCard.appendChild(legenda);
   graficoCard.appendChild(n(doc, "p", "cf-nota",
-    "Clicca una voce in legenda per spegnere quella linea. L'e1RM è una stima, non un massimale provato."));
+    "Clicca una voce in legenda per spegnere quella linea: ogni linea è un esercizio. L'e1RM è una stima, non un massimale provato."));
   box.appendChild(graficoCard);
 
   /* Tre numeri: etichetta di una parola, nessuna didascalia (passo 49).
@@ -319,7 +319,7 @@ function linguettaStorica(doc, dati, stato, ridisegna) {
   const e1rmMedio = ultimi.length ? Math.round((ultimi.reduce((a, b) => a + b, 0) / ultimi.length) * 10) / 10 : null;
   const serieTotali = eserciziConPunti.reduce((a, e) => a + (e.serie || 0), 0);
   const kpiBox = n(doc, "div", "cf-kpis cf-k3");
-  kpiBox.appendChild(kpi(doc, "e1RM", e1rmMedio == null ? "\u2014" : segno(e1rmMedio, 1) + " <small>kg</small>", null, "su"));
+  kpiBox.appendChild(kpi(doc, "e1RM medio", e1rmMedio == null ? "\u2014" : segno(e1rmMedio, 1) + " <small>kg</small>", null, "su"));
   kpiBox.appendChild(kpi(doc, "Sedute", String(dati.conteggi.seduteConCarico), null));
   kpiBox.appendChild(kpi(doc, "Serie", String(serieTotali), null));
   box.appendChild(kpiBox);
@@ -434,9 +434,12 @@ function fraseCurva(esercizi, soglia) {
     if (c.prima.chiave < da.chiave) da = c.prima;
     if (c.ultima.chiave > a.chiave) a = c.ultima;
   });
+  /* Con più esercizi la frase parla della MEDIA: il grafico invece disegna
+   * una linea per esercizio, e senza «medio» i due numeri sembrano
+   * contraddirsi (l'1RM di un esercizio è 160, la media 83). */
   const soggetto = coppie.length === 1
     ? "l'1RM stimato del <b>" + coppie[0].nome + "</b>"
-    : "l'1RM stimato";
+    : "l'1RM stimato medio";
   if (da.chiave === a.chiave) {
     return "Con una sola seduta con carico " + soggetto + " è <b>" + kgTesto(fine) + "</b>: la curva comincia dalla seconda.";
   }

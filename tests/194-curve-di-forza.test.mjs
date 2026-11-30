@@ -163,7 +163,7 @@ test("194.10 niente cose ripetute: i numeri del mockup stanno una volta sola", (
   assert.ok(!box.textContent.includes("Seleziona esercizi"), "la lista degli esercizi è fusa con la tabella");
   assert.ok(!box.textContent.includes("Progressione\n"), "la tabella «Progressione» del mockup è dentro l'unica tabella");
   const kpi = [...box.querySelectorAll(".cf-kl")].map((e) => e.textContent.trim());
-  assert.equal(kpi.filter((k) => k === "e1RM").length, 1, "l'e1RM è un solo KPI, non due");
+  assert.equal(kpi.filter((k) => k === "e1RM medio").length, 1, "l'e1RM medio è un solo KPI, non due");
   assert.equal(kpi.length, 3, "passo 49: al massimo tre numeri in fila");
   assert.equal(box.querySelectorAll(".cf-kn").length, 0, "nessuna didascalia sotto i numeri");
 });
@@ -202,7 +202,11 @@ test("194.13 curva storica: la frase-risposta viene prima dei numeri", () => {
   const ordine = [...box.querySelectorAll(".cf-risposta, .cf-grafico, .cf-kpis")];
   assert.deepEqual(ordine.map((e) => (e.getAttribute("class") || "").split(" ")[0]),
     ["cf-risposta", "cf-grafico", "cf-kpis"]);
-  assert.ok(!box.querySelector(".cf-kl").textContent.includes("medio"), "etichette di una parola");
+  /* etichette corte: «e1RM medio» va bene (dice che è una media), una
+   * didascalia no. */
+  const etichette = [...box.querySelectorAll(".cf-kl")].map((e) => e.textContent.trim());
+  etichette.forEach((l) => assert.ok(l.length <= 12 && l.split(/\s+/).length <= 2,
+    "etichetta troppo lunga: " + l));
 });
 
 test("194.14 le due file di tasti Periodo/Metrica sono sparite, resta un tasto solo", () => {
