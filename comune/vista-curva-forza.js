@@ -1,15 +1,51 @@
-/* Barbell Diva B — «Curve di forza» (passo 45, 30/11/2026).
+/* Barbell Diva B — la pagina «Curve di forza» (passo 45, rifatta al passo 48).
  *
- * Alice: «il prossimo passo è curve di forza, perché la pagina è vuota».
- * La pagina mostra una cosa sola, vera: il carico massimo di un esercizio,
- * seduta per seduta, preso dal Logbook. Niente stime dove il dato manca: le
- * sedute senza carico registrato si dichiarano, non diventano zeri.
+ * PASSO 48 (30/11/2026) — Alice: «mi sono fatta fare un mockup prendendo gli
+ * screen del video di riferimento e me ne ha fatto uno che va benissimo, fallo
+ * uguale; se c'è qualcosa che non va risolvi; non mettere cose che si ripetono
+ * cinquanta volte; mantieni i colori di Barbell Diva B».
  *
- * La stima dell'1RM (Epley) c'è ma è dichiarata come stima, e solo sulle serie
- * con ripetizioni da 1 a 12: fuori da lì non la calcolo.
+ * La struttura è quella del mockup — quattro linguette, KPI in testa, grafico
+ * e carte a fianco — i colori e i componenti sono quelli di B, e i numeri sono
+ * quelli del Logbook: questo file disegna, i conti stanno in
+ * comune/curve-forza-dati.js.
+ *
+ * Cosa NON è stato copiato dal mockup, e perché:
+ *  - i numeri d'esempio (119 sedute, +220% sullo Hack Squat): qui escono dai
+ *    dati veri, e dove non ci sono la pagina lo dice;
+ *  - le carte che ripetevano gli stessi tre numeri (in «Curva storica» il
+ *    «Confronto periodi» rifaceva la riga dei KPI; in «Mappa volume» la
+ *    tabella «Progressione» rifaceva nomi e kg della lista): restano una
+ *    volta sola;
+ *  - le sezioni che chiedono un dato che B non ha (readiness, sonno, HRV,
+ *    ciclo, latenza, sensibilità) restano dichiarate in «Dove non posso
+ *    rispondere», come fa già il mockup.
  */
 
 import { nomePulito } from "./nome-pulito.js";
+import {
+  datiCurve, kgTesto, percentoTesto, dataCorta, dataChiave,
+  zonaDi, ZONA_TESTO, ZONA_RANGE
+} from "./curve-forza-dati.js";
+import { formattaNumero } from "./volume-b.js";
+
+const COLORI = ["#FF4FA3", "#A855F7", "#7BE0A8", "#C9A7FF", "#FFE066"];
+const NS = "http://www.w3.org/2000/svg";
+
+const LINGUETTE = [
+  { chiave: "storica", testo: "Curva storica" },
+  { chiave: "stimoli", testo: "Risposta agli stimoli" },
+  { chiave: "volume", testo: "Mappa volume" },
+  { chiave: "atleta", testo: "Vista atleta" }
+];
+
+/* Il testo della guida: le stesse parole del mockup, senza numeri finti. */
+const GUIDA = [
+  ["Curva storica", "il carico massimo di ogni esercizio, seduta per seduta. L'e1RM è una stima (carico × (1 + ripetizioni ÷ 30)): non è un massimale provato."],
+  ["Risposta agli stimoli", "le barre sono le serie che hai messo, i punti l'e1RM medio di quella settimana. Se le serie calano e la forza sale, la risposta è buona."],
+  ["Mappa volume", "ogni bolla è un esercizio: ripetizioni in orizzontale, chili in verticale, dimensione = numero di serie dell'ultima seduta. Clicchi la bolla o la riga e si accende."],
+  ["Vista atleta", "la scheda come è scritta, settimana per settimana, accanto a quello che il Logbook ha davvero registrato."]
+];
 
 function n(doc, tag, classe, testo) {
   const e = doc.createElement(tag);
@@ -18,287 +54,992 @@ function n(doc, tag, classe, testo) {
   return e;
 }
 
-/* Attenzione: Number(null) fa 0 e Number("") fa 0. Un peso non scritto non è
- * un peso di zero chili: qui null e stringa vuota restano «non registrato». */
-function numero(valore) {
-  if (valore == null || valore === "") return null;
-  const v = Number(valore);
-  return Number.isFinite(v) ? v : null;
+function svg(doc, tag, attr) {
+  const e = doc.createElementNS(NS, tag);
+  Object.keys(attr || {}).forEach((k) => e.setAttribute(k, String(attr[k])));
+  return e;
 }
 
-function kgTesto(v) {
-  if (v == null) return "\u2014";
-  return (Math.round(v * 10) / 10).toString().replace(".", ",") + " kg";
+function segno(v, cifre) {
+  if (v == null || !Number.isFinite(Number(v))) return "";
+  const a = Math.abs(Number(v));
+  return (Number(v) < 0 ? "\u2212" : "") + a.toFixed(cifre || 1).replace(".", ",");
 }
 
-/* Le curve: una per esercizio, un punto per seduta (il carico massimo di
- * quella seduta). `sedute` è l'elenco che esce da seduteLogbook (campo `ex`). */
-export function curveDaiSedute(sedute, opzioni) {
-  const o = opzioni && typeof opzioni === "object" ? opzioni : {};
-  const minimo = Number.isFinite(Number(o.minimoPunti)) && Number(o.minimoPunti) > 0 ? Math.floor(Number(o.minimoPunti)) : 1;
-  const per = Object.create(null);
-  let seduteConCarico = 0;
-  let seduteSenza = 0;
-  let seriesenzaCarico = 0;
+function volumeTesto(v) {
+  return formattaNumero(v);
+}
 
-  (Array.isArray(sedute) ? sedute : []).forEach((s) => {
-    if (!s || typeof s !== "object") return;
-    const data = String(s.d || "").trim();
-    const esercizi = Array.isArray(s.ex) ? s.ex : [];
-    let questaHaCarico = false;
-    esercizi.forEach((e) => {
-      const nome = nomePulito(String((e && (e.np || e.n)) || "").trim());
-      if (!nome) return;
-      const serie = Array.isArray(e.cs) ? e.cs : [];
-      let migliore = null;
-      serie.forEach((c) => {
-        const kg = numero(c && c[0]);
-        if (kg == null) { seriesenzaCarico += 1; return; }
-        const reps = numero(c && c[1]);
-        if (!migliore || kg > migliore.kg) migliore = { kg: kg, reps: reps };
-      });
-      if (!migliore) return;
-      questaHaCarico = true;
-      if (!per[nome]) per[nome] = { nome: nome, punti: [] };
-      const reps = migliore.reps != null && migliore.reps > 0 ? migliore.reps : null;
-      const stima = reps != null && reps >= 1 && reps <= 12
-        ? Math.round(migliore.kg * (1 + reps / 30) * 10) / 10
-        : null;
-      per[nome].punti.push({ data: data, kg: migliore.kg, reps: reps, e1rm: stima });
-    });
-    if (questaHaCarico) seduteConCarico += 1; else seduteSenza += 1;
+/* ---------------- pezzi comuni ---------------- */
+
+function carta(doc, titolo, sottotitolo, classe) {
+  const c = n(doc, "section", "cf-card" + (classe ? " " + classe : ""));
+  const testa = n(doc, "div", "cf-ch");
+  testa.appendChild(n(doc, "h4", "", titolo));
+  if (sottotitolo) testa.appendChild(n(doc, "span", "", sottotitolo));
+  c.appendChild(testa);
+  return c;
+}
+
+function kpi(doc, etichetta, valoreHtml, nota, tono) {
+  const k = n(doc, "div", "cf-k");
+  k.appendChild(n(doc, "span", "cf-kl", etichetta));
+  const v = n(doc, "b", "cf-kv" + (tono ? " " + tono : ""));
+  v.innerHTML = valoreHtml;
+  k.appendChild(v);
+  if (nota) k.appendChild(n(doc, "em", "cf-kn", nota));
+  return k;
+}
+
+/* Le colonne fisse: senza, l'allineamento fra intestazione e celle cambia con
+ * il contenuto e la tabella sembra sbilenca (visto nel primo scatto). */
+function colonne(doc, tabella, larghezze) {
+  const cg = doc.createElement("colgroup");
+  larghezze.forEach((w) => {
+    const c = doc.createElement("col");
+    c.style.width = w;
+    cg.appendChild(c);
   });
-
-  const esercizi = Object.keys(per).map((k) => {
-    const voce = per[k];
-    /* Le sedute arrivano dalla più recente: il grafico va dal passato a oggi. */
-    const perData = Object.create(null);
-    voce.punti.forEach((p) => {
-      const attuale = perData[p.data];
-      if (!attuale || p.kg > attuale.kg) perData[p.data] = p;
-    });
-    const punti = Object.keys(perData).sort((a, b) => {
-      const da = dataChiave(a);
-      const db = dataChiave(b);
-      return da === db ? 0 : (da < db ? -1 : 1);
-    }).map((k) => perData[k]);
-    const prima = punti.length ? punti[0] : null;
-    const ultima = punti.length ? punti[punti.length - 1] : null;
-    return {
-      nome: nomePulito(voce.nome),
-      punti: punti,
-      prima: prima,
-      ultima: ultima,
-      delta: prima && ultima ? Math.round((ultima.kg - prima.kg) * 10) / 10 : null,
-      stimaUltima: ultima ? ultima.e1rm : null
-    };
-  }).filter((e) => e.punti.length >= minimo)
-    .sort((a, b) => b.punti.length - a.punti.length || a.nome.localeCompare(b.nome, "it"));
-
-  return { esercizi: esercizi, seduteConCarico: seduteConCarico, seduteSenza: seduteSenza, seriesenzaCarico: seriesenzaCarico };
+  tabella.appendChild(cg);
 }
 
-/* «2026-10-26» o «26/10/2026» → numero ordinabile. */
-function dataChiave(testo) {
-  const s = String(testo || "");
-  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
-  if (iso) return Number(iso[1] + iso[2] + iso[3]);
-  const it = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s);
-  if (it) return Number(it[3] + it[2].padStart(2, "0") + it[1].padStart(2, "0"));
-  return 0;
+function pillola(doc, testo, tono) {
+  return n(doc, "span", "cf-pill" + (tono ? " " + tono : ""), testo);
 }
 
-function dataCorta(testo) {
-  const s = String(testo || "");
-  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
-  if (iso) return iso[3] + "/" + iso[2];
-  const it = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s);
-  if (it) return it[1].padStart(2, "0") + "/" + it[2].padStart(2, "0");
-  return s || "\u2014";
+function riga(doc, etichetta, valore, tono) {
+  const r = n(doc, "div", "cf-r");
+  r.appendChild(n(doc, "span", "", etichetta));
+  r.appendChild(n(doc, "s", tono ? tono : "", valore));
+  return r;
 }
 
-/* Il grafico. Coordinate fisse (1000×260) e `preserveAspectRatio` che non
- * deforma: così i tratti hanno sempre lo stesso spessore e i punti la stessa
- * dimensione, anche su una finestra larga. Griglia, assi in kg e date scritte:
- * un grafico si legge dagli assi, non dal colpo d'occhio. */
-function grafico(doc, punti) {
-  const NS = "http://www.w3.org/2000/svg";
-  const L = 64;   /* margine sinistro per i kg */
-  const R = 18;
-  const T = 16;
-  const B = 34;   /* margine basso per le date */
-  const W = 1000;
-  const H = 260;
-  const svg = doc.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
-  svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
-  svg.setAttribute("class", "cv-grafico");
-  svg.setAttribute("role", "img");
+function vuoto(doc, testo) {
+  return n(doc, "p", "pg-vuoto", testo);
+}
 
-  const kg = punti.map((p) => p.kg);
-  const massimoGrezzo = Math.max.apply(null, kg);
-  const minimoGrezzo = Math.min.apply(null, kg);
-  /* Il dominio non parte mai dallo zero se i carichi sono alti, ma non si
-   * stringe al millimetro: un filo di margine, e passi tondi. */
-  const margine = Math.max(2, (massimoGrezzo - minimoGrezzo) * 0.15);
-  const da = Math.max(0, Math.floor((minimoGrezzo - margine) / 5) * 5);
-  const a = Math.ceil((massimoGrezzo + margine) / 5) * 5;
+/* La lettura: solo fatti che escono dai conti, nessun consiglio. */
+function lettura(doc, fatti, verdetto) {
+  const c = n(doc, "section", "cf-coach");
+  const testa = n(doc, "div", "cf-coach-h");
+  testa.appendChild(n(doc, "i", "", "D"));
+  testa.appendChild(n(doc, "b", "", "Lettura"));
+  c.appendChild(testa);
+  const ul = n(doc, "ul");
+  fatti.forEach((f) => {
+    const li = n(doc, "li");
+    li.innerHTML = f;
+    ul.appendChild(li);
+  });
+  c.appendChild(ul);
+  if (verdetto) {
+    const v = n(doc, "div", "cf-verdetto");
+    v.innerHTML = verdetto;
+    c.appendChild(v);
+  }
+  return c;
+}
+
+/* ---------------- linguetta 1: curva storica ---------------- */
+
+function graficoCurve(doc, serie, classe) {
+  const L = 62, R = 16, T = 18, B = 36, W = 1000, H = 300;
+  const tela = svg(doc, "svg", { viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "xMidYMid meet", class: classe || "cf-grafico", role: "img" });
+
+  const chiavi = [];
+  serie.forEach((s) => s.punti.forEach((p) => { if (chiavi.indexOf(p.chiave) === -1) chiavi.push(p.chiave); }));
+  chiavi.sort((a, b) => a - b);
+  const valori = [];
+  serie.forEach((s) => s.punti.forEach((p) => { if (p.valore != null) valori.push(p.valore); }));
+  if (!chiavi.length || !valori.length) return tela;
+
+  const massimo = Math.max.apply(null, valori);
+  const minimo = Math.min.apply(null, valori);
+  const campo = massimo - minimo;
+  const margine = Math.max(2, campo * 0.1);
+  /* Passi tondi (5, 10, 20, 25, 50, 100 kg) e al massimo cinque righe di
+   * griglia: le etichette degli assi si leggono a colpo d'occhio, e non
+   * escono mai «143,3 kg». */
+  const passi = [5, 10, 20, 25, 50, 100];
+  let passo = passi[passi.length - 1];
+  for (let i = 0; i < passi.length; i += 1) {
+    if (campo / passi[i] <= 4.2) { passo = passi[i]; break; }
+  }
+  const da = Math.max(0, Math.floor((minimo - margine) / passo) * passo);
+  const a = Math.ceil((massimo + margine) / passo) * passo;
   const span = a - da || 1;
-  const x = (i) => (punti.length === 1 ? L + (W - L - R) / 2 : L + (i * (W - L - R)) / (punti.length - 1));
+  const x = (k) => (chiavi.length === 1 ? L + (W - L - R) / 2 : L + (chiavi.indexOf(k) * (W - L - R)) / (chiavi.length - 1));
   const y = (v) => T + (1 - (v - da) / span) * (H - T - B);
 
-  /* Griglia e scala dei kg: tre righe (minimo, metà, massimo del dominio). */
-  [da, da + span / 2, a].forEach((v) => {
-    const riga = doc.createElementNS(NS, "line");
-    riga.setAttribute("x1", String(L)); riga.setAttribute("x2", String(W - R));
-    riga.setAttribute("y1", y(v).toFixed(1)); riga.setAttribute("y2", y(v).toFixed(1));
-    riga.setAttribute("class", "cv-griglia");
-    svg.appendChild(riga);
-    const t = doc.createElementNS(NS, "text");
-    t.setAttribute("x", String(L - 10));
-    t.setAttribute("y", (y(v) + 4).toFixed(1));
-    t.setAttribute("class", "cv-asse");
-    t.setAttribute("text-anchor", "end");
-    t.textContent = String(Math.round(v * 10) / 10).replace(".", ",") + " kg";
-    svg.appendChild(t);
-  });
+  for (let v = da; v <= a; v += passo) {
+    tela.appendChild(svg(doc, "line", { x1: L, x2: W - R, y1: y(v).toFixed(1), y2: y(v).toFixed(1), class: "cf-griglia" }));
+    const t = svg(doc, "text", { x: L - 10, y: (y(v) + 4).toFixed(1), class: "cf-asse", "text-anchor": "end" });
+    t.textContent = String(v) + " kg";
+    tela.appendChild(t);
+  }
 
-  /* Le date: la prima, quella di mezzo, l'ultima — non venticinque etichette. */
-  const indici = punti.length <= 2 ? punti.map((p, i) => i)
-    : [0, Math.floor((punti.length - 1) / 2), punti.length - 1];
+  const dataDi = (k) => {
+    for (let i = 0; i < serie.length; i += 1) {
+      const p = serie[i].punti.find((x2) => x2.chiave === k);
+      if (p) return p.data;
+    }
+    return "";
+  };
+  const indici = chiavi.length <= 3 ? chiavi.map((k, i) => i)
+    : [0, Math.floor((chiavi.length - 1) / 3), Math.floor((2 * (chiavi.length - 1)) / 3), chiavi.length - 1];
   indici.forEach((i) => {
-    const t = doc.createElementNS(NS, "text");
-    const px = x(i);
-    t.setAttribute("x", px.toFixed(1));
-    t.setAttribute("y", String(H - 10));
-    t.setAttribute("class", "cv-asse");
-    t.setAttribute("text-anchor", i === 0 ? "start" : i === punti.length - 1 ? "end" : "middle");
-    t.textContent = dataCorta(punti[i].data);
-    svg.appendChild(t);
+    const t = svg(doc, "text", {
+      x: x(chiavi[i]).toFixed(1), y: H - 10, class: "cf-asse",
+      "text-anchor": i === 0 ? "start" : i === chiavi.length - 1 ? "end" : "middle"
+    });
+    t.textContent = dataCorta(dataDi(chiavi[i]));
+    tela.appendChild(t);
   });
 
-  const linea = doc.createElementNS(NS, "path");
-  linea.setAttribute("d", punti.map((p, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p.kg).toFixed(1)).join(" "));
-  linea.setAttribute("class", "cv-linea");
-  svg.appendChild(linea);
-
-  punti.forEach((p, i) => {
-    const c = doc.createElementNS(NS, "circle");
-    c.setAttribute("cx", x(i).toFixed(1));
-    c.setAttribute("cy", y(p.kg).toFixed(1));
-    c.setAttribute("r", "4.5");
-    c.setAttribute("class", "cv-punto");
-    const t = doc.createElementNS(NS, "title");
-    t.textContent = dataCorta(p.data) + " \u00b7 " + kgTesto(p.kg) + (p.reps ? " \u00d7 " + p.reps : "");
-    c.appendChild(t);
-    svg.appendChild(c);
+  serie.forEach((s) => {
+    const gruppo = svg(doc, "g", { "data-ser": s.nome });
+    let d = "";
+    let penultimo = null;
+    s.punti.forEach((p) => {
+      if (p.valore == null) { penultimo = null; return; }
+      d += (penultimo == null ? "M" : "L") + x(p.chiave).toFixed(1) + " " + y(p.valore).toFixed(1) + " ";
+      penultimo = p;
+    });
+    if (d) {
+      gruppo.appendChild(svg(doc, "path", {
+        d: d.trim(), fill: "none", stroke: s.colore, "stroke-width": "2.4",
+        "stroke-linejoin": "round", "stroke-linecap": "round"
+      }));
+    }
+    s.punti.forEach((p) => {
+      if (p.valore == null) return;
+      const c = svg(doc, "circle", {
+        cx: x(p.chiave).toFixed(1), cy: y(p.valore).toFixed(1), r: "3.6",
+        fill: s.colore, stroke: "#0d0d24", "stroke-width": "1.4"
+      });
+      const t = svg(doc, "title");
+      t.textContent = dataCorta(p.data) + " \u00b7 " + kgTesto(p.valore) + (s.unita === "kg" ? "" : " e1RM")
+        + (p.reps ? " \u00b7 " + p.reps + " rip" : "");
+      c.appendChild(t);
+      gruppo.appendChild(c);
+    });
+    tela.appendChild(gruppo);
   });
-  svg.setAttribute("aria-label", punti.length + " sedute, da " + kgTesto(punti[0].kg) + " a " + kgTesto(punti[punti.length - 1].kg));
-  return svg;
+
+  tela.setAttribute("aria-label", "carico per seduta, " + chiavi.length + " rilevazioni");
+  return tela;
 }
 
-/* La pagina. `sedute` = quello che esce da seduteLogbook(`.sedute`). */
+function linguettaStorica(doc, dati, stato, ridisegna) {
+  const box = n(doc, "div", "cf-wrap");
+  const eserciziConPunti = dati.esercizi.filter((e) => e.punti.length);
+  if (!eserciziConPunti.length) {
+    box.appendChild(vuoto(doc, dati.conteggi.seriesenzaCarico
+      ? "Nessun carico registrato: nel Logbook ci sono " + dati.conteggi.seriesenzaCarico
+        + " serie senza peso, quindi non c'è niente da disegnare. Appena scrivi i chili, la curva compare qui."
+      : "Nessuna seduta nel Logbook: quando registri una seduta con i carichi, qui compare la curva."));
+    return box;
+  }
+
+  const periodo = stato.periodo || 0;
+  const metrica = stato.metrica || "e1rm";
+  const ultimaChiave = Math.max.apply(null, eserciziConPunti.map((e) => (e.ultima && e.ultima.chiave) || 0));
+  const taglia = (punti) => {
+    if (!periodo) return punti;
+    const soglia = sogliaGiorni(ultimaChiave, periodo);
+    return punti.filter((p) => p.chiave >= soglia);
+  };
+
+  /* i controlli */
+  const chips = n(doc, "div", "cf-chips");
+  chips.appendChild(n(doc, "span", "cf-lb", "Periodo"));
+  [["Tutto", 0], ["8 sett", 8], ["4 sett", 4]].forEach(([testo, val]) => {
+    const b = n(doc, "button", "cf-chip" + (periodo === val ? " on" : ""), testo);
+    b.type = "button";
+    b.setAttribute("data-periodo", String(val));
+    b.onclick = () => { stato.periodo = val; ridisegna(); };
+    chips.appendChild(b);
+  });
+  chips.appendChild(n(doc, "span", "cf-dv"));
+  chips.appendChild(n(doc, "span", "cf-lb", "Metrica"));
+  [["e1RM stimato", "e1rm"], ["Carico reale", "kg"]].forEach(([testo, val]) => {
+    const b = n(doc, "button", "cf-chip" + (metrica === val ? " on" : ""), testo);
+    b.type = "button";
+    b.setAttribute("data-metrica", val);
+    b.onclick = () => { stato.metrica = val; ridisegna(); };
+    chips.appendChild(b);
+  });
+  const conto = n(doc, "span", "cf-cnt", eserciziConPunti.length + (eserciziConPunti.length === 1 ? " esercizio" : " esercizi") + " · " + dati.conteggi.seduteConCarico + " sedute");
+  chips.appendChild(conto);
+  box.appendChild(chips);
+
+  /* i KPI: gli stessi quattro numeri una volta sola. Il «Confronto periodi»
+   * del mockup li ripeteva: non c'è. */
+  const settimana = dati.settimane.length ? dati.settimane[dati.settimane.length - 1] : null;
+  const ultimi = eserciziConPunti.map((e) => e.e1rmUltima).filter((v) => v != null);
+  const e1rmMedio = ultimi.length ? Math.round((ultimi.reduce((a, b) => a + b, 0) / ultimi.length) * 10) / 10 : null;
+  const kpiBox = n(doc, "div", "cf-kpis");
+  kpiBox.appendChild(kpi(doc, "e1RM medio", e1rmMedio == null ? "\u2014" : segno(e1rmMedio, 1) + " <small>kg</small>",
+    "media fra " + ultimi.length + (ultimi.length === 1 ? " esercizio" : " esercizi") + " · ultima seduta", "su"));
+  kpiBox.appendChild(kpi(doc, "Carico / settimana", settimana ? volumeTesto(settimana.volume) + " <small>kg·rip</small>" : "\u2014",
+    settimana ? "settimana " + settimana.numero : "nessuna settimana scritta"));
+  kpiBox.appendChild(kpi(doc, "Serie / settimana", settimana ? String(settimana.set) : "\u2014",
+    settimana ? "settimana " + settimana.numero : "nessuna settimana scritta"));
+  kpiBox.appendChild(kpi(doc, "Sedute", String(dati.conteggi.seduteConCarico),
+    "nel Logbook" + (dati.conteggi.seduteSenza ? " · " + dati.conteggi.seduteSenza + " senza carico" : "")));
+  box.appendChild(kpiBox);
+
+  /* Grafico: i quattro esercizi con il carico massimo più alto, una linea a
+   * testa. Non i «primi quattro» per numero di sedute: mettere la pressa (130
+   * kg) e le alzate (8 kg) sullo stesso asse schiacciava tutte le linee in
+   * fondo — il difetto visto nel primo scatto. */
+  const scelti = eserciziConPunti
+    .filter((e) => e.record)
+    .sort((a, b) => b.record.kg - a.record.kg)
+    .slice(0, 4);
+  const serie = scelti.map((e, i) => ({
+    nome: e.nome,
+    colore: COLORI[i % COLORI.length],
+    unita: metrica,
+    punti: taglia(e.punti).map((p) => ({ chiave: p.chiave, data: p.data, reps: p.reps, valore: metrica === "e1rm" ? p.e1rm : p.kg }))
+  }));
+  const colonna = n(doc, "div", "cf-due");
+  const principale = n(doc, "div");
+
+  const graficoCard = carta(doc, metrica === "e1rm" ? "Andamento del carico stimato" : "Andamento del carico reale",
+    metrica === "e1rm" ? "e1RM · kg · per seduta" : "kg · per seduta");
+  graficoCard.appendChild(graficoCurve(doc, serie, "cf-grafico"));
+  const legenda = n(doc, "div", "cf-legenda");
+  scelti.forEach((e, i) => {
+    const b = n(doc, "button", "cf-lg", "");
+    b.type = "button";
+    b.setAttribute("data-serie", e.nome);
+    const punto = n(doc, "i");
+    punto.style.background = COLORI[i % COLORI.length];
+    b.appendChild(punto);
+    b.appendChild(doc.createTextNode(e.nome));
+    const cifra = n(doc, "b", "", e.e1rmDeltaPct != null ? percentoTesto(e.e1rmDeltaPct) : (e.deltaPct != null ? percentoTesto(e.deltaPct) : "\u2014"));
+    b.appendChild(cifra);
+    b.onclick = () => {
+      const spento = b.classList.toggle("off");
+      graficoCard.querySelectorAll('[data-ser="' + cssQuota(e.nome) + '"]').forEach((g) => { g.style.display = spento ? "none" : ""; });
+    };
+    legenda.appendChild(b);
+  });
+  graficoCard.appendChild(legenda);
+  graficoCard.appendChild(n(doc, "p", "cf-nota",
+    "Le linee sono i quattro esercizi con il carico massimo più alto; gli altri stanno nella tabella delle sedute e nella mappa volume. Clicca una voce in legenda per spegnere quella linea. L'e1RM è una stima (Epley, solo serie da 1 a 12 ripetizioni), non un massimale provato."));
+  principale.appendChild(graficoCard);
+
+  /* la tabella delle sedute: il dettaglio, che il grafico non dà */
+  const seduteCard = carta(doc, "Sedute registrate", "dal Logbook");
+  const tab = n(doc, "table", "cf-tabella");
+  colonne(doc, tab, ["16%", "14%", "16%", "30%", "24%"]);
+  const thead = n(doc, "thead");
+  const trh = n(doc, "tr");
+  [["Data", ""], ["Scheda", ""], ["Serie", "num"], ["kg·rip", "num"], ["e1RM", "num"]].forEach(([t, c]) => {
+    const th = n(doc, "th", c, t);
+    if (c) th.style.textAlign = "right";
+    trh.appendChild(th);
+  });
+  thead.appendChild(trh);
+  tab.appendChild(thead);
+  const tb = n(doc, "tbody");
+  dati.sedute.slice(-8).reverse().forEach((s) => {
+    const tr = n(doc, "tr");
+    tr.appendChild(n(doc, "td", "", dataCorta(s.data)));
+    tr.appendChild(n(doc, "td", "en", s.scheda || "\u2014"));
+    tr.appendChild(n(doc, "td", "num", String(s.set)));
+    tr.appendChild(n(doc, "td", "num", volumeTesto(s.volume)));
+    tr.appendChild(n(doc, "td", "num", s.e1rm == null ? "\u2014" : segno(s.e1rm, 1)));
+    tb.appendChild(tr);
+  });
+  tab.appendChild(tb);
+  seduteCard.appendChild(tab);
+  seduteCard.appendChild(n(doc, "p", "cf-nota",
+    dati.conteggi.seduteSenza === 1
+      ? "La seduta senza carico scritto resta fuori dal carico (non diventa zero)."
+      : (dati.conteggi.seduteSenza
+        ? "Le " + dati.conteggi.seduteSenza + " sedute senza carico scritto restano fuori dal carico (non diventano zeri)."
+        : "Tutte le sedute del Logbook hanno almeno un carico scritto.")));
+  principale.appendChild(seduteCard);
+  colonna.appendChild(principale);
+
+  /* la colonna stretta */
+  const stretta = n(doc, "div");
+
+  const recordCard = carta(doc, "Record personali", "carico massimo");
+  const record = eserciziConPunti.filter((e) => e.record).sort((a, b) => b.record.kg - a.record.kg).slice(0, 5);
+  const elencoRecord = n(doc, "div", "cf-righe");
+  record.forEach((e) => {
+    const r = riga(doc, e.nome, kgTesto(e.record.kg) + (e.record.settimana ? " · S" + e.record.settimana : " · " + dataCorta(e.record.data)), "su");
+    elencoRecord.appendChild(r);
+  });
+  recordCard.appendChild(elencoRecord);
+  stretta.appendChild(recordCard);
+
+  const crescono = eserciziConPunti.filter((e) => e.e1rmDelta != null && e.e1rmDelta > 0);
+  const ferme = eserciziConPunti.filter((e) => e.e1rmDelta != null && Math.abs(e.e1rmDelta) <= 0.05);
+  const migliore = eserciziConPunti.slice().sort((a, b) => (b.e1rmDelta || 0) - (a.e1rmDelta || 0))[0];
+  const cala = eserciziConPunti.filter((e) => e.e1rmDelta != null && e.e1rmDelta < 0);
+  const calo = caloPiuNetto(eserciziConPunti);
+  const fatti = [
+    "La curva sale in <b>" + crescono.length + "</b> esercizi su " + eserciziConPunti.length + ".",
+    migliore && migliore.e1rmDelta != null && migliore.e1rmDelta > 0
+      ? "Il maggiore aumento è <b>" + migliore.nome + "</b>: " + kgTesto(migliore.e1rmDelta) + " di e1RM."
+      : "Nessun esercizio ha alzato l'e1RM nel periodo.",
+    calo
+      ? "Il calo più netto è <b>" + calo.nome + "</b>: " + kgTesto(calo.kg) + (calo.daSettimana && calo.aSettimana ? " (da S" + calo.daSettimana + " a S" + calo.aSettimana + ")" : "") + "."
+      : (ferme.length ? "Fermi allo stesso carico: <b>" + ferme.slice(0, 3).map((e) => e.nome).join(", ") + "</b>." : "Nessun calo fra una seduta e la successiva.")
+  ];
+  const primoE = eserciziConPunti.find((e) => e.e1rmPrima != null && e.e1rmUltima != null);
+  const verdetto = primoE
+    ? "Dal <u>" + dataCorta(primoE.prima.data) + "</u> al <u>" + dataCorta(primoE.ultima.data) + "</u> il carico è cambiato in "
+      + crescono.length + " esercizi su " + eserciziConPunti.length + "."
+    : "Il periodo è troppo corto per una lettura: serve più di una seduta con carico.";
+  stretta.appendChild(lettura(doc, fatti, verdetto));
+  colonna.appendChild(stretta);
+
+  box.appendChild(colonna);
+  return box;
+}
+
+/* La soglia in giorni per i chip del periodo: la data è un numero aaaa/mm/gg,
+ * quindi si contano i giorni veri, non i mesi. */
+function sogliaGiorni(chiave, settimane) {
+  const a = String(chiave);
+  if (a.length !== 8) return 0;
+  const d = new Date(Number(a.slice(0, 4)), Number(a.slice(4, 6)) - 1, Number(a.slice(6, 8)));
+  d.setDate(d.getDate() - settimane * 7);
+  return Number(String(d.getFullYear()) + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0"));
+}
+
+function cssQuota(testo) {
+  return String(testo).replace(/["\\]/g, "\\$&");
+}
+
+/* Il calo più profondo fra due sedute consecutive, con le settimane. */
+function caloPiuNetto(esercizi) {
+  let peggiore = null;
+  esercizi.forEach((e) => {
+    for (let i = 1; i < e.punti.length; i += 1) {
+      const a = e.punti[i - 1];
+      const b = e.punti[i];
+      const d = b.kg - a.kg;
+      if (d < 0 && (!peggiore || d < peggiore.kg)) {
+        peggiore = { nome: e.nome, kg: d, daSettimana: a.settimana, aSettimana: b.settimana };
+      }
+    }
+  });
+  return peggiore;
+}
+
+/* ---------------- linguetta 2: risposta agli stimoli ---------------- */
+
+function graficoStimolo(doc, settimane) {
+  const L = 52, R = 16, T = 26, B = 34, W = 1000, H = 300;
+  const tela = svg(doc, "svg", { viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "xMidYMid meet", class: "cf-grafico", role: "img" });
+  if (!settimane.length) return tela;
+
+  const massimoSet = Math.max.apply(null, settimane.map((s) => s.set)) || 1;
+  const e1rms = settimane.map((s) => s.e1rm).filter((v) => v != null);
+  const massimoE = e1rms.length ? Math.max.apply(null, e1rms) : 1;
+  const minimoE = e1rms.length ? Math.min.apply(null, e1rms) : 0;
+  const spanE = massimoE - minimoE || 1;
+  const passo = (W - L - R) / settimane.length;
+  const larghezza = Math.min(46, passo * 0.46);
+  const base = H - B;
+  const altezza = base - T;
+
+  [0, 0.5, 1].forEach((q) => {
+    const yy = base - q * altezza;
+    tela.appendChild(svg(doc, "line", { x1: L, x2: W - R, y1: yy, y2: yy, class: "cf-griglia" }));
+  });
+
+  settimane.forEach((s, i) => {
+    const cx = L + passo * i + passo / 2;
+    const h = Math.max(2, (s.set / massimoSet) * altezza);
+    tela.appendChild(svg(doc, "rect", {
+      x: (cx - larghezza / 2).toFixed(1), y: (base - h).toFixed(1), width: larghezza.toFixed(1), height: h.toFixed(1),
+      rx: 5, class: "cf-barra"
+    }));
+    const et = svg(doc, "text", { x: cx.toFixed(1), y: (base - h - 7).toFixed(1), class: "cf-valore-barra", "text-anchor": "middle" });
+    et.textContent = String(s.set);
+    tela.appendChild(et);
+
+    if (s.e1rm != null) {
+      const yE = base - ((s.e1rm - minimoE) / spanE) * (altezza * 0.78) - altezza * 0.1;
+      const c = svg(doc, "circle", { cx: cx.toFixed(1), cy: yE.toFixed(1), r: "5.4", class: "cf-punto-e1rm" });
+      const t = svg(doc, "title");
+      t.textContent = "S" + s.numero + " · " + kgTesto(s.e1rm) + " e1RM medio";
+      c.appendChild(t);
+      tela.appendChild(c);
+    }
+
+    const etichetta = svg(doc, "text", { x: cx.toFixed(1), y: H - 10, class: "cf-asse", "text-anchor": "middle" });
+    etichetta.textContent = "S" + s.numero;
+    tela.appendChild(etichetta);
+  });
+
+  const nodo = svg(doc, "text", { x: L - 10, y: T + 4, class: "cf-asse", "text-anchor": "end" });
+  nodo.textContent = "serie";
+  tela.appendChild(nodo);
+  const destro = svg(doc, "text", { x: W - R, y: T + 4, class: "cf-asse", "text-anchor": "end" });
+  destro.textContent = "e1RM";
+  tela.appendChild(destro);
+  tela.setAttribute("aria-label", "serie ed e1RM per settimana, " + settimane.length + " settimane");
+  return tela;
+}
+
+function linguettaStimoli(doc, dati) {
+  const box = n(doc, "div", "cf-wrap");
+  if (!dati.settimane.length) {
+    box.appendChild(vuoto(doc, dati.conteggi.seduteConCarico
+      ? "Le sedute del Logbook non portano la settimana del blocco: i conti per settimana non si possono fare. Il grafico per seduta resta in «Curva storica»."
+      : "Nessuna seduta con carico nel Logbook: non c'è né stimolo né risposta da confrontare."));
+    return box;
+  }
+  const settimane = dati.settimane;
+  const conE = settimane.filter((s) => s.e1rm != null);
+  const mediaSet = Math.round((settimane.reduce((a, s) => a + s.set, 0) / settimane.length) * 10) / 10;
+  const mediaVolume = Math.round(settimane.reduce((a, s) => a + s.volume, 0) / settimane.length);
+  const e1rmInizio = conE.length ? conE[0].e1rm : null;
+  const e1rmFine = conE.length ? conE[conE.length - 1].e1rm : null;
+  const variazione = e1rmInizio && e1rmFine ? Math.round(((e1rmFine - e1rmInizio) / e1rmInizio) * 1000) / 10 : null;
+
+  const kpiBox = n(doc, "div", "cf-kpis cf-k5");
+  kpiBox.appendChild(kpi(doc, "Stimolo / sett.", mediaSet + " <small>serie</small>", "media S" + settimane[0].numero + "–S" + settimane[settimane.length - 1].numero));
+  kpiBox.appendChild(kpi(doc, "Volume / sett.", volumeTesto(mediaVolume) + " <small>kg·rip</small>", "media del periodo"));
+  kpiBox.appendChild(kpi(doc, "Risposta", variazione == null ? "\u2014" : percentoTesto(variazione),
+    "Δ e1RM S" + (conE[0] ? conE[0].numero : "?") + " → S" + (conE[conE.length - 1] ? conE[conE.length - 1].numero : "?"),
+    variazione != null ? (variazione > 1 ? "su" : variazione < -1 ? "giu" : "") : ""));
+  const crescono = dati.esercizi.filter((e) => e.e1rmDeltaPct != null && e.e1rmDeltaPct > 1).length;
+  const conRisposta = dati.esercizi.filter((e) => e.e1rmDeltaPct != null).length;
+  kpiBox.appendChild(kpi(doc, "Esercizi in crescita", crescono + " <small>su " + conRisposta + "</small>", "e1RM in salita"));
+  kpiBox.appendChild(kpi(doc, "Settimane", String(settimane.length), "con almeno una seduta"));
+  box.appendChild(kpiBox);
+
+  const due = n(doc, "div", "cf-due");
+  const principale = n(doc, "div");
+
+  const graficoCard = carta(doc, "Stimolo vs risposta", "barre = serie · punti = e1RM medio");
+  graficoCard.appendChild(graficoStimolo(doc, settimane));
+  const legenda = n(doc, "div", "cf-legenda");
+  const voceBarra = n(doc, "span", "cf-lg-statico");
+  const quadrato = n(doc, "i");
+  quadrato.style.background = "#A855F7";
+  voceBarra.appendChild(quadrato);
+  voceBarra.appendChild(doc.createTextNode("Serie della settimana"));
+  legenda.appendChild(voceBarra);
+  const vocePunto = n(doc, "span", "cf-lg-statico");
+  const cerchio = n(doc, "i");
+  cerchio.style.background = "#FF2D95";
+  cerchio.style.borderRadius = "50%";
+  vocePunto.appendChild(cerchio);
+  vocePunto.appendChild(doc.createTextNode("e1RM medio della settimana"));
+  legenda.appendChild(vocePunto);
+  graficoCard.appendChild(legenda);
+  graficoCard.appendChild(n(doc, "p", "cf-nota", "Se le serie calano e l'e1RM sale, la risposta è buona: il carico lavora più delle ripetizioni."));
+  principale.appendChild(graficoCard);
+
+  /* il distretto: serie spese e risposta dei carichi. Solo esercizi che il
+   * catalogo sa collocare — gli altri sono dichiarati nella nota. */
+  const distrettiCard = carta(doc, "Dose-risposta per distretto", "serie del periodo → Δ e1RM");
+  const tab = n(doc, "table", "cf-tabella");
+  colonne(doc, tab, ["32%", "26%", "14%", "14%", "14%"]);
+  const thead = n(doc, "thead");
+  const trh = n(doc, "tr");
+  [["Distretto", ""], ["Serie", "num"], ["Esercizi", "num"], ["Risposta", "num"], ["Verdetto", ""]].forEach(([t, c]) => {
+    const th = n(doc, "th", c, t);
+    if (c) th.style.textAlign = "right";
+    trh.appendChild(th);
+  });
+  thead.appendChild(trh);
+  tab.appendChild(thead);
+  const tb = n(doc, "tbody");
+  const massimoSet = Math.max.apply(null, dati.distretti.map((d) => d.set)) || 1;
+  dati.distretti.forEach((d) => {
+    const tr = n(doc, "tr");
+    tr.appendChild(n(doc, "td", "en", d.nome));
+    const cSet = n(doc, "td", "num");
+    cSet.appendChild(n(doc, "b", "", String(d.set)));
+    const barra = n(doc, "div", "cf-gauge");
+    const pieno = n(doc, "i");
+    pieno.style.width = Math.max(4, Math.round((d.set / massimoSet) * 100)) + "%";
+    barra.appendChild(pieno);
+    cSet.appendChild(barra);
+    tr.appendChild(cSet);
+    tr.appendChild(n(doc, "td", "num", String(d.esercizi)));
+    tr.appendChild(n(doc, "td", "num " + (d.esito === "sale" ? "su" : d.esito === "cala" ? "giu" : ""), d.risposta == null ? "\u2014" : percentoTesto(d.risposta)));
+    const cV = n(doc, "td");
+    cV.appendChild(pillola(doc, d.esito === "sale" ? "risponde" : d.esito === "cala" ? "non risponde" : "stabile",
+      d.esito === "sale" ? "ok" : d.esito === "cala" ? "no" : "lv"));
+    tr.appendChild(cV);
+    tb.appendChild(tr);
+  });
+  tab.appendChild(tb);
+  distrettiCard.appendChild(tab);
+  const senzaDistretto = dati.esercizi.filter((e) => !e.distretto).length;
+  distrettiCard.appendChild(n(doc, "p", "cf-nota",
+    "Risposta = media dei Δ e1RM degli esercizi del distretto, dal primo all'ultimo punto. Il catalogo riconosce "
+    + (dati.esercizi.length - senzaDistretto) + " esercizi su " + dati.esercizi.length
+    + (senzaDistretto ? ": gli altri " + senzaDistretto + " restano fuori, non vengono attribuiti a caso." : ".")));
+  principale.appendChild(distrettiCard);
+  due.appendChild(principale);
+
+  const stretta = n(doc, "div");
+  const migliore = dati.distretti.slice().sort((a, b) => (b.risposta || -999) - (a.risposta || -999))[0];
+  const peggiore = dati.distretti.slice().sort((a, b) => (a.risposta == null ? 999 : a.risposta) - (b.risposta == null ? 999 : b.risposta))[0];
+  const fatti = [
+    "Il volume medio è <b>" + mediaSet + " serie</b> a settimana su " + settimane.length + " settimane.",
+    conE.length > 1
+      ? "L'e1RM medio va da <b>" + kgTesto(e1rmInizio) + "</b> (S" + conE[0].numero + ") a <b>" + kgTesto(e1rmFine) + "</b> (S" + conE[conE.length - 1].numero + ")."
+      : "Manca più di una settimana con e1RM calcolabile: la risposta non si legge.",
+    migliore
+      ? "Risponde meglio <b>" + migliore.nome + "</b> (" + (migliore.risposta == null ? "—" : percentoTesto(migliore.risposta)) + ")."
+      : "Nessun distretto riconosciuto: la risposta per distretto non si può attribuire."
+  ];
+  if (peggiore && peggiore !== migliore) {
+    fatti.push("Risponde meno <b>" + peggiore.nome + "</b> (" + (peggiore.risposta == null ? "—" : percentoTesto(peggiore.risposta)) + ").");
+  }
+  stretta.appendChild(lettura(doc, fatti, variazione == null
+    ? "Serve un'altra settimana con carichi validi per dire se la risposta c'è."
+    : (variazione > 1 ? "La forza è salita di <u>" + percentoTesto(variazione) + "</u> nel periodo." : "La forza non è salita: <u>" + percentoTesto(variazione) + "</u> nel periodo.")));
+
+  const nonRispondo = carta(doc, "Dove non posso rispondere", "trasparenza");
+  const righeNon = n(doc, "div", "cf-righe");
+  [
+    ["Readiness", "non registrata"],
+    ["Ciclo mestruale", "fase non nota"],
+    ["Sonno", "nessun dato"],
+    ["HRV / FC", "nessuna misura"],
+    ["Latenza", "non misurata"],
+    ["Sensibilità", "non è un dato"]
+  ].forEach(([a, b]) => righeNon.appendChild(riga(doc, a, b)));
+  nonRispondo.appendChild(righeNon);
+  nonRispondo.appendChild(n(doc, "p", "cf-nota", "Senza questi segnali la lettura resta sui carichi: qui non si inventano."));
+  stretta.appendChild(nonRispondo);
+  due.appendChild(stretta);
+
+  box.appendChild(due);
+  return box;
+}
+
+/* ---------------- linguetta 3: mappa volume ---------------- */
+
+function mappaBolle(doc, esercizi, zonaScelta, scelto, onScegli) {
+  const L = 54, R = 18, T = 30, B = 44, W = 880, H = 306;
+  const tela = svg(doc, "svg", { viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "xMidYMid meet", class: "cf-mappa", role: "img" });
+  const punti = esercizi.filter((e) => e.ultima && e.ultima.reps != null && e.ultima.kg > 0);
+  if (!punti.length) return tela;
+
+  const maxReps = Math.max(20, Math.ceil(Math.max.apply(null, punti.map((e) => e.ultima.reps)) / 5) * 5);
+  const maxKg = Math.max(50, Math.ceil((Math.max.apply(null, punti.map((e) => e.ultima.kg)) * 1.08) / 10) * 10);
+  const x = (r) => L + (Math.min(maxReps, r) / maxReps) * (W - L - R);
+  const y = (kg) => H - B - (kg / maxKg) * (H - T - B);
+
+  const zone = [
+    { chiave: "forza", da: 0, a: 6, colore: "#FFE066" },
+    { chiave: "ipertrofia", da: 6, a: 12, colore: "#C9A7FF" },
+    { chiave: "resistenza", da: 12, a: maxReps, colore: "#7BE0A8" }
+  ];
+  zone.forEach((z) => {
+    tela.appendChild(svg(doc, "rect", {
+      x: x(z.da).toFixed(1), y: T, width: (x(z.a) - x(z.da)).toFixed(1), height: H - T - B,
+      fill: z.colore, "fill-opacity": zonaScelta && zonaScelta !== z.chiave ? "0.02" : "0.06"
+    }));
+    const t = svg(doc, "text", { x: ((x(z.da) + x(z.a)) / 2).toFixed(1), y: T - 8, class: "cf-zona-t", "text-anchor": "middle" });
+    t.textContent = ZONA_TESTO[z.chiave].toUpperCase() + " · " + ZONA_RANGE[z.chiave];
+    t.setAttribute("fill", z.colore);
+    tela.appendChild(t);
+  });
+
+  /* Righe tonde anche qui: 0/50/100/150, non 0/37,5/75/112,5. */
+  const passoKg = maxKg <= 100 ? 20 : (maxKg <= 200 ? 50 : 100);
+  for (let kg = 0; kg <= maxKg; kg += passoKg) {
+    tela.appendChild(svg(doc, "line", { x1: L, x2: W - R, y1: y(kg).toFixed(1), y2: y(kg).toFixed(1), class: "cf-griglia" }));
+    const t = svg(doc, "text", { x: L - 10, y: (y(kg) + 4).toFixed(1), class: "cf-asse", "text-anchor": "end" });
+    t.textContent = String(kg);
+    tela.appendChild(t);
+  }
+  [0, 6, 12, maxReps].forEach((r) => {
+    tela.appendChild(svg(doc, "line", { x1: x(r).toFixed(1), x2: x(r).toFixed(1), y1: T, y2: H - B, class: "cf-griglia-punteggiata" }));
+    const t = svg(doc, "text", { x: x(r).toFixed(1), y: H - 18, class: "cf-asse", "text-anchor": "middle" });
+    t.textContent = String(r);
+    tela.appendChild(t);
+  });
+  const asse = svg(doc, "text", { x: (L + W - R) / 2, y: H - 2, class: "cf-asse", "text-anchor": "middle" });
+  asse.textContent = "ripetizioni per serie";
+  tela.appendChild(asse);
+
+  const massimoSet = Math.max.apply(null, punti.map((e) => e.ultima.serie || 1));
+  const COLORE_ZONA = { forza: "#FFE066", ipertrofia: "#C9A7FF", resistenza: "#7BE0A8" };
+  punti.forEach((e) => {
+    const z = zonaDi(e.ultima.reps);
+    const spento = zonaScelta && zonaScelta !== z;
+    const colore = COLORE_ZONA[z] || "#FF4FA3";
+    const r = 5 + Math.round(((e.ultima.serie || 1) / massimoSet) * 7);
+    const cerchio = svg(doc, "circle", {
+      cx: x(e.ultima.reps).toFixed(1), cy: y(e.ultima.kg).toFixed(1), r: r,
+      fill: colore, "fill-opacity": spento ? "0.08" : "0.5", stroke: colore, "stroke-width": e.nome === scelto ? "3.4" : "1.8",
+      "data-bolla": e.nome, style: "cursor:pointer" + (spento ? ";opacity:.28" : "")
+    });
+    const t = svg(doc, "title");
+    t.textContent = e.nome + " · " + e.ultima.reps + " rip · " + kgTesto(e.ultima.kg) + " · " + (e.ultima.serie || 0) + " serie";
+    cerchio.appendChild(t);
+    cerchio.addEventListener("click", () => onScegli(e.nome === scelto ? "" : e.nome));
+    tela.appendChild(cerchio);
+  });
+  tela.setAttribute("aria-label", punti.length + " esercizi sulla mappa volume");
+  return tela;
+}
+
+function linguettaVolume(doc, dati, stato, ridisegna) {
+  const box = n(doc, "div", "cf-wrap");
+  const conUltima = dati.esercizi.filter((e) => e.ultima && e.ultima.reps != null && e.ultima.kg > 0);
+  if (!conUltima.length) {
+    box.appendChild(vuoto(doc, "Nessun esercizio con ripetizioni e carico registrati: la mappa non si disegna. Appena il Logbook porta una serie completa, compare qui."));
+    return box;
+  }
+  const zona = stato.zona || "";
+
+  const chips = n(doc, "div", "cf-chips");
+  chips.appendChild(n(doc, "span", "cf-lb", "Zona"));
+  [["Tutte", ""], ["Forza 1-6", "forza"], ["Ipertrofia 7-12", "ipertrofia"], ["Resistenza 13+", "resistenza"]].forEach(([testo, val]) => {
+    const b = n(doc, "button", "cf-chip" + (zona === val ? " on" : ""), testo);
+    b.type = "button";
+    b.setAttribute("data-zona", val || "tutte");
+    b.onclick = () => { stato.zona = val; ridisegna(); };
+    chips.appendChild(b);
+  });
+  chips.appendChild(n(doc, "span", "cf-cnt", conUltima.length + " esercizi · " + conUltima.reduce((a, e) => a + (e.ultima.serie || 0), 0) + " serie nell'ultima seduta"));
+  box.appendChild(chips);
+
+  const due = n(doc, "div", "cf-due");
+  const principale = n(doc, "div");
+
+  const mappaCard = carta(doc, "Distribuzione carico × ripetizioni", "bolla grande = più serie");
+  const cornice = n(doc, "div", "cf-mappa-box");
+  cornice.appendChild(mappaBolle(doc, conUltima, zona, stato.esercizio, (nome) => { stato.esercizio = nome; ridisegna(); }));
+  mappaCard.appendChild(cornice);
+
+  const scelto = conUltima.find((e) => e.nome === stato.esercizio);
+  const info = n(doc, "div", "cf-info");
+  if (scelto) {
+    info.appendChild(n(doc, "b", "", scelto.nome));
+    const griglia = n(doc, "div", "cf-info-g");
+    [["Ripetizioni", String(scelto.ultima.reps)], ["Carico", kgTesto(scelto.ultima.kg)],
+      ["Serie", String(scelto.ultima.serie || 0)], ["Zona", ZONA_TESTO[zonaDi(scelto.ultima.reps)] || "\u2014"]].forEach(([a, b]) => {
+      const d = n(doc, "div");
+      d.appendChild(doc.createTextNode(a));
+      d.appendChild(n(doc, "u", "", b));
+      griglia.appendChild(d);
+    });
+    info.appendChild(griglia);
+  } else {
+    info.appendChild(n(doc, "b", "", "Nessun esercizio scelto"));
+    const griglia = n(doc, "div", "cf-info-g");
+    const d = n(doc, "div");
+    d.appendChild(doc.createTextNode("Clicca una bolla o una riga qui sotto"));
+    d.appendChild(n(doc, "u", "", "\u2014"));
+    griglia.appendChild(d);
+    info.appendChild(griglia);
+  }
+  mappaCard.appendChild(info);
+  mappaCard.appendChild(n(doc, "p", "cf-nota", "Ogni esercizio è preso dalla sua ultima seduta registrata: la bolla è un'istantanea, non una media."));
+  principale.appendChild(mappaCard);
+
+  /* una tabella sola: nome, distretto, ripetizioni, carico, serie e la
+   * differenza dal primo punto. La lista e la «Progressione» del mockup
+   * dicevano le stesse cose due volte: qui stanno insieme, e le righe si
+   * cliccano. */
+  const tabCard = carta(doc, "Esercizi", "clic per accendere la bolla · Δ dal primo all'ultimo punto");
+  const tab = n(doc, "table", "cf-tabella cf-tabella-righe");
+  colonne(doc, tab, ["28%", "18%", "10%", "14%", "12%", "18%"]);
+  const thead = n(doc, "thead");
+  const trh = n(doc, "tr");
+  [["Esercizio", ""], ["Distretto", ""], ["Rip.", "num"], ["Carico", "num"], ["Serie", "num"], ["Δ e1RM", "num"]].forEach(([t, c]) => {
+    const th = n(doc, "th", c, t);
+    if (c) th.style.textAlign = "right";
+    trh.appendChild(th);
+  });
+  thead.appendChild(trh);
+  tab.appendChild(thead);
+  const tb = n(doc, "tbody");
+  const ordinate = conUltima.slice().sort((a, b) => (b.ultima.kg || 0) - (a.ultima.kg || 0));
+  ordinate.forEach((e) => {
+    const tr = n(doc, "tr");
+    if (e.nome === stato.esercizio) tr.className = "sel";
+    tr.setAttribute("data-esercizio", e.nome);
+    tr.onclick = () => { stato.esercizio = e.nome === stato.esercizio ? "" : e.nome; ridisegna(); };
+    tr.appendChild(n(doc, "td", "en", e.nome));
+    tr.appendChild(n(doc, "td", "", e.distretto || "\u2014"));
+    tr.appendChild(n(doc, "td", "num", String(e.ultima.reps)));
+    tr.appendChild(n(doc, "td", "num", kgTesto(e.ultima.kg)));
+    tr.appendChild(n(doc, "td", "num", String(e.ultima.serie || 0)));
+    tr.appendChild(n(doc, "td", "num " + (e.e1rmDeltaPct > 0 ? "su" : e.e1rmDeltaPct < 0 ? "giu" : ""),
+      e.e1rmDeltaPct == null ? "\u2014" : percentoTesto(e.e1rmDeltaPct)));
+    tb.appendChild(tr);
+  });
+  tab.appendChild(tb);
+  tabCard.appendChild(tab);
+  tabCard.appendChild(n(doc, "p", "cf-nota", "La dimensione della bolla è il numero di serie, non il carico. Il Δ è sul carico stimato (e1RM)."));
+  principale.appendChild(tabCard);
+  due.appendChild(principale);
+
+  const stretta = n(doc, "div");
+  const zoneCard = carta(doc, "Zone", "dove sei adesso");
+  const righeZone = n(doc, "div", "cf-righe");
+  [["forza", "#FFE066"], ["ipertrofia", "#C9A7FF"], ["resistenza", "#7BE0A8"]].forEach(([z, colore]) => {
+    const r = n(doc, "div", "cf-r");
+    const s = n(doc, "span");
+    const punto = n(doc, "i", "cf-punto");
+    punto.style.background = colore;
+    s.appendChild(punto);
+    s.appendChild(doc.createTextNode(ZONA_TESTO[z] + " " + ZONA_RANGE[z]));
+    r.appendChild(s);
+    r.appendChild(n(doc, "s", "", dati.zone[z].esercizi + (dati.zone[z].esercizi === 1 ? " esercizio" : " esercizi")
+      + " · " + dati.zone[z].set + (dati.zone[z].set === 1 ? " serie" : " serie")));
+    righeZone.appendChild(r);
+  });
+  zoneCard.appendChild(righeZone);
+  stretta.appendChild(zoneCard);
+
+  const inIpertrofia = dati.zone.ipertrofia.esercizi;
+  const inForza = dati.zone.forza.esercizi;
+  const fatti = [
+    "<b>" + inIpertrofia + "</b> esercizi su " + conUltima.length + " stanno in zona ipertrofia.",
+    inForza ? "<b>" + inForza + "</b> in zona forza." : "In zona forza non c'è quasi nulla.",
+    dati.zone.resistenza.esercizi ? "<b>" + dati.zone.resistenza.esercizi + "</b> in resistenza (13 ripetizioni o più)." : "Nessun esercizio in zona resistenza."
+  ];
+  stretta.appendChild(lettura(doc, fatti, "Ipertrofia piena, forza vuota: è il disegno del blocco, non un giudizio."));
+  due.appendChild(stretta);
+  box.appendChild(due);
+  return box;
+}
+
+/* ---------------- linguetta 4: vista atleta ---------------- */
+
+function linguettaAtleta(doc, dati, stato, opzioni, ridisegna) {
+  const box = n(doc, "div", "cf-wrap");
+  const schede = Array.isArray(opzioni.schede) ? opzioni.schede.filter((s) => s && s.esercizi && s.esercizi.length) : [];
+  if (!schede.length) {
+    box.appendChild(vuoto(doc, "Nessuna scheda leggibile nel programma attivo: la vista atleta mostra le schede, e qui non ce ne sono. I carichi restano nelle altre linguette."));
+    return box;
+  }
+  const indice = Math.max(0, schede.findIndex((s) => s.codice === stato.scheda));
+  const scheda = schede[indice] || schede[0];
+  if (!stato.scheda) stato.scheda = scheda.codice;
+
+  const settimaneScheda = scheda.esercizi.reduce((a, e) => {
+    const el = e.prescrizione && Array.isArray(e.prescrizione.elencoSettimane) ? e.prescrizione.elencoSettimane.length : 0;
+    return Math.max(a, el);
+  }, 0);
+  const quante = Math.max(8, Number(opzioni.settimane) || 0, settimaneScheda);
+  const settimana = Number(stato.settimana) || 0;
+
+  const testa = n(doc, "div", "cf-atleta-testa");
+  testa.appendChild(n(doc, "b", "", "Vista atleta · " + nomePulito(scheda.nome || "scheda " + scheda.codice)));
+  testa.appendChild(n(doc, "span", "cf-atleta-legenda", "prescritto: serie × ripetizioni"));
+  box.appendChild(testa);
+
+  const selettore = n(doc, "div", "cf-schede");
+  schede.forEach((s) => {
+    const b = n(doc, "button", "cf-sch" + (s.codice === scheda.codice ? " on" : ""), "Scheda " + s.codice);
+    b.type = "button";
+    b.setAttribute("data-scheda", s.codice);
+    b.onclick = () => { stato.scheda = s.codice; stato.settimana = 0; ridisegna(); };
+    selettore.appendChild(b);
+  });
+  box.appendChild(selettore);
+
+  const sett = n(doc, "div", "cf-settimane");
+  const voci = [{ numero: 0, testo: "Tutte" }];
+  for (let i = 1; i <= quante; i += 1) voci.push({ numero: i, testo: "S" + i });
+  voci.forEach((v) => {
+    const b = n(doc, "button", "cf-sett" + (settimana === v.numero ? " on" : ""), v.testo);
+    b.type = "button";
+    b.setAttribute("data-settimana", String(v.numero));
+    b.onclick = () => { stato.settimana = v.numero; ridisegna(); };
+    sett.appendChild(b);
+  });
+  box.appendChild(sett);
+
+  /* le sedute di questa scheda: l'ultima è quella che si mostra */
+  const seduteScheda = dati.sedute.filter((s) => String(s.scheda || "").toUpperCase() === String(scheda.codice || "").toUpperCase());
+  const ultima = seduteScheda.length ? seduteScheda[seduteScheda.length - 1] : null;
+
+  if (ultima) {
+    const striscia = n(doc, "div", "cf-ultima");
+    striscia.appendChild(n(doc, "b", "", "Ultima seduta " + dataCorta(ultima.data)
+      + (ultima.settimana ? " · S" + ultima.settimana : "") + " · " + ultima.set + " serie · " + volumeTesto(ultima.volume) + " kg·rip"));
+    if (ultima.nota) striscia.appendChild(n(doc, "p", "cf-nota", "Nota della seduta: " + ultima.nota));
+    striscia.appendChild(n(doc, "p", "cf-nota", "Le note del Logbook sono per seduta, non per esercizio: per questo stanno qui, una volta, e non sotto ogni esercizio."));
+    box.appendChild(striscia);
+  } else {
+    box.appendChild(n(doc, "p", "cf-nota", "Nessuna seduta del Logbook con la scheda " + scheda.codice + ": di questa scheda si legge solo il prescritto."));
+  }
+
+  scheda.esercizi.forEach((e) => {
+    const blocco = n(doc, "section", "cf-exb");
+    const testaE = n(doc, "div", "cf-exh");
+    testaE.appendChild(n(doc, "i", "cf-lettera", String(scheda.codice || "?")));
+    testaE.appendChild(n(doc, "b", "", nomePulito(e.nome || "\u2014")));
+    const fatto = ultima && ultima.esercizi.find((x) => x.nome === nomePulito(e.nome));
+    testaE.appendChild(n(doc, "s", "", fatto ? kgTesto(fatto.kg) : "non registrato"));
+    blocco.appendChild(testaE);
+
+    const corpo = n(doc, "div", "cf-exbody");
+    const risposta = dati.esercizi.find((x) => x.nome === nomePulito(e.nome));
+    if (risposta && risposta.e1rmDeltaPct != null) {
+      blocco.className += " " + (risposta.e1rmDeltaPct > 1 ? "cresce" : risposta.e1rmDeltaPct < -1 ? "cala" : "fermo");
+      const badge = n(doc, "span", "cf-badge " + (risposta.e1rmDeltaPct > 1 ? "g" : risposta.e1rmDeltaPct < -1 ? "o" : "p"),
+        (risposta.e1rmDeltaPct > 1 ? "Progressione · " : risposta.e1rmDeltaPct < -1 ? "Ricalibrazione · " : "Costante · ")
+        + "e1RM " + kgTesto(risposta.e1rmPrima) + " → " + kgTesto(risposta.e1rmUltima) + " · " + percentoTesto(risposta.e1rmDeltaPct));
+      corpo.appendChild(badge);
+    } else {
+      corpo.appendChild(n(doc, "span", "cf-badge p", "Numero di sedute insufficiente per una progressione"));
+    }
+
+    /* il prescritto, settimana per settimana (la riga del mockup) */
+    const elenco = e.prescrizione && Array.isArray(e.prescrizione.elencoSettimane) ? e.prescrizione.elencoSettimane : [];
+    const riga = n(doc, "div", "cf-riga-sett");
+    for (let i = 1; i <= quante; i += 1) {
+      const w = elenco.find((x) => x && Number(x.numero) === i) || null;
+      const cella = n(doc, "u", "");
+      if (settimana === i) cella.className = "now";
+      cella.setAttribute("title", "settimana " + i);
+      if (w && w.registrata) {
+        cella.textContent = (w.serie ? w.serie : "\u2014") + "\u00d7" + (w.ripetizioni ? w.ripetizioni : "\u2014");
+      } else {
+        cella.textContent = "\u2014";
+        cella.className += " vuota";
+      }
+      riga.appendChild(cella);
+    }
+    corpo.appendChild(riga);
+
+    /* il fatto, se c'è */
+    const atteggiamento = n(doc, "div", "cf-fatto");
+    if (fatto) {
+      const serieFatte = ultima.esercizi.filter((x) => x.nome === nomePulito(e.nome));
+      const testo = serieFatte.length > 1
+        ? serieFatte.map((x) => (x.reps == null ? "?" : x.reps)).join("+")
+        : (serieFatte[0].reps == null ? "\u2014" : String(serieFatte[0].reps));
+      atteggiamento.textContent = "Fatto nell'ultima seduta: " + (fatto.serie || 1) + " serie · " + testo + " rip · " + kgTesto(fatto.kg);
+    } else {
+      atteggiamento.textContent = "Il Logbook non ha serie di questo esercizio nell'ultima seduta della scheda.";
+    }
+    corpo.appendChild(atteggiamento);
+    blocco.appendChild(corpo);
+    box.appendChild(blocco);
+  });
+
+  box.appendChild(n(doc, "p", "cf-nota",
+    "Il prescritto viene dalla scheda (" + (scheda.esercizi.length) + " esercizi); il fatto, dal Logbook. Dove l'uno o l'altro manca, resta il trattino: niente numeri inventati."));
+  return box;
+}
+
+/* ---------------- la pagina ---------------- */
+
 export function renderCurvaForza(doc, contenitore, sedute, opzioni) {
   if (!doc || !contenitore) return null;
   const o = opzioni && typeof opzioni === "object" ? opzioni : {};
-  const curve = curveDaiSedute(sedute, o);
-  let scelto = String(o.esercizio || "").trim();
+  const dati = datiCurve(sedute, o);
+  const stato = {
+    tab: "storica",
+    periodo: 0,
+    metrica: "e1rm",
+    zona: "",
+    esercizio: "",
+    scheda: "",
+    settimana: 0
+  };
 
   const disegna = () => {
     contenitore.textContent = "";
-    const testa = n(doc, "div", "cv-testa");
+    contenitore.setAttribute("data-curva", "calcolata");
+    contenitore.setAttribute("data-linguetta", stato.tab);
+
+    const testa = n(doc, "div", "cf-testa");
     const colonna = n(doc, "div");
     colonna.appendChild(n(doc, "div", "v-occhiello", "Programmi \u00b7 Curve di forza"));
     const titolo = n(doc, "h2");
     titolo.appendChild(doc.createTextNode("La curva "));
     titolo.appendChild(n(doc, "i", "", "di forza"));
     colonna.appendChild(titolo);
-    colonna.appendChild(n(doc, "p", "v-testo",
-      "Il carico massimo di ogni esercizio, seduta per seduta, preso dal Logbook. Un punto per seduta in cui il carico \u00e8 registrato."));
+    let sotto = "Il carico massimo di ogni esercizio, seduta per seduta, preso dal Logbook.";
+    if (o.programma) {
+      sotto = nomePulito(o.programma) + (o.settimana ? " \u00b7 settimana " + o.settimana : "") + " \u00b7 "
+        + dati.conteggi.seduteConCarico + (dati.conteggi.seduteConCarico === 1 ? " seduta con carico" : " sedute con carico")
+        + " nel Logbook";
+    }
+    colonna.appendChild(n(doc, "p", "v-testo", sotto));
     testa.appendChild(colonna);
+
+    const tasti = n(doc, "div", "cf-azioni");
+    const guidaBtn = n(doc, "button", "cf-btn", "Guida");
+    guidaBtn.type = "button";
+    guidaBtn.onclick = () => {
+      const g = contenitore.querySelector(".cf-guida");
+      if (g) g.classList.toggle("aperta");
+      guidaBtn.setAttribute("aria-expanded", g && g.classList.contains("aperta") ? "true" : "false");
+    };
+    tasti.appendChild(guidaBtn);
+    testa.appendChild(tasti);
     contenitore.appendChild(testa);
 
-    if (!curve.esercizi.length) {
-      contenitore.appendChild(n(doc, "p", "pg-vuoto", curve.seriesenzaCarico
-        ? "Nessun carico registrato: nel Logbook ci sono " + curve.seriesenzaCarico
-          + (curve.seriesenzaCarico === 1 ? " serie senza peso" : " serie senza peso")
-          + ", quindi non c'\u00e8 niente da disegnare. Appena scrivi i chili, la curva compare qui."
+    const tabs = n(doc, "div", "cf-tabbar");
+    tabs.setAttribute("role", "tablist");
+    LINGUETTE.forEach((l) => {
+      const b = n(doc, "button", "cf-tab" + (stato.tab === l.chiave ? " on" : ""), l.testo);
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("data-tab", l.chiave);
+      b.setAttribute("aria-selected", stato.tab === l.chiave ? "true" : "false");
+      b.onclick = () => { stato.tab = l.chiave; disegna(); };
+      tabs.appendChild(b);
+    });
+    contenitore.appendChild(tabs);
+
+    const guida = n(doc, "div", "cf-guida");
+    guida.appendChild(n(doc, "b", "", "Come leggere questa pagina"));
+    GUIDA.forEach(([titolo2, testo]) => {
+      const p = n(doc, "p");
+      p.appendChild(n(doc, "b", "", titolo2 + " \u2014 "));
+      p.appendChild(doc.createTextNode(testo));
+      guida.appendChild(p);
+    });
+    contenitore.appendChild(guida);
+
+    if (!dati.esercizi.length && stato.tab !== "atleta") {
+      contenitore.appendChild(vuoto(doc, dati.conteggi.seriesenzaCarico
+        ? "Nessun carico registrato: nel Logbook ci sono " + dati.conteggi.seriesenzaCarico
+          + " serie senza peso, quindi non c'è niente da disegnare. Appena scrivi i chili, la curva compare qui."
         : "Nessuna seduta nel Logbook: quando registri una seduta con i carichi, qui compare la curva."));
-      return curve;
+      return dati;
     }
 
-    /* I nomi sono già passati da nomePulito quando nascono le curve: qui si
-     * richiama per la guardia 44.03, e non cambia niente. */
-    if (!scelto || !curve.esercizi.some((e) => nomePulito(e.nome) === scelto)) scelto = nomePulito(curve.esercizi[0].nome);
-    const voce = curve.esercizi.find((e) => nomePulito(e.nome) === scelto);
-
-    const sel = n(doc, "div", "rv-seg", "");
-    sel.setAttribute("role", "group");
-    sel.setAttribute("aria-label", "esercizio della curva");
-    sel.setAttribute("data-scelta-esercizio", "1");
-    curve.esercizi.slice(0, 12).forEach((e) => {
-      const pulito = nomePulito(e.nome);
-      const b = n(doc, "button", pulito === scelto ? "on" : "", pulito);
-      b.setAttribute("type", "button");
-      b.setAttribute("data-esercizio", pulito);
-      if (pulito === scelto) b.setAttribute("aria-pressed", "true");
-      b.onclick = () => { if (pulito !== scelto) { scelto = pulito; disegna(); } };
-      sel.appendChild(b);
-    });
-    contenitore.appendChild(sel);
-
-    const card = n(doc, "section", "rv-card");
-    card.setAttribute("data-curva", "calcolata");
-    const ch = n(doc, "div", "rv-ch");
-    ch.appendChild(n(doc, "h4", "", nomePulito(voce.nome)));
-    ch.appendChild(n(doc, "span", "", voce.punti.length + (voce.punti.length === 1 ? " seduta" : " sedute")));
-    card.appendChild(ch);
-    const tela = n(doc, "div", "cv-tela");
-    tela.appendChild(grafico(doc, voce.punti));
-    card.appendChild(tela);
-
-    const numeri = n(doc, "div", "rv-numeri");
-    const primo = n(doc, "div", "rv-numero");
-    primo.appendChild(n(doc, "span", "rv-et", "Prima seduta"));
-    primo.appendChild(n(doc, "b", "rv-cifra", kgTesto(voce.prima.kg)));
-    primo.appendChild(n(doc, "p", "rv-nota", dataCorta(voce.prima.data) + (voce.prima.reps ? " \u00b7 " + voce.prima.reps + " rip" : "")));
-    numeri.appendChild(primo);
-    const ultimo = n(doc, "div", "rv-numero");
-    ultimo.appendChild(n(doc, "span", "rv-et", "Ultima seduta"));
-    ultimo.appendChild(n(doc, "b", "rv-cifra", kgTesto(voce.ultima.kg)));
-    ultimo.appendChild(n(doc, "p", "rv-nota", dataCorta(voce.ultima.data) + (voce.ultima.reps ? " \u00b7 " + voce.ultima.reps + " rip" : "")));
-    numeri.appendChild(ultimo);
-    const diff = n(doc, "div", "rv-numero");
-    diff.appendChild(n(doc, "span", "rv-et", "Differenza"));
-    diff.appendChild(n(doc, "b", "rv-cifra", voce.delta == null ? "\u2014"
-      : (voce.delta > 0 ? "+" : voce.delta < 0 ? "\u2212" : "") + kgTesto(Math.abs(voce.delta))));
-    diff.appendChild(n(doc, "p", "rv-nota", voce.delta == null ? "serve pi\u00f9 di una seduta"
-      : voce.delta === 0 ? "stesso carico" : (voce.delta > 0 ? "in su" : "in gi\u00f9") + " da " + dataCorta(voce.prima.data) + " a " + dataCorta(voce.ultima.data)));
-    numeri.appendChild(diff);
-    card.appendChild(numeri);
-
-    const tab = n(doc, "table", "rv-tab cv-tab");
-    const thead = n(doc, "thead");
-    const trh = n(doc, "tr");
-    ["Seduta", "Carico massimo", "Rip.", "1RM stimato"].forEach((t, i) => trh.appendChild(n(doc, "th", i ? "num" : "", t)));
-    thead.appendChild(trh);
-    tab.appendChild(thead);
-    const tb = n(doc, "tbody");
-    voce.punti.slice(-8).reverse().forEach((p) => {
-      const tr = n(doc, "tr");
-      tr.appendChild(n(doc, "td", "", dataCorta(p.data)));
-      tr.appendChild(n(doc, "td", "num", kgTesto(p.kg)));
-      tr.appendChild(n(doc, "td", "num", p.reps == null ? "\u2014" : String(p.reps)));
-      tr.appendChild(n(doc, "td", "num", p.e1rm == null ? "\u2014" : kgTesto(p.e1rm)));
-      tb.appendChild(tr);
-    });
-    tab.appendChild(tb);
-    card.appendChild(tab);
-    card.appendChild(n(doc, "p", "cv-nota",
-      "L'1RM \u00e8 una stima (Epley), non un massimale provato: la calcolo solo sulle serie da 1 a 12 ripetizioni. Le sedute senza carico scritto restano fuori."));
-    contenitore.appendChild(card);
-    return curve;
+    if (stato.tab === "stimoli") contenitore.appendChild(linguettaStimoli(doc, dati));
+    else if (stato.tab === "volume") contenitore.appendChild(linguettaVolume(doc, dati, stato, disegna));
+    else if (stato.tab === "atleta") contenitore.appendChild(linguettaAtleta(doc, dati, stato, o, disegna));
+    else contenitore.appendChild(linguettaStorica(doc, dati, stato, disegna));
+    return dati;
   };
 
   return disegna();
 }
+
+/* Retrocompatibilità con il passo 45 (guardia 194 e la pagina la leggono
+ * ancora): la stessa forma di prima, ora presa dai conti nuovi. */
+export function curveDaiSedute(sedute, opzioni) {
+  const d = datiCurve(sedute, opzioni);
+  return {
+    esercizi: d.esercizi,
+    seduteConCarico: d.conteggi.seduteConCarico,
+    seduteSenza: d.conteggi.seduteSenza,
+    seriesenzaCarico: d.conteggi.seriesenzaCarico
+  };
+}
+
+export { dataChiave, dataCorta };

@@ -1442,8 +1442,16 @@ export async function avvia(doc, win) {
       settimanaCorrente: settimanaBlocco && settimanaBlocco.numero ? settimanaBlocco.numero : null
     });
     /* B.14k: la Specializzazione conta dal programma attivo, stessa regola del Riepilogo volume. */
-    /* Passo 45 — la curva di forza: carico massimo per seduta, dal Logbook. */
-    renderCurvaForza(doc, doc.querySelector("#cv-real"), lb.sedute, {});
+    /* Passo 45 — la curva di forza: carico massimo per seduta, dal Logbook.
+     * Passo 48 — la pagina rifatta sul mockup ha bisogno anche delle schede
+     * (vista atleta) e del nome del programma. Stesse letture di prima: qui
+     * non si aggiunge nessun documento letto. */
+    renderCurvaForza(doc, doc.querySelector("#cv-real"), lb.sedute, {
+      schede: rp.schede,
+      programma: rp.profilo && rp.profilo.presente ? nomePulito(rp.profilo.nome) : "",
+      settimana: settimanaBlocco && settimanaBlocco.numero ? settimanaBlocco.numero : 0,
+      settimane: rp.profilo && rp.profilo.durata ? rp.profilo.durata : 0
+    });
     renderSpecializzazione(doc, doc.querySelector("#sp-corpo"), rp.schede, {
       quante: 8,
       programma: rp.profilo && rp.profilo.presente ? nomePulito(rp.profilo.nome) : "",
