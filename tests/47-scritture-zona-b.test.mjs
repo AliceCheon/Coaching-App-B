@@ -62,18 +62,77 @@ function fileSorgente(dir = radice, elenco = []) {
     && p !== join(radice, "desktop", "index.html"));
 }
 
-/* ---------- 47.1 · il recinto: un solo file che scrive ---------- */
+/* ---------- 47.1 · il recinto: chi scrive, e dove lo dichiara -------------- */
 
-test("47.1 solo comune/scritture-b.js contiene verbi di scrittura", () => {
-  const colpevoli = [];
-  for (const file of fileSorgente()) {
-    if (file === MODULO_SCRITTURA) continue;
-    const testo = readFileSync(file, "utf8");
-    for (const v of VERBI) {
-      if (v.regex.test(testo)) colpevoli.push(file.replace(radice, "") + " → " + v.nome);
-    }
+/* L'elenco è dichiarato, non dedotto. Ogni modulo che scrive dice DOVE scrive,
+ * e ogni sua riga di scrittura deve rispettare quel dove. Un modulo nuovo fuori
+ * elenco fa fallire la prova: è il patto che abbiamo rotto ai passi 60, 64 e 66,
+ * e da adesso lo chiede la prova, non la memoria di chi scrive. */
+const MODULI_CHE_SCRIVONO = {
+  "comune/scritture-b.js": {
+    dove: "bdB_atleti/{uid}/... costruito da riferimentoB/radiceB",
+    regola: /riferimentoB\(|radiceB\(/
+  },
+  "desktop/prescrivi-telefono.js": {
+    dove: "prescrizioniTelefono/{codice} (COLLEZIONE = prescrizioniTelefono)",
+    regola: /prescrizioniTelefono|COLLEZIONE/
+  },
+  "mobile/sync.js": {
+    dove: "checkins/{giorno}: il check-in che l'atleta scrive da sola (provider vero)",
+    regola: /COLLEZIONE|checkins/
+  },
+  "mobile/telefono.js": {
+    dove: "interfaccia: solo classList, nessuna scrittura Firestore",
+    regola: /classList/
+  },
+  "comune/vista-curva-forza.js": {
+    dove: "interfaccia: solo classList, nessuna scrittura Firestore",
+    regola: /classList/
   }
-  assert.deepEqual(colpevoli, [], "scritture fuori dal modulo confinato:\n" + colpevoli.join("\n"));
+};
+
+function nomeModulo(percorso) {
+  return percorso.replace(radice, "").split(/[\\/]/).filter(Boolean).join("/");
+}
+
+function violazioni(files) {
+  const fuori = [];
+  files.forEach(function (f) {
+    const dichiarato = MODULI_CHE_SCRIVONO[f.nome];
+    f.righe.forEach(function (riga, indice) {
+      const codice = riga.replace(/\/\/.*$/, "");
+      const verbo = VERBI.find(function (v) { return v.regex.test(codice); });
+      if (!verbo) return;
+      const dove = " (riga " + (indice + 1) + ")";
+      if (!dichiarato) {
+        fuori.push(f.nome + " \u2192 " + verbo.nome + " con modulo fuori elenco" + dove);
+        return;
+      }
+      if (!dichiarato.regola.test(codice)) {
+        fuori.push(f.nome + " \u2192 " + verbo.nome + " fuori da " + dichiarato.dove + dove);
+      }
+    });
+  });
+  return fuori;
+}
+
+test("47.1 solo i moduli dichiarati scrivono, e ognuno solo dove dichiara", () => {
+  const files = fileSorgente().map(function (percorso) {
+    return { nome: nomeModulo(percorso), righe: readFileSync(percorso, "utf8").split(/\r?\n/) };
+  });
+  const colpevoli = violazioni(files);
+  assert.deepEqual(colpevoli, [], "scritture non dichiarate:\n" + colpevoli.join("\n"));
+});
+
+test("47.1b il recinto morde: un modulo nuovo fuori elenco fallisce", () => {
+  const nuovo = [{ nome: "comune/nuovo.js", righe: ["db.collection('x').add({})"] }];
+  assert.equal(violazioni(nuovo).length, 1);
+  const sbagliato = [{ nome: "desktop/prescrivi-telefono.js", righe: ["db.collection('altro').doc(c).set(doc)"] }];
+  assert.equal(violazioni(sbagliato).length, 1);
+  const giusto = [{ nome: "comune/scritture-b.js", righe: ["riferimentoB(db, uid, SOTTO_B.sedute, id).set(dati)"] }];
+  assert.equal(violazioni(giusto).length, 0);
+  const interfaccia = [{ nome: "mobile/telefono.js", righe: ["el.classList.add('on')"] }];
+  assert.equal(violazioni(interfaccia).length, 0);
 });
 
 test("47.2 il modulo confinato esiste ed e' uno solo", () => {

@@ -107,6 +107,14 @@ export async function pubblicaSettimana(opz) {
   });
 
   try {
+        /* La Dashboard ha bisogno degli stessi numeri: li lascia in pagina invece di
+     * rileggerli (nessuna lettura nuova, nessuna scrittura nuova). */
+    try {
+      if (typeof window !== "undefined" && doc && doc.numeri) {
+        window.BD_NUMERI = doc.numeri;
+        window.dispatchEvent(new CustomEvent("bd-numeri"));
+      }
+    } catch (_) { /* niente: la pubblicazione non dipende dalla Diva */ }
     await db.collection(COLLEZIONE).doc(codice).set(doc, { merge: true });
   } catch (e) {
     return { ok: false, motivo: "pubblicazione non riuscita: " + testoErrore(e) };
