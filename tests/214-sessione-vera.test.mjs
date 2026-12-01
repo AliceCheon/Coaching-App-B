@@ -118,7 +118,8 @@ test("214.03 il testo della scheda fa da segnaposto, serie per serie", () => {
   const uno = htmlLive({ esito: esitoDi([{ nome: "Trazioni", serie: "3", ripetizioni: "10-x-x" }]), indice: 1 });
   const dom = new JSDOM('<div id="p">' + uno + '</div>');
   const campi = Array.from(dom.window.document.querySelectorAll('[data-ls="rip"]'));
-  assert.deepEqual(campi.map((c) => c.placeholder), ["10", "max", "max"]);
+  /* Alice: «se ho scritto X resta X» — nessuna traduzione in «max». */
+  assert.deepEqual(campi.map((c) => c.placeholder), ["10", "x", "x"]);
   assert.deepEqual(campi.map((c) => c.value), ["", "", ""], "il segnaposto non è un valore scritto");
 
   const intervallo = htmlLive({ esito: esitoDi([{ nome: "Squat", serie: "3", ripetizioni: "6-9" }]), indice: 1 });

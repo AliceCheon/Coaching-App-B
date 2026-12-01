@@ -140,15 +140,17 @@ export function segnapostoKg(riga) {
   return v || "kg";
 }
 
-/* Le ripetizioni di ogni riga. «10-x-x» con tre serie → 10, max, max.
- * «8» resta 8 su tutte. «6-9» è un intervallo, non una scala: resta scritto
- * così com'è su ogni riga. */
+/* Le ripetizioni di ogni riga, **scritte come stanno nella scheda**:
+ * «10-x-x» con tre serie → 10, x, x (non «max»: Alice scrive x e x resta x).
+ * «8» resta 8 su tutte. «6-9» è un intervallo, non una scala: resta com'è. */
 export function segnapostoRipetizioni(riga, indice, quante) {
   const testo = testoRipetizioni(riga);
   if (!testo) return "reps";
   const pezzi = testo.split(/\s*[-\u2013\u2014/]\s*/).filter((p) => p !== "");
   const quanteSerie = Math.max(1, Number(quante) || 1);
-  const normale = (p) => (/^(x|max)$/i.test(p) ? "max" : p);
+  /* Passo 77b — nessuna traduzione: il segnaposto è il testo della scheda,
+     carattere per carattere. Se lì c'è «x», qui c'è «x». */
+  const normale = (p) => p;
   if (pezzi.length <= 1 || quanteSerie === 1) return normale(pezzi[0] || testo);
   const scala = pezzi.some((p) => /^(x|max)$/i.test(p)) || pezzi.every((p) => p === pezzi[0]);
   if (scala && pezzi.length === quanteSerie) {
