@@ -47,6 +47,46 @@ export async function leggiPrescrizione(opz) {
   }
 }
 
+/* --- passo 78: le schede della settimana -------------------------------- */
+
+/* I codici delle schede che il PC ha pubblicato davvero, in ordine A→D. Se il
+ * campo `schede` non c'è (PC vecchio) l'elenco è vuoto: chi chiama sa che deve
+ * restare com'era. */
+export function schedeDi(dati) {
+  const s = (dati && dati.schede) || null;
+  if (!s || typeof s !== "object") return [];
+  return ["A", "B", "C", "D"].filter((c) => {
+    const x = s[c] || s[c.toLowerCase()];
+    return !!x && Array.isArray(x.esercizi) && x.esercizi.length > 0;
+  });
+}
+
+/* Le righe della scheda scelta. Senza `schede` si torna al campo `esercizi`
+ * (che è la scheda della rotazione, come prima); una scheda che non c'è non
+ * inventa righe: restituisce un elenco vuoto. */
+export function eserciziDellaScheda(dati, codice) {
+  const d = dati || {};
+  const cod = String(codice || "").toUpperCase();
+  const s = d.schede && typeof d.schede === "object" ? d.schede : null;
+  const chiavi = s ? Object.keys(s) : [];
+  if (!chiavi.length) return Array.isArray(d.esercizi) ? d.esercizi : [];
+  const proprie = s[cod] || s[String(cod).toLowerCase()] || null;
+  if (proprie && Array.isArray(proprie.esercizi)) return proprie.esercizi;
+  const pubblicata = String(d.scheda || "").toUpperCase();
+  if (cod && cod === pubblicata && Array.isArray(d.esercizi)) return d.esercizi;
+  return [];
+}
+
+/* Lo stesso esito, con l'elenco della scheda scelta dentro `dati.esercizi`:
+ * tutto quello che legge la Live (serie, note, «Prossimo») segue da qui. */
+export function esitoPerScheda(esito, codice) {
+  if (!esito || esito.stato !== "letto") return esito;
+  const dati = esito.dati || {};
+  const righe = eserciziDellaScheda(dati, codice);
+  if (!Array.isArray(righe)) return esito;
+  return { stato: esito.stato, codice: esito.codice, dati: Object.assign({}, dati, { esercizi: righe }) };
+}
+
 /* Il numero scritto all'italiana: 62.5 → «62,5». */
 export function numeroIt(n) {
   const x = Number(n);
@@ -191,6 +231,28 @@ export async function leggiDocumento(opz) {
   }
 }
 
+/* Passo 78 — legge quali schede ha pubblicato il PC. Una lettura sola, la
+ * stessa del prescritto: nessuna scrittura, nessun accesso nuovo. */
+export async function schedePubblicate(opz) {
+  const o = opz || {};
+  const win = o.finestra || window;
+  let db = o.db || null;
+  let codice = String(o.codice || "").trim();
+  if (!db) {
+    try {
+      const c = await collegaAlCloud(o.sdk || win.firebase, o.config || win.BD_B, win);
+      db = c.db;
+      codice = codice || codiceCorto(c.uid);
+    } catch (e) {
+      return { stato: "errore", motivo: "cloud non collegato: " + ((e && (e.message || e.code)) || "errore") };
+    }
+  }
+  const esito = await leggiDocumento({ db: db, codice: codice });
+  if (esito.stato !== "letto") return esito;
+  const dati = esito.dati || {};
+  return { stato: "letto", codice: codice, dati: dati, schede: schedeDi(dati), scheda: String(dati.scheda || "").toUpperCase() };
+}
+
 export async function caricaNumeri(opz) {
   const o = opz || {};
   const win = o.finestra || window;
@@ -211,5 +273,5 @@ export async function caricaNumeri(opz) {
 }
 
 if (typeof window !== "undefined") {
-  window.BD_PRESCRIZIONE = { monta, leggiPrescrizione, leggiDocumento, htmlPrescrizione, testoFatto, fattoDaSchermo, caricaNumeri };
+  window.BD_PRESCRIZIONE = { monta, leggiPrescrizione, leggiDocumento, htmlPrescrizione, testoFatto, fattoDaSchermo, caricaNumeri, schedePubblicate, schedeDi, esitoPerScheda };
 }

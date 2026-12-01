@@ -328,17 +328,20 @@ export function disegna(opz) {
   if (!doc || typeof doc.querySelector !== "function") return false;
   const piazza = doc.querySelector("[data-live-scheda]");
   if (!piazza) return false;
-  const righe = elencoEsercizi(cache.esito);
   const S = win.BD_SESSIONE;
   if (S && typeof S.imposta === "function") {
     try { S.imposta(cache.esito); } catch (e) { /* la sessione resta com'è */ }
   }
+  /* Passo 78 — la Live mostra la scheda scelta in sessione, non sempre quella
+   * della rotazione. Senza `schede` (PC vecchio) è lo stesso documento. */
+  const esitoVivo = S && typeof S.esitoAttivo === "function" ? S.esitoAttivo() : cache.esito;
+  const righe = elencoEsercizi(esitoVivo);
   const n = indiceCorrente(win, righe.length);
   if (S && typeof S.vai === "function") {
     try { S.vai(n); } catch (e) { /* niente */ }
   }
   const sess = S && typeof S.snapshot === "function" ? S.snapshot() : null;
-  piazza.innerHTML = htmlLive({ esito: cache.esito, sedute: cache.sedute, indice: n, sessione: sess });
+  piazza.innerHTML = htmlLive({ esito: esitoVivo, sedute: cache.sedute, indice: n, sessione: sess });
 
   Array.from(piazza.querySelectorAll("[data-live-nav]")).forEach((bottone) => {
     bottone.addEventListener("click", () => {

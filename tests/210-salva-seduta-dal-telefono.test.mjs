@@ -244,6 +244,9 @@ test("210.7 passando alla schermata «Salva» le serie scritte nella Live restan
   scrivi(dom, 1, 1, "60", "8");
   dom.window.BD_TELEFONO.vai("salva", false);
   assert.equal(dom.window.document.querySelectorAll(".setblk").length, 0, "la Live non è più in pagina");
+  /* il campo «Quando» si riempie con l'ora vera: qui si vuole il giorno della prova */
+  const quando = dom.window.document.querySelector("#allQuando");
+  if (quando) quando.value = "";
 
   const esito = await C.salva();
   assert.equal(esito.ok, true);

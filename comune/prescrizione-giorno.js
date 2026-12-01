@@ -94,14 +94,34 @@ export function confrontoSettimana(pubblicata, inCorso) {
   return { uguale: false, testo: "stai segnando la settimana " + b + ", la scheda è la " + a };
 }
 
+/* Passo 78 — tutte le schede del programma per la settimana in corso.
+ * { A: { esercizi: [...] }, B: {...} } — solo le schede che il programma ha
+ * davvero e che hanno almeno un esercizio: quelle che mancano restano assenti,
+ * non vuote, così il telefono sa quali tasti accendere e quali no. */
+export function schedePerPubblicazione(schede, numero) {
+  const mappa = {};
+  (Array.isArray(schede) ? schede : []).forEach((s) => {
+    const codice = testo(s && s.codice).toUpperCase();
+    if (!/^[A-Z]$/.test(codice)) return;
+    const righe = righePerSettimana(s, numero);
+    if (righe.length) mappa[codice] = { esercizi: righe };
+  });
+  return mappa;
+}
+
 /* Il documento da scrivere: tutto quello che serve al telefono, niente altro. */
 export function documentoPrescrizione(opz) {
   const o = opz || {};
   const righe = Array.isArray(o.esercizi) ? o.esercizi : [];
-  return {
+  const doc = {
     scheda: testo(o.scheda) || NON,
     settimana: Number(o.settimana) || 1,
     esercizi: righe,
     uid: testo(o.uid)
   };
+  /* Passo 78 — le altre schede della settimana, se ci sono. Il campo `esercizi`
+   * resta quello di sempre: un telefono vecchio continua a leggere quello. */
+  const schede = o.schede && typeof o.schede === "object" ? o.schede : null;
+  if (schede && Object.keys(schede).length) doc.schede = schede;
+  return doc;
 }

@@ -236,6 +236,86 @@ function classeCella(i, l, attiva, settimana) {
 }
 const pgRow = (l) => `<b>${l.codice}</b>${[1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<i class="${classeCella(i, l, DATI.allenamento.scheda, DATI.allenamento.settimana).trim()}" data-settimana="${i}">S${i}</i>`).join("")}<span>${l.ultima}</span>`;
 
+/* Passo 78 — i tasti delle schede. Si accendono solo per le schede che il PC
+ * ha pubblicato; la consigliata resta evidenziata come sempre, quella che stai
+ * facendo adesso porta `data-scelta-ora`. Senza `schede` (PC vecchio) i tasti
+ * restano esattamente come prima. */
+function tastiSchede() {
+  const S = window.BD_SESSIONE;
+  const presenti = S && typeof S.schede === "function" ? S.schede() : [];
+  const codici = ["A", "B", "C", "D"];
+  if (!presenti.length) {
+    return codici.map((c) => `<div class="${c === DATI.allenamento.scheda ? "on" : ""}">Scheda ${c}<i></i></div>`).join("");
+  }
+  const consigliata = S && typeof S.consigliata === "function" ? S.consigliata() : "";
+  const ora = S && typeof S.scheda === "function" ? S.scheda() : "";
+  return codici.map((c) => {
+    const cE = presenti.indexOf(c) >= 0;
+    const classi = [c === consigliata ? "on" : "", cE ? "" : "off", c === ora ? "sel" : ""].filter(Boolean).join(" ");
+    return '<div class="' + classi + '" data-scheda-tasto="' + c + '" data-abilitato="' + (cE ? "1" : "0") + '"' +
+      (cE ? "" : ' aria-disabled="true" style="opacity:.35"') +
+      (c === ora ? ' data-scelta-ora="1"' : "") + '>Scheda ' + c +
+      (c === consigliata ? ' <small style="font-size:9px">★</small>' : "") + '<i></i></div>';
+  }).join("");
+}
+
+/* La riga sotto i tasti: se stai facendo una scheda diversa da quella
+ * consigliata lo dice, senza cambiare niente sul PC. */
+function avvisoScelta() {
+  const S = window.BD_SESSIONE;
+  if (!S || typeof S.schede !== "function" || !S.schede().length) return "";
+  const ora = S.scheda();
+  const cons = S.consigliata();
+  if (!ora || !cons || ora === cons) return "";
+  return "stai allenando la " + ora + " · la consigliata è la " + cons;
+}
+
+/* Il tocco su un tasto-scheda: cambia solo quello che stai facendo adesso. */
+function agganciaSchede() {
+  const piazza = document.querySelector("[data-scelta-schede]");
+  if (!piazza || piazza.dataset.pronto === "1") return;
+  piazza.dataset.pronto = "1";
+  piazza.addEventListener("click", (ev) => {
+    const tasto = ev.target && ev.target.closest ? ev.target.closest("[data-scheda-tasto]") : null;
+    if (!tasto) return;
+    const S = window.BD_SESSIONE;
+    if (!S || typeof S.scegli !== "function" || !S.schede().length) return;
+    const cod = String(tasto.getAttribute("data-scheda-tasto") || "");
+    const esito = S.scegli(cod);
+    const avviso = document.querySelector("[data-scheda-avviso]");
+    if (!esito.ok) {
+      if (avviso) avviso.textContent = esito.motivo;
+      return;
+    }
+    DATI.allenamento.scheda = esito.scheda;
+    if (avviso) avviso.textContent = esito.scheda === S.consigliata() ? "" : "stai allenando la " + esito.scheda + " · la consigliata è la " + S.consigliata();
+    vai("workout", false);
+  });
+}
+
+/* Una lettura sola delle schede pubblicate: serve ai tasti, non alla Live. */
+let schedeLette = false;
+function caricaSchede() {
+  if (schedeLette) return;
+  let giri = 0;
+  const attesa = setInterval(() => {
+    giri += 1;
+    const P = window.BD_PRESCRIZIONE;
+    const S = window.BD_SESSIONE;
+    if (P && typeof P.schedePubblicate === "function" && S && typeof S.imposta === "function") {
+      clearInterval(attesa);
+      schedeLette = true;
+      P.schedePubblicate({ sdk: window.firebase, config: window.BD_B, finestra: window })
+        .then((esito) => {
+          if (!esito || esito.stato !== "letto") return;
+          S.imposta(esito);
+          if (vista === "workout") vai("workout", false);
+        })
+        .catch(() => {});
+    } else if (giri > 40) clearInterval(attesa);
+  }, 100);
+}
+
 function workout() {
   const al = DATI.allenamento;
   return `
@@ -245,7 +325,8 @@ ${strip("idle", `Scheda ${al.scheda}, settimana ${al.settimana}: ti seguo io! �
 <div class="card"><div class="hd" style="padding:0">Progresso</div><div style="display:flex;flex-direction:column;gap:5px">
  ${DATI.progresso.map((l) => `<div class="pg">${pgRow(l)}</div>`).join("")}</div>
  <div class="sub" style="color:var(--green)">✓ Sei già sulla scheda/settimana consigliata (Scheda ${al.scheda} · S${al.settimana})</div></div>
-<div class="chips" data-scelta>${["A", "B", "C", "D"].map((c) => `<div class="${c === al.scheda ? "on" : ""}">Scheda ${c}<i></i></div>`).join("")}</div>
+<div class="chips" data-scelta data-scelta-schede>${tastiSchede()}</div>
+<div class="sub" data-scheda-avviso>${avvisoScelta()}</div>
 <div style="display:flex;justify-content:flex-end"><span class="pill" style="color:#ff6b8a;border-color:#ff6b8a55;background:#ff6b8a14">🚫 Non mi alleno oggi · salta</span></div>
 <div class="weeks" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<div class="${n == al.settimana ? "on" : ""}">S${n}</div>`).join("")}</div>
 <div class="card"><div class="ch"><b style="font-size:15px">Oggi · Scheda ${al.scheda}</b><span class="pill ok">${al.completati} / ${al.esercizi} esercizi</span></div><div class="prog"><i style="width:0"></i></div><div class="sub">Inizia: completa il primo esercizio</div><button class="btn" data-vai="live">▶ Avvia in Live · esercizio 1 / ${al.esercizi}</button></div>
@@ -302,7 +383,7 @@ ${strip("happy", "Quasi fatta! Salva e dimmi com'è andata.")}
    6 · «COM'È ANDATA?» — la finestra sopra la scheda (come nella tavola)
    ============================================================================ */
 const bgDone = () => `
-<div class="tabs"><div class="on">Schede</div><div data-vai="logbook">Logbook</div></div><div class="greet"><h1 style="font-size:24px">Workout</h1></div><div class="card"><div class="hd" style="padding:0">Progresso</div>${DATI.progresso.slice(0, 3).map((l) => `<div class="pg">${pgRow(Object.assign({}, l, { fatte: l.fatte + (l.codice === "C" ? 1 : 0) }))}</div>`).join("")}${DATI.grigliaAvviso ? '<div class="sub" data-griglia-avviso style="font-size:10px;color:#ffb454;margin-top:6px">griglia non aggiornata: ripubblica dal PC</div>' : ""}</div><div class="chips" data-scelta><div>Scheda A</div><div>Scheda B</div><div class="on">Scheda C</div></div>`;
+<div class="tabs"><div class="on">Schede</div><div data-vai="logbook">Logbook</div></div><div class="greet"><h1 style="font-size:24px">Workout</h1></div><div class="card"><div class="hd" style="padding:0">Progresso</div>${DATI.progresso.slice(0, 3).map((l) => `<div class="pg">${pgRow(Object.assign({}, l, { fatte: l.fatte + (l.codice === "C" ? 1 : 0) }))}</div>`).join("")}${DATI.grigliaAvviso ? '<div class="sub" data-griglia-avviso style="font-size:10px;color:#ffb454;margin-top:6px">griglia non aggiornata: ripubblica dal PC</div>' : ""}</div><div class="chips" data-scelta data-scelta-schede>${tastiSchede()}</div>`;
 
 const feedback = () => bgDone();
 const stratiFeedback = () => `<div class="mo"><div class="modal"><h3>Com'è andata?</h3><div class="sub" style="margin-top:-8px">Feedback facoltativo · puoi saltare.</div>
@@ -786,6 +867,8 @@ function vai(id, conStoria = true) {
   schermo.scrollTop = 0;
   riempiDate();
   agganciaSync();
+  agganciaSchede();
+  if (vista === "workout") caricaSchede();
   /* La card della settimana arriva dal modulo che si carica con sync.js: se non
    * è ancora pronto si aspetta (max 4 s), invece di perdere il montaggio. */
   if (vista === "live") {

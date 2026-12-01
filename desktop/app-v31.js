@@ -29,6 +29,7 @@ import { creaEditorSchede } from "../comune/editor-schede-b.js";
 import { elencoVecchie, unisciSenzaDoppioni } from "../comune/progressioni-libreria-b.js";
 import { ultimaAnnullabile } from "../comune/modifiche-b.js";
 import { riepilogoProgramma, schedePerProgramma, profiloProgramma } from "../comune/programma.js";
+import { schedePerPubblicazione } from "../comune/prescrizione-giorno.js";
 import { riepilogoPianificazione } from "../comune/pianificazione.js";
 import { renderPianificazione } from "../comune/vista-pianificazione.js";
 import { elencoScheletri, salvaScheletroCostruito } from "../comune/scheletri.js";
@@ -977,11 +978,15 @@ export async function avvia(doc, win) {
       const scelta = scegliScheda(rp.schede, sedutePulite.sedute);
       if (scelta && scelta.scheda) {
         const numero = (settimanaBlocco && settimanaBlocco.numero) || 1;
+        /* Passo 78 — tutte le schede della settimana, non solo quella della
+         * rotazione: il telefono accende i tasti di quelle che ci sono. */
+        const schedeSettimana = schedePerPubblicazione(rp.schede, numero);
         win.BD_SETTIMANA = {
           scheda: String(scelta.scheda.codice || ""),
           settimana: numero,
           settimane: (settimanaBlocco && settimanaBlocco.totale) || null,
           esercizi: righePerSettimana(scelta.scheda, numero),
+          schede: schedeSettimana,
           sedute: sedutePulite.sedute,
           motivo: scelta.motivo
         };

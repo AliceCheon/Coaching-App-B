@@ -91,6 +91,10 @@ export async function pubblicaSettimana(opz) {
     scheda: d.scheda,
     settimana: d.settimana,
     esercizi: d.esercizi,
+    /* Passo 78 — tutte le schede della settimana: arrivano da BD_SETTIMANA,
+     * già composte dalla pagina Programma. Se non ci sono, il campo non
+     * compare e il telefono resta come prima. */
+    schede: d.schede,
     uid: o.uid || ""
   }) : { uid: String(o.uid || "").trim() };
   const campo = sdk && sdk.firestore && sdk.firestore.FieldValue;

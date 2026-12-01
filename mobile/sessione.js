@@ -29,13 +29,18 @@ import {
   fuori,
   COME_DA_SCHEDA
 } from "./live-scheda.js";
+import { schedeDi, esitoPerScheda } from "./prescrizione.js";
 
 export const RECUPERO_PREDEFINITO = 120;
 export const SERIE_LIBERE = 3;
+export const NON_IN_PROGRAMMA = "questa scheda non c'è nel programma";
 
 const t = (v) => (v == null ? "" : String(v).trim());
 
 let stato = vuoto();
+/* Passo 78 — la scheda che si sta facendo adesso. Vive qui, in memoria: alla
+ * riapertura dell'app si riparte da quella consigliata dal PC. */
+let schedaScelta = "";
 
 function vuoto() {
   return { esito: null, esercizi: [], corrente: 1, libero: true };
@@ -43,6 +48,48 @@ function vuoto() {
 
 export function azzera() {
   stato = vuoto();
+  schedaScelta = "";
+}
+
+/* --- passo 78: quale scheda si sta facendo -------------------------------- */
+
+function datiDi(esito) {
+  return (esito && esito.dati) || {};
+}
+
+/* I codici delle schede presenti nel prescritto. Vuoto = PC vecchio. */
+export function schede() {
+  return schedeDi(datiDi(stato.esito));
+}
+
+/* La scheda consigliata: quella della rotazione, com'è sempre stata. */
+export function consigliata() {
+  return String(datiDi(stato.esito).scheda || "").toUpperCase();
+}
+
+/* La scheda in corso: quella scelta, se è ancora nel programma; altrimenti la
+ * consigliata. */
+export function scheda() {
+  const presenti = schede();
+  if (schedaScelta && presenti.indexOf(schedaScelta) >= 0) return schedaScelta;
+  return consigliata();
+}
+
+/* Lo stesso esito con dentro le righe della scheda in corso: da qui leggono la
+ * Live, il recupero e il «Prossimo». */
+export function esitoAttivo() {
+  return esitoPerScheda(stato.esito, scheda());
+}
+
+/* Scegliere una scheda: solo se il PC l'ha pubblicata. Non tocca il PC, non
+ * tocca la settimana, non tocca i numeri scritti (restano per esercizio). */
+export function scegli(codice) {
+  const cod = t(codice).toUpperCase();
+  const presenti = schede();
+  if (presenti.indexOf(cod) < 0) return { ok: false, motivo: NON_IN_PROGRAMMA, scheda: scheda(), presenti: presenti };
+  schedaScelta = cod;
+  imposta(stato.esito);
+  return { ok: true, scheda: cod, esercizi: stato.esercizi.length, presenti: presenti };
 }
 
 export function quanti() {
@@ -70,7 +117,11 @@ function chiaveDi(nome, indice) {
 /* Ricostruisce l'elenco dalla scheda SENZA buttare quello che è stato scritto:
  * un esercizio che c'era già tiene righe, kg, ripetizioni, nota e sostituzione. */
 export function imposta(esito) {
-  const righe = elencoEsercizi(esito);
+  /* Passo 78 — la lista è quella della scheda in corso, non sempre quella
+   * della rotazione. `stato.esito` resta il documento intero. */
+  stato.esito = esito;
+  if (schedaScelta && schedeDi(datiDi(esito)).indexOf(schedaScelta) < 0) schedaScelta = "";
+  const righe = elencoEsercizi(esitoPerScheda(esito, schedaScelta || String(datiDi(esito).scheda || "").toUpperCase()));
   const vecchi = new Map(stato.esercizi.map((e) => [e.chiave, e]));
   const nuovi = righe.map((r, i) => {
     const nome = t(r.nome) || "Esercizio " + (i + 1);
@@ -86,7 +137,6 @@ export function imposta(esito) {
     for (let k = 0; k < quante; k += 1) series.push({ kg: "", rip: "" });
     return { chiave: chiave, indice: i + 1, nome: nome, originale: nome, riga: r, righe: series, nota: "", sostituito: false };
   });
-  stato.esito = esito;
   stato.libero = !nuovi.length;
   if (stato.libero) {
     const vecchio = stato.esercizi.find((e) => e.chiave === "1:esercizio libero");
@@ -471,6 +521,12 @@ if (typeof globalThis !== "undefined") {
   globalThis.BD_SESSIONE = {
     azzera: azzera,
     imposta: imposta,
+    schede: schede,
+    scheda: scheda,
+    consigliata: consigliata,
+    scegli: scegli,
+    esitoAttivo: esitoAttivo,
+    NON_IN_PROGRAMMA: NON_IN_PROGRAMMA,
     quanti: quanti,
     corrente: corrente,
     vai: vai,
