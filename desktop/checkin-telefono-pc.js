@@ -81,6 +81,11 @@ export async function leggiDalTelefono(opz) {
   if (!scelto.uid) return { stato: "nessun-telefono", motivo: scelto.motivo, documenti: docs.length };
   const ck = ultimoCheckin(docs.filter((d) => d.dato && d.dato.uid === scelto.uid));
   if (!ck) return { stato: "vuoto", motivo: "questo telefono non ha ancora inviato check-in", uid: scelto.uid };
+  /* Passo 76 — c'è un check-in nuovo: la pagina lo annuncia, la card decide. */
+  if (typeof globalThis !== "undefined" && typeof globalThis.dispatchEvent === "function" &&
+      typeof globalThis.CustomEvent === "function") {
+    try { globalThis.dispatchEvent(new globalThis.CustomEvent("bd-checkin", { detail: { uid: scelto.uid } })); } catch (e) { /* niente */ }
+  }
   return { stato: "letto", checkin: ck, uid: scelto.uid, documenti: docs.length,
     /* Passo 70: gli stessi documenti già letti, per la storia della Diva.
      * Nessuna query in più, nessun accesso nuovo. */

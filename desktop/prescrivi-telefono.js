@@ -19,6 +19,7 @@ import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno
 import { componiNumeri } from "../comune/numeri-telefono.js";
 import { storicoCheckin } from "../comune/checkin-telefono.js";
 import { leggiDalTelefono } from "./checkin-telefono-pc.js";
+import { monta as montaAuto } from "./pubblica-auto.js";
 
 const NOME_APP = "B";
 const TASTO_PRONTO = "Pubblica sul telefono";
@@ -100,13 +101,13 @@ export async function pubblicaSettimana(opz) {
    * resta null, con il motivo. */
   let checkin = o.checkin || null;
   let storico = Array.isArray(o.storicoCheckin) ? o.storicoCheckin : [];
-  if (!checkin) {
+  if (!o.numeriPronti && !checkin) {
     const letto = await checkinDalTelefono(sdk, app, codice);
     checkin = letto.checkin;
     if (!storico.length) storico = letto.storico;
   }
   const adesso = typeof o.adesso === "function" ? o.adesso() : (o.adesso || new Date());
-  doc.numeri = componiNumeri({
+  doc.numeri = o.numeriPronti || componiNumeri({
     oggi: adesso,
     aggiornato: adesso,
     atleta: o.atleta || d.atleta || null,
@@ -123,6 +124,13 @@ export async function pubblicaSettimana(opz) {
     macro: o.macro || d.macro || null,
     alimentazione: o.alimentazione || d.alimentazione || null
   });
+
+  /* Passo 76 — il pubblicatore automatico chiede prima i numeri senza
+   * scrivere (`soloNumeri`) per confrontarli con quelli di prima; se sono
+   * cambiati li ripassa qui (`numeriPronti`) e si scrive una volta sola. */
+  if (o.soloNumeri) {
+    return { ok: true, numeri: doc.numeri, percorso: COLLEZIONE + "/" + codice, soloNumeri: true };
+  }
 
   try {
         /* La Dashboard ha bisogno degli stessi numeri: li lascia in pagina invece di
@@ -180,7 +188,7 @@ export function monta(opz) {
       return pronto;
     }
     tasto.removeAttribute("disabled");
-    tasto.textContent = TASTO_PRONTO;
+    tasto.textContent = pubblicato || (auto && auto.stato && auto.stato().esito === "ok") ? "Ripubblica ora" : TASTO_PRONTO;
     /* Passo 65b — senza scheda si pubblicano i soli numeri: la nota non deve
        leggere d.scheda o d.esercizi come se ci fossero sempre. */
     if (pronto.senzaScheda) {
@@ -190,6 +198,10 @@ export function monta(opz) {
     }
     return pronto;
   }
+
+  /* Passo 76 — il pubblicatore automatico; il tasto resta per forzare. */
+  let auto = null;
+  let pubblicato = false;
 
   tasto.addEventListener("click", async () => {
     const d = dati();
@@ -219,23 +231,41 @@ export function monta(opz) {
         : "Pubblicata: scheda " + d.scheda + " · settimana " + d.settimana + " · " + d.esercizi.length + " esercizi";
       scriviNota(testata + ". Numeri arrivati: " + (r.pieni.length ? r.pieni.join(", ") : "nessuno") +
         (r.vuoti.length ? " · vuoti: " + r.vuoti.join(", ") : "") + ".", "ok");
-      tasto.textContent = "Ripubblica sul telefono";
+      if (auto && typeof auto.segnata === "function") auto.segnata(esito.numeri);
+      pubblicato = true;
+      tasto.textContent = "Ripubblica ora";
     } else {
       scriviNota("Non pubblicata: " + esito.motivo, "errore");
       tasto.textContent = TASTO_PRONTO;
     }
     aggiorna();
+    if (pubblicato) tasto.textContent = "Ripubblica ora";
   });
 
   /* La pagina Programma aggiorna BD_SETTIMANA a ogni lettura: la card si
    * riallinea da sola, senza che nessuno debba ricaricare. */
+  /* Passo 76 — da qui in poi la pagina pubblica da sola: sessione, eventi e
+   * debounce stanno in desktop/pubblica-auto.js; la scrittura è la stessa. */
+  try {
+    auto = montaAuto({
+      documento: doc,
+      finestra: win,
+      sdk: o.sdk || win.firebase,
+      pubblica: pubblicaSettimana,
+      pronto: datiPronti,
+      dati: dati,
+      codice: codice,
+      tasto: tasto
+    });
+  } catch (e) { auto = null; }
+
   win.addEventListener("bd-settimana", aggiorna);
   const attesa = setInterval(() => {
     if (((win.BD_SETTIMANA || {}).esercizi || []).length) { clearInterval(attesa); aggiorna(); }
   }, 400);
   setTimeout(() => clearInterval(attesa), 20000);
   aggiorna();
-  return { aggiorna };
+  return { aggiorna, auto };
 }
 
 if (typeof document !== "undefined" && typeof window !== "undefined") {

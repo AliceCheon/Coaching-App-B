@@ -4316,6 +4316,7 @@ tr.riga.custom td.nm b,tr.riga.custom td{border-left:2px solid #FF4FA3}
       <p style="margin-top:12px"><b>La settimana sul telefono.</b> Il PC pubblica la scheda che sta facendo e la settimana in corso, con serie, ripetizioni e chili. Il telefono la legge in Live e la mostra accanto a quello che segni. Si scrive <b>solo</b> in <code>prescrizioniTelefono</code>: la zona B resta in sola lettura.</p>
       <div class="st-act"><button class="prim" id="st-prescrivi" type="button" disabled>Pubblica sul telefono</button></div>
       <p class="st-nota" id="st-prescrivi-nota" role="status">Aspetto la scheda del programma…</p>
+      <p class="st-nota" id="st-prescrivi-auto" role="status" data-esito="attesa">Aggiorno il telefono da solo: aspetto la sessione.</p>
       <p>Il codice resta su questo PC (localStorage): nessuna scrittura sul cloud, il PC continua a leggere soltanto. Se la sessione su questo PC è anonima la card lo dice e non legge: il tasto qui sopra esce, e al rientro con Google la lettura riparte.</p>
     </div>
     <div class="st-card"><h3>Storico da Barbell Diva A</h3>
@@ -11587,7 +11588,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b1.34-passo75-live-dalla-scheda"></script>
+<script src="../app-config-b.js?v=b1.35-passo76-pubblicazione-automatica"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -11920,11 +11921,11 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b1.34-passo75-live-dalla-scheda"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b1.34-passo75-live-dalla-scheda"></script>
-<script type="module" src="./app-v31.js?v=b1.34-passo75-live-dalla-scheda"></script>
-<script type="module" src="./diva-pc.js?v=b1.34-passo75-live-dalla-scheda"></script>
-<script type="module" src="./importa-storico-a.js?v=b1.34-passo75-live-dalla-scheda"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b1.35-passo76-pubblicazione-automatica"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b1.35-passo76-pubblicazione-automatica"></script>
+<script type="module" src="./app-v31.js?v=b1.35-passo76-pubblicazione-automatica"></script>
+<script type="module" src="./diva-pc.js?v=b1.35-passo76-pubblicazione-automatica"></script>
+<script type="module" src="./importa-storico-a.js?v=b1.35-passo76-pubblicazione-automatica"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 </body>
 </html>

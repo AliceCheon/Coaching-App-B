@@ -276,6 +276,14 @@ function siaData(v) {
 export function memorizza(esito) {
   ultimoEsito = esito || null;
   if (!esito) return null;
+  /* Passo 76 — una lettura buona è «sono arrivate sedute nuove»: la pagina
+   * lo sa e decide se ripubblicare i numeri sul telefono. */
+  if (esito.stato === "letto" && typeof globalThis !== "undefined" &&
+      typeof globalThis.dispatchEvent === "function" && typeof globalThis.CustomEvent === "function") {
+    try {
+      globalThis.dispatchEvent(new globalThis.CustomEvent("bd-sedute", { detail: { quante: esito.sedute.length } }));
+    } catch (e) { /* la lettura resta com'e' */ }
+  }
   if (esito.stato === "letto") ultime = esito.sedute.slice();
   else if (esito.stato === "vuoto") ultime = [];
   return ultime.length;
