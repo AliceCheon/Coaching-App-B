@@ -19,6 +19,8 @@
  * l'evento `bd-seduta-salvata` parte SOLO con esito ok.
  */
 
+import { codiceCorto } from "../comune/checkin-telefono.js";
+
 const COLLEZIONE = "seduteTelefono";
 const SOTTO = "sedute";
 const BLOCCO_NOME = { "Top Set": "top_set", "Back Off": "back_off" };
@@ -177,6 +179,38 @@ export async function salvaSeduta(o) {
   return { id: id, riga: scritto, percorso: percorsoSeduta(x.uid, riga.data, riga.sessionCode).join("/") };
 }
 
+/* Passo 74 — il biglietto sulla porta: `seduteTelefono/{uid}` = { codice,
+ * aggiornato, uid }. Serve solo a farsi trovare: il PC conosce il codice di 8
+ * caratteri, non lo uid, e senza questo documento non saprebbe dove guardare.
+ * Niente dato personale in più: il codice sono le prime 8 cifre dello uid che
+ * il telefono mostra già in «Dati sul PC». merge: true, così il documento non
+ * porta via altro. */
+export async function scriviBiglietto(o) {
+  const x = o || {};
+  if (!x.db || !x.uid) throw new Error("connessione al cloud non pronta");
+  const FV = x.sdk && x.sdk.firestore && x.sdk.firestore.FieldValue;
+  const aggiornato = FV && typeof FV.serverTimestamp === "function" ? FV.serverTimestamp() : new Date();
+  const biglietto = { codice: codiceCorto(x.uid), aggiornato: aggiornato, uid: String(x.uid) };
+  await x.db.collection(COLLEZIONE).doc(String(x.uid)).set(biglietto, { merge: true });
+  return biglietto;
+}
+
+/* Alla prima apertura, se l'app è accoppiata (c'è BD_TELEFONO), il biglietto
+ * si scrive lo stesso: un telefono che non ha ancora salvato niente deve
+ * comunque sapersi trovare. Una volta sola per apertura, e se fallisce non
+ * succede niente: si riprova al primo salvataggio. */
+export function firmaTelefono(o) {
+  const x = o || {};
+  const W = x.finestra || globalThis;
+  const T = W && W.BD_TELEFONO;
+  if (!T || !T.DATI) return Promise.resolve(null);
+  const S = W && W.BD_SYNC;
+  if (!S || typeof S.collega !== "function") return Promise.resolve(null);
+  return S.collega(x.sdk || W.firebase, x.config || W.BD_B)
+    .then((c) => scriviBiglietto({ sdk: x.sdk || W.firebase, db: c.db, uid: c.uid }))
+    .catch(() => null);
+}
+
 /* La colla della schermata: un salvataggio per la pagina del telefono. */
 export function creaSalvataggio(o) {
   const x = o || {};
@@ -240,6 +274,12 @@ export function creaSalvataggio(o) {
         scheda: al.scheda,
         settimana: al.settimana
       });
+      /* Passo 74 — il biglietto: il PC cerca questo telefono dal suo codice.
+       * Se non riesce, la seduta è salvata lo stesso: il biglietto serve solo
+       * a farsi trovare, e non si annulla un allenamento per tre campi. */
+      try {
+        await scriviBiglietto({ sdk: x.sdk || W.firebase, db: c.db, uid: c.uid });
+      } catch (e) { /* si riprova al prossimo salvataggio */ }
       const evento = {
         ok: true,
         codice: String(al.scheda || ""),
@@ -297,10 +337,12 @@ export function salva() {
 }
 
 if (typeof globalThis !== "undefined") {
-  globalThis.BD_SEDUTE = { monta, salva, leggiSeduta, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, stato: () => (corrente ? corrente.stato : null) };
+  globalThis.BD_SEDUTE = { monta, salva, scriviBiglietto, firmaTelefono, leggiSeduta, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, stato: () => (corrente ? corrente.stato : null) };
   /* il quaderno deve ascoltare da subito: le serie si scrivono nella Live,
    * il salvataggio arriva dopo, su un'altra schermata. */
   if (globalThis.document && globalThis.document.addEventListener && globalThis.BD_TELEFONO) {
     try { monta({ documento: globalThis.document, finestra: globalThis }); } catch (e) { /* la schermata resta com'è */ }
+    /* Passo 74: appena l'app si apre, il biglietto per il PC. */
+    try { firmaTelefono({ finestra: globalThis }); } catch (e) { /* si riprova al salvataggio */ }
   }
 }

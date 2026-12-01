@@ -50,6 +50,7 @@ import { esportaProgramma } from "../comune/esporta-esercizi-b.js";
 import { apriConsultabile } from "../comune/vista-programma-consultabile.js";
 import { pianoCopiaProgramma, scriviProgrammaCopiato } from "../comune/salva-come-programma.js";
 import { seduteLogbook } from "../comune/logbook.js";
+import { avviaSeduteTelefono, conTelefono, pittaPillole as pilloleTelefono, ripetiConTelefono } from "./sedute-telefono-pc.js";
 import { renderCurvaForza } from "../comune/vista-curva-forza.js";
 import { montaEditorCatalogo, pubblicaCatalogo, leggiEserciziCustom, documentoConEsercizi } from "../comune/esercizi-custom-b.js";
 import { contaUsi } from "../comune/doppioni-b.js";
@@ -1399,12 +1400,39 @@ export async function avvia(doc, win) {
     /* Il Logbook (passo 3c): le sedute vere dentro la carta del v31, nella
      * stessa forma del seme tolto; niente scritture, controlli spenti. */
     const lb = seduteLogbook(sedutePulite.sedute, { programmi: programmi.programmi || [], schedeV2, oggi: new Date(), escluse: sedutePulite.escluse, infoSedute: { documenti: sedute.documenti, senzaId: sedute.senzaId, duplicati: sedute.duplicati } });
+    /* Passo 74 — le sedute salvate dal telefono entrano qui, accanto a quelle
+     * della zona B, con la pillola 📲 telefono. Se il telefono non ha ancora
+     * risposto non aggiungono niente: la zona B resta la sua. */
+    lb.sedute = conTelefono(lb.sedute).sedute;
     if (win.BD_LB) {
       win.BD_LB_SEED = { fonte: lb.fonte, sedute: lb.sedute };
       win.BD_LB._prende(win.BD_LB_SEED);
       win.BD_LB.tutto();
       const ovSed = doc.getElementById("ov-sed");
       if (ovSed && win.BD_LB.chips) ovSed.innerHTML = win.BD_LB.chips();
+      pilloleTelefono(doc, lb.sedute);
+    }
+    /* Passo 74 — la lettura del telefono parte una volta sola. Quando arriva,
+     * Logbook e Curve si rifanno con le sedute trovate; se non arriva (o il
+     * codice non c'è) non cambia niente e la zona B resta com'era. */
+    if (utente && utente.uid) {
+      avviaSeduteTelefono({
+        documento: doc,
+        finestra: win,
+        sdk: win.firebase,
+        utente: utente,
+        suLettura: () => {
+          const conTel = ripetiConTelefono();
+          if (!conTel || !win.BD_LB) return;
+          win.BD_LB_SEED = { fonte: lb.fonte, sedute: conTel.sedute };
+          win.BD_LB._prende(win.BD_LB_SEED);
+          win.BD_LB.tutto();
+          const ovSed2 = doc.getElementById("ov-sed");
+          if (ovSed2 && win.BD_LB.chips) ovSed2.innerHTML = win.BD_LB.chips();
+          pilloleTelefono(doc, conTel.sedute);
+          if (typeof win.BD_RIDISEGNA_CURVE === "function") win.BD_RIDISEGNA_CURVE(conTel.sedute);
+        }
+      });
     }
     /* L'Archivio (passo 3b): la tabella del v31 con i programmi veri.
      * Passo 42 — «Guarda» apre il programma in sola lettura; il confronto è
@@ -1478,7 +1506,7 @@ export async function avvia(doc, win) {
      * Passo 48 — la pagina rifatta sul mockup ha bisogno anche delle schede
      * (vista atleta) e del nome del programma. Stesse letture di prima: qui
      * non si aggiunge nessun documento letto. */
-    renderCurvaForza(doc, doc.querySelector("#cv-real"), lb.sedute, {
+    const disegnaCurve = (sedute) => renderCurvaForza(doc, doc.querySelector("#cv-real"), sedute, {
       schede: rp.schede,
       programma: rp.profilo && rp.profilo.presente ? nomePulito(rp.profilo.nome) : "",
       settimana: settimanaBlocco && settimanaBlocco.numero ? settimanaBlocco.numero : 0,
@@ -1510,6 +1538,10 @@ export async function avvia(doc, win) {
           });
       })
     });
+    /* Passo 74 — le Curve leggono le stesse sedute del Logbook, telefono
+     * compreso; il disegno si può rifare quando la lettura arriva. */
+    disegnaCurve(lb.sedute);
+    win.BD_RIDISEGNA_CURVE = disegnaCurve;
     /* Passo 49 — la pagina è piena: il fumetto della Diva si riposiziona dopo
      * il disegno (e si chiude se non c'è un posto libero) invece di restare
      * sopra la colonna della Lettura. Il richiamo c'è anche dentro
