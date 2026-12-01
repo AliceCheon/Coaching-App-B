@@ -261,3 +261,7 @@ if (typeof globalThis !== "undefined") {
 /* Passo 64 — la scheda della settimana sul telefono. Il modulo si carica da qui
  * perché la pagina ha un solo <script type="module">: quello di sync.js. */
 import "./prescrizione.js";
+
+/* Passo 73 — la seduta salvata dal telefono (seduteTelefono/{uid}/sedute): stesso
+ * modulo, stessa sessione, nessun secondo accesso. */
+import "./sedute.js";

@@ -297,7 +297,7 @@ ${strip("happy", "Quasi fatta! Salva e dimmi com'è andata.")}
 <div class="hd"><span>In coda (1 esercizio)</span></div>
 <div class="card" style="flex-direction:row;align-items:center;gap:10px;padding:12px"><span class="pill pink" style="padding:4px 8px">${DATI.allenamento.scheda}</span><b style="font-size:13px;flex:1">${DATI.allenamento.esercizio}</b><span style="color:#ff6b8a;font-weight:800">✕</span></div>
 <div class="card"><b style="font-size:13px">📅 Quando hai fatto questo allenamento?</b><input type="datetime-local" class="in" id="allQuando" aria-label="Data e ora dell'allenamento"><div class="sub">Se lo stai compilando in ritardo, correggi data e ora reali dell'allenamento.</div></div>
-<button class="btn" data-vai="feedback">Salva allenamento (1 esercizio)</button>
+<button class="btn" data-seduta-salva data-seduta-dopo="feedback">Salva allenamento (1 esercizio)</button><div class="sub" data-seduta-stato style="text-align:center">La seduta va nel cloud appena tocchi: scheda ${DATI.allenamento.scheda}, settimana ${DATI.allenamento.settimana}, data di oggi.</div>
 <div class="sub" style="text-align:center">I dati in coda restano anche se chiudi l'app</div>
 <button class="btn out" style="border-color:#ffb454;color:#ffb454" data-salva="condividi allenamento">📷 Condividi allenamento</button>`;
 
@@ -866,6 +866,17 @@ function salvaFinto(cosa) {
   toast("💾 " + cosa + ": nella copia del mockup resta qui. Il collegamento ai dati veri è il passo dopo.");
 }
 
+/* --- passo 73: la seduta si salva davvero. Il modulo delle sedute scrive nel
+ * cloud con la sessione di sync.js; se non c'è (le prove del solo mockup), il
+ * tasto resta quello di prima. Dopo un esito ok si va dove portava il tasto. */
+function salvaSedutaVera(tasto) {
+  const M = window.BD_SEDUTE;
+  if (!M || !M.salva) { salvaFinto("salva allenamento"); return; }
+  Promise.resolve(M.salva()).then((esito) => {
+    if (esito && esito.ok && tasto && tasto.dataset.sedutaDopo) vai(tasto.dataset.sedutaDopo);
+  });
+}
+
 function aggiungiSerie(tasto) {
   const bl = tasto.closest(".setblk");
   if (!bl) return;
@@ -951,6 +962,9 @@ function tocco(e) {
     if (window.BD_SYNC && window.BD_SYNC.invia) window.BD_SYNC.invia();
     return;
   }
+
+  const sdVera = t.closest("[data-seduta-salva]");
+  if (sdVera) { salvaSedutaVera(sdVera); return; }
 
   const salva = t.closest("[data-salva]");
   if (salva) { salvaFinto(salva.dataset.salva); return; }
