@@ -179,6 +179,37 @@ export function seduteRecentiDa(elenco, limite) {
     .slice(0, max);
 }
 
+/* Passo 72 — le settimane DAVVERO fatte, per scheda. Una seduta senza
+ * settimana non aggiunge niente: meglio una cella vuota di una indovinata. */
+export const SETTIMANE_MASSIME = 8;
+
+export function settimanaSeduta(s) {
+  const c = corpoSeduta(s);
+  const n = numero(c.week != null ? c.week : (c.plannedWeek != null ? c.plannedWeek : c.actualWeek));
+  if (n == null || n < 1) return null;
+  return Math.min(SETTIMANE_MASSIME, Math.round(n));
+}
+
+export function settimanePerScheda(elenco, massimo) {
+  const max = Number(massimo) > 0 ? Math.round(Number(massimo)) : SETTIMANE_MASSIME;
+  const per = Object.create(null);
+  const codici = [];
+  (Array.isArray(elenco) ? elenco : []).forEach((s) => {
+    const corpo = corpoSeduta(s);
+    const codice = codiceSeduta(corpo);
+    const settimana = settimanaSeduta(s);
+    if (!codice || settimana == null) return;
+    if (!(codice in per)) {
+      per[codice] = [];
+      codici.push(codice);
+    }
+    if (per[codice].indexOf(settimana) < 0 && per[codice].length < max) per[codice].push(settimana);
+  });
+  const out = Object.create(null);
+  codici.forEach((c) => { out[c] = per[c].sort((a, b) => a - b); });
+  return out;
+}
+
 /* Fino a 14 check-in, dal più recente, con i cinque segnali 1-5. Un valore
  * fuori scala resta null e non si conta; un giorno doppio entra una volta. */
 export function storicoDaCheckin(elenco, limite) {
@@ -408,6 +439,8 @@ export function componiNumeri(fonti) {
       scheda: scheda || null,
       settimana: settimana != null && settimana > 0 ? Math.round(settimana) : null,
       settimane: settimane != null && settimane > 0 ? Math.round(settimane) : null,
+      /* Passo 72 — quali settimane hanno una seduta, scheda per scheda. */
+      settimaneFatte: settimanePerScheda(o.sedute),
       perScheda: codici.map((c) => ({ codice: c, sedute: perScheda[c].sedute, volume: perScheda[c].volume || null }))
     };
     if (sedute.length) delete motivi.sedute;

@@ -224,7 +224,19 @@ ${cartaMacro()}
 /* ============================================================================
    2 · WORKOUT · SCHEDE
    ============================================================================ */
-const pgRow = (l) => `<b>${l.codice}</b>${[1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<i class="${i <= l.fatte ? "d" : ""} ${i === l.corrente ? "n" : ""}">S${i}</i>`).join("")}<span>${l.ultima}</span>`;
+/* Passo 72 — la cella si riempie per la SETTIMANA fatta, non per il numero di
+ * sedute. Piena: la settimana è in settimaneFatte (e non è quella in corso).
+ * In corso: è la settimana pubblicata dal PC. Saltata la 3, la 3 resta vuota.
+ * Senza settimaneFatte si torna al conteggio di prima e l'avviso lo dice. */
+function classeCella(i, l, attiva, settimana) {
+  const fatte = Array.isArray(l.settimaneFatte) ? l.settimaneFatte : null;
+  /* La settimana in corso è una sola, ed è quella della scheda attiva. */
+  const inCorso = l.codice === attiva && i === settimana;
+  if (!fatte) return ((i <= l.fatte ? "d " : "") + (inCorso ? "n" : "")).trim();
+  if (inCorso) return "n";
+  return fatte.indexOf(i) >= 0 ? "d" : "";
+}
+const pgRow = (l) => `<b>${l.codice}</b>${[1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<i class="${classeCella(i, l, DATI.allenamento.scheda, DATI.allenamento.settimana).trim()}" data-settimana="${i}">S${i}</i>`).join("")}<span>${l.ultima}</span>`;
 
 function workout() {
   const al = DATI.allenamento;
@@ -293,7 +305,7 @@ ${strip("happy", "Quasi fatta! Salva e dimmi com'è andata.")}
    6 · «COM'È ANDATA?» — la finestra sopra la scheda (come nella tavola)
    ============================================================================ */
 const bgDone = () => `
-<div class="tabs"><div class="on">Schede</div><div data-vai="logbook">Logbook</div></div><div class="greet"><h1 style="font-size:24px">Workout</h1></div><div class="card"><div class="hd" style="padding:0">Progresso</div>${DATI.progresso.slice(0, 3).map((l) => `<div class="pg">${pgRow(Object.assign({}, l, { fatte: l.fatte + (l.codice === "C" ? 1 : 0) }))}</div>`).join("")}</div><div class="chips" data-scelta><div>Scheda A</div><div>Scheda B</div><div class="on">Scheda C</div></div>`;
+<div class="tabs"><div class="on">Schede</div><div data-vai="logbook">Logbook</div></div><div class="greet"><h1 style="font-size:24px">Workout</h1></div><div class="card"><div class="hd" style="padding:0">Progresso</div>${DATI.progresso.slice(0, 3).map((l) => `<div class="pg">${pgRow(Object.assign({}, l, { fatte: l.fatte + (l.codice === "C" ? 1 : 0) }))}</div>`).join("")}${DATI.grigliaAvviso ? '<div class="sub" data-griglia-avviso style="font-size:10px;color:#ffb454;margin-top:6px">griglia non aggiornata: ripubblica dal PC</div>' : ""}</div><div class="chips" data-scelta><div>Scheda A</div><div>Scheda B</div><div class="on">Scheda C</div></div>`;
 
 const feedback = () => bgDone();
 const stratiFeedback = () => `<div class="mo"><div class="modal"><h3>Com'è andata?</h3><div class="sub" style="margin-top:-8px">Feedback facoltativo · puoi saltare.</div>
@@ -675,6 +687,14 @@ function applicaNumeri(n) {
    * veri: prima `corrente` restava 2 (mockup) e la scheda accesa era sempre la
    * C, quindi la pagina diceva S7 in una riga e S2 nella griglia. */
   DATI.progresso.forEach((l) => { l.corrente = DATI.allenamento.settimana; });
+  /* Passo 72 — le settimane fatte, scheda per scheda. Se il PC non le manda
+     (pubblicazione vecchia) la griglia torna al conteggio di prima e lo dice. */
+  const sf = al && al.settimaneFatte && typeof al.settimaneFatte === "object" ? al.settimaneFatte : null;
+  const haSf = !!sf && Object.keys(sf).length > 0;
+  DATI.grigliaAvviso = !haSf;
+  DATI.progresso.forEach((r) => {
+    r.settimaneFatte = haSf && Array.isArray(sf[r.codice]) ? sf[r.codice].slice() : null;
+  });
   if (n.allenamento && Array.isArray(n.allenamento.perScheda)) {
     n.allenamento.perScheda.forEach((x) => {
       const riga = DATI.progresso.filter((l) => l.codice === x.codice)[0];
@@ -948,6 +968,10 @@ window.addEventListener("popstate", daHash);
 daHash();
 aggiornaTema();
 setTimeout(agganciaSync, 0);
+/* Il salvataggio di una seduta avvisa la griglia con questo evento: chi salva
+ * (oggi ancora il mockup, domani il modulo delle sedute) non deve sapere niente
+ * né ridisegnare niente. */
+window.addEventListener("bd-seduta-salvata", (e) => { segnaSedutaSalvata(e && e.detail); });
 caricaNumeri();
 
 /* La presa per chi deve controllare o pilotare la pagina (le guardie, e il
@@ -974,5 +998,22 @@ function chiudiSplash() {
 
 setTimeout(chiudiSplash, SPLASH_MINIMO);
 
-window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, schermate: Object.keys(SCHERME), vista: () => vista,
+/* Passo 72 — dopo una seduta salvata la settimana in corso entra subito nella
+ * griglia, senza aspettare la ripubblicazione dal PC. Se il salvataggio non è
+ * andato (ok !== true) non si aggiunge niente: la griglia non mente. */
+function segnaSedutaSalvata(esito) {
+  const e = esito || {};
+  if (e.ok !== true) return false;
+  const codice = String(e.codice || DATI.allenamento.scheda || "");
+  const settimana = Number(e.settimana || DATI.allenamento.settimana);
+  if (!codice || !(settimana > 0)) return false;
+  const riga = DATI.progresso.filter((r) => r.codice === codice)[0];
+  if (!riga) return false;
+  if (!Array.isArray(riga.settimaneFatte)) riga.settimaneFatte = [];
+  if (riga.settimaneFatte.indexOf(settimana) < 0) riga.settimaneFatte.push(settimana);
+  if (vista === "workout" || vista === "logbook") vai(vista, false);
+  return true;
+}
+
+window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, segnaSedutaSalvata, cellaGriglia: classeCella, schermate: Object.keys(SCHERME), vista: () => vista,
   splash: () => document.getElementById("premiumSplash"), chiudiSplash };
