@@ -326,3 +326,13 @@ test("206.11 i gemelli legacy con nomi diversi cadono, le due sedute vere no", (
   assert.equal(due.pronte.length, 2, "due sedute vere lo stesso giorno restano due");
   assert.deepEqual(due.pronte.map((v) => v.documento.id).sort(), ["a-2026-07-22-B", "a-2026-07-22-B-2"]);
 });
+
+test("206.12 il confronto con B riconosce le sedute scritte in forme diverse", () => {
+  const formaB = { date: "30/11/2026", sessionCode: "A" };
+  const formaVecchia = { d: "2026-11-30", sc: "a" };
+  const formaConOrario = { createdAt: "2026-11-30T17:29:32.876Z", code: "A" };
+  assert.equal(chiavePresenza(formaB), "2026-11-30|A");
+  assert.equal(chiavePresenza({ id: "x", dati: formaVecchia }), "2026-11-30|A");
+  assert.equal(chiavePresenza(formaConOrario), "2026-11-30|A");
+  assert.equal(chiavePresenza({ date: "30/11/2026" }), "", "senza scheda la chiave non esiste");
+});

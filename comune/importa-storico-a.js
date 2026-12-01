@@ -295,8 +295,18 @@ export function sessioniDelFile(file) {
  * ({id, dati}). */
 export function chiavePresenza(voce) {
   const dati = voce && voce.dati && typeof voce.dati === "object" ? voce.dati : (voce || {});
-  const iso = dataInISO(dati.date) || dataInISO(dati.dateInput);
-  const scheda = testo(dati.sessionCode || dati.code).toUpperCase();
+  /* Le sedute in B non hanno tutte la stessa forma: quelle nate in B portano
+   * `date` + `sessionCode`, quelle della vecchia migrazione portano `d` + `sc`
+   * (la forma del v31) e alcuni documenti solo `createdAt`. Se il confronto
+   * guardasse solo `date`/`sessionCode` direbbe «0 già presenti» pur avendo in
+   * casa le stesse sedute, e l'import le raddoppierebbe. */
+  const iso = dataInISO(dati.date)
+    || dataInISO(dati.dateInput)
+    || dataInISO(dati.d)
+    || dataInISO(dati.data)
+    || dataInISO(dati.completedAt)
+    || dataInISO(dati.createdAt);
+  const scheda = testo(dati.sessionCode || dati.code || dati.sc || dati.scheda).toUpperCase();
   if (!iso || !scheda) return "";
   return iso + "|" + scheda;
 }
