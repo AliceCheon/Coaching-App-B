@@ -211,6 +211,9 @@ function volumeInSalita(s) {
 
 function regolaScarica(s) {
   if (!s.sedute.length) return null;
+  /* Passo 71 — è una tendenza: servono 4 notti lette. Con meno non scatta,
+   * invece di leggere due notti qualsiasi come se fossero la storia. */
+  if (s.checkin.length < NOTTI_TENDENZA) return null;
   const basse = nottiBasse(s);
   if (basse.length < 2) return null;
   if (!volumeInSalita(s)) return null;
@@ -316,6 +319,9 @@ function regolaRecord(s) {
 function regolaAderenza(s) {
   const a = s.aderenza;
   if (!a) return null;
+  /* Passo 71 — la settimana si legge con una settimana di check-in: sotto,
+   * il 100% può essere un inizio, non un'abitudine. */
+  if (s.checkin.length < GIORNI_ADERENZA) return null;
   const fatte = numero(a.fatte);
   const previste = numero(a.previste);
   if (fatte == null || previste == null || previste <= 0) return null;
@@ -339,12 +345,46 @@ const REGOLE = Object.freeze([
   { chiave: "aderenza", valuta: regolaAderenza }
 ]);
 
+/* ---------- soglie (passo 71) ------------------------------------------- */
+
+/* Per parlare basta un check-in e una seduta: sotto, il messaggio dei dati
+ * mancanti. Le tendenze invece hanno bisogno della loro storia, e sotto quella
+ * soglia non scattano: meglio il silenzio di una lettura inventata. */
+const SOGLIA_CHECKIN = 1;
+const SOGLIA_SEDUTE = 1;
+const TENDENZA_CHECKIN = 3; /* la mezza riga onesta in fondo al consiglio */
+const NOTTI_TENDENZA = 4;   /* sonno: 2 notti basse su 4 lette */
+const GIORNI_ADERENZA = 7;  /* aderenza: una settimana di check-in */
+
+/* La mezza riga di chi sa di non sapere ancora: dice quanti check-in ha letto
+ * rispetto ai tre che servono per leggere una tendenza. */
+function notaTendenza(s) {
+  if (s.checkin.length >= TENDENZA_CHECKIN) return "";
+  return "tendenza non ancora leggibile: " + s.checkin.length + " check-in su " + TENDENZA_CHECKIN;
+}
+
+/* Il testo più la nota, senza superare i 140: si accorcia la testa, non la nota. */
+function conNota(testo, nota) {
+  const base = String(testo == null ? "" : testo).trim();
+  if (!nota) return limita(base);
+  const spazio = LIMITE_TESTO - nota.length - 1;
+  let testa = base;
+  if (testa.length > spazio) {
+    const tagliato = testa.slice(0, spazio + 1);
+    const ultimoSpazio = tagliato.lastIndexOf(" ");
+    testa = (ultimoSpazio > spazio * 0.6 ? tagliato.slice(0, ultimoSpazio) : testa.slice(0, spazio)).trim();
+  }
+  return limita(testa + " " + nota);
+}
+
 /* ---------- dati insufficienti: un consiglio, nessun numero inventato ------ */
 
 function regolaInsufficiente(s) {
-  const mancanti = Math.max(0, 3 - s.checkin.length);
-  const testo = s.checkin.length < 3
-    ? "Mi servono ancora " + mancanti + (mancanti === 1 ? " check-in" : " check-in") + " per dirti qualcosa di vero: né io né i numeri inventiamo."
+  /* Passo 71 — la soglia è scesa a un check-in: il conteggio resta esatto e
+   * dice cosa manca davvero, non «ancora due» a chi ne ha già uno. */
+  const mancanti = Math.max(0, SOGLIA_CHECKIN - s.checkin.length);
+  const testo = s.checkin.length < SOGLIA_CHECKIN
+    ? "Mi serve almeno 1 check-in per dirti qualcosa di vero: né io né i numeri inventiamo."
     : "Nessuna seduta registrata: senza allenamenti non ho niente da leggere. Rimediamo insieme quando vuoi.";
   return {
     regola: "dati-insufficienti",
@@ -352,7 +392,24 @@ function regolaInsufficiente(s) {
     espressione: "studiosa",
     gravita: "info",
     testo: limita(testo),
-    fonti: ["check-in letti " + s.checkin.length, "sedute lette " + s.sedute.length]
+    fonti: ["check-in letti " + s.checkin.length, "sedute lette " + s.sedute.length],
+    mancanti: mancanti
+  };
+}
+
+/* Quando i dati bastano ma nessuna regola ha qualcosa da dire: la Diva parla
+ * lo stesso e dice cosa ha letto, invece di tacere come se fosse rotta. */
+function regolaTranquilla(s) {
+  const nc = s.checkin.length;
+  const ns = s.sedute.length;
+  return {
+    regola: "tranquilla",
+    chiave: "tranquilla",
+    espressione: "felice",
+    gravita: "info",
+    testo: limita("Ho letto " + nc + " check-in e " + ns + (ns === 1 ? " seduta" : " sedute") +
+      ": nessun segnale che dica di fermarti oggi. Allenati come da scheda."),
+    fonti: ["check-in letti " + nc, "sedute lette " + ns]
   };
 }
 
@@ -381,7 +438,9 @@ export function segnaVisti(elenco, visti, adesso) {
  */
 export function consigli(snapshot) {
   const s = normalizza(snapshot);
-  if (s.checkin.length < 3 || s.sedute.length === 0) return [regolaInsufficiente(s)];
+  /* Passo 71 — basta un check-in e una seduta. Sotto, il messaggio dei dati
+   * mancanti: con zero non c'è niente da leggere, e la Diva lo dice. */
+  if (s.checkin.length < SOGLIA_CHECKIN || s.sedute.length < SOGLIA_SEDUTE) return [regolaInsufficiente(s)];
 
   const trovati = [];
   const giaMessi = Object.create(null);
@@ -395,16 +454,28 @@ export function consigli(snapshot) {
   });
 
   const filtrati = trovati.filter(function (c) { return !ripetuto(c.chiave, s.visti, s.adesso); });
-  if (!filtrati.length) return [];
-  return filtrati.slice(0, 3).map(function (c) {
+  /* Niente da segnalare ma i dati ci sono: un consiglio tranquillo, non il
+   * silenzio. Se erano regole già viste, resta il comportamento di prima. */
+  let scelti = filtrati;
+  if (!trovati.length) scelti = [regolaTranquilla(s)];
+  if (!scelti.length) return [];
+
+  const nota = notaTendenza(s);
+  return scelti.slice(0, 3).map(function (c) {
     const espressione = ESPRESSIONI_DIVA.indexOf(c.espressione) >= 0 ? c.espressione : "felice";
+    const fonti = Array.isArray(c.fonti) && c.fonti.length
+      ? c.fonti.slice()
+      : ["dati letti " + s.checkin.length + " check-in"];
+    /* Le fonti dicono sempre quanti check-in e quante sedute ha usato la Diva. */
+    fonti.push(s.checkin.length + (s.checkin.length === 1 ? " check-in letto" : " check-in letti"));
+    fonti.push(s.sedute.length + (s.sedute.length === 1 ? " seduta letta" : " sedute lette"));
     return {
       regola: c.regola,
       chiave: c.chiave,
       espressione: espressione,
       gravita: c.gravita || "info",
-      testo: limita(c.testo),
-      fonti: Array.isArray(c.fonti) && c.fonti.length ? c.fonti.slice() : ["dati letti " + s.checkin.length + " check-in"]
+      testo: conNota(c.testo, nota),
+      fonti: fonti
     };
   });
 }
@@ -412,7 +483,7 @@ export function consigli(snapshot) {
 /** Quanti check-in mancano perché la Diva possa parlare davvero. */
 export function checkinMancanti(snapshot) {
   const s = normalizza(snapshot);
-  return Math.max(0, 3 - s.checkin.length);
+  return Math.max(0, SOGLIA_CHECKIN - s.checkin.length);
 }
 
 /** Il testo del consiglio dei dati mancanti, senza passare dal resto. */

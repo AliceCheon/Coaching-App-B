@@ -143,21 +143,23 @@ test("204.8b dolore senza esercizi che lo caricano non accende niente", () => {
   assert.deepEqual(conRegola(s, "dolore"), []);
 });
 
-test("204.9 aderenza 100% → carica", () => {
-  const s = base({ aderenza: { fatte: 3, previste: 3 } });
+test("204.9 aderenza 100% → carica (con una settimana di check-in, passo 71)", () => {
+  const settimana = [];
+  for (let g = 23; g <= 29; g += 1) settimana.push(ck("2026-11-" + g));
+  const s = base({ checkin: settimana, aderenza: { fatte: 3, previste: 3 } });
   const trovati = conRegola(s, "aderenza");
   assert.equal(trovati.length, 1);
   assert.equal(trovati[0].espressione, "carica");
 });
 
-test("204.10 dati insufficienti: un consiglio solo, studiosa, e nessun numero inventato", () => {
-  const s = { adesso: ADESSO, checkin: [ck("2026-11-30")], sedute: [seduta("2026-11-29", "Gambe")] };
+test("204.10 dati insufficienti (zero check-in, passo 71): un consiglio solo, studiosa, nessun numero inventato", () => {
+  const s = { adesso: ADESSO, checkin: [], sedute: [seduta("2026-11-29", "Gambe")] };
   const elenco = consigli(s);
   assert.equal(elenco.length, 1);
   assert.equal(elenco[0].espressione, "studiosa");
   assert.match(elenco[0].testo, /check-in/);
-  assert.equal(checkinMancanti(s), 2);
-  assert.match(testoDatiMancanti(s), /ancora 2 check-in/);
+  assert.equal(checkinMancanti(s), 1);
+  assert.match(testoDatiMancanti(s), /almeno 1 check-in/);
   assert.deepEqual(conRegola(s, "record"), []);
 });
 

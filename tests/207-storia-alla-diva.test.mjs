@@ -62,18 +62,18 @@ test("207.1 con 3 check-in veri e una seduta la Diva non dice più «mi servono�
   assert.equal(trovati.length, 0, "non deve più chiedere check-in che ha già");
 });
 
-test("207.2 con 2 check-in lo dice ancora e dice quanti ne mancano", () => {
+test("207.2 con 2 check-in la Diva parla e dice che la tendenza non e' ancora leggibile", () => {
   const numeri = componiNumeri({
     oggi: ADESSO,
     storicoCheckin: [ck("2026-11-28"), ck("2026-11-29")],
     sedute: [seduta("2026-11-29", "A", 60, 8)]
   });
   const snap = snapshotDaNumeri(numeri, ADESSO);
-  assert.equal(checkinMancanti(snap), 1);
+  assert.equal(checkinMancanti(snap), 0, "passo 71: basta un check-in");
   const elenco = consigli(snap);
   assert.equal(elenco.length, 1);
-  assert.equal(elenco[0].regola, "dati-insufficienti");
-  assert.match(elenco[0].testo, /ancora 1 check-in/);
+  assert.notEqual(elenco[0].regola, "dati-insufficienti");
+  assert.match(elenco[0].testo, /tendenza non ancora leggibile: 2 check-in su 3/);
 });
 
 test("207.3 storicoCheckin: massimo 14, dal più recente", () => {
