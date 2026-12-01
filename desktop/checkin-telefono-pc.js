@@ -1,14 +1,10 @@
-/* Barbell Diva B — il PC legge il check-in del telefono (passo 60, sessione dal passo 62).
+/* Barbell Diva B — il PC legge il check-in del telefono (passo 60).
  *
  * Solo lettura, come tutto il resto del PC: nessuna scrittura, nemmeno una
  * riga su Firestore. Il codice del telefono (8 caratteri) si salva in
  * localStorage e si risolve confrontando i primi 8 caratteri degli uid che
  * arrivano da `checkins`: se due telefoni hanno lo stesso prefisso lo si dice
  * e si chiede lo uid intero, invece di scegliere a caso.
- *
- * La sessione NON si tocca: lo spazio di lettura lo decide
- * `sessione-telefono-pc.js` (la tua sessione se c'è, una seconda istanza
- * anonima se non c'è). Qui non c'è nessun signIn.
  *
  * Dove finisce il dato: card del recupero in Dashboard (readiness = energia,
  * sonno = sonno) e riga «Check-in dal telefono: oggi 14:32» in Salute e
@@ -25,10 +21,16 @@ import {
   uidDaCodice,
   ultimoCheckin
 } from "../comune/checkin-telefono.js";
-import { spazioLettura } from "./sessione-telefono-pc.js";
+
+const NOME_APP = "B";
 
 function testoErrore(e) {
   return (e && (e.message || e.code)) || "errore sconosciuto";
+}
+
+function appDiB(sdk, config) {
+  const gia = (sdk.apps || []).filter((a) => a && a.name === NOME_APP)[0];
+  return gia || sdk.initializeApp(config.firebase, NOME_APP);
 }
 
 /* Legge gli ultimi documenti di `checkins`, risolve il codice e prende il più
@@ -43,9 +45,14 @@ export async function leggiDalTelefono(opz) {
   if (!sdk || typeof sdk.initializeApp !== "function") return { stato: "errore", motivo: "SDK Firebase non caricato nella pagina" };
   if (!config || !config.firebase) return { stato: "errore", motivo: "configurazione Firebase mancante" };
 
-  const spazio = await spazioLettura(sdk, config);
-  if (!spazio.ok) return { stato: "errore", motivo: "accesso al cloud non riuscito: " + spazio.motivo };
-  const db = spazio.db;
+  const app = appDiB(sdk, config);
+  const auth = app.auth();
+  const db = app.firestore();
+  try {
+    if (!auth.currentUser) await auth.signInAnonymously();
+  } catch (e) {
+    return { stato: "errore", motivo: "accesso al cloud non riuscito: " + testoErrore(e) };
+  }
   let docs = [];
   try {
     const snap = await db.collection(COLLEZIONE).orderBy("aggiornato", "desc").limit(o.limite || 40).get();
@@ -67,7 +74,7 @@ export async function leggiDalTelefono(opz) {
   if (!scelto.uid) return { stato: "nessun-telefono", motivo: scelto.motivo, documenti: docs.length };
   const ck = ultimoCheckin(docs.filter((d) => d.dato && d.dato.uid === scelto.uid));
   if (!ck) return { stato: "vuoto", motivo: "questo telefono non ha ancora inviato check-in", uid: scelto.uid };
-  return { stato: "letto", checkin: ck, uid: scelto.uid, documento: docs.length, modo: spazio.modo };
+  return { stato: "letto", checkin: ck, uid: scelto.uid, documenti: docs.length };
 }
 
 /* Pittura: due punti, una volta sola. */

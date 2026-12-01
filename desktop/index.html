@@ -4306,9 +4306,7 @@ tr.riga.custom td.nm b,tr.riga.custom td{border-left:2px solid #FF4FA3}
       <input id="st-telefono-campo" type="text" autocomplete="off" spellcheck="false" placeholder="es. ab12cd34" aria-label="Codice del telefono" style="width:100%;box-sizing:border-box;margin:8px 0;padding:9px 11px;border-radius:10px;border:1px solid var(--linea);background:var(--surface2);color:var(--testo);font-family:'JetBrains Mono',monospace;font-size:12px">
       <div class="st-act"><button class="prim" id="st-telefono-salva" type="button">Salva il codice e leggi</button></div>
       <p class="st-nota" id="st-telefono-nota" role="status">Nessun codice: il check-in del telefono non si legge finché non lo incolli.</p>
-      <div class="st-row"><span>Sedute dal telefono</span><b id="st-sedute-n">non lette</b></div>
-      <p class="st-nota" id="st-sedute-nota" role="status">Nessuna seduta dal telefono · non ancora letta.</p>
-      <p>Il codice resta su questo PC (localStorage): nessuna scrittura sul cloud, il PC continua a leggere soltanto. La lettura del telefono ha una sessione sua: la tua resta com&#39;è, e se la lettura non riesce l&#39;app non cambia.</p>
+      <p>Il codice resta su questo PC (localStorage): nessuna scrittura sul cloud, il PC continua a leggere soltanto.</p>
     </div>
     <div class="st-card"><h3>Aspetto</h3>
       <p>Scegli come ti fa stare meglio. La lampadina in alto fa la stessa cosa.</p>
@@ -6724,7 +6722,6 @@ setTimeout(function(){
 #pag-salute-recupero .sr-gauge span{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--fioco)}
 #pag-salute-recupero .sr-gauge i{font-style:normal;font-size:11px;color:var(--muto);text-align:center;line-height:1.6}
 #pag-salute-recupero .sr-idx{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.lb-tel{display:inline-block;margin-left:4px;padding:0 5px;border-radius:999px;background:rgba(201,167,255,.16);border:1px solid rgba(201,167,255,.45);font:700 9px/1.5 'JetBrains Mono',monospace;color:#C9A7FF;letter-spacing:.04em}
 #pag-salute-recupero .sr-i{background:var(--surface2);border:1px solid var(--linea);border-radius:13px;padding:13px 15px;display:flex;flex-direction:column;gap:3px}
 #pag-salute-recupero .sr-i span{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--fioco)}
 #pag-salute-recupero .sr-i b{font-family:'JetBrains Mono',monospace;font-size:22px;color:var(--testo)}
@@ -9223,7 +9220,6 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
     },
     _prende: function(o){
       this.sedute = o.sedute || []; this.journal = o.journal || []; this.fonte = o.fonte || '';
-      if (this._telSedute && this._telSedute.length) this._applicaTelefono();
       this._sincronizza();
     },
     _sincronizza: function(){
@@ -9235,26 +9231,6 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
       } catch (e) {}
     },
     salva: function(){ try { localStorage.setItem(LSKEY, JSON.stringify({v: 1, fonte: this.fonte, sedute: this.sedute, journal: this.journal})); return true; } catch (e) { return false; } },
-    /* Passo 61: le sedute del telefono entrano nel Logbook senza toccare il cloud.
-     * Restano in memoria nel browser e si riapplicano a ogni nuova lettura del PC. */
-    aggiungiTelefono: function(tel, info){
-      this._telSedute = tel || this._telSedute || [];
-      this._telInfo = info || this._telInfo || null;
-      this._applicaTelefono();
-      this.tutto();
-    },
-    _applicaTelefono: function(){
-      var tel = this._telSedute || []; if (!tel.length) return 0;
-      var visti = {}, i;
-      for (i = 0; i < this.sedute.length; i++) visti[sc(this.sedute[i].id)] = true;
-      var tenute = 0;
-      for (i = 0; i < tel.length; i++) {
-        if (visti[sc(tel[i].id)]) continue;
-        visti[sc(tel[i].id)] = true; this.sedute.push(tel[i]); tenute++;
-      }
-      if (tenute) this.sedute.sort(function(a, b){ return dkey(b.d) < dkey(a.d) ? -1 : 1; });
-      return tenute;
-    },
     dimentica: function(){
       try { localStorage.removeItem(LSKEY); } catch (e) {}
       this.sedute = []; this.journal = []; this.fonte = '';
@@ -9392,7 +9368,7 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
         var s = fs[i], serie = 0, vol = 0, sr = 0, k;
         for (k = 0; k < s.ex.length; k++) for (var t = 0; t < s.ex[k].cs.length; t++) { var st = s.ex[k].cs[t]; serie++; if (st[1] != null && st[0] != null) vol += st[0] * st[1]; else sr++; }
         out.push('<tr><td><button type="button" class="lb-link" data-lb="' + sc(s.id) + '">' + sc(s.d) + '</button></td>'
-          + '<td>' + sc(s.sc || s.nm || '—') + (s.tel ? ' <span class="lb-tel">📲 telefono</span>' : '') + '</td><td>' + sc(s.pn || '—') + '</td>'
+          + '<td>' + sc(s.sc || s.nm || '—') + '</td><td>' + sc(s.pn || '—') + '</td>'
           + '<td>' + serie + (sr ? ' <span class="lb-mini">(' + sr + ' senza reps)</span>' : '') + '</td>'
           + '<td>' + (vol ? itn(vol, 0) + ' kg' : '—') + '</td>'
           + '<td>' + (s.jr && s.jr.r != null ? itn(s.jr.r, 0) : '—') + '</td>'
@@ -11603,7 +11579,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b1.13-passo62-telefono-senza-toccare-la-sessione"></script>
+<script src="../app-config-b.js?v=b1.11-passo60-checkin-al-pc"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -11936,9 +11912,8 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b1.12-passo61-seduta-dal-telefono"></script>
-<script type="module" src="./sedute-telefono-pc.js?v=b1.12-passo61-seduta-dal-telefono"></script>
-<script type="module" src="./app-v31.js?v=b1.13-passo62-telefono-senza-toccare-la-sessione"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b1.11-passo60-checkin-al-pc"></script>
+<script type="module" src="./app-v31.js?v=b1.11-passo60-checkin-al-pc"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 </body>
 </html>

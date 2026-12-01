@@ -18,11 +18,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const radice = join(dirname(fileURLToPath(import.meta.url)), "..");
-/* L'unica risorsa remota ammessa è l'SDK compat di Firebase da gstatic (passo
- * 60: il telefono parla col cloud). Le guardie sui remoti guardano la pagina
- * senza quei tag: ogni altro indirizzo resta vietato. */
-const html = readFileSync(join(radice, "mobile", "index.html"), "utf8")
-  .replace(/<script[^>]*gstatic\.com\/firebasejs[^>]*>\s*<\/script>/gi, "");
+const html = readFileSync(join(radice, "mobile", "index.html"), "utf8");
 const codice = readFileSync(join(radice, "mobile", "telefono.js"), "utf8");
 
 function pagina() {
@@ -43,7 +39,7 @@ const testo = (dom) => dom.window.document.getElementById("telefono").textConten
 const TAVOLA = [
   ["casa", "Il tuo spazio"],
   ["workout", "Progresso"],
-  ["live", "Segna le serie vere"],
+  ["live", "Esercizio 1 / 7"],
   ["recupero", "RECUPERO"],
   ["salva", "In coda (1 esercizio)"],
   ["feedback", "Com'è andata?"],
