@@ -268,13 +268,16 @@ textarea.ta{resize:vertical;font-family:inherit;width:100%;box-sizing:border-box
 .toast.on{opacity:1;transform:translateX(-50%) translateY(-8px)}
 
 /* ===== guscio dell'app: una schermata a tutta finestra ===== */
-/* 390×844 è il disegno del mockup; il guscio lo scala su 100dvh e lascia
-   fuori la tacca (viewport-fit=cover + safe-area). Niente cornice, niente
-   barra di stato finta, niente tavola: solo l'app. */
+/* Passo 58: via il 390×844 fisso scalato col transform. Il contenitore prende
+   la misura dello schermo (100% × 100dvh, con la tacca fuori dai padding) e
+   lascia scorrere la schermata; sui telefoni in verticale resta la colonna da
+   430 px al massimo, quindi la resa è quella di prima. Sullo schermo esterno
+   largo le card si allargano e vanno su due colonne (blocco «schermo largo»
+   più sotto). Niente cornice, niente barra di stato finta, niente tavola. */
 html,body{height:100%;overflow:hidden}
 body{min-height:0;padding:0;display:block}
-#cornice{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#telefono{position:relative;width:390px;height:844px;flex:none;transform-origin:50% 50%;background:var(--bg2);display:grid;grid-template-rows:auto 1fr;overflow:hidden;isolation:isolate}
+#cornice{position:fixed;inset:0;display:flex;align-items:stretch;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#telefono{position:relative;width:100%;height:100dvh;max-height:100%;max-width:430px;margin:0 auto;background:var(--bg2);display:grid;grid-template-rows:auto 1fr;overflow:hidden;isolation:isolate}
 #telefono>.screen{min-height:0}
 #strati{position:absolute;inset:0;pointer-events:none;z-index:8}
 #strati .mo{pointer-events:auto}
@@ -285,6 +288,51 @@ body{min-height:0;padding:0;display:block}
    schermo, quindi prende la larghezza della schermata e non 92vw */
 #schermo .xs{width:100%}
 .gone{display:none}
+/* ===== schermo largo (passo 58) ===== */
+/* Lo schermo esterno è largo (948×1048) o largo e basso (800×360): qui le
+   schermate smettono di stare in una colonna sola e riempiono la larghezza,
+   la barra scende a 56 px e le misure si legano a vmin, così da lontano si
+   legge. La splash del passo 57 sta fuori da questo contenitore: non la tocca
+   nessuna di queste regole. */
+@media (min-aspect-ratio:1/1),(min-width:700px),(max-height:480px){
+ #telefono{max-width:none;margin:0}
+ #schermo{display:grid;grid-template-columns:1.1fr .9fr;gap:12px;align-content:start;
+  padding:clamp(14px,2vmin,26px);padding-bottom:calc(56px + clamp(14px,2.4vmin,26px))}
+ #schermo>*{min-width:0}
+ /* le strisce e le teste di sezione prendono tutta la larghezza, come i
+   gruppi di tasti che altrimenti si schiaccerebbero */
+ #schermo>*:where(.tabs,.strip,.weeks,.chips,.seg,.row,.hd,.metrics,.timer,.xs,.foot,.greet){grid-column:1/-1}
+ /* --- Dashboard: saluto e robottina a sinistra, recupero e umore a destra,
+        check-in sotto a tutta larghezza --- */
+ #schermo[data-vista="casa"]>.greet{grid-column:1;grid-row:1;align-self:start}
+ #schermo[data-vista="casa"]>.hero{grid-column:1;grid-row:2}
+ #schermo[data-vista="casa"]>.readiness{grid-column:2;grid-row:1;align-self:start}
+ #schermo[data-vista="casa"]>*:nth-child(4){grid-column:2;grid-row:2}
+ #schermo[data-vista="casa"]>*:nth-child(5){grid-column:1/-1;grid-row:3}
+ /* --- misure: crescono con il lato corto, ma non scendono sotto i valori
+        del telefono, così su 800×360 restano leggibili --- */
+ .card{padding:clamp(14px,1.9vmin,26px);border-radius:clamp(18px,2.6vmin,26px);gap:clamp(8px,1.45vmin,14px)}
+ .ch h2,.ch h3{font-size:clamp(14px,1.7vmin,21px)}
+ .sub{font-size:clamp(11px,1.3vmin,15px);line-height:1.5}
+ .greet h1{font-size:clamp(25px,4.1vmin,42px)}
+ .eyebrow,.metric label{font-size:clamp(9px,1.05vmin,13px)}
+ .ring{width:clamp(70px,9.4vmin,100px);height:clamp(70px,9.4vmin,100px)}
+ .ring span{font-size:clamp(19px,2.8vmin,32px)}
+ .metric b,.tri b{font-size:clamp(19px,2.3vmin,28px)}
+ .big{font-size:clamp(30px,4.3vmin,50px)}
+ .timer .big{font-size:clamp(64px,8.4vmin,104px)}
+ .herobox{min-height:clamp(150px,26vh,240px)}
+ .bot{width:clamp(150px,21vmin,220px)}
+ .btn{padding:clamp(11px,1.5vmin,17px) 14px;font-size:clamp(13px,1.4vmin,17px)}
+ .mo{padding:clamp(14px,3vmin,40px)}
+ .mo .modal{max-width:min(560px,100%);margin:0 auto}
+ /* --- barra in basso: più bassa e con le voci più distanziate --- */
+ .nav{height:56px;padding:4px clamp(10px,4vw,64px);gap:clamp(8px,2vmin,26px)}
+ .nav div{font-size:clamp(9.5px,1.1vmin,12.5px);gap:3px}
+ .nav svg{width:clamp(21px,2.3vmin,26px);height:clamp(21px,2.3vmin,26px)}
+ .top{min-height:clamp(56px,7vmin,84px);padding:6px clamp(12px,2.4vmin,26px)}
+}
+
 /* ===== splash di avvio (passo 57): quella del PC, a tutto schermo ===== */
 /* Il marchio usa Nunito Sans come sul PC, ma il file sta nel repo: nessuna
    richiesta di rete (la pagina vive da sola, anche senza campo). */

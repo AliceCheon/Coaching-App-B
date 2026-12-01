@@ -150,10 +150,17 @@ test("197.09 nessuna cornice: niente tavola, niente barra di stato finta", () =>
   assert.ok(/>09:00</.test(insieme) === false, "è rimasta l'ora finta della barra di stato");
 });
 
-test("197.10 il guscio è 390×844 scalato sullo schermo", () => {
-  assert.match(html, /#telefono\{[^}]*width:390px;height:844px/);
+test("197.10 il guscio è fluido: 100% per 100dvh, niente più 390×844 fissi", () => {
+  /* passo 58: il contenitore prende la misura dello schermo, non si scala
+   * più col transform. In verticale il tetto di 430 px tiene la resa del
+   * telefono identica a prima. */
+  assert.match(html, /#telefono\{[^}]*width:100%;height:100dvh/, "il contenitore non è fluido");
+  assert.match(html, /#telefono\{[^}]*max-width:430px/, "manca il tetto di 430 px della colonna telefono");
   assert.match(html, /#telefono\{[^}]*grid-template-rows:auto 1fr/);
-  assert.match(codice, /Math\.min\(w \/ 390, h \/ 844\)/);
+  assert.ok(!/#telefono\{[^}]*width:390px/.test(html), "è rimasta la larghezza fissa di 390 px");
+  assert.ok(!/height:844px/.test(html), "è rimasta l'altezza fissa di 844 px");
+  assert.ok(!/Math\.min\(w \/ 390/.test(codice), "il modulo scala ancora sul 390×844");
+  assert.ok(!/style\.transform = "scale\(/.test(codice), "il modulo applica ancora una scala al contenitore");
 });
 
 test("197.11 i valori d'esempio stanno in cima al JS, in un oggetto dichiarato", () => {
@@ -235,4 +242,39 @@ test("197.17 la splash non torna cambiando schermata", async () => {
   dom.window.BD_TELEFONO.vai("casa", false);
   assert.equal(d.getElementById("premiumSplash"), null, "la splash è ricomparsa navigando");
   assert.ok(!d.body.textContent.includes("Loading your empire"), "la scritta della splash resta nella pagina");
+});
+
+/* --- passo 58: lo schermo esterno largo, due colonne ---------------------- */
+test("197.18 lo schermo largo apre il layout a due colonne", () => {
+  assert.match(html, /@media \(min-aspect-ratio:1\/1\),\(min-width:700px\),\(max-height:480px\)/, "manca la media query dello schermo largo");
+  assert.match(html, /#schermo\{display:grid;grid-template-columns:1\.1fr \.9fr;gap:12px/, "le card non passano su due colonne");
+  assert.match(html, /#telefono\{max-width:none;margin:0\}/, "sullo schermo largo il tetto di 430 px resta: farebbe le bande");
+  assert.match(html, /#schermo>\*\{min-width:0\}/, "senza min-width:0 le card larghe sfondano la colonna");
+});
+
+test("197.19 in largo la Dashboard mette il recupero a destra e il check-in sotto", () => {
+  assert.match(html, /#schermo\[data-vista="casa"\]>\.greet\{grid-column:1;grid-row:1/, "il saluto non è in prima colonna");
+  assert.match(html, /#schermo\[data-vista="casa"\]>\.readiness\{grid-column:2;grid-row:1/, "il recupero non è in seconda colonna");
+  assert.match(html, /#schermo\[data-vista="casa"\]>\*:nth-child\(4\)\{grid-column:2;grid-row:2\}/, "«Come ti senti oggi?» non sta sotto il recupero");
+  assert.match(html, /#schermo\[data-vista="casa"\]>\*:nth-child\(5\)\{grid-column:1\/-1;grid-row:3\}/, "il check-in non prende tutta la larghezza");
+  const dom = pagina();
+  const d = dom.window.document;
+  assert.equal(d.getElementById("schermo").dataset.vista, "casa", "la schermata non dice quale è: le regole della Dashboard non si agganciano");
+  dom.window.BD_TELEFONO.vai("workout", false);
+  assert.equal(d.getElementById("schermo").dataset.vista, "workout", "cambiando schermata l'etichetta non si aggiorna");
+});
+
+test("197.20 la barra in basso scende a 56 px e le voci si distanziano", () => {
+  assert.match(html, /\.nav\{height:56px;padding:4px clamp\(/, "la barra in largo non è da 56 px");
+  assert.match(html, /\.nav\{height:56px;[^}]*gap:clamp\(/, "le cinque voci non si distanziano");
+  assert.match(html, /#schermo\{[^}]*padding-bottom:calc\(56px \+ clamp\(/, "lo schermo non lascia lo spazio della barra bassa");
+  assert.match(html, /\.screen\{overflow-y:auto/, "la schermata non scorre più in verticale");
+});
+
+test("197.21 le misure crescono con lo schermo, senza scendere sotto il telefono", () => {
+  assert.match(html, /\.greet h1\{font-size:clamp\(25px,4\.1vmin,42px\)\}/, "il titolo non si misura sul lato corto");
+  assert.match(html, /\.ring span\{font-size:clamp\(19px,2\.8vmin,32px\)\}/, "il numero del cerchio non cresce");
+  assert.match(html, /\.card\{padding:clamp\(14px,1\.9vmin,26px\)/, "i padding delle card non crescono");
+  assert.match(html, /\.timer \.big\{font-size:clamp\(64px,8\.4vmin,104px\)\}/, "il cronometro resta piccolo sullo schermo esterno");
+  assert.ok(!/https?:\/\//.test(html.slice(html.indexOf("@media (min-aspect-ratio"))), "il blocco largo tira dentro una risorsa remota");
 });

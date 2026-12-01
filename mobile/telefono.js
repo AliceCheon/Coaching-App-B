@@ -583,6 +583,7 @@ function vai(id, conStoria = true) {
   vista = SCHERME[id] ? id : "casa";
   const schermo = document.getElementById("schermo");
   schermo.innerHTML = s.html();
+  schermo.dataset.vista = vista;
   document.getElementById("barra").innerHTML = barra(s.nav);
   document.getElementById("strati").innerHTML = s.strati ? s.strati() : "";
   schermo.scrollTop = 0;
@@ -727,25 +728,15 @@ function tocco(e) {
   if (salva) { salvaFinto(salva.dataset.salva); return; }
 }
 
-/* --- il guscio: 390×844 scalati sullo schermo, tacca rispettata ---------- */
-function adatta() {
-  const c = document.getElementById("cornice");
-  const tel = document.getElementById("telefono");
-  if (!c || !tel) return;
-  const cs = getComputedStyle(c);
-  const w = c.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
-  const h = c.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
-  const s = Math.min(w / 390, h / 844);
-  tel.style.transform = "scale(" + (s > 0 ? s : 1) + ")";
-}
-
+/* --- il guscio (passo 58): niente più scala fissa.
+ * Il contenitore è fluido (100% × 100dvh, tacca fuori dai padding) e le
+ * misure le decide il CSS: colonna su telefono, due colonne sullo schermo
+ * largo. Qui non c'è più nessun transform da ricalcolare al resize. */
 /* --- avvio --------------------------------------------------------------- */
 document.getElementById("testata").innerHTML = testata();
 document.addEventListener("click", tocco);
 window.addEventListener("hashchange", daHash);
-window.addEventListener("resize", adatta);
 window.addEventListener("popstate", daHash);
-adatta();
 daHash();
 aggiornaTema();
 
