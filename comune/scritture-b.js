@@ -125,6 +125,13 @@ export function scriviFotografia(db, uid, dati) {
   return radiceB(db, uid).set(dati || {});
 }
 
+/* Passo 68 — l'«Annulla import» toglie SOLO le sedute copiate dallo storico di
+ * A (id che comincia per «a-»). La cancellazione sta qui, come ogni altra
+ * scrittura della zona B: la pagina chiama questa funzione, non il database. */
+export function eliminaSeduta(db, uid, id) {
+  return riferimentoB(db, uid, SOTTO_B.sedute, id).delete();
+}
+
 /* ---------- Letture della zona B (per il confronto finale) ---------- */
 
 export function leggiZonaB(db, uid, sottoraccolta) {

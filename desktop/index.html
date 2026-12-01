@@ -4318,6 +4318,25 @@ tr.riga.custom td.nm b,tr.riga.custom td{border-left:2px solid #FF4FA3}
       <p class="st-nota" id="st-prescrivi-nota" role="status">Aspetto la scheda del programma…</p>
       <p>Il codice resta su questo PC (localStorage): nessuna scrittura sul cloud, il PC continua a leggere soltanto. Se la sessione su questo PC è anonima la card lo dice e non legge: il tasto qui sopra esce, e al rientro con Google la lettura riparte.</p>
     </div>
+    <div class="st-card"><h3>Storico da Barbell Diva A</h3>
+      <p>Gli allenamenti che hai già fatto in Barbell Diva A, portati qui come <b>sedute</b>. Il file si legge in questa pagina: non va su internet, e niente si scrive finché non premi il tasto. Si tocca solo la raccolta delle sedute: programmi, schede, check-in e prescrizioni restano come sono.</p>
+      <div class="st-row"><span>Account che scrive</span><b id="st-a-account" data-esito="attesa">aspetto la sessione</b></div>
+      <input id="st-a-file" type="file" accept="application/json,.json" aria-label="File di backup di Barbell Diva A" style="width:100%;box-sizing:border-box;margin:8px 0;padding:9px 11px;border-radius:10px;border:1px solid var(--linea);background:var(--surface2);color:var(--testo);font-size:12px">
+      <p class="st-nota" id="st-a-nota" role="status">Scegli il file di backup di A: prima di scrivere vedi la prova a vuoto.</p>
+      <div id="st-a-prova" hidden>
+        <div class="st-row"><span>Sedute nel file</span><b id="st-a-file-n">—</b></div>
+        <div class="st-row"><span>Doppioni interni scartati</span><b id="st-a-dup">—</b></div>
+        <div class="st-row"><span>Già presenti in B</span><b id="st-a-pres">—</b></div>
+        <div class="st-row"><span>Da importare</span><b id="st-a-daimp">—</b></div>
+        <div class="st-row"><span>Prima / ultima seduta</span><b id="st-a-date">—</b></div>
+      </div>
+      <div class="st-act"><button class="prim" id="st-a-importa" type="button" disabled>Importa</button>
+        <button id="st-a-esporta" type="button">Esporta le sedute attuali di B</button></div>
+      <p class="st-nota" id="st-a-contatore" role="status" hidden></p>
+      <p class="st-nota" id="st-a-nota-import" role="status" hidden></p>
+      <div class="st-act"><button id="st-a-annulla" type="button">Annulla import (toglie solo le sedute a-…)</button></div>
+      <p>Un doppione interno si riconosce da data e scheda e dagli stessi esercizi: resta la prima copia. Le sedute importate hanno l'id che comincia per <code>a-</code>: così si riconoscono, e «Annulla import» tocca solo quelle.</p>
+    </div>
     <div class="st-card"><h3>Aspetto</h3>
       <p>Scegli come ti fa stare meglio. La lampadina in alto fa la stessa cosa.</p>
       <div class="st-row"><span>Tema</span><b id="st-tema-ora">scuro</b></div>
@@ -11568,7 +11587,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b1.19-passo67-diva-flottante"></script>
+<script src="../app-config-b.js?v=b1.20-passo68-importa-storico"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -11903,8 +11922,9 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 </script>
 <script type="module" src="./checkin-telefono-pc.js?v=b1.11-passo60-checkin-al-pc"></script>
 <script type="module" src="./prescrivi-telefono.js?v=b1.11-passo60-checkin-al-pc"></script>
-<script type="module" src="./app-v31.js?v=b1.19-passo67-diva-flottante"></script>
-<script type="module" src="./diva-pc.js?v=b1.19-passo67-diva-flottante"></script>
+<script type="module" src="./app-v31.js?v=b1.20-passo68-importa-storico"></script>
+<script type="module" src="./diva-pc.js?v=b1.20-passo68-importa-storico"></script>
+<script type="module" src="./importa-storico-a.js?v=b1.20-passo68-importa-storico"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 </body>
 </html>
