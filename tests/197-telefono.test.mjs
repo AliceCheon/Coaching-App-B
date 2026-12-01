@@ -182,3 +182,57 @@ test("197.13 i tasti di scrittura non fingono un salvataggio riuscito", () => {
   assert.ok(!/localStorage/.test(codice), "la copia del mockup non deve scrivere nel telefono");
   assert.ok(!/getDocs|firebase\.|app-config-b\.js.*firebase/i.test(codice), "nessuna lettura Firestore in questo passo");
 });
+
+/* --- passo 57: la splash di apertura, quella del PC, anche sul telefono ---- */
+test("197.14 la splash è quella del PC, con i suoi testi", () => {
+  const dom = pagina();
+  const d = dom.window.document;
+  const sp = d.getElementById("premiumSplash");
+  assert.ok(sp, "manca la splash di avvio");
+  const card = sp.textContent.replace(/\s+/g, " ").trim();
+  assert.ok(card.includes("BD"), "manca il monogramma BD");
+  assert.ok(card.includes("BARBELL DIVA"), "manca il titolo del PC");
+  assert.ok(card.includes("Lift. Slay. Repeat."), "manca il sottotitolo del PC");
+  assert.ok(card.includes("Loading your empire…"), "manca la riga di caricamento del PC");
+  assert.ok(sp.querySelector(".premium-loader"), "manca la barra che si riempie");
+  assert.equal(sp.getAttribute("role"), "status", "la splash non è annunciata come stato");
+  assert.equal(sp.getAttribute("aria-live"), "polite");
+  assert.equal(sp.getAttribute("aria-hidden"), null, "da visibile non deve essere nascosta ai lettori di schermo");
+  assert.equal(sp.querySelector(".premium-monogram").getAttribute("aria-hidden"), "true", "il monogramma è decorativo e va nascosto");
+  assert.equal(sp.querySelector(".premium-loader").getAttribute("aria-hidden"), "true", "la barra è decorativa e va nascosta");
+});
+
+test("197.15 la splash copre tutto lo schermo e il monogramma si adatta", () => {
+  assert.match(html, /#premiumSplash\{[^}]*position:fixed;inset:0/, "la splash non è a tutto schermo");
+  assert.ok(html.indexOf('id="premiumSplash"') > html.indexOf('id="cornice"'), "la splash sta dentro la cornice: verrebbe scalata e lascerebbe bande");
+  assert.match(html, /\.premium-monogram\{[^}]*width:clamp\(68px,18vmin,190px\)/, "il monogramma non si misura sul lato corto");
+  assert.match(html, /\.premium-monogram\{[^}]*font-size:clamp\(/, "la scritta BD non si adatta");
+  assert.match(html, /prefers-reduced-motion:reduce/, "manca la variante senza movimento");
+  assert.ok(!/https?:\/\//.test(html.slice(html.indexOf("premium") , html.indexOf("premium") + 4000)), "la splash tira dentro una risorsa remota");
+});
+
+test("197.16 la splash sparisce da sola dopo l'avvio, con la sua dissolvenza", async () => {
+  const dom = pagina();
+  const d = dom.window.document;
+  assert.ok(d.getElementById("premiumSplash"), "la splash non c'è all'apertura");
+  await new Promise((r) => setTimeout(r, 950));
+  const ancora = d.getElementById("premiumSplash");
+  assert.ok(ancora, "la splash è sparita prima dei 900 ms minimi");
+  assert.ok(ancora.classList.contains("is-hidden"), "manca la classe della dissolvenza");
+  assert.equal(ancora.getAttribute("aria-hidden"), "true", "mentre svanisce non è nascosta ai lettori di schermo");
+  await new Promise((r) => setTimeout(r, 400));
+  assert.equal(d.getElementById("premiumSplash"), null, "dopo la dissolvenza la splash resta nel DOM");
+  assert.match(codice, /const SPLASH_MINIMO = 900;/);
+  assert.match(codice, /const SPLASH_DISSOLVENZA = 300;/);
+});
+
+test("197.17 la splash non torna cambiando schermata", async () => {
+  const dom = pagina();
+  const d = dom.window.document;
+  await new Promise((r) => setTimeout(r, 1300));
+  assert.equal(d.getElementById("premiumSplash"), null);
+  dom.window.BD_TELEFONO.vai("corpo", false);
+  dom.window.BD_TELEFONO.vai("casa", false);
+  assert.equal(d.getElementById("premiumSplash"), null, "la splash è ricomparsa navigando");
+  assert.ok(!d.body.textContent.includes("Loading your empire"), "la scritta della splash resta nella pagina");
+});

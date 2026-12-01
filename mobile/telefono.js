@@ -751,4 +751,27 @@ aggiornaTema();
 
 /* La presa per chi deve controllare o pilotare la pagina (le guardie, e il
  * passo che collegherà i dati veri): schermate, DATI e il giro delle viste. */
-window.BD_TELEFONO = { DATI, vai, schermate: Object.keys(SCHERME), vista: () => vista };
+/* --- splash di avvio (passo 57) ------------------------------------------
+ * È la splash del PC portata qui: si vede quando apri l'app e svanisce da
+ * sola appena la schermata è pronta. Almeno 900 ms perché si veda, poi 300 ms
+ * di dissolvenza (la stessa transizione del PC, solo con questo tempo). Chi ha
+ * chiesto meno movimento la vede comparire e sparire senza dissolvenza.
+ * Tolta dal DOM non torna: cambiare schermata non la rimette in scena. */
+const SPLASH_MINIMO = 900;
+const SPLASH_DISSOLVENZA = 300;
+
+function chiudiSplash() {
+  const sp = document.getElementById("premiumSplash");
+  if (!sp || sp.classList.contains("is-hidden")) return;
+  const menoMovimento = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  sp.classList.add("is-hidden");
+  sp.setAttribute("aria-hidden", "true");
+  const via = () => { if (sp.parentNode) sp.parentNode.removeChild(sp); };
+  if (menoMovimento) via();
+  else setTimeout(via, SPLASH_DISSOLVENZA);
+}
+
+setTimeout(chiudiSplash, SPLASH_MINIMO);
+
+window.BD_TELEFONO = { DATI, vai, schermate: Object.keys(SCHERME), vista: () => vista,
+  splash: () => document.getElementById("premiumSplash"), chiudiSplash };

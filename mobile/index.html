@@ -285,6 +285,40 @@ body{min-height:0;padding:0;display:block}
    schermo, quindi prende la larghezza della schermata e non 92vw */
 #schermo .xs{width:100%}
 .gone{display:none}
+/* ===== splash di avvio (passo 57): quella del PC, a tutto schermo ===== */
+/* Il marchio usa Nunito Sans come sul PC, ma il file sta nel repo: nessuna
+   richiesta di rete (la pagina vive da sola, anche senza campo). */
+@font-face{font-family:"Nunito Sans";src:url("../comune/font/nunito-sans-latin.woff2") format("woff2");font-weight:200 1000;font-display:swap}
+#premiumSplash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;
+ padding:clamp(16px,4vmin,48px);
+ background:radial-gradient(circle at 25% 20%,rgba(255,79,163,.28),transparent 36%),radial-gradient(circle at 80% 75%,rgba(168,85,247,.34),transparent 40%),#120c1a;
+ color:#fff7fc;transition:opacity 300ms cubic-bezier(.2,.8,.2,1),visibility 300ms cubic-bezier(.2,.8,.2,1)}
+#premiumSplash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.premium-splash-card{margin:auto;text-align:center;padding:clamp(26px,5vmin,54px);width:min(86vw,calc(60vmin + 130px));
+ min-width:min(86vw,350px);max-width:min(92vw,560px);
+ border:1px solid rgba(255,255,255,.18);border-radius:clamp(22px,3.4vmin,34px);background:rgba(32,18,47,.62);
+ box-shadow:0 22px 64px rgba(18,8,30,.34);backdrop-filter:blur(18px);
+ font-family:"Nunito Sans",Inter,ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif}
+.premium-monogram{width:clamp(68px,18vmin,190px);height:clamp(68px,18vmin,190px);margin:0 auto clamp(16px,2.6vmin,28px);
+ display:grid;place-items:center;border-radius:clamp(23px,6vmin,62px);
+ background:linear-gradient(135deg,#ff4fa3,#a855f7);box-shadow:0 12px 35px rgba(255,79,163,.34);
+ font-weight:1000;font-size:clamp(1.35rem,6.4vmin,4.2rem);letter-spacing:-.02em;line-height:1;color:#fff7fc;
+ animation:premiumFloat 2.4s cubic-bezier(.2,.8,.2,1) infinite alternate}
+#premiumSplash h2{margin:0;letter-spacing:.12em;font-size:clamp(1.25rem,3.4vmin,2.1rem);font-weight:800}
+#premiumSplash p{color:#decdea;margin:clamp(7px,1.2vmin,12px) 0 clamp(16px,2.6vmin,24px);font-size:clamp(.95rem,2.2vmin,1.3rem)}
+#premiumSplash small{color:rgba(255,247,252,.78);display:block;margin-bottom:clamp(10px,1.6vmin,16px);font-size:clamp(.8rem,1.7vmin,1rem);letter-spacing:.02em}
+.premium-loader{height:clamp(4px,.9vmin,9px);border-radius:99px;overflow:hidden;background:rgba(255,255,255,.13)}
+.premium-loader::after{content:"";display:block;height:100%;width:42%;border-radius:inherit;
+ background:linear-gradient(90deg,#ffb8dc,#a855f7);animation:premiumShimmer 1.1s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes premiumFloat{to{transform:translateY(-5px) rotate(2deg)}}
+@keyframes premiumShimmer{from{transform:translateX(-115%)}to{transform:translateX(255%)}}
+/* chi ha chiesto meno movimento non vede dissolvenza né rimbalzi: la splash
+   compare e sparisce e basta */
+@media (prefers-reduced-motion:reduce){
+ #premiumSplash{transition:none}
+ .premium-monogram{animation:none}
+ .premium-loader::after{animation:none;width:100%}
+}
 </style>
 </head>
 <body data-theme="dark">
@@ -294,6 +328,9 @@ body{min-height:0;padding:0;display:block}
   <div id="barra" class="nav"></div>
   <div id="strati"></div>
 </div></div>
+<!-- Splash di avvio (passo 57): la stessa del PC, qui a tutto schermo
+     (barra in basso compresa). Sparisce da sola quando la schermata è pronta. -->
+<div id="premiumSplash" role="status" aria-live="polite"><div class="premium-splash-card"><div class="premium-monogram" aria-hidden="true">BD</div><h2>BARBELL DIVA</h2><p>Lift. Slay. Repeat.</p><small>Loading your empire…</small><div class="premium-loader" aria-hidden="true"></div></div></div>
 <script src="../app-config-b.js"></script>
 <script type="module" src="./telefono.js"></script>
 </body>
