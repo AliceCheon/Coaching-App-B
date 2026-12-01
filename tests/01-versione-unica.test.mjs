@@ -34,3 +34,13 @@ test("lo script di bump esiste e punta alla fonte unica", () => {
   const sh = readFileSync(join(radice, "scripts", "bump-b.sh"), "utf8");
   assert.ok(sh.includes("app-config-b.js"));
 });
+
+test("ogni modulo locale della pagina porta la build corrente (niente cache vecchia)", () => {
+  const html = readFileSync(join(radice, "desktop", "index.html"), "utf8");
+  const build = (config.split('\n').filter((r) => r.trim().indexOf("build:") === 0)[0] || "").split('"')[1] || "";
+  const trovate = html.match(/<script[^>]*src="\.\/[^"?]+\.js\?v=([^"]*)"/g) || [];
+  assert.ok(trovate.length >= 5, "attesi i moduli locali versionati, trovati " + trovate.length);
+  trovate.forEach((tag) => {
+    assert.ok(tag.includes("?v=" + build), "modulo con versione vecchia: " + tag);
+  });
+});

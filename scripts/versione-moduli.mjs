@@ -44,6 +44,15 @@ const dopo = prima
   .replace(/(<script[^>]*type="module"[^>]*src="\.\/app-v31\.js)(\?v=[^"]*)?(["'])/g, (tutto, inizio, vecchio, fine) => {
     quanti += 1;
     return inizio + "?v=" + build + fine;
+  })
+  /* Passo 69 — OGNI modulo locale della pagina, non solo l'ingresso: con
+   * `?v=` fermo a una build vecchia il browser teneva in cache
+   * `importa-storico-a.js` e `diva-pc.js`, e le correzioni pubblicate non
+   * arrivavano mai (tre build di fila con gli stessi sintomi). */
+  .replace(/(<script[^>]*src="\.\/[^"?]+\.js)(\?v=[^"]*)?(["'])/g, (tutto, inizio, vecchio, fine) => {
+    if (/app-v31\.js$/.test(inizio)) return tutto;
+    quanti += 1;
+    return inizio + "?v=" + build + fine;
   });
 if (quanti < 2) {
   console.error("in desktop/index.html non ho trovato i due tag da versionare");
