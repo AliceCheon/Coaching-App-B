@@ -40,6 +40,20 @@ function pagina() {
   return dom;
 }
 
+/* Passo 77: il mockup con i due blocchi non c'è più. Il banco della prova se li
+ * disegna da sé, con i nomi vecchi: qui si prova il salvataggio, non la Live. */
+function disegnaBlocchi(dom) {
+  const piazza = dom.window.document.querySelector("[data-live-scheda]");
+  if (!piazza) return;
+  const righe = [1, 2, 3].map((n) => '<div class="sr"><span>S' + n + '</span>' +
+    '<input type="text" class="in" data-ls="kg" placeholder="kg">' +
+    '<span>×</span>' +
+    '<input type="text" class="in" data-ls="rip" placeholder="reps"></div>').join("");
+  piazza.innerHTML = '<div class="card"><b>Segna quello che fai</b>' +
+    '<div class="setblk" data-blocco="top_set"><h4>Top Set</h4><small>prova</small>' + righe + '</div>' +
+    '<div class="setblk b" data-blocco="back_off"><h4>Back Off</h4><small>prova</small>' + righe + '</div></div>';
+}
+
 /* Scrive kg e rip nella serie n del blocco (0 = Top Set, 1 = Back Off) e fa
  * partire l'evento come farebbe la tastiera. */
 function scrivi(dom, blocco, n, kg, rip) {
@@ -94,6 +108,7 @@ test("210.1 con la Live compilata il documento ha data, scheda, settimana ed ese
   const dom = pagina();
   const C = salvatore(dom, cloud());
   dom.window.BD_TELEFONO.vai("live", false);
+  disegnaBlocchi(dom);
   scrivi(dom, 0, 1, "62,5", "10");
   scrivi(dom, 1, 1, "55", "12");
 
@@ -133,11 +148,13 @@ test("210.3 due salvataggi lo stesso giorno non duplicano (merge, stesso id)", a
   const C = salvatore(dom, c);
 
   dom.window.BD_TELEFONO.vai("live", false);
+  disegnaBlocchi(dom);
   scrivi(dom, 0, 1, "60", "10");
   const primo = await C.salva();
   assert.equal(primo.ok, true);
 
   dom.window.BD_TELEFONO.vai("live", false);
+  disegnaBlocchi(dom);
   scrivi(dom, 0, 1, "65", "8");
   const secondo = await C.salva();
   assert.equal(secondo.ok, true);
@@ -154,6 +171,7 @@ test("210.4 il salvataggio fallito dice il motivo e non muove la griglia", async
   const c = cloud();
   const C = salvatore(dom, c, async () => { throw new Error("permesso negato dalle regole"); });
   dom.window.BD_TELEFONO.vai("live", false);
+  disegnaBlocchi(dom);
   scrivi(dom, 0, 1, "60", "10");
   dom.window.BD_TELEFONO.vai("salva", false); /* la Live si ridisegna: i numeri restano nel quaderno */
 
@@ -174,6 +192,7 @@ test("210.5 l'evento bd-seduta-salvata parte solo con esito ok e la griglia pren
   dom.window.addEventListener("bd-seduta-salvata", (e) => ricevuti.push(e.detail));
 
   dom.window.BD_TELEFONO.vai("live", false);
+  disegnaBlocchi(dom);
   scrivi(dom, 0, 1, "60", "10");
   await C.salva();
   assert.equal(ricevuti.length, 1, "un evento con il salvataggio riuscito");
@@ -208,6 +227,7 @@ test("210.6 il percorso è esattamente seduteTelefono/{uid}/sedute/{giorno-sched
   const c = cloud();
   const C = salvatore(dom, c);
   dom.window.BD_TELEFONO.vai("live", false);
+  disegnaBlocchi(dom);
   scrivi(dom, 0, 1, "60", "10");
   await C.salva();
   assert.equal(c.chiamate[0].percorso, "seduteTelefono/uid-prova-1234/sedute/2026-12-01-C");
@@ -219,6 +239,7 @@ test("210.7 passando alla schermata «Salva» le serie scritte nella Live restan
   const c = cloud();
   const C = salvatore(dom, c);
   dom.window.BD_TELEFONO.vai("live", false);
+  disegnaBlocchi(dom);
   scrivi(dom, 0, 1, "70", "6");
   scrivi(dom, 1, 1, "60", "8");
   dom.window.BD_TELEFONO.vai("salva", false);

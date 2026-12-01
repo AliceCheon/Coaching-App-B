@@ -109,36 +109,7 @@ export function htmlPrescrizione(esito, opz) {
   return '<div class="card"><div class="ch"><b style="font-size:15px">📋 scheda della settimana</b>' +
     '<span class="pill pink">' + String(d.scheda || NON) + ' · S' + String(d.settimana || NON) + '</span></div>' +
     avviso + elenco +
-    '<button class="btn sec" data-sulla-scheda type="button">Sulla scheda</button>' +
     '<div class="sub">Tocca un esercizio per portarlo in Live: i numeri sono quelli della scheda, tu cambi solo quello che fai.</div></div>';
-}
-
-/* Il tasto «Sulla scheda»: porta i numeri prescritti nel blocco dell'esercizio
- * in cima, uno per serie. Non cancella quello che hai già scritto: lo sostituisce
- * solo dove il prescritto dice un numero. */
-export function sullaScheda(doc, riga) {
-  if (!doc || !riga) return { ok: false, motivo: "nessun esercizio" };
-  const blocco = doc.querySelector(".setblk");
-  if (!blocco) return { ok: false, motivo: "la Live non ha un blocco serie" };
-  const serie = Math.max(1, Math.min(10, parseInt(String(riga.serie), 10) || 1));
-  const kg = String(riga.kg == null ? "" : riga.kg).trim();
-  const rip = String(riga.ripetizioni == null ? "" : riga.ripetizioni).trim();
-  let righe = Array.from(blocco.querySelectorAll(".sr"));
-  while (righe.length < serie) {
-    const nuova = righe[righe.length - 1].cloneNode(true);
-    nuova.querySelectorAll("input").forEach((i) => { i.value = ""; });
-    const numero = nuova.querySelector("span");
-    if (numero) numero.textContent = "S" + (righe.length + 1);
-    blocco.insertBefore(nuova, righe[righe.length - 1].nextSibling);
-    righe.push(nuova);
-  }
-  righe.forEach((r, i) => {
-    const ikg = r.querySelector('[data-ls="kg"]');
-    const irip = r.querySelector('[data-ls="rip"]');
-    if (ikg && kg) ikg.value = kg;
-    if (irip && rip && i < serie) irip.value = rip;
-  });
-  return { ok: true, serie, kg, rip };
 }
 
 /* Il montaggio: aggancia cloud e codice, disegna la card, collega i tasti.
@@ -168,18 +139,6 @@ export async function monta(opz) {
         const t = testoFatto(fattoDaSchermo(doc), r);
         cella.textContent = t;
       });
-      const tasto = piazza.querySelector("[data-sulla-scheda]");
-      if (tasto) {
-        tasto.addEventListener("click", () => {
-          const n = ((win.BD_TELEFONO && win.BD_TELEFONO.stato) ? win.BD_TELEFONO.stato.esercizio : 1) - 1;
-          const riga = righe[Math.max(0, Math.min(righe.length - 1, n))];
-          const f = sullaScheda(doc, riga);
-          if (f.ok) {
-            const cella = piazza.querySelector('[data-prescr-fatto="' + Math.max(0, Math.min(righe.length - 1, n)) + '"]');
-            if (cella) cella.textContent = testoFatto(fattoDaSchermo(doc), riga);
-          }
-        });
-      }
       piazza.querySelectorAll("[data-prescr-esercizio]").forEach((nodo) => {
         nodo.addEventListener("click", () => {
           const i = Number(nodo.getAttribute("data-prescr-esercizio"));
@@ -252,5 +211,5 @@ export async function caricaNumeri(opz) {
 }
 
 if (typeof window !== "undefined") {
-  window.BD_PRESCRIZIONE = { monta, leggiPrescrizione, leggiDocumento, htmlPrescrizione, testoFatto, fattoDaSchermo, sullaScheda, caricaNumeri };
+  window.BD_PRESCRIZIONE = { monta, leggiPrescrizione, leggiDocumento, htmlPrescrizione, testoFatto, fattoDaSchermo, caricaNumeri };
 }

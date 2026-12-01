@@ -23,7 +23,17 @@ import { codiceCorto } from "../comune/checkin-telefono.js";
 
 const COLLEZIONE = "seduteTelefono";
 const SOTTO = "sedute";
-const BLOCCO_NOME = { "Top Set": "top_set", "Back Off": "back_off" };
+const BLOCCO_NOME = { Serie: "serie", "Top Set": "top_set", "Back Off": "back_off" };
+
+/* Il nome dell'esercizio di un blocco. Passo 77: il blocco si chiama «Serie» e
+ * il nome vero sta in `data-esercizio`; i blocchi vecchi hanno l'h4. */
+export function nomeBlocco(bl) {
+  const d = (bl && bl.dataset) || {};
+  const proprio = String(d.esercizio || "").trim();
+  if (proprio) return proprio;
+  const h4 = ((bl && bl.querySelector && bl.querySelector("h4")) || {}).textContent;
+  return String(h4 || "").trim() || String(d.blocco || "esercizio");
+}
 
 /* «62,5» → 62.5 · «» → null · «abc» → null. Un numero che non c'è non diventa 0. */
 export function numero(v) {
@@ -71,7 +81,7 @@ export function creaQuaderno(doc) {
     if (!t || typeof t.matches !== "function" || !t.matches("[data-ls]")) return;
     const bl = t.closest ? t.closest(".setblk") : null;
     if (!bl) return;
-    const nome = (((bl.querySelector("h4") || {}).textContent) || "").trim();
+    const nome = nomeBlocco(bl);
     if (!nome) return;
     const righe = Array.from(bl.querySelectorAll(".sr"));
     const n = righe.indexOf(t.closest(".sr")) + 1;
@@ -104,14 +114,27 @@ const primo = (a, b) => {
 
 /* Cosa c'è nella seduta, letto dalla pagina (se la Live è aperta) e dal
  * quaderno (se sei già su «Salva»). Null se non c'è nemmeno una serie. */
-export function leggiSeduta(doc, quaderno) {
+export function leggiSeduta(doc, quaderno, sessione) {
   const Q = (quaderno && quaderno.valori) || new Map();
+  /* Passo 77 — le note scritte nel recupero viaggiano con la seduta. */
+  const note = new Map();
+  const se = sessione && Array.isArray(sessione.esercizi) ? sessione.esercizi : [];
+  se.forEach((e) => {
+    const n = String((e && e.nome) || "").trim();
+    const testo = String((e && e.nota) || "").trim();
+    if (n && testo) note.set(n, testo);
+  });
+  const conNota = (voce) => {
+    const nt = note.get(voce.name);
+    if (nt) voce.nota = nt;
+    return voce;
+  };
   const esercizi = [];
   const fatti = new Set();
   const blocchi = doc && doc.querySelectorAll ? Array.from(doc.querySelectorAll(".setblk")) : [];
 
   blocchi.forEach((bl) => {
-    const nome = (((bl.querySelector("h4") || {}).textContent) || "").trim() || (bl.dataset.blocco || "esercizio");
+    const nome = nomeBlocco(bl);
     fatti.add(nome);
     const serie = [];
     Array.from(bl.querySelectorAll(".sr")).forEach((r, i) => {
@@ -122,7 +145,7 @@ export function leggiSeduta(doc, quaderno) {
       const rip = primo(ripIn && ripIn.value, dalQ.rip);
       if (kg != null || rip != null) serie.push({ set: i + 1, kg: kg, reps: rip });
     });
-    if (serie.length) esercizi.push({ name: nome, block: BLOCCO_NOME[nome] || (bl.dataset.blocco || ""), sets: serie });
+    if (serie.length) esercizi.push(conNota({ name: nome, block: BLOCCO_NOME[nome] || (bl.dataset.blocco || ""), sets: serie }));
   });
 
   /* i blocchi che la pagina non ha più (schermata «Salva») vengono dal quaderno */
@@ -135,7 +158,7 @@ export function leggiSeduta(doc, quaderno) {
       const rip = numero(v.rip);
       if (kg != null || rip != null) serie.push({ set: n, kg: kg, reps: rip });
     });
-    if (serie.length) esercizi.push({ name: nome, block: BLOCCO_NOME[nome] || "", sets: serie });
+    if (serie.length) esercizi.push(conNota({ name: nome, block: BLOCCO_NOME[nome] || "", sets: serie }));
   });
 
   if (!esercizi.length) return null;
@@ -242,7 +265,8 @@ export function creaSalvataggio(o) {
   async function salva() {
     if (stato.inCorso) return { ok: false, motivo: "in corso" };
     const al = (dati() || {}).allenamento || {};
-    const lettura = leggiSeduta(doc, quaderno);
+    const se = (W && W.BD_SESSIONE && typeof W.BD_SESSIONE.snapshot === "function") ? W.BD_SESSIONE.snapshot() : null;
+    const lettura = leggiSeduta(doc, quaderno, se);
     if (!lettura) {
       const m = "niente da salvare: scrivi almeno una serie nella Live";
       dice(m);
@@ -337,7 +361,7 @@ export function salva() {
 }
 
 if (typeof globalThis !== "undefined") {
-  globalThis.BD_SEDUTE = { monta, salva, scriviBiglietto, firmaTelefono, leggiSeduta, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, stato: () => (corrente ? corrente.stato : null) };
+  globalThis.BD_SEDUTE = { monta, salva, scriviBiglietto, firmaTelefono, leggiSeduta, nomeBlocco, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, stato: () => (corrente ? corrente.stato : null) };
   /* il quaderno deve ascoltare da subito: le serie si scrivono nella Live,
    * il salvataggio arriva dopo, su un'altra schermata. */
   if (globalThis.document && globalThis.document.addEventListener && globalThis.BD_TELEFONO) {

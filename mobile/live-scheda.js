@@ -1,15 +1,19 @@
-/* Barbell Diva · telefono — la Live legge la scheda, esercizio per esercizio (passo 75).
+/* Barbell Diva · telefono — la Live legge la scheda, esercizio per esercizio (passo 75-77).
  *
  * Fino al passo 74 la Live era un mockup: nome fisso («Leg Press 45°»),
- * «Top Set 1×6-9», «Back off 1×10-12», TUT 2-0-2, REC 2′ e la descrizione della
- * leg press, con le frecce ‹ › che cambiavano soltanto un numero. Il prescritto
+ * un blocco top set e uno back off, TUT 2-0-2, REC 2′, la descrizione della
+ * leg press, e le frecce ‹ › che cambiavano soltanto un numero. Il prescritto
  * vero arrivava già (`esercizi` di `prescrizioniTelefono/{codice}`) e non veniva
  * usato.
  *
  * Qui la scheda si mostra e NON si interpreta:
  *   - serie e ripetizioni esattamente come sono scritte («10-x-x» resta una
  *     scala 10 poi massime: non diventa «3×10»);
- *   - nessun kg proposto: il campo kg è vuoto e lo scrive Alice;
+ *   - nessun blocco inventato: le serie sono un blocco solo, «Serie», tante
+ *     righe quante ne dice la scheda. Se la scheda non distingue top set e
+ *     back off (non lo fa), l'app non se li inventa;
+ *   - il testo della scheda fa da segnaposto: kg e ripetizioni li scrive Alice,
+ *     e i valori restano nella sessione (mobile/sessione.js), non nel DOM;
  *   - TUT / REC / PREP solo se la scheda li porta (niente 2-0-2 finto);
  *   - descrizione solo se c'è un dato vero, altrimenti il riquadro non c'è;
  *   - «ultima seduta» con i kg che ha usato davvero la volta scorsa, etichettata
@@ -128,15 +132,72 @@ export function ultimaSeduta(sedute, nome) {
   return null;
 }
 
-/* Una riga serie: il kg lo scrive Alice (vuoto), le ripetizioni sono quelle
- * della scheda. */
-function rigaSerie(n, rip, libero) {
-  return '<div class="sr" data-serie="' + n + '"><span>S' + n + '</span>' +
-    '<input type="text" inputmode="decimal" class="in" data-ls="kg" placeholder="kg" aria-label="Serie ' + n + ': chilogrammi">' +
+/* --- i segnaposto: il testo della scheda, una serie alla volta ------------- */
+
+/* Il kg prescritto, se la scheda lo scrive; altrimenti «kg». */
+export function segnapostoKg(riga) {
+  const v = t(riga && riga.kg);
+  return v || "kg";
+}
+
+/* Le ripetizioni di ogni riga. «10-x-x» con tre serie → 10, max, max.
+ * «8» resta 8 su tutte. «6-9» è un intervallo, non una scala: resta scritto
+ * così com'è su ogni riga. */
+export function segnapostoRipetizioni(riga, indice, quante) {
+  const testo = testoRipetizioni(riga);
+  if (!testo) return "reps";
+  const pezzi = testo.split(/\s*[-\u2013\u2014/]\s*/).filter((p) => p !== "");
+  const quanteSerie = Math.max(1, Number(quante) || 1);
+  const normale = (p) => (/^(x|max)$/i.test(p) ? "max" : p);
+  if (pezzi.length <= 1 || quanteSerie === 1) return normale(pezzi[0] || testo);
+  const scala = pezzi.some((p) => /^(x|max)$/i.test(p)) || pezzi.every((p) => p === pezzi[0]);
+  if (scala && pezzi.length === quanteSerie) {
+    const i = Math.max(1, Math.min(quanteSerie, Number(indice) || 1));
+    return normale(pezzi[i - 1]);
+  }
+  return testo;
+}
+
+/* Le righe da disegnare: quante ne dice la scheda, o quante ne ha aggiunte
+ * Alice (mai meno di quello che ha scritto). `scritte` sono i valori della
+ * sessione, `{kg, rip}` per riga. */
+export function righePerSchermo(riga, scritte, quante) {
+  const base = Array.isArray(scritte) ? scritte : [];
+  const dallaScheda = Math.max(1, Number(quante) || 1);
+  const n = Math.max(dallaScheda, base.length);
+  const righe = [];
+  for (let i = 0; i < n; i += 1) {
+    const v = base[i] || {};
+    righe.push({
+      kg: t(v.kg),
+      rip: t(v.rip),
+      kgSegnaposto: riga ? segnapostoKg(riga) : "kg",
+      ripSegnaposto: riga ? segnapostoRipetizioni(riga, i + 1, dallaScheda) : "reps"
+    });
+  }
+  return righe;
+}
+
+/* Una riga serie: kg e ripetizioni si scrivono, il segnaposto è la scheda. */
+export function rigaSerieHtml(n, riga) {
+  const x = riga || {};
+  return '<div class="sr" data-serie="' + n + '">' +
+    '<span>S' + n + '</span>' +
+    '<input type="text" inputmode="decimal" class="in" data-ls="kg" value="' + fuori(x.kg) + '"' +
+    ' placeholder="' + fuori(x.kgSegnaposto || "kg") + '" aria-label="Serie ' + n + ': chilogrammi">' +
     '<span>×</span>' +
-    '<input type="text" class="in" data-ls="rip" placeholder="' + (libero ? COME_DA_SCHEDA : "reps") + '"' +
-    (rip ? ' value="' + fuori(rip) + '"' : "") +
-    ' aria-label="Serie ' + n + ': ripetizioni"></div>';
+    '<input type="text" inputmode="numeric" class="in" data-ls="rip" value="' + fuori(x.rip) + '"' +
+    ' placeholder="' + fuori(x.ripSegnaposto || "reps") + '" aria-label="Serie ' + n + ': ripetizioni"></div>';
+}
+
+/* Il blocco serie, uno solo, con il nome dell'esercizio nell'attributo: è da lì
+ * che il salvataggio sa a chi appartengono i numeri. */
+export function bloccoSerie(o) {
+  const x = o || {};
+  const righe = Array.isArray(x.righe) ? x.righe : [];
+  return '<div class="setblk" data-blocco="serie"' + (x.nome ? ' data-esercizio="' + fuori(x.nome) + '"' : '') + '>' +
+    '<h4>Serie</h4><small>' + fuori(x.etichetta || COME_DA_SCHEDA) + '</small>' +
+    righe.map((r, i) => rigaSerieHtml(i + 1, r)).join("") + '</div>';
 }
 
 /* Il riquadro dei tempi, solo se c'è almeno un tempo vero. */
@@ -159,32 +220,35 @@ function bloccoUltima(ultima) {
     (giorno ? " il " + giorno : "") + ": " + fuori(pezzi.join(" · ")) + '</div>';
 }
 
-/* La Live senza scheda: un esercizio solo, e la scritta che lo dice. */
-export function htmlLibero() {
-  const righe = [1, 2, 3].map((n) => rigaSerie(n, "", true)).join("");
+/* La Live senza scheda: un esercizio solo, scrivibile, e la scritta che lo dice.
+ * Nessun «Prossimo»: senza scheda non c'è una lista, e non si inventa. */
+export function htmlLibero(sess) {
+  const scritte = sess && sess.esercizi && sess.esercizi[0] ? sess.esercizi[0].righe : [];
+  const righe = righePerSchermo(null, scritte, 3);
   return '<div class="card"><div class="ch"><b style="font-size:15px">🏋️ esercizio libero</b>' +
     '<span class="pill">' + NON + '</span></div>' +
     '<div class="sub">' + LIBERO + '</div></div>' +
     '<div class="card"><b style="font-size:16px">Segna quello che fai</b>' +
-    '<div class="setblk" data-blocco="top_set"><h4>Serie libere</h4><small>' + COME_DA_SCHEDA + '</small>' +
-    righe + '</div></div>';
+    bloccoSerie({ righe: righe, nome: "esercizio libero", etichetta: "kg e ripetizioni, come vuoi" }) + '</div>';
 }
 
 /* La Live intera: intestazione con le frecce, i numeri della scheda, i tempi se
  * ci sono, la descrizione se c'è, le serie, l'ultima seduta. */
 export function htmlLive(opz) {
   const o = opz || {};
-  const righe = elencoEsercizi(o.esito);
-  if (!righe.length) return htmlLibero();
-  const m = righe.length;
+  const righeScheda = elencoEsercizi(o.esito);
+  const sess = o.sessione || null;
+  if (!righeScheda.length) return htmlLibero(sess);
+  const m = righeScheda.length;
   const n = Math.max(1, Math.min(m, Number(o.indice) || 1));
-  const r = righe[n - 1];
-  const nome = t(r.nome) || "Esercizio " + n;
+  const r = righeScheda[n - 1];
+  const s = sess && Array.isArray(sess.esercizi) ? sess.esercizi[n - 1] : null;
+  const nome = t(s && s.nome) || t(r.nome) || "Esercizio " + n;
   const serie = numeroSerie(r);
   const serieTesto = testoSerie(r);
   const rip = testoRipetizioni(r);
-  const quante = serie || 1;
-  const libero = !serie && !rip;
+  const quante = Math.max(1, serie);
+  const scritte = s && Array.isArray(s.righe) ? s.righe : [];
   const etichetta = serie || rip
     ? (serie ? serie : "?") + " × " + (rip || COME_DA_SCHEDA)
     : COME_DA_SCHEDA;
@@ -212,39 +276,10 @@ export function htmlLive(opz) {
 
   const serieHtml = '<div class="card"><b style="font-size:16px">' + fuori(nome) + '</b>' +
     nota +
-    '<div class="setblk" data-blocco="top_set"><h4>' + fuori(nome) + '</h4><small>' + fuori(etichetta) + '</small>' +
-    Array.from({ length: quante }, (_, i) => rigaSerie(i + 1, rip, libero)).join("") +
-    '</div>' +
-    bloccoUltima(ultimaSeduta(o.sedute, nome)) +
-    '<button class="btn sec" type="button" data-live-sulla-scheda>Sulla scheda</button></div>';
+    bloccoSerie({ righe: righePerSchermo(r, scritte, quante), nome: nome, etichetta: etichetta }) +
+    bloccoUltima(ultimaSeduta(o.sedute, nome)) + '</div>';
 
   return intestazione + numeri + bloccoTempi(tempiDi(r)) + descrizione + serieHtml;
-}
-
-/* Il tasto «Sulla scheda»: serie e ripetizioni prescritte nel blocco, i kg non
- * si toccano (sono quelli che ha scritto Alice). */
-export function sullaScheda(doc, riga) {
-  const blocco = doc && doc.querySelector ? doc.querySelector("[data-live-scheda] .setblk") : null;
-  if (!blocco) return { ok: false, motivo: "la Live non ha un blocco serie" };
-  const serie = Math.max(1, numeroSerie(riga));
-  const rip = testoRipetizioni(riga);
-  let righe = Array.from(blocco.querySelectorAll(".sr"));
-  while (righe.length < serie) {
-    const ultima = righe[righe.length - 1];
-    if (!ultima) break;
-    const nuova = ultima.cloneNode(true);
-    Array.from(nuova.querySelectorAll('[data-ls="kg"]')).forEach((i) => { i.value = ""; });
-    const numero = nuova.querySelector("span");
-    if (numero) numero.textContent = "S" + (righe.length + 1);
-    ultima.parentNode.insertBefore(nuova, ultima.nextSibling);
-    righe.push(nuova);
-  }
-  righe.forEach((r, i) => {
-    if (i + 1 > serie) return;
-    const inRip = r.querySelector('[data-ls="rip"]');
-    if (inRip && rip) inRip.value = rip;
-  });
-  return { ok: true, serie: serie, rip: rip };
 }
 
 /* --- la colla della schermata -------------------------------------------- */
@@ -272,9 +307,9 @@ export async function leggiUltime(opz) {
   }
 }
 
-function indiceCorrente(win) {
+function indiceCorrente(win, quante) {
   const T = win && win.BD_TELEFONO;
-  const m = elencoEsercizi(cache.esito).length;
+  const m = Number(quante) || elencoEsercizi(cache.esito).length;
   const n = T && T.stato ? Number(T.stato.esercizio) : 1;
   if (!m) return 1;
   if (!Number.isFinite(n) || n < 1) return 1;
@@ -282,7 +317,8 @@ function indiceCorrente(win) {
 }
 
 /* Disegna la Live con quello che c'è in memoria. Le frecce cambiano davvero
- * esercizio: nome, numeri, note, i kg dell'ultima volta. */
+ * esercizio: nome, numeri, note, i kg dell'ultima volta, e i valori scritti
+ * restano quelli della sessione. */
 export function disegna(opz) {
   const o = opz || {};
   const doc = o.documento || (typeof document !== "undefined" ? document : null);
@@ -291,8 +327,16 @@ export function disegna(opz) {
   const piazza = doc.querySelector("[data-live-scheda]");
   if (!piazza) return false;
   const righe = elencoEsercizi(cache.esito);
-  const n = indiceCorrente(win);
-  piazza.innerHTML = htmlLive({ esito: cache.esito, sedute: cache.sedute, indice: n });
+  const S = win.BD_SESSIONE;
+  if (S && typeof S.imposta === "function") {
+    try { S.imposta(cache.esito); } catch (e) { /* la sessione resta com'è */ }
+  }
+  const n = indiceCorrente(win, righe.length);
+  if (S && typeof S.vai === "function") {
+    try { S.vai(n); } catch (e) { /* niente */ }
+  }
+  const sess = S && typeof S.snapshot === "function" ? S.snapshot() : null;
+  piazza.innerHTML = htmlLive({ esito: cache.esito, sedute: cache.sedute, indice: n, sessione: sess });
 
   Array.from(piazza.querySelectorAll("[data-live-nav]")).forEach((bottone) => {
     bottone.addEventListener("click", () => {
@@ -301,24 +345,32 @@ export function disegna(opz) {
       const nuovo = Math.max(1, Math.min(m, n + verso));
       const T = win.BD_TELEFONO;
       if (T && T.stato) T.stato.esercizio = nuovo;
+      if (S && typeof S.vai === "function") S.vai(nuovo);
       disegna(o);
     });
   });
 
-  const tasto = piazza.querySelector("[data-live-sulla-scheda]");
-  if (tasto) {
-    tasto.addEventListener("click", () => {
-      const r = righe[n - 1];
-      if (r) sullaScheda(doc, r);
-    });
-  }
+  /* quello che Alice scrive va nella sessione subito: cambiare schermata o
+   * esercizio non lo porta via */
+  const scrivi = (ev) => {
+    const target = ev && ev.target;
+    if (!target || typeof target.matches !== "function" || !target.matches("[data-ls]")) return;
+    if (!S || typeof S.scrivi !== "function") return;
+    const riga = target.closest(".sr");
+    const bl = target.closest(".setblk");
+    if (!riga || !bl) return;
+    const i = Array.prototype.indexOf.call(bl.querySelectorAll(".sr"), riga) + 1;
+    S.scrivi(n, i, target.dataset.ls, target.value);
+  };
+  piazza.oninput = scrivi;
+  piazza.onchange = scrivi;
 
   /* i numeri delle altre schermate (Dashboard, Salva) seguono la scheda vera */
   const T = win.BD_TELEFONO;
   if (T && T.DATI && T.DATI.allenamento) {
     if (righe.length) {
       T.DATI.allenamento.esercizi = righe.length;
-      T.DATI.allenamento.esercizio = t(righe[n - 1] && righe[n - 1].nome) || "Esercizio " + n;
+      T.DATI.allenamento.esercizio = t((sess && sess.esercizi[n - 1] && sess.esercizi[n - 1].nome) || righe[n - 1].nome) || "Esercizio " + n;
     } else {
       T.DATI.allenamento.esercizi = 1;
       T.DATI.allenamento.esercizio = "esercizio libero";
@@ -375,7 +427,6 @@ export async function monta(opz) {
   return esito;
 }
 
-
 if (typeof globalThis !== "undefined") {
   globalThis.BD_LIVE_SCHEDA = {
     monta: monta,
@@ -389,7 +440,11 @@ if (typeof globalThis !== "undefined") {
     tempiDi: tempiDi,
     descrizioneDi: descrizioneDi,
     ultimaSeduta: ultimaSeduta,
-    sullaScheda: sullaScheda,
+    segnapostoKg: segnapostoKg,
+    segnapostoRipetizioni: segnapostoRipetizioni,
+    righePerSchermo: righePerSchermo,
+    rigaSerieHtml: rigaSerieHtml,
+    bloccoSerie: bloccoSerie,
     leggiUltime: leggiUltime,
     LIBERO: LIBERO
   };

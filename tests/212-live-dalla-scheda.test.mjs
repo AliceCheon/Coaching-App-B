@@ -24,7 +24,6 @@ import {
   tempiDi,
   descrizioneDi,
   ultimaSeduta,
-  sullaScheda,
   monta,
   LIBERO
 } from "../mobile/live-scheda.js";
@@ -120,7 +119,9 @@ test("212.03 «10-x-x» si mostra come sta scritto e non diventa «3×10»", asy
   const doc = dom.window.document;
   const piazza = doc.querySelector("[data-live-scheda]");
   const rip = piazza.querySelector('[data-ls="rip"]');
-  assert.equal(rip.value, "10-x-x");
+  /* passo 77: il testo della scheda è il segnaposto, non un valore già scritto */
+  assert.equal(rip.value, "");
+  assert.equal(rip.placeholder, "10");
   assert.equal(piazza.querySelector(".rx .l:nth-child(2) b").textContent.trim(), "10-x-x");
   assert.ok(!piazza.textContent.includes("3×10"), "la scala è diventata un conto");
   dom.window.close();
@@ -179,22 +180,8 @@ test("212.07 senza prescritto la Live dice «segna libero», un esercizio solo",
   assert.ok(piazza.textContent.includes(LIBERO), piazza.textContent);
   assert.equal(piazza.querySelectorAll(".setblk").length, 1);
   assert.equal(piazza.querySelectorAll(".setblk .sr").length, 3);
-  assert.ok(piazza.innerHTML.includes("come da scheda"));
+  assert.equal(piazza.querySelectorAll('[data-ls="kg"]').length, 3, "senza scheda si scrive lo stesso");
   assert.ok(htmlLibero().includes(LIBERO));
   dom.window.close();
 });
 
-test("212.08 «Sulla scheda» porta serie e ripetizioni, i kg scritti restano", async () => {
-  const dom = await montata({ prescritto: { esercizi: [{ nome: "Panca piana", serie: "3", ripetizioni: "6-9" }] } });
-  const doc = dom.window.document;
-  const blocco = doc.querySelector("[data-live-scheda] .setblk");
-  assert.equal(blocco.querySelectorAll(".sr").length, 3);
-  blocco.querySelector('[data-ls="kg"]').value = "70";
-  blocco.querySelector('[data-ls="rip"]').value = "8";
-  const esitoSulla = sullaScheda(doc, { nome: "Panca piana", serie: "4", ripetizioni: "6-9" });
-  assert.equal(esitoSulla.ok, true);
-  assert.equal(blocco.querySelectorAll(".sr").length, 4);
-  assert.equal(blocco.querySelector('[data-ls="kg"]').value, "70", "il kg scritto da Alice è stato toccato");
-  Array.from(blocco.querySelectorAll('[data-ls="rip"]')).forEach((i) => assert.equal(i.value, "6-9"));
-  dom.window.close();
-});

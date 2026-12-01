@@ -269,3 +269,5 @@ import "./sedute.js";
 /* Passo 75 — la Live legge la scheda vera, esercizio per esercizio: stesso
  * modulo, stessa sessione, nessun secondo accesso. */
 import "./live-scheda.js";
+/* Passo 77 — la sessione: serie scritte, recupero, prossimo esercizio. */
+import "./sessione.js";

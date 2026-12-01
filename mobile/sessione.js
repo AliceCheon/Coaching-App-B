@@ -1,0 +1,495 @@
+/* Barbell Diva · telefono — la sessione vera: serie, recupero, prossimo esercizio (passo 77).
+ *
+ * Perché esiste: la Live del passo 75 mostrava il nome vero della scheda ma sotto
+ * restava il mockup («Top Set 1×6-9», «Back Off»), e nella schermata di recupero
+ * c'era un «Prossimo: Sissy Squat in piedi» che non esiste in nessuna scheda di
+ * Alice. Qui c'è la sessione come si fa davvero:
+ *
+ *   - un blocco solo, «Serie», con tante righe quante ne dice la scheda; kg e
+ *     ripetizioni si scrivono, il testo della scheda fa da segnaposto;
+ *   - i valori restano in memoria per esercizio e per serie e sopravvivono a
+ *     Live → recupero → Live e alle frecce ‹ ›; nessun tasto li cancella;
+ *   - il recupero ha il timer vero (i secondi del REC, altrimenti 2:00), lo
+ *     stesso esercizio con i suoi valori, la nota, «+ Serie» e «Sostituisci»
+ *     fra gli esercizi della sua scheda;
+ *   - «Prossimo» è l'esercizio successivo della lista, o «ultimo esercizio
+ *     della scheda»: nessun nome inventato.
+ *
+ * Sola memoria: qui non si scrive niente. Il salvataggio della seduta resta
+ * quello del passo 73 (mobile/sedute.js), che legge le note da `snapshot()`.
+ */
+
+import {
+  elencoEsercizi,
+  numeroSerie,
+  testoRipetizioni,
+  tempiDi,
+  righePerSchermo,
+  rigaSerieHtml,
+  fuori,
+  COME_DA_SCHEDA
+} from "./live-scheda.js";
+
+export const RECUPERO_PREDEFINITO = 120;
+export const SERIE_LIBERE = 3;
+
+const t = (v) => (v == null ? "" : String(v).trim());
+
+let stato = vuoto();
+
+function vuoto() {
+  return { esito: null, esercizi: [], corrente: 1, libero: true };
+}
+
+export function azzera() {
+  stato = vuoto();
+}
+
+export function quanti() {
+  return stato.esercizi.length;
+}
+
+export function corrente() {
+  const n = Number(stato.corrente);
+  if (!Number.isFinite(n) || n < 1) return 1;
+  return Math.min(Math.max(1, Math.round(n)), Math.max(1, stato.esercizi.length));
+}
+
+export function vai(n) {
+  const x = Math.round(Number(n) || 1);
+  stato.corrente = Math.max(1, Math.min(Math.max(1, stato.esercizi.length), x));
+  return stato.corrente;
+}
+
+/* La chiave dell'esercizio: posizione + nome. Un nome diverso in una scheda
+ * ripubblicata è un esercizio diverso, e non porta via i valori del primo. */
+function chiaveDi(nome, indice) {
+  return indice + ":" + t(nome).toLowerCase();
+}
+
+/* Ricostruisce l'elenco dalla scheda SENZA buttare quello che è stato scritto:
+ * un esercizio che c'era già tiene righe, kg, ripetizioni, nota e sostituzione. */
+export function imposta(esito) {
+  const righe = elencoEsercizi(esito);
+  const vecchi = new Map(stato.esercizi.map((e) => [e.chiave, e]));
+  const nuovi = righe.map((r, i) => {
+    const nome = t(r.nome) || "Esercizio " + (i + 1);
+    const chiave = chiaveDi(nome, i + 1);
+    const quante = Math.max(1, numeroSerie(r));
+    const vecchio = vecchi.get(chiave);
+    if (vecchio) {
+      vecchio.riga = r;
+      while (vecchio.righe.length < quante) vecchio.righe.push({ kg: "", rip: "" });
+      return vecchio;
+    }
+    const series = [];
+    for (let k = 0; k < quante; k += 1) series.push({ kg: "", rip: "" });
+    return { chiave: chiave, indice: i + 1, nome: nome, originale: nome, riga: r, righe: series, nota: "", sostituito: false };
+  });
+  stato.esito = esito;
+  stato.libero = !nuovi.length;
+  if (stato.libero) {
+    const vecchio = stato.esercizi.find((e) => e.chiave === "1:esercizio libero");
+    const libero = vecchio || { chiave: "1:esercizio libero", indice: 1, nome: "esercizio libero", originale: "esercizio libero", riga: null, righe: [], nota: "", sostituito: false };
+    while (libero.righe.length < SERIE_LIBERE) libero.righe.push({ kg: "", rip: "" });
+    stato.esercizi = [libero];
+  } else {
+    stato.esercizi = nuovi;
+  }
+  stato.corrente = corrente();
+  return stato.esercizi;
+}
+
+export function esercizio(n) {
+  const i = n == null ? corrente() : Math.max(1, Math.round(Number(n) || 1));
+  return stato.esercizi[i - 1] || null;
+}
+
+/* Il nome con cui l'esercizio entra in pagina e nella seduta: quello della
+ * scheda, o quello scelto con «Sostituisci». */
+export function nome(n) {
+  const e = esercizio(n);
+  return e ? e.nome : "";
+}
+
+export function righe(n) {
+  const e = esercizio(n);
+  return e ? e.righe : [];
+}
+
+export function scrivi(n, i, campo, valore) {
+  const e = esercizio(n);
+  if (!e) return false;
+  const k = Math.max(1, Math.round(Number(i) || 1)) - 1;
+  while (e.righe.length <= k) e.righe.push({ kg: "", rip: "" });
+  const riga = e.righe[k];
+  if (campo === "kg") riga.kg = valore == null ? "" : String(valore);
+  else if (campo === "rip") riga.rip = valore == null ? "" : String(valore);
+  else return false;
+  return true;
+}
+
+export function aggiungiSerie(n) {
+  const e = esercizio(n);
+  if (!e) return 0;
+  if (e.righe.length >= 10) return e.righe.length;
+  e.righe.push({ kg: "", rip: "" });
+  return e.righe.length;
+}
+
+export function nota(n, testo) {
+  const e = esercizio(n);
+  if (!e) return "";
+  e.nota = t(testo);
+  return e.nota;
+}
+
+export function notaDi(n) {
+  const e = esercizio(n);
+  return e ? e.nota : "";
+}
+
+/* Gli altri esercizi della SUA scheda: quelli che «Sostituisci» può proporre.
+ * Fuori dalla scheda non si esce: il catalogo non c'entra. */
+export function sostituti(n) {
+  const i = n == null ? corrente() : Math.round(Number(n) || 1);
+  if (stato.libero) return [];
+  return stato.esercizi
+    .filter((e) => e.indice !== i)
+    .map((e) => ({ indice: e.indice, nome: e.originale || e.nome, fatto: e.nome }));
+}
+
+/* «Sostituisci» cambia il nome, non i numeri: se la macchina è occupata Alice
+ * fa lo stesso lavoro con un altro attrezzo e quello che ha scritto resta. */
+export function sostituisci(n, scelto) {
+  const e = esercizio(n);
+  const voluto = t(scelto).toLowerCase();
+  if (!e || !voluto) return { ok: false, motivo: "nessun esercizio" };
+  const trovato = stato.esercizi.find((x) => t(x.originale || x.nome).toLowerCase() === voluto);
+  if (!trovato) return { ok: false, motivo: "non è nella scheda" };
+  e.nome = trovato.originale || trovato.nome;
+  e.sostituito = e.nome.toLowerCase() !== t(e.originale).toLowerCase();
+  return { ok: true, nome: e.nome, sostituito: e.sostituito };
+}
+
+/* L'esercizio dopo, nella lista della scheda. `ultimo: true` se non c'è. */
+export function prossimo(n) {
+  const i = n == null ? corrente() : Math.round(Number(n) || 1);
+  if (!stato.esercizi.length || stato.libero) return null;
+  const dopo = stato.esercizi[i];
+  if (!dopo) return { ultimo: true, indice: i };
+  return { ultimo: false, indice: dopo.indice, nome: dopo.nome, riga: dopo.riga };
+}
+
+/* Quello che serve a chi disegna: numeri puri, niente metodi. */
+export function snapshot() {
+  return {
+    corrente: corrente(),
+    libero: !!stato.libero,
+    esercizi: stato.esercizi.map((e) => ({
+      indice: e.indice,
+      nome: e.nome,
+      originale: e.originale,
+      sostituito: !!e.sostituito,
+      nota: e.nota,
+      riga: e.riga,
+      righe: e.righe.map((r) => ({ kg: r.kg, rip: r.rip }))
+    }))
+  };
+}
+
+/* --- il tempo del recupero ------------------------------------------------- */
+
+/* I secondi del REC come li scrive la scheda: «2′», «2'30″», «2:00», «90″»,
+ * «90 s», «2 min». Se non si legge, 2:00: un timer c'è sempre. */
+export function secondiRecupero(riga) {
+  const r = riga || {};
+  const grezzo = t(r.rec != null ? r.rec : r.REC);
+  if (!grezzo) return RECUPERO_PREDEFINITO;
+  const s = grezzo.toLowerCase()
+    .replace(/[\u2032\u2019\u0060]/g, "'")
+    .replace(/[\u2033\u201d\u201c]/g, '"')
+    .replace(/\s+/g, " ");
+  let m = /^(\d+)\s*:\s*(\d{1,2})$/.exec(s);
+  if (m) return limita(Number(m[1]) * 60 + Number(m[2]));
+  m = /^(\d+)\s*'\s*(\d{1,2})?\s*"?$/.exec(s);
+  if (m) return limita(Number(m[1]) * 60 + (m[2] ? Number(m[2]) : 0));
+  m = /^(\d+(?:[.,]\d+)?)\s*(m|min|minuti)$/.exec(s);
+  if (m) return limita(Math.round(Number(m[1].replace(",", ".")) * 60));
+  m = /^(\d+)\s*("|''|s|sec|secondi)$/.exec(s);
+  if (m) return limita(Number(m[1]));
+  return RECUPERO_PREDEFINITO;
+}
+
+function limita(n) {
+  if (!Number.isFinite(n) || n <= 0) return RECUPERO_PREDEFINITO;
+  return Math.max(5, Math.min(900, Math.round(n)));
+}
+
+export function testoSecondi(secondi) {
+  const s = Math.max(0, Math.round(Number(secondi) || 0));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return m + ":" + (r < 10 ? "0" : "") + r;
+}
+
+/* Il timer vero: un secondo alla volta, e alla fine chiama `fine`. `pianifica`
+ * e `annulla` si possono sostituire (le prove non aspettano due minuti). */
+export function creaTimer(o) {
+  const x = o || {};
+  const totale = Math.max(1, Math.round(Number(x.secondi) || RECUPERO_PREDEFINITO));
+  const pianifica = typeof x.pianifica === "function" ? x.pianifica : (fn, ms) => setTimeout(fn, ms);
+  const annulla = typeof x.annulla === "function" ? x.annulla : (id) => clearTimeout(id);
+  let resto = totale;
+  let id = null;
+  let vivo = true;
+  const timer = {
+    totale: () => totale,
+    resto: () => resto,
+    testo: () => testoSecondi(resto),
+    vivo: () => vivo,
+    avvia: () => passo(),
+    ferma: () => { vivo = false; if (id != null) annulla(id); id = null; return resto; }
+  };
+  function passo() {
+    if (!vivo) return resto;
+    if (resto <= 0) {
+      timer.ferma();
+      if (typeof x.fine === "function") x.fine(timer);
+      return 0;
+    }
+    if (typeof x.ogni === "function") x.ogni(resto, totale);
+    id = pianifica(() => {
+      if (!vivo) return;
+      resto -= 1;
+      passo();
+    }, 1000);
+    return resto;
+  }
+  return timer;
+}
+
+/* --- il recupero in pagina ------------------------------------------------ */
+
+let timerVivo = null;
+
+export function fermaTimer() {
+  if (timerVivo) { timerVivo.ferma(); timerVivo = null; }
+}
+
+/* Il corpo del recupero: timer, lo stesso esercizio con i suoi valori, la nota,
+ * «+ Serie», «Sostituisci» fra gli esercizi della scheda, e «Prossimo». */
+export function htmlRecupero(opz) {
+  const o = opz || {};
+  const e = esercizio();
+  const libero = !e || !!stato.libero;
+  const nomeOra = libero ? "esercizio libero" : e.nome;
+  const secondi = libero ? RECUPERO_PREDEFINITO : secondiRecupero(e.riga);
+  const quante = libero ? SERIE_LIBERE : Math.max(1, numeroSerie(e.riga), e.righe.length);
+  const disegno = righePerSchermo(libero ? null : e.riga, libero ? [] : e.righe, quante);
+
+  const timer = '<div class="timer" data-recup-timer>' +
+    '<small>RECUPERO</small>' +
+    '<div class="big" data-timer>' + testoSecondi(secondi) + '</div>' +
+    '<div class="bar"><i data-barra style="width:0%"></i></div>' +
+    '<button class="btn or" type="button" data-recup-avanti>Salta al prossimo</button>' +
+    '<button class="btn sec" type="button" data-vai="live">Torna all\'esercizio</button></div>';
+
+  const carta = '<div class="card" data-recup-esercizio="' + (libero ? 0 : e.indice) + '">' +
+    '<b style="font-size:16px" data-recup-nome>' + fuori(nomeOra) + '</b>' +
+    '<div class="pills"><div data-nota-apri>✏️ Aggiungi nota</div>' +
+    (libero ? "" : '<div data-sostituisci>🔄 Sostituisci</div>') + '</div>' +
+    '<div' + (t(e && e.nota) ? "" : " hidden") + ' data-nota-campo>' +
+    '<textarea class="ta" data-nota placeholder="Nota su questo esercizio: va con la seduta">' + fuori(e ? e.nota : "") + '</textarea></div>' +
+    bloccoSerieRecupero(disegno, libero ? "" : e.nome) +
+    (libero ? "" : elencoSostituti(e.indice)) +
+    '<div class="add" data-add-serie>+ Serie</div></div>';
+
+  return timer + carta + riquadroProssimo();
+}
+
+function bloccoSerieRecupero(disegno, nome) {
+  return '<div class="setblk" data-blocco="serie"' + (nome ? ' data-esercizio="' + fuori(nome) + '"' : '') + '>' +
+    '<h4>Serie</h4><small>' + fuori(COME_DA_SCHEDA) + '</small>' +
+    disegno.map((r, i) => rigaSerieHtml(i + 1, r, nome)).join("") + '</div>';
+}
+
+function elencoSostituti(indice) {
+  const altri = sostituti(indice);
+  if (!altri.length) return "";
+  return '<div hidden data-sostituti><div class="sub">Fra gli esercizi della tua scheda:</div>' +
+    altri.map((x) => '<div class="up" data-sostituto="' + fuori(x.nome) + '">' + fuori(x.nome) + '</div>').join("") +
+    '</div>';
+}
+
+function riquadroProssimo() {
+  if (!stato.esercizi.length || stato.libero) return "";
+  const p = prossimo();
+  if (!p || p.ultimo) {
+    return '<div class="card" data-prossimo><div class="ch"><b>Prossimo: ultimo esercizio della scheda</b>' +
+      '<span class="pill">' + corrente() + ' / ' + stato.esercizi.length + '</span></div>' +
+      '<div class="sub">Dopo questo puoi salvare la seduta.</div></div>';
+  }
+  const tempi = tempiDi(p.riga).map((x) => x.sigla + " " + x.valore).join(" · ");
+  const numeri = [numeroSerie(p.riga) || COME_DA_SCHEDA, testoRipetizioni(p.riga)].filter(Boolean).join(" × ");
+  return '<div class="card" data-prossimo><div class="ch"><b>Prossimo: ' + fuori(p.nome) + '</b>' +
+    '<span class="pill">' + p.indice + ' / ' + stato.esercizi.length + '</span></div>' +
+    '<div class="sub">' + fuori(numeri) + (tempi ? " · " + fuori(tempi) : "") + '</div></div>';
+}
+
+/* Il recupero nella pagina: disegna, aggancia i campi e fa partire il timer.
+ * Allo zero porta al prossimo esercizio della lista; sull'ultimo, alla seduta. */
+export function montaRecupero(opz) {
+  const o = opz || {};
+  const doc = o.documento || (typeof document !== "undefined" ? document : null);
+  const win = o.finestra || (typeof window !== "undefined" ? window : {});
+  if (!doc || typeof doc.querySelector !== "function") return null;
+  const piazza = doc.querySelector("[data-recupero]");
+  if (!piazza) return null;
+  fermaTimer();
+  piazza.innerHTML = htmlRecupero();
+  agganciaRecupero(piazza, { documento: doc, finestra: win, adesso: o.adesso, pianifica: o.pianifica, annulla: o.annulla });
+  return piazza;
+}
+
+function agganciaRecupero(piazza, o) {
+  const doc = o.documento;
+  const win = o.finestra;
+  const n = corrente();
+  const e = esercizio();
+
+  const scrivi = (ev) => {
+    const target = ev && ev.target;
+    if (!target || typeof target.matches !== "function") return;
+    if (target.matches("[data-nota]")) { nota(n, target.value); return; }
+    if (!target.matches("[data-ls]")) return;
+    const riga = target.closest(".sr");
+    const bl = target.closest(".setblk");
+    if (!riga || !bl) return;
+    const i = Array.prototype.indexOf.call(bl.querySelectorAll(".sr"), riga) + 1;
+    scrivi2(n, i, target.dataset.ls, target.value);
+  };
+  piazza.oninput = scrivi;
+  piazza.onchange = scrivi;
+
+  const apriNota = piazza.querySelector("[data-nota-apri]");
+  if (apriNota) apriNota.addEventListener("click", () => {
+    const campo = piazza.querySelector("[data-nota-campo]");
+    if (!campo) return;
+    campo.hidden = !campo.hidden;
+    const ta = campo.querySelector("[data-nota]");
+    if (!campo.hidden && ta && ta.focus) ta.focus();
+  });
+
+  const tastoSerie = piazza.querySelector("[data-add-serie]");
+  if (tastoSerie) tastoSerie.addEventListener("click", () => {
+    const quante = aggiungiSerie(n);
+    if (quante <= 0 || !e) return;
+    const bl = piazza.querySelector(".setblk");
+    if (!bl) return;
+    /* la riga nuova si disegna con lo stesso testo di segnaposto della scheda */
+    const riga = righePerSchermo(e.riga, e.righe, quante)[quante - 1];
+    const nodo = doc.createElement("div");
+    nodo.innerHTML = rigaSerieHtml(quante, riga);
+    if (nodo.firstChild) bl.appendChild(nodo.firstChild);
+  });
+
+  const tastoSost = piazza.querySelector("[data-sostituisci]");
+  const elenco = piazza.querySelector("[data-sostituti]");
+  if (tastoSost && elenco) {
+    tastoSost.addEventListener("click", () => {
+      elenco.hidden = !elenco.hidden;
+      if (!elenco.hidden && elenco.scrollIntoView) elenco.scrollIntoView({ block: "nearest" });
+    });
+    Array.from(elenco.querySelectorAll("[data-sostituto]")).forEach((b) => {
+      b.addEventListener("click", () => {
+        const esito = sostituisci(n, b.getAttribute("data-sostituto"));
+        if (!esito.ok) return;
+        const etichetta = piazza.querySelector("[data-recup-nome]");
+        if (etichetta) etichetta.textContent = esito.nome;
+        const bl = piazza.querySelector(".setblk");
+        if (bl) bl.setAttribute("data-esercizio", esito.nome);
+        elenco.hidden = true;
+      });
+    });
+  }
+
+  /* il timer: parte qui, e allo zero porta avanti la sessione */
+  const nodo = piazza.querySelector("[data-timer]");
+  const barra = piazza.querySelector("[data-barra]");
+  const totale = stato.esercizi.length && e ? secondiRecupero(e.riga) : RECUPERO_PREDEFINITO;
+  timerVivo = creaTimer({
+    secondi: totale,
+    pianifica: o.pianifica,
+    annulla: o.annulla,
+    ogni: (resto, tot) => {
+      if (nodo) nodo.textContent = testoSecondi(resto);
+      if (barra) barra.style.width = Math.round(((tot - resto) / tot) * 100) + "%";
+    },
+    fine: () => {
+      if (nodo) nodo.textContent = testoSecondi(0);
+      if (barra) barra.style.width = "100%";
+      const T = win.BD_TELEFONO;
+      if (!T || typeof T.vai !== "function") return;
+      if (stato.esercizi.length && corrente() < stato.esercizi.length) {
+        vai(corrente() + 1);
+        if (T.stato) T.stato.esercizio = corrente();
+        T.vai("live");
+      } else if (stato.esercizi.length) {
+        T.vai("salva");
+      }
+    }
+  });
+  timerVivo.avvia();
+
+  const avanti = piazza.querySelector("[data-recup-avanti]");
+  if (avanti) avanti.addEventListener("click", () => {
+    fermaTimer();
+    const T = win.BD_TELEFONO;
+    if (!T || typeof T.vai !== "function") return;
+    if (stato.esercizi.length && corrente() < stato.esercizi.length) {
+      vai(corrente() + 1);
+      if (T.stato) T.stato.esercizio = corrente();
+      T.vai("live");
+    } else {
+      T.vai(stato.esercizi.length ? "salva" : "live");
+    }
+  });
+  if (doc.querySelector("[data-recup-nome]") && e && e.sostituito) {
+    const etichetta = piazza.querySelector("[data-recup-nome]");
+    if (etichetta) etichetta.textContent = e.nome;
+  }
+}
+
+/* `scrivi` esportata ha lo stesso nome della funzione interna del gestore:
+ * qui si passa da lei, senza ombreggiature. */
+function scrivi2(n, i, campo, valore) {
+  return scrivi(n, i, campo, valore);
+}
+
+if (typeof globalThis !== "undefined") {
+  globalThis.BD_SESSIONE = {
+    azzera: azzera,
+    imposta: imposta,
+    quanti: quanti,
+    corrente: corrente,
+    vai: vai,
+    esercizio: esercizio,
+    nome: nome,
+    righe: righe,
+    scrivi: scrivi,
+    aggiungiSerie: aggiungiSerie,
+    nota: nota,
+    notaDi: notaDi,
+    sostituti: sostituti,
+    sostituisci: sostituisci,
+    prossimo: prossimo,
+    snapshot: snapshot,
+    secondiRecupero: secondiRecupero,
+    testoSecondi: testoSecondi,
+    creaTimer: creaTimer,
+    htmlRecupero: htmlRecupero,
+    montaRecupero: montaRecupero,
+    fermaTimer: fermaTimer
+  };
+}

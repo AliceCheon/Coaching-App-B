@@ -65,8 +65,6 @@ const DATI = {
     settimane: 8,
     esercizio: "Leg Press 45°",
     esercizi: 7,
-    topSet: "1× 6-9",
-    backOff: "1× 10-12",
     tut: "2-0-2",
     rec: "2'",
     prep: "0",
@@ -262,7 +260,7 @@ ${strip("idle", `Scheda ${al.scheda}, settimana ${al.settimana}: ti seguo io! �
 function live() {
   return `
 ${strip("focus", "La scheda dice cosa fare: tu segni quello che fai")}
-<div data-live-scheda><div class="card"><div class="ch"><b style="font-size:15px">🏋️ esercizio</b><span class="pill">…</span></div><div class="sub">leggo la scheda del PC…</div></div><div class="card"><b style="font-size:16px">Segna quello che fai</b><div class="setblk" data-blocco="top_set"><h4>Top Set</h4><small>come da scheda</small>${[1, 2, 3].map((n) => `<div class="sr"><span>S${n}</span>${inpSerie(n, "Serie", "kg")}<span>×</span>${inpSerie(n, "Serie", "rip")}</div>`).join("")}</div><div class="setblk b" data-blocco="back_off"><h4>Back Off</h4><small>come da scheda</small>${[1, 2, 3].map((n) => `<div class="sr"><span>S${n}</span>${inpSerie(n, "Serie", "kg")}<span>×</span>${inpSerie(n, "Serie", "rip")}</div>`).join("")}</div></div></div>
+<div data-live-scheda><div class="card"><div class="ch"><b style="font-size:15px">🏋️ esercizio</b><span class="pill">…</span></div><div class="sub">leggo la scheda del PC…</div></div><div class="card"><b style="font-size:16px">Segna quello che fai</b><div class="sub">le serie arrivano dalla scheda…</div></div></div>
 <div data-prescrivo></div>
 <button class="btn" data-vai="recupero">✓ Completa esercizio</button>
 <div class="row"><button class="btn" style="background:linear-gradient(90deg,#ff4fa3,#c35be0)" data-salva="metronomo">▶ Metronomo TUT</button><button class="btn sec" data-vai="recupero">⏱ Timer recupero</button></div>
@@ -273,12 +271,18 @@ ${strip("focus", "La scheda dice cosa fare: tu segni quello che fai")}
 /* ============================================================================
    4 · TIMER RECUPERO
    ============================================================================ */
-const recupero = () => `
-${strip("focus", "Respira… 2 minuti e si riparte.")}
-<div class="timer"><small>RECUPERO</small><div class="big">2:00</div><div class="bar"></div><button class="btn or" data-vai="live">Avvia prossima serie</button><button class="btn sec" data-vai="live">Salta recupero</button></div>
-<div class="card"><b style="font-size:16px">${DATI.allenamento.esercizio}</b><div class="pills"><div>✏️ Aggiungi nota</div><div>🔄 Sostituisci</div></div>
-<div class="setblk"><h4>Top Set</h4><small>${DATI.allenamento.topSet}</small><div class="sr"><span>S1</span><div class="in v">10</div><span>×</span><div class="in v">100</div></div><div class="up">⬆ Aumenta peso</div><div class="add">+ Serie</div></div></div>
-<div class="card"><div class="ch"><b>Prossimo: Sissy Squat in piedi</b><span class="pill">2 / ${DATI.allenamento.esercizi}</span></div><div class="sub">2 × 6-8 · TUT 6-1-1 · REC 2'</div><div class="note"><b>NOTA</b> · Con elastico sotto il sedere</div></div>`;
+const recupero = () => {
+  /* Passo 77 — il recupero vero: timer, lo stesso esercizio con i suoi valori,
+   * nota, «+ Serie» e «Sostituisci». Lo disegna mobile/sessione.js; se il
+   * modulo non è ancora arrivato, la schermata resta questa e si riempie. */
+  const S = window.BD_SESSIONE;
+  const dentro = S && typeof S.htmlRecupero === "function"
+    ? S.htmlRecupero()
+    : '<div class="card"><div class="sub">preparo il recupero…</div></div>';
+  return `
+${strip("focus", "Respira: il timer dice quando si riparte.")}
+<div data-recupero>${dentro}</div>`;
+};
 
 /* ============================================================================
    5 · SALVA ALLENAMENTO (in coda)
@@ -805,6 +809,19 @@ function vai(id, conStoria = true) {
       } else if (giri > 40) clearInterval(attendi);
     }, 100);
   }
+  /* Passo 77 — il recupero si monta come la Live: timer vero e sessione. */
+  if (vista === "recupero") {
+    let giriRec = 0;
+    const attendiRec = setInterval(() => {
+      giriRec += 1;
+      if (window.BD_SESSIONE && typeof window.BD_SESSIONE.montaRecupero === "function") {
+        clearInterval(attendiRec);
+        try { window.BD_SESSIONE.montaRecupero({ documento: document, finestra: window }); } catch (e) { /* il recupero resta com'è */ }
+      } else if (giriRec > 40) clearInterval(attendiRec);
+    }, 100);
+  } else if (window.BD_SESSIONE && window.BD_SESSIONE.fermaTimer) {
+    window.BD_SESSIONE.fermaTimer();
+  }
   if (conStoria && location.hash !== "#" + vista) {
     try { history.pushState(null, "", "#" + vista); } catch (e) { /* niente storia: la pagina vive lo stesso */ }
   }
@@ -891,7 +908,9 @@ function aggiungiSerie(tasto) {
   const r = document.createElement("div");
   r.className = "sr";
   r.innerHTML = "<span>S" + n + "</span>" + inpSerie(n, nome, "kg") + "<span>×</span>" + inpSerie(n, nome, "rip");
-  bl.insertBefore(r, bl.querySelector(".up"));
+  const dove = bl.querySelector(".up");
+  if (dove) bl.insertBefore(r, dove);
+  else bl.appendChild(r);
 }
 
 function aggiungiLimitazione(btn) {
