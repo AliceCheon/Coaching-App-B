@@ -1,0 +1,217 @@
+/* Barbell Diva · telefono — la scheda della settimana, prescritta dal PC (passo 64).
+ *
+ * Legge `prescrizioniTelefono/{codice}` con l'accoppiamento che il telefono ha
+ * già (la sessione anonima di mobile/sync.js) e mette il PRESCRITTO accanto al
+ * FATTO nella schermata Live:
+ *
+ *   Panca piana — prescritto 3×8 · 60 kg
+ *   oggi 3×8 · 62,5 kg · +2,5
+ *
+ * Se il PC non ha pubblicato niente, la card lo dice: «nessuna scheda
+ * pubblicata: segna libero». Non si inventa una scheda.
+ *
+ * Il «fatto» sono i numeri scritti negli input della Live, in locale: questo
+ * modulo non scrive sul cloud (lo fa sync.js per i check-in), non tocca
+ * l'accesso e non crea sessioni.
+ */
+
+import { codiceCorto } from "../comune/checkin-telefono.js";
+import { COLLEZIONE, confrontoSettimana, testoPrescritto } from "../comune/prescrizione-giorno.js";
+
+const NON = "—";
+
+/* Il collegamento al cloud lo fa sync.js (unico scrittore del telefono): qui lo
+ * si chiama da window, così questo modulo non importa chi lo importa. */
+function collegaAlCloud(sdk, config, win) {
+  const B = (win && win.BD_SYNC) || (typeof window !== "undefined" ? window.BD_SYNC : null);
+  if (!B || typeof B.collega !== "function") return Promise.reject(new Error("cloud non collegato"));
+  return B.collega(sdk, config);
+}
+
+/* Legge il documento. Stato: letto · vuoto · errore. Non lancia mai: la Live
+ * deve funzionare anche con il cloud che non risponde. */
+export async function leggiPrescrizione(opz) {
+  const o = opz || {};
+  const db = o.db;
+  const codice = String(o.codice || "").trim();
+  if (!codice) return { stato: "vuoto", motivo: "il telefono non è ancora accoppiato: manca il codice" };
+  if (!db || typeof db.collection !== "function") return { stato: "errore", motivo: "cloud non collegato" };
+  try {
+    const snap = await db.collection(COLLEZIONE).doc(codice).get();
+    const esiste = snap && (typeof snap.exists === "boolean" ? snap.exists : true);
+    const dati = esiste && snap.data ? snap.data() : null;
+    if (!dati || !Array.isArray(dati.esercizi) || !dati.esercizi.length) return { stato: "vuoto", codice };
+    return { stato: "letto", codice, dati };
+  } catch (e) {
+    return { stato: "errore", motivo: (e && (e.message || e.code)) || "errore sconosciuto" };
+  }
+}
+
+/* Il numero scritto all'italiana: 62.5 → «62,5». */
+export function numeroIt(n) {
+  const x = Number(n);
+  if (!Number.isFinite(x)) return "";
+  return String(Math.round(x * 100) / 100).replace(".", ",");
+}
+
+/* Il «fatto» letto dagli input della Live: quante serie complete, che carico,
+ * e di quanto si scosta dal prescritto. Se non c'è niente scritto, tutto null:
+ * la riga «oggi …» non compare. */
+export function fattoDaSchermo(doc) {
+  const kg = Array.from((doc || { querySelectorAll: () => [] }).querySelectorAll('[data-ls="kg"]'))
+    .map((i) => Number(String(i.value || "").replace(",", ".")))
+    .filter((n) => Number.isFinite(n) && n > 0);
+  const rip = Array.from((doc || { querySelectorAll: () => [] }).querySelectorAll('[data-ls="rip"]'))
+    .map((i) => Number(String(i.value || "").replace(",", ".")))
+    .filter((n) => Number.isFinite(n) && n > 0);
+  const serie = Math.min(kg.length, rip.length);
+  return { serie, kg: kg.length ? Math.max.apply(null, kg) : null, rip: rip.length ? Math.max.apply(null, rip) : null };
+}
+
+/* Il confronto con il prescritto, in una riga sola. */
+export function testoFatto(fatto, riga) {
+  if (!fatto || (!fatto.serie && fatto.kg == null)) return "";
+  const serie = fatto.serie || NON;
+  const rip = fatto.rip == null ? NON : fatto.rip;
+  const kg = fatto.kg == null ? "" : " · " + numeroIt(fatto.kg) + " kg";
+  let delta = "";
+  const prescrittoKg = Number(String((riga && riga.kg) || "").replace(",", "."));
+  if (fatto.kg != null && Number.isFinite(prescrittoKg) && prescrittoKg > 0) {
+    const d = Math.round((fatto.kg - prescrittoKg) * 100) / 100;
+    delta = d === 0 ? " · uguale al prescritto" : " · " + (d > 0 ? "+" : "") + numeroIt(d);
+  }
+  return "oggi " + serie + "×" + rip + kg + delta;
+}
+
+/* La card della settimana. `vuoto` e `errore` dicono il vero, non fingono. */
+export function htmlPrescrizione(esito, opz) {
+  const o = opz || {};
+  const settimanaSegnata = o.settimana;
+  if (!esito || esito.stato === "vuoto") {
+    return '<div class="card"><div class="ch"><b style="font-size:15px">📋 scheda della settimana</b><span class="pill">—</span></div>' +
+      '<div class="sub">nessuna scheda pubblicata: segna libero</div></div>';
+  }
+  if (esito.stato === "errore") {
+    return '<div class="card"><div class="ch"><b style="font-size:15px">📋 scheda della settimana</b><span class="pill">—</span></div>' +
+      '<div class="sub">la scheda non si legge: ' + String(esito.motivo || "errore") + ' · segna libero</div></div>';
+  }
+  const d = esito.dati || {};
+  const righe = Array.isArray(d.esercizi) ? d.esercizi : [];
+  const confronto = confrontoSettimana(d.settimana, settimanaSegnata);
+  const avviso = confronto.testo ? '<div class="sub" style="color:#ffb454">⚠ ' + confronto.testo + '</div>' : "";
+  const elenco = righe.map((r, i) => {
+    const prescritto = testoPrescritto(r);
+    return '<div style="display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid #ffffff14" data-prescr-esercizio="' + i + '">' +
+      '<b style="font-size:13px">' + String(r.nome || NON) + '</b>' +
+      '<span class="sub" style="font-size:12px">prescritto ' + prescritto + '</span>' +
+      '<span class="sub" style="font-size:12px" data-prescr-fatto="' + i + '"></span></div>';
+  }).join("");
+  return '<div class="card"><div class="ch"><b style="font-size:15px">📋 scheda della settimana</b>' +
+    '<span class="pill pink">' + String(d.scheda || NON) + ' · S' + String(d.settimana || NON) + '</span></div>' +
+    avviso + elenco +
+    '<button class="btn sec" data-sulla-scheda type="button">Sulla scheda</button>' +
+    '<div class="sub">Tocca un esercizio per portarlo in Live: i numeri sono quelli della scheda, tu cambi solo quello che fai.</div></div>';
+}
+
+/* Il tasto «Sulla scheda»: porta i numeri prescritti nel blocco dell'esercizio
+ * in cima, uno per serie. Non cancella quello che hai già scritto: lo sostituisce
+ * solo dove il prescritto dice un numero. */
+export function sullaScheda(doc, riga) {
+  if (!doc || !riga) return { ok: false, motivo: "nessun esercizio" };
+  const blocco = doc.querySelector(".setblk");
+  if (!blocco) return { ok: false, motivo: "la Live non ha un blocco serie" };
+  const serie = Math.max(1, Math.min(10, parseInt(String(riga.serie), 10) || 1));
+  const kg = String(riga.kg == null ? "" : riga.kg).trim();
+  const rip = String(riga.ripetizioni == null ? "" : riga.ripetizioni).trim();
+  let righe = Array.from(blocco.querySelectorAll(".sr"));
+  while (righe.length < serie) {
+    const nuova = righe[righe.length - 1].cloneNode(true);
+    nuova.querySelectorAll("input").forEach((i) => { i.value = ""; });
+    const numero = nuova.querySelector("span");
+    if (numero) numero.textContent = "S" + (righe.length + 1);
+    blocco.insertBefore(nuova, righe[righe.length - 1].nextSibling);
+    righe.push(nuova);
+  }
+  righe.forEach((r, i) => {
+    const ikg = r.querySelector('[data-ls="kg"]');
+    const irip = r.querySelector('[data-ls="rip"]');
+    if (ikg && kg) ikg.value = kg;
+    if (irip && rip && i < serie) irip.value = rip;
+  });
+  return { ok: true, serie, kg, rip };
+}
+
+/* Il montaggio: aggancia cloud e codice, disegna la card, collega i tasti.
+ * Va chiamato dopo ogni `vai("live")` perché la schermata si ridisegna. */
+export async function monta(opz) {
+  const o = opz || {};
+  const doc = o.documento || document;
+  const win = o.finestra || window;
+  const piazza = doc.querySelector("[data-prescrivo]");
+  if (!piazza) return null;
+  piazza.innerHTML = '<div class="card"><div class="ch"><b style="font-size:15px">📋 scheda della settimana</b><span class="pill">…</span></div><div class="sub">leggo la scheda del PC…</div></div>';
+  let codice = "";
+  try {
+    const c = await collegaAlCloud(o.sdk || win.firebase, o.config || win.BD_B, win);
+    codice = codiceCorto(c.uid);
+    piazza.innerHTML = "";
+    const esito = await leggiPrescrizione({ db: c.db, codice });
+    const settimana = (win.BD_TELEFONO && win.BD_TELEFONO.DATI && win.BD_TELEFONO.DATI.allenamento)
+      ? win.BD_TELEFONO.DATI.allenamento.settimana : null;
+    piazza.innerHTML = htmlPrescrizione(esito, { settimana });
+    if (esito.stato === "letto") {
+      const righe = esito.dati.esercizi;
+      /* il «fatto» accanto al prescritto: gli input sono in pagina, sotto */
+      righe.forEach((r, i) => {
+        const cella = piazza.querySelector('[data-prescr-fatto="' + i + '"]');
+        if (!cella) return;
+        const t = testoFatto(fattoDaSchermo(doc), r);
+        cella.textContent = t;
+      });
+      const tasto = piazza.querySelector("[data-sulla-scheda]");
+      if (tasto) {
+        tasto.addEventListener("click", () => {
+          const n = ((win.BD_TELEFONO && win.BD_TELEFONO.stato) ? win.BD_TELEFONO.stato.esercizio : 1) - 1;
+          const riga = righe[Math.max(0, Math.min(righe.length - 1, n))];
+          const f = sullaScheda(doc, riga);
+          if (f.ok) {
+            const cella = piazza.querySelector('[data-prescr-fatto="' + Math.max(0, Math.min(righe.length - 1, n)) + '"]');
+            if (cella) cella.textContent = testoFatto(fattoDaSchermo(doc), riga);
+          }
+        });
+      }
+      piazza.querySelectorAll("[data-prescr-esercizio]").forEach((nodo) => {
+        nodo.addEventListener("click", () => {
+          const i = Number(nodo.getAttribute("data-prescr-esercizio"));
+          const riga = righe[i];
+          if (!riga || !win.BD_TELEFONO) return;
+          win.BD_TELEFONO.DATI.allenamento.esercizio = String(riga.nome || "");
+          if (win.BD_TELEFONO.stato) win.BD_TELEFONO.stato.esercizio = i + 1;
+          win.BD_TELEFONO.vai("live");
+        });
+      });
+    }
+    /* Se la schermata si ridisegna (un cambio di vista, l'hash che torna), la
+     * card si rimette da sola: la Live non resta mai senza scheda. */
+    if (!o.senzaGuardia) {
+      const guardia = setInterval(() => {
+        const ora = doc.querySelector("[data-prescrivo]");
+        if (!ora) { clearInterval(guardia); return; }
+        if (!ora.querySelector(".card")) {
+          clearInterval(guardia);
+          monta(Object.assign({}, o, { senzaGuardia: true })).catch(() => {});
+        }
+        if (!document.body.contains(ora)) clearInterval(guardia);
+      }, 300);
+      setTimeout(() => clearInterval(guardia), 15000);
+    }
+    return esito;
+  } catch (e) {
+    piazza.innerHTML = htmlPrescrizione({ stato: "errore", motivo: (e && e.message) || "cloud non collegato" }, {});
+    return { stato: "errore", motivo: (e && e.message) || "cloud non collegato", codice };
+  }
+}
+
+if (typeof window !== "undefined") {
+  window.BD_PRESCRIZIONE = { monta, leggiPrescrizione, htmlPrescrizione, testoFatto, fattoDaSchermo, sullaScheda };
+}

@@ -24,7 +24,11 @@ const MODULO_SCRITTURA = join(radice, "comune", "scritture-b.js");
  * resta in sola lettura; il telefono scrive solo `checkins`, e lo controlla
  * tests/198. Due esenzioni dichiarate: qui si dice chi può scrivere. */
 const MODULO_TELEFONO = join(radice, "mobile", "sync.js");
-const MODULI_CHE_SCRIVONO = [MODULO_SCRITTURA, MODULO_TELEFONO];
+/* Passo 64: il PC pubblica la settimana sul telefono. Un modulo solo, e scrive
+ * unicamente `prescrizioniTelefono/{codice}` — tests/202 lo verifica riga per
+ * riga; la zona B resta in sola lettura. */
+const MODULO_PRESCRIZIONI = join(radice, "desktop", "prescrivi-telefono.js");
+const MODULI_CHE_SCRIVONO = [MODULO_SCRITTURA, MODULO_TELEFONO, MODULO_PRESCRIZIONI];
 
 function fileSorgente(dir = radice, elenco = []) {
   for (const nome of readdirSync(dir)) {

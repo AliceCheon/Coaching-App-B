@@ -16,6 +16,7 @@
  */
 
 import { inizializzaAppB, authDi, firestoreDi, persistenzaLocale } from "../comune/firebase-client.js";
+import { righePerSettimana, scegliScheda } from "../comune/prescrizione-giorno.js";
 import { nomePulito } from "../comune/nome-pulito.js";
 import { testoNastro } from "../comune/nastro-b.js";
 import { conteggioCatalogoB } from "../comune/catalogo-esercizi-b.js";
@@ -964,6 +965,30 @@ export async function avvia(doc, win) {
     /* Passo 23 — la settimana del blocco: stesso conto per Dashboard, Overview
      * e Pianificazione (comune/settimana-blocco.js). */
     const settimanaBlocco = settimanaCorrente(rp, attivo, new Date());
+
+    /* Passo 64 — il prescritto della settimana, per il tasto di Impostazioni.
+     * Nessun conto nuovo: la scheda è quella che la rotazione indica e la
+     * settimana è quella già calcolata qui sopra; i numeri vengono da
+     * valoriSettimana, gli stessi che disegnano la pagina Programma. La
+     * scrittura non avviene qui: la fa desktop/prescrivi-telefono.js, e solo
+     * in `prescrizioniTelefono/{codice}`. */
+    try {
+      const scelta = scegliScheda(rp.schede, sedutePulite.sedute);
+      if (scelta && scelta.scheda) {
+        const numero = (settimanaBlocco && settimanaBlocco.numero) || 1;
+        win.BD_SETTIMANA = {
+          scheda: String(scelta.scheda.codice || ""),
+          settimana: numero,
+          esercizi: righePerSettimana(scelta.scheda, numero),
+          motivo: scelta.motivo
+        };
+      } else {
+        win.BD_SETTIMANA = null;
+      }
+      try { win.dispatchEvent(new win.Event("bd-settimana")); } catch (e) { /* senza Event la card si riallinea da sola */ }
+    } catch (e) {
+      win.BD_SETTIMANA = null;
+    }
     /* Passo 8 — la Pianificazione disegna la rotazione che i logbook dimostrano,
      * non piu' il calendario del mockup. Se il programma non ha un nome, la
      * vista lo dichiara: qui non si inventa niente. */

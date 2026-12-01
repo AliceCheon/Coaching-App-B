@@ -257,3 +257,7 @@ if (typeof globalThis !== "undefined") {
     try { monta({ documento: globalThis.document, sdk: globalThis.firebase, config: globalThis.BD_B }); } catch (e) { /* resta com'è */ }
   }
 }
+
+/* Passo 64 — la scheda della settimana sul telefono. Il modulo si carica da qui
+ * perché la pagina ha un solo <script type="module">: quello di sync.js. */
+import "./prescrizione.js";

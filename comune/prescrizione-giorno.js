@@ -1,0 +1,107 @@
+/* Barbell Diva B — il prescritto della settimana, in forma pura (passo 64).
+ *
+ * Il PC pubblica quello che la pagina Programma già legge: la scheda della
+ * rotazione e i valori della settimana in corso (serie, ripetizioni, carico,
+ * nota). Qui non si calcola niente di nuovo: si prendono i numeri della scheda
+ * e si mettono in fila, in un elenco che il telefono sa mostrare.
+ *
+ * Nessun DOM, nessuna rete, nessuna scrittura: questo modulo si prova da solo
+ * (tests/202-prescritto-settimana.test.mjs).
+ */
+
+import { valoriSettimana } from "./programma-consultabile.js";
+
+export const COLLEZIONE = "prescrizioniTelefono";
+
+const NON = "—";
+
+function testo(v) {
+  return v == null ? "" : String(v).trim();
+}
+
+/* Il carico scritto nella settimana vince su quello dell'esercizio: la colonna
+ * dei chili segue le stesse regole di serie e ripetizioni. Se non c'è, resta
+ * vuoto — il telefono non mostra «0 kg» al posto di un dato che non esiste. */
+function caricoDi(esercizio, numero) {
+  const p = (esercizio && esercizio.prescrizione) || {};
+  const elenco = Array.isArray(p.elencoSettimane) ? p.elencoSettimane : [];
+  const s = elenco[Math.max(0, (Number(numero) || 1) - 1)] || null;
+  const dallaSettimana = testo(s && s.carico);
+  if (dallaSettimana) return dallaSettimana;
+  return testo(p.carico || p.kg || "");
+}
+
+/* La scheda che tocca adesso: quella dopo l'ultima seduta registrata nella
+ * rotazione; senza sedute, la prima della rotazione. È la stessa logica che la
+ * pagina Programma mostra a schermo, non un conto nuovo. */
+export function scegliScheda(schede, sedute) {
+  const elenco = Array.isArray(schede) ? schede.filter((s) => s && testo(s.codice)) : [];
+  if (!elenco.length) return null;
+  const codici = elenco.map((s) => testo(s.codice).toUpperCase());
+  const ultime = (Array.isArray(sedute) ? sedute : [])
+    .map((s) => testo(s && (s.sessionCode || s.sc || "")).toUpperCase().replace(/^S(\d+)$/, "$1"))
+    .filter(Boolean);
+  /* Il codice può arrivare come «A», «A1» o «1»: conta la lettera della scheda. */
+  const lettere = new Set(codici.map((c) => c.slice(-1)));
+  let ultima = "";
+  for (let i = ultime.length - 1; i >= 0; i -= 1) {
+    const l = ultime[i].slice(-1);
+    if (lettere.has(l)) { ultima = l; break; }
+  }
+  if (!ultima) return { scheda: elenco[0], motivo: "prima scheda della rotazione", next: true };
+  const indice = codici.findIndex((c) => c.slice(-1) === ultima);
+  const dopo = elenco[(indice + 1) % elenco.length];
+  return { scheda: dopo, motivo: "dopo la scheda " + ultima + ", tocca alla " + testo(dopo.codice), next: true };
+}
+
+/* Le righe del prescritto per una scheda e una settimana.
+ * Forma concordata: { nome, distretto, serie, ripetizioni, kg, note, ordine }. */
+export function righePerSettimana(scheda, numero) {
+  const s = scheda || {};
+  const esercizi = Array.isArray(s.esercizi) ? s.esercizi : [];
+  return esercizi.map((e, i) => {
+    const v = valoriSettimana(e, numero);
+    return {
+      nome: testo(e && e.nome) || NON,
+      distretto: testo(e && e.distretto) || NON,
+      serie: testo(v.serie) || NON,
+      ripetizioni: testo(v.ripetizioni) || NON,
+      kg: caricoDi(e, numero),
+      note: testo(e && e.nota),
+      ordine: i + 1
+    };
+  });
+}
+
+/* «3×8 · 60 kg» — quello che il telefono scrive accanto al fatto. Se il carico
+ * non è scritto nella scheda, la riga finisce dopo il «×»: niente zeri finti. */
+export function testoPrescritto(riga) {
+  const r = riga || {};
+  const serie = testo(r.serie) || NON;
+  const rip = testo(r.ripetizioni) || NON;
+  const kg = testo(r.kg);
+  return serie + "×" + rip + (kg ? " · " + kg + " kg" : "");
+}
+
+/* Il confronto tra la settimana che si sta segnando e quella pubblicata.
+ * Restituisce { uguale, testo } — con il testo vuoto quando coincidono. */
+export function confrontoSettimana(pubblicata, inCorso) {
+  const a = Number(pubblicata);
+  const b = Number(inCorso);
+  if (!Number.isFinite(a) || a <= 0) return { uguale: true, testo: "" };
+  if (!Number.isFinite(b) || b <= 0) return { uguale: true, testo: "" };
+  if (a === b) return { uguale: true, testo: "" };
+  return { uguale: false, testo: "stai segnando la settimana " + b + ", la scheda è la " + a };
+}
+
+/* Il documento da scrivere: tutto quello che serve al telefono, niente altro. */
+export function documentoPrescrizione(opz) {
+  const o = opz || {};
+  const righe = Array.isArray(o.esercizi) ? o.esercizi : [];
+  return {
+    scheda: testo(o.scheda) || NON,
+    settimana: Number(o.settimana) || 1,
+    esercizi: righe,
+    uid: testo(o.uid)
+  };
+}

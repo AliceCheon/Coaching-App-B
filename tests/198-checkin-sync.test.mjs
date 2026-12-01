@@ -214,7 +214,7 @@ test("198.7 senza check-in resta «non registrato», non un numero inventato", (
   assert.equal(leggiCheckin({ energia: 4, sonno: 3, doms: 3, stress: 3, fame: 3 }).esiste, true);
 });
 
-test("198.8 nessuna scrittura Firestore in comune/ o desktop/", () => {
+test("198.8 nessuna scrittura Firestore in comune/ o desktop/ (tranne i moduli dichiarati)", () => {
   const vietati = [
     [/\.set\s*\(/, "chiamata .set("],
     [/\.update\s*\(/, "chiamata .update("],
@@ -227,7 +227,7 @@ test("198.8 nessuna scrittura Firestore in comune/ o desktop/", () => {
   const violazioni = [];
   [join(radice, "comune"), join(radice, "desktop")].forEach((cartella) => {
     readdirSync(cartella)
-      .filter((n) => /\.(js|mjs)$/.test(n) && n !== "scritture-b.js")
+      .filter((n) => /\.(js|mjs)$/.test(n) && n !== "scritture-b.js" && n !== "prescrivi-telefono.js")
       .forEach((n) => {
         const testo = readFileSync(join(cartella, n), "utf8");
         vietati.forEach(([re, nome]) => {

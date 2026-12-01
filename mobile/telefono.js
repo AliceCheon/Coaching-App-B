@@ -11,6 +11,7 @@
  * (Logbook e check-in) e collega i tasti «Salva».
  */
 
+
 /* ============================================================================
    DATI — VALORI D'ESEMPIO, NON DATI VERI.
    Sono quelli della tavola, lasciati identici apposta (Alice: «lo voglio
@@ -238,6 +239,7 @@ function live() {
   const al = DATI.allenamento, n = stato.esercizio;
   return `
 ${strip("focus", "Top set: 2-0-2, controlla la discesa!")}
+<div data-prescrivo></div>
 <div class="card"><div class="car"><div class="ab ${n > 1 ? "" : "d"}" data-esercizio="indietro">‹</div><div class="c"><b>${al.esercizio}</b><small>Esercizio ${n} / ${al.esercizi}</small></div><div class="ab" data-esercizio="avanti">›</div></div><div class="cd">${Array.from({ length: al.esercizi }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</div></div>
 <div class="card rx"><div class="l"><small>TOP SET</small><b>${al.topSet}</b></div><div class="l"><small>BACK OFF</small><b>${al.backOff}</b></div></div>
 <div class="tri"><div><small>TUT</small><b>${al.tut}</b></div><div><small>REC</small><b>${al.rec}</b></div><div><small>PREP</small><b>${al.prep}</b></div></div>
@@ -591,6 +593,18 @@ function vai(id, conStoria = true) {
   schermo.scrollTop = 0;
   riempiDate();
   agganciaSync();
+  /* La card della settimana arriva dal modulo che si carica con sync.js: se non
+   * è ancora pronto si aspetta (max 4 s), invece di perdere il montaggio. */
+  if (vista === "live") {
+    let giri = 0;
+    const attendi = setInterval(() => {
+      giri += 1;
+      if (window.BD_PRESCRIZIONE && typeof window.BD_PRESCRIZIONE.monta === "function") {
+        clearInterval(attendi);
+        try { window.BD_PRESCRIZIONE.monta({ documento: document, finestra: window }).catch(() => {}); } catch (e) { /* la Live vive lo stesso */ }
+      } else if (giri > 40) clearInterval(attendi);
+    }, 100);
+  }
   if (conStoria && location.hash !== "#" + vista) {
     try { history.pushState(null, "", "#" + vista); } catch (e) { /* niente storia: la pagina vive lo stesso */ }
   }
@@ -783,5 +797,5 @@ function chiudiSplash() {
 
 setTimeout(chiudiSplash, SPLASH_MINIMO);
 
-window.BD_TELEFONO = { DATI, vai, schermate: Object.keys(SCHERME), vista: () => vista,
+window.BD_TELEFONO = { DATI, stato, vai, schermate: Object.keys(SCHERME), vista: () => vista,
   splash: () => document.getElementById("premiumSplash"), chiudiSplash };

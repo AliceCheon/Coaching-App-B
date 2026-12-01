@@ -4308,6 +4308,9 @@ tr.riga.custom td.nm b,tr.riga.custom td{border-left:2px solid #FF4FA3}
       <div class="st-act"><button class="prim" id="st-telefono-salva" type="button">Salva il codice e leggi</button></div>
       <p class="st-nota" id="st-telefono-nota" role="status">Aspetto la sessione: non leggo niente finché il PC non sa con quale account è collegato.</p>
       <div class="st-act"><button id="st-telefono-esci" type="button" hidden>Esci e rientra con Google</button></div>
+      <p style="margin-top:12px"><b>La settimana sul telefono.</b> Il PC pubblica la scheda che sta facendo e la settimana in corso, con serie, ripetizioni e chili. Il telefono la legge in Live e la mostra accanto a quello che segni. Si scrive <b>solo</b> in <code>prescrizioniTelefono</code>: la zona B resta in sola lettura.</p>
+      <div class="st-act"><button class="prim" id="st-prescrivi" type="button" disabled>Pubblica la settimana sul telefono</button></div>
+      <p class="st-nota" id="st-prescrivi-nota" role="status">Aspetto la scheda del programma…</p>
       <p>Il codice resta su questo PC (localStorage): nessuna scrittura sul cloud, il PC continua a leggere soltanto. Se la sessione su questo PC è anonima la card lo dice e non legge: il tasto qui sopra esce, e al rientro con Google la lettura riparte.</p>
     </div>
     <div class="st-card"><h3>Aspetto</h3>
@@ -11581,7 +11584,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b1.14-passo63-lettura-sicura"></script>
+<script src="../app-config-b.js?v=b1.15-passo64-prescritto-sul-telefono"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -11915,7 +11918,8 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <script type="module" src="./checkin-telefono-pc.js?v=b1.11-passo60-checkin-al-pc"></script>
-<script type="module" src="./app-v31.js?v=b1.14-passo63-lettura-sicura"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b1.11-passo60-checkin-al-pc"></script>
+<script type="module" src="./app-v31.js?v=b1.15-passo64-prescritto-sul-telefono"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 </body>
 </html>
