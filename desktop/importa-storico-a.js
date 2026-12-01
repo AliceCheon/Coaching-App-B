@@ -158,10 +158,12 @@ export function monta(opz) {
     }
     const pronto = stato.sessione === "utente";
     spegni(campo, !pronto);
+    /* Il tasto dell'export resta SEMPRE acceso: se manca la sessione lo dice
+       al clic invece di stare muto (Alice: «clicco e non succede niente»). */
+    spegni(tastoEsporta, false);
     if (!pronto) {
       spegni(tastoImporta, true);
       spegni(tastoAnnulla, true);
-      spegni(tastoEsporta, true);
       if (nota) nota1(messaggio.testo, messaggio.esito);
     }
     return pronto;
@@ -203,11 +205,28 @@ export function monta(opz) {
   /* 2. Il backup delle sedute attuali di B (non di A). */
   if (tastoEsporta) {
     tastoEsporta.addEventListener("click", async () => {
-      const letto = await seduteDiB();
-      if (!letto.ok) { nota2("Non esporto niente: " + letto.motivo + ".", "errore"); return; }
+      /* Ogni clic scrive qualcosa: prima l'attesa, poi l'esito. Un tasto che
+         non dice niente non si distingue da un tasto rotto. */
+      nota2("Leggo le sedute che B ha adesso…", "attesa");
+      try {
+        const adesso = utente();
+        if (puoLeggere(adesso)) sessione({ stato: "utente", utente: adesso });
+      } catch (e) { /* la sessione si riprova sotto, senza fermare il clic */ }
+      let letto = null;
+      try {
+        letto = await Promise.race([
+          seduteDiB(),
+          new Promise((risolvi) => setTimeout(() => risolvi({ ok: false, sedute: [], motivo: "la lettura della zona B non risponde entro 15 secondi" }), 15000))
+        ]);
+      } catch (e) {
+        letto = { ok: false, sedute: [], motivo: testoErrore(e) };
+      }
+      if (!letto || !letto.ok) { nota2("Non esporto niente: " + ((letto && letto.motivo) || "lettura non riuscita") + ".", "errore"); return; }
       const pacchetto = pacchettoSedute(letto.sedute, new Date());
       const scaricatore = typeof o.scarica === "function" ? o.scarica : scaricaTesto;
-      const preso = scaricatore(doc, pacchetto.nomeFile, pacchetto.contenuto);
+      let preso = false;
+      try { preso = scaricatore(doc, pacchetto.nomeFile, pacchetto.contenuto); }
+      catch (e) { nota2("Il file è pronto ma il browser non me lo lascia salvare: " + testoErrore(e) + ".", "errore"); return; }
       nota2(preso
         ? "Scaricate le sedute che B ha adesso: " + pacchetto.totale + ". È il backup di B, non il file di A."
         : "Il file è pronto («" + pacchetto.nomeFile + "») ma questo browser non me lo lascia salvare: riprova da un browser normale.", preso ? "ok" : "errore");
