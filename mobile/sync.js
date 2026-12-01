@@ -14,6 +14,7 @@
  */
 
 import { CAMPI, codiceCorto } from "../comune/checkin-telefono.js";
+import "./sedute.js"; /* passo 61: l'editor della seduta, un solo modulo nella pagina */
 
 export const NOME_APP = "B";
 export const COLLEZIONE = "checkins";

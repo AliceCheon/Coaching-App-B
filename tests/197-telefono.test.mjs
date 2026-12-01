@@ -39,7 +39,7 @@ const testo = (dom) => dom.window.document.getElementById("telefono").textConten
 const TAVOLA = [
   ["casa", "Il tuo spazio"],
   ["workout", "Progresso"],
-  ["live", "Esercizio 1 / 7"],
+  ["live", "Scheda del giorno"],
   ["recupero", "RECUPERO"],
   ["salva", "In coda (1 esercizio)"],
   ["feedback", "Com'è andata?"],

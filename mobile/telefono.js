@@ -235,20 +235,13 @@ ${strip("idle", `Scheda ${al.scheda}, settimana ${al.settimana}: ti seguo io! �
    3 · WORKOUT · LIVE (ESERCIZIO) — il contatore segue la freccia ›
    ============================================================================ */
 function live() {
-  const al = DATI.allenamento, n = stato.esercizio;
+  /* Passo 61: la Live è l'editor vero della seduta. Il telefono ha un accesso
+   * anonimo e non può leggere le schede dell'account: qui non c'è prescritto da
+   * confrontare, si sceglie il nome della scheda e si segna quello che si fa.
+   * Il disegno sta in mobile/sedute.js, lo stato vive lì. */
   return `
-${strip("focus", "Top set: 2-0-2, controlla la discesa!")}
-<div class="card"><div class="car"><div class="ab ${n > 1 ? "" : "d"}" data-esercizio="indietro">‹</div><div class="c"><b>${al.esercizio}</b><small>Esercizio ${n} / ${al.esercizi}</small></div><div class="ab" data-esercizio="avanti">›</div></div><div class="cd">${Array.from({ length: al.esercizi }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</div></div>
-<div class="card rx"><div class="l"><small>TOP SET</small><b>${al.topSet}</b></div><div class="l"><small>BACK OFF</small><b>${al.backOff}</b></div></div>
-<div class="tri"><div><small>TUT</small><b>${al.tut}</b></div><div><small>REC</small><b>${al.rec}</b></div><div><small>PREP</small><b>${al.prep}</b></div></div>
-<div class="card desc"><small>DESCRIZIONE</small><p>Leg press inclinata a 45° per quadricipiti e glutei. Permette carichi elevati con basso stress assiale.</p></div>
-<div class="card"><b style="font-size:16px">${al.esercizio}</b><div class="pills"><div>✏️ Aggiungi nota</div><div>🔄 Sostituisci esercizio</div></div>
- <div class="setblk" data-blocco="top_set"><h4>Top Set</h4><small>${al.topSet}</small><div class="sr"><span>S1</span>${inpSerie(1, "Top Set", "kg")}<span>×</span>${inpSerie(1, "Top Set", "rip")}</div><div class="up">⬆ Aumenta peso</div><div class="add" data-add-serie>+ Serie</div></div>
- <div class="setblk b" data-blocco="back_off"><h4>Back Off</h4><small>${al.backOff}</small><div class="sr"><span>S1</span>${inpSerie(1, "Back Off", "kg")}<span>×</span>${inpSerie(1, "Back Off", "rip")}</div><div class="up">⬆ Aumenta peso</div><div class="add" data-add-serie>+ Serie</div></div></div>
-<button class="btn" data-vai="recupero">✓ Completa esercizio</button>
-<div class="row"><button class="btn" style="background:linear-gradient(90deg,#ff4fa3,#c35be0)" data-salva="metronomo">▶ Metronomo TUT</button><button class="btn sec" data-vai="recupero">⏱ Timer recupero</button></div>
-<button class="btn sec" data-salva="storico esercizio">📈 Storico esercizio</button>
-<button class="btn out" style="border-color:#ffb454;color:#ffb454" data-salva="condividi allenamento">📷 Condividi allenamento</button>`;
+${strip("focus", "Segna le serie vere: kg e ripetizioni. Poi salva: arrivano al PC.")}
+<div id="editorSeduta"><div class="card"><div class="sub">Carico l'editor della seduta…</div></div></div>`;
 }
 
 /* ============================================================================
@@ -591,6 +584,7 @@ function vai(id, conStoria = true) {
   schermo.scrollTop = 0;
   riempiDate();
   agganciaSync();
+  if (window.BD_SEDUTE && window.BD_SEDUTE.montaEditor) window.BD_SEDUTE.montaEditor();
   if (conStoria && location.hash !== "#" + vista) {
     try { history.pushState(null, "", "#" + vista); } catch (e) { /* niente storia: la pagina vive lo stesso */ }
   }
