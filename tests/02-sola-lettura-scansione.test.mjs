@@ -28,7 +28,11 @@ const MODULO_TELEFONO = join(radice, "mobile", "sync.js");
  * unicamente `prescrizioniTelefono/{codice}` — tests/202 lo verifica riga per
  * riga; la zona B resta in sola lettura. */
 const MODULO_PRESCRIZIONI = join(radice, "desktop", "prescrivi-telefono.js");
-const MODULI_CHE_SCRIVONO = [MODULO_SCRITTURA, MODULO_TELEFONO, MODULO_PRESCRIZIONI];
+/* Passo 73: la seduta si salva davvero dal telefono. Un modulo suo, che scrive
+ * unicamente `seduteTelefono/{...}/sedute/{data-scheda}` — tests/210 lo
+ * verifica riga per riga; l'app del PC resta in sola lettura. */
+const MODULO_SEDUTE_TELEFONO = join(radice, "mobile", "sedute.js");
+const MODULI_CHE_SCRIVONO = [MODULO_SCRITTURA, MODULO_TELEFONO, MODULO_PRESCRIZIONI, MODULO_SEDUTE_TELEFONO];
 
 function fileSorgente(dir = radice, elenco = []) {
   for (const nome of readdirSync(dir)) {
