@@ -24,7 +24,8 @@ const MODULO_SCRITTURA = join(radice, "comune", "scritture-b.js");
  * resta in sola lettura; il telefono scrive solo `checkins`, e lo controlla
  * tests/198. Due esenzioni dichiarate: qui si dice chi può scrivere. */
 const MODULO_TELEFONO = join(radice, "mobile", "sync.js");
-const MODULI_CHE_SCRIVONO = [MODULO_SCRITTURA, MODULO_TELEFONO];
+const MODULO_SEDUTE = join(radice, "mobile", "sedute.js"); /* passo 61 */
+const MODULI_CHE_SCRIVONO = [MODULO_SCRITTURA, MODULO_TELEFONO, MODULO_SEDUTE];
 
 function fileSorgente(dir = radice, elenco = []) {
   for (const nome of readdirSync(dir)) {
