@@ -212,6 +212,22 @@ export async function monta(opz) {
   }
 }
 
+/* Passo 65 — i numeri veri, con la stessa lettura del prescritto. */
+export async function caricaNumeri(opz) {
+  const o = opz || {};
+  const win = o.finestra || window;
+  try {
+    const c = await collegaAlCloud(o.sdk || win.firebase, o.config || win.BD_B, win);
+    const codice = codiceCorto(c.uid);
+    const esito = await leggiPrescrizione({ db: c.db, codice });
+    if (!esito || esito.stato !== "letto") return null;
+    const n = esito.dati && esito.dati.numeri;
+    return n && typeof n === "object" ? n : null;
+  } catch (e) {
+    return null;
+  }
+}
+
 if (typeof window !== "undefined") {
-  window.BD_PRESCRIZIONE = { monta, leggiPrescrizione, htmlPrescrizione, testoFatto, fattoDaSchermo, sullaScheda };
+  window.BD_PRESCRIZIONE = { monta, leggiPrescrizione, htmlPrescrizione, testoFatto, fattoDaSchermo, sullaScheda, caricaNumeri };
 }

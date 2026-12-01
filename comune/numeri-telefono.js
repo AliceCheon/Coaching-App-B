@@ -1,0 +1,374 @@
+/* Barbell Diva B — i numeri veri che il PC manda al telefono (passo 65).
+ *
+ * Funzioni PURE: nessun DOM, nessuna rete, nessuna scrittura. Prendono i dati
+ * che il PC ha davvero (anagrafica, ultimo check-in, pesate, sedute) e
+ * costruiscono l'oggetto `numeri` che vive accanto a scheda e settimana dentro
+ * `prescrizioniTelefono/{codice}`.
+ *
+ * Regola secca: se un dato non c'è, il campo resta null e `motivi` dice perché.
+ * Niente medie, niente stime, niente valori d'esempio mescolati ai veri.
+ *
+ * Guardia 02: niente `new Map` e niente `new Set` qui; si usano oggetti
+ * Object.create(null) e array con indexOf.
+ */
+
+const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
+const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+
+export const GIORNI_CHECKIN = 7;
+export const GIORNI_PESO = 30;
+export const GIORNI_SEDUTE = 28;
+
+export const MOTIVO = Object.freeze({
+  atleta: "anagrafica non registrata sul PC",
+  checkin: "nessun check-in negli ultimi 7 giorni",
+  peso: "nessun peso registrato",
+  passi: "nessun passo registrato",
+  sedute: "nessuna seduta nelle ultime 4 settimane",
+  progresso: "meno di 2 sedute per esercizio nelle ultime 4 settimane",
+  ciclo: "ciclo non registrato",
+  macro: "macro non tracciati",
+  alimentazione: "alimentazione non tracciata"
+});
+
+function due(n) {
+  return (n < 10 ? "0" : "") + n;
+}
+
+export function numero(v) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+/* Un istante da Date, Timestamp di Firestore, secondi o stringa ISO. */
+export function istante(v) {
+  if (v == null || v === "") return null;
+  if (v instanceof Date) return isNaN(v.getTime()) ? null : v;
+  if (typeof v.toDate === "function") {
+    try {
+      const d = v.toDate();
+      return d instanceof Date && !isNaN(d.getTime()) ? d : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  if (typeof v === "object") {
+    if (typeof v.seconds === "number") return new Date(v.seconds * 1000);
+    if (typeof v._seconds === "number") return new Date(v._seconds * 1000);
+  }
+  const d = new Date(v);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+export function isoGiorno(d) {
+  const x = istante(d) || new Date();
+  return x.getFullYear() + "-" + due(x.getMonth() + 1) + "-" + due(x.getDate());
+}
+
+/* «Martedì 1 dic» — la riga OGGI della Dashboard, presa dal calendario vero. */
+export function dataLunga(d) {
+  const x = istante(d) || new Date();
+  const g = GIORNI[x.getDay()];
+  return g.charAt(0).toUpperCase() + g.slice(1) + " " + x.getDate() + " " + MESI[x.getMonth()];
+}
+
+/* «29 nov» — la data breve delle carte. */
+export function dataBreve(v) {
+  const x = istante(v);
+  if (!x) return "";
+  return x.getDate() + " " + MESI[x.getMonth()];
+}
+
+function giorniFa(giorno, adessoISO) {
+  const a = istante(giorno);
+  const b = istante(adessoISO);
+  if (!a || !b) return null;
+  return Math.round((b.getTime() - a.getTime()) / 86400000);
+}
+
+function pulito(v) {
+  return v == null ? "" : String(v).trim();
+}
+
+/* --- peso: punti degli ultimi 30 giorni e trend dai punti veri ----------- */
+export function trendDaPunti(punti, adesso) {
+  const elenco = (Array.isArray(punti) ? punti : [])
+    .map((p) => {
+      const kg = numero(p && (p.kg != null ? p.kg : p["peso"]));
+      const quando = istante(p && (p.data || p.giorno));
+      return kg == null || !quando ? null : { data: isoGiorno(quando), kg: Math.round(kg * 10) / 10, quando: quando };
+    })
+    .filter(Boolean)
+    .filter((p) => {
+      const g = giorniFa(p.quando, adesso);
+      return g != null && g >= 0 && g <= GIORNI_PESO;
+    });
+  elenco.sort((a, b) => a.quando.getTime() - b.quando.getTime());
+  const giorni = elenco.map((p) => ({ data: p.data, kg: p.kg }));
+  if (giorni.length < 2) {
+    return { giorni: giorni, trend: null, da: giorni.length ? giorni[0].kg : null, a: giorni.length ? giorni[giorni.length - 1].kg : null };
+  }
+  const primo = giorni[0].kg;
+  const ultimo = giorni[giorni.length - 1].kg;
+  const delta = Math.round((ultimo - primo) * 10) / 10;
+  return { giorni: giorni, trend: delta === 0 ? "pari" : delta < 0 ? "giu" : "su", delta: delta, da: primo, a: ultimo };
+}
+
+/* --- sedute: numero, volume, ultima, per scheda -------------------------- */
+export function volumeSeduta(s) {
+  const esercizi = (s && (s.esercizi || s.exercises)) || [];
+  let totale = 0;
+  let trovato = false;
+  (Array.isArray(esercizi) ? esercizi : []).forEach((e) => {
+    const serie = (e && (e.serie || e.sets)) || [];
+    (Array.isArray(serie) ? serie : []).forEach((x) => {
+      const kg = numero(x && (x.kg != null ? x.kg : (x.peso != null ? x.peso : x.carico)));
+      const rip = numero(x && (x.rip != null ? x.rip : (x.reps != null ? x.reps : x.ripetizioni)));
+      if (kg != null && kg > 0 && rip != null && rip > 0) {
+        totale += kg * rip;
+        trovato = true;
+      }
+    });
+  });
+  return trovato ? Math.round(totale) : null;
+}
+
+export function codiceSeduta(s) {
+  const grezzo = pulito(s && (s.sessionCode || s.codice || s.sc || s.scheda));
+  return grezzo ? grezzo.toUpperCase().replace(/^S(\d+)$/, "$1") : "";
+}
+
+/* --- progresso per esercizio: meglio / pari / peggiore ------------------- */
+export function progressoEsercizi(sedute, adesso) {
+  const migliore = Object.create(null);
+  const conteggio = Object.create(null);
+  const ordine = [];
+  (Array.isArray(sedute) ? sedute : []).slice().sort((x, y) => {
+    const qx = istante(x && (x.data || x.date || x.dateInput || x.inizio));
+    const qy = istante(y && (y.data || y.date || y.dateInput || y.inizio));
+    return (qx ? qx.getTime() : 0) - (qy ? qy.getTime() : 0);
+  }).forEach((s) => {
+    const quando = istante(s && (s.data || s.date || s.dateInput || s.inizio));
+    const g = giorniFa(quando, adesso);
+    if (g == null || g < 0 || g > GIORNI_SEDUTE) return;
+    const esercizi = (s && (s.esercizi || s.exercises)) || [];
+    (Array.isArray(esercizi) ? esercizi : []).forEach((e) => {
+      const nome = pulito(e && (e.nome || e.name));
+      if (!nome) return;
+      let top = null;
+      const serie = (e && (e.serie || e.sets)) || [];
+      (Array.isArray(serie) ? serie : []).forEach((x) => {
+        const kg = numero(x && (x.kg != null ? x.kg : (x.peso != null ? x.peso : x.carico)));
+        if (kg != null && kg > 0 && (top == null || kg > top)) top = kg;
+      });
+      if (top == null) return;
+      if (!(nome in conteggio)) {
+        conteggio[nome] = Object.create(null);
+        conteggio[nome].sedute = 0;
+        ordine.push(nome);
+      }
+      conteggio[nome].sedute += 1;
+      if (migliore[nome] == null) migliore[nome] = Object.create(null);
+      if (migliore[nome].prima == null) migliore[nome].prima = top;
+      migliore[nome].ultima = top;
+    });
+  });
+  const righe = [];
+  ordine.forEach((nome) => {
+    const c = conteggio[nome];
+    if (!c || c.sedute < 2) return;
+    const m = migliore[nome] || {};
+    const da = m.prima;
+    const a = m.ultima;
+    const esito = da == null || a == null ? null : a === da ? "pari" : a > da ? "meglio" : "peggiore";
+    if (!esito) return;
+    righe.push({ esercizio: nome, esito: esito, da: da, a: a, sedute: c.sedute });
+  });
+  return righe;
+}
+
+/* --- recupero dall'ultimo check-in -------------------------------------- */
+export function recuperoDaCheckin(ck, adesso) {
+  if (!ck || !ck.valori) return { recupero: null, checkin: null };
+  const v = ck.valori;
+  const quando = istante(ck.quando) || istante(ck.giorno);
+  const g = giorniFa(quando, adesso);
+  const registrati = ["energia", "sonno", "doms", "stress", "fame"].filter((k) => {
+    const n = numero(v[k]);
+    return n != null && n >= 1 && n <= 5;
+  });
+  if (!registrati.length || g == null || g > GIORNI_CHECKIN) return { recupero: null, checkin: null };
+  const valori = Object.create(null);
+  ["energia", "sonno", "doms", "stress", "fame"].forEach((k) => {
+    const n = numero(v[k]);
+    valori[k] = n != null && n >= 1 && n <= 5 ? n : null;
+  });
+  const data = ck.giorno ? isoGiorno(ck.giorno) : quando ? isoGiorno(quando) : "";
+  return {
+    recupero: {
+      readiness: valori.energia,
+      sonno: valori.sonno,
+      doms: valori.doms,
+      stress: valori.stress,
+      fame: valori.fame,
+      energia: valori.energia,
+      data: data,
+      quando: quando ? quando.getTime() : null
+    },
+    checkin: { data: data, valori: valori }
+  };
+}
+
+/* --- il tutto ----------------------------------------------------------- */
+export function componiNumeri(fonti) {
+  const o = fonti || {};
+  const adesso = istante(o.oggi) || new Date();
+  const motivi = Object.assign(Object.create(null), MOTIVO);
+
+  const numeri = {
+    esempio: false,
+    aggiornato: isoGiorno(o.aggiornato || adesso),
+    oggi: { riga: dataLunga(adesso), iso: isoGiorno(adesso) },
+    atleta: null,
+    recupero: null,
+    checkin: null,
+    peso: null,
+    passi: null,
+    allenamento: null,
+    progresso: null,
+    ciclo: null,
+    macro: null,
+    alimentazione: null,
+    motivi: motivi
+  };
+
+  /* atleta: solo i campi scritti davvero */
+  const a = o.atleta || null;
+  if (a) {
+    const eta = numero(a.eta);
+    const altezza = numero(a.altezza_cm != null ? a.altezza_cm : a.altezza);
+    const peso = numero(a.peso_kg != null ? a.peso_kg : a.peso);
+    const nome = pulito(a.nome);
+    if (nome || a.sesso || eta != null || altezza != null || peso != null) {
+      numeri.atleta = {
+        nome: nome || null,
+        sesso: pulito(a.sesso) || null,
+        eta: eta,
+        altezza_cm: altezza,
+        peso_kg: peso
+      };
+      delete motivi.atleta;
+    }
+  }
+
+  /* recupero e checkin: l'ultimo check-in, se è dentro i 7 giorni */
+  const ck = recuperoDaCheckin(o.checkin, adesso);
+  numeri.recupero = ck.recupero;
+  numeri.checkin = ck.checkin;
+  if (ck.checkin) delete motivi.checkin;
+
+  /* peso: punti degli ultimi 30 giorni */
+  const peso = trendDaPunti(o.pesate, adesso);
+  if (peso.giorni.length) {
+    numeri.peso = {
+      giorni: peso.giorni,
+      trend: peso.trend,
+      delta: peso.delta == null ? null : peso.delta,
+      da: peso.da,
+      a: peso.a,
+      ultimo: peso.giorni[peso.giorni.length - 1]
+    };
+    delete motivi.peso;
+    if (numeri.atleta && numeri.atleta.peso_kg == null) numeri.atleta.peso_kg = numeri.peso.ultimo.kg;
+  }
+
+  /* passi: solo se registrati */
+  const passi = (Array.isArray(o.passi) ? o.passi : [])
+    .map((p) => {
+      const n = numero(p && (p.passi != null ? p.passi : p.valore));
+      const quando = istante(p && (p.data || p.giorno));
+      return n == null || !quando ? null : { data: isoGiorno(quando), passi: Math.round(n) };
+    })
+    .filter(Boolean);
+  if (passi.length) {
+    let somma = 0;
+    passi.forEach((p) => { somma += p.passi; });
+    numeri.passi = { giorni: passi, media: Math.round(somma / passi.length) };
+    delete motivi.passi;
+  }
+
+  /* allenamento: sedute delle ultime 4 settimane */
+  const sedute = (Array.isArray(o.sedute) ? o.sedute : []).filter((s) => {
+    const g = giorniFa(s && (s.data || s.date || s.dateInput || s.inizio), adesso);
+    return g != null && g >= 0 && g <= GIORNI_SEDUTE;
+  });
+  if (sedute.length) {
+    let volume = 0;
+    let volumeNoto = false;
+    const perScheda = Object.create(null);
+    const codici = [];
+    let ultima = null;
+    sedute.forEach((s) => {
+      const v = volumeSeduta(s);
+      if (v != null) { volume += v; volumeNoto = true; }
+      const codice = codiceSeduta(s) || "—";
+      if (!(codice in perScheda)) {
+        perScheda[codice] = Object.create(null);
+        perScheda[codice].sedute = 0;
+        perScheda[codice].volume = 0;
+        codici.push(codice);
+      }
+      perScheda[codice].sedute += 1;
+      if (v != null) perScheda[codice].volume += v;
+      const quando = istante(s.data || s.date || s.dateInput || s.inizio);
+      if (quando && (!ultima || quando.getTime() > ultima.getTime())) ultima = quando;
+    });
+    numeri.allenamento = {
+      sedute: sedute.length,
+      volume: volumeNoto ? Math.round(volume) : null,
+      ultima: ultima ? { data: isoGiorno(ultima), breve: dataBreve(ultima) } : null,
+      settimane: 4,
+      perScheda: codici.map((c) => ({ codice: c, sedute: perScheda[c].sedute, volume: perScheda[c].volume || null }))
+    };
+    delete motivi.sedute;
+  }
+
+  /* progresso: almeno 2 sedute per esercizio */
+  const progresso = progressoEsercizi(o.sedute, adesso);
+  if (progresso.length) {
+    numeri.progresso = progresso;
+    delete motivi.progresso;
+  }
+
+  /* ciclo: solo se registrato */
+  const c = o.ciclo || null;
+  const inizio = c ? istante(c.ultima || c.inizio || c.data) : null;
+  if (inizio) {
+    const giorno = Math.floor((adesso.getTime() - inizio.getTime()) / 86400000) + 1;
+    if (giorno >= 1) {
+      numeri.ciclo = { ultima: isoGiorno(inizio), ultimaBreve: dataBreve(inizio), giorno: giorno };
+      delete motivi.ciclo;
+    }
+  }
+
+  /* macro e alimentazione: passano solo se hanno un numero vero dentro */
+  const m = o.macro || null;
+  if (m && (numero(m.kcal) != null || numero(m.carbo) != null || numero(m.proteine) != null || numero(m.grassi) != null)) {
+    numeri.macro = { carbo: numero(m.carbo), proteine: numero(m.proteine), grassi: numero(m.grassi), kcal: numero(m.kcal) };
+    delete motivi.macro;
+  }
+  const al = o.alimentazione || null;
+  if (al && (numero(al.mangiate) != null || numero(al.kcal) != null)) {
+    numeri.alimentazione = {
+      mangiate: numero(al.mangiate),
+      carbo: numero(al.carbo),
+      proteine: numero(al.proteine),
+      grassi: numero(al.grassi),
+      tdee: numero(al.tdee),
+      obiettivo: pulito(al.obiettivo) || null
+    };
+    delete motivi.alimentazione;
+  }
+
+  return numeri;
+}

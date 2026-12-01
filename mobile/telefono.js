@@ -20,6 +20,11 @@
    qui. Se un valore non c'è, resta null e la schermata dichiara il vuoto.
    ============================================================================ */
 const DATI = {
+  /* passo 65: true finché il PC non pubblica i numeri veri */
+  esempio: true,
+  aggiornato: null,
+  motivi: null,
+
   /* chi sei — Dashboard in alto e «I miei dati» */
   atleta: { nome: "Alice", sesso: "Donna", eta: 31, altezza_cm: 170, peso_kg: 63.9 },
 
@@ -164,7 +169,9 @@ const SYNC = '<span class="sync">☁ Va sul PC</span>';
 const inpSerie = (i, bl, tipo) => `<input type="text" inputmode="decimal" class="in" data-ls="${tipo}" placeholder="${tipo === "kg" ? "kg" : "reps"}" aria-label="Serie ${i} ${bl}: ${tipo === "kg" ? "chilogrammi" : "ripetizioni"}">`;
 
 function graficoPeso(id) {
-  const v = DATI.peso.trend, w = 330, h = 120, mn = 63.4, mx = 65.6;
+  const v = (DATI.peso && DATI.peso.trend) || [], w = 330, h = 120;
+  if (!Array.isArray(v) || v.length < 2) return VUOTO((DATI.motivi || {}).peso);
+  const mn = Math.min.apply(null, v) - 0.5, mx = Math.max.apply(null, v) + 0.5;
   const p = v.map((y, i) => [8 + i * (w - 16) / (v.length - 1), h - 14 - (y - mn) / (mx - mn) * (h - 30)]);
   const d = p.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join("");
   return `<svg viewBox="0 0 ${w} ${h}" width="100%"><defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF4FA3" stop-opacity=".35"/><stop offset="1" stop-color="#A855F7" stop-opacity="0"/></linearGradient></defs><path d="${d}L${p[p.length - 1][0]} ${h - 6}L${p[0][0]} ${h - 6}Z" fill="url(#g${id})"/><path d="${d}" fill="none" stroke="#ff4fa3" stroke-width="2.5" stroke-linejoin="round"/>${p.filter((_, i) => i % 4 === 0 || i === p.length - 1).map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="3.5" fill="var(--bg2)" stroke="#ff4fa3" stroke-width="2"/>`).join("")}</svg>`;
@@ -181,11 +188,13 @@ const strip = (x, txt) => `<div class="strip"><div class="sb">${txt}</div><div c
    1 · DASHBOARD
    ============================================================================ */
 function casa() {
-  const r = DATI.recupero, m = DATI.macro, a = DATI.alimentazione, p = DATI.peso, c = DATI.ciclo, al = DATI.allenamento;
+  const r = DATI.recupero || {}, m = DATI.macro, a = DATI.alimentazione, p = DATI.peso || {}, c = DATI.ciclo || {}, al = DATI.allenamento;
   return `
 <div class="greet"><div><div class="eyebrow">Il tuo spazio</div><h1>Ciao, ${DATI.atleta.nome} ✨</h1></div><div class="d">OGGI<br><b>${DATI.oggi.riga}</b></div></div>
+${fascia()}
+${rigaAggiornato()}
 <div class="card hero" style="background:linear-gradient(145deg,var(--cardA),var(--cardB))"><div class="herobox"><div class="bubble">Oggi tocca a <b>Scheda ${al.scheda}</b>, settimana ${al.settimana}. Ti aspetto in palestra! 💪<small>Dormito bene: carica al massimo</small></div><div class="bot">${bot("happy")}</div></div></div>
-<div class="card readiness" style="background:linear-gradient(130deg,var(--raised),var(--cardB));border-color:#775091"><div class="ring"><span>${r.punteggio}</span></div><div><b style="font-size:14px">Il tuo recupero</b><div class="sub">🌙 ${r.sonno} · sonno ${r.sonnoPunti}/100 · affidabilità ${r.affidabilita}%</div><div class="sub3"><div>adattamento<b>${r.adattamento}</b></div><div>stress<b>${r.stress}</b></div><div>sostenib.<b>${r.sostenibilita}</b></div></div></div></div>
+<div class="card readiness" style="background:linear-gradient(130deg,var(--raised),var(--cardB));border-color:#775091"><div class="ring"><span>${r.punteggio}</span></div><div><b style="font-size:14px">Il tuo recupero</b><div class="sub">${r.sottotitolo}</div><div class="sub3"><div>DOMS<b>${r.doms}</b></div><div>stress<b>${r.stress}</b></div><div>fame<b>${r.fame}</b></div></div></div></div>
 <div class="card"><div class="ch"><div><h2>Come ti senti oggi?</h2><div class="sub">Un tocco, se ti va.</div></div><span class="pill pink">NUOVO</span></div><div class="mood" data-scelta><button><span>😴</span>Bassa</button><button class="on"><span>🙂</span>Così così</button><button><span>⚡</span>Carica</button></div></div>
 <div class="card"><div class="ch"><div><h2>Check-in di oggi</h2><div class="sub">Facoltativo · anche un segnale solo va bene</div></div><span class="pill">5 segnali</span></div><div class="prog"><i data-checkin-barra style="width:0%"></i></div>
  ${DATI.checkin.map((s) => `<div class="srow"><div class="t">${s.nome}<small>${s.scala}</small></div><div class="sig" data-sig="${s.chiave}" data-scelta>${[1, 2, 3, 4, 5].map((n) => `<button type="button">${n}</button>`).join("")}</div></div>`).join("")}
@@ -198,14 +207,12 @@ function casa() {
  <div class="ch"><span class="sub">Mesociclo</span><span class="pill">Sett. ${al.settimana} / ${al.settimane}</span></div>
  <div class="dots">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<div><i class="${n == 1 ? "done" : n == al.settimana ? "now" : ""}">${n == 1 ? "✓" : n}</i>${n == al.settimana ? "SEI QUI" : "S" + n}</div>`).join("")}<div><i style="border-color:#ffb8dc">🏆</i>Picco</div></div>
  <button class="btn" data-vai="live">▶ Inizia l'allenamento</button></div>
-<div class="card" style="flex-direction:row;gap:12px;align-items:center"><div style="font-size:30px">🌸</div><div style="flex:1;display:flex;flex-direction:column;gap:6px"><div class="ch"><span class="hd" style="padding:0">Ciclo · oggi</span><span class="pill pink">giorno ${c.giorno}</span></div><b style="font-size:17px">${c.fase}</b><div class="phases"><i></i><i></i><i></i><i class="on"></i></div><div class="sub">Energia che cala e fame che sale: normale, la robottina ti coccola 💜</div><div class="sig" data-dur data-scelta style="margin-top:2px">${[3, 4, 5, 6, 7].map((n) => `<button type="button" class="${n === c.durata ? "on" : ""}">${n}</button>`).join("")}</div><div class="sub">Quanto dura, di solito (giorni) · se il ciclo è iniziato oggi:</div><button class="btn" data-salva="ciclo iniziato oggi">🌸 È iniziato oggi</button></div></div>
-<div class="metrics"><div class="metric"><label>Peso attuale</label><b style="color:var(--lav)">${p.attuale} kg</b></div><div class="metric"><label>🏋 Allenamenti</label><b>0<em> / 4</em></b></div><div class="metric"><label>Kcal target</label><b>${m.kcal}</b></div><div class="metric"><label>Settimana</label><b>${al.settimana} / ${al.settimane}</b></div></div>
-<div class="hd"><span>● Trend peso · 30 giorni</span><span style="text-transform:none;letter-spacing:0;color:var(--lav)">Media 7gg: ${p.media7} kg</span></div>
-<div class="card">${graficoPeso("D")}</div>
-<div class="hd">● Macro giornalieri target</div>
-<div class="card macros"><div><b>${m.carbo}g</b><span>Carbo</span></div><div><b>${m.proteine}g</b><span>Proteine</span></div><div><b>${m.grassi}g</b><span>Grassi</span></div><div><b>${m.kcal}</b><span>Kcal</span></div></div>
-<div class="card"><div class="ch"><h3>🚶 Passi giornalieri</h3><span class="pill">Media ${DATI.passi.media}</span></div><div class="f2"><input type="date" id="passiData" class="in" style="flex:2" max="2026-12-01" aria-label="Data dei passi"><input type="text" inputmode="numeric" class="in" id="passiVal" style="flex:1.2" placeholder="Passi" aria-label="Passi del giorno"><button type="button" class="in" style="flex:0 0 44px;background:linear-gradient(135deg,#FF4FA3,#A855F7);color:#190c1c;justify-content:center;cursor:pointer;font-family:inherit" data-salva="passi" aria-label="Salva passi di oggi">💾</button></div>${graficoPassi()}</div>
-<div class="card"><h3 style="font-size:16px">😴 Sonno &amp; Recupero</h3><div class="sub">Tutto facoltativo: se sincronizzi il sonno dallo smartwatch arriva da solo.</div><div class="f2"><div><div class="sub" style="margin-bottom:4px;font-weight:700">Data</div><input type="date" id="sonnoData" class="in" max="2026-12-01" aria-label="Data del sonno"></div><div><div class="sub" style="margin-bottom:4px;font-weight:700">Ore sonno</div><input type="text" inputmode="decimal" class="in" id="sonnoOre" placeholder="es. ${r.oreSonno}" aria-label="Ore di sonno di oggi"></div></div><div class="q5" id="sonnoVolti" data-scelta><div data-sonno="1"><span>😫</span>Pessima</div><div data-sonno="2"><span>😔</span>Scarsa</div><div data-sonno="3"><span>😐</span>OK</div><div data-sonno="4"><span>😊</span>Buona</div><div data-sonno="5"><span>😴</span>Ottima</div></div><button class="btn" data-salva="sonno">💾 Salva</button></div>
+${cartaCiclo()}
+<div class="metrics"><div class="metric"><label>Peso attuale</label><b style="color:var(--lav)">${p.attuale == null ? "—" : p.attuale + " kg"}</b></div><div class="metric"><label>🏋 Allenamenti</label><b>0<em> / 4</em></b></div><div class="metric"><label>Kcal target</label><b>${m ? m.kcal : "—"}</b></div><div class="metric"><label>Settimana</label><b>${al.settimana} / ${al.settimane}</b></div></div>
+${cartaTrend()}
+${cartaMacro()}
+<div class="card"><div class="ch"><h3>🚶 Passi giornalieri</h3><span class="pill">${DATI.passi && DATI.passi.reale ? "Media " + DATI.passi.media : "—"}</span></div><div class="f2"><input type="date" id="passiData" class="in" style="flex:2" max="2026-12-01" aria-label="Data dei passi"><input type="text" inputmode="numeric" class="in" id="passiVal" style="flex:1.2" placeholder="Passi" aria-label="Passi del giorno"><button type="button" class="in" style="flex:0 0 44px;background:linear-gradient(135deg,#FF4FA3,#A855F7);color:#190c1c;justify-content:center;cursor:pointer;font-family:inherit" data-salva="passi" aria-label="Salva passi di oggi">💾</button></div>${DATI.passi && DATI.passi.reale ? graficoPassi() : VUOTO((DATI.motivi || {}).passi)}</div>
+<div class="card"><h3 style="font-size:16px">😴 Sonno &amp; Recupero</h3><div class="sub">Tutto facoltativo: se sincronizzi il sonno dallo smartwatch arriva da solo.</div><div class="f2"><div><div class="sub" style="margin-bottom:4px;font-weight:700">Data</div><input type="date" id="sonnoData" class="in" max="2026-12-01" aria-label="Data del sonno"></div><div><div class="sub" style="margin-bottom:4px;font-weight:700">Ore sonno</div><input type="text" inputmode="decimal" class="in" id="sonnoOre" placeholder="es. 7,5" aria-label="Ore di sonno di oggi"></div></div><div class="q5" id="sonnoVolti" data-scelta><div data-sonno="1"><span>😫</span>Pessima</div><div data-sonno="2"><span>😔</span>Scarsa</div><div data-sonno="3"><span>😐</span>OK</div><div data-sonno="4"><span>😊</span>Buona</div><div data-sonno="5"><span>😴</span>Ottima</div></div><button class="btn" data-salva="sonno">💾 Salva</button></div>
 <div class="foot">I dati non compilati restano «non registrati».</div>`;
 }
 
@@ -312,6 +319,7 @@ ${DATI.sedute.map((s) => `<div class="lg"><div class="dt"><b>${s.giorno}</b><sma
    ============================================================================ */
 const alimentazione = () => {
   const a = DATI.alimentazione, m = DATI.macro, q = (v, t) => Math.round(v / t * 100);
+  if (!m || !a) return `<div class="greet"><div><div class="eyebrow">Oggi</div><h1 style="font-size:24px">Alimentazione</h1></div></div>${strip("idle", "Il cibo lo registri tu: qui contano solo i numeri veri.")}${manca((DATI.motivi || {}).macro)}${manca((DATI.motivi || {}).alimentazione)}`;
   return `
 <div class="greet"><div><div class="eyebrow">Oggi</div><h1 style="font-size:24px">Alimentazione</h1></div>${SYNC}</div>
 ${strip("happy", "Calorie, macro, integratori: tutto il cibo sta qui 🍽")}
@@ -360,7 +368,7 @@ ${corpoTab(0)}
 <div class="greet"><h1 style="font-size:24px">Corpo</h1>${SYNC}</div>
 ${strip("idle", "Il peso è solo un numero, io guardo il trend 💜")}
 <div class="card"><div class="g2"><div class="fld"><label>Data</label><input type="date" id="pesoData" class="in" max="2026-12-01" aria-label="Data della pesata"></div><div class="fld"><label>Peso (kg)</label><input type="text" inputmode="decimal" class="in" id="pesoVal" placeholder="es. 63,5" aria-label="Peso di oggi in kg"></div></div><div class="fld"><label>Note (opzionale)</label><input type="text" class="in" id="pesoNota" placeholder="es. dopo pranzo, a digiuno…" aria-label="Nota della pesata"></div><button class="btn" data-salva="peso">Registra peso</button></div>
-<div class="card"><div class="ch"><h3>Trend (ultimi 30 giorni)</h3><span class="pill ok">Media 7gg: ${DATI.peso.media7} kg</span></div>${graficoPeso("C")}</div>
+<div class="card"><div class="ch"><h3>Trend (ultimi 30 giorni)</h3><span class="pill ok">${DATI.peso && DATI.peso.reale ? DATI.peso.media7 + " kg di media" : "—"}</span></div>${DATI.peso && DATI.peso.reale ? graficoPeso("C") : VUOTO((DATI.motivi || {}).peso)}</div>
 <div class="hd">● Storico</div>
 <div class="card">${DATI.peso.storico.map((h) => `<div class="hist"><div>${h.data}<small>${h.nota}</small></div><b>${h.kg} kg</b></div>`).join("")}</div>`;
 
@@ -397,7 +405,7 @@ ${strip("happy", "Qui sistemi tutto: sync, backup e check-in.")}
  <div class="srow" style="border:0"><div class="t">⚙ Scegli cosa importare<small>7 / 8 voci attive</small></div><span class="ar">›</span></div>
  <div class="tg"><div style="display:flex;gap:10px;align-items:center"><div class="cb on">✓</div><div class="t" style="font-size:12.5px;font-weight:700">Sincronizza automaticamente all'apertura<div class="sub">Una volta al giorno · ultima: oggi alle 07:33</div></div></div></div>
  <button class="btn" data-salva="importazione da Salute">💗 Importa ora</button></div>
-<div class="card" data-vai="mieidati"><div class="ch"><h3>🧍 I miei dati</h3><span class="pill pink">✎ Modifica</span></div><div class="sub" style="font-size:13px;color:var(--text)">${DATI.atleta.eta} anni<br>📏 ${DATI.atleta.altezza_cm} cm · ⚖ ${DATI.peso.attuale} kg</div></div>
+<div class="card" data-vai="mieidati"><div class="ch"><h3>🧍 I miei dati</h3><span class="pill pink">✎ Modifica</span></div><div class="sub" style="font-size:13px;color:var(--text)">${DATI.atleta.eta} anni<br>📏 ${DATI.atleta.altezza_cm} cm · ⚖ ${DATI.peso && DATI.peso.attuale != null ? DATI.peso.attuale + " kg" : "—"}</div></div>
 <div class="card" style="flex-direction:row;justify-content:space-between;align-items:center"><b style="font-size:14px">🔔 Notifiche</b><span class="pill ok">Attive ›</span></div>
 <div class="g2">
  <div class="card ti" data-vai="limitazioni"><div class="ic">🚫</div><b>Limitazioni e dolori</b><small>Anelli deboli per il PC</small></div><div class="card ti" data-vai="checkin"><div class="ic">🧬</div><b>Check-in settimanale</b><small>Biofeedback ogni 7 giorni</small></div>
@@ -420,7 +428,7 @@ ${strip("idle", "Il PC legge qui il tuo profilo: nome, obiettivo, livello.")}
  <div class="hd" style="padding:0">Sesso</div><div class="sig fless" data-sesso data-scelta>${["Donna", "Uomo"].map((s) => `<button type="button">${s}</button>`).join("")}</div>
  <div class="hd" style="padding:0">Obiettivo</div><div class="sig fless" data-obb data-scelta>${["Dimagrimento", "Mantenimento", "Aumento massa"].map((s) => `<button type="button">${s}</button>`).join("")}</div>
  <div class="hd" style="padding:0">Livello</div><div class="sig fless" data-liv data-scelta>${["Principiante", "Intermedio", "Avanzato"].map((s) => `<button type="button">${s}</button>`).join("")}</div></div>
-<div class="card"><h3>⚖️ Misure di partenza</h3><div class="g2"><div class="fld"><label>Altezza (cm)</label><input class="in" id="mdAltezza" placeholder="${DATI.atleta.altezza_cm}"></div><div class="fld"><label>Peso (kg)</label><input class="in" id="mdPeso" placeholder="${DATI.peso.attuale}"></div></div></div>
+<div class="card"><h3>⚖️ Misure di partenza</h3><div class="g2"><div class="fld"><label>Altezza (cm)</label><input class="in" id="mdAltezza" placeholder="${DATI.atleta.altezza_cm}"></div><div class="fld"><label>Peso (kg)</label><input class="in" id="mdPeso" placeholder="${DATI.peso && DATI.peso.attuale != null ? DATI.peso.attuale : "—"}"></div></div></div>
 <div class="card"><h3>🏋️ Profilo atleta</h3><div class="g2"><div class="fld"><label>Anni di allenamento</label><input class="in" id="mdAnni" placeholder="5"></div><div class="fld"><label>Sedute a settimana</label><input class="in" id="mdSedute" placeholder="4"></div></div><div class="fld"><label>Attrezzatura disponibile</label><textarea class="ta2" id="mdAtt" placeholder="Palestra completa, elastici, step…"></textarea></div></div>
 <button class="btn" data-salva="i miei dati">💾 Salva i miei dati</button>`;
 
@@ -544,6 +552,130 @@ const SCHERME = {
   backup: { nav: "Altro", html: backup },
   aspetto: { nav: "Altro", html: aspetto }
 };
+
+/* ============================================================================
+   PASSO 65 — I NUMERI VERI. Il PC li pubblica, il telefono li mette in DATI
+   prima del primo disegno. Se un campo non c’è: «dato non disponibile» e il
+   motivo. Se il PC non ha mai pubblicato: fascia «dati d’esempio».
+   ============================================================================ */
+const NON_DISP = "dato non disponibile";
+const VUOTO = (motivo) => '<div class="sub" style="color:var(--muted)"><b>' + NON_DISP + "</b> · " + (motivo || "non registrato") + "</div>";
+const manca = (motivo) => '<div class="card">' + VUOTO(motivo) + "</div>";
+const MESI_BREVI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+function breve(iso) {
+  const s = String(iso || "").split("-");
+  if (s.length < 3) return iso || "—";
+  return Number(s[2]) + " " + MESI_BREVI[Number(s[1]) - 1];
+}
+function fascia() {
+  if (!DATI.esempio) return "";
+  return '<div class="card" data-fascia-esempio style="border-color:#ffb45466;background:#ffb4541a"><div class="sub" style="color:#ffb454"><b>dati d’esempio</b> — pubblica dal PC per vedere i tuoi</div></div>';
+}
+function rigaAggiornato() {
+  if (DATI.esempio) return "";
+  if (!DATI.aggiornato) return '<div class="sub" data-aggiornato style="color:#ffb454">aggiorna dal PC</div>';
+  const g = Math.floor((Date.now() - new Date(DATI.aggiornato + "T12:00:00").getTime()) / 86400000);
+  if (!(g >= 0) || g > 7) return '<div class="sub" data-aggiornato style="color:#ffb454">aggiorna dal PC</div>';
+  return '<div class="sub" data-aggiornato>Aggiornato dal PC il ' + breve(DATI.aggiornato) + "</div>";
+}
+function cartaTrend() {
+  const p = DATI.peso || {};
+  if (!p.reale) return '<div class="hd"><span>● Trend peso · 30 giorni</span></div>' + manca((DATI.motivi || {}).peso);
+  return '<div class="hd"><span>● Trend peso · 30 giorni</span><span style="text-transform:none;letter-spacing:0;color:var(--lav)">Ultimo: ' + p.attuale + ' kg</span></div><div class="card">' + graficoPeso("D") + "</div>";
+}
+function cartaMacro() {
+  const m = DATI.macro;
+  if (!m) return '<div class="hd">● Macro giornalieri target</div>' + manca((DATI.motivi || {}).macro);
+  return '<div class="hd">● Macro giornalieri target</div><div class="card macros"><div><b>' + m.carbo + 'g</b><span>Carbo</span></div><div><b>' + m.proteine + 'g</b><span>Proteine</span></div><div><b>' + m.grassi + 'g</b><span>Grassi</span></div><div><b>' + m.kcal + '</b><span>Kcal</span></div></div>';
+}
+function cartaCiclo() {
+  const c = DATI.ciclo;
+  if (!c) return manca((DATI.motivi || {}).ciclo);
+  return '<div class="card" style="flex-direction:row;gap:12px;align-items:center"><div style="font-size:30px">🌸</div><div style="flex:1;display:flex;flex-direction:column;gap:6px"><div class="ch"><span class="hd" style="padding:0">Ciclo · oggi</span><span class="pill pink">giorno ' + c.giorno + '</span></div><b style="font-size:17px">ultima mestruazione ' + breve(c.ultima) + '</b><div class="phases"><i></i><i></i><i></i><i class="on"></i></div><div class="sub">Il giorno del ciclo viene dall’ultima data registrata, non da una stima.</div><button class="btn" data-salva="ciclo iniziato oggi">🌸 È iniziato oggi</button></div></div>';
+}
+/* applicaNumeri: riempie DATI PRIMA del disegno. Le schermate non cambiano. */
+function applicaNumeri(n) {
+  if (!n || typeof n !== "object") return false;
+  DATI.esempio = false;
+  DATI.aggiornato = n.aggiornato || null;
+  DATI.motivi = n.motivi || {};
+  if (n.oggi && n.oggi.riga) DATI.oggi.riga = n.oggi.riga;
+  const at = n.atleta;
+  if (at) {
+    if (at.nome) DATI.atleta.nome = at.nome;
+    if (at.sesso) DATI.atleta.sesso = at.sesso;
+    if (at.eta != null) DATI.atleta.eta = at.eta;
+    if (at.altezza_cm != null) DATI.atleta.altezza_cm = at.altezza_cm;
+  }
+  const r = n.recupero;
+  DATI.recupero = r ? {
+    punteggio: r.readiness == null ? "—" : r.readiness + "/5",
+    sonno: r.sonno == null ? "—" : r.sonno + "/5",
+    sonnoPunti: "—",
+    affidabilita: "—",
+    adattamento: r.doms == null ? "—" : r.doms,
+    stress: r.stress == null ? "—" : r.stress,
+    sostenibilita: "—",
+    doms: r.doms == null ? "—" : r.doms,
+    fame: r.fame == null ? "—" : r.fame,
+    oreSonno: "—",
+    sottotitolo: "ultimo check-in " + breve(r.data) + " · sonno " + (r.sonno == null ? "—" : r.sonno + "/5") + " · energia " + (r.readiness == null ? "—" : r.readiness + "/5")
+  } : {
+    punteggio: "—", sonno: "—", sonnoPunti: "—", affidabilita: "—", adattamento: "—",
+    stress: "—", sostenibilita: "—", doms: "—", fame: "—", oreSonno: "—",
+    sottotitolo: "nessun check-in"
+  };
+  if (n.checkin && Array.isArray(DATI.checkin)) {
+    DATI.checkin.forEach((s) => { s.valore = (n.checkin.valori || {})[s.chiave] == null ? null : (n.checkin.valori || {})[s.chiave]; });
+  }
+  const p = n.peso;
+  if (p && Array.isArray(p.giorni) && p.giorni.length) {
+    const ultimo = p.giorni[p.giorni.length - 1];
+    const sette = p.giorni.slice(-7);
+    const media = Math.round((sette.reduce((s, x) => s + x.kg, 0) / sette.length) * 10) / 10;
+    DATI.peso = {
+      reale: true,
+      attuale: ultimo.kg,
+      media7: media,
+      trend: p.giorni.map((x) => x.kg),
+      storico: p.giorni.slice(-5).reverse().map((x) => ({ data: breve(x.data), nota: "", kg: x.kg }))
+    };
+  } else {
+    DATI.peso = { reale: false, attuale: at && at.peso_kg != null ? at.peso_kg : null, media7: "—", trend: [], storico: [] };
+  }
+  if (n.passi && Array.isArray(n.passi.giorni) && n.passi.giorni.length) {
+    DATI.passi = {
+      reale: true,
+      media: Math.round(n.passi.media / 100) / 10 + "K/gg",
+      giorni: n.passi.giorni.slice(-7).map((x) => [breve(x.data).split(" ")[0], Math.round(x.passi / 100) / 10])
+    };
+  } else {
+    DATI.passi = { reale: false, media: "—", giorni: [] };
+  }
+  DATI.macro = n.macro || null;
+  DATI.alimentazione = n.alimentazione || null;
+  DATI.ciclo = n.ciclo || null;
+  if (n.allenamento && Array.isArray(n.allenamento.perScheda)) {
+    n.allenamento.perScheda.forEach((x) => {
+      const riga = DATI.progresso.filter((l) => l.codice === x.codice)[0];
+      if (riga) { riga.fatte = x.sedute; riga.ultima = n.allenamento.ultima ? breve(n.allenamento.ultima.data) : riga.ultima; }
+    });
+  }
+  return true;
+}
+function caricaNumeri() {
+  let giri = 0;
+  const prova = setInterval(() => {
+    giri += 1;
+    const P = window.BD_PRESCRIZIONE;
+    if (P && typeof P.caricaNumeri === "function") {
+      clearInterval(prova);
+      P.caricaNumeri({ sdk: window.firebase, config: window.BD_B, finestra: window })
+        .then((n) => { if (n && applicaNumeri(n)) vai(vista, false); })
+        .catch(() => null);
+    } else if (giri > 50) clearInterval(prova);
+  }, 100);
+}
 
 let vista = "casa";
 
@@ -772,6 +904,7 @@ window.addEventListener("popstate", daHash);
 daHash();
 aggiornaTema();
 setTimeout(agganciaSync, 0);
+caricaNumeri();
 
 /* La presa per chi deve controllare o pilotare la pagina (le guardie, e il
  * passo che collegherà i dati veri): schermate, DATI e il giro delle viste. */
@@ -797,5 +930,5 @@ function chiudiSplash() {
 
 setTimeout(chiudiSplash, SPLASH_MINIMO);
 
-window.BD_TELEFONO = { DATI, stato, vai, schermate: Object.keys(SCHERME), vista: () => vista,
+window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, schermate: Object.keys(SCHERME), vista: () => vista,
   splash: () => document.getElementById("premiumSplash"), chiudiSplash };

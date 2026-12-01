@@ -980,6 +980,7 @@ export async function avvia(doc, win) {
           scheda: String(scelta.scheda.codice || ""),
           settimana: numero,
           esercizi: righePerSettimana(scelta.scheda, numero),
+          sedute: sedutePulite.sedute,
           motivo: scelta.motivo
         };
       } else {

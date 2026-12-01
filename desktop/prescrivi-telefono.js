@@ -1,22 +1,26 @@
-/* Barbell Diva B — il PC pubblica la settimana sul telefono (passo 64).
+/* Barbell Diva B — il PC pubblica la settimana e i numeri sul telefono (passo 64, cresciuto al 65).
  *
  * UNICO modulo del PC che scrive, e scrive in un posto solo:
  * `prescrizioniTelefono/{codice}` — un documento per accoppiamento, con dentro
- * la scheda, la settimana e l'elenco degli esercizi. Niente `bdB_atleti` (resta
- * in sola lettura dal PC), niente `barbellDivaAccounts` (l'app A, mai toccata).
- * tests/02 dichiara questa esenzione e tests/202 verifica che il modulo non
- * scriva da nessun'altra parte.
+ * la scheda, la settimana, l'elenco degli esercizi e (passo 65) il campo
+ * `numeri` con i valori veri dell'atleta. Niente zona B (resta in sola lettura
+ * dal PC), niente dati dell'app A.
+ * tests/02 dichiara questa esenzione e tests/202/203 verificano che il modulo
+ * non scriva da nessun'altra parte.
  *
  * Non tocca l'accesso: usa l'app "B" già accesa da app-v31.js e la sessione che
  * c'è (passo 63: nessun signIn, nessun signOut, nessuna setPersistence).
  *
- * I dati non si inventano: arrivano da globalThis.BD_SETTIMANA, che la pagina
- * Programma riempie a ogni lettura con la scheda e la settimana che già mostra.
+ * I dati non si inventano: la scheda arriva da globalThis.BD_SETTIMANA, i
+ * numeri da comune/numeri-telefono.js (null + motivo quando il dato manca).
  */
 
 import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js";
+import { componiNumeri } from "../comune/numeri-telefono.js";
+import { leggiDalTelefono } from "./checkin-telefono-pc.js";
 
 const NOME_APP = "B";
+const TASTO_PRONTO = "Pubblica sul telefono";
 
 export function appDiB(sdk) {
   const apps = (sdk && sdk.apps) || [];
@@ -36,6 +40,20 @@ export function datiPronti(dati, codice) {
   if (!d.scheda) return { ok: false, motivo: "non c'è un programma attivo con una scheda: apri Programma e scegli la scheda" };
   if (!Array.isArray(d.esercizi) || !d.esercizi.length) return { ok: false, motivo: "la scheda non ha esercizi: non c'è niente da pubblicare" };
   return { ok: true };
+}
+
+/* L'ultimo check-in del telefono, letto senza toccare l'accesso. Se non si
+ * legge (sessione anonima, rete giù, nessun check-in) si prosegue lo stesso:
+ * il campo recupero resterà null con il suo motivo. */
+async function checkinDalTelefono(sdk, app, codice) {
+  try {
+    const auth = app && typeof app.auth === "function" ? app.auth() : null;
+    const utente = auth && auth.currentUser ? auth.currentUser : null;
+    const esito = await leggiDalTelefono({ sdk, utente, codice, sessioneDecisa: true });
+    return esito && esito.stato === "letto" ? esito.checkin : null;
+  } catch (e) {
+    return null;
+  }
 }
 
 /* La scrittura. `set(..., {merge: true})` sullo stesso documento: ripubblicare
@@ -65,12 +83,38 @@ export async function pubblicaSettimana(opz) {
   const campo = sdk && sdk.firestore && sdk.firestore.FieldValue;
   doc.aggiornato = campo && typeof campo.serverTimestamp === "function" ? campo.serverTimestamp() : new Date();
 
+  /* Passo 65 — i numeri veri. L'ultimo check-in si legge qui (sola lettura);
+   * tutto il resto lo passa la pagina. Quello che non c'è resta null. */
+  const checkin = o.checkin || await checkinDalTelefono(sdk, app, codice);
+  const adesso = typeof o.adesso === "function" ? o.adesso() : (o.adesso || new Date());
+  doc.numeri = componiNumeri({
+    oggi: adesso,
+    aggiornato: adesso,
+    atleta: o.atleta || d.atleta || null,
+    checkin: checkin,
+    pesate: o.pesate || d.pesate || [],
+    passi: o.passi || d.passi || [],
+    sedute: o.sedute || d.sedute || [],
+    ciclo: o.ciclo || d.ciclo || null,
+    macro: o.macro || d.macro || null,
+    alimentazione: o.alimentazione || d.alimentazione || null
+  });
+
   try {
     await db.collection(COLLEZIONE).doc(codice).set(doc, { merge: true });
   } catch (e) {
     return { ok: false, motivo: "pubblicazione non riuscita: " + testoErrore(e) };
   }
-  return { ok: true, documento: doc, percorso: COLLEZIONE + "/" + codice };
+  return { ok: true, documento: doc, numeri: doc.numeri, percorso: COLLEZIONE + "/" + codice };
+}
+
+/* Quanti numeri sono arrivati davvero: serve alla riga sotto il tasto. */
+export function riepilogoNumeri(numeri) {
+  const n = numeri || {};
+  const tutti = ["atleta", "recupero", "peso", "passi", "allenamento", "progresso", "ciclo", "macro", "alimentazione"];
+  const pieni = tutti.filter((k) => !!n[k]);
+  const vuoti = tutti.filter((k) => !n[k]);
+  return { pieni: pieni, vuoti: vuoti };
 }
 
 /* La colla della card in Impostazioni: tasto spento finché non ci sono codice e
@@ -99,12 +143,12 @@ export function monta(opz) {
     const pronto = datiPronti(d, codice());
     if (!pronto.ok) {
       tasto.setAttribute("disabled", "");
-      tasto.textContent = "Pubblica la settimana sul telefono";
+      tasto.textContent = TASTO_PRONTO;
       scriviNota("Tasto spento: " + pronto.motivo + ".", "avviso");
       return pronto;
     }
     tasto.removeAttribute("disabled");
-    tasto.textContent = "Pubblica la settimana sul telefono";
+    tasto.textContent = TASTO_PRONTO;
     scriviNota("Pronto: scheda " + d.scheda + " · settimana " + d.settimana + " · " + d.esercizi.length + " esercizi.", "ok");
     return pronto;
   }
@@ -116,13 +160,29 @@ export function monta(opz) {
     tasto.setAttribute("disabled", "");
     tasto.textContent = "Pubblico…";
     scriviNota("Scrivo " + COLLEZIONE + "/" + codice() + "…", "attesa");
-    const esito = await pubblicaSettimana({ sdk: o.sdk || win.firebase, codice: codice(), dati: d, uid: o.uid, db: o.db });
+    const esito = await pubblicaSettimana({
+      sdk: o.sdk || win.firebase,
+      codice: codice(),
+      dati: d,
+      uid: o.uid,
+      db: o.db,
+      atleta: o.atleta,
+      sedute: (d && d.sedute) || o.sedute,
+      pesate: o.pesate,
+      passi: o.passi,
+      ciclo: o.ciclo,
+      macro: o.macro,
+      alimentazione: o.alimentazione
+    });
     if (esito.ok) {
-      scriviNota("Pubblicata: scheda " + d.scheda + " · settimana " + d.settimana + " · " + d.esercizi.length + " esercizi. Sul telefono la vedi in Live.", "ok");
-      tasto.textContent = "Ripubblica la settimana";
+      const r = riepilogoNumeri(esito.numeri);
+      scriviNota("Pubblicata: scheda " + d.scheda + " · settimana " + d.settimana + " · " + d.esercizi.length +
+        " esercizi. Numeri arrivati: " + (r.pieni.length ? r.pieni.join(", ") : "nessuno") +
+        (r.vuoti.length ? " · vuoti: " + r.vuoti.join(", ") : "") + ".", "ok");
+      tasto.textContent = "Ripubblica sul telefono";
     } else {
       scriviNota("Non pubblicata: " + esito.motivo, "errore");
-      tasto.textContent = "Pubblica la settimana sul telefono";
+      tasto.textContent = TASTO_PRONTO;
     }
     aggiorna();
   });
@@ -139,6 +199,6 @@ export function monta(opz) {
 }
 
 if (typeof document !== "undefined" && typeof window !== "undefined") {
-  window.BD_PRESCRIVI = { monta, pubblicaSettimana, datiPronti };
+  window.BD_PRESCRIVI = { monta, pubblicaSettimana, datiPronti, riepilogoNumeri };
   if (document.querySelector("#st-prescrivi")) monta({});
 }
