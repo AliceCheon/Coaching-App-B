@@ -327,3 +327,16 @@ test("215.09 la scheda scelta vive nella sessione e alla riapertura torna la con
   S.imposta(esitoDi(prescirtiConConsigliata()));
   assert.equal(S.scheda(), "A", "alla riapertura si riparte dalla consigliata");
 });
+
+test("215.10 i codici con la cifra (A6, C6) valgono per la loro lettera", () => {
+  const schede = [
+    { codice: "A", esercizi: [{ nome: "Panca", serie: "3", ripetizioni: "8" }] },
+    { codice: "A6", esercizi: [{ nome: "Panca", serie: "3", ripetizioni: "8" }, { nome: "Remo", serie: "3", ripetizioni: "10" }] },
+    { codice: "C6", esercizi: [{ nome: "Squat", serie: "3", ripetizioni: "6" }, { nome: "Leg curl", serie: "3", ripetizioni: "10" }, { nome: "Calf", serie: "4", ripetizioni: "12" }] },
+    { codice: "D", esercizi: [{ nome: "Stacco", serie: "3", ripetizioni: "5" }] }
+  ];
+  const mappa = schedePerPubblicazione(schede, 7);
+  assert.deepEqual(Object.keys(mappa).sort(), ["A", "C", "D"], "con la cifra la scheda non sparisce");
+  assert.equal(mappa.A.esercizi.length, 2, "a parità di lettera vince la scheda più piena");
+  assert.equal(mappa.C.esercizi.length, 3);
+});

@@ -101,10 +101,17 @@ export function confrontoSettimana(pubblicata, inCorso) {
 export function schedePerPubblicazione(schede, numero) {
   const mappa = {};
   (Array.isArray(schede) ? schede : []).forEach((s) => {
-    const codice = testo(s && s.codice).toUpperCase();
-    if (!/^[A-Z]$/.test(codice)) return;
+    /* Passo 78b — il codice della scheda non è sempre una lettera sola: nel
+     * programma di Alice convivono «A» e «A6» (le sedute vecchie hanno codici
+     * con la cifra). Tenendo solo /^[A-Z]$/ le schede con la cifra sparivano e
+     * il telefono le mostrava spente pur esistendo. Si prende la prima
+     * lettera; a parità vince la scheda con più esercizi, mai l'ultima letta. */
+    const lettera = (testo(s && s.codice).toUpperCase().match(/^[A-Z]/) || [""])[0];
+    if (!lettera) return;
     const righe = righePerSettimana(s, numero);
-    if (righe.length) mappa[codice] = { esercizi: righe };
+    if (!righe.length) return;
+    const gia = mappa[lettera];
+    if (!gia || righe.length > gia.esercizi.length) mappa[lettera] = { esercizi: righe };
   });
   return mappa;
 }
