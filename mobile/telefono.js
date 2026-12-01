@@ -235,7 +235,7 @@ ${strip("idle", `Scheda ${al.scheda}, settimana ${al.settimana}: ti seguo io! �
 <div class="card"><div class="hd" style="padding:0">Progresso</div><div style="display:flex;flex-direction:column;gap:5px">
  ${DATI.progresso.map((l) => `<div class="pg">${pgRow(l)}</div>`).join("")}</div>
  <div class="sub" style="color:var(--green)">✓ Sei già sulla scheda/settimana consigliata (Scheda ${al.scheda} · S${al.settimana})</div></div>
-<div class="chips" data-scelta><div>Scheda A<i></i></div><div>Scheda B<i></i></div><div class="on">Scheda C</div><div>Scheda D<i></i></div></div>
+<div class="chips" data-scelta>${["A", "B", "C", "D"].map((c) => `<div class="${c === al.scheda ? "on" : ""}">Scheda ${c}<i></i></div>`).join("")}</div>
 <div style="display:flex;justify-content:flex-end"><span class="pill" style="color:#ff6b8a;border-color:#ff6b8a55;background:#ff6b8a14">🚫 Non mi alleno oggi · salta</span></div>
 <div class="weeks" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<div class="${n == al.settimana ? "on" : ""}">S${n}</div>`).join("")}</div>
 <div class="card"><div class="ch"><b style="font-size:15px">Oggi · Scheda ${al.scheda}</b><span class="pill ok">${al.completati} / ${al.esercizi} esercizi</span></div><div class="prog"><i style="width:0"></i></div><div class="sub">Inizia: completa il primo esercizio</div><button class="btn" data-vai="live">▶ Avvia in Live · esercizio 1 / ${al.esercizi}</button></div>
@@ -671,6 +671,10 @@ function applicaNumeri(n) {
     if (al.settimana != null && Number(al.settimana) > 0) DATI.allenamento.settimana = Number(al.settimana);
     if (al.settimane != null && Number(al.settimane) > 0) DATI.allenamento.settimane = Number(al.settimane);
   }
+  /* Passo 71b — la griglia «Progresso» e i tasti delle schede seguono i numeri
+   * veri: prima `corrente` restava 2 (mockup) e la scheda accesa era sempre la
+   * C, quindi la pagina diceva S7 in una riga e S2 nella griglia. */
+  DATI.progresso.forEach((l) => { l.corrente = DATI.allenamento.settimana; });
   if (n.allenamento && Array.isArray(n.allenamento.perScheda)) {
     n.allenamento.perScheda.forEach((x) => {
       const riga = DATI.progresso.filter((l) => l.codice === x.codice)[0];

@@ -173,3 +173,13 @@ test("203.07 il telefono non scrive mai, e il documento ha la forma del passo 64
   assert.deepEqual(Object.keys(forma).sort(), ["esercizi", "scheda", "settimana", "uid"], "la forma del passo 64 non cambia");
   assert.equal(dataLunga(ADESSO), "Domenica 29 nov");
 });
+
+test("203.08 la griglia del progresso e i tasti scheda seguono la settimana vera", () => {
+  const win = telefono();
+  assert.equal(win.BD_TELEFONO.DATI.allenamento.settimana, 2, "il mockup parte da S2");
+  win.BD_TELEFONO.DATI.allenamento.settimana = 7;
+  win.BD_TELEFONO.DATI.allenamento.scheda = "A";
+  win.BD_TELEFONO.applicaNumeri({ allenamento: { sedute: 3, scheda: "A", settimana: 7, settimane: 8, perScheda: [] } });
+  assert.equal(win.BD_TELEFONO.DATI.allenamento.settimana, 7);
+  win.BD_TELEFONO.DATI.progresso.forEach((l) => assert.equal(l.corrente, 7, "ogni riga segna la settimana in corso"));
+});
