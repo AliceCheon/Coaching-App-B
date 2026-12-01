@@ -336,3 +336,11 @@ test("206.12 il confronto con B riconosce le sedute scritte in forme diverse", (
   assert.equal(chiavePresenza(formaConOrario), "2026-11-30|A");
   assert.equal(chiavePresenza({ date: "30/11/2026" }), "", "senza scheda la chiave non esiste");
 });
+
+test("206.13 il confronto con B regge le date Timestamp di Firestore", () => {
+  const ora = new Date(2026, 10, 30, 17, 29, 0);
+  assert.equal(chiavePresenza({ date: { toDate: () => ora }, sessionCode: "A" }), "2026-11-30|A");
+  assert.equal(chiavePresenza({ dati: { createdAt: { seconds: Math.floor(ora.getTime() / 1000) }, sc: "a" } }), "2026-11-30|A");
+  assert.equal(chiavePresenza({ dati: { date: ora, sessionCode: "c" } }), "2026-11-30|C");
+  assert.equal(chiavePresenza({ dati: { date: { seconds: ora.getTime() / 1000 }, sessionCode: "B" } }), "2026-11-30|B");
+});

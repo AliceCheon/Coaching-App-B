@@ -45,7 +45,28 @@ export function numero(valore) {
 /* «30/11/2026», «2026-11-30», «2026-11-30T10:00:00Z» → «2026-11-30».
  * Qualunque altra cosa → "": una data che non si legge non si inventa. */
 export function dataInISO(valore) {
-  const t = testo(valore);
+  /* Le date lette dalla zona B possono arrivare come oggetto con `toDate` o
+     `seconds`, come Date, o come numero di millisecondi: con `String(valore)`
+     diventerebbero «[object Object]» e il confronto direbbe «0 già presenti»
+     pur avendo le sedute in casa. */
+  let primo = valore;
+  if (primo && typeof primo === "object") {
+    try {
+      if (typeof primo.toDate === "function") primo = primo.toDate();
+      else if (typeof primo.seconds === "number") primo = new Date(primo.seconds * 1000);
+    } catch (e) { primo = valore; }
+  }
+  if (primo instanceof Date && !Number.isNaN(primo.getTime())) {
+    const a = primo.getFullYear();
+    const m = primo.getMonth() + 1;
+    const g = primo.getDate();
+    return a + "-" + due(m) + "-" + due(g);
+  }
+  if (typeof primo === "number" && isFinite(primo) && primo > 0) {
+    const d = new Date(primo);
+    if (!Number.isNaN(d.getTime())) return d.getFullYear() + "-" + due(d.getMonth() + 1) + "-" + due(d.getDate());
+  }
+  const t = testo(primo);
   if (!t) return "";
   let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t);
   if (m) {
