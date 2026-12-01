@@ -229,7 +229,12 @@ body[data-theme="light"] .mo{background:rgba(60,30,90,.4)}
 .fld label{font-size:10.5px;font-weight:800;color:var(--muted)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .in.cm{color:var(--dim);font-weight:600}
-.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #ffffff0c}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #ffffff0c;flex-wrap:wrap}
+/* le tacche 1-10 devono stare dentro lo schermo: vanno a capo (due righe da cinque)
+   invece di uscire a destra e schiacciare la domanda */
+.srow .t{flex:1 1 150px}
+.srow .sig{flex:1 1 100%;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.srow .sig button{width:32px;height:32px;justify-self:center}
 .srow:first-of-type{border-top:0}
 .srow .t{font-size:12.5px;font-weight:700}.srow .t small{display:block;font-size:10px;color:var(--muted);font-weight:600;margin-top:2px}
 .sbox{width:58px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--field);flex:none;display:grid;place-items:center;font-size:15px;font-weight:800}
