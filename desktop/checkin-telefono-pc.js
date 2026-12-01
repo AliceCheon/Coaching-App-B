@@ -1,10 +1,18 @@
-/* Barbell Diva B — il PC legge il check-in del telefono (passo 60).
+/* Barbell Diva B — il PC legge il check-in del telefono (passo 60, rifatto al 63).
  *
  * Solo lettura, come tutto il resto del PC: nessuna scrittura, nemmeno una
  * riga su Firestore. Il codice del telefono (8 caratteri) si salva in
  * localStorage e si risolve confrontando i primi 8 caratteri degli uid che
  * arrivano da `checkins`: se due telefoni hanno lo stesso prefisso lo si dice
  * e si chiede lo uid intero, invece di scegliere a caso.
+ *
+ * PASSO 63 — qui non si tocca l'accesso, mai.
+ *   - nessun `signInAnonymously`, `signInWith*`, `signOut`, `setPersistence`,
+ *     `initializeApp`: l'app "B" è già accesa da app-v31.js e si usa quella;
+ *   - la lettura parte solo con un utente vero (vedi lettura-sicura.js), cioè
+ *     dopo il primo `onAuthStateChanged` e solo se `isAnonymous === false`;
+ *   - con sessione anonima o assente la card lo dice e non legge niente, mentre
+ *     la zona B, la Dashboard, il Logbook e le Curve si caricano lo stesso.
  *
  * Dove finisce il dato: card del recupero in Dashboard (readiness = energia,
  * sonno = sonno) e riga «Check-in dal telefono: oggi 14:32» in Salute e
@@ -21,49 +29,48 @@ import {
   uidDaCodice,
   ultimoCheckin
 } from "../comune/checkin-telefono.js";
+import { attendiSessione, messaggioSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 
 const NOME_APP = "B";
 
-function testoErrore(e) {
-  return (e && (e.message || e.code)) || "errore sconosciuto";
-}
-
-function appDiB(sdk, config) {
-  const gia = (sdk.apps || []).filter((a) => a && a.name === NOME_APP)[0];
-  return gia || sdk.initializeApp(config.firebase, NOME_APP);
+/* L'app di B è quella che ha già acceso app-v31.js: qui si prende e basta. Se
+ * non c'è ancora (o l'SDK manca) si dice, non si accende una seconda. */
+export function appDiB(sdk) {
+  const apps = (sdk && sdk.apps) || [];
+  const gia = apps.filter((a) => a && a.name === NOME_APP)[0];
+  return gia || null;
 }
 
 /* Legge gli ultimi documenti di `checkins`, risolve il codice e prende il più
- * recente del telefono indicato. Stato: senza-codice · errore · nessun-telefono ·
- * vuoto · letto. */
+ * recente del telefono indicato.
+ *
+ * `utente` è obbligatorio: senza un utente vero non parte nessuna query.
+ * Stato: attesa · serve-account · senza-codice · errore · nessun-telefono ·
+ * vuoto · letto. Nessuno di questi stati lancia: chi chiama non deve gestire
+ * eccezioni, e la pagina non può cadere per colpa di questa lettura. */
 export async function leggiDalTelefono(opz) {
   const o = opz || {};
   const sdk = o.sdk;
-  const config = o.config;
+  const utente = o.utente;
   const codice = String(o.codice || "").trim();
+  if (!o.sessioneDecisa) return { stato: "attesa" };
+  if (!puoLeggere(utente)) return { stato: "serve-account" };
   if (!codice) return { stato: "senza-codice", motivo: "incolla il codice del telefono" };
-  if (!sdk || typeof sdk.initializeApp !== "function") return { stato: "errore", motivo: "SDK Firebase non caricato nella pagina" };
-  if (!config || !config.firebase) return { stato: "errore", motivo: "configurazione Firebase mancante" };
-
-  const app = appDiB(sdk, config);
-  const auth = app.auth();
-  const db = app.firestore();
+  if (!sdk || typeof sdk.apps === "undefined") return { stato: "errore", motivo: "SDK Firebase non caricato nella pagina" };
+  const app = appDiB(sdk);
+  if (!app || typeof app.firestore !== "function") return { stato: "errore", metodo: "l'app del PC non è ancora accesa" };
+  let db = null;
   try {
-    if (!auth.currentUser) await auth.signInAnonymously();
+    db = app.firestore();
   } catch (e) {
-    return { stato: "errore", motivo: "accesso al cloud non riuscito: " + testoErrore(e) };
+    return { stato: "errore", motivo: "cloud non raggiungibile: " + testoErrore(e) };
   }
+
   let docs = [];
   try {
     const snap = await db.collection(COLLEZIONE).orderBy("aggiornato", "desc").limit(o.limite || 40).get();
-    const elenco = snap && typeof snap.forEach === "function" ? [] : snap && snap.docs ? snap.docs : [];
-    if (elenco.length) {
-      elenco.forEach((d) => docs.push({ id: d.id, dato: d.data() }));
-    } else if (snap && typeof snap.forEach === "function") {
-      snap.forEach((d) => docs.push({ id: d.id, dato: d.data ? d.data() : {} }));
-    } else if (snap && snap.docs) {
-      snap.docs.forEach((d) => docs.push({ id: d.id, dato: d.data() }));
-    }
+    if (snap && Array.isArray(snap.docs)) snap.docs.forEach((d) => docs.push({ id: d.id, dato: d.data() }));
+    else if (snap && typeof snap.forEach === "function") snap.forEach((d) => docs.push({ id: d.id, dato: d.data ? d.data() : {} }));
   } catch (e) {
     return { stato: "errore", motivo: "lettura non riuscita: " + testoErrore(e) };
   }
@@ -83,15 +90,36 @@ export function pittaDaCheckin(doc, ck, adesso) {
   return { recupero: pittaRecupero(doc, ck, adesso), salute: pittaSalute(doc, ck, adesso) };
 }
 
-function scriviNota(doc, testo, errore) {
+function scriviNota(doc, testo, esito) {
   const n = doc.querySelector("#st-telefono-nota");
   if (!n) return;
   n.textContent = testo;
-  n.setAttribute("data-esito", errore ? "errore" : "ok");
+  n.setAttribute("data-esito", esito || "ok");
 }
 
-/* Avvio: riempie il campo con il codice salvato, legge e pitta. Il tasto salva
- * il codice in localStorage e rilegge subito. */
+/* La riga dell'account: dice sempre con chi si legge, o che non si legge. */
+function scriviAccount(doc, testo, esito) {
+  const r = doc.querySelector("#st-telefono-account");
+  if (!r) return;
+  r.textContent = testo;
+  r.setAttribute("data-esito", esito || "ok");
+}
+
+/* Il tasto per uscire e rientrare: compare solo quando la sessione è anonima,
+ * perché è lì che serve. Non fa login: chiede l'uscita che il PC sa già fare
+ * (globalThis.BD_ESCI, montato da app-v31.js). */
+function mostraEsci(doc, mostra) {
+  const b = doc.querySelector("#st-telefono-esci");
+  if (!b) return;
+  if (mostra) b.removeAttribute("hidden");
+  else b.setAttribute("hidden", "");
+}
+
+/* Avvio: si aspetta la sessione, poi si decide.
+ *
+ * Ordine obbligatorio (passo 63): prima `attendiSessione` — che è il primo
+ * `onAuthStateChanged` della pagina — e solo dopo, se e solo se c'è un utente
+ * vero, la lettura. Mai una query con `currentUser` ancora null. */
 export async function avvia(opz) {
   const o = opz || {};
   const doc = o.documento || (typeof document !== "undefined" ? document : null);
@@ -104,7 +132,10 @@ export async function avvia(opz) {
   const campo = doc.querySelector("#st-telefono-campo");
   const tasto = doc.querySelector("#st-telefono-salva");
   const mostra = doc.querySelector("#st-telefono-codice");
+  const esci = doc.querySelector("#st-telefono-esci");
   const adesso = typeof o.adesso === "function" ? o.adesso : () => new Date();
+  const entro = Number(o.entro) > 0 ? Number(o.entro) : 0;
+
   let codice = "";
   try {
     codice = String(win.localStorage.getItem(CHIAVE_CODICE) || "");
@@ -114,48 +145,126 @@ export async function avvia(opz) {
   campo.value = codice;
   if (mostra) mostra.textContent = codice ? codiceCorto(codice) : "non incollato";
 
+  /* Lo stato dell'accesso: deciso una volta sola, poi aggiornato dall'ascolto. */
+  let sessioneDecisa = false;
+  let utente = null;
+
   async function leggi() {
+    if (!sessioneDecisa) {
+      scriviNota(doc, messaggioSessione("attesa").testo, "attesa");
+      return { stato: "attesa" };
+    }
+    if (!puoLeggere(utente)) {
+      const m = messaggioSessione(utente ? "anonimo" : "assente", utente);
+      scriviNota(doc, m.testo, m.esito);
+      return { stato: "serve-account" };
+    }
     if (!codice) {
-      scriviNota(doc, "Nessun codice: il check-in del telefono non si legge finché non lo incolli.");
+      scriviNota(doc, "Nessun codice: il check-in del telefono non si legge finché non lo incolli.", "attesa");
       return { stato: "senza-codice" };
     }
-    scriviNota(doc, "Lettura in corso…");
-    const esito = await leggiDalTelefono({ sdk, config, codice, limite: o.limite });
+    scriviNota(doc, "Lettura in corso…", "attesa");
+    const esito = await leggiDalTelefono({ sdk, utente, codice, limite: o.limite, sessioneDecisa });
     if (esito.stato === "letto") {
-      const p = pittaDaCheckin(doc, esito.checkin, adesso());
+      /* Se la pagina non ha i punti da pittare, il check-in è letto lo stesso:
+       * si dice il dato, non si fa cadere la card. */
+      let p = { recupero: { readiness: "—", sonno: "—" } };
+      try { p = pittaDaCheckin(doc, esito.checkin, adesso()); } catch (e) { p = { recupero: { readiness: "—", sonno: "—" } }; }
       scriviNota(doc, "Check-in letto · " + etichettaQuando(esito.checkin.quando, adesso()) +
-        " · readiness " + p.recupero.readiness + "/5 · sonno " + p.recupero.sonno + "/5");
+        " · readiness " + p.recupero.readiness + "/5 · sonno " + p.recupero.sonno + "/5", "ok");
     } else if (esito.stato === "vuoto" || esito.stato === "nessun-telefono") {
-      scriviNota(doc, "Nessun check-in da leggere: " + (esito.motivo || "il telefono non ha ancora inviato."));
+      scriviNota(doc, "Nessun check-in da leggere: " + (esito.motivo || "il telefono non ha ancora inviato."), "avviso");
+    } else if (esito.stato === "serve-account" || esito.stato === "attesa") {
+      const m = messaggioSessione(esito.stato === "attesa" ? "attesa" : (utente ? "anonimo" : "assente"), utente);
+      scriviNota(doc, m.testo, m.esito);
     } else if (esito.stato === "errore") {
-      scriviNota(doc, "Lettura non riuscita: " + esito.motivo, true);
+      scriviNota(doc, "Lettura non riuscita: " + (esito.metodo || esito.motivo), "errore");
     }
     return esito;
+  }
+
+  /* Un cambio di stato dell'accesso non legge da solo se l'utente non è vero:
+   * se lo è, rilegge (l'utente è cambiato, i dati possono essere di un altro). */
+  function cambio(esito) {
+    const prima = utente;
+    utente = esito.utente || null;
+    sessioneDecisa = esito.stato !== "lento";
+    if (esito.stato === "anonimo" || esito.stato === "assente") {
+      const m = messaggioSessione(esito.stato, utente);
+      scriviNota(doc, m.testo, m.esito);
+      scriviAccount(doc, esito.stato === "anonimo" ? "sessione anonima: non leggo" : "nessun account: non leggo", "avviso");
+      mostraEsci(doc, esito.stato === "anonimo");
+      return;
+    }
+    if (esito.stato === "lento" || esito.stato === "errore") {
+      const m = messaggioSessione(esito.stato, utente);
+      scriviNota(doc, m.testo, m.esito);
+      scriviAccount(doc, "in attesa della sessione", "attesa");
+      mostraEsci(doc, false);
+      return;
+    }
+    if (esito.stato === "utente") {
+      const email = String(utente && (utente.email || utente.uid) || "");
+      scriviAccount(doc, "collegato come " + email, "ok");
+      mostraEsci(doc, false);
+      const cambiato = !prima || prima.uid !== utente.uid;
+      if (cambiato) return leggi().catch(() => null);
+      if (!codice) scriviNota(doc, "Nessun codice: il check-in del telefono non si legge finché non lo incolli.", "attesa");
+      return null;
+    }
   }
 
   if (tasto) {
     tasto.addEventListener("click", async () => {
       const nuovo = String(campo.value || "").trim();
       if (nuovo.length < 8) {
-        scriviNota(doc, "Il codice ha almeno 8 caratteri: i primi 8 dello uid del telefono.", true);
+        scriviNota(doc, "Il codice ha almeno 8 caratteri: i primi 8 dello uid del telefono.", "errore");
         return;
       }
       codice = nuovo;
       try {
         win.localStorage.setItem(CHIAVE_CODICE, codice);
       } catch (e) {
-        scriviNota(doc, "Il codice non si salva su questo PC: " + testoErrore(e), true);
+        scriviNota(doc, "Il codice non si salva su questo PC: " + testoErrore(e), "errore");
       }
       if (mostra) mostra.textContent = codiceCorto(codice);
       await leggi();
     });
   }
 
-  const primo = await leggi();
-  return { leggi, stato: primo.stato };
+  if (esci) {
+    esci.addEventListener("click", () => {
+      const funzione = win.BD_ESCI || (typeof globalThis !== "undefined" ? globalThis.BD_ESCI : null);
+      if (typeof funzione !== "function") {
+        scriviNota(doc, "Esci dal menu in alto a destra e rientra con Google: da qui non posso farlo.", "avviso");
+        return;
+      }
+      scriviNota(doc, "Uscita in corso…", "attesa");
+      Promise.resolve()
+        .then(() => funzione())
+        .then(() => scriviNota(doc, "Uscita fatta: rientra con Google e la lettura riparte con il tuo account.", "ok"))
+        .catch((e) => scriviNota(doc, "Uscita non riuscita: " + testoErrore(e), "errore"));
+    });
+  }
+
+  /* Prima si aspetta, poi si decide. Nessuna query prima di qui. */
+  const primo = await attendiSessione(
+    (function () {
+      const app = appDiB(sdk);
+      if (app && typeof app.auth === "function") { try { return app.auth(); } catch (e) { return null; } }
+      return null;
+    })(),
+    { entro, dopo: cambio }
+  );
+  /* `cambio` fa il confronto prima/dopo: qui l'utente si lascia a com'era,
+   * così il primo stato conta come «account nuovo» e la lettura parte. */
+  const attesaLettura = cambio(primo);
+  /* La prima lettura si aspetta: chi chiama `avvia` sa che dopo c'è già stata. */
+  if (attesaLettura && typeof attesaLettura.then === "function") await attesaLettura;
+  return { leggi, stato: primo.stato, utente };
 }
 
 if (typeof document !== "undefined" && typeof window !== "undefined") {
-  window.BD_CHECKIN_PC = { avvia, leggiDalTelefono, pittaDaCheckin };
-  if (document.querySelector("#st-telefono-campo")) avvia({}).catch(() => {});
+  window.BD_CHECKIN_PC = { avvia, leggiDalTelefono, pittaDaCheckin, appDiB };
+  if (document.querySelector("#st-telefono-campo")) avvia({ entro: 10000 }).catch(() => {});
 }
