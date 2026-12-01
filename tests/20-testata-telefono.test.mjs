@@ -1,10 +1,15 @@
 // tests/20-testata-telefono.test.mjs — Fase 2g: la testata del telefono.
 // Fonte: mockup/mockup-cody-apk.html (header.app-header, .brandmark.bothead, CSS 45-46).
+//
+// Passo 56: `mobile/index.html` è diventata la pagina identica al mockup del
+// telefono (una schermata per volta, guardia 197). La vecchia pagina di sola
+// lettura, con questa testata, si è spostata in `mobile/lettura.html`: la
+// guardia la controlla lì, dov'è il codice che descrive.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const html = readFileSync(new URL("../mobile/index.html", import.meta.url), "utf8");
+const html = readFileSync(new URL("../mobile/lettura.html", import.meta.url), "utf8");
 const app = readFileSync(new URL("../mobile/app.js", import.meta.url), "utf8");
 
 test("20.01 il monogramma e la riga «build …» non ci sono più", () => {

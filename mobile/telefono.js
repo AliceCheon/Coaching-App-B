@@ -1,0 +1,754 @@
+/* Barbell Diva · telefono — la pagina dell'atleta, una schermata per volta.
+ *
+ * Passo 56: è la copia fedele della tavola `mockup-telefono.html` (20 schermate
+ * dentro i telefoni + la tavola delle espressioni della Diva). Stesse classi
+ * CSS, stessi colori, stesse carte, stessi testi: qui cambia solo il guscio —
+ * niente cornice del telefono, niente barra di stato finta, niente tavola, e
+ * una schermata alla volta dentro un riquadro 390×844 scalato sullo schermo.
+ *
+ * Nessuna lettura da Firestore in questo passo: la pagina è statica e legge i
+ * valori d'esempio qui sotto. Il passo dopo sostituisce DATI con i dati veri
+ * (Logbook e check-in) e collega i tasti «Salva».
+ */
+
+/* ============================================================================
+   DATI — VALORI D'ESEMPIO, NON DATI VERI.
+   Sono quelli della tavola, lasciati identici apposta (Alice: «lo voglio
+   UGUALE IDENTICO»). Il passo dei dati veri riempie QUESTO oggetto leggendo il
+   Logbook e il check-in, e le schermate non vanno toccate: prendono tutto da
+   qui. Se un valore non c'è, resta null e la schermata dichiara il vuoto.
+   ============================================================================ */
+const DATI = {
+  /* chi sei — Dashboard in alto e «I miei dati» */
+  atleta: { nome: "Alice", sesso: "Donna", eta: 31, altezza_cm: 170, peso_kg: 63.9 },
+
+  /* la data scritta nella Dashboard (esempio del mockup: 31 ottobre) */
+  oggi: { riga: "Sabato 31 ott" },
+
+  /* recupero — l'anello della Dashboard */
+  recupero: {
+    punteggio: 77,
+    sonno: "7h 48",
+    sonnoPunti: 92,
+    affidabilita: 75,
+    adattamento: 59,
+    stress: 66,
+    sostenibilita: 44,
+    oreSonno: "7,5"
+  },
+
+  /* check-in di oggi: i cinque segnali 1-5 (nessuno toccato all'apertura) */
+  checkin: [
+    { chiave: "energia", nome: "⚡ Energia", scala: "1 = esausta · 5 = al top" },
+    { chiave: "sonno", nome: "🌙 Sonno", scala: "1 = pessimo · 5 = profondo" },
+    { chiave: "doms", nome: "💪 DOMS", scala: "1 = niente · 5 = gambe distrutte" },
+    { chiave: "stress", nome: "😖 Stress", scala: "1 = calma · 5 = tantissimo" },
+    { chiave: "fame", nome: "🍽 Fame", scala: "1 = nulla · 5 = lupi al guinzaglio" }
+  ],
+  checkinCompilato: 33, /* la barra della carta: 33% */
+
+  /* allenamento in corso */
+  allenamento: {
+    scheda: "C",
+    settimana: 2,
+    settimane: 8,
+    esercizio: "Leg Press 45°",
+    esercizi: 7,
+    topSet: "1× 6-9",
+    backOff: "1× 10-12",
+    tut: "2-0-2",
+    rec: "2'",
+    prep: "0",
+    completati: 0
+  },
+
+  /* le quattro schede e a che punto sono (S1…S8) */
+  progresso: [
+    { codice: "A", fatte: 2, corrente: 0, ultima: "07-08" },
+    { codice: "B", fatte: 2, corrente: 0, ultima: "07-23" },
+    { codice: "C", fatte: 1, corrente: 2, ultima: "07-05" },
+    { codice: "D", fatte: 1, corrente: 0, ultima: "07-06" }
+  ],
+
+  /* logbook: le ultime cinque sedute */
+  sedute: [
+    { giorno: "31", mese: "ott", titolo: "Scheda C · S2", esercizi: "1 esercizio", durata: "9 min", pump: 4, fatica: 3, dolore: 1 },
+    { giorno: "29", mese: "ott", titolo: "Scheda B · S2", esercizi: "7 esercizi", durata: "58 min", pump: 4, fatica: 3, dolore: 1 },
+    { giorno: "27", mese: "ott", titolo: "Scheda A · S2", esercizi: "7 esercizi", durata: "61 min", pump: 5, fatica: 4, dolore: 2 },
+    { giorno: "24", mese: "ott", titolo: "Scheda D · S1", esercizi: "6 esercizi", durata: "52 min", pump: 3, fatica: 4, dolore: 1 },
+    { giorno: "22", mese: "ott", titolo: "Scheda C · S1", esercizi: "7 esercizi", durata: "60 min", pump: 4, fatica: 3, dolore: 1 }
+  ],
+
+  /* peso — carta, trend di 30 giorni, storico */
+  peso: {
+    attuale: 63.9,
+    media7: 64.1,
+    trend: [64.8, 64.6, 64.2, 64.0, 63.7, 64.1, 64.9, 65.3, 65.0, 64.7, 64.6, 64.8, 64.5, 64.3, 64.4, 64.2, 64.1, 64.3, 64.0, 63.9, 64.1, 63.8, 63.9],
+    storico: [
+      { data: "31 ott", nota: "a digiuno", kg: 63.9 },
+      { data: "30 ott", nota: "", kg: 64.1 },
+      { data: "29 ott", nota: "dopo cena", kg: 64.3 }
+    ]
+  },
+
+  /* macro e calorie del giorno */
+  macro: { carbo: 260, proteine: 130, grassi: 60, kcal: 2100 },
+  alimentazione: { mangiate: 1480, restano: 620, carbo: 172, proteine: 96, grassi: 41, tdee: 2350, obiettivo: "−250 kcal al giorno (definizione leggera)" },
+  pasti: [
+    { icona: "🥣", nome: "Colazione", dettaglio: "Yogurt, avena, frutta", kcal: "420" },
+    { icona: "🍝", nome: "Pranzo", dettaglio: "Pasta, pollo, olio", kcal: "780" },
+    { icona: "🍎", nome: "Spuntino", dettaglio: "Mela e mandorle", kcal: "280" },
+    { icona: "🍽", nome: "Cena", dettaglio: "Ancora da inserire", kcal: null }
+  ],
+
+  /* integratori: l'elenco d'esempio della tavola */
+  integratori: [
+    { nome: "Creatina", dose: "5 g", orario: "mattina", periodo: "tutto l'anno", scorta: "", note: "" },
+    { nome: "Omega 3", dose: "2 capsule", orario: "a pranzo", periodo: "tutto l'anno", scorta: "", note: "" },
+    { nome: "Vitamina D", dose: "1 al giorno", orario: "mattina", periodo: "autunno-inverno", scorta: "", note: "" },
+    { nome: "Proteine in polvere", dose: "1 misurino", orario: "dopo l'allenamento", periodo: "", scorta: "", note: "" },
+    { nome: "Magnesio", dose: "", orario: "sera", periodo: "", scorta: "", note: "" }
+  ],
+
+  /* passi della settimana (migliaia) */
+  passi: { media: "7.0K/gg", giorni: [["ven", 4.2], ["sab", 9.1], ["dom", 12.8], ["lun", 6.5], ["mar", 7.9], ["mer", 5.3], ["gio", 3.1]] },
+
+  /* il ciclo: giorno e fase */
+  ciclo: { giorno: 21, fase: "Fase luteale", durata: 5 }
+};
+
+/* ============================================================================
+   La Diva: la figura intera del mockup, con le cinque espressioni.
+   ============================================================================ */
+function bot(x, o = {}) {
+  const F = {
+    idle: `<circle fill="#ff9ad5" cx="93" cy="117" r="8"/><circle fill="#ff9ad5" cx="147" cy="117" r="8"/><path d="M103 137q17 15 34 0" class="fs"/>`,
+    happy: `<path d="M80 119q13-21 26 0M134 119q13-21 26 0" class="fs"/><path fill="#ff9ad5" d="M101 135q19 24 38 0c-4 28-34 28-38 0Z"/><circle cx="76" cy="134" r="6" fill="#ff72c2" opacity=".55"/><circle cx="164" cy="134" r="6" fill="#ff72c2" opacity=".55"/>`,
+    focus: `<path d="M80 107l26 8M160 107l-26 8" class="fs"/><circle fill="#ff9ad5" cx="94" cy="124" r="7"/><circle fill="#ff9ad5" cx="146" cy="124" r="7"/><path d="M106 143h28" class="fs"/>`,
+    tired: `<path d="M80 121q13 9 26 0M134 121q13 9 26 0" class="fs"/><ellipse cx="120" cy="142" rx="8" ry="6" fill="#ff9ad5"/><text x="168" y="92" fill="#ff72c2" font-size="22" font-weight="800">Z</text><text x="182" y="76" fill="#ff72c2" font-size="15" font-weight="800">z</text>`,
+    worried: `<circle fill="#ff9ad5" cx="93" cy="121" r="8"/><circle fill="#ff9ad5" cx="147" cy="121" r="8"/><path d="M80 105l22-7M160 105l-22-7" class="fs"/><path d="M105 144q8-8 15 0t15 0" class="fs"/><path d="M172 98q-8 12 0 17 8-5 0-17Z" fill="#8fd3ff"/>`
+  }[x === "cele" ? "happy" : x] || "";
+  const A = { happy: [130, -130], idle: [0, 0], focus: [-28, 28], tired: [8, -8], worried: [-30, 30], cele: [150, -150] }[x] || [0, 0];
+  const up = (x === "happy" || x === "cele");
+  const ARMS = `<g transform="rotate(${A[0]} 68 177)"><circle class="jt" cx="68" cy="177" r="12"/><path class="sh" d="M64 172c-15 1-24 12-25 26-1 11 6 18 15 15 8-3 12-13 14-27Z"/><circle class="jt" cx="47" cy="208" r="9"/></g>
+ <g transform="rotate(${A[1]} 172 177)"><circle class="jt" cx="172" cy="177" r="12"/><path class="sh" d="M176 172c15 1 24 12 25 26 1 11-6 18-15 15-8-3-12-13-14-27Z"/><circle class="jt" cx="193" cy="208" r="9"/></g>`;
+  const vb = o.head ? "44 58 152 112" : "0 18 240 256";
+  return `<svg viewBox="${vb}" aria-hidden="true"><style>.fs{fill:none;stroke:#ff9ad5;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.sh{fill:#fdfbff;stroke:#b9a6d0;stroke-width:3}.jt{fill:#efe6f7;stroke:#b9a6d0;stroke-width:3}</style>
+ ${o.head ? "" : '<ellipse cx="120" cy="268" rx="62" ry="6" fill="#000" opacity=".18"/>'}
+ <path d="M120 49V31" fill="none" stroke="#c7b8d8" stroke-width="7" stroke-linecap="round"/><path d="M120 29c-13-15-30 4 0 23 30-19 13-38 0-23Z" fill="#ff72c2" stroke="#ffe1f4" stroke-width="3"/>
+ ${o.head ? "" : `<path class="sh" d="M92 226h24v32q0 8-8 8H86q-8 0-8-8 0-6 8-8l6-4Z"/><path class="sh" d="M148 226h-24v32q0 8 8 8h22q8 0 8-8 0-6-8-8l-6-4Z"/><path d="M82 258h30M128 258h30" stroke="#ff72c2" stroke-width="4" stroke-linecap="round"/>
+${up ? "" : ARMS}
+ <path class="sh" d="M76 164c10-14 78-14 88 0l-7 68c-13 16-61 16-74 0Z"/><path d="M86 176h68l-5 42c-13 11-45 11-58 0Z" fill="#ded5e9" stroke="#9f87bb" stroke-width="3"/><path d="M120 189c-10-12-24 3 0 20 24-17 10-32 0-20Z" fill="#ff72c2"/>`}
+ <path class="sh" d="M45 73c15-27 135-27 150 0 12 20 12 72-3 91-21 27-123 27-144 0-15-19-15-71-3-91Z"/>
+ <path d="M41 96c-16 5-18 44-1 51m159-51c16 5 18 44 1 51" fill="#efe6f7" stroke="#ff72c2" stroke-width="7" stroke-linecap="round"/>
+ <rect x="57" y="83" width="126" height="77" rx="31" fill="#241a2e"/><path d="M75 92c20-8 67-10 91 0-37 1-68 8-92 22-5-8-4-16 1-22Z" fill="#3a2a4a" opacity=".65"/>${F}${up && !o.head ? ARMS : ""}</svg>`;
+}
+
+/* Pezzi comuni del mockup: icone, testata, barra di navigazione. */
+const I = {
+  home: '<path d="M4 11l8-7 8 7v9H4z"/>',
+  dumb: '<path d="M6 7v10M3 10v4M18 7v10M21 10v4M6 12h12"/>',
+  food: '<path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v6M9 3v6M17 3c-2 2-3 5-3 8h3v10"/>',
+  body: '<circle cx="12" cy="5" r="2.2"/><path d="M12 8v6m-5-4l5-2 5 2m-8 11l3-7 3 7"/>',
+  more: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
+};
+const sv = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+
+/* Le cinque voci del mockup: Dashboard, Workout, Alimentazione, Corpo, Altro. */
+const VOCI = [["Dashboard", "home"], ["Workout", "dumb"], ["Alimentazione", "food"], ["Corpo", "body"], ["Altro", "more"]];
+const PAGINA = { Dashboard: "casa", Workout: "workout", Alimentazione: "alimentazione", Corpo: "corpo", Altro: "altro" };
+
+const SYNC = '<span class="sync">☁ Va sul PC</span>';
+const inpSerie = (i, bl, tipo) => `<input type="text" inputmode="decimal" class="in" data-ls="${tipo}" placeholder="${tipo === "kg" ? "kg" : "reps"}" aria-label="Serie ${i} ${bl}: ${tipo === "kg" ? "chilogrammi" : "ripetizioni"}">`;
+
+function graficoPeso(id) {
+  const v = DATI.peso.trend, w = 330, h = 120, mn = 63.4, mx = 65.6;
+  const p = v.map((y, i) => [8 + i * (w - 16) / (v.length - 1), h - 14 - (y - mn) / (mx - mn) * (h - 30)]);
+  const d = p.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join("");
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%"><defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF4FA3" stop-opacity=".35"/><stop offset="1" stop-color="#A855F7" stop-opacity="0"/></linearGradient></defs><path d="${d}L${p[p.length - 1][0]} ${h - 6}L${p[0][0]} ${h - 6}Z" fill="url(#g${id})"/><path d="${d}" fill="none" stroke="#ff4fa3" stroke-width="2.5" stroke-linejoin="round"/>${p.filter((_, i) => i % 4 === 0 || i === p.length - 1).map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="3.5" fill="var(--bg2)" stroke="#ff4fa3" stroke-width="2"/>`).join("")}</svg>`;
+}
+
+function graficoPassi() {
+  const d = DATI.passi.giorni;
+  return `<div style="display:flex;align-items:flex-end;gap:8px;height:96px">${d.map(([n, v]) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end;height:100%"><span style="font-size:9px;color:var(--muted)">${v}K</span><div style="width:100%;height:${v / 12.8 * 58}px;border-radius:6px;background:linear-gradient(180deg,#FF4FA3,#A855F7)"></div><span style="font-size:9px;color:var(--muted);font-weight:700">${n}</span></div>`).join("")}</div>`;
+}
+
+const strip = (x, txt) => `<div class="strip"><div class="sb">${txt}</div><div class="sbt">${bot(x)}</div></div>`;
+
+/* ============================================================================
+   1 · DASHBOARD
+   ============================================================================ */
+function casa() {
+  const r = DATI.recupero, m = DATI.macro, a = DATI.alimentazione, p = DATI.peso, c = DATI.ciclo, al = DATI.allenamento;
+  return `
+<div class="greet"><div><div class="eyebrow">Il tuo spazio</div><h1>Ciao, ${DATI.atleta.nome} ✨</h1></div><div class="d">OGGI<br><b>${DATI.oggi.riga}</b></div></div>
+<div class="card hero" style="background:linear-gradient(145deg,var(--cardA),var(--cardB))"><div class="herobox"><div class="bubble">Oggi tocca a <b>Scheda ${al.scheda}</b>, settimana ${al.settimana}. Ti aspetto in palestra! 💪<small>Dormito bene: carica al massimo</small></div><div class="bot">${bot("happy")}</div></div></div>
+<div class="card readiness" style="background:linear-gradient(130deg,var(--raised),var(--cardB));border-color:#775091"><div class="ring"><span>${r.punteggio}</span></div><div><b style="font-size:14px">Il tuo recupero</b><div class="sub">🌙 ${r.sonno} · sonno ${r.sonnoPunti}/100 · affidabilità ${r.affidabilita}%</div><div class="sub3"><div>adattamento<b>${r.adattamento}</b></div><div>stress<b>${r.stress}</b></div><div>sostenib.<b>${r.sostenibilita}</b></div></div></div></div>
+<div class="card"><div class="ch"><div><h2>Come ti senti oggi?</h2><div class="sub">Un tocco, se ti va.</div></div><span class="pill pink">NUOVO</span></div><div class="mood" data-scelta><button><span>😴</span>Bassa</button><button class="on"><span>🙂</span>Così così</button><button><span>⚡</span>Carica</button></div></div>
+<div class="card"><div class="ch"><div><h2>Check-in di oggi</h2><div class="sub">Facoltativo · anche un segnale solo va bene</div></div><span class="pill">5 segnali</span></div><div class="prog"><i style="width:${DATI.checkinCompilato}%"></i></div>
+ ${DATI.checkin.map((s) => `<div class="srow"><div class="t">${s.nome}<small>${s.scala}</small></div><div class="sig" data-sig="${s.chiave}" data-scelta>${[1, 2, 3, 4, 5].map((n) => `<button type="button">${n}</button>`).join("")}</div></div>`).join("")}
+ <div class="lr" data-vai="checkin"><div><b>Sonno e passi</b><small>Ore, qualità percepita, passi</small></div><span class="ar">›</span></div>
+ <div class="lr" data-vai="checkin"><div><b>Energia, ciclo e dolori</b><small>Segnali rapidi di oggi</small></div><span class="ar">›</span></div>
+ <div class="lr" data-vai="alimentazione"><div><b>Calorie e proteine</b><small>Inserimento manuale, se vuoi</small></div><span class="ar">›</span></div>
+ <button class="btn" data-salva="check-in di oggi">💾 Salva il check-in di oggi</button></div>
+<div class="card soft"><div class="ch"><h3>Il tuo allenamento</h3><span class="pill ok">Programma pronto</span></div>
+ <div class="ch"><span class="sub">Mesociclo</span><span class="pill">Sett. ${al.settimana} / ${al.settimane}</span></div>
+ <div class="dots">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<div><i class="${n == 1 ? "done" : n == al.settimana ? "now" : ""}">${n == 1 ? "✓" : n}</i>${n == al.settimana ? "SEI QUI" : "S" + n}</div>`).join("")}<div><i style="border-color:#ffb8dc">🏆</i>Picco</div></div>
+ <button class="btn" data-vai="live">▶ Inizia l'allenamento</button></div>
+<div class="card" style="flex-direction:row;gap:12px;align-items:center"><div style="font-size:30px">🌸</div><div style="flex:1;display:flex;flex-direction:column;gap:6px"><div class="ch"><span class="hd" style="padding:0">Ciclo · oggi</span><span class="pill pink">giorno ${c.giorno}</span></div><b style="font-size:17px">${c.fase}</b><div class="phases"><i></i><i></i><i></i><i class="on"></i></div><div class="sub">Energia che cala e fame che sale: normale, la robottina ti coccola 💜</div><div class="sig" data-dur data-scelta style="margin-top:2px">${[3, 4, 5, 6, 7].map((n) => `<button type="button" class="${n === c.durata ? "on" : ""}">${n}</button>`).join("")}</div><div class="sub">Quanto dura, di solito (giorni) · se il ciclo è iniziato oggi:</div><button class="btn" data-salva="ciclo iniziato oggi">🌸 È iniziato oggi</button></div></div>
+<div class="metrics"><div class="metric"><label>Peso attuale</label><b style="color:var(--lav)">${p.attuale} kg</b></div><div class="metric"><label>🏋 Allenamenti</label><b>0<em> / 4</em></b></div><div class="metric"><label>Kcal target</label><b>${m.kcal}</b></div><div class="metric"><label>Settimana</label><b>${al.settimana} / ${al.settimane}</b></div></div>
+<div class="hd"><span>● Trend peso · 30 giorni</span><span style="text-transform:none;letter-spacing:0;color:var(--lav)">Media 7gg: ${p.media7} kg</span></div>
+<div class="card">${graficoPeso("D")}</div>
+<div class="hd">● Macro giornalieri target</div>
+<div class="card macros"><div><b>${m.carbo}g</b><span>Carbo</span></div><div><b>${m.proteine}g</b><span>Proteine</span></div><div><b>${m.grassi}g</b><span>Grassi</span></div><div><b>${m.kcal}</b><span>Kcal</span></div></div>
+<div class="card"><div class="ch"><h3>🚶 Passi giornalieri</h3><span class="pill">Media ${DATI.passi.media}</span></div><div class="f2"><input type="date" id="passiData" class="in" style="flex:2" max="2026-12-01" aria-label="Data dei passi"><input type="text" inputmode="numeric" class="in" id="passiVal" style="flex:1.2" placeholder="Passi" aria-label="Passi del giorno"><button type="button" class="in" style="flex:0 0 44px;background:linear-gradient(135deg,#FF4FA3,#A855F7);color:#190c1c;justify-content:center;cursor:pointer;font-family:inherit" data-salva="passi" aria-label="Salva passi di oggi">💾</button></div>${graficoPassi()}</div>
+<div class="card"><h3 style="font-size:16px">😴 Sonno &amp; Recupero</h3><div class="sub">Tutto facoltativo: se sincronizzi il sonno dallo smartwatch arriva da solo.</div><div class="f2"><div><div class="sub" style="margin-bottom:4px;font-weight:700">Data</div><input type="date" id="sonnoData" class="in" max="2026-12-01" aria-label="Data del sonno"></div><div><div class="sub" style="margin-bottom:4px;font-weight:700">Ore sonno</div><input type="text" inputmode="decimal" class="in" id="sonnoOre" placeholder="es. ${r.oreSonno}" aria-label="Ore di sonno di oggi"></div></div><div class="q5" id="sonnoVolti" data-scelta><div data-sonno="1"><span>😫</span>Pessima</div><div data-sonno="2"><span>😔</span>Scarsa</div><div data-sonno="3"><span>😐</span>OK</div><div data-sonno="4"><span>😊</span>Buona</div><div data-sonno="5"><span>😴</span>Ottima</div></div><button class="btn" data-salva="sonno">💾 Salva</button></div>
+<div class="foot">I dati non compilati restano «non registrati».</div>`;
+}
+
+/* ============================================================================
+   2 · WORKOUT · SCHEDE
+   ============================================================================ */
+const pgRow = (l) => `<b>${l.codice}</b>${[1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<i class="${i <= l.fatte ? "d" : ""} ${i === l.corrente ? "n" : ""}">S${i}</i>`).join("")}<span>${l.ultima}</span>`;
+
+function workout() {
+  const al = DATI.allenamento;
+  return `
+<div class="tabs"><div class="on">Schede</div><div data-vai="logbook">Logbook</div></div>
+${strip("idle", `Scheda ${al.scheda}, settimana ${al.settimana}: ti seguo io! 💪`)}
+<div class="greet"><h1 style="font-size:24px">Workout</h1></div>
+<div class="card"><div class="hd" style="padding:0">Progresso</div><div style="display:flex;flex-direction:column;gap:5px">
+ ${DATI.progresso.map((l) => `<div class="pg">${pgRow(l)}</div>`).join("")}</div>
+ <div class="sub" style="color:var(--green)">✓ Sei già sulla scheda/settimana consigliata (Scheda ${al.scheda} · S${al.settimana})</div></div>
+<div class="chips" data-scelta><div>Scheda A<i></i></div><div>Scheda B<i></i></div><div class="on">Scheda C</div><div>Scheda D<i></i></div></div>
+<div style="display:flex;justify-content:flex-end"><span class="pill" style="color:#ff6b8a;border-color:#ff6b8a55;background:#ff6b8a14">🚫 Non mi alleno oggi · salta</span></div>
+<div class="weeks" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<div class="${n == al.settimana ? "on" : ""}">S${n}</div>`).join("")}</div>
+<div class="card"><div class="ch"><b style="font-size:15px">Oggi · Scheda ${al.scheda}</b><span class="pill ok">${al.completati} / ${al.esercizi} esercizi</span></div><div class="prog"><i style="width:0"></i></div><div class="sub">Inizia: completa il primo esercizio</div><button class="btn" data-vai="live">▶ Avvia in Live · esercizio 1 / ${al.esercizi}</button></div>
+<div class="seg" data-scelta><div data-vai="workout">Lista</div><div class="on" data-vai="live">Live</div></div>
+<div class="sub" style="text-align:center">★ Apri sempre in <b>Live</b></div>
+<div class="card"><div class="tg"><div><b style="font-size:13px">🌟 Tieni lo schermo acceso</b><div class="sub">Durante l'allenamento, mentre l'app è aperta</div></div><div class="sw" data-interruttore></div></div></div>`;
+}
+
+/* ============================================================================
+   3 · WORKOUT · LIVE (ESERCIZIO) — il contatore segue la freccia ›
+   ============================================================================ */
+function live() {
+  const al = DATI.allenamento, n = stato.esercizio;
+  return `
+${strip("focus", "Top set: 2-0-2, controlla la discesa!")}
+<div class="card"><div class="car"><div class="ab ${n > 1 ? "" : "d"}" data-esercizio="indietro">‹</div><div class="c"><b>${al.esercizio}</b><small>Esercizio ${n} / ${al.esercizi}</small></div><div class="ab" data-esercizio="avanti">›</div></div><div class="cd">${Array.from({ length: al.esercizi }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</div></div>
+<div class="card rx"><div class="l"><small>TOP SET</small><b>${al.topSet}</b></div><div class="l"><small>BACK OFF</small><b>${al.backOff}</b></div></div>
+<div class="tri"><div><small>TUT</small><b>${al.tut}</b></div><div><small>REC</small><b>${al.rec}</b></div><div><small>PREP</small><b>${al.prep}</b></div></div>
+<div class="card desc"><small>DESCRIZIONE</small><p>Leg press inclinata a 45° per quadricipiti e glutei. Permette carichi elevati con basso stress assiale.</p></div>
+<div class="card"><b style="font-size:16px">${al.esercizio}</b><div class="pills"><div>✏️ Aggiungi nota</div><div>🔄 Sostituisci esercizio</div></div>
+ <div class="setblk" data-blocco="top_set"><h4>Top Set</h4><small>${al.topSet}</small><div class="sr"><span>S1</span>${inpSerie(1, "Top Set", "kg")}<span>×</span>${inpSerie(1, "Top Set", "rip")}</div><div class="up">⬆ Aumenta peso</div><div class="add" data-add-serie>+ Serie</div></div>
+ <div class="setblk b" data-blocco="back_off"><h4>Back Off</h4><small>${al.backOff}</small><div class="sr"><span>S1</span>${inpSerie(1, "Back Off", "kg")}<span>×</span>${inpSerie(1, "Back Off", "rip")}</div><div class="up">⬆ Aumenta peso</div><div class="add" data-add-serie>+ Serie</div></div></div>
+<button class="btn" data-vai="recupero">✓ Completa esercizio</button>
+<div class="row"><button class="btn" style="background:linear-gradient(90deg,#ff4fa3,#c35be0)" data-salva="metronomo">▶ Metronomo TUT</button><button class="btn sec" data-vai="recupero">⏱ Timer recupero</button></div>
+<button class="btn sec" data-salva="storico esercizio">📈 Storico esercizio</button>
+<button class="btn out" style="border-color:#ffb454;color:#ffb454" data-salva="condividi allenamento">📷 Condividi allenamento</button>`;
+}
+
+/* ============================================================================
+   4 · TIMER RECUPERO
+   ============================================================================ */
+const recupero = () => `
+${strip("focus", "Respira… 2 minuti e si riparte.")}
+<div class="timer"><small>RECUPERO</small><div class="big">2:00</div><div class="bar"></div><button class="btn or" data-vai="live">Avvia prossima serie</button><button class="btn sec" data-vai="live">Salta recupero</button></div>
+<div class="card"><b style="font-size:16px">${DATI.allenamento.esercizio}</b><div class="pills"><div>✏️ Aggiungi nota</div><div>🔄 Sostituisci</div></div>
+<div class="setblk"><h4>Top Set</h4><small>${DATI.allenamento.topSet}</small><div class="sr"><span>S1</span><div class="in v">10</div><span>×</span><div class="in v">100</div></div><div class="up">⬆ Aumenta peso</div><div class="add">+ Serie</div></div></div>
+<div class="card"><div class="ch"><b>Prossimo: Sissy Squat in piedi</b><span class="pill">2 / ${DATI.allenamento.esercizi}</span></div><div class="sub">2 × 6-8 · TUT 6-1-1 · REC 2'</div><div class="note"><b>NOTA</b> · Con elastico sotto il sedere</div></div>`;
+
+/* ============================================================================
+   5 · SALVA ALLENAMENTO (in coda)
+   ============================================================================ */
+const salva = () => `
+${strip("happy", "Quasi fatta! Salva e dimmi com'è andata.")}
+<div class="row"><button class="btn" style="background:linear-gradient(90deg,#ff4fa3,#c35be0)" data-salva="metronomo">▶ Metronomo TUT</button><button class="btn sec" data-salva="timer recupero">⏱ Timer recupero</button></div>
+<button class="btn sec" data-salva="storico esercizio">📈 Storico esercizio</button>
+<div class="hd"><span>In coda (1 esercizio)</span></div>
+<div class="card" style="flex-direction:row;align-items:center;gap:10px;padding:12px"><span class="pill pink" style="padding:4px 8px">${DATI.allenamento.scheda}</span><b style="font-size:13px;flex:1">${DATI.allenamento.esercizio}</b><span style="color:#ff6b8a;font-weight:800">✕</span></div>
+<div class="card"><b style="font-size:13px">📅 Quando hai fatto questo allenamento?</b><input type="datetime-local" class="in" id="allQuando" aria-label="Data e ora dell'allenamento"><div class="sub">Se lo stai compilando in ritardo, correggi data e ora reali dell'allenamento.</div></div>
+<button class="btn" data-vai="feedback">Salva allenamento (1 esercizio)</button>
+<div class="sub" style="text-align:center">I dati in coda restano anche se chiudi l'app</div>
+<button class="btn out" style="border-color:#ffb454;color:#ffb454" data-salva="condividi allenamento">📷 Condividi allenamento</button>`;
+
+/* ============================================================================
+   6 · «COM'È ANDATA?» — la finestra sopra la scheda (come nella tavola)
+   ============================================================================ */
+const bgDone = () => `
+<div class="tabs"><div class="on">Schede</div><div data-vai="logbook">Logbook</div></div><div class="greet"><h1 style="font-size:24px">Workout</h1></div><div class="card"><div class="hd" style="padding:0">Progresso</div>${DATI.progresso.slice(0, 3).map((l) => `<div class="pg">${pgRow(Object.assign({}, l, { fatte: l.fatte + (l.codice === "C" ? 1 : 0) }))}</div>`).join("")}</div><div class="chips" data-scelta><div>Scheda A</div><div>Scheda B</div><div class="on">Scheda C</div></div>`;
+
+const feedback = () => bgDone();
+const stratiFeedback = () => `<div class="mo"><div class="modal"><h3>Com'è andata?</h3><div class="sub" style="margin-top:-8px">Feedback facoltativo · puoi saltare.</div>
+${[["pump", "💪 Pump", "congestione muscolare", 5], ["fatica", "😮‍💨 Fatica", "sforzo percepito", 5], ["dolore", "🦴 Dolore articolare", "1 = nessuno · 5 = forte", 5], ["energia", "⚡ Energia", "1 = svuotata · 5 = carica", 5], ["rpe", "🏋️ RPE della seduta", "1 = leggerissimo · 10 = al limite", 10]].map((r) => `<div><b style="font-size:12px">${r[1]}</b> <span class="sub">· ${r[2]}</span></div><div class="rate" data-rate="${r[0]}" data-scelta>${Array.from({ length: r[3] }, (_, i) => `<div>${i + 1}</div>`).join("")}</div>`).join("")}
+<div><b style="font-size:12px">⏱ Durata della seduta</b> <span class="sub">· inizio e fine, la durata la calcolo io</span></div><div class="row" style="gap:8px"><button class="btn sec" style="flex:1" data-salva="orario di inizio">▶ Inizio</button><button class="btn sec" style="flex:1" data-salva="orario di fine">■ Fine</button></div>
+<div><b style="font-size:12px">📝 Serie non completate / note</b> <span class="sub">· opzionale</span></div><textarea class="ta" id="fbNota" placeholder="Es: Panca — saltata ultima serie per stanchezza"></textarea>
+<div class="row"><button class="btn sec" data-vai="fine">Salta</button><button class="btn" style="flex:1.6" data-vai="fine">Invia feedback</button></div></div></div>`;
+
+/* ============================================================================
+   7 · FINE ALLENAMENTO
+   ============================================================================ */
+const confetti = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;top:${(i * 53) % 36}%;background:${["#ff4fa3", "#a855f7", "#ffd166", "#7be0a8", "#8fd3ff"][i % 5]};transform:rotate(${i * 41}deg)"></i>`).join("");
+const stratiFine = () => `<div class="mo"><div class="modal cele" style="position:relative;padding-top:20px"><div class="conf">${confetti}</div><div class="bot">${bot("cele")}</div><h3 style="font-size:20px;color:var(--text)">Hai terminato l'allenamento!</h3><div class="sub" style="font-size:13px">Ottimo lavoro, ${DATI.atleta.nome} 💪</div><div class="bubble" style="max-width:none;align-self:center;margin:2px 0;font-size:12px">Nuovo record sulla ${DATI.allenamento.esercizio}: +9 kg! 🎉</div><button class="btn" style="width:60%" data-vai="workout">Chiudi</button></div></div>`;
+
+/* ============================================================================
+   8 · WORKOUT · LOGBOOK
+   ============================================================================ */
+const logbook = () => `
+<div class="tabs"><div data-vai="workout">Schede</div><div class="on">Logbook</div></div>
+${strip("idle", "Ultime 5 sedute. Tocca il cestino se ne hai sbagliata una.")}
+<div class="greet"><div><div class="eyebrow">Solo le ultime 5</div><h1 style="font-size:24px">Logbook</h1></div></div>
+<div class="note">Qui vedi le ultime 5 sedute. Se hai sbagliato qualcosa, tocca il cestino per cancellarla.</div>
+${DATI.sedute.map((s) => `<div class="lg"><div class="dt"><b>${s.giorno}</b><small>${s.mese}</small></div><div class="mid"><b>${s.titolo}</b><div class="tags"><span>${s.esercizi}</span><span>⏱ ${s.durata}</span><span>💪 ${s.pump}</span><span>😮‍💨 ${s.fatica}</span><span>🦴 ${s.dolore}</span></div></div><div class="trash" data-cestino>${sv(I.trash)}</div></div>`).join("")}
+<div class="foot">Lo storico completo e le analisi stanno sul PC.</div>`;
+
+/* ============================================================================
+   9 · ALIMENTAZIONE
+   ============================================================================ */
+const alimentazione = () => {
+  const a = DATI.alimentazione, m = DATI.macro, q = (v, t) => Math.round(v / t * 100);
+  return `
+<div class="greet"><div><div class="eyebrow">Oggi</div><h1 style="font-size:24px">Alimentazione</h1></div>${SYNC}</div>
+${strip("happy", "Calorie, macro, integratori: tutto il cibo sta qui 🍽")}
+<div class="card"><div class="ch"><h3>Calorie di oggi</h3><span class="pill">Target ${m.kcal} kcal</span></div>
+ <div style="display:flex;align-items:flex-end;gap:8px"><span class="big">${a.mangiate}</span><span class="sub" style="margin-bottom:5px">kcal mangiate · ne restano ${a.restano}</span></div>
+ <div class="prog"><i style="width:${q(a.mangiate, m.kcal)}%"></i></div>
+ <div class="mac"><div class="l"><b>Carbo</b><span>${a.carbo} / ${m.carbo} g</span></div><div class="prog"><i style="width:${q(a.carbo, m.carbo)}%"></i></div></div>
+ <div class="mac"><div class="l"><b>Proteine</b><span>${a.proteine} / ${m.proteine} g</span></div><div class="prog"><i style="width:${q(a.proteine, m.proteine)}%"></i></div></div>
+ <div class="mac"><div class="l"><b>Grassi</b><span>${a.grassi} / ${m.grassi} g</span></div><div class="prog"><i style="width:${q(a.grassi, m.grassi)}%"></i></div></div>
+ <div class="note">TDEE stimato ${a.tdee} kcal · obiettivo ${a.obiettivo}</div></div>
+<div class="card"><div class="ch"><h3>Pasti</h3><span class="sub">Inserimento manuale</span></div>
+ ${DATI.pasti.map((p) => `<div class="meal"><div class="e">${p.icona}</div><div><b>${p.nome}</b><small>${p.dettaglio}</small></div>${p.kcal ? `<span class="k">${p.kcal}</span>` : '<span class="plus">+</span>'}</div>`).join("")}</div>
+<div class="card"><div class="ch"><h3>💊 Integratori</h3><span class="pill ok" data-intpill>0 / ${DATI.integratori.length} presi</span></div>
+ <div id="intLista">${DATI.integratori.map((s, i) => `<div class="sup" data-spunta="${i}"><div class="cb"></div><div><b>${s.nome}</b><small>${[s.dose, s.orario, s.scorta ? "scorta fino al " + s.scorta : ""].filter(Boolean).join(" · ")}</small></div><div class="trash" style="width:28px;height:28px" data-cestino>${sv(I.trash)}</div></div>`).join("")}</div>
+ <button class="btn sec" data-salva="spunte di oggi">💾 Salva le spunte di oggi</button>
+ <div class="sub">Tocca una riga per segnare preso / non preso. L'elenco lo configuri qui sotto: il PC mostra l'ultimo elenco salvato e lo storico delle spunte.</div></div>
+<div class="card"><h3>⚙ Elenco integratori</h3><div class="g2"><div class="fld"><label>Nome</label><input class="in" id="intNome" placeholder="Creatina"></div><div class="fld"><label>Dose</label><input class="in" id="intDose" placeholder="5 g"></div></div>
+ <div class="g2"><div class="fld"><label>Orario</label><input class="in" id="intOrario" placeholder="mattina"></div><div class="fld"><label>Periodo</label><input class="in" id="intPeriodo" placeholder="tutto l'anno"></div></div>
+ <div class="g2"><div class="fld"><label>Fine scorta</label><input class="in" id="intScorta" placeholder="2026-11-15"></div><div class="fld"><label>Note e tolleranza</label><input class="in" id="intNote" placeholder="nessun problema"></div></div>
+ <button class="btn" data-salva="integratore in lista">➕ Aggiungi integratore</button><div class="hd" style="padding:0">La tua lista</div><div id="intConf">${DATI.integratori.map((s) => `<div class="srow"><div class="t">${s.nome}<small>${[s.dose, s.orario, s.periodo].filter(Boolean).join(" · ")}${s.note ? " · " + s.note : ""}</small></div><span class="pill pink">✕</span></div>`).join("")}</div>
+ <button class="btn" data-salva="elenco integratori">💾 Salva l'elenco</button></div>
+<div class="card" style="flex-direction:row;align-items:center;gap:12px" data-vai="dopomangiato"><div style="font-size:28px">😋</div><div style="flex:1"><b style="font-size:14px">Come ti senti dopo mangiato?</b><div class="sub">Fame, voglie, gonfiore, pesantezza… 30 secondi.</div></div><span class="ar">›</span></div>
+<div class="foot">I dati non compilati restano «non registrati».</div>`;
+};
+
+/* ============================================================================
+   10 · ALIMENTAZIONE · DOPO MANGIATO
+   ============================================================================ */
+const dopomangiato = () => `
+<div class="greet"><div><div class="eyebrow">Alimentazione</div><h1 style="font-size:23px">Dopo mangiato</h1></div>${SYNC}</div>
+${strip("idle", "Dimmi come stai dopo i pasti, poi ci ragiono io.")}
+<div class="sub">Scala da 1 a 10. Tutto facoltativo: rispondi solo a quello che ti va.</div>
+<div class="card"><div class="hd" style="padding:0;color:#ffb454">🍽 Nutrizione · scala 1-10</div>
+ ${[["fame", "Quanta fame hai avuto?", "1 = mai fame · 10 = sempre affamata"], ["voglie", "Voglie (dolce / salato)", "1 = nessuna voglia · 10 = voglie fortissime"], ["pensiero_cibo", "Quanto pensi al cibo?", "1 = quasi mai · 10 = tutto il giorno"], ["gonfiore", "Gonfiore addominale", "1 = pancia piatta · 10 = gonfia sempre"], ["pesantezza", "Pesantezza dopo i pasti", "1 = leggera · 10 = sempre appesantita"], ["difficolta_pasti", "Difficoltà a finire i pasti", "1 = finisco con facilità · 10 = faccio fatica"]].map((r) => `<div><b style="font-size:12px">${r[1]}</b> <span class="sub">· ${r[2]}</span></div><div class="sig fless" data-qm="${r[0]}" data-scelta>${Array.from({ length: 10 }, (_, i) => `<button type="button">${i + 1}</button>`).join("")}</div>`).join("")}</div>
+<div class="card"><div class="fld"><label>Nota libera (opzionale)</label><textarea class="ta2" id="qmNota" placeholder="Cosa hai mangiato, come ti sei sentita…"></textarea></div></div>
+<button class="btn" data-salva="risposte di oggi">Salva risposte</button>
+<div class="note">☁ Queste risposte arrivano sul PC e compaiono anche nel check-in settimanale, senza doverle compilare due volte.</div>`;
+
+/* ============================================================================
+   11-13 · CORPO
+   ============================================================================ */
+const corpoTab = (a) => `<div class="tabs"><div class="${a == 0 ? "on" : ""}" data-vai="corpo">Peso</div><div class="${a > 0 ? "on" : ""}" data-vai="circonferenze">Misure</div></div>`;
+
+const corpo = () => `
+${corpoTab(0)}
+<div class="greet"><h1 style="font-size:24px">Corpo</h1>${SYNC}</div>
+${strip("idle", "Il peso è solo un numero, io guardo il trend 💜")}
+<div class="card"><div class="g2"><div class="fld"><label>Data</label><input type="date" id="pesoData" class="in" max="2026-12-01" aria-label="Data della pesata"></div><div class="fld"><label>Peso (kg)</label><input type="text" inputmode="decimal" class="in" id="pesoVal" placeholder="es. 63,5" aria-label="Peso di oggi in kg"></div></div><div class="fld"><label>Note (opzionale)</label><input type="text" class="in" id="pesoNota" placeholder="es. dopo pranzo, a digiuno…" aria-label="Nota della pesata"></div><button class="btn" data-salva="peso">Registra peso</button></div>
+<div class="card"><div class="ch"><h3>Trend (ultimi 30 giorni)</h3><span class="pill ok">Media 7gg: ${DATI.peso.media7} kg</span></div>${graficoPeso("C")}</div>
+<div class="hd">● Storico</div>
+<div class="card">${DATI.peso.storico.map((h) => `<div class="hist"><div>${h.data}<small>${h.nota}</small></div><b>${h.kg} kg</b></div>`).join("")}</div>`;
+
+const circonferenze = () => `
+${corpoTab(1)}
+<div class="greet"><h1 style="font-size:24px">Corpo</h1>${SYNC}</div>
+<div class="seg" data-scelta><div class="on" data-vai="circonferenze">Circonferenze</div><div data-vai="pliche">Pliche</div></div>
+<div class="card"><div class="fld"><label>Data</label><input type="date" id="circData" class="in" max="2026-12-01" aria-label="Data delle circonferenze"></div>
+ <div class="g2">${[["collo", "🧣 Collo"], ["spalle", "🤷 Spalle"], ["torace", "🫁 Torace"], ["braccio_rilassato", "💪 Braccio rilassato"], ["braccio_contratto", "💪 Braccio contratto"], ["avambraccio", "🦾 Avambraccio"], ["polso", "⌚ Polso"], ["vita", "📏 Vita"], ["fianchi", "📐 Fianchi"], ["glutei", "🍑 Glutei"], ["coscia", "🦵 Coscia"], ["radice_coscia_dx", "🦵 Radice coscia DX"], ["radice_coscia_sx", "🦵 Radice coscia SX"], ["caviglia", "🦶 Caviglia"], ["polpaccio", "🦵 Polpaccio"]].map((r) => `<div class="fld"><label>${r[1]} (cm)</label><input type="text" inputmode="decimal" class="in" data-cm="${r[0]}" placeholder="cm" aria-label="${r[1]}"></div>`).join("")}</div>
+ <button class="btn" data-salva="circonferenze">Salva circonferenze</button></div>`;
+
+const pliche = () => `
+${corpoTab(2)}
+<div class="greet"><h1 style="font-size:24px">Corpo</h1>${SYNC}</div>
+<div class="seg" data-scelta><div data-vai="circonferenze">Circonferenze</div><div class="on" data-vai="pliche">Pliche</div></div>
+<div class="card"><div class="fld"><label>Data</label><input type="date" id="plicheData" class="in" max="2026-12-01" aria-label="Data delle pliche"></div><div class="sub">Misure in mm: tre rilevazioni per plica, le fai tu.</div>
+ <div class="ph h"><span style="text-align:left">Plica</span><span>1ª</span><span>2ª</span><span>3ª</span></div>
+ ${[["tricipite", "Tricipite"], ["sottoscapolare", "Sottoscapolare"], ["pettorale", "Pettorale"], ["ascellare", "Ascellare"], ["soprailiaca", "Soprailiaca"], ["addome", "Addome"], ["coscia", "Coscia"]].map((n) => `<div class="ph"><b>${n[1]}</b>${["r1", "r2", "r3"].map((r) => `<input type="text" inputmode="decimal" class="in" data-pl="${n[0]}" data-r="${r}" placeholder="mm" aria-label="${n[1]} ${r}">`).join("")}</div>`).join("")}
+ <button class="btn" data-salva="pliche">Salva pliche</button></div>`;
+
+/* ============================================================================
+   14 · ALTRO
+   ============================================================================ */
+const altro = () => `
+<div class="greet"><h1 style="font-size:24px">Altro</h1></div>
+${strip("happy", "Qui sistemi tutto: sync, backup e check-in.")}
+<div class="card"><div class="ch"><h3>☁ Sincronizzazione con il PC</h3><span class="pill ok" data-coda-pill>Tutto aggiornato</span></div>
+ <div class="sub">Allenamenti, peso, misure, alimentazione, sonno e passi, check-in e questionari arrivano sul PC. <span data-ultimo>Ultimo invio: oggi alle 09:02</span>.</div>
+ <div class="srow"><div class="t">Dati in attesa di invio<small>Restano nel telefono anche se chiudi l'app</small></div><span class="pill" data-coda-n>0</span></div>
+ <div data-coda-lista></div>
+ <button class="btn" data-salva="sincronizzazione">Sincronizza ora</button></div>
+<div class="card"><h3>💗 Sincronizza con Salute</h3><div class="sub">Importa peso, passi, sonno e battito da Health Connect (Samsung Health, Fitbit, Garmin…).</div>
+ <div class="srow" style="border:0"><div class="t">⚙ Scegli cosa importare<small>7 / 8 voci attive</small></div><span class="ar">›</span></div>
+ <div class="tg"><div style="display:flex;gap:10px;align-items:center"><div class="cb on">✓</div><div class="t" style="font-size:12.5px;font-weight:700">Sincronizza automaticamente all'apertura<div class="sub">Una volta al giorno · ultima: oggi alle 07:33</div></div></div></div>
+ <button class="btn" data-salva="importazione da Salute">💗 Importa ora</button></div>
+<div class="card" data-vai="mieidati"><div class="ch"><h3>🧍 I miei dati</h3><span class="pill pink">✎ Modifica</span></div><div class="sub" style="font-size:13px;color:var(--text)">${DATI.atleta.eta} anni<br>📏 ${DATI.atleta.altezza_cm} cm · ⚖ ${DATI.peso.attuale} kg</div></div>
+<div class="card" style="flex-direction:row;justify-content:space-between;align-items:center"><b style="font-size:14px">🔔 Notifiche</b><span class="pill ok">Attive ›</span></div>
+<div class="g2">
+ <div class="card ti" data-vai="limitazioni"><div class="ic">🚫</div><b>Limitazioni e dolori</b><small>Anelli deboli per il PC</small></div><div class="card ti" data-vai="checkin"><div class="ic">🧬</div><b>Check-in settimanale</b><small>Biofeedback ogni 7 giorni</small></div>
+ <div class="card ti" data-vai="questionario"><div class="ic">📋</div><b>Questionario</b><small>Affaticamento, stress, benessere</small></div>
+ <div class="card ti" data-vai="anamnesi"><div class="ic">📝</div><b>Anamnesi</b><small>La tua scheda iniziale</small></div>
+ <div class="card ti" data-vai="alimentazione"><div class="ic">⌚</div><b>Integrazioni</b><small>Orologi e app salute</small></div>
+ <div class="card ti" data-vai="backup"><div class="ic">💾</div><b>Backup</b><small>Salva e ripristina</small></div>
+ <div class="card ti" data-vai="aspetto"><div class="ic">🎨</div><b>Aspetto</b><small>Tema, lingua, integratori</small></div>
+</div>
+<div class="foot">Barbell Diva · versione telefono · ${build()} · numeri e testi sono esempi</div>`;
+
+/* ============================================================================
+   15 · I MIEI DATI
+   ============================================================================ */
+const mieidati = () => `
+<div class="greet"><div><div class="eyebrow">Altro</div><h1 style="font-size:22px">🧍 I miei dati</h1></div>${SYNC}</div>
+${strip("idle", "Il PC legge qui il tuo profilo: nome, obiettivo, livello.")}
+<div class="note">Il PC compila «Dati cliente» con questi campi: vince l'ultimo valore salvato.</div>
+<div class="card"><h3>👤 Chi sei</h3><div class="g2"><div class="fld"><label>Nome</label><input class="in" id="mdNome" placeholder="${DATI.atleta.nome}"></div><div class="fld"><label>Cognome</label><input class="in" id="mdCognome" placeholder="Cognome"></div><div class="fld"><label>Data di nascita</label><input class="in" id="mdNascita" placeholder="AAAA-MM-GG"></div><div class="fld"><label>Età</label><input class="in" id="mdEta" placeholder="${DATI.atleta.eta}"></div></div>
+ <div class="hd" style="padding:0">Sesso</div><div class="sig fless" data-sesso data-scelta>${["Donna", "Uomo"].map((s) => `<button type="button">${s}</button>`).join("")}</div>
+ <div class="hd" style="padding:0">Obiettivo</div><div class="sig fless" data-obb data-scelta>${["Dimagrimento", "Mantenimento", "Aumento massa"].map((s) => `<button type="button">${s}</button>`).join("")}</div>
+ <div class="hd" style="padding:0">Livello</div><div class="sig fless" data-liv data-scelta>${["Principiante", "Intermedio", "Avanzato"].map((s) => `<button type="button">${s}</button>`).join("")}</div></div>
+<div class="card"><h3>⚖️ Misure di partenza</h3><div class="g2"><div class="fld"><label>Altezza (cm)</label><input class="in" id="mdAltezza" placeholder="${DATI.atleta.altezza_cm}"></div><div class="fld"><label>Peso (kg)</label><input class="in" id="mdPeso" placeholder="${DATI.peso.attuale}"></div></div></div>
+<div class="card"><h3>🏋️ Profilo atleta</h3><div class="g2"><div class="fld"><label>Anni di allenamento</label><input class="in" id="mdAnni" placeholder="5"></div><div class="fld"><label>Sedute a settimana</label><input class="in" id="mdSedute" placeholder="4"></div></div><div class="fld"><label>Attrezzatura disponibile</label><textarea class="ta2" id="mdAtt" placeholder="Palestra completa, elastici, step…"></textarea></div></div>
+<button class="btn" data-salva="i miei dati">💾 Salva i miei dati</button>`;
+
+/* ============================================================================
+   16 · LIMITAZIONI E DOLORI
+   ============================================================================ */
+const limitazioni = () => `
+<div class="greet"><div><div class="eyebrow">Altro</div><h1 style="font-size:22px">🚫 Limitazioni e dolori</h1></div>${SYNC}</div>
+${strip("worried", "Dimmi cosa va risparmiato: ne tengo conto nelle schede.")}
+<div class="note">Anelli deboli, dolori, movimenti da evitare: il PC li mostra in «Dati cliente · Anelli deboli / controllo motorio».</div>
+<div class="card"><h3>➕ Aggiungi</h3><div class="fld"><label>Cosa va risparmiato o controllato</label><textarea class="ta2" id="limTesto" placeholder="Es: ginocchio destro — niente deep squat"></textarea></div><button class="btn" data-add-lim>➕ Aggiungi alla lista</button>
+ <div class="hd" style="padding:0">La tua lista</div><div id="limLista"><div class="sub">Nessuna limitazione dichiarata: ottima notizia 💜</div></div>
+ <button class="btn" data-salva="limitazioni">💾 Salva e invia al PC</button></div>`;
+
+/* ============================================================================
+   17 · QUESTIONARIO SETTIMANALE
+   ============================================================================ */
+const questionario = () => `
+<div class="greet"><div><div class="eyebrow">Altro</div><h1 style="font-size:22px">Questionario settimanale</h1></div></div>
+<div class="warnb"><span>⚠️</span><div>È ora di compilare il questionario!<div class="sub" style="margin-top:2px">Ultimo compilato: 2026-05-25</div></div></div>
+<div class="fld"><label>Data</label><input type="date" id="qsData" class="in" max="2026-12-01" aria-label="Data del questionario"></div>
+<div class="card"><h3>Domande aperte</h3>${["Q1. Muscoli più affaticati", "Q2. Muscoli recuperati meglio", "Q3. Esercizi con migliori progressioni", "Q4. Esercizi con peggiori progressioni", "Q5. Seduta più pesante"].map((q, i) => `<div class="fld"><label>${q}</label><textarea class="ta2" id="qsAperta${i + 1}" placeholder="Scrivi qui…"></textarea></div>`).join("")}</div>
+<div class="card" data-qs="affaticamento_stress"><div class="ch"><h3>Affaticamento &amp; Stress</h3><span class="pill warn" id="media-affaticamento_stress">Media: —</span></div>${[["q9", "Q9. Affaticamento dal programma (1-10)"], ["q10", "Q10. Affaticamento vita generale (1-10)"], ["q11", "Q11. Livello stress oggi (1-10)"], ["q12", "Q12. Stress medio ultime 4-6 sett. (1-10)"]].map(([k, t]) => `<div class="srow"><div class="t">${t}</div><div class="sig fless" data-q="${k}" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button type="button">${n}</button>`).join("")}</div></div>`).join("")}</div>
+<div class="card" data-qs="benessere_performance"><div class="ch"><h3>Benessere &amp; Performance</h3><span class="pill warn" id="media-benessere_performance">Media: —</span></div>${[["q13", "Q13. Qualità sonno (1-10)"], ["q14", "Q14. Andamento nutrizione (1-10)"], ["q15", "Q15. Andamento allenamento (1-10)"], ["q16", "Q16. Motivazione (1-10)"]].map(([k, t]) => `<div class="srow"><div class="t">${t}</div><div class="sig fless" data-q="${k}" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button type="button">${n}</button>`).join("")}</div></div>`).join("")}</div>
+<div class="card"><div class="fld"><label>Q17. Note aggiuntive</label><textarea class="ta2" id="qsNota" placeholder="Qualsiasi cosa vuoi aggiungere…"></textarea></div></div>
+<button class="btn" data-salva="questionario">Invia questionario</button><div style="text-align:center">${SYNC}</div>
+<div class="hd">Questionari precedenti</div>
+<div class="card"><div class="hist"><div>2026-05-25<small>Gambe</small></div><div style="display:flex;gap:10px;align-items:center"><span class="sub">Stress: 9 · Sonno: 7</span><div class="trash" style="width:32px;height:32px">${sv(I.trash)}</div></div></div></div>`;
+
+/* ============================================================================
+   18 · CHECK-IN SETTIMANALE
+   ============================================================================ */
+const seg10 = (k) => `<div class="sig fless" data-chk="${k}" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button type="button">${n}</button>`).join("")}</div>`;
+
+const checkin = () => `
+<div class="greet"><div><div class="eyebrow">Altro</div><h1 style="font-size:22px">Check-in settimanale</h1></div>${SYNC}</div>
+<div class="sub">Risposta veloce ogni 7 giorni circa. Tutti i campi sono opzionali.</div>
+<div class="card" style="border-color:#ffb45466;background:#ffb4541a;flex-direction:row;align-items:center"><div style="flex:1"><b style="font-size:13px;color:#ffb454">⏰ Tempo di un nuovo check-in</b><div class="sub">Ultimo: 49 giorni fa</div></div><span class="pill warn">Nuovo →</span></div>
+<div class="card" style="flex-direction:row;align-items:center;border-color:#5b8cff55;background:#5b8cff14"><div style="flex:1"><b style="font-size:13px;color:#8fb0ff">⌚ Dati smartwatch recenti</b><div class="sub">Ultimo: oggi</div></div><span class="pill" style="color:#8fb0ff">Aggiorna →</span></div>
+<div class="card"><div class="ch"><h3>Compila</h3><input type="date" id="chkData" class="in" style="height:36px;font-size:12px" max="2026-12-01" aria-label="Data del check-in settimanale"></div>
+ <div class="hd" style="padding:0;color:#ffb454">🍽 Nutrizione · scala 1-10</div>
+  ${[["fame", "Quanta fame hai avuto?", "1 = mai · 10 = sempre affamata"], ["voglie", "Voglie (dolce/salato)", "1 = nessuna · 10 = fortissime"], ["pensiero_cibo", "Quanto pensi al cibo?", "1 = quasi mai · 10 = tutto il giorno"], ["gonfiore", "Gonfiore addominale", "1 = pancia piatta · 10 = sempre"], ["pesantezza", "Pesantezza dopo i pasti", "1 = leggera · 10 = sempre appesantita"], ["difficolta_pasti", "Difficoltà a finire i pasti", "1 = facilità · 10 = fatica"]].map(([c, t, s]) => `<div class="srow"><div class="t">${t}<small>${s}</small></div>${seg10(c)}</div>`).join("")}
+ <div class="hd" style="padding:0;margin-top:6px">💗 Recupero · trend</div>
+  <div class="srow"><div class="t">Libido<small>1 = buon segno · 10 = energia bassa</small></div>${seg10("libido")}</div>
+ <div class="hd" style="padding:0;margin-top:6px">📋 Qualità del piano</div>
+ <div class="srow"><div class="t">Sostenibilità del piano<small>1 = insostenibile · 10 = posso continuare per mesi</small></div>${seg10("sostenibilita")}</div>
+ <div class="srow"><div class="t">Compliance pasti (% rispettati)<small>0 = 0% · 100 = tutti i pasti rispettati</small></div><input type="number" min="0" max="100" class="in" id="chkComp" style="width:92px;height:40px;flex:none" placeholder="es. 85"></div>
+ <div class="fld"><label>Nota libera (opzionale)</label><textarea class="ta2" id="chkNota" placeholder="Eventi della settimana, sintomi, contesto…"></textarea></div>
+ <div class="row"><button class="btn" data-salva="check-in settimanale">Invia check-in</button><button class="btn sec" style="flex:.6" data-vai="altro">Annulla</button></div></div>
+<div class="hd">📅 Storia recente</div>
+<div class="card"><div class="hist"><div>2026-06-10<small>49gg fa</small></div><span class="sub">Fame 8 · Sost. 8</span></div><div class="hist"><div>2026-06-03<small>57gg fa</small></div><span class="sub">Fame 2 · Sost. 9</span></div><div class="hist"><div>2026-05-24<small>66gg fa</small></div><span class="sub">Fame 7 · Sost. 10</span></div></div>`;
+
+/* ============================================================================
+   19 · ANAMNESI
+   ============================================================================ */
+const anamnesi = () => `
+<div class="greet"><div><div class="eyebrow">Altro</div><h1 style="font-size:22px">📋 Anamnesi</h1></div>${SYNC}</div>
+<div class="note">La tua scheda iniziale: compila quello che vuoi, anche una risposta sola. Una copia arriva sul PC quando sincronizzi.</div>
+<div class="card"><div class="sub" style="color:var(--text)">👤 Età, peso, altezza e obiettivo ora vivono in «I miei dati»: arrivano al PC da lì, senza scriverli due volte.</div></div>
+<div class="card"><h3>🏃 Stile di vita</h3>${[["giornata", "Com'è strutturata la giornata"], ["sonno_vita", "Come dormi e quante ore"], ["disponibilita", "Quando e quanto puoi allenarti"], ["alimenti_preferiti", "Alimenti che ti piace mangiare"], ["macro_preferite", "Macro che ti piacciono di più (carbo, proteine, grassi…)"], ["piano_alimentare", "Piano alimentare attuale"], ["descriviti", "Descriviti come persona"]].map((f) => `<div class="fld"><label>${f[1]}</label><textarea class="ta2" data-anam="${f[0]}"></textarea></div>`).join("")}</div>
+<div class="card"><h3>🩺 Salute</h3>${[["patologie", "Patologie o infortuni"], ["intolleranze", "Intolleranze / allergie"], ["farmaci", "Assunzione di farmaci"], ["rapporto_cibo", "Rapporto con il cibo"], ["accumulo_grasso", "Punto dove accumuli grasso più facilmente"]].map((f) => `<div class="fld"><label>${f[1]}</label><textarea class="ta2" data-anam="${f[0]}"></textarea></div>`).join("")}</div>
+<div class="card"><h3>💊 Integratori</h3><div class="fld"><label>Integratori attuali e dosi (l'elenco configurabile vive in Alimentazione)</label><textarea class="ta2" data-anam="integratori_attuali"></textarea></div></div>
+<div class="card"><h3>🏋 Allenamento</h3>${[["esercizi_no", "Esercizi che non ti piace fare"], ["esercizi_amati", "Esercizi che ami fare"], ["esercizi_difficili", "Esercizio in cui trovi più difficoltà"], ["esercizi_check", "Esercizi «visti al check»: cosa noto guardandoti"]].map((f) => `<div class="fld"><label>${f[1]}</label><textarea class="ta2" data-anam="${f[0]}"></textarea></div>`).join("")}</div>
+<button class="btn" data-salva="anamnesi">✓ Salva l'anamnesi</button><div class="sub" style="text-align:center">Resta sempre modificabile. Stesso giorno = voce aggiornata, mai doppioni.</div>`;
+
+/* ============================================================================
+   20 · BACKUP
+   ============================================================================ */
+const backup = () => `
+<div class="greet"><div><div class="eyebrow">Altro</div><h1 style="font-size:22px">💾 Backup</h1></div></div>
+<div class="card"><div class="ch"><h3>Stato</h3><span class="pill ok">Al sicuro</span></div>
+ <div class="srow"><div class="t">Ultimo backup nel cloud<small>Oggi alle 09:02</small></div><span class="sync">☁ OK</span></div>
+ <div class="srow"><div class="t">Ultima copia sul PC<small>Oggi alle 09:02</small></div><span class="sync">☁ OK</span></div>
+ <div class="tg" style="padding-top:6px"><div class="t" style="font-size:12.5px;font-weight:700">Backup automatico<div class="sub">Ogni volta che salvi qualcosa</div></div><div class="sw on" data-interruttore></div></div></div>
+<div class="card"><h3>File di backup</h3><div class="sub">Salva tutti i tuoi dati in un file, o ripristinali da uno che hai già.</div><button class="btn" data-salva="esporta backup">⬇ Esporta backup</button><button class="btn sec" data-salva="importa backup">⬆ Importa backup</button></div>
+<div class="card"><h3>Cosa finisce sul PC</h3>${["Allenamenti e logbook", "Peso, circonferenze e pliche", "Alimentazione, integratori e quiz", "Sonno, passi e dati Salute", "Check-in e questionari", "Anamnesi e i miei dati"].map((t) => `<div class="sup"><div class="cb on">✓</div><div><b>${t}</b></div></div>`).join("")}</div>
+<div class="card" style="border-color:#ff6b8a55"><h3 style="color:#ff6b8a">Zona delicata</h3><div class="sub">Cancella solo i dati salvati nel telefono: quelli sul PC restano.</div><button class="btn out" style="border-color:#ff6b8a;color:#ff6b8a" data-salva="cancellazione dati del telefono">Cancella dati del telefono</button></div>`;
+
+/* ============================================================================
+   ASPETTO — il tema (lo stesso interruttore della testata) e le espressioni
+   della Diva, che nella tavola stanno sotto i telefoni.
+   ============================================================================ */
+const ESPRESSIONI = [
+  ["happy", "Felice · record, festa", "Nuovo record! 🎉"],
+  ["focus", "Concentrata · durante la serie", "Controlla la discesa!"],
+  ["tired", "Stanca · poco sonno", "Oggi andiamo piano 🌙"],
+  ["worried", "Preoccupata · dolore articolare", "Ahi… occhio al carico."],
+  ["idle", "Tranquilla · tutto ok", "Oggi Scheda C 💜"]
+];
+
+const aspetto = () => `
+<div class="greet"><div><div class="eyebrow">Altro</div><h1 style="font-size:22px">🎨 Aspetto</h1></div></div>
+<div class="card"><div class="ch"><h3>🌗 Tema</h3><span class="pill">Scuro · predefinito</span></div><div class="tg"><div><b style="font-size:13px">Tema chiaro</b><div class="sub">Lo stesso interruttore della testata: in alto a destra.</div></div><div class="sw" data-tema-switch></div></div></div>
+<div class="hd">● Diva · espressioni</div>
+<div class="xs">${ESPRESSIONI.map(([x, t, b]) => `<div class="ex"><div class="bubble">${b}</div><div class="bot">${bot(x)}</div>${t}</div>`).join("")}</div>
+<div class="foot">Le espressioni della Diva sono disegnate qui, come nella tavola.</div>`;
+
+/* ============================================================================
+   Il giro delle schermate: una sola alla volta.
+   ============================================================================ */
+const SCHERME = {
+  casa: { nav: "Dashboard", html: casa },
+  workout: { nav: "Workout", html: workout },
+  live: { nav: "Workout", html: live },
+  recupero: { nav: "Workout", html: recupero },
+  salva: { nav: "Workout", html: salva },
+  feedback: { nav: "Workout", html: feedback, strati: stratiFeedback },
+  fine: { nav: "Workout", html: feedback, strati: stratiFine },
+  logbook: { nav: "Workout", html: logbook },
+  alimentazione: { nav: "Alimentazione", html: alimentazione },
+  dopomangiato: { nav: "Alimentazione", html: dopomangiato },
+  corpo: { nav: "Corpo", html: corpo },
+  circonferenze: { nav: "Corpo", html: circonferenze },
+  pliche: { nav: "Corpo", html: pliche },
+  altro: { nav: "Altro", html: altro },
+  mieidati: { nav: "Altro", html: mieidati },
+  limitazioni: { nav: "Altro", html: limitazioni },
+  questionario: { nav: "Altro", html: questionario },
+  checkin: { nav: "Altro", html: checkin },
+  anamnesi: { nav: "Altro", html: anamnesi },
+  backup: { nav: "Altro", html: backup },
+  aspetto: { nav: "Altro", html: aspetto }
+};
+
+let vista = "casa";
+
+/* Le date dei campi si riempiono con oggi, come nella tavola: nessun valore
+ * inventato, solo la data vera del telefono al momento dell'apertura. */
+function oggiISO() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function adessoLoc() {
+  const d = new Date();
+  return oggiISO() + "T" + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+function riempiDate() {
+  const oggi = oggiISO();
+  document.querySelectorAll('#schermo input[type="date"]').forEach((i) => {
+    i.max = oggi;
+    if (!i.value) i.value = oggi;
+  });
+  const quando = document.getElementById("allQuando");
+  if (quando) quando.value = adessoLoc();
+}
+const stato = { esercizio: 1 };
+
+function build() {
+  return (window.BD_B && window.BD_B.build) || "versione telefono";
+}
+
+/* --- testata: il marchio, il cloud, la campanella, il tema --------------- */
+function testata() {
+  return `<div class="top"><div class="brand"><div class="mark">${bot("idle", { head: 1 })}</div><div><b>Barbell diva</b><small>Lift. Slay. Repeat.</small></div></div><div class="acts"><div class="rb cloud" title="Dati sincronizzati con il PC">☁</div><div class="rb">🔔</div><div class="rb" data-tema title="Passa dal tema scuro al chiaro">☾</div></div></div>`;
+}
+
+/* --- barra di navigazione: cinque voci, quella della schermata accesa ----- */
+function barra(on) {
+  return VOCI.map(([n, i]) => `<div class="${n === on ? "on" : ""}" data-nav="${n}">${sv(I[i])}${n}</div>`).join("");
+}
+
+function vai(id, conStoria = true) {
+  const s = SCHERME[id] || SCHERME.casa;
+  vista = SCHERME[id] ? id : "casa";
+  const schermo = document.getElementById("schermo");
+  schermo.innerHTML = s.html();
+  document.getElementById("barra").innerHTML = barra(s.nav);
+  document.getElementById("strati").innerHTML = s.strati ? s.strati() : "";
+  schermo.scrollTop = 0;
+  riempiDate();
+  if (conStoria && location.hash !== "#" + vista) {
+    try { history.pushState(null, "", "#" + vista); } catch (e) { /* niente storia: la pagina vive lo stesso */ }
+  }
+}
+
+function daHash() {
+  const id = (location.hash || "#casa").slice(1);
+  vai(id, false);
+}
+
+/* --- tema: scuro di partenza, chiaro con lo stesso interruttore ----------- */
+function tgl() {
+  const b = document.body;
+  b.dataset.theme = b.dataset.theme === "light" ? "dark" : "light";
+  aggiornaTema();
+}
+
+function aggiornaTema() {
+  const chiaro = document.body.dataset.theme === "light";
+  document.querySelectorAll("[data-tema]").forEach((n) => { n.textContent = chiaro ? "☀" : "☾"; });
+  document.querySelectorAll("[data-tema-switch]").forEach((n) => n.classList.toggle("on", chiaro));
+  const m = document.getElementById("colore-barra");
+  if (m) m.setAttribute("content", chiaro ? "#c9a9e8" : "#070817");
+}
+
+/* --- un tocco su un gruppo di scelte: una sola accesa -------------------- */
+function scegli(el) {
+  const g = el.parentElement;
+  if (!g) return;
+  const era = el.classList.contains("on");
+  Array.from(g.children).forEach((x) => x.classList.remove("on"));
+  if (!era) el.classList.add("on");
+  const carta = g.closest("[data-qs]");
+  if (g.hasAttribute("data-q") && carta) {
+    const v = [];
+    carta.querySelectorAll("[data-q] .on").forEach((x) => v.push(+x.textContent));
+    const m = v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+    const pill = document.getElementById("media-" + carta.dataset.qs);
+    if (pill) pill.textContent = "Media: " + (m === null ? "—" : (m % 1 ? m.toFixed(1).replace(".", ",") : String(m)));
+  }
+}
+
+function toast(msg) {
+  let t = document.querySelector(".toast");
+  if (!t) { t = document.createElement("div"); t.className = "toast"; document.body.appendChild(t); }
+  t.textContent = msg;
+  t.classList.add("on");
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => t.classList.remove("on"), 2600);
+}
+
+/* --- i tasti «Salva»: i dati veri arrivano col passo dei dati ------------- */
+function salvaFinto(cosa) {
+  toast("💾 " + cosa + ": nella copia del mockup resta qui. Il collegamento ai dati veri è il passo dopo.");
+}
+
+function aggiungiSerie(tasto) {
+  const bl = tasto.closest(".setblk");
+  if (!bl) return;
+  const righe = bl.querySelectorAll(".sr");
+  if (righe.length >= 10) { toast("Massimo 10 serie per blocco: coraggio, ma con misura 💪"); return; }
+  const n = righe.length + 1;
+  const nome = bl.querySelector("h4").textContent;
+  const r = document.createElement("div");
+  r.className = "sr";
+  r.innerHTML = "<span>S" + n + "</span>" + inpSerie(n, nome, "kg") + "<span>×</span>" + inpSerie(n, nome, "rip");
+  bl.insertBefore(r, bl.querySelector(".up"));
+}
+
+function aggiungiLimitazione(btn) {
+  const t = document.getElementById("limTesto");
+  const lista = document.getElementById("limLista");
+  if (!t || !lista) return;
+  const testo = t.value.trim();
+  if (!testo) { toast("Scrivi la limitazione prima di aggiungerla"); return; }
+  const riga = document.createElement("div");
+  riga.className = "srow";
+  riga.innerHTML = `<div class="t"></div><div class="trash" style="width:32px;height:32px">${sv(I.trash)}</div>`;
+  riga.querySelector(".t").textContent = testo;
+  const vuoto = lista.querySelector(".sub");
+  if (vuoto) vuoto.remove();
+  lista.appendChild(riga);
+  t.value = "";
+  toast("➕ Aggiunta alla lista: poi «Salva e invia» per il PC");
+}
+
+/* --- i tocchi: delega su tutto il telefono ------------------------------- */
+function tocco(e) {
+  const t = e.target;
+  if (!t || !t.closest) return;
+
+  if (t.closest("[data-tema-switch]")) { tgl(); return; }
+  const interruttore = t.closest("[data-interruttore]");
+  if (interruttore) { interruttore.classList.toggle("on"); return; }
+  if (t.closest("[data-tema]")) { tgl(); return; }
+
+  const nav = t.closest("[data-nav]");
+  if (nav) { vai(PAGINA[nav.dataset.nav]); return; }
+
+  const dest = t.closest("[data-vai]");
+  if (dest) { vai(dest.dataset.vai); return; }
+
+  const scarica = t.closest("[data-esercizio]");
+  if (scarica) {
+    const al = DATI.allenamento;
+    if (scarica.dataset.esercizio === "avanti") {
+      if (stato.esercizio < al.esercizi) { stato.esercizio += 1; vai("live"); }
+      else vai("salva");
+    } else if (stato.esercizio > 1) { stato.esercizio -= 1; vai("live"); }
+    else vai("workout");
+    return;
+  }
+
+  const cestino = t.closest("[data-cestino]");
+  if (cestino) {
+    const riga = cestino.closest(".lg, .sup, .srow");
+    if (riga) riga.classList.add("gone");
+    return;
+  }
+
+  const spunta = t.closest("[data-spunta]");
+  if (spunta) {
+    const cb = spunta.querySelector(".cb");
+    if (cb) { cb.classList.toggle("on"); cb.textContent = cb.classList.contains("on") ? "✓" : ""; }
+    const pill = document.querySelector("[data-intpill]");
+    const lista = document.getElementById("intLista");
+    if (pill && lista) pill.textContent = lista.querySelectorAll(".cb.on").length + " / " + DATI.integratori.length + " presi";
+    return;
+  }
+
+  if (t.closest("[data-add-serie]")) { aggiungiSerie(t.closest("[data-add-serie]")); return; }
+  if (t.closest("[data-add-lim]")) { aggiungiLimitazione(t.closest("[data-add-lim]")); return; }
+
+  const cella = t.closest("[data-scelta] > *");
+  if (cella && cella.parentElement.hasAttribute("data-scelta")) { scegli(cella); return; }
+
+  const salva = t.closest("[data-salva]");
+  if (salva) { salvaFinto(salva.dataset.salva); return; }
+}
+
+/* --- il guscio: 390×844 scalati sullo schermo, tacca rispettata ---------- */
+function adatta() {
+  const c = document.getElementById("cornice");
+  const tel = document.getElementById("telefono");
+  if (!c || !tel) return;
+  const cs = getComputedStyle(c);
+  const w = c.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+  const h = c.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+  const s = Math.min(w / 390, h / 844);
+  tel.style.transform = "scale(" + (s > 0 ? s : 1) + ")";
+}
+
+/* --- avvio --------------------------------------------------------------- */
+document.getElementById("testata").innerHTML = testata();
+document.addEventListener("click", tocco);
+window.addEventListener("hashchange", daHash);
+window.addEventListener("resize", adatta);
+window.addEventListener("popstate", daHash);
+adatta();
+daHash();
+aggiornaTema();
+
+/* La presa per chi deve controllare o pilotare la pagina (le guardie, e il
+ * passo che collegherà i dati veri): schermate, DATI e il giro delle viste. */
+window.BD_TELEFONO = { DATI, vai, schermate: Object.keys(SCHERME), vista: () => vista };
