@@ -144,3 +144,31 @@ export function facciaOppure(nome, ripiego) {
   const r = ripiego || "felice";
   return Object.prototype.hasOwnProperty.call(FACCE, nome) ? nome : r;
 }
+
+/* ---------- passo 67: le stesse sette facce dentro il fumetto ----------
+ * Il disegno e' uno solo: qui si generano le sette <g> che la flottante
+ * mostra una per volta (#bd-diva[data-faccia="..."]) . Nessun SVG a mano
+ * nell'HTML: se un'espressione cambia, cambia in un posto solo.
+ */
+export function gruppiFacce() {
+  return ESPRESSIONI_DIVA.map(function (nome) {
+    return (
+      '<g class="diva-bot-face-' + nome + '" data-espressione="' + nome + '">' +
+      FACCE[nome] +
+      "</g>"
+    );
+  }).join("");
+}
+
+/** Inietta le sette <g> dentro il viso (una volta sola). `true` se il viso c'era. */
+export function iniettaFacce(radice) {
+  if (!radice) return false;
+  var viso = null;
+  if (radice.classList && radice.classList.contains("diva-bot-face")) viso = radice;
+  else if (typeof radice.querySelector === "function") viso = radice.querySelector(".diva-bot-face");
+  if (!viso) return false;
+  if (viso.getAttribute("data-facce") === "sette") return true;
+  viso.innerHTML = gruppiFacce();
+  viso.setAttribute("data-facce", "sette");
+  return true;
+}

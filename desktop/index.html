@@ -1193,23 +1193,40 @@ h2.titolo i{font-style:italic;font-weight:600;color:var(--lav)}
 #st-lux img{max-width:min(1100px,94vw);max-height:90vh;border-radius:12px;border:1px solid #5b3d73;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 </style>
 <style id="dv-facce-fix">
-#bd-diva .diva-bot-face{display:none}
-#bd-diva .diva-bot-face>g{display:none}
-#bd-diva .coach-avatar[data-coach-state="idle"] .diva-bot-face,
-#bd-diva .coach-avatar[data-coach-state="happy"] .diva-bot-face,
-#bd-diva .coach-avatar[data-coach-state="thinking"] .diva-bot-face,
-#bd-diva .coach-avatar[data-coach-state="encouraging"] .diva-bot-face,
-#bd-diva .coach-avatar[data-coach-state="warning"] .diva-bot-face,
-#bd-diva .coach-avatar[data-coach-state="rest"] .diva-bot-face{display:block}
-#bd-diva .coach-avatar[data-coach-state="idle"] .diva-bot-face-idle,
-#bd-diva .coach-avatar[data-coach-state="happy"] .diva-bot-face-happy,
-#bd-diva .coach-avatar[data-coach-state="thinking"] .diva-bot-face-thinking,
-#bd-diva .coach-avatar[data-coach-state="encouraging"] .diva-bot-face-encouraging,
-#bd-diva .coach-avatar[data-coach-state="warning"] .diva-bot-face-warning,
-#bd-diva .coach-avatar[data-coach-state="rest"] .diva-bot-face-rest{display:block}
-#bd-diva .diva-bot-face-fill{fill:#ff9ad5}
-#bd-diva .diva-bot-face-stroke{fill:none;stroke:#ff9ad5;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
-#bd-diva .dv-next{display:block;margin-top:7px}
+/* passo 67 — una sola faccia per volta, scelta da data-faccia.
+   Le sette <g> le inietta comune/diva-facce.js: qui c'e' solo chi si vede. */
+#bd-diva .diva-bot-face{display:block}
+#bd-diva .diva-bot-face > g{display:none}
+#bd-diva[data-faccia="felice"] .diva-bot-face-felice,
+#bd-diva[data-faccia="arrabbiata"] .diva-bot-face-arrabbiata,
+#bd-diva[data-faccia="assonnata"] .diva-bot-face-assonnata,
+#bd-diva[data-faccia="triste"] .diva-bot-face-triste,
+#bd-diva[data-faccia="carica"] .diva-bot-face-carica,
+#bd-diva[data-faccia="studiosa"] .diva-bot-face-studiosa,
+#bd-diva[data-faccia="concentrata"] .diva-bot-face-concentrata{display:block}
+/* i pezzi del viso: stesse classi di faccia(), un colore solo */
+#bd-diva .fs{fill:none;stroke:#ff9ad5;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+#bd-diva .fp{fill:#ff9ad5}
+#bd-diva .fr{fill:none;stroke:#ff9ad5;stroke-width:4}
+#bd-diva .gu{fill:#ff72c2;opacity:.55}
+#bd-diva .sc{fill:none;stroke:#ffd36e;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#bd-diva .zz{fill:#ff72c2;font:800 20px sans-serif}
+#bd-diva .dv-fonti{display:block;margin-top:6px;font-size:10.5px;line-height:1.35;font-weight:600;color:#A98FC4}
+/* l'umore si vede nel corpo, non in un timer */
+#bd-diva[data-faccia="felice"] .diva-bot{animation:dvSalta 1.9s ease-in-out infinite}
+@keyframes dvSalta{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+#bd-diva[data-faccia="carica"] .diva-bot{animation:dvDondola 1.7s ease-in-out infinite}
+@keyframes dvDondola{0%,100%{transform:rotate(-3.4deg)}50%{transform:rotate(3.4deg)}}
+#bd-diva[data-faccia="assonnata"] .diva-bot{animation:dvOscilla 5.6s ease-in-out infinite}
+@keyframes dvOscilla{0%,100%{transform:rotate(-2deg) translateY(1px)}50%{transform:rotate(2deg) translateY(-1px)}}
+#bd-diva[data-faccia="arrabbiata"] .diva-bot{animation:dvVibra .38s steps(2,end) 2}
+@keyframes dvVibra{0%{transform:translateX(0)}25%{transform:translateX(-2.5px)}75%{transform:translateX(2.5px)}100%{transform:translateX(0)}}
+#bd-diva[data-faccia="studiosa"] .diva-bot,
+#bd-diva[data-faccia="concentrata"] .diva-bot{animation:none}
+#bd-diva[data-faccia="triste"] .diva-bot{animation:none;transform:translateY(2px)}
+@media (prefers-reduced-motion: reduce){
+  #bd-diva .diva-bot,#bd-diva .diva-bot-antenna,#bd-diva .diva-bot-arm,#bd-diva.pop .diva-bot{animation:none}
+}
 </style>
 <style id="nv-fix2">
 .laterale,.barra-lato,.rail,.nastro-rail{position:relative;z-index:90}
@@ -1271,15 +1288,9 @@ h2.titolo i{font-style:italic;font-weight:600;color:var(--lav)}
 #bd-diva .diva-bot-face-fill{fill:#ff9ad5}
 #bd-diva .diva-bot-face-stroke{fill:none;stroke:#ff9ad5;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
 #bd-diva .diva-bot-heart-shape{fill:#ff72c2}
-/* una faccia per volta, scelta dallo stato */
-#bd-diva .diva-bot-face{display:block !important}
-#bd-diva .diva-bot-face>g{display:none !important}
-#bd-diva[data-s="idle"] .diva-bot-face-idle,
-#bd-diva[data-s="happy"] .diva-bot-face-happy,
-#bd-diva[data-s="thinking"] .diva-bot-face-thinking,
-#bd-diva[data-s="encouraging"] .diva-bot-face-encouraging,
-#bd-diva[data-s="warning"] .diva-bot-face-warning,
-#bd-diva[data-s="rest"] .diva-bot-face-rest{display:block !important}
+/* le facce le accende #dv-facce-fix (passo 67) */
+#bd-diva .diva-bot-face{display:block}
+#bd-diva .diva-bot-face > g{display:none}
 /* vita: oscilla, saluta, l'antenna si muove */
 #bd-diva .diva-bot{animation:dvBob 3.4s ease-in-out infinite;transform-origin:120px 236px}
 @keyframes dvBob{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-5px) rotate(.6deg)}}
@@ -1770,12 +1781,6 @@ document.addEventListener('DOMContentLoaded',function(){
         <!-- ======== 0 · BANNER DI BENVENUTO + DIVA BOT (aggiunta 31/10/2026: solo in aggiunta, il resto della dashboard non toccato) ======== -->
         <div class="db-hero">
           <div class="db-diva" id="db-diva-carta" role="button" tabindex="0" aria-label="Apri il consiglio di Diva Bot">
-            <div class="db-robot"><svg class="diva-bot" viewBox="0 0 240 260" aria-hidden="true" focusable="false"><g class="diva-bot-antenna"><path d="M120 49V31" fill="none" stroke="#c7b8d8" stroke-width="7" stroke-linecap="round"/><path d="M120 29c-13-15-30 4 0 23 30-19 13-38 0-23Z" fill="#ff72c2" stroke="#ffe1f4" stroke-width="3"/></g><g class="diva-bot-arm diva-bot-arm-left"><circle class="diva-bot-joint" cx="68" cy="177" r="13"/><path class="diva-bot-shell" d="M64 171c-17 1-27 13-28 29-1 12 7 20 17 17 9-3 13-15 16-30Z"/><circle class="diva-bot-joint" cx="47" cy="211" r="10"/></g><g class="diva-bot-arm diva-bot-arm-right"><circle class="diva-bot-joint" cx="172" cy="177" r="13"/><path class="diva-bot-shell" d="M176 171c17 1 27 13 28 29 1 12-7 20-17 17-9-3-13-15-16-30Z"/><circle class="diva-bot-joint" cx="193" cy="211" r="10"/><path d="M196 204v-13m-6 4 6-8 6 8" fill="none" stroke="#ff72c2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g class="diva-bot-body"><path class="diva-bot-shell" d="M76 164c10-14 78-14 88 0l-7 68c-13 16-61 16-74 0Z"/><path d="M86 176h68l-5 42c-13 11-45 11-58 0Z" fill="#ded5e9" stroke="#9f87bb" stroke-width="3"/><path class="diva-bot-heart-shape" d="M120 189c-10-12-24 3 0 20 24-17 10-32 0-20Z"/><path class="diva-bot-shell" d="M90 230l-8 18h34l4-16m30-2 8 18h-34l-4-16"/></g><g class="diva-bot-barbell"><rect x="35" y="203" width="170" height="8" rx="4" fill="#f5eaff" stroke="#9f87bb" stroke-width="3"/><rect x="22" y="184" width="16" height="46" rx="6" fill="#ff72c2" stroke="#6f4c86" stroke-width="4"/><rect x="9" y="191" width="15" height="32" rx="5" fill="#c96cff" stroke="#6f4c86" stroke-width="4"/><rect x="202" y="184" width="16" height="46" rx="6" fill="#ff72c2" stroke="#6f4c86" stroke-width="4"/><rect x="216" y="191" width="15" height="32" rx="5" fill="#c96cff" stroke="#6f4c86" stroke-width="4"/></g><g class="diva-bot-head"><path class="diva-bot-shell" d="M45 73c15-27 135-27 150 0 12 20 12 72-3 91-21 27-123 27-144 0-15-19-15-71-3-91Z"/><path d="M41 96c-16 5-18 44-1 51m159-51c16 5 18 44 1 51" fill="#efe6f7" stroke="#ff72c2" stroke-width="7" stroke-linecap="round"/><rect class="diva-bot-screen" x="57" y="83" width="126" height="77" rx="31"/><path class="diva-bot-screen-glint" d="M75 92c20-8 67-10 91 0-37 1-68 8-92 22-5-8-4-16 1-22Z"/></g><g class="diva-bot-face"><g class="diva-bot-face-idle"><g class="diva-bot-eyes"><circle class="diva-bot-face-fill" cx="93" cy="117" r="8"/><circle class="diva-bot-face-fill" cx="147" cy="117" r="8"/></g><path class="diva-bot-face-stroke" d="M103 137q17 15 34 0"/></g><g class="diva-bot-face-happy"><g class="diva-bot-eyes"><path class="diva-bot-face-stroke" d="M80 119q13-21 26 0M134 119q13-21 26 0"/></g><path class="diva-bot-face-fill" d="M101 135q19 24 38 0c-4 28-34 28-38 0Z"/></g><g class="diva-bot-face-thinking"><g class="diva-bot-eyes"><circle class="diva-bot-face-fill" cx="92" cy="117" r="8"/><path class="diva-bot-face-stroke" d="M137 117q11-12 22 0"/></g><path class="diva-bot-face-stroke" d="M109 139q11 5 22 0"/><circle class="diva-bot-face-fill" cx="177" cy="70" r="4"/><circle class="diva-bot-face-fill" cx="190" cy="60" r="3"/></g><g class="diva-bot-face-encouraging"><g class="diva-bot-eyes"><circle class="diva-bot-face-fill" cx="93" cy="117" r="8"/><path class="diva-bot-face-stroke" d="M135 117q12-13 24 0"/></g><path class="diva-bot-face-stroke" d="M102 136q18 17 36 0"/></g><g class="diva-bot-face-warning"><g class="diva-bot-eyes"><path class="diva-bot-face-stroke" d="M80 111l25 4M135 115l25-4"/></g><path class="diva-bot-face-stroke" d="M106 140q14-7 28 0"/></g><g class="diva-bot-face-rest"><g class="diva-bot-eyes"><path class="diva-bot-face-stroke" d="M80 119h26M134 119h26"/></g><path class="diva-bot-face-stroke" d="M109 139h22"/><text x="171" y="86" fill="#ff72c2" font-size="20" font-weight="800">Z</text></g></g></svg></div>
-            <div class="db-balloon">
-              <div class="db-etich"><span class="db-dot"></span>Coach AI</div>
-              <b class="db-titolo">Il consiglio di oggi</b>
-              <p>La frase di oggi la sceglie Diva Bot all'avvio. <em>Tocca Diva Bot per aprire subito il consiglio.</em></p>
-            </div>
           </div>
         </div>
 
@@ -6759,8 +6764,8 @@ setTimeout(function(){
 #bd-diva.hidden{display:none}
 #bd-diva .dv-ava{width:92px;height:104px;padding:0;border:0;background:transparent;pointer-events:auto;cursor:grab;touch-action:none;display:block}
 #bd-diva .dv-ava:active{cursor:grabbing}
-#bd-diva .coach-avatar{width:90px;height:102px}
-#bd-diva .coach-avatar svg{width:100%;height:100%;overflow:visible}
+#bd-diva .ava{width:90px;height:102px}
+#bd-diva .ava svg{width:100%;height:100%;overflow:visible}
 #bd-diva .diva-bot-shell{fill:#fdfbff;stroke:#b9a6d0;stroke-width:3}
 #bd-diva .diva-bot-joint{fill:#efe6f7;stroke:#b9a6d0;stroke-width:3}
 #bd-diva .diva-bot-screen{fill:#241a2e}
@@ -6768,13 +6773,6 @@ setTimeout(function(){
 #bd-diva .diva-bot-face-fill{fill:#ff9ad5}
 #bd-diva .diva-bot-face-stroke{fill:none;stroke:#ff9ad5;stroke-width:6;stroke-linecap:round}
 #bd-diva .diva-bot-heart-shape{fill:#ff72c2}
-#bd-diva .diva-bot-face{display:none}
-#bd-diva .coach-avatar[data-coach-state="idle"] .diva-bot-face-idle,
-#bd-diva .coach-avatar[data-coach-state="happy"] .diva-bot-face-happy,
-#bd-diva .coach-avatar[data-coach-state="thinking"] .diva-bot-face-thinking,
-#bd-diva .coach-avatar[data-coach-state="encouraging"] .diva-bot-face-encouraging,
-#bd-diva .coach-avatar[data-coach-state="warning"] .diva-bot-face-warning,
-#bd-diva .coach-avatar[data-coach-state="rest"] .diva-bot-face-rest{display:block}
 #bd-diva .diva-bot-arm{transform-origin:120px 177px;animation:dvArm 3.4s ease-in-out infinite}
 #bd-diva .diva-bot-arm-left{animation-delay:.2s}
 #bd-diva .diva-bot-antenna{transform-origin:120px 60px;animation:dvAnt 2.6s ease-in-out infinite}
@@ -6782,7 +6780,7 @@ setTimeout(function(){
 @keyframes dvBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes dvArm{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}
 @keyframes dvAnt{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg)}}
-#bd-diva.pop .coach-avatar{animation:dvPop .45s cubic-bezier(.2,.9,.25,1.3)}
+#bd-diva.pop .ava{animation:dvPop .45s cubic-bezier(.2,.9,.25,1.3)}
 @keyframes dvPop{0%{transform:scale(1)}40%{transform:scale(1.12) rotate(-3deg)}100%{transform:scale(1)}}
 #bd-diva .dv-bubble{position:absolute;right:76px;bottom:79px;width:max-content;max-width:min(300px,58vw);padding:11px 14px;border:1px solid rgba(255,79,163,.45);border-radius:16px 16px 4px 16px;background:linear-gradient(160deg,#3A2749,#2B1B38);color:#F3EAF9;font-family:'Nunito Sans',sans-serif;font-size:12.5px;line-height:1.55;box-shadow:0 12px 30px rgba(0,0,0,.45);pointer-events:auto;animation:dvIn .35s cubic-bezier(.2,.9,.25,1.25) both}
 #bd-diva .dv-bubble:after{content:"";position:absolute;right:-7px;bottom:8px;width:14px;height:14px;background:#2B1B38;border-right:1px solid rgba(255,79,163,.45);border-bottom:1px solid rgba(255,79,163,.45);transform:rotate(-45deg);border-radius:0 0 4px 0}
@@ -6867,7 +6865,6 @@ setTimeout(function(){
  '<g class="diva-bot-body"><path class="diva-bot-shell" d="M76 164c10-14 78-14 88 0l-7 68c-13 16-61 16-74 0Z"/><path d="M86 176h68l-5 42c-13 11-45 11-58 0Z" fill="#ded5e9" stroke="#9f87bb" stroke-width="3"/><path class="diva-bot-heart-shape" d="M120 189c-10-12-24 3 0 20 24-17 10-32 0-20Z"/><path class="diva-bot-shell" d="M90 230l-8 18h34l4-16m30-2 8 18h-34l-4-16"/></g>'+
  '<g class="diva-bot-barbell"><rect x="35" y="203" width="170" height="8" rx="4" fill="#f5eaff" stroke="#9f87bb" stroke-width="3"/><rect x="22" y="184" width="16" height="46" rx="6" fill="#ff72c2" stroke="#6f4c86" stroke-width="4"/><rect x="9" y="191" width="15" height="32" rx="5" fill="#c96cff" stroke="#6f4c86" stroke-width="4"/><rect x="202" y="184" width="16" height="46" rx="6" fill="#ff72c2" stroke="#6f4c86" stroke-width="4"/><rect x="216" y="191" width="15" height="32" rx="5" fill="#c96cff" stroke="#6f4c86" stroke-width="4"/></g>'+
  '<g class="diva-bot-head"><path class="diva-bot-shell" d="M45 73c15-27 135-27 150 0 12 20 12 72-3 91-21 27-123 27-144 0-15-19-15-71-3-91Z"/><path d="M41 96c-16 5-18 44-1 51m159-51c16 5 18 44 1 51" fill="#efe6f7" stroke="#ff72c2" stroke-width="7" stroke-linecap="round"/><rect class="diva-bot-screen" x="57" y="83" width="126" height="77" rx="31"/><path class="diva-bot-screen-glint" d="M75 92c20-8 67-10 91 0-37 1-68 8-92 22-5-8-4-16 1-22Z"/></g>'+
- '<g class="diva-bot-face"><g class="diva-bot-face-idle"><g class="diva-bot-eyes"><circle class="diva-bot-face-fill" cx="93" cy="117" r="8"/><circle class="diva-bot-face-fill" cx="147" cy="117" r="8"/></g><path class="diva-bot-face-stroke" d="M103 137q17 15 34 0"/></g>'+
  '<g class="diva-bot-face-happy"><g class="diva-bot-eyes"><path class="diva-bot-face-stroke" d="M80 119q13-21 26 0M134 119q13-21 26 0"/></g><path class="diva-bot-face-fill" d="M101 135q19 24 38 0c-4 28-34 28-38 0Z"/></g>'+
  '<g class="diva-bot-face-thinking"><g class="diva-bot-eyes"><circle class="diva-bot-face-fill" cx="92" cy="117" r="8"/><path class="diva-bot-face-stroke" d="M137 117q11-12 22 0"/></g><path class="diva-bot-face-stroke" d="M109 139q11 5 22 0"/><circle class="diva-bot-face-fill" cx="177" cy="70" r="4"/><circle class="diva-bot-face-fill" cx="190" cy="60" r="3"/></g>'+
  '<g class="diva-bot-face-encouraging"><g class="diva-bot-eyes"><circle class="diva-bot-face-fill" cx="93" cy="117" r="8"/><path class="diva-bot-face-stroke" d="M135 117q12-13 24 0"/></g><path class="diva-bot-face-stroke" d="M102 136q18 17 36 0"/></g>'+
@@ -6900,13 +6897,13 @@ setTimeout(function(){
   b.innerHTML='<span class="dv-where">'+ (LABEL[page]||"Dashboard") +'</span><b>'+t[0]+'</b> '+t[1]+'<span class="dv-next"><button class="dv-more" id="dv-more">Clicca qui per saperne di più</button></span>';
   b.hidden=!P.bubbles;
   var m=document.getElementById("dv-more"); if(m)m.onclick=next;
-  var av=document.querySelector("#bd-diva .coach-avatar");var nf=stateFor(page);
+  var av=document.querySelector("#bd-diva .ava");var nf=stateFor(page);
   if(av&&av.dataset.coachState!==nf)av.dataset.coachState=nf;
   var d=document.getElementById("bd-diva"); d.classList.remove("pop"); void d.offsetWidth; d.classList.add("pop");
  }
  function next(){ idx=(idx+1)%((TIPS[page]||GEN).length); say(); }
  var lastStanza=1;
- function refresh(){ var p=cur(); var sem=/study-time/.test(p); var st=sem?stanzaIdx():lastStanza; var av=document.querySelector("#bd-diva .coach-avatar"); var nf=stateFor(p); if(av&&av.dataset.coachState!==nf)av.dataset.coachState=nf; if(p!==page||st!==lastStanza){page=p;lastStanza=st;idx=0;say();} }
+ function refresh(){ var p=cur(); var sem=/study-time/.test(p); var st=sem?stanzaIdx():lastStanza; var av=document.querySelector("#bd-diva .ava"); var nf=stateFor(p); if(av&&av.dataset.coachState!==nf)av.dataset.coachState=nf; if(p!==page||st!==lastStanza){page=p;lastStanza=st;idx=0;say();} }
  function place(l,t){
   var d=document.getElementById("bd-diva"),W=innerWidth,H=innerHeight;
   var w=d.offsetWidth||92,h=d.offsetHeight||104;
@@ -6917,7 +6914,6 @@ setTimeout(function(){
  function build(){
   var d=document.createElement("div"); d.id="bd-diva";
   d.innerHTML='<div class="dv-bubble" id="dv-bub" hidden></div>'+
-   '<button class="dv-ava" id="dv-ava" aria-label="Diva Bot: parla con me, trascinami dove vuoi"><div class="coach-avatar" data-coach-state="idle">'+SVG+'</div></button>'+
    '<section class="dv-panel" id="dv-panel" hidden><button class="dv-x2" id="dv-x2" aria-label="Chiudi">×</button>'+
     '<strong>Diva Bot</strong><span>Ciao Alice, scegli come vuoi che ti faccia compagnia.</span><small>Puoi trascinarmi dove preferisci.</small>'+
     '<label>Personalità<select id="dv-pers"><option value="sweet">Dolce</option><option value="dynamic">Dinamica</option><option value="calm">Tranquilla</option></select></label>'+
@@ -7077,7 +7073,7 @@ setTimeout(function(){
 </script>
 
 
-<div id="bd-diva" class="dv-on" data-s="idle" role="complementary" aria-label="Diva Bot"><div class="bub" id="dv-fumetto"><span class="where" id="dv-where">Dashboard</span><span class="testo" id="dv-testo"><b>Dashboard.</b> Eccoci. Oggi guardiamo quello che c’è, poi decidiamo con calma.</span><button class="piu" id="dv-piu" type="button">Clicca qui per saperne di più</button><button class="suono" id="dv-suono" type="button" aria-label="Accendi o spegni i suoni">🔊</button><button class="x" id="dv-x" type="button" aria-label="Chiudi il fumetto">×</button></div><button class="ava" id="dv-ava" type="button" aria-label="Diva Bot: parla con me, trascinami dove vuoi"><svg class="diva-bot" viewBox="0 0 240 260" aria-hidden="true" focusable="false"><g class="diva-bot-antenna"><path d="M120 49V31" fill="none" stroke="#c7b8d8" stroke-width="7" stroke-linecap="round"/><path d="M120 29c-13-15-30 4 0 23 30-19 13-38 0-23Z" fill="#ff72c2" stroke="#ffe1f4" stroke-width="3"/></g><g class="diva-bot-arm diva-bot-arm-left"><circle class="diva-bot-joint" cx="68" cy="177" r="13"/><path class="diva-bot-shell" d="M64 171c-17 1-27 13-28 29-1 12 7 20 17 17 9-3 13-15 16-30Z"/><circle class="diva-bot-joint" cx="47" cy="211" r="10"/></g><g class="diva-bot-arm diva-bot-arm-right"><circle class="diva-bot-joint" cx="172" cy="177" r="13"/><path class="diva-bot-shell" d="M176 171c17 1 27 13 28 29 1 12-7 20-17 17-9-3-13-15-16-30Z"/><circle class="diva-bot-joint" cx="193" cy="211" r="10"/><path d="M196 204v-13m-6 4 6-8 6 8" fill="none" stroke="#ff72c2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g class="diva-bot-body"><path class="diva-bot-shell" d="M76 164c10-14 78-14 88 0l-7 68c-13 16-61 16-74 0Z"/><path d="M86 176h68l-5 42c-13 11-45 11-58 0Z" fill="#ded5e9" stroke="#9f87bb" stroke-width="3"/><path class="diva-bot-heart-shape" d="M120 189c-10-12-24 3 0 20 24-17 10-32 0-20Z"/><path class="diva-bot-shell" d="M90 230l-8 18h34l4-16m30-2 8 18h-34l-4-16"/></g><g class="diva-bot-barbell"><rect x="35" y="203" width="170" height="8" rx="4" fill="#f5eaff" stroke="#9f87bb" stroke-width="3"/><rect x="22" y="184" width="16" height="46" rx="6" fill="#ff72c2" stroke="#6f4c86" stroke-width="4"/><rect x="9" y="191" width="15" height="32" rx="5" fill="#c96cff" stroke="#6f4c86" stroke-width="4"/><rect x="202" y="184" width="16" height="46" rx="6" fill="#ff72c2" stroke="#6f4c86" stroke-width="4"/><rect x="216" y="191" width="15" height="32" rx="5" fill="#c96cff" stroke="#6f4c86" stroke-width="4"/></g><g class="diva-bot-head"><path class="diva-bot-shell" d="M45 73c15-27 135-27 150 0 12 20 12 72-3 91-21 27-123 27-144 0-15-19-15-71-3-91Z"/><path d="M41 96c-16 5-18 44-1 51m159-51c16 5 18 44 1 51" fill="#efe6f7" stroke="#ff72c2" stroke-width="7" stroke-linecap="round"/><rect class="diva-bot-screen" x="57" y="83" width="126" height="77" rx="31"/><path class="diva-bot-screen-glint" d="M75 92c20-8 67-10 91 0-37 1-68 8-92 22-5-8-4-16 1-22Z"/></g><g class="diva-bot-face"><g class="diva-bot-face-idle"><g class="diva-bot-eyes"><circle class="diva-bot-face-fill" cx="93" cy="117" r="8"/><circle class="diva-bot-face-fill" cx="147" cy="117" r="8"/></g><path class="diva-bot-face-stroke" d="M103 137q17 15 34 0"/></g><g class="diva-bot-face-happy"><g class="diva-bot-eyes"><path class="diva-bot-face-stroke" d="M80 119q13-21 26 0M134 119q13-21 26 0"/></g><path class="diva-bot-face-fill" d="M101 135q19 24 38 0c-4 28-34 28-38 0Z"/></g><g class="diva-bot-face-thinking"><g class="diva-bot-eyes"><circle class="diva-bot-face-fill" cx="92" cy="117" r="8"/><path class="diva-bot-face-stroke" d="M137 117q11-12 22 0"/></g><path class="diva-bot-face-stroke" d="M109 139q11 5 22 0"/><circle class="diva-bot-face-fill" cx="177" cy="70" r="4"/><circle class="diva-bot-face-fill" cx="190" cy="60" r="3"/></g><g class="diva-bot-face-encouraging"><g class="diva-bot-eyes"><circle class="diva-bot-face-fill" cx="93" cy="117" r="8"/><path class="diva-bot-face-stroke" d="M135 117q12-13 24 0"/></g><path class="diva-bot-face-stroke" d="M102 136q18 17 36 0"/></g><g class="diva-bot-face-warning"><g class="diva-bot-eyes"><path class="diva-bot-face-stroke" d="M80 111l25 4M135 115l25-4"/></g><path class="diva-bot-face-stroke" d="M106 140q14-7 28 0"/></g><g class="diva-bot-face-rest"><g class="diva-bot-eyes"><path class="diva-bot-face-stroke" d="M80 119h26M134 119h26"/></g><path class="diva-bot-face-stroke" d="M109 139h22"/><text x="171" y="86" fill="#ff72c2" font-size="20" font-weight="800">Z</text></g></g></svg></button></div>
+<div id="bd-diva" class="dv-on" data-faccia="studiosa" role="complementary" aria-label="Diva Bot"><div class="bub" id="dv-fumetto"><span class="where" id="dv-where">Dashboard</span><span class="testo" id="dv-testo"><b>Dashboard.</b> Eccoci. Oggi guardiamo quello che c’è, poi decidiamo con calma.</span><button class="piu" id="dv-piu" type="button">Clicca qui per saperne di più</button><button class="suono" id="dv-suono" type="button" aria-label="Accendi o spegni i suoni">🔊</button><button class="x" id="dv-x" type="button" aria-label="Chiudi il fumetto">×</button></div><button class="ava" id="dv-ava" type="button" aria-label="Diva Bot: parla con me, trascinami dove vuoi"><svg class="diva-bot" viewBox="0 0 240 260" aria-hidden="true" focusable="false"><g class="diva-bot-antenna"><path d="M120 49V31" fill="none" stroke="#c7b8d8" stroke-width="7" stroke-linecap="round"/><path d="M120 29c-13-15-30 4 0 23 30-19 13-38 0-23Z" fill="#ff72c2" stroke="#ffe1f4" stroke-width="3"/></g><g class="diva-bot-arm diva-bot-arm-left"><circle class="diva-bot-joint" cx="68" cy="177" r="13"/><path class="diva-bot-shell" d="M64 171c-17 1-27 13-28 29-1 12 7 20 17 17 9-3 13-15 16-30Z"/><circle class="diva-bot-joint" cx="47" cy="211" r="10"/></g><g class="diva-bot-arm diva-bot-arm-right"><circle class="diva-bot-joint" cx="172" cy="177" r="13"/><path class="diva-bot-shell" d="M176 171c17 1 27 13 28 29 1 12-7 20-17 17-9-3-13-15-16-30Z"/><circle class="diva-bot-joint" cx="193" cy="211" r="10"/><path d="M196 204v-13m-6 4 6-8 6 8" fill="none" stroke="#ff72c2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g class="diva-bot-body"><path class="diva-bot-shell" d="M76 164c10-14 78-14 88 0l-7 68c-13 16-61 16-74 0Z"/><path d="M86 176h68l-5 42c-13 11-45 11-58 0Z" fill="#ded5e9" stroke="#9f87bb" stroke-width="3"/><path class="diva-bot-heart-shape" d="M120 189c-10-12-24 3 0 20 24-17 10-32 0-20Z"/><path class="diva-bot-shell" d="M90 230l-8 18h34l4-16m30-2 8 18h-34l-4-16"/></g><g class="diva-bot-barbell"><rect x="35" y="203" width="170" height="8" rx="4" fill="#f5eaff" stroke="#9f87bb" stroke-width="3"/><rect x="22" y="184" width="16" height="46" rx="6" fill="#ff72c2" stroke="#6f4c86" stroke-width="4"/><rect x="9" y="191" width="15" height="32" rx="5" fill="#c96cff" stroke="#6f4c86" stroke-width="4"/><rect x="202" y="184" width="16" height="46" rx="6" fill="#ff72c2" stroke="#6f4c86" stroke-width="4"/><rect x="216" y="191" width="15" height="32" rx="5" fill="#c96cff" stroke="#6f4c86" stroke-width="4"/></g><g class="diva-bot-head"><path class="diva-bot-shell" d="M45 73c15-27 135-27 150 0 12 20 12 72-3 91-21 27-123 27-144 0-15-19-15-71-3-91Z"/><path d="M41 96c-16 5-18 44-1 51m159-51c16 5 18 44 1 51" fill="#efe6f7" stroke="#ff72c2" stroke-width="7" stroke-linecap="round"/><rect class="diva-bot-screen" x="57" y="83" width="126" height="77" rx="31"/><path class="diva-bot-screen-glint" d="M75 92c20-8 67-10 91 0-37 1-68 8-92 22-5-8-4-16 1-22Z"/></g><g class="diva-bot-face"></g></svg></button></div>
 <script id="diva-comporta">
 window.BD_DIVA_MIA=true;
 (function(){
@@ -7109,35 +7105,21 @@ window.BD_DIVA_MIA=true;
  };
  var d=document.getElementById('bd-diva');
  if(!d) return;
+ /* Passo 67 — un solo meccanismo: sette facce, un attributo. Gli stati della
+  * pagina parlano la stessa lingua delle facce vere. */
+ var FACCIA_DA_STATO={idle:'studiosa',thinking:'concentrata',encouraging:'carica',warning:'arrabbiata',rest:'assonnata',happy:'felice'};
+ function mettiFaccia(stato){ var n=FACCIA_DA_STATO[stato]||'studiosa'; d.setAttribute('data-faccia',n); return n; }
  var bub=document.getElementById('dv-fumetto'), where=document.getElementById('dv-where'),
      testo=document.getElementById('dv-testo'), ava=document.getElementById('dv-ava');
 
  /* ---- due suoni piccoli: un cinguettio quando parla, un tocco quando la tocchi ---- */
- var AC=null, muto=false;
- try{ muto=(localStorage.getItem('bd.diva.muto')==='1'); }catch(e){}
- function ctx(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ AC=null; } } 
-   if(AC&&AC.state==='suspended'){ try{AC.resume();}catch(e){} } return AC; }
- function nota(f,t0,dur,vol,tipo){
-   if(navigator.userActivation&&navigator.userActivation.hasBeenActive===false)return;/* niente audio prima di un gesto: Chrome avvisa e non lo fa partire */ var c=ctx(); if(!c||muto)return;
-   var o=c.createOscillator(), g=c.createGain();
-   o.type=tipo||'sine'; o.frequency.setValueAtTime(f,c.currentTime+t0);
-   o.frequency.exponentialRampToValueAtTime(f*0.985,c.currentTime+t0+dur);
-   g.gain.setValueAtTime(0.0001,c.currentTime+t0);
-   g.gain.exponentialRampToValueAtTime(vol||0.05,c.currentTime+t0+0.012);
-   g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+t0+dur);
-   o.connect(g); g.connect(c.destination); o.start(c.currentTime+t0); o.stop(c.currentTime+t0+dur+0.02);
- }
- function cinguettio(){ nota(880,0,0.10,0.045,'sine'); nota(1174.7,0.075,0.13,0.038,'sine'); }
- function tocco(){ nota(523.25,0,0.07,0.05,'triangle'); }
- var su=document.getElementById('dv-suono');
- if(su){ if(muto) su.classList.add('off');
-   su.textContent=muto?'\uD83D\uDD07':'\uD83D\uDD0A';
-   su.addEventListener('click',function(e){ e.stopPropagation(); muto=!muto;
-     try{ localStorage.setItem('bd.diva.muto',muto?'1':'0'); }catch(err){}
-     su.classList.toggle('off',muto); su.textContent=muto?'\uD83D\uDD07':'\uD83D\uDD0A';
-     if(!muto) tocco();
-   });
- }
+ /* Passo 67 — un solo suono: toni, stato del muto (bd.diva.muto) e tasto
+  * #dv-suono li tiene comune/diva-suoni.js, montato da desktop/diva-pc.js.
+  * Qui restano due ponti, e nessun AudioContext in questo file. */
+ function ponte(nome){ var q=window.BD_SUONI_DIVA; return q && q.suona ? q.suona(nome) : false; }
+ function cinguettio(){ return ponte('felice'); }
+ function tocco(){ return ponte('carica'); }
+
  function attiva(){var s=document.querySelector('.voce-pag.on');return s?s.id.replace('pag-',''):'dashboard';}
 
  /* ---- ricordare la chiusura, pagina per pagina, in questa sessione ---- */
@@ -7220,9 +7202,11 @@ window.BD_DIVA_MIA=true;
  var TEMPO=null;
  function mostra(esplicito){
    var id=attiva(), v=VOCI[id]||VOCI['dashboard'];
-   if(where) where.textContent=v[0];
-   if(testo) testo.innerHTML='<b>'+v[0]+'.</b> '+v[1];
-   d.setAttribute('data-s',v[2]);
+   /* Con la Diva del PC montata il consiglio e la faccia sono suoi; qui resta
+    * il fumetto vero e proprio: posizione, chiusura, pop. */
+   if(!window.BD_DIVA_PC){ if(where) where.textContent=v[0];
+     if(testo) testo.innerHTML='<b>'+v[0]+'.</b> '+v[1];
+     mettiFaccia(v[2]); }
    if(!esplicito&&chiusaQui()){ bub.classList.add('off'); return; }
    if(esplicito) ricordaChiusa(false);
    clearTimeout(TEMPO); TEMPO=null;
@@ -7240,7 +7224,7 @@ window.BD_DIVA_MIA=true;
    var i=ordine.indexOf(id); var nxt=ordine[(i+1)%ordine.length];
    if(i<0) nxt='dashboard';
    var v=VOCI[nxt]; if(where) where.textContent=v[0]; if(testo) testo.innerHTML='<b>'+v[0]+'.</b> '+v[1];
-   d.setAttribute('data-s',v[2]); sistema(true);
+   mettiFaccia(v[2]); sistema(true);
  });
  function alterna(){ if(bub.classList.contains('off')) mostra(true); else { bub.classList.add('off'); ricordaChiusa(true); } }
  if(ava){
@@ -11584,7 +11568,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b1.18-passo66-diva-sul-pc"></script>
+<script src="../app-config-b.js?v=b1.19-passo67-diva-flottante"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -11919,8 +11903,8 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 </script>
 <script type="module" src="./checkin-telefono-pc.js?v=b1.11-passo60-checkin-al-pc"></script>
 <script type="module" src="./prescrivi-telefono.js?v=b1.11-passo60-checkin-al-pc"></script>
-<script type="module" src="./app-v31.js?v=b1.18-passo66-diva-sul-pc"></script>
-<script type="module" src="./diva-pc.js?v=b1.18-passo66-diva-sul-pc"></script>
+<script type="module" src="./app-v31.js?v=b1.19-passo67-diva-flottante"></script>
+<script type="module" src="./diva-pc.js?v=b1.19-passo67-diva-flottante"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 </body>
 </html>
