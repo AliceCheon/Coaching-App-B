@@ -274,11 +274,18 @@ textarea.ta{resize:vertical;font-family:inherit;width:100%;box-sizing:border-box
    430 px al massimo, quindi la resa è quella di prima. Sullo schermo esterno
    largo le card si allargano e vanno su due colonne (blocco «schermo largo»
    più sotto). Niente cornice, niente barra di stato finta, niente tavola. */
-html,body{height:100%;overflow:hidden}
-body{min-height:0;padding:0;display:block}
-#cornice{position:fixed;inset:0;display:flex;align-items:stretch;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#telefono{position:relative;width:100%;height:100dvh;max-height:100%;max-width:430px;margin:0 auto;background:var(--bg2);display:grid;grid-template-rows:auto 1fr;overflow:hidden;isolation:isolate}
-#telefono>.screen{min-height:0}
+html,body{height:100%;margin:0;overflow:hidden}
+html{background:#070817}
+body{min-height:0;padding:0;display:block;overflow:hidden}
+/* Passo 59: il guscio è un contenitore fissato ai quattro bordi, quindi
+   arriva sempre fino in fondo allo schermo (sull'APK del Flip 7 il dvh da
+   solo non bastava e sotto restava una banda nera). Doppia dichiarazione
+   100vh + 100dvh: dove il dvh esiste vince lui, altrove resta il vh. */
+#cornice{position:fixed;inset:0;display:flex;align-items:stretch;justify-content:center;background:var(--bg2);
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#telefono{position:relative;width:100%;height:100vh;height:100dvh;max-height:100%;max-width:430px;margin:0 auto;
+ background:var(--bg2);display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+#telefono>.screen{flex:1;min-height:0}
 #strati{position:absolute;inset:0;pointer-events:none;z-index:8}
 #strati .mo{pointer-events:auto}
 .nav div{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
@@ -288,51 +295,72 @@ body{min-height:0;padding:0;display:block}
    schermo, quindi prende la larghezza della schermata e non 92vw */
 #schermo .xs{width:100%}
 .gone{display:none}
-/* ===== schermo largo (passo 58) ===== */
-/* Lo schermo esterno è largo (948×1048) o largo e basso (800×360): qui le
-   schermate smettono di stare in una colonna sola e riempiono la larghezza,
-   la barra scende a 56 px e le misure si legano a vmin, così da lontano si
-   legge. La splash del passo 57 sta fuori da questo contenitore: non la tocca
-   nessuna di queste regole. */
+/* ===== schermo largo (passo 58-59) ===== */
+/* Lo schermo esterno è largo (948×1048) o largo e basso (800×360): due
+   colonne che possono stringere (minmax(0,…)), ogni card ritagliata sulla sua
+   colonna, i testi lunghi che vanno a capo invece di uscire, e le aree larghe
+   con un tetto di 720 px centrato così le tacche non si sparpagliano. Le
+   misure crescono rispetto al telefono ma restano moderate: da lontano si
+   legge, senza diventare giganti. La splash del passo 57 non è figlia di
+   questo contenitore: nessuna di queste regole la tocca. */
 @media (min-aspect-ratio:1/1),(min-width:700px),(max-height:480px){
  #telefono{max-width:none;margin:0}
- #schermo{display:grid;grid-template-columns:1.1fr .9fr;gap:12px;align-content:start;
-  padding:clamp(14px,2vmin,26px);padding-bottom:calc(56px + clamp(14px,2.4vmin,26px))}
- #schermo>*{min-width:0}
+ #schermo{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:12px;align-content:start;
+  padding:clamp(12px,1.6vmin,22px);padding-bottom:calc(56px + clamp(12px,1.8vmin,22px))}
+ #schermo>*{min-width:0;max-width:100%}
+ /* ogni card stringe e ritaglia: niente testo che esce dalla colonna */
+ /* min-width:0 le fa stringere nella colonna; nessun overflow:hidden, che
+    tagliava il contenuto in verticale: lo scorrimento lo ferma il testo che
+    va a capo, non il ritaglio della card. */
+ #schermo .card,#schermo .timer,#schermo .metrics,#schermo .strip,#schermo .herobox{min-width:0;max-width:100%;overflow:visible}
+ #schermo .strip{overflow:hidden}
+ /* i testi lunghi vanno a capo invece di sbordare (via i nowrap) */
+ #schermo,#schermo *{overflow-wrap:anywhere;word-break:normal;white-space:normal}
+ #schermo .pill,#schermo .sync{white-space:normal;overflow-wrap:anywhere;text-align:center}
  /* le strisce e le teste di sezione prendono tutta la larghezza, come i
    gruppi di tasti che altrimenti si schiaccerebbero */
  #schermo>*:where(.tabs,.strip,.weeks,.chips,.seg,.row,.hd,.metrics,.timer,.xs,.foot,.greet){grid-column:1/-1}
  /* --- Dashboard: saluto e robottina a sinistra, recupero e umore a destra,
-        check-in sotto a tutta larghezza --- */
- #schermo[data-vista="casa"]>.greet{grid-column:1;grid-row:1;align-self:start}
- #schermo[data-vista="casa"]>.hero{grid-column:1;grid-row:2}
- #schermo[data-vista="casa"]>.readiness{grid-column:2;grid-row:1;align-self:start}
- #schermo[data-vista="casa"]>*:nth-child(4){grid-column:2;grid-row:2}
- #schermo[data-vista="casa"]>*:nth-child(5){grid-column:1/-1;grid-row:3}
- /* --- misure: crescono con il lato corto, ma non scendono sotto i valori
-        del telefono, così su 800×360 restano leggibili --- */
- .card{padding:clamp(14px,1.9vmin,26px);border-radius:clamp(18px,2.6vmin,26px);gap:clamp(8px,1.45vmin,14px)}
- .ch h2,.ch h3{font-size:clamp(14px,1.7vmin,21px)}
- .sub{font-size:clamp(11px,1.3vmin,15px);line-height:1.5}
- .greet h1{font-size:clamp(25px,4.1vmin,42px)}
- .eyebrow,.metric label{font-size:clamp(9px,1.05vmin,13px)}
- .ring{width:clamp(70px,9.4vmin,100px);height:clamp(70px,9.4vmin,100px)}
- .ring span{font-size:clamp(19px,2.8vmin,32px)}
- .metric b,.tri b{font-size:clamp(19px,2.3vmin,28px)}
- .big{font-size:clamp(30px,4.3vmin,50px)}
- .timer .big{font-size:clamp(64px,8.4vmin,104px)}
- .herobox{min-height:clamp(150px,26vh,240px)}
- .bot{width:clamp(150px,21vmin,220px)}
- .btn{padding:clamp(11px,1.5vmin,17px) 14px;font-size:clamp(13px,1.4vmin,17px)}
- .mo{padding:clamp(14px,3vmin,40px)}
+        check-in sotto a tutta larghezza. Solo la colonna è fissata: la riga
+        la decide il contenuto, così una card più alta non finisce sopra la
+        successiva (su 800×360 il recupero sforava sulla card dell'umore). --- */
+ #schermo[data-vista="casa"]{grid-auto-flow:row}
+ #schermo[data-vista="casa"]>.greet{grid-column:1}
+ #schermo[data-vista="casa"]>.readiness{grid-column:2}
+ #schermo[data-vista="casa"]>.hero{grid-column:1}
+ #schermo[data-vista="casa"]>*:nth-child(4){grid-column:2}
+ #schermo[data-vista="casa"]>*:nth-child(5){grid-column:1/-1}
+ /* --- misure moderate: crescono col lato corto, mai oltre il leggibile --- */
+ .card{padding:clamp(13px,1.5vmin,22px);border-radius:clamp(18px,2.2vmin,24px);gap:clamp(8px,1.2vmin,13px)}
+ .ch h2,.ch h3{font-size:clamp(14px,1.5vmin,19px)}
+ .sub,.note,.desc p,.srow .t{font-size:clamp(12px,1.25vmin,15px);line-height:1.5}
+ .greet h1{font-size:clamp(25px,3.1vmin,32px)}
+ .eyebrow,.metric label,.hd{font-size:clamp(9.5px,1vmin,12px)}
+ /* il cerchio del recupero e il suo numero */
+ .readiness{grid-template-columns:auto minmax(0,1fr)}
+ .ring{width:clamp(64px,7.2vmin,78px);height:clamp(64px,7.2vmin,78px)}
+ .ring span{font-size:clamp(19px,2.6vmin,30px)}
+ .metric b,.tri b{font-size:clamp(18px,1.9vmin,24px)}
+ .big{font-size:clamp(30px,3.4vmin,38px)}
+ .timer .big{font-size:clamp(56px,6.8vmin,76px)}
+ /* la nuvoletta della Diva va a capo DENTRO la card, e il robot resta suo */
+ .herobox{min-height:clamp(140px,19vh,190px);gap:8px}
+ .bubble{flex:1 1 auto;min-width:0;max-width:none;align-self:flex-start}
+ .bot{width:clamp(96px,13vmin,150px)}
+ .btn{padding:clamp(11px,1.3vmin,16px) 14px;font-size:clamp(13px,1.3vmin,16px)}
+ .mo{padding:clamp(14px,2.4vmin,32px)}
  .mo .modal{max-width:min(560px,100%);margin:0 auto}
+ /* --- aree che non si sparpagliano: tetto di 720 px, contenuto centrato --- */
+ #schermo .srow{max-width:720px;width:100%;margin-left:auto;margin-right:auto}
+ #schermo .srow .t{flex:1 1 auto;min-width:0}
+ #schermo .srow .sig{flex:0 0 auto;grid-template-columns:repeat(5,minmax(0,34px));justify-content:start;justify-self:start}
+ #schermo .card>.sub,#schermo .card>.lr,#schermo .card>.note,#schermo .card .desc p{max-width:720px;width:100%}
  /* --- barra in basso: più bassa e con le voci più distanziate --- */
- .nav{height:56px;padding:4px clamp(10px,4vw,64px);gap:clamp(8px,2vmin,26px)}
- .nav div{font-size:clamp(9.5px,1.1vmin,12.5px);gap:3px}
- .nav svg{width:clamp(21px,2.3vmin,26px);height:clamp(21px,2.3vmin,26px)}
- .top{min-height:clamp(56px,7vmin,84px);padding:6px clamp(12px,2.4vmin,26px)}
+ .nav{height:56px;padding:4px clamp(10px,3vw,48px);gap:clamp(8px,1.6vmin,22px)}
+ .nav div{font-size:clamp(9.5px,1.05vmin,12px);gap:3px}
+ .nav svg{width:clamp(21px,2.1vmin,25px);height:clamp(21px,2.1vmin,25px)}
+ .top{min-height:clamp(56px,6.4vmin,76px);padding:6px clamp(12px,2vmin,22px)}
 }
-
 /* ===== splash di avvio (passo 57): quella del PC, a tutto schermo ===== */
 /* Il marchio usa Nunito Sans come sul PC, ma il file sta nel repo: nessuna
    richiesta di rete (la pagina vive da sola, anche senza campo). */
