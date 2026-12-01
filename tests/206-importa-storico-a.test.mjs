@@ -303,3 +303,26 @@ test("206.10 la card c'è, i testi sono veri, e il modulo pagina non scrive da s
   assert.ok(!/new Map|new Set/.test(comune), "guardia 02: niente Map/Set in comune/");
   assert.ok(!/firebase|firestore/i.test(comune), "il modulo comune non deve conoscere Firestore");
 });
+
+test("206.11 i gemelli legacy con nomi diversi cadono, le due sedute vere no", () => {
+  const base = { dateInput: "2026-05-16", sessionCode: "A", status: "completed" };
+  const ricca = Object.assign({}, base, {
+    id: "900001", total: 392.08, weight: "63",
+    exercises: [{ name: "Calf", completedSets: [{ kg: 65, reps: null }] }, { name: "Leg curl", completedSets: [{ kg: 55, reps: null }] }]
+  });
+  const povera = Object.assign({}, base, {
+    id: "alice-2026-05-16-A-1",
+    exercises: [{ name: "calf ", completedSets: [{ kg: 65, reps: null }] }, { name: "Leg_curl", completedSets: [{ kg: 55, reps: null }] }]
+  });
+  const esito = normalizzaElenco([ricca, povera]);
+  assert.equal(esito.pronte.length, 1, "la stessa seduta non entra due volte");
+  assert.equal(esito.pronte[0].documento.totalDurationSeconds, 392.08, "resta la versione con i numeri");
+
+  const altra = { dateInput: "2026-07-22", sessionCode: "B", id: "1784741186007", total: 475,
+    exercises: [{ name: "Panca", completedSets: [] }] };
+  const prima = { dateInput: "2026-07-22", sessionCode: "B", id: "1784741084786", total: 4317,
+    exercises: [{ name: "Panca", completedSets: [] }, { name: "Squat", completedSets: [] }, { name: "Remo", completedSets: [] }] };
+  const due = normalizzaElenco([prima, altra]);
+  assert.equal(due.pronte.length, 2, "due sedute vere lo stesso giorno restano due");
+  assert.deepEqual(due.pronte.map((v) => v.documento.id).sort(), ["a-2026-07-22-B", "a-2026-07-22-B-2"]);
+});

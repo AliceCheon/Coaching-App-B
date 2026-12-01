@@ -209,6 +209,47 @@ export function normalizzaElenco(sedute, opz) {
     pronte.push({ documento: documento, indice: indice, chiave: chiave });
   });
 
+  /* Passo 68b — i «gemelli legacy»: lo storico di A contiene la stessa seduta
+   * due volte (una versione numerica con i totali, una «alice-…» senza), con i
+   * nomi degli esercizi leggermente diversi: la chiave per nome non li vede e
+   * finirebbero nel Logbook come doppioni. Qui si riconosce il gemello: stessa
+   * data, stessa scheda, stesso numero di esercizi, e uno dei due senza durata
+   * e senza peso — si tiene quello completo. Due sedute diverse lo stesso
+   * giorno (7 esercizi contro 6) non si toccano. */
+  const perGiorno = Object.create(null);
+  const tenute = [];
+  let gemelliLegacy = 0;
+  pronte.forEach((voce) => {
+    const d = voce.documento;
+    const chiave = d.date + "|" + d.sessionCode;
+    const gruppo = perGiorno[chiave] || (perGiorno[chiave] = []);
+    gruppo.push(voce);
+  });
+  Object.keys(perGiorno).forEach((chiave) => {
+    const gruppo = perGiorno[chiave];
+    if (gruppo.length < 2) { tenute.push(gruppo[0]); return; }
+    const perEsercizi = Object.create(null);
+    gruppo.forEach((voce) => {
+      const n = (voce.documento.exercises || []).length;
+      const elenco = perEsercizi[n] || (perEsercizi[n] = []);
+      elenco.push(voce);
+    });
+    Object.keys(perEsercizi).forEach((n) => {
+      const elenco = perEsercizi[n];
+      if (elenco.length < 2) { tenute.push(elenco[0]); return; }
+      const pieno = elenco.filter((v) => v.documento.totalDurationSeconds != null || v.documento.weight != null);
+      const vuoto = elenco.filter((v) => v.documento.totalDurationSeconds == null && v.documento.weight == null);
+      if (pieno.length && vuoto.length) {
+        tenute.push(pieno[0]);
+        gemelliLegacy += elenco.length - 1;
+        return;
+      }
+      elenco.forEach((v) => tenute.push(v));
+    });
+  });
+  pronte.length = 0;
+  tenute.sort((a, b) => a.indice - b.indice).forEach((v) => pronte.push(v));
+
   const usati = Object.create(null);
   let collisioni = 0;
   pronte.forEach((voce) => {
@@ -228,6 +269,7 @@ export function normalizzaElenco(sedute, opz) {
     pronte: pronte,
     scarti: scarti,
     scartiDoppioni: scartiDoppioni,
+    gemelliLegacy: gemelliLegacy,
     gruppiDoppi: Object.keys(gruppi).map((k) => ({ chiave: k, quanti: gruppi[k] })),
     collisioni: collisioni
   };
