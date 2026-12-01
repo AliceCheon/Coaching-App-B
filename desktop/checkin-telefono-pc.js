@@ -81,7 +81,10 @@ export async function leggiDalTelefono(opz) {
   if (!scelto.uid) return { stato: "nessun-telefono", motivo: scelto.motivo, documenti: docs.length };
   const ck = ultimoCheckin(docs.filter((d) => d.dato && d.dato.uid === scelto.uid));
   if (!ck) return { stato: "vuoto", motivo: "questo telefono non ha ancora inviato check-in", uid: scelto.uid };
-  return { stato: "letto", checkin: ck, uid: scelto.uid, documenti: docs.length };
+  return { stato: "letto", checkin: ck, uid: scelto.uid, documenti: docs.length,
+    /* Passo 70: gli stessi documenti già letti, per la storia della Diva.
+     * Nessuna query in più, nessun accesso nuovo. */
+    elenco: docs.filter((d) => d.dato && d.dato.uid === scelto.uid) };
 }
 
 /* Pittura: due punti, una volta sola. */

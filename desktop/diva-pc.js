@@ -30,6 +30,18 @@ const CHIAVE_VISTI = "bd.diva.visti";
 /* ---------- dati già in pagina → snapshot della Diva ---------- */
 
 function seduteDaNumeri(numeri) {
+  /* Passo 70 — la storia vera: fino a 20 sedute dal PC. Se c'è, vince sul
+   * riassunto di `allenamento` (che porta solo l'ultima). */
+  const recenti = numeri && numeri.seduteRecenti;
+  if (Array.isArray(recenti) && recenti.length) {
+    return recenti
+      .map(function (s) {
+        return s && s.giorno
+          ? { giorno: s.giorno, data: s.giorno, codice: s.codice || "", volume: s.volume == null ? null : s.volume }
+          : null;
+      })
+      .filter(Boolean);
+  }
   const a = numeri && numeri.allenamento;
   if (!a) return [];
   if (Array.isArray(a)) return a;
@@ -39,14 +51,23 @@ function seduteDaNumeri(numeri) {
   return una && (una.data || una.giorno) ? [una] : [];
 }
 
-/** Lo snapshot della Diva a partire dai numeri pubblicati dal PC. */
-export function snapshotDaNumeri(numeri, adesso) {
+/** I check-in veri per la Diva: tutti quelli della storia, non solo l'ultimo. */
+export function checkinDaNumeri(numeri) {
   const n = numeri || {};
-  const out = { adesso: adesso || new Date(), checkin: [], sedute: seduteDaNumeri(n) };
+  const storico = Array.isArray(n.storicoCheckin) ? n.storicoCheckin : [];
+  if (storico.length) {
+    return storico.map(function (c) {
+      const v = (c && c.valori) || c || {};
+      return {
+        giorno: (c && (c.giorno || c.data)) || "",
+        valori: { energia: v.energia, sonno: v.sonno, doms: v.doms, stress: v.stress, fame: v.fame }
+      };
+    });
+  }
+  /* Senza storia resta il comportamento di prima: l'ultimo check-in, se c'è. */
   if (n.recupero) {
-    out.readiness = n.recupero.readiness != null ? n.recupero.readiness : n.recupero.energia;
-    out.checkin.push({
-      giorno: n.recupero.data || (n.oggi && n.oggi.iso),
+    return [{
+      giorno: n.recupero.data || (n.oggi && n.oggi.iso) || "",
       valori: {
         energia: n.recupero.energia,
         sonno: n.recupero.sonno,
@@ -54,7 +75,17 @@ export function snapshotDaNumeri(numeri, adesso) {
         stress: n.recupero.stress,
         fame: n.recupero.fame
       }
-    });
+    }];
+  }
+  return [];
+}
+
+/** Lo snapshot della Diva a partire dai numeri pubblicati dal PC. */
+export function snapshotDaNumeri(numeri, adesso) {
+  const n = numeri || {};
+  const out = { adesso: adesso || new Date(), checkin: checkinDaNumeri(n), sedute: seduteDaNumeri(n) };
+  if (n.recupero) {
+    out.readiness = n.recupero.readiness != null ? n.recupero.readiness : n.recupero.energia;
   }
   if (n.aderenza && typeof n.aderenza === "object") out.aderenza = n.aderenza;
   return out;

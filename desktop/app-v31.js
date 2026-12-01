@@ -979,6 +979,7 @@ export async function avvia(doc, win) {
         win.BD_SETTIMANA = {
           scheda: String(scelta.scheda.codice || ""),
           settimana: numero,
+          settimane: (settimanaBlocco && settimanaBlocco.totale) || null,
           esercizi: righePerSettimana(scelta.scheda, numero),
           sedute: sedutePulite.sedute,
           motivo: scelta.motivo

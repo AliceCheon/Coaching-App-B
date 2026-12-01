@@ -663,6 +663,14 @@ function applicaNumeri(n) {
   DATI.macro = n.macro || null;
   DATI.alimentazione = n.alimentazione || null;
   DATI.ciclo = n.ciclo || null;
+  /* Passo 70 — la scheda e la settimana pubblicate dal PC. Se i numeri non le
+     portano, DATI.allenamento resta quello del mockup: nessun valore inventato. */
+  const al = n.allenamento;
+  if (al) {
+    if (al.scheda) DATI.allenamento.scheda = String(al.scheda);
+    if (al.settimana != null && Number(al.settimana) > 0) DATI.allenamento.settimana = Number(al.settimana);
+    if (al.settimane != null && Number(al.settimane) > 0) DATI.allenamento.settimane = Number(al.settimane);
+  }
   if (n.allenamento && Array.isArray(n.allenamento.perScheda)) {
     n.allenamento.perScheda.forEach((x) => {
       const riga = DATI.progresso.filter((l) => l.codice === x.codice)[0];

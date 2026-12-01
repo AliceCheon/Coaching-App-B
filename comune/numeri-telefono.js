@@ -18,6 +18,9 @@ const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ot
 export const GIORNI_CHECKIN = 7;
 export const GIORNI_PESO = 30;
 export const GIORNI_SEDUTE = 28;
+/* Passo 70 — la storia che il PC manda alla Diva: 14 check-in e 20 sedute. */
+export const STORICO_CHECKIN = 14;
+export const SEDUTE_RECENTI = 20;
 
 export const MOTIVO = Object.freeze({
   atleta: "anagrafica non registrata sul PC",
@@ -136,6 +139,74 @@ export function volumeSeduta(s) {
 export function codiceSeduta(s) {
   const grezzo = pulito(s && (s.sessionCode || s.codice || s.sc || s.scheda));
   return grezzo ? grezzo.toUpperCase().replace(/^S(\d+)$/, "$1") : "";
+}
+
+/* In zona B la seduta è annidata: {id, dati:{…, session:{…}}}. Chi legge fa
+ * `dati.session || dati`; qui si fa lo stesso, così valgono entrambe le forme
+ * (piatta nei test, annidata in produzione). */
+export function corpoSeduta(s) {
+  if (!s || typeof s !== "object") return Object.create(null);
+  if (s.dati && typeof s.dati === "object") return s.dati.session || s.dati;
+  return s;
+}
+
+export function quandoSeduta(s) {
+  const c = corpoSeduta(s);
+  return istante(c.date || c.dateInput || c.data || c.giorno || c.inizio ||
+    (s && (s.data || s.giorno)));
+}
+
+/* Una riga della storia: giorno, codice della scheda, volume se le serie lo dicono. */
+export function rigaSeduta(s) {
+  const c = corpoSeduta(s);
+  const quando = quandoSeduta(s);
+  if (!quando) return null;
+  const v = volumeSeduta(c);
+  return {
+    giorno: isoGiorno(quando),
+    codice: codiceSeduta(c) || "—",
+    volume: v != null ? v : numero(c && c.volume)
+  };
+}
+
+/* Fino a 20 sedute, dalla più recente: la storia che serve alla Diva sul PC. */
+export function seduteRecentiDa(elenco, limite) {
+  const max = Number(limite) > 0 ? Math.round(Number(limite)) : SEDUTE_RECENTI;
+  return (Array.isArray(elenco) ? elenco : [])
+    .map(rigaSeduta)
+    .filter(Boolean)
+    .sort((a, b) => String(b.giorno).localeCompare(String(a.giorno)))
+    .slice(0, max);
+}
+
+/* Fino a 14 check-in, dal più recente, con i cinque segnali 1-5. Un valore
+ * fuori scala resta null e non si conta; un giorno doppio entra una volta. */
+export function storicoDaCheckin(elenco, limite) {
+  const max = Number(limite) > 0 ? Math.round(Number(limite)) : STORICO_CHECKIN;
+  const visti = Object.create(null);
+  const righe = [];
+  (Array.isArray(elenco) ? elenco : []).forEach((c) => {
+    const v = (c && c.valori) || c || {};
+    const giorno = c && (c.giorno || c.data);
+    const chiave = istante(giorno) ? isoGiorno(giorno) : pulito(giorno);
+    if (!chiave || visti[chiave]) return;
+    visti[chiave] = true;
+    const dentro = Object.create(null);
+    ["energia", "sonno", "doms", "stress", "fame"].forEach((k) => {
+      const n = numero(v[k]);
+      dentro[k] = n != null && n >= 1 && n <= 5 ? n : null;
+    });
+    righe.push({
+      giorno: chiave,
+      energia: dentro.energia,
+      sonno: dentro.sonno,
+      doms: dentro.doms,
+      stress: dentro.stress,
+      fame: dentro.fame
+    });
+  });
+  righe.sort((a, b) => String(b.giorno).localeCompare(String(a.giorno)));
+  return righe.slice(0, max);
 }
 
 /* --- progresso per esercizio: meglio / pari / peggiore ------------------- */
@@ -297,21 +368,28 @@ export function componiNumeri(fonti) {
     delete motivi.passi;
   }
 
-  /* allenamento: sedute delle ultime 4 settimane */
+  /* allenamento: sedute delle ultime 4 settimane + la settimana pubblicata.
+   * Passo 70 — la scheda e la settimana arrivano da window.BD_SETTIMANA (la
+   * pagina le ha già calcolate); le settimane sono quelle del blocco. Se la
+   * pagina non le passa, restano null e il telefono tiene la sua settimana. */
   const sedute = (Array.isArray(o.sedute) ? o.sedute : []).filter((s) => {
-    const g = giorniFa(s && (s.data || s.date || s.dateInput || s.inizio), adesso);
+    const g = giorniFa(quandoSeduta(s), adesso);
     return g != null && g >= 0 && g <= GIORNI_SEDUTE;
   });
-  if (sedute.length) {
+  const scheda = pulito(o.scheda || (o.allenamento && o.allenamento.scheda) || "");
+  const settimana = numero(o.settimana != null ? o.settimana : (o.allenamento && o.allenamento.settimana));
+  const settimane = numero(o.settimane != null ? o.settimane : (o.allenamento && o.allenamento.settimane));
+  if (sedute.length || scheda || settimana != null || settimane != null) {
     let volume = 0;
     let volumeNoto = false;
     const perScheda = Object.create(null);
     const codici = [];
     let ultima = null;
     sedute.forEach((s) => {
-      const v = volumeSeduta(s);
+      const corpo = corpoSeduta(s);
+      const v = volumeSeduta(corpo);
       if (v != null) { volume += v; volumeNoto = true; }
-      const codice = codiceSeduta(s) || "—";
+      const codice = codiceSeduta(corpo) || "—";
       if (!(codice in perScheda)) {
         perScheda[codice] = Object.create(null);
         perScheda[codice].sedute = 0;
@@ -320,18 +398,29 @@ export function componiNumeri(fonti) {
       }
       perScheda[codice].sedute += 1;
       if (v != null) perScheda[codice].volume += v;
-      const quando = istante(s.data || s.date || s.dateInput || s.inizio);
+      const quando = quandoSeduta(s);
       if (quando && (!ultima || quando.getTime() > ultima.getTime())) ultima = quando;
     });
     numeri.allenamento = {
       sedute: sedute.length,
       volume: volumeNoto ? Math.round(volume) : null,
       ultima: ultima ? { data: isoGiorno(ultima), breve: dataBreve(ultima) } : null,
-      settimane: 4,
+      scheda: scheda || null,
+      settimana: settimana != null && settimana > 0 ? Math.round(settimana) : null,
+      settimane: settimane != null && settimane > 0 ? Math.round(settimane) : null,
       perScheda: codici.map((c) => ({ codice: c, sedute: perScheda[c].sedute, volume: perScheda[c].volume || null }))
     };
-    delete motivi.sedute;
+    if (sedute.length) delete motivi.sedute;
   }
+
+  /* storicoCheckin e seduteRecenti: la storia per la Diva del PC (passo 70).
+   * Se il PC non le passa, restano due elenchi vuoti: chi legge sa che non c'è
+   * nulla e lo dice, invece di inventare. */
+  numeri.storicoCheckin = storicoDaCheckin(o.storicoCheckin, STORICO_CHECKIN);
+  numeri.seduteRecenti = seduteRecentiDa(
+    Array.isArray(o.seduteRecenti) ? o.seduteRecenti : o.sedute,
+    SEDUTE_RECENTI
+  );
 
   /* progresso: almeno 2 sedute per esercizio */
   const progresso = progressoEsercizi(o.sedute, adesso);

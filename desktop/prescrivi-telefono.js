@@ -17,6 +17,7 @@
 
 import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js";
 import { componiNumeri } from "../comune/numeri-telefono.js";
+import { storicoCheckin } from "../comune/checkin-telefono.js";
 import { leggiDalTelefono } from "./checkin-telefono-pc.js";
 
 const NOME_APP = "B";
@@ -47,17 +48,22 @@ export function datiPronti(dati, codice) {
   return { ok: true };
 }
 
-/* L'ultimo check-in del telefono, letto senza toccare l'accesso. Se non si
- * legge (sessione anonima, rete giù, nessun check-in) si prosegue lo stesso:
- * il campo recupero resterà null con il suo motivo. */
+/* Gli ultimi check-in del telefono, letti senza toccare l'accesso. La stessa
+ * lettura di prima porta già i documenti: da lì nasce la storia (passo 70).
+ * Se non si legge (sessione anonima, rete giù, nessun check-in) si prosegue lo
+ * stesso: il campo recupero resterà null con il suo motivo. */
 async function checkinDalTelefono(sdk, app, codice) {
   try {
     const auth = app && typeof app.auth === "function" ? app.auth() : null;
     const utente = auth && auth.currentUser ? auth.currentUser : null;
     const esito = await leggiDalTelefono({ sdk, utente, codice, sessioneDecisa: true });
-    return esito && esito.stato === "letto" ? esito.checkin : null;
+    if (!esito || esito.stato !== "letto") return { checkin: null, storico: [] };
+    return {
+      checkin: esito.checkin,
+      storico: storicoCheckin(esito.elenco || [], 14)
+    };
   } catch (e) {
-    return null;
+    return { checkin: null, storico: [] };
   }
 }
 
@@ -89,18 +95,30 @@ export async function pubblicaSettimana(opz) {
   const campo = sdk && sdk.firestore && sdk.firestore.FieldValue;
   doc.aggiornato = campo && typeof campo.serverTimestamp === "function" ? campo.serverTimestamp() : new Date();
 
-  /* Passo 65 — i numeri veri. L'ultimo check-in si legge qui (sola lettura);
-   * tutto il resto lo passa la pagina. Quello che non c'è resta null. */
-  const checkin = o.checkin || await checkinDalTelefono(sdk, app, codice);
+  /* Passo 65 — i numeri veri. L'ultimo check-in e la sua storia si leggono qui
+   * (sola lettura); tutto il resto lo passa la pagina. Quello che non c'è
+   * resta null, con il motivo. */
+  let checkin = o.checkin || null;
+  let storico = Array.isArray(o.storicoCheckin) ? o.storicoCheckin : [];
+  if (!checkin) {
+    const letto = await checkinDalTelefono(sdk, app, codice);
+    checkin = letto.checkin;
+    if (!storico.length) storico = letto.storico;
+  }
   const adesso = typeof o.adesso === "function" ? o.adesso() : (o.adesso || new Date());
   doc.numeri = componiNumeri({
     oggi: adesso,
     aggiornato: adesso,
     atleta: o.atleta || d.atleta || null,
     checkin: checkin,
+    storicoCheckin: storico,
     pesate: o.pesate || d.pesate || [],
     passi: o.passi || d.passi || [],
     sedute: o.sedute || d.sedute || [],
+    /* Passo 70 — la settimana pubblicata: la pagina la porta in BD_SETTIMANA. */
+    scheda: d.scheda,
+    settimana: d.settimana,
+    settimane: d.settimane,
     ciclo: o.ciclo || d.ciclo || null,
     macro: o.macro || d.macro || null,
     alimentazione: o.alimentazione || d.alimentazione || null

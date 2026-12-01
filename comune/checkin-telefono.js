@@ -110,6 +110,36 @@ export function ultimoCheckin(documenti) {
   return elenco[0];
 }
 
+/* Passo 70 — la storia dei check-in per la Diva del PC: fino a 14, dal più
+ * recente, con i cinque valori 1-5. Stessa regola di sempre: un valore fuori
+ * scala resta null, un giorno doppio entra una volta. */
+export const STORICO_MAX = 14;
+
+export function storicoCheckin(documenti, limite) {
+  const max = Number(limite) > 0 ? Math.round(Number(limite)) : STORICO_MAX;
+  const visti = Object.create(null);
+  const elenco = [];
+  (documenti || []).forEach((d) => {
+    const dato = d && d.dato ? d.dato : d;
+    const ck = leggiCheckin(dato);
+    if (!ck.esiste) return;
+    let giorno = ck.giorno || (d && d.id) || "";
+    if (!giorno && ck.quando) giorno = ck.quando.toISOString().slice(0, 10);
+    if (!giorno || visti[giorno]) return;
+    visti[giorno] = true;
+    elenco.push({
+      giorno: giorno,
+      energia: ck.valori.energia,
+      sonno: ck.valori.sonno,
+      doms: ck.valori.doms,
+      stress: ck.valori.stress,
+      fame: ck.valori.fame
+    });
+  });
+  elenco.sort((a, b) => String(b.giorno).localeCompare(String(a.giorno)));
+  return elenco.slice(0, max);
+}
+
 /* Quello che serve alle due card del PC: readiness è l'energia, sonno è il
  * sonno. Nessuna media pesata: due numeri dichiarati, non uno calcolato. */
 export function riepilogo(ck) {

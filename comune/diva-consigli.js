@@ -77,11 +77,14 @@ function seduteOrdinate(elenco) {
     .map(function (s) {
       const quando = istante(s && (s.data || s.giorno || s.quando));
       if (!quando) return null;
+      const volume = volumeDi(s);
       return {
         quando: quando,
         distretto: String((s && (s.distretto || s.gruppo || s.zona)) || "").trim(),
         esercizi: Array.isArray(s && s.esercizi) ? s.esercizi : [],
-        volume: volumeDi(s)
+        /* Passo 70: la storia del PC porta il volume già calcolato, senza le
+         * serie. Se le serie ci sono vince il conto fatto qui. */
+        volume: volume != null ? volume : numero(s && s.volume)
       };
     })
     .filter(Boolean)
