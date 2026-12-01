@@ -1,0 +1,213 @@
+/* Barbell Diva B — il check-in che arriva dal telefono (passo 60).
+ *
+ * Questo modulo LEGGE e PITTA, non scrive: la scrittura vive in mobile/sync.js,
+ * l'unico file del telefono che tocca il cloud (tests/02 lo sa). Qui stanno le
+ * funzioni pure che servono a tre lati:
+ *   - il telefono, che mostra il suo codice corto (i primi 8 caratteri dello uid);
+ *   - il PC, che risolve quel codice, prende il check-in più recente e riempie
+ *     la card del recupero e la riga di Salute e recupero;
+ *   - le prove, che chiamano le stesse funzioni senza browser vero.
+ *
+ * Nessun numero inventato: se il documento non c'è, o i valori non sono 1-5,
+ * lo stato è «non registrato» e chi pitta lascia i trattini dove sono.
+ */
+
+export const CHIAVE_CODICE = "bd-b.v1.codiceTelefono";
+export const COLLEZIONE = "checkins";
+export const CAMPI = Object.freeze(["energia", "sonno", "doms", "stress", "fame"]);
+export const NOMI = Object.freeze({ energia: "Energia", sonno: "Sonno", doms: "DOMS", stress: "Stress", fame: "Fame" });
+
+/* I primi 8 caratteri dello uid anonimo: è il codice che si incolla sul PC. */
+export function codiceCorto(uid) {
+  const s = String(uid == null ? "" : uid).trim();
+  return s.slice(0, 8);
+}
+
+/* Dal codice allo uid vero, confrontando i primi 8 caratteri degli uid presenti.
+ * Otto caratteri bastano quasi sempre; se due telefoni condividono il prefisso
+ * il codice è ambiguo e lo si dice, invece di sceglierne uno a caso. Con più di
+ * 8 caratteri si pretende lo uid intero. */
+export function uidDaCodice(elenco, codice) {
+  const c = String(codice == null ? "" : codice).trim().toLowerCase();
+  const uid = (elenco || []).map((u) => String(u == null ? "" : u).trim()).filter(Boolean);
+  if (!c) return { uid: null, motivo: "nessun codice incollato" };
+  if (c.length < 8) return { uid: null, motivo: "il codice ha meno di 8 caratteri" };
+  if (c.length > 8) {
+    const esatto = uid.filter((u) => u.toLowerCase() === c)[0];
+    return esatto ? { uid: esatto, motivo: null } : { uid: null, motivo: "nessun telefono con questo identificativo" };
+  }
+  const trovati = uid.filter((u) => u.toLowerCase().indexOf(c) === 0);
+  if (trovati.length === 1) return { uid: trovati[0], motivo: null };
+  if (!trovati.length) return { uid: null, motivo: "nessun check-in dal telefono con questo codice" };
+  return { uid: null, motivo: "il codice è troppo corto per " + trovati.length + " telefoni: incolla lo uid intero", ambiguo: true };
+}
+
+/* Il campo `aggiornato` arriva dal server: Timestamp di Firestore, secondi
+ * grezzi, stringa ISO o Date. Qui diventa un Date, o null se non si legge. */
+export function istanteDi(v) {
+  if (v == null || v === "") return null;
+  if (v instanceof Date) return isNaN(v.getTime()) ? null : v;
+  if (typeof v.toDate === "function") {
+    try {
+      const d = v.toDate();
+      return d instanceof Date && !isNaN(d.getTime()) ? d : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  if (typeof v === "object") {
+    if (typeof v.seconds === "number") return new Date(v.seconds * 1000);
+    if (typeof v._seconds === "number") return new Date(v._seconds * 1000);
+  }
+  const d = new Date(v);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+/* Un documento della collezione checkins diventa uno stato leggibile. Un valore
+ * fuori dalla scala 1-5 non è «quasi giusto»: resta null e non si conta. */
+export function leggiCheckin(dato) {
+  if (!dato || typeof dato !== "object") return { esiste: false, motivo: "nessun check-in", valori: {}, registrate: 0 };
+  const valori = {};
+  let registrate = 0;
+  CAMPI.forEach((k) => {
+    const n = Number(dato[k]);
+    if (Number.isInteger(n) && n >= 1 && n <= 5) {
+      valori[k] = n;
+      registrate += 1;
+    } else {
+      valori[k] = null;
+    }
+  });
+  if (!registrate) return { esiste: false, motivo: "il documento non ha valori 1-5", valori, registrate: 0 };
+  return {
+    esiste: true,
+    giorno: String(dato.data || dato.giorno || ""),
+    uid: String(dato.uid || ""),
+    valori,
+    registrate,
+    quando: istanteDi(dato.aggiornato)
+  };
+}
+
+/* Il check-in più recente: prima l'ora di scrittura, poi la data del giorno. */
+export function ultimoCheckin(documenti) {
+  const elenco = (documenti || [])
+    .map((d) => {
+      const dato = d && d.dato ? d.dato : d;
+      const ck = leggiCheckin(dato);
+      if (!ck.esiste) return null;
+      if (!ck.giorno && d && d.id) ck.giorno = String(d.id);
+      return ck;
+    })
+    .filter(Boolean);
+  if (!elenco.length) return null;
+  elenco.sort((a, b) => {
+    const ta = a.quando ? a.quando.getTime() : -Infinity;
+    const tb = b.quando ? b.quando.getTime() : -Infinity;
+    if (ta !== tb) return tb - ta;
+    return String(b.giorno).localeCompare(String(a.giorno));
+  });
+  return elenco[0];
+}
+
+/* Quello che serve alle due card del PC: readiness è l'energia, sonno è il
+ * sonno. Nessuna media pesata: due numeri dichiarati, non uno calcolato. */
+export function riepilogo(ck) {
+  if (!ck || !ck.esiste) return null;
+  return {
+    readiness: ck.valori.energia,
+    sonno: ck.valori.sonno,
+    valori: Object.assign({}, ck.valori),
+    giorno: ck.giorno,
+    quando: ck.quando
+  };
+}
+
+const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+function due(n) {
+  return (n < 10 ? "0" : "") + n;
+}
+export function oraBreve(d) {
+  return due(d.getHours()) + ":" + due(d.getMinutes());
+}
+
+/* «oggi 14:32», «ieri 09:10», «27 nov 18:20». Sempre ora locale del PC. */
+export function etichettaQuando(istante, adesso) {
+  const d = istante instanceof Date && !isNaN(istante.getTime()) ? istante : null;
+  if (!d) return "ora non registrata";
+  const ora = adesso instanceof Date ? adesso : new Date();
+  const stessoGiorno = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  if (stessoGiorno(d, ora)) return "oggi " + oraBreve(d);
+  const ieri = new Date(ora.getFullYear(), ora.getMonth(), ora.getDate() - 1);
+  if (stessoGiorno(d, ieri)) return "ieri " + oraBreve(d);
+  return d.getDate() + " " + MESI[d.getMonth()] + " " + oraBreve(d);
+}
+
+/* --- pittura della Dashboard: card del recupero ------------------------- */
+/* readiness = energia del check-in; sonno = sonno. I trattini restano tali se
+ * il check-in non è arrivato: questa funzione si chiama solo con un check-in
+ * vero, e chi non ce l'ha non la chiama. */
+export function pittaRecupero(doc, ck, adesso) {
+  if (!doc || !ck || !ck.esiste) return { pittato: false, motivo: "nessun check-in" };
+  const v = ck.valori;
+  const energia = v.energia;
+  const quando = etichettaQuando(ck.quando, adesso);
+
+  const num = doc.querySelector(".ck-gauge-num");
+  if (num) num.textContent = String(energia);
+  const anello = doc.querySelector(".ck-anello-valore");
+  if (anello) {
+    const giro = 2 * Math.PI * 34;
+    anello.setAttribute("stroke-dasharray", ((giro * energia) / 5).toFixed(1) + " " + giro.toFixed(1));
+    anello.classList.toggle("ok", energia >= 4);
+  }
+  const b = doc.querySelector(".ck-ready-testa h3 b");
+  if (b) b.textContent = energia + "/5";
+  const pill = doc.querySelector(".ck-ready .ck-ok");
+  if (pill) {
+    pill.innerHTML = "<i></i>CHECK-IN DAL TELEFONO · <em>" + quando + "</em>";
+  }
+  const frase = doc.querySelector(".ck-ready .ck-frase");
+  if (frase) {
+    frase.textContent = "Dal telefono, " + quando + ": energia " + energia + "/5 (readiness) · sonno " + v.sonno +
+      "/5. Gli altri tre segnali sono nella card di Salute e recupero.";
+  }
+  Array.prototype.forEach.call(doc.querySelectorAll(".ck-ready .ck-chip"), (ch) => {
+    const em = ch.querySelector("em");
+    const val = ch.querySelector("b");
+    if (!em || !val) return;
+    const chiave = String(em.textContent || "").trim().toLowerCase();
+    if (v[chiave] != null) val.textContent = v[chiave] + "/5";
+  });
+  return { pittato: true, readiness: energia, sonno: v.sonno, quando };
+}
+
+/* --- pittura di Salute e recupero: la riga e le cinque barre ------------ */
+export function pittaSalute(doc, ck, adesso) {
+  if (!doc || !ck || !ck.esiste) return { pittato: false, motivo: "nessun check-in" };
+  const quando = etichettaQuando(ck.quando, adesso);
+  const riga = doc.querySelector("[data-sr-telefono]");
+  if (riga) riga.textContent = "Check-in dal telefono: " + quando;
+  const chi = doc.querySelector("[data-sr-ck]");
+  if (chi) chi.textContent = "check-in dal telefono · " + quando;
+  CAMPI.forEach((k) => {
+    const val = ck.valori[k];
+    const m = doc.querySelector('[data-sr-m="' + k + '"]');
+    if (m) {
+      const bb = m.querySelector("b");
+      const barra = m.querySelector(".sr-bar i");
+      if (bb) bb.textContent = String(val);
+      if (barra) barra.setAttribute("style", "width:" + val * 20 + "%");
+    }
+    /* nella griglia «Indici» il sonno si chiama sleep */
+    const chiaveGriglia = k === "sonno" ? "sleep" : k;
+    const x = doc.querySelector('[data-sr-i="' + chiaveGriglia + '"]');
+    if (x) {
+      const xb = x.querySelector("b");
+      const xi = x.querySelector("i");
+      if (xb) xb.textContent = String(val);
+      if (xi) xi.textContent = "check-in dal telefono · scala 1-5";
+    }
+  });
+  return { pittato: true, quando };
+}

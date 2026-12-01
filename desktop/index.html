@@ -1796,7 +1796,7 @@ document.addEventListener('DOMContentLoaded',function(){
               <circle cx="48" cy="48" r="34" class="ck-anello-sfondo"></circle>
               <circle cx="48" cy="48" r="34" class="ck-anello-valore ok"
                 stroke-dasharray="153.8 213.6" transform="rotate(-90 48 48)"></circle>
-              <text x="48" y="52" text-anchor="middle" \1&mdash;\2/text>
+              <text x="48" y="52" text-anchor="middle" class="ck-gauge-num">&mdash;</text>
                           <text x="48" y="52" text-anchor="middle" class="ck-gauge-num">&mdash;</text>
             </svg>
             <span class="ck-gauge-lab">Readiness</span>
@@ -2168,6 +2168,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="sr-m" data-sr-m="stress"><span>Stress</span><b>—</b><div class="sr-bar"><i style="width:0%"></i></div></div>
     <div class="sr-m" data-sr-m="hunger"><span>Fame</span><b>—</b><div class="sr-bar"><i style="width:0%"></i></div></div>
    </div>
+   <p class="sr-legend" style="margin:10px 0 0" data-sr-telefono>Check-in dal telefono: non ancora collegato — il codice si incolla in Impostazioni › Dati dal telefono.</p>
    <p class="sr-legend" style="margin:10px 0 0" data-sr-ck-frase>Il check-in di oggi non &egrave; arrivato: arriva dal telefono.</p>
   </div>
 
@@ -4298,6 +4299,14 @@ tr.riga.custom td.nm b,tr.riga.custom td{border-left:2px solid #FF4FA3}
       <div class="st-act"><button class="prim" id="st-verifica" type="button">Verifica connessione</button>
         <button id="st-esporta" type="button">Esporta modifiche</button></div>
       <p class="st-nota" id="st-esporta-nota" role="status" hidden></p>
+    </div>
+    <div class="st-card"><h3>Dati dal telefono</h3>
+      <p>Il check-in di oggi arriva dal telefono. Incolla qui il codice che leggi sul telefono, in Altro › Dati sul PC: i primi 8 caratteri dello uid anonimo.</p>
+      <div class="st-row"><span>Codice del telefono</span><b id="st-telefono-codice">non incollato</b></div>
+      <input id="st-telefono-campo" type="text" autocomplete="off" spellcheck="false" placeholder="es. ab12cd34" aria-label="Codice del telefono" style="width:100%;box-sizing:border-box;margin:8px 0;padding:9px 11px;border-radius:10px;border:1px solid var(--linea);background:var(--surface2);color:var(--testo);font-family:'JetBrains Mono',monospace;font-size:12px">
+      <div class="st-act"><button class="prim" id="st-telefono-salva" type="button">Salva il codice e leggi</button></div>
+      <p class="st-nota" id="st-telefono-nota" role="status">Nessun codice: il check-in del telefono non si legge finché non lo incolli.</p>
+      <p>Il codice resta su questo PC (localStorage): nessuna scrittura sul cloud, il PC continua a leggere soltanto.</p>
     </div>
     <div class="st-card"><h3>Aspetto</h3>
       <p>Scegli come ti fa stare meglio. La lampadina in alto fa la stessa cosa.</p>
@@ -11570,7 +11579,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b1.10-passo59-esterno-pieno"></script>
+<script src="../app-config-b.js?v=b1.11-passo60-checkin-al-pc"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -11903,7 +11912,8 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./app-v31.js?v=b1.10-passo59-esterno-pieno"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b1.11-passo60-checkin-al-pc"></script>
+<script type="module" src="./app-v31.js?v=b1.11-passo60-checkin-al-pc"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 </body>
 </html>

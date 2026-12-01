@@ -408,6 +408,15 @@ body{min-height:0;padding:0;display:block;overflow:hidden}
      (barra in basso compresa). Sparisce da sola quando la schermata è pronta. -->
 <div id="premiumSplash" role="status" aria-live="polite"><div class="premium-splash-card"><div class="premium-monogram" aria-hidden="true">BD</div><h2>BARBELL DIVA</h2><p>Lift. Slay. Repeat.</p><small>Loading your empire…</small><div class="premium-loader" aria-hidden="true"></div></div></div>
 <script src="../app-config-b.js"></script>
-<script type="module" src="./telefono.js"></script>
+<!-- Passo 60: l'SDK compat che il PC usa già. La sessione è anonima e resta
+     sul telefono (setPersistence local): niente OAuth Google nella WebView. -->
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script src="./telefono.js"></script>
+<script type="module" src="./sync.js"></script>
 </body>
 </html>

@@ -20,6 +20,11 @@ import { dirname, join } from "node:path";
 
 const radice = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MODULO_SCRITTURA = join(radice, "comune", "scritture-b.js");
+/* Passo 60: il check-in del telefono vive in mobile/sync.js. L'app del PC
+ * resta in sola lettura; il telefono scrive solo `checkins`, e lo controlla
+ * tests/198. Due esenzioni dichiarate: qui si dice chi può scrivere. */
+const MODULO_TELEFONO = join(radice, "mobile", "sync.js");
+const MODULI_CHE_SCRIVONO = [MODULO_SCRITTURA, MODULO_TELEFONO];
 
 function fileSorgente(dir = radice, elenco = []) {
   for (const nome of readdirSync(dir)) {
@@ -56,8 +61,9 @@ const SEMPRE_VIETATI = [
 test("nessun sorgente di B contiene chiamate di scrittura o forzature", () => {
   const violazioni = [];
   for (const file of fileSorgente()) {
-    const testo = readFileSync(file, "utf8");
-    const elenco = file === MODULO_SCRITTURA ? SEMPRE_VIETATI : VIETATI.concat(SEMPRE_VIETATI);
+    /* classList.add è DOM, non Firestore: si toglie prima di guardare. */
+    const testo = readFileSync(file, "utf8").split("classList.add(").join("");
+    const elenco = MODULI_CHE_SCRIVONO.indexOf(file) >= 0 ? SEMPRE_VIETATI : VIETATI.concat(SEMPRE_VIETATI);
     for (const v of elenco) {
       if (v.regex.test(testo)) violazioni.push(file + " \u2192 " + v.nome);
     }
@@ -65,9 +71,12 @@ test("nessun sorgente di B contiene chiamate di scrittura o forzature", () => {
   assert.deepEqual(violazioni, [], "violazioni della sola lettura:\n" + violazioni.join("\n"));
 });
 
-test("l'esenzione vale per un solo modulo e quel modulo esiste", () => {
-  assert.ok(existsSync(MODULO_SCRITTURA), "l'esenzione punta a un file che non c'e'");
+test("l'esenzione vale per i moduli dichiarati e quei moduli esistono", () => {
+  MODULI_CHE_SCRIVONO.forEach((m) => assert.ok(existsSync(m), "l'esenzione punta a un file che non c'e': " + m));
   const verbi = VIETATI.filter((v) => !/ascoltatore/.test(v.nome));
-  const conScritture = fileSorgente().filter((file) => verbi.some((v) => v.regex.test(readFileSync(file, "utf8"))));
-  assert.deepEqual(conScritture, [MODULO_SCRITTURA], "piu' di un file scrive: " + conScritture.join(", "));
+  const conScritture = fileSorgente().filter((file) => {
+    const testo = readFileSync(file, "utf8").split("classList.add(").join("");
+    return verbi.some((v) => v.regex.test(testo));
+  });
+  assert.deepEqual(conScritture.slice().sort(), MODULI_CHE_SCRIVONO.slice().sort(), "scrive un file non dichiarato: " + conScritture.join(", "));
 });

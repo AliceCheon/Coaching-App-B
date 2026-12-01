@@ -1,0 +1,259 @@
+/* Barbell Diva B — il telefono scrive i check-in (passo 60).
+ *
+ * È l'UNICO file fuori dalla zona B che tocca il cloud in scrittura, e sta in
+ * mobile/ apposta: l'app del PC è in sola lettura per scelta (comune/firebase-client.js)
+ * e tests/02 lo pretende. Qui dentro:
+ *   - la sessione anonima (signInAnonymously, persistenza locale: si fa una volta);
+ *   - la scrittura di `checkins/{YYYY-MM-DD}` con merge, così rifare il check-in
+ *     aggiorna la stessa riga invece di crearne una seconda;
+ *   - la colla della schermata: il tasto spento finché i cinque segnali non ci
+ *     sono, lo stato di attesa, l'esito vero e l'errore vero.
+ *
+ * Niente OAuth: Google blocca l'accesso dentro la WebView, e un account anonimo
+ * basta per la regola «scrive solo chi è autenticato».
+ */
+
+import { CAMPI, codiceCorto } from "../comune/checkin-telefono.js";
+
+export const NOME_APP = "B";
+export const COLLEZIONE = "checkins";
+
+/* La data del giorno nel fuso del telefono: è l'id del documento. */
+export function giornoLocale(d) {
+  const x = d instanceof Date ? d : new Date();
+  const due = (n) => (n < 10 ? "0" : "") + n;
+  return x.getFullYear() + "-" + due(x.getMonth() + 1) + "-" + due(x.getDate());
+}
+
+/* I cinque cursori accesi nella card: {energia: 4, sonno: 3, …}. Un cursore
+ * spento resta null: non diventa un 3 «così, tanto per». */
+export function valoriDaSchermo(doc) {
+  const out = {};
+  CAMPI.forEach((k) => {
+    const acceso = doc ? doc.querySelector('[data-sig="' + k + '"] .on') : null;
+    const n = acceso ? Number(String(acceso.textContent).trim()) : NaN;
+    out[k] = Number.isInteger(n) && n >= 1 && n <= 5 ? n : null;
+  });
+  return out;
+}
+
+export function completo(valori) {
+  const v = valori || {};
+  return CAMPI.every((k) => Number.isInteger(v[k]) && v[k] >= 1 && v[k] <= 5);
+}
+
+/* Una sola connessione per sessione: app "B" (stesso nome del PC, stessa
+ * configurazione), persistenza locale, account anonimo se non c'è già. */
+let collegamento = null;
+let inCorsoCollegamento = null;
+
+export function collega(sdk, config) {
+  if (!sdk || typeof sdk.initializeApp !== "function") return Promise.reject(new Error("SDK Firebase non caricato nella pagina"));
+  if (!config || !config.firebase) return Promise.reject(new Error("configurazione Firebase mancante"));
+  if (collegamento) return Promise.resolve(collegamento);
+  if (inCorsoCollegamento) return inCorsoCollegamento;
+
+  let app;
+  const gia = (sdk.apps || []).filter((a) => a && a.name === NOME_APP)[0];
+  try {
+    app = gia || sdk.initializeApp(config.firebase, NOME_APP);
+  } catch (e) {
+    return Promise.reject(new Error("Firebase non parte: " + ((e && e.message) || e)));
+  }
+  const auth = app.auth();
+  const db = app.firestore();
+
+  inCorsoCollegamento = Promise.resolve()
+    .then(() => (typeof auth.setPersistence === "function" ? auth.setPersistence("local").catch(() => null) : null))
+    .then(() => (auth.currentUser ? auth.currentUser : auth.signInAnonymously().then((r) => (r && r.user) || auth.currentUser)))
+    .then((u) => {
+      if (!u || !u.uid) throw new Error("la sessione anonima non si è aperta");
+      collegamento = { app, auth, db, uid: u.uid };
+      return collegamento;
+    })
+    .catch((e) => {
+      inCorsoCollegamento = null;
+      throw e;
+    });
+  return inCorsoCollegamento;
+}
+
+/* Per le prove e per un eventuale nuovo accesso. */
+export function dimentica() {
+  collegamento = null;
+  inCorsoCollegamento = null;
+}
+
+/* set(..., { merge: true }) su checkins/{giorno}: cinque valori 1-5, la data,
+ * l'ora del server e lo uid. Rifare il check-in aggiorna la stessa riga. */
+export async function salvaCheckin(opz) {
+  const o = opz || {};
+  const valori = o.valori || {};
+  const mancanti = CAMPI.filter((k) => !(Number.isInteger(valori[k]) && valori[k] >= 1 && valori[k] <= 5));
+  if (mancanti.length) throw new Error("servono cinque valori 1-5: mancano " + mancanti.join(", "));
+  const giorno = String(o.giorno || "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(giorno)) throw new Error("giorno non valido");
+  if (!o.db || !o.uid) throw new Error("connessione al cloud non pronta");
+
+  const campo = o.sdk && o.sdk.firestore && o.sdk.firestore.FieldValue;
+  const aggiornato = campo && typeof campo.serverTimestamp === "function" ? campo.serverTimestamp() : new Date();
+
+  const riga = {
+    data: giorno,
+    energia: valori.energia,
+    sonno: valori.sonno,
+    doms: valori.doms,
+    stress: valori.stress,
+    fame: valori.fame,
+    aggiornato,
+    uid: o.uid
+  };
+  await o.db.collection(COLLEZIONE).doc(giorno).set(riga, { merge: true });
+  return riga;
+}
+
+/* La colla della schermata: un controllore per la card del check-in di oggi. */
+export function creaCheckin(opz) {
+  const o = opz || {};
+  const doc = o.documento || o.document;
+  const sdk = o.sdk;
+  const config = o.config;
+  const adesso = typeof o.adesso === "function" ? o.adesso : () => new Date();
+
+  const stato = { inCorso: false, esito: null, errore: null, giorno: null, uid: "" };
+  const bottone = () => doc.querySelector("[data-checkin-salva]");
+  const nota = () => doc.querySelector("[data-checkin-stato]");
+  const barra = () => doc.querySelector("[data-checkin-barra]");
+
+  function valori() {
+    return valoriDaSchermo(doc);
+  }
+
+  function aggiorna() {
+    const v = valori();
+    const quanti = CAMPI.filter((k) => v[k] != null).length;
+    const b = barra();
+    if (b) b.setAttribute("style", "width:" + Math.round((quanti / CAMPI.length) * 100) + "%");
+    const t = bottone();
+    if (t && !stato.inCorso) {
+      t.disabled = quanti < CAMPI.length;
+      t.setAttribute("aria-disabled", t.disabled ? "true" : "false");
+    }
+    const n = nota();
+    if (n && !stato.inCorso && !stato.esito) {
+      n.textContent = quanti < CAMPI.length
+        ? "Tocca i cinque segnali (" + quanti + " su 5), poi salva: il check-in arriva al PC."
+        : "Cinque segnali pronti: salva e il PC lo legge.";
+    }
+    return v;
+  }
+
+  async function invia() {
+    if (stato.inCorso) return { ok: false, motivo: "in corso" };
+    const v = valori();
+    const mancanti = CAMPI.filter((k) => v[k] == null);
+    const t = bottone();
+    const n = nota();
+    if (mancanti.length) {
+      const testo = "Mancano " + mancanti.length + " segnali: " + mancanti.join(", ") + ". Niente invio finché non ci sono tutti e cinque.";
+      aggiorna();
+      const n2 = nota();
+      if (n2) n2.textContent = testo;
+      return { ok: false, motivo: "mancanti" };
+    }
+    stato.inCorso = true;
+    stato.esito = null;
+    if (t) {
+      t.disabled = true;
+      t.textContent = "⏳ Salvo…";
+    }
+    if (n) n.textContent = "Sto scrivendo nel cloud…";
+    try {
+      const c = await collega(sdk, config);
+      stato.uid = c.uid;
+      const giorno = giornoLocale(adesso());
+      await salvaCheckin({ sdk, db: c.db, uid: c.uid, valori: v, giorno });
+      stato.inCorso = false;
+      stato.esito = "salvato";
+      stato.errore = null;
+      stato.giorno = giorno;
+      if (t) {
+        t.disabled = false;
+        t.textContent = "✓ Salvato · arriva al PC";
+      }
+      if (n) n.textContent = "Check-in di " + giorno + " salvato nel cloud. Il PC lo legge appena apri la Dashboard.";
+      return { ok: true, giorno, uid: c.uid };
+    } catch (e) {
+      stato.inCorso = false;
+      stato.esito = "errore";
+      stato.errore = e;
+      const msg = (e && (e.message || e.code)) || "errore sconosciuto";
+      if (t) {
+        t.disabled = false;
+        t.textContent = "💾 Salva il check-in di oggi";
+      }
+      if (n) n.textContent = "Non salvato: " + msg;
+      return { ok: false, motivo: msg };
+    }
+  }
+
+  function codice() {
+    if (collegamento && collegamento.uid) return codiceCorto(collegamento.uid);
+    return stato.uid ? codiceCorto(stato.uid) : "";
+  }
+
+  return { aggiorna, invia, valori, stato, codice };
+}
+
+/* --- presa unica per la pagina del telefono (telefono.js non importa) --- */
+let corrente = null;
+
+export function monta(opz) {
+  const o = opz || {};
+  const doc = o.documento || (typeof globalThis !== "undefined" ? globalThis.document : null);
+  if (!doc) return null;
+  const card = doc.querySelector("[data-checkin-salva]");
+  const codiceNodo = doc.querySelector("[data-codice-telefono]");
+  if (!card && !codiceNodo) {
+    corrente = null;
+    return null;
+  }
+  if (card) {
+    corrente = creaCheckin({ documento: doc, sdk: o.sdk, config: o.config, adesso: o.adesso });
+    corrente.aggiorna();
+  } else {
+    corrente = null;
+  }
+  if (codiceNodo) {
+    codiceNodo.textContent = "…";
+    collega(o.sdk, o.config)
+      .then((c) => {
+        codiceNodo.textContent = codiceCorto(c.uid);
+        const n = doc.querySelector("[data-codice-nota]");
+        if (n) n.textContent = "Codice del telefono · incollalo nel PC, in Impostazioni › Dati dal telefono.";
+      })
+      .catch((e) => {
+        codiceNodo.textContent = "non disponibile";
+        const n = doc.querySelector("[data-codice-nota]");
+        if (n) n.textContent = "Non riesco a leggere il codice: " + ((e && e.message) || e);
+      });
+  }
+  return corrente;
+}
+
+export function invia() {
+  return corrente ? corrente.invia() : Promise.resolve({ ok: false, motivo: "nessun check-in in questa schermata" });
+}
+
+export function aggiorna() {
+  return corrente ? corrente.aggiorna() : null;
+}
+
+if (typeof globalThis !== "undefined") {
+  globalThis.BD_SYNC = { monta, invia, aggiorna, collega, salvaCheckin, giornoLocale, valoriDaSchermo, completo };
+  /* auto-aggancio: il modulo gira dopo il primo disegno della schermata,
+   * quindi la card del check-in va presa qui la prima volta. */
+  if (globalThis.document && globalThis.document.querySelector("[data-checkin-salva]")) {
+    try { monta({ documento: globalThis.document, sdk: globalThis.firebase, config: globalThis.BD_B }); } catch (e) { /* resta com'è */ }
+  }
+}
