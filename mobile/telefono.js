@@ -24,6 +24,8 @@ const DATI = {
   esempio: true,
   aggiornato: null,
   motivi: null,
+  /* perché non ho letto i numeri: la fascia lo dice invece di zittirsi */
+  motivoLettura: null,
 
   /* chi sei — Dashboard in alto e «I miei dati» */
   atleta: { nome: "Alice", sesso: "Donna", eta: 31, altezza_cm: 170, peso_kg: 63.9 },
@@ -40,7 +42,10 @@ const DATI = {
     adattamento: 59,
     stress: 66,
     sostenibilita: 44,
-    oreSonno: "7,5"
+    oreSonno: "7,5",
+    doms: "—",
+    fame: "—",
+    sottotitolo: "valori d'esempio"
   },
 
   /* check-in di oggi: i cinque segnali 1-5 (nessuno toccato all'apertura) */
@@ -569,7 +574,10 @@ function breve(iso) {
 }
 function fascia() {
   if (!DATI.esempio) return "";
-  return '<div class="card" data-fascia-esempio style="border-color:#ffb45466;background:#ffb4541a"><div class="sub" style="color:#ffb454"><b>dati d’esempio</b> — pubblica dal PC per vedere i tuoi</div></div>';
+  /* Se il telefono sa perché non ha letto, lo dice: «pubblica dal PC» da solo
+     mandava Alice a premere un tasto già premuto. */
+  const perche = DATI.motivoLettura ? " — " + DATI.motivoLettura : " — pubblica dal PC per vedere i tuoi";
+  return '<div class="card" data-fascia-esempio style="border-color:#ffb45466;background:#ffb4541a"><div class="sub" style="color:#ffb454"><b>dati d’esempio</b>' + perche + "</div></div>";
 }
 function rigaAggiornato() {
   if (DATI.esempio) return "";
@@ -671,11 +679,35 @@ function caricaNumeri() {
     if (P && typeof P.caricaNumeri === "function") {
       clearInterval(prova);
       P.caricaNumeri({ sdk: window.firebase, config: window.BD_B, finestra: window })
-        .then((n) => { if (n && applicaNumeri(n)) vai(vista, false); })
-        .catch(() => null);
+        .then((esito) => {
+          /* Forma nuova: { stato, motivo, numeri }. Forma vecchia (per non
+             rompere niente): direttamente i numeri. */
+          const n = esito && esito.numeri ? esito.numeri : esito;
+          const letto = n && typeof n === "object" && applicaNumeri(n);
+          if (!letto) {
+            const stato = esito && esito.stato;
+            DATI.motivoLettura = (esito && esito.motivo)
+              || (stato === "vuoto" ? "il PC non ha ancora pubblicato" : "non leggo dal PC");
+            vai(vista, false);
+          } else {
+            vai(vista, false);
+          }
+        })
+        .catch(() => { DATI.motivoLettura = "lettura non riuscita: riprova tra poco"; vai(vista, false); });
     } else if (giri > 50) clearInterval(prova);
   }, 100);
 }
+
+/* La data in alto è sempre quella vera del telefono: il «31 ott» del mockup
+ * restava anche quando i numeri non erano ancora arrivati, e sembrava rotto. */
+(function dataVera() {
+  try {
+    const d = new Date();
+    const giorni = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"];
+    const mesi = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+    DATI.oggi.riga = giorni[d.getDay()] + " " + d.getDate() + " " + mesi[d.getMonth()];
+  } catch (e) { /* resta quella che c'è */ }
+})();
 
 let vista = "casa";
 

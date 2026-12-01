@@ -213,21 +213,44 @@ export async function monta(opz) {
 }
 
 /* Passo 65 — i numeri veri, con la stessa lettura del prescritto. */
-export async function caricaNumeri(opz) {
+/* Il documento intero, anche senza esercizi: i numeri veri (passo 65) ci sono
+ * pure quando il PC non ha una scheda attiva — e senza questa lettura la
+ * Dashboard restava bloccata sui valori d'esempio per una scheda che manca. */
+export async function leggiDocumento(opz) {
   const o = opz || {};
-  const win = o.finestra || window;
+  const codice = String(o.codice || "").trim();
+  if (!codice) return { stato: "vuoto", motivo: "il telefono non è ancora accoppiato: manca il codice" };
+  if (!o.db || typeof o.db.collection !== "function") return { stato: "errore", motivo: "cloud non collegato" };
   try {
-    const c = await collegaAlCloud(o.sdk || win.firebase, o.config || win.BD_B, win);
-    const codice = codiceCorto(c.uid);
-    const esito = await leggiPrescrizione({ db: c.db, codice });
-    if (!esito || esito.stato !== "letto") return null;
-    const n = esito.dati && esito.dati.numeri;
-    return n && typeof n === "object" ? n : null;
+    const snap = await o.db.collection(COLLEZIONE).doc(codice).get();
+    const esiste = snap && (typeof snap.exists === "boolean" ? snap.exists : true);
+    const dati = esiste && snap.data ? snap.data() : null;
+    if (!dati) return { stato: "vuoto", motivo: "il PC non ha ancora pubblicato niente con questo codice" };
+    return { stato: "letto", dati };
   } catch (e) {
-    return null;
+    return { stato: "errore", motivo: (e && (e.message || e.code)) || "errore sconosciuto" };
   }
 }
 
+export async function caricaNumeri(opz) {
+  const o = opz || {};
+  const win = o.finestra || window;
+  let c = null;
+  try {
+    c = await collegaAlCloud(o.sdk || win.firebase, o.config || win.BD_B, win);
+  } catch (e) {
+    return { stato: "errore", motivo: "cloud non collegato: " + ((e && (e.message || e.code)) || "errore") };
+  }
+  const codice = codiceCorto(c.uid);
+  const esito = await leggiDocumento({ db: c.db, codice });
+  if (esito.stato !== "letto") return { stato: esito.stato, motivo: esito.motivo };
+  const n = esito.dati && esito.dati.numeri;
+  if (!n || typeof n !== "object") {
+    return { stato: "vuoto", motivo: "il PC ha pubblicato la scheda ma non i numeri: ripubblica da «Pubblica sul telefono»" };
+  }
+  return { stato: "letto", numeri: n, dati: esito.dati };
+}
+
 if (typeof window !== "undefined") {
-  window.BD_PRESCRIZIONE = { monta, leggiPrescrizione, htmlPrescrizione, testoFatto, fattoDaSchermo, sullaScheda, caricaNumeri };
+  window.BD_PRESCRIZIONE = { monta, leggiPrescrizione, leggiDocumento, htmlPrescrizione, testoFatto, fattoDaSchermo, sullaScheda, caricaNumeri };
 }

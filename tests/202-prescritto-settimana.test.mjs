@@ -133,15 +133,31 @@ test("202.03 la pubblicazione scrive una volta sola, in prescrizioniTelefono/{co
   assert.deepEqual(Object.keys(scritto.esercizi[0]).sort(), ["distretto", "kg", "nome", "note", "ordine", "ripetizioni", "serie"]);
 });
 
-test("202.04 senza codice o senza scheda non si scrive niente", async () => {
+test("202.04 senza codice non si scrive; senza scheda si pubblicano solo i numeri", async () => {
   const { sdk, db, scritture } = firebaseFinto();
   assert.equal(datiPronti({ scheda: "A", esercizi: [{}] }, "").ok, false);
   assert.match(datiPronti({ scheda: "A", esercizi: [{}] }, "").motivo, /codice/);
-  assert.match(datiPronti({ scheda: "", esercizi: [{}] }, "ab12cd34").motivo, /programma attivo/);
-  assert.match(datiPronti({ scheda: "A", esercizi: [] }, "ab12cd34").motivo, /non ha esercizi/);
+
+  /* Passo 65b: senza una scheda attiva si scrive lo stesso, ma SOLO il campo
+     numeri. Prima il tasto restava spento e la Dashboard del telefono restava
+     d'esempio per un programma che comincia fra due settimane. */
+  const senza = datiPronti({ scheda: "", esercizi: [] }, "ab12cd34");
+  assert.equal(senza.ok, true);
+  assert.equal(senza.senzaScheda, true);
+  assert.match(senza.motivo, /solo i numeri/);
+
   const esito = await pubblicaSettimana({ sdk, db, codice: "ab12cd34", dati: { scheda: "", esercizi: [] } });
-  assert.equal(esito.ok, false);
-  assert.equal(scritture.length, 0, "niente scritture se i dati non sono pronti");
+  assert.equal(esito.ok, true);
+  assert.equal(scritture.length, 1);
+  const scritto = scritture[0].dati;
+  assert.equal(scritto.esercizi, undefined, "senza scheda non si pubblica un elenco vuoto");
+  assert.equal(scritto.scheda, undefined, "senza scheda non si scrive un codice finto");
+  assert.ok(scritto.numeri && typeof scritto.numeri === "object", "i numeri ci sono lo stesso");
+
+  /* Il codice, invece, resta obbligatorio: niente codice, niente scrittura. */
+  const senzaCodice = await pubblicaSettimana({ sdk, db, codice: "", dati: { scheda: "A", esercizi: [{}] } });
+  assert.equal(senzaCodice.ok, false);
+  assert.equal(scritture.length, 1);
 });
 
 test("202.05 il telefono mostra prescritto e fatto, e la settimana diversa", async () => {

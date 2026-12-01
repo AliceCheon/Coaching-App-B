@@ -132,7 +132,7 @@ test("203.05 senza numeri: fascia «dati d'esempio» e valori del mockup", () =>
   assert.match(html, /pubblica dal PC per vedere i tuoi/);
   assert.equal(win.BD_TELEFONO.DATI.esempio, true);
   assert.equal(win.BD_TELEFONO.DATI.peso.attuale, 63.9, "resta il valore del mockup");
-  assert.equal(win.BD_TELEFONO.DATI.recupero.doms, undefined, "il mockup non ha DOMS: non se ne inventa");
+  assert.equal(win.BD_TELEFONO.DATI.recupero.doms, "—", "senza DOMS non compare «undefined», ma un trattino");
 });
 
 test("203.06 con numeri: la fascia sparisce, i veri entrano e il vuoto si dichiara", () => {

@@ -37,8 +37,13 @@ export function datiPronti(dati, codice) {
   const d = dati || {};
   const c = String(codice || "").trim();
   if (!c || c.length < 8) return { ok: false, motivo: "manca il codice del telefono: incollalo qui sopra e salvalo" };
-  if (!d.scheda) return { ok: false, motivo: "non c'è un programma attivo con una scheda: apri Programma e scegli la scheda" };
-  if (!Array.isArray(d.esercizi) || !d.esercizi.length) return { ok: false, motivo: "la scheda non ha esercizi: non c'è niente da pubblicare" };
+  /* Passo 65b — senza una scheda attiva si pubblicano lo stesso i NUMERI
+   * (peso, check-in, sedute): la Dashboard del telefono non deve restare
+   * d'esempio solo perché il programma comincia fra due settimane. */
+  if (!d.scheda) return { ok: true, senzaScheda: true, motivo: "nessuna scheda attiva: pubblico solo i numeri" };
+  if (!Array.isArray(d.esercizi) || !d.esercizi.length) {
+    return { ok: true, senzaScheda: true, motivo: "la scheda non ha esercizi: pubblico solo i numeri" };
+  }
   return { ok: true };
 }
 
@@ -74,12 +79,13 @@ export async function pubblicaSettimana(opz) {
   }
 
   const d = o.dati;
-  const doc = documentoPrescrizione({
+  const conScheda = Boolean(d.scheda) && Array.isArray(d.esercizi) && d.esercizi.length > 0;
+  const doc = conScheda ? documentoPrescrizione({
     scheda: d.scheda,
     settimana: d.settimana,
     esercizi: d.esercizi,
     uid: o.uid || ""
-  });
+  }) : { uid: String(o.uid || "").trim() };
   const campo = sdk && sdk.firestore && sdk.firestore.FieldValue;
   doc.aggiornato = campo && typeof campo.serverTimestamp === "function" ? campo.serverTimestamp() : new Date();
 
@@ -149,7 +155,13 @@ export function monta(opz) {
     }
     tasto.removeAttribute("disabled");
     tasto.textContent = TASTO_PRONTO;
-    scriviNota("Pronto: scheda " + d.scheda + " · settimana " + d.settimana + " · " + d.esercizi.length + " esercizi.", "ok");
+    /* Passo 65b — senza scheda si pubblicano i soli numeri: la nota non deve
+       leggere d.scheda o d.esercizi come se ci fossero sempre. */
+    if (pronto.senzaScheda) {
+      scriviNota("Pronto: nessuna scheda attiva, pubblico solo i numeri (check-in, peso, sedute).", "avviso");
+    } else {
+      scriviNota("Pronto: scheda " + d.scheda + " · settimana " + d.settimana + " · " + d.esercizi.length + " esercizi.", "ok");
+    }
     return pronto;
   }
 
@@ -176,8 +188,10 @@ export function monta(opz) {
     });
     if (esito.ok) {
       const r = riepilogoNumeri(esito.numeri);
-      scriviNota("Pubblicata: scheda " + d.scheda + " · settimana " + d.settimana + " · " + d.esercizi.length +
-        " esercizi. Numeri arrivati: " + (r.pieni.length ? r.pieni.join(", ") : "nessuno") +
+      const testata = pronto.senzaScheda
+        ? "Pubblicati i numeri (nessuna scheda attiva)"
+        : "Pubblicata: scheda " + d.scheda + " · settimana " + d.settimana + " · " + d.esercizi.length + " esercizi";
+      scriviNota(testata + ". Numeri arrivati: " + (r.pieni.length ? r.pieni.join(", ") : "nessuno") +
         (r.vuoti.length ? " · vuoti: " + r.vuoti.join(", ") : "") + ".", "ok");
       tasto.textContent = "Ripubblica sul telefono";
     } else {
