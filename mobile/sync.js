@@ -265,3 +265,7 @@ import "./prescrizione.js";
 /* Passo 73 — la seduta salvata dal telefono (seduteTelefono/{uid}/sedute): stesso
  * modulo, stessa sessione, nessun secondo accesso. */
 import "./sedute.js";
+
+/* Passo 75 — la Live legge la scheda vera, esercizio per esercizio: stesso
+ * modulo, stessa sessione, nessun secondo accesso. */
+import "./live-scheda.js";

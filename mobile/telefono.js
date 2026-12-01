@@ -260,17 +260,10 @@ ${strip("idle", `Scheda ${al.scheda}, settimana ${al.settimana}: ti seguo io! �
    3 · WORKOUT · LIVE (ESERCIZIO) — il contatore segue la freccia ›
    ============================================================================ */
 function live() {
-  const al = DATI.allenamento, n = stato.esercizio;
   return `
-${strip("focus", "Top set: 2-0-2, controlla la discesa!")}
+${strip("focus", "La scheda dice cosa fare: tu segni quello che fai")}
+<div data-live-scheda><div class="card"><div class="ch"><b style="font-size:15px">🏋️ esercizio</b><span class="pill">…</span></div><div class="sub">leggo la scheda del PC…</div></div><div class="card"><b style="font-size:16px">Segna quello che fai</b><div class="setblk" data-blocco="top_set"><h4>Top Set</h4><small>come da scheda</small>${[1, 2, 3].map((n) => `<div class="sr"><span>S${n}</span>${inpSerie(n, "Serie", "kg")}<span>×</span>${inpSerie(n, "Serie", "rip")}</div>`).join("")}</div><div class="setblk b" data-blocco="back_off"><h4>Back Off</h4><small>come da scheda</small>${[1, 2, 3].map((n) => `<div class="sr"><span>S${n}</span>${inpSerie(n, "Serie", "kg")}<span>×</span>${inpSerie(n, "Serie", "rip")}</div>`).join("")}</div></div></div>
 <div data-prescrivo></div>
-<div class="card"><div class="car"><div class="ab ${n > 1 ? "" : "d"}" data-esercizio="indietro">‹</div><div class="c"><b>${al.esercizio}</b><small>Esercizio ${n} / ${al.esercizi}</small></div><div class="ab" data-esercizio="avanti">›</div></div><div class="cd">${Array.from({ length: al.esercizi }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</div></div>
-<div class="card rx"><div class="l"><small>TOP SET</small><b>${al.topSet}</b></div><div class="l"><small>BACK OFF</small><b>${al.backOff}</b></div></div>
-<div class="tri"><div><small>TUT</small><b>${al.tut}</b></div><div><small>REC</small><b>${al.rec}</b></div><div><small>PREP</small><b>${al.prep}</b></div></div>
-<div class="card desc"><small>DESCRIZIONE</small><p>Leg press inclinata a 45° per quadricipiti e glutei. Permette carichi elevati con basso stress assiale.</p></div>
-<div class="card"><b style="font-size:16px">${al.esercizio}</b><div class="pills"><div>✏️ Aggiungi nota</div><div>🔄 Sostituisci esercizio</div></div>
- <div class="setblk" data-blocco="top_set"><h4>Top Set</h4><small>${al.topSet}</small><div class="sr"><span>S1</span>${inpSerie(1, "Top Set", "kg")}<span>×</span>${inpSerie(1, "Top Set", "rip")}</div><div class="up">⬆ Aumenta peso</div><div class="add" data-add-serie>+ Serie</div></div>
- <div class="setblk b" data-blocco="back_off"><h4>Back Off</h4><small>${al.backOff}</small><div class="sr"><span>S1</span>${inpSerie(1, "Back Off", "kg")}<span>×</span>${inpSerie(1, "Back Off", "rip")}</div><div class="up">⬆ Aumenta peso</div><div class="add" data-add-serie>+ Serie</div></div></div>
 <button class="btn" data-vai="recupero">✓ Completa esercizio</button>
 <div class="row"><button class="btn" style="background:linear-gradient(90deg,#ff4fa3,#c35be0)" data-salva="metronomo">▶ Metronomo TUT</button><button class="btn sec" data-vai="recupero">⏱ Timer recupero</button></div>
 <button class="btn sec" data-salva="storico esercizio">📈 Storico esercizio</button>
@@ -792,6 +785,17 @@ function vai(id, conStoria = true) {
   /* La card della settimana arriva dal modulo che si carica con sync.js: se non
    * è ancora pronto si aspetta (max 4 s), invece di perdere il montaggio. */
   if (vista === "live") {
+    /* Passo 75 — la Live si riempie con la scheda vera: l'elenco degli esercizi,
+     * le serie, i tempi e l'ultima seduta. Il modulo si aspetta (max 4 s) perché
+     * arriva con sync.js; se non arriva, la Live resta con la sua scritta. */
+    let giriLive = 0;
+    const attendiLive = setInterval(() => {
+      giriLive += 1;
+      if (window.BD_LIVE_SCHEDA && typeof window.BD_LIVE_SCHEDA.monta === "function") {
+        clearInterval(attendiLive);
+        try { window.BD_LIVE_SCHEDA.monta({ documento: document, finestra: window }).catch(() => {}); } catch (e) { /* la Live resta com'è */ }
+      } else if (giriLive > 40) clearInterval(attendiLive);
+    }, 100);
     let giri = 0;
     const attendi = setInterval(() => {
       giri += 1;
