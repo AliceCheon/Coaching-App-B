@@ -344,3 +344,8 @@ test("206.13 il confronto con B regge le date Timestamp di Firestore", () => {
   assert.equal(chiavePresenza({ dati: { date: ora, sessionCode: "c" } }), "2026-11-30|C");
   assert.equal(chiavePresenza({ dati: { date: { seconds: ora.getTime() / 1000 }, sessionCode: "B" } }), "2026-11-30|B");
 });
+
+test("206.14 la seduta di B è dentro dati.session: il confronto la trova", () => {
+  const documentoB = { id: "1783617829691", dati: { revision: 1, session: { date: "09/07/2026", dateInput: "2026-07-09", sessionCode: "A6" } } };
+  assert.equal(chiavePresenza(documentoB), "2026-07-09|A6");
+});

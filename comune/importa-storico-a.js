@@ -315,7 +315,12 @@ export function sessioniDelFile(file) {
  * Vale sia per un documento ({date, sessionCode}) sia per una voce letta
  * ({id, dati}). */
 export function chiavePresenza(voce) {
-  const dati = voce && voce.dati && typeof voce.dati === "object" ? voce.dati : (voce || {});
+  let dati = voce && voce.dati && typeof voce.dati === "object" ? voce.dati : (voce || {});
+  /* In zona B il documento è un involucro: la seduta vera sta dentro
+     `dati.session` (revision, hash, e poi date/scheda). Leggendo solo la cima
+     il confronto non trovava niente e diceva «0 già presenti» con 129 sedute
+     in casa. */
+  if (dati && dati.session && typeof dati.session === "object") dati = dati.session;
   /* Le sedute in B non hanno tutte la stessa forma: quelle nate in B portano
    * `date` + `sessionCode`, quelle della vecchia migrazione portano `d` + `sc`
    * (la forma del v31) e alcuni documenti solo `createdAt`. Se il confronto
