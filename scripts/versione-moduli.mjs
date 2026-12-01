@@ -54,6 +54,21 @@ const dopo = prima
     quanti += 1;
     return inizio + "?v=" + build + fine;
   });
+/* Passo 70b — anche la pagina del telefono: `mobile/telefono.js` e
+ * `mobile/sync.js` erano caricati senza versione, e una copia in cache teneva
+ * il telefono sui numeri d'esempio. */
+const htmlMobile = join(radice, "mobile", "index.html");
+let quantiMobile = 0;
+try {
+  const primaM = readFileSync(htmlMobile, "utf8");
+  const dopoM = primaM.replace(/(<script[^>]*src="\.\/[^"?]+\.js)(\?v=[^"]*)?(["'])/g, (tutto, inizio, vecchio, fine) => {
+    quantiMobile += 1;
+    return inizio + "?v=" + build + fine;
+  });
+  if (dopoM !== primaM) writeFileSync(htmlMobile, dopoM);
+} catch (e) { /* senza mobile/index.html si versiona solo il desktop */ }
+console.log("build " + build + " nelle URL del telefono: " + quantiMobile + " tag");
+
 if (quanti < 2) {
   console.error("in desktop/index.html non ho trovato i due tag da versionare");
   process.exit(1);
