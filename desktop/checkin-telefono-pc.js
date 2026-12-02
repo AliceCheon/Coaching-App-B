@@ -380,6 +380,50 @@ export async function avvia(opz) {
   return { leggi, stato: primo.stato, utente };
 }
 
+/* Passo 80e — la tabella «Check-in settimanali» di Salute e recupero aveva due
+ * righe finte del backup (07/09 e 21/10, «fame bassa/alta» scritte a mano). Ora
+ * si costruisce dai check-in del telefono: data, fame e stress come li hai
+ * dati (1-5), la nota del questionario se c'è. */
+export function pittaStoricoCheckin(doc, elenco) {
+  if (!doc) return { pittato: false };
+  const cassa = doc.querySelector("#sr-ckstorico");
+  if (!cassa) return { pittato: false };
+  cassa.innerHTML = "";
+  const righe = (elenco || [])
+    .map((d) => (d && d.dato) || d || {})
+    .filter((x) => x && x.data)
+    .sort((a, b) => String(b.data).localeCompare(String(a.data)))
+    .slice(0, 8);
+  if (!righe.length) {
+    const r = doc.createElement("div");
+    r.className = "sr-jr";
+    const s = doc.createElement("span");
+    s.textContent = "Nessun check-in dal telefono";
+    r.appendChild(s);
+    cassa.appendChild(r);
+    return { pittato: true, righe: 0 };
+  }
+  righe.forEach((x) => {
+    const r = doc.createElement("div");
+    r.className = "sr-jr";
+    const d1 = doc.createElement("span");
+    d1.textContent = giornoBreve(x.data);
+    const fame = doc.createElement("span");
+    fame.textContent = x.fame == null ? "—" : x.fame + "/5";
+    const stress = doc.createElement("span");
+    stress.textContent = x.stress == null ? "—" : x.stress + "/5";
+    const nota = doc.createElement("em");
+    const n = x.dettagli && x.dettagli.questionario && x.dettagli.questionario.nota;
+    nota.textContent = n ? String(n) : (x.dettagli && x.dettagli.questionario ? "questionario compilato" : "");
+    r.appendChild(d1);
+    r.appendChild(fame);
+    r.appendChild(stress);
+    r.appendChild(nota);
+    cassa.appendChild(r);
+  });
+  return { pittato: true, righe: righe.length };
+}
+
 /* Passo 80d — la card «Fine blocco allenamento»: prima era HTML con date e
  * risposte inventate (21/10, «come ti senti: alto», storico 07/09). Ora prende
  * il questionario vero del telefono: domande aperte, voti 1-10, nota, e dietro
@@ -526,6 +570,7 @@ export async function agganciaQuestionari(opz) {
     riga.textContent = "Check-in dal telefono: letto · " + etichettaQuando(esito.checkin.quando, adesso());
     try { pittaQuestionari(doc, esito.elenco, adesso()); } catch (e) { /* la pagina resta com'è */ }
     try { pittaFineBlocco(doc, esito.elenco); } catch (e) { /* la pagina resta com'è */ }
+    try { pittaStoricoCheckin(doc, esito.elenco); } catch (e) { /* la pagina resta com'è */ }
     try { pittaDaCheckin(doc, esito.checkin, adesso()); } catch (e) { /* la pagina resta com'è */ }
   } else if (esito.stato === "vuoto" || esito.stato === "nessun-telefono") {
     riga.textContent = "Check-in dal telefono: nessun check-in da leggere — " + (esito.motivo || "il telefono non ha ancora inviato.");
@@ -536,7 +581,7 @@ export async function agganciaQuestionari(opz) {
 }
 
 if (typeof document !== "undefined" && typeof window !== "undefined") {
-  window.BD_CHECKIN_PC = { avvia, agganciaQuestionari, pittaFineBlocco, leggiDalTelefono, pittaDaCheckin, pittaQuestionari, dettagliDi, appDiB };
+  window.BD_CHECKIN_PC = { avvia, agganciaQuestionari, pittaFineBlocco, pittaStoricoCheckin, leggiDalTelefono, pittaDaCheckin, pittaQuestionari, dettagliDi, appDiB };
   if (document.querySelector("#st-telefono-campo")) {
     /* La card di Impostazioni sa il codice: da lì si aggancia anche la pagina
      * Questionari, che altrimenti resta con la riga scritta a mano. */

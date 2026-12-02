@@ -2196,10 +2196,9 @@ document.addEventListener('DOMContentLoaded',function(){
   </div>
 
   <div class="sr-box">
-   <div class="sr-boxh"><b>Check-in settimanali</b><span class="sr-legend">date nel backup, risposte non salvate dall'app</span></div>
+   <div class="sr-boxh"><b>Check-in settimanali</b><span class="sr-legend">dal telefono, come li hai compilati</span></div>
    <div class="sr-jr sr-th"><span>Data</span><span>Fame</span><span>Stress</span><span>Note</span></div>
-   <div class="sr-jr"><span>07/09/2026</span><span>bassa</span><span>basso</span><em>prima compilazione registrata</em></div>
-   <div class="sr-jr"><span>21/10/2026</span><span>alta</span><span>basso</span><em>fame salita, stress fermo in basso</em></div>
+   <div id="sr-ckstorico"></div>
    <p class="sr-note"><b>Nessun giudizio senza il dato.</b> RPE medio <span id="sr-nota-rpe">—</span> (calcolato dal diario). Per dire se il freno &egrave; il recupero serve anche il check-in di oggi, sulla stessa scala 1-5: finch&eacute; non arriva, qui non si commenta. Con due compilazioni settimanali non si parla di trend.</p>
   </div>
  </div>
@@ -11589,7 +11588,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b1.52-passo80d-fine-blocco-vero"></script>
+<script src="../app-config-b.js?v=b1.53-passo80e-checkin-settimanali-veri"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -11922,11 +11921,11 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b1.52-passo80d-fine-blocco-vero"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b1.52-passo80d-fine-blocco-vero"></script>
-<script type="module" src="./app-v31.js?v=b1.52-passo80d-fine-blocco-vero"></script>
-<script type="module" src="./diva-pc.js?v=b1.52-passo80d-fine-blocco-vero"></script>
-<script type="module" src="./importa-storico-a.js?v=b1.52-passo80d-fine-blocco-vero"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b1.53-passo80e-checkin-settimanali-veri"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b1.53-passo80e-checkin-settimanali-veri"></script>
+<script type="module" src="./app-v31.js?v=b1.53-passo80e-checkin-settimanali-veri"></script>
+<script type="module" src="./diva-pc.js?v=b1.53-passo80e-checkin-settimanali-veri"></script>
+<script type="module" src="./importa-storico-a.js?v=b1.53-passo80e-checkin-settimanali-veri"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 </body>
 </html>

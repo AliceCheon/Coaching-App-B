@@ -286,3 +286,20 @@ test("218.11 pittaFineBlocco scrive il questionario vero e lo storico", async ()
   pittaFineBlocco(vuota.window.document, []);
   assert.equal(vuota.window.document.querySelector("[data-ck-fine-data]").textContent, "—", "senza dati la data finta sparisce");
 });
+
+test("218.12 la tabella Check-in settimanali si costruisce dal telefono", async () => {
+  const { JSDOM } = await import("jsdom");
+  const { pittaStoricoCheckin } = await import(join(radice, "desktop", "checkin-telefono-pc.js"));
+  const html = readFileSync(join(radice, "desktop", "index.html"), "utf8");
+  assert.ok(html.includes('id="sr-ckstorico"'), "la tabella ha la cassa");
+  assert.ok(!/07\/09\/2026<\/span><span>bassa/.test(html), "la riga finta del 07/09 non c'è più");
+  const dom = new JSDOM('<div id="sr-ckstorico"></div>');
+  const esito = pittaStoricoCheckin(dom.window.document, [
+    { dato: { data: "2026-12-02", fame: 4, stress: 2, dettagli: { questionario: { nota: "gambe pesanti" } } } }
+  ]);
+  assert.equal(esito.righe, 1);
+  const testo = dom.window.document.querySelector("#sr-ckstorico").textContent;
+  assert.match(testo, /02\/12\/2026/);
+  assert.match(testo, /4\/5/);
+  assert.match(testo, /gambe pesanti/);
+});
