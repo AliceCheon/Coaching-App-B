@@ -332,8 +332,9 @@ test("218.13 i cinque segnali usano le chiavi della pagina (energy/sleep/hunger)
 
 test("218.14 la riga distingue «nessun account» da «sessione anonima»", () => {
   const src = readFileSync(join(radice, "desktop", "checkin-telefono-pc.js"), "utf8");
-  assert.match(src, /in questa pagina non risulta nessun account collegato/);
-  assert.match(src, /attendiSessione\(auth, \{ entro: 8000 \}\)/, "l'utente si aspetta qui, non si eredita da avvia");
+  assert.match(src, /app Firebase della pagina non è accesa/);
+  assert.match(src, /attendiSessione\(auth, \{ entro: 15000 \}\)/, "l'utente si aspetta qui, non si eredita da avvia");
+  assert.match(src, /attendiApp\(sdk, 20000\)/, "si aspetta che app-v31 accenda Firebase");
 });
 
 test("218.15 le pagine Questionari/Salute si agganciano anche senza il campo del codice", () => {

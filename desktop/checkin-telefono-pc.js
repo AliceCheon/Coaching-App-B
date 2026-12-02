@@ -34,6 +34,20 @@ import { attendiSessione, messaggioSessione, puoLeggere, testoErrore } from "./l
 
 const NOME_APP = "B";
 
+/* L'app «B» la crea app-v31.js, che è un altro modulo e gira dopo questo: si
+ * aspetta che ci sia, invece di leggere subito e dire «nessun account». */
+function attendiApp(sdk, entro) {
+  const fine = Date.now() + (Number(entro) > 0 ? Number(entro) : 20000);
+  return new Promise((risolvi) => {
+    const guarda = () => {
+      if (appDiB(sdk)) { risolvi(true); return; }
+      if (Date.now() > fine) { risolvi(false); return; }
+      setTimeout(guarda, 250);
+    };
+    guarda();
+  });
+}
+
 /* L'app di B è quella che ha già acceso app-v31.js: qui si prende e basta. Se
  * non c'è ancora (o l'SDK manca) si dice, non si accende una seconda. */
 export function appDiB(sdk) {
@@ -561,9 +575,14 @@ export async function agganciaQuestionari(opz) {
    * così la riga dice lo stato giusto (utente / anonimo / SDK assente). */
   let utente = o.utente || null;
   if (!puoLeggere(utente)) {
+    /* Questo modulo si carica PRIMA di app-v31.js: al primo giro l'app "B" di
+     * Firebase non esiste ancora e `auth` sarebbe null — cioè «nessun account»
+     * anche con Alice loggata. Si aspetta che l'app compaia. */
+    const cApp = await attendiApp(sdk, 20000);
+    o.appTrovata = cApp;
     const app = appDiB(sdk);
     const auth = app && typeof app.auth === "function" ? app.auth() : null;
-    const primo = await attendiSessione(auth, { entro: 8000 });
+    const primo = await attendiSessione(auth, { entro: 15000 });
     utente = primo.utente || null;
     o.statoSessione = primo.stato;
   }
@@ -575,7 +594,14 @@ export async function agganciaQuestionari(opz) {
   const build = String((win.BD_B && win.BD_B.build) || "build non dichiarata");
   if (rigaAccount) {
     let chi;
-    if (!utente) chi = "nessuno (l'accesso non è partito)";
+    if (!utente) {
+      const appOra = appDiB(sdk);
+      const authOra = appOra && typeof appOra.auth === "function" ? appOra.auth() : null;
+      const corrente = authOra && authOra.currentUser ? "utente presente ma non leggibile" : "currentUser vuoto";
+      chi = o.appTrovata === false
+        ? "nessuno (l'app Firebase della pagina non è accesa)"
+        : "nessuno (" + (authOra ? corrente : "auth non disponibile") + ")";
+    }
     else if (utente.isAnonymous) chi = "anonimo · uid " + String(utente.uid || "").slice(0, 8) + "… — per i tuoi dati serve Google";
     else chi = (utente.email || "senza email") + " · uid " + String(utente.uid || "").slice(0, 8) + "…";
     rigaAccount.textContent = "Account della pagina: " + chi + " · " + build;
@@ -643,6 +669,9 @@ if (typeof document !== "undefined" && typeof window !== "undefined") {
    * aspettavano la card di Impostazioni e restavano con la frase scritta a mano
    * («non ancora collegato») — la pagina che Alice vedeva vuota. */
   if (document.querySelector("[data-sr-telefono]") || document.querySelector("[data-ck-fine]")) {
+    /* Un secondo giro dopo 8 s: se il primo è passato mentre l'accesso stava
+     * ancora partendo, la riga si corregge da sola. */
     agganciaQuestionari({}).catch(() => {});
+    setTimeout(() => { agganciaQuestionari({}).catch(() => {}); }, 8000);
   }
 }
