@@ -380,7 +380,51 @@ export async function avvia(opz) {
   return { leggi, stato: primo.stato, utente };
 }
 
+/* Passo 80b — la pagina «Questionari atleta» aveva la riga «Check-in dal
+ * telefono: non ancora collegato» scritta a mano e non la aggiornava nessuno:
+ * il check-in arrivava dal telefono e la pagina continuava a dire che mancava.
+ * Qui si legge con l'account vero, si dipinge quella riga e si riempiono i
+ * questionari; se non c'è il codice, la riga resta quella di prima. */
+export async function agganciaQuestionari(opz) {
+  const o = opz || {};
+  const doc = o.documento || (typeof document !== "undefined" ? document : null);
+  const win = o.finestra || (typeof window !== "undefined" ? window : null);
+  if (!doc || !win) return null;
+  const riga = doc.querySelector("[data-sr-telefono]");
+  if (!riga) return null;
+  const sdk = o.sdk || win.firebase;
+  const config = o.config || win.BD_B;
+  let codice = "";
+  try { codice = String(win.localStorage.getItem(CHIAVE_CODICE) || ""); } catch (e) { codice = ""; }
+  if (!codice) return { stato: "senza-codice" };
+
+  const utente = o.utente || null;
+  if (!puoLeggere(utente)) {
+    riga.textContent = "Check-in dal telefono: aspetto l'account del PC (con una sessione anonima non leggo).";
+    return { stato: "serve-account" };
+  }
+  const esito = await leggiDalTelefono({ sdk, utente, codice, limite: 40, sessioneDecisa: true });
+  const adesso = typeof o.adesso === "function" ? o.adesso : () => new Date();
+  if (esito.stato === "letto") {
+    riga.textContent = "Check-in dal telefono: letto · " + etichettaQuando(esito.checkin.quando, adesso());
+    try { pittaQuestionari(doc, esito.elenco, adesso()); } catch (e) { /* la pagina resta com'è */ }
+  } else if (esito.stato === "vuoto" || esito.stato === "nessun-telefono") {
+    riga.textContent = "Check-in dal telefono: nessun check-in da leggere — " + (esito.motivo || "il telefono non ha ancora inviato.");
+  } else {
+    riga.textContent = "Check-in dal telefono: lettura non riuscita — " + (esito.motivo || esito.metodo || "errore");
+  }
+  return esito;
+}
+
 if (typeof document !== "undefined" && typeof window !== "undefined") {
-  window.BD_CHECKIN_PC = { avvia, leggiDalTelefono, pittaDaCheckin, pittaQuestionari, dettagliDi, appDiB };
-  if (document.querySelector("#st-telefono-campo")) avvia({ entro: 10000 }).catch(() => {});
+  window.BD_CHECKIN_PC = { avvia, agganciaQuestionari, leggiDalTelefono, pittaDaCheckin, pittaQuestionari, dettagliDi, appDiB };
+  if (document.querySelector("#st-telefono-campo")) {
+    /* La card di Impostazioni sa il codice: da lì si aggancia anche la pagina
+     * Questionari, che altrimenti resta con la riga scritta a mano. */
+    avvia({ entro: 10000 })
+      .then((c) => (c && typeof c.leggi === "function"
+        ? c.leggi().then(() => agganciaQuestionari({ utente: c.utente || null }))
+        : null))
+      .catch(() => {});
+  }
 }

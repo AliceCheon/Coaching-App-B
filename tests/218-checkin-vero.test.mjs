@@ -241,3 +241,12 @@ test("218.7 il lettore del PC espone dettagli e la card mostra le limitazioni ve
   assert.equal(vuota.querySelector("[data-ck-bio-perche]").textContent, "nessun check-in di oggi");
   assert.equal(vuota.querySelector("[data-ck-bio-vuoto]").hidden, false);
 });
+
+test("218.09 la pagina Questionari viene agganciata al check-in del telefono", async () => {
+  const src = readFileSync(join(radice, "desktop", "checkin-telefono-pc.js"), "utf8");
+  assert.match(src, /export async function agganciaQuestionari/);
+  assert.match(src, /data-sr-telefono/);
+  assert.match(src, /agganciaQuestionari\(\{ utente/, "il modulo la chiama dopo aver deciso la sessione");
+  const senzaCommenti = src.split("\n").filter((r) => r.trim().indexOf("//") !== 0 && r.trim().indexOf("*") !== 0 && r.trim().indexOf("/*") !== 0).join("\n");
+  assert.ok(!/non ancora collegato/.test(senzaCommenti), "nel codice (non nei commenti) non resta la frase statica");
+});
