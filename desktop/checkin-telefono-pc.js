@@ -561,7 +561,28 @@ export async function agganciaQuestionari(opz) {
 
   const utente = o.utente || null;
   if (!puoLeggere(utente)) {
-    riga.textContent = "Check-in dal telefono: aspetto l'account del PC (con una sessione anonima non leggo).";
+    /* Sessione anonima: la causa vera di «non c'è niente». Si dice cosa fare,
+     * non solo che manca qualcosa. */
+    riga.textContent = "Sei in una sessione anonima: i check-in del telefono si leggono solo con il tuo account Google. Esci dal menu in alto a destra e rientra con Google. ";
+    const esci = doc.createElement("button");
+    esci.type = "button";
+    esci.textContent = "Esci adesso";
+    esci.setAttribute("style", "margin-left:8px;padding:4px 10px;border-radius:999px;border:1px solid var(--core);background:transparent;color:var(--core);font:600 11px/1 inherit;cursor:pointer");
+    esci.addEventListener("click", () => {
+      const funzione = win.BD_ESCI || (typeof globalThis !== "undefined" ? globalThis.BD_ESCI : null);
+      if (typeof funzione !== "function") {
+        riga.textContent = "Esci dal menu in alto a destra e rientra con Google: da qui non posso farlo.";
+        return;
+      }
+      esci.disabled = true;
+      esci.textContent = "Esco…";
+      Promise.resolve().then(() => funzione()).catch(() => {
+        riga.textContent = "Uscita non riuscita: esci dal menu in alto a destra e rientra con Google.";
+      });
+    });
+    riga.appendChild(esci);
+    const fraseAnon = doc.querySelector("[data-sr-ck-frase]");
+    if (fraseAnon) fraseAnon.textContent = "Con una sessione anonima la pagina non legge né la zona B né il telefono.";
     return { stato: "serve-account" };
   }
   const esito = await leggiDalTelefono({ sdk, utente, codice, limite: 40, sessioneDecisa: true });

@@ -303,3 +303,29 @@ test("218.12 la tabella Check-in settimanali si costruisce dal telefono", async 
   assert.match(testo, /4\/5/);
   assert.match(testo, /gambe pesanti/);
 });
+
+test("218.13 i cinque segnali usano le chiavi della pagina (energy/sleep/hunger)", async () => {
+  const { JSDOM } = await import("jsdom");
+  const { pittaSalute } = await import(join(radice, "comune", "checkin-telefono.js"));
+  const html = readFileSync(join(radice, "desktop", "index.html"), "utf8");
+  for (const k of ["energy", "sleep", "doms", "stress", "hunger"]) {
+    assert.ok(html.includes('data-sr-m="' + k + '"'), "la pagina ha " + k);
+  }
+  const dom = new JSDOM(`
+    <p data-sr-telefono></p><p data-sr-ck-frase></p>
+    <div data-sr-m="energy"><b>—</b><div class="sr-bar"><i></i></div></div>
+    <div data-sr-m="sleep"><b>—</b><div class="sr-bar"><i></i></div></div>
+    <div data-sr-m="doms"><b>—</b><div class="sr-bar"><i></i></div></div>
+    <div data-sr-m="stress"><b>—</b><div class="sr-bar"><i></i></div></div>
+    <div data-sr-m="hunger"><b>—</b><div class="sr-bar"><i></i></div></div>
+    <div data-sr-i="energy"><b>—</b><i></i></div>`);
+  const ck = { esiste: true, registrate: 5, quando: "2026-12-02T22:00:00Z",
+    valori: { energia: 4, sonno: 3, doms: 2, stress: 2, fame: 5 } };
+  pittaSalute(dom.window.document, ck, () => new Date("2026-12-02T23:00:00Z"));
+  const q = (s) => dom.window.document.querySelector(s);
+  assert.equal(q('[data-sr-m="energy"] b').textContent, "4");
+  assert.equal(q('[data-sr-m="sleep"] b').textContent, "3");
+  assert.equal(q('[data-sr-m="hunger"] b').textContent, "5");
+  assert.equal(q('[data-sr-m="energy"] .sr-bar i').getAttribute("style"), "width:80%");
+  assert.match(q("[data-sr-ck-frase]").textContent, /5 segnali su 5/);
+});

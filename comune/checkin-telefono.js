@@ -238,6 +238,22 @@ export function pittaRecupero(doc, ck, adesso) {
 }
 
 /* --- pittura di Salute e recupero: la riga e le cinque barre ------------ */
+/* In pagina i cinque segnali hanno un'altra chiave (energy/sleep/hunger):
+ * senza questa mappa si dipingevano solo DOMS e STRESS. */
+export const CHIAVE_PAGINA = Object.freeze({ energia: "energy", sonno: "sleep", doms: "doms", stress: "stress", fame: "hunger" });
+
+function scriviValore(doc, selettore, val, nota) {
+  const el = doc.querySelector(selettore);
+  if (!el) return false;
+  const b = el.querySelector("b");
+  if (b) b.textContent = val == null ? "—" : String(val);
+  if (nota) {
+    const i = el.querySelector("i");
+    if (i) i.textContent = nota;
+  }
+  return true;
+}
+
 export function pittaSalute(doc, ck, adesso) {
   if (!doc || !ck || !ck.esiste) return { pittato: false, motivo: "nessun check-in" };
   const quando = etichettaQuando(ck.quando, adesso);
@@ -245,24 +261,21 @@ export function pittaSalute(doc, ck, adesso) {
   if (riga) riga.textContent = "Check-in dal telefono: " + quando;
   const chi = doc.querySelector("[data-sr-ck]");
   if (chi) chi.textContent = "check-in dal telefono · " + quando;
+  const frase = doc.querySelector("[data-sr-ck-frase]");
+  if (frase) frase.textContent = "Check-in del telefono letto " + quando + ": " + ck.registrate + " segnali su 5.";
   CAMPI.forEach((k) => {
     const val = ck.valori[k];
-    const m = doc.querySelector('[data-sr-m="' + k + '"]');
+    const chiave = CHIAVE_PAGINA[k] || k;
+    const m = doc.querySelector('[data-sr-m="' + chiave + '"]');
     if (m) {
       const bb = m.querySelector("b");
       const barra = m.querySelector(".sr-bar i");
-      if (bb) bb.textContent = String(val);
-      if (barra) barra.setAttribute("style", "width:" + val * 20 + "%");
+      if (bb) bb.textContent = val == null ? "—" : String(val);
+      if (barra) barra.setAttribute("style", "width:" + (val == null ? 0 : val * 20) + "%");
     }
-    /* nella griglia «Indici» il sonno si chiama sleep */
-    const chiaveGriglia = k === "sonno" ? "sleep" : k;
-    const x = doc.querySelector('[data-sr-i="' + chiaveGriglia + '"]');
-    if (x) {
-      const xb = x.querySelector("b");
-      const xi = x.querySelector("i");
-      if (xb) xb.textContent = String(val);
-      if (xi) xi.textContent = "check-in dal telefono · scala 1-5";
-    }
+    /* nella griglia «Indici» restano le chiavi della griglia: sleep, energy, doms, stress */
+    const chiaveGriglia = k === "sonno" ? "sleep" : k === "fame" ? null : k;
+    if (chiaveGriglia) scriviValore(doc, '[data-sr-i="' + chiaveGriglia + '"]', val, "check-in dal telefono · scala 1-5");
   });
   return { pittato: true, quando };
 }
