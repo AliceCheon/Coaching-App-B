@@ -92,6 +92,8 @@ export function creaQuaderno(doc) {
     const v = serie.get(n);
     if (t.dataset.ls === "kg") v.kg = t.value;
     else if (t.dataset.ls === "rip") v.rip = t.value;
+    else if (t.dataset.ls === "rpe") v.rpe = t.value;
+    else if (t.dataset.ls === "rir") v.rir = t.value;
     else return;
   }
   function spegni() {
@@ -140,10 +142,20 @@ export function leggiSeduta(doc, quaderno, sessione) {
     Array.from(bl.querySelectorAll(".sr")).forEach((r, i) => {
       const kgIn = r.querySelector('[data-ls="kg"]');
       const ripIn = r.querySelector('[data-ls="rip"]');
+      const rpeIn = r.querySelector('[data-ls="rpe"]');
+      const rirIn = r.querySelector('[data-ls="rir"]');
       const dalQ = (Q.get(nome) || new Map()).get(i + 1) || {};
       const kg = primo(kgIn && kgIn.value, dalQ.kg);
       const rip = primo(ripIn && ripIn.value, dalQ.rip);
-      if (kg != null || rip != null) serie.push({ set: i + 1, kg: kg, reps: rip });
+      /* Passo 83 — RPE e RIR della serie, se scritti: entrano nello stesso set. */
+      const rpe = primo(rpeIn && rpeIn.value, dalQ.rpe);
+      const rir = primo(rirIn && rirIn.value, dalQ.rir);
+      if (kg != null || rip != null || rpe != null || rir != null) {
+        const voce = { set: i + 1, kg: kg, reps: rip };
+        if (rpe != null) voce.rpe = rpe;
+        if (rir != null) voce.rir = rir;
+        serie.push(voce);
+      }
     });
     if (serie.length) esercizi.push(conNota({ name: nome, block: BLOCCO_NOME[nome] || (bl.dataset.blocco || ""), sets: serie }));
   });
@@ -156,7 +168,14 @@ export function leggiSeduta(doc, quaderno, sessione) {
       const v = serieQ.get(n) || {};
       const kg = numero(v.kg);
       const rip = numero(v.rip);
-      if (kg != null || rip != null) serie.push({ set: n, kg: kg, reps: rip });
+      const rpe = numero(v.rpe);
+      const rir = numero(v.rir);
+      if (kg != null || rip != null || rpe != null || rir != null) {
+        const voce = { set: n, kg: kg, reps: rip };
+        if (rpe != null) voce.rpe = rpe;
+        if (rir != null) voce.rir = rir;
+        serie.push(voce);
+      }
     });
     if (serie.length) esercizi.push(conNota({ name: nome, block: BLOCCO_NOME[nome] || "", sets: serie }));
   });

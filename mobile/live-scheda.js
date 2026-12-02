@@ -185,6 +185,8 @@ export function righePerSchermo(riga, scritte, quante) {
     righe.push({
       kg: t(v.kg),
       rip: t(v.rip),
+      rpe: t(v.rpe),
+      rir: t(v.rir),
       kgSegnaposto: riga ? segnapostoKg(riga) : "kg",
       ripSegnaposto: riga ? segnapostoRipetizioni(riga, i + 1, dallaScheda) : "reps"
     });
@@ -206,6 +208,10 @@ export function rigaSerieHtml(n, riga, ultima) {
     '<span>×</span>' +
     '<input type="text" inputmode="numeric" class="in" data-ls="rip" value="' + fuori(x.rip) + '"' +
     ' placeholder="' + fuori(x.ripSegnaposto || "reps") + '" aria-label="Serie ' + n + ': ripetizioni">' +
+    '<input type="text" inputmode="numeric" class="in rpe" data-ls="rpe" value="' + fuori(x.rpe) + '"' +
+    ' placeholder="RPE" aria-label="Serie ' + n + ': RPE, da 1 a 10">' +
+    '<input type="text" inputmode="numeric" class="in rpe" data-ls="rir" value="' + fuori(x.rir) + '"' +
+    ' placeholder="RIR" aria-label="Serie ' + n + ': RIR, ripetizioni in riserva">' +
     copia + '</div>';
 }
 

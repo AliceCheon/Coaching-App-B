@@ -130,18 +130,18 @@ export function imposta(esito) {
     const vecchio = vecchi.get(chiave);
     if (vecchio) {
       vecchio.riga = r;
-      while (vecchio.righe.length < quante) vecchio.righe.push({ kg: "", rip: "" });
+      while (vecchio.righe.length < quante) vecchio.righe.push({ kg: "", rip: "", rpe: "", rir: "" });
       return vecchio;
     }
     const series = [];
-    for (let k = 0; k < quante; k += 1) series.push({ kg: "", rip: "" });
+    for (let k = 0; k < quante; k += 1) series.push({ kg: "", rip: "", rpe: "", rir: "" });
     return { chiave: chiave, indice: i + 1, nome: nome, originale: nome, riga: r, righe: series, nota: "", sostituito: false };
   });
   stato.libero = !nuovi.length;
   if (stato.libero) {
     const vecchio = stato.esercizi.find((e) => e.chiave === "1:esercizio libero");
     const libero = vecchio || { chiave: "1:esercizio libero", indice: 1, nome: "esercizio libero", originale: "esercizio libero", riga: null, righe: [], nota: "", sostituito: false };
-    while (libero.righe.length < SERIE_LIBERE) libero.righe.push({ kg: "", rip: "" });
+    while (libero.righe.length < SERIE_LIBERE) libero.righe.push({ kg: "", rip: "", rpe: "", rir: "" });
     stato.esercizi = [libero];
   } else {
     stato.esercizi = nuovi;
@@ -171,10 +171,14 @@ export function scrivi(n, i, campo, valore) {
   const e = esercizio(n);
   if (!e) return false;
   const k = Math.max(1, Math.round(Number(i) || 1)) - 1;
-  while (e.righe.length <= k) e.righe.push({ kg: "", rip: "" });
+  while (e.righe.length <= k) e.righe.push({ kg: "", rip: "", rpe: "", rir: "" });
   const riga = e.righe[k];
   if (campo === "kg") riga.kg = valore == null ? "" : String(valore);
   else if (campo === "rip") riga.rip = valore == null ? "" : String(valore);
+  /* Passo 83 — RPE e RIR: si scrivono come kg e ripetizioni, e nella seduta
+   * salvata viaggiano nella stessa serie. Vuoto resta vuoto (null), mai 0. */
+  else if (campo === "rpe") riga.rpe = valore == null ? "" : String(valore);
+  else if (campo === "rir") riga.rir = valore == null ? "" : String(valore);
   else return false;
   return true;
 }
@@ -183,7 +187,7 @@ export function aggiungiSerie(n) {
   const e = esercizio(n);
   if (!e) return 0;
   if (e.righe.length >= 10) return e.righe.length;
-  e.righe.push({ kg: "", rip: "" });
+  e.righe.push({ kg: "", rip: "", rpe: "", rir: "" });
   return e.righe.length;
 }
 
