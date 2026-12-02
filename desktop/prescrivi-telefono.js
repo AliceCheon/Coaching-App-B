@@ -177,10 +177,23 @@ export function monta(opz) {
   const tasto = doc.querySelector("#st-prescrivi");
   if (!tasto) return null;
   const nota = doc.querySelector("#st-prescrivi-nota");
+  /* Passo 79c — due righe separate: la prima dice com'è messa la scheda (e si
+   * riscrive da sola a ogni aggiornamento), la seconda dice **cosa è successo
+   * all'ultima pubblicazione**. Prima erano la stessa riga, e l'aggiornamento
+   * automatico cancellava il risultato un istante dopo: Alice vedeva sempre
+   * «Pronto: scheda A…» e mai «Pubblicata…». */
+  const esitoRiga = doc.querySelector("#st-prescrivi-esito");
   const dati = () => (o.dati ? o.dati() : win.BD_SETTIMANA) || null;
   const codice = () => {
     try { return String(win.localStorage.getItem("bd-b.v1.codiceTelefono") || ""); } catch (e) { return ""; }
   };
+
+  function scriviEsito(testo, esito) {
+    if (!esitoRiga) return;
+    esitoRiga.textContent = testo || "";
+    esitoRiga.hidden = !testo;
+    esitoRiga.setAttribute("data-esito", esito || "ok");
+  }
 
   function scriviNota(testo, esito) {
     if (!nota) return;
@@ -219,7 +232,7 @@ export function monta(opz) {
     if (!pronto.ok) return;
     tasto.setAttribute("disabled", "");
     tasto.textContent = "Pubblico…";
-    scriviNota("Scrivo " + COLLEZIONE + "/" + codice() + "…", "attesa");
+    scriviEsito("Scrivo " + COLLEZIONE + "/" + codice() + "…", "attesa");
     const esito = await pubblicaSettimana({
       sdk: o.sdk || win.firebase,
       codice: codice(),
@@ -258,13 +271,13 @@ export function monta(opz) {
       } catch (e) {
         riletto = " Rilettura non riuscita: " + testoErrore(e) + ".";
       }
-      scriviNota(testata + ". Numeri arrivati: " + (r.pieni.length ? r.pieni.join(", ") : "nessuno") +
+      scriviEsito(testata + ". Numeri arrivati: " + (r.pieni.length ? r.pieni.join(", ") : "nessuno") +
         (r.vuoti.length ? " · vuoti: " + r.vuoti.join(", ") : "") + "." + riletto, "ok");
       if (auto && typeof auto.segnata === "function") auto.segnata(esito.numeri);
       pubblicato = true;
       tasto.textContent = "Ripubblica ora";
     } else {
-      scriviNota("Non pubblicata: " + esito.motivo, "errore");
+      scriviEsito("Non pubblicata: " + esito.motivo, "errore");
       tasto.textContent = TASTO_PRONTO;
     }
     aggiorna();
