@@ -559,8 +559,27 @@ export async function agganciaQuestionari(opz) {
   try { codice = String(win.localStorage.getItem(CHIAVE_CODICE) || ""); } catch (e) { codice = ""; }
   if (!codice) return { stato: "senza-codice" };
 
-  const utente = o.utente || null;
+  /* L'utente non si eredita da fuori: `avvia` restituisce il valore letto al
+   * momento del ritorno, che è ancora null. Si aspetta qui la sessione vera,
+   * così la riga dice lo stato giusto (utente / anonimo / SDK assente). */
+  let utente = o.utente || null;
   if (!puoLeggere(utente)) {
+    const app = appDiB(sdk);
+    const auth = app && typeof app.auth === "function" ? app.auth() : null;
+    const primo = await attendiSessione(auth, { entro: 8000 });
+    utente = primo.utente || null;
+    if (primo.stato === "errore") {
+      riga.textContent = "Check-in dal telefono: " + (primo.motivo || "l'accesso non è caricato nella pagina") + ".";
+      return { stato: "errore", motivo: primo.motivo };
+    }
+  }
+  if (!puoLeggere(utente)) {
+    if (!utente) {
+      /* Nessun utente: la pagina non ha fatto partire l'accesso. Non è «anonima»:
+       * è l'accesso che non c'è, e va detto così. */
+      riga.textContent = "Check-in dal telefono: in questa pagina non risulta nessun account collegato (l'accesso non è partito). Ricarica con Ctrl+Shift+R; se resta così, dimmelo: guardo l'accesso, non il check-in.";
+      return { stato: "senza-sessione" };
+    }
     /* Sessione anonima: la causa vera di «non c'è niente». Si dice cosa fare,
      * non solo che manca qualcosa. */
     riga.textContent = "Sei in una sessione anonima: i check-in del telefono si leggono solo con il tuo account Google. Esci dal menu in alto a destra e rientra con Google. ";

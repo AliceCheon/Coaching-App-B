@@ -329,3 +329,9 @@ test("218.13 i cinque segnali usano le chiavi della pagina (energy/sleep/hunger)
   assert.equal(q('[data-sr-m="energy"] .sr-bar i').getAttribute("style"), "width:80%");
   assert.match(q("[data-sr-ck-frase]").textContent, /5 segnali su 5/);
 });
+
+test("218.14 la riga distingue «nessun account» da «sessione anonima»", () => {
+  const src = readFileSync(join(radice, "desktop", "checkin-telefono-pc.js"), "utf8");
+  assert.match(src, /in questa pagina non risulta nessun account collegato/);
+  assert.match(src, /attendiSessione\(auth, \{ entro: 8000 \}\)/, "l'utente si aspetta qui, non si eredita da avvia");
+});
