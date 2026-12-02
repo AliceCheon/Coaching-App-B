@@ -568,11 +568,29 @@ export async function agganciaQuestionari(opz) {
     const auth = app && typeof app.auth === "function" ? app.auth() : null;
     const primo = await attendiSessione(auth, { entro: 8000 });
     utente = primo.utente || null;
+    scriviAccount();
     if (primo.stato === "errore") {
       riga.textContent = "Check-in dal telefono: " + (primo.motivo || "l'accesso non è caricato nella pagina") + ".";
       return { stato: "errore", motivo: primo.motivo };
     }
   }
+  /* Prima di ogni altra riga: con quale account sta leggendo questa pagina.
+   * Senza questo, «anonimo» e «loggata» restano due ipotesi e si va avanti a
+   * tentativi — è quello che è successo stanotte. */
+  const rigaAccount = doc.querySelector("[data-sr-account]");
+  function scriviAccount() {
+    if (!rigaAccount) return;
+    if (!utente) { rigaAccount.textContent = "Account della pagina: nessuno (l'accesso non è partito)"; return; }
+    const email = utente.email || "";
+    const uid = String(utente.uid || "").slice(0, 8);
+    if (utente.isAnonymous) {
+      rigaAccount.textContent = "Account della pagina: anonimo · uid " + uid + "… — per i tuoi dati serve Google";
+    } else {
+      rigaAccount.textContent = "Account della pagina: " + (email || "senza email") + " · uid " + uid + "…";
+    }
+  }
+  scriviAccount();
+
   if (!puoLeggere(utente)) {
     if (!utente) {
       /* Nessun utente: la pagina non ha fatto partire l'accesso. Non è «anonima»:
