@@ -281,3 +281,11 @@ test("214.11 la nota scritta nel recupero va con la seduta", async () => {
   S.fermaTimer();
   dom.window.close();
 });
+
+test("214.12 i tasti scheda spenti spiegano, e i comandi finti sono spariti", () => {
+  const src = readFileSync(join(radice, "mobile", "telefono.js"), "utf8");
+  assert.ok(/data-scheda-tasto/.test(src), "i tasti scheda hanno un aggancio");
+  assert.ok(/data-scheda-avviso[^\n]*le schede del programma non sono ancora arrivate/.test(src), "senza schede la riga lo dice");
+  assert.ok(!/Non mi alleno oggi/.test(src), "via il comando che non faceva niente");
+  assert.ok(!/<div class="seg" data-scelta><div data-vai="workout">Lista<\/div>/.test(src), "via il finto tab Lista");
+});

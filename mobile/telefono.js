@@ -245,7 +245,10 @@ function tastiSchede() {
   const presenti = S && typeof S.schede === "function" ? S.schede() : [];
   const codici = ["A", "B", "C", "D"];
   if (!presenti.length) {
-    return codici.map((c) => `<div class="${c === DATI.allenamento.scheda ? "on" : ""}">Scheda ${c}<i></i></div>`).join("");
+    /* Passo 78c — prima erano div senza aggancio: il tocco non faceva niente e
+     * non lo diceva. Adesso rispondono e spiegano perché sono ferme. */
+    return codici.map((c) => `<div class="off" data-scheda-tasto="${c}" data-abilitato="0" aria-disabled="true" style="opacity:.4">Scheda ${c}<i></i></div>`).join("") +
+      '<div data-scheda-avviso style="flex-basis:100%;font-size:11px;color:#ffb454;margin-top:6px">le schede del programma non sono ancora arrivate: riapri l&#39;app tra poco, o premi «Ripubblica ora» sul PC</div>';
   }
   const consigliata = S && typeof S.consigliata === "function" ? S.consigliata() : "";
   const ora = S && typeof S.scheda === "function" ? S.scheda() : "";
@@ -327,11 +330,10 @@ ${strip("idle", `Scheda ${al.scheda}, settimana ${al.settimana}: ti seguo io! �
  <div class="sub" style="color:var(--green)">✓ Sei già sulla scheda/settimana consigliata (Scheda ${al.scheda} · S${al.settimana})</div></div>
 <div class="chips" data-scelta data-scelta-schede>${tastiSchede()}</div>
 <div class="sub" data-scheda-avviso>${avvisoScelta()}</div>
-<div style="display:flex;justify-content:flex-end"><span class="pill" style="color:#ff6b8a;border-color:#ff6b8a55;background:#ff6b8a14">🚫 Non mi alleno oggi · salta</span></div>
+
 <div class="weeks" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<div class="${n == al.settimana ? "on" : ""}">S${n}</div>`).join("")}</div>
 <div class="card"><div class="ch"><b style="font-size:15px">Oggi · Scheda ${al.scheda}</b><span class="pill ok">${al.completati} / ${al.esercizi} esercizi</span></div><div class="prog"><i style="width:0"></i></div><div class="sub">Inizia: completa il primo esercizio</div><button class="btn" data-vai="live">▶ Avvia in Live · esercizio 1 / ${al.esercizi}</button></div>
-<div class="seg" data-scelta><div data-vai="workout">Lista</div><div class="on" data-vai="live">Live</div></div>
-<div class="sub" style="text-align:center">★ Apri sempre in <b>Live</b></div>
+<button class="btn" data-vai="live">▶ Apri la Live · esercizio 1 / ${al.esercizi}</button>
 <div class="card"><div class="tg"><div><b style="font-size:13px">🌟 Tieni lo schermo acceso</b><div class="sub">Durante l'allenamento, mentre l'app è aperta</div></div><div class="sw" data-interruttore></div></div></div>`;
 }
 
