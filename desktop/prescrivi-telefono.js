@@ -20,6 +20,9 @@ import { componiNumeri } from "../comune/numeri-telefono.js";
 import { storicoCheckin } from "../comune/checkin-telefono.js";
 import { leggiDalTelefono } from "./checkin-telefono-pc.js";
 import { monta as montaAuto } from "./pubblica-auto.js";
+/* Passo 79 — la diagnostica delle schede: legge i dati già in pagina e ricorda
+ * (solo in memoria) ora e campi dell'ultima pubblicazione. Non scrive niente. */
+import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js";
 
 const NOME_APP = "B";
 const TASTO_PRONTO = "Pubblica sul telefono";
@@ -146,6 +149,9 @@ export async function pubblicaSettimana(opz) {
       }
     } catch (_) { /* niente: la pubblicazione non dipende dalla Diva */ }
     await db.collection(COLLEZIONE).doc(codice).set(doc, { merge: true });
+    /* Passo 79 — cosa è appena arrivato al telefono, per il riquadro di
+     * diagnostica: solo memoria, nessuna seconda scrittura. */
+    try { ricordaPubblicazione(doc, adesso); } catch (e) { /* la card resta com'è */ }
   } catch (e) {
     return { ok: false, motivo: "pubblicazione non riuscita: " + testoErrore(e) };
   }
@@ -269,6 +275,8 @@ export function monta(opz) {
   }, 400);
   setTimeout(() => clearInterval(attesa), 20000);
   aggiorna();
+  /* Passo 79 — il riquadro «Diagnostica schede» dentro questa card. */
+  try { montaDiagnostica({ documento: doc, finestra: win }); } catch (e) { /* la card resta com'è */ }
   return { aggiorna, auto };
 }
 

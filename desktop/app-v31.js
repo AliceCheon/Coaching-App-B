@@ -976,8 +976,19 @@ export async function avvia(doc, win) {
      * in `prescrizioniTelefono/{codice}`. */
     try {
       const scelta = scegliScheda(rp.schede, sedutePulite.sedute);
+      const numero = (settimanaBlocco && settimanaBlocco.numero) || 1;
+      /* Passo 79 — la diagnostica delle schede legge da qui, in sola lettura:
+       * sono gli stessi dati già calcolati per questa card, niente letture
+       * nuove e niente scritture: schede e archiviate arrivano dal riepilogo. */
+      win.BD_SCHEDE = {
+        programma: { nome: rp.profilo.nome, id: rp.profilo.id },
+        fonteSchede: rp.fonteSchede,
+        schedeMotivo: rp.schedeMotivo,
+        settimana: numero,
+        schede: rp.schede,
+        archiviate: rp.archiviate
+      };
       if (scelta && scelta.scheda) {
-        const numero = (settimanaBlocco && settimanaBlocco.numero) || 1;
         /* Passo 78 — tutte le schede della settimana, non solo quella della
          * rotazione: il telefono accende i tasti di quelle che ci sono. */
         const schedeSettimana = schedePerPubblicazione(rp.schede, numero);
@@ -996,6 +1007,7 @@ export async function avvia(doc, win) {
       try { win.dispatchEvent(new win.Event("bd-settimana")); } catch (e) { /* senza Event la card si riallinea da sola */ }
     } catch (e) {
       win.BD_SETTIMANA = null;
+      win.BD_SCHEDE = null;
     }
     /* Passo 8 — la Pianificazione disegna la rotazione che i logbook dimostrano,
      * non piu' il calendario del mockup. Se il programma non ha un nome, la

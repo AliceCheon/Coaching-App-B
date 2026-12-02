@@ -264,12 +264,13 @@ test("215.06 senza `schede` (PC vecchio) tutto resta come prima", async () => {
   S.imposta(esitoDi(dati));
   dom.window.BD_TELEFONO.vai("workout", false);
 
-  const elenco = tasti(dom);
-  assert.equal(elenco.length, 0, "senza schede i tasti non hanno data-scheda-tasto");
-  const chips = dom.window.document.querySelectorAll("[data-scelta-schede] > div");
-  assert.equal(chips.length, 4);
-  const spenti = Array.from(chips).filter((n) => /\boff\b/.test(n.className));
-  assert.equal(spenti.length, 0, "nessun tasto spento: come prima");
+  /* Passo 78c — i tasti spenti hanno un aggancio e spiegano perché: senza
+   * `schede` sono tutti spenti, e nessuno accende niente. */
+  const chips = Array.from(dom.window.document.querySelectorAll("[data-scelta-schede] [data-scheda-tasto]"));
+  assert.equal(chips.length, 4, "i quattro tasti ci sono come prima");
+  const accesi = chips.filter((n) => n.getAttribute("data-abilitato") === "1");
+  assert.equal(accesi.length, 0, "senza schede nessun tasto è acceso");
+  assert.match(dom.window.document.querySelector("[data-scheda-avviso]").textContent, /non sono ancora arrivate/);
 
   const prima = dom.window.BD_TELEFONO.DATI.allenamento.scheda;
   chips[1].dispatchEvent(new dom.window.Event("click", { bubbles: true }));
