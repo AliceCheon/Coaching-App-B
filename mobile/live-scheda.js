@@ -122,12 +122,24 @@ export function ultimaSeduta(sedute, nome) {
     const esercizi = Array.isArray(s.exercises) ? s.exercises : [];
     const trovato = esercizi.find((e) => normalizzaNome(e && e.name) === cercato);
     if (!trovato) continue;
+    /* Passo 82 — non solo i kg: anche le ripetizioni di ogni serie, così la
+     * Live mostra quello che ha fatto davvero («80 × 8, 80 × 7»), non un
+     * elenco di pesi senza contesto. */
     const serie = (Array.isArray(trovato.sets) ? trovato.sets : [])
-      .map((x) => Number(x && x.kg))
-      .filter((k) => Number.isFinite(k) && k > 0);
+      .map((x) => ({
+        kg: Number(x && x.kg),
+        rip: Number(x && (x.rip != null ? x.rip : x.reps))
+      }))
+      .filter((x) => (Number.isFinite(x.kg) && x.kg > 0) || Number.isFinite(x.rip));
     const note = t(trovato.nota || trovato.note || "");
     if (!serie.length && !note) continue;
-    return { giorno: t(s.data), kg: serie, note: note };
+    return {
+      giorno: t(s.data),
+      serie: serie,
+      kg: serie.map((x) => x.kg).filter((k) => Number.isFinite(k) && k > 0),
+      rip: serie.map((x) => x.rip).filter((k) => Number.isFinite(k)),
+      note: note
+    };
   }
   return null;
 }
@@ -230,16 +242,33 @@ function bloccoTempi(tempi) {
     '</div>';
 }
 
-/* La riga «ultima seduta»: quello che ha fatto, mai un consiglio. */
-function bloccoUltima(ultima) {
+/* La riga «ultima seduta»: quello che ha fatto, mai un consiglio. Passo 82:
+ * kg × ripetizioni serie per serie, con quante serie erano, e la nota se c'è. */
+export function testoUltima(ultima) {
   if (!ultima) return "";
-  const giorno = giornoBreve(ultima.giorno);
   const pezzi = [];
-  if (ultima.kg.length) pezzi.push(ultima.kg.map((k) => numeroIt(k) + " kg").join(", "));
+  const serie = Array.isArray(ultima.serie) ? ultima.serie : [];
+  if (serie.length) {
+    const righe = serie.map((x) => {
+      const kg = Number.isFinite(x.kg) && x.kg > 0 ? numeroIt(x.kg) + " kg" : "";
+      const rip = Number.isFinite(x.rip) ? String(x.rip) : "";
+      if (kg && rip) return kg + " × " + rip;
+      return kg || (rip ? rip + " rip" : "");
+    }).filter(Boolean);
+    if (righe.length) pezzi.push(righe.length + (righe.length === 1 ? " serie" : " serie") + ": " + righe.join(", "));
+  } else if (ultima.kg && ultima.kg.length) {
+    pezzi.push(ultima.kg.map((k) => numeroIt(k) + " kg").join(", "));
+  }
   if (ultima.note) pezzi.push("nota: «" + ultima.note + "»");
-  if (!pezzi.length) return "";
+  return pezzi.join(" · ");
+}
+
+function bloccoUltima(ultima) {
+  const testo = testoUltima(ultima);
+  if (!testo) return "";
+  const giorno = giornoBreve(ultima.giorno);
   return '<div class="note" data-ultima-seduta><b>ULTIMA SEDUTA</b> · quello che hai fatto' +
-    (giorno ? " il " + giorno : "") + ": " + fuori(pezzi.join(" · ")) + '</div>';
+    (giorno ? " il " + giorno : "") + ": " + fuori(testo) + '</div>';
 }
 
 /* La Live senza scheda: un esercizio solo, scrivibile, e la scritta che lo dice.

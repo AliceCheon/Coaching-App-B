@@ -157,7 +157,12 @@ test("212.06 «ultima seduta» porta i kg della volta scorsa, o non c'è", async
     { data: "2026-11-29", sessionCode: "C", exercises: [{ name: "Panca piana", sets: [{ kg: 60, reps: 10 }, { kg: 62.5, reps: 8 }] }] },
     { data: "2026-11-20", sessionCode: "C", exercises: [{ name: "Panca piana", sets: [{ kg: 55, reps: 10 }] }] }
   ];
-  assert.deepEqual(ultimaSeduta(sedute, "panca piana"), { giorno: "2026-11-29", kg: [60, 62.5], note: "" });
+  const u = ultimaSeduta(sedute, "panca piana");
+  assert.deepEqual(u.kg, [60, 62.5], "i kg della volta scorsa");
+  assert.deepEqual(u.serie, [{ kg: 60, rip: 10 }, { kg: 62.5, rip: 8 }], "passo 82: kg con le ripetizioni");
+  assert.deepEqual(u.rip, [10, 8]);
+  assert.equal(u.giorno, "2026-11-29");
+  assert.equal(u.note, "");
   assert.equal(ultimaSeduta(sedute, "Squat"), null);
 
   const conDom = await montata({ prescritto: { esercizi: [{ nome: "Panca piana", serie: "2", ripetizioni: "8" }] }, sedute: sedute });
