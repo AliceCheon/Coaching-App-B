@@ -149,7 +149,12 @@ test("203.06 con numeri: la fascia sparisce, i veri entrano e il vuoto si dichia
   win.BD_TELEFONO.vai("casa", false);
   const html = schermo(win);
   assert.equal(html.includes("dati d’esempio"), false, "la fascia sparisce appena arrivano i veri");
-  assert.match(html, /Domenica 29 nov/, "la data è quella vera");
+  /* Passo 78d — la data in alto è **oggi** secondo il telefono, non il giorno in
+   * cui il PC ha pubblicato: «Martedì 1 dic» con oggi 2 era un difetto. */
+  assert.ok(!/Domenica 29 nov/.test(html), "la data pubblicata dal PC non diventa «oggi»");
+  const adesso = new Date();
+  const mesi = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+  assert.match(html, new RegExp(adesso.getDate() + " " + mesi[adesso.getMonth()]), "la data è quella di oggi sul telefono");
   assert.match(html, /Aggiornato dal PC il 29 nov/);
   assert.match(html, /4\/5/, "l'anello mostra la readiness vera");
   assert.equal(win.BD_TELEFONO.DATI.peso.attuale, 63.9);

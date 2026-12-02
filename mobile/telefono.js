@@ -699,7 +699,8 @@ function applicaNumeri(n) {
   DATI.esempio = false;
   DATI.aggiornato = n.aggiornato || null;
   DATI.motivi = n.motivi || {};
-  if (n.oggi && n.oggi.riga) DATI.oggi.riga = n.oggi.riga;
+  /* La data del giorno la sa il telefono: quella pubblicata dal PC è il giorno
+   * della pubblicazione e resta valida solo come informazione, non come «oggi». */
   const at = n.atleta;
   if (at) {
     if (at.nome) DATI.atleta.nome = at.nome;
@@ -812,14 +813,19 @@ function caricaNumeri() {
 
 /* La data in alto è sempre quella vera del telefono: il «31 ott» del mockup
  * restava anche quando i numeri non erano ancora arrivati, e sembrava rotto. */
-(function dataVera() {
+function dataVera() {
   try {
     const d = new Date();
     const giorni = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"];
     const mesi = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+    /* Passo 78d — «Martedì 1 dic» con oggi 2: la data si calcola **a ogni
+       disegno** dal telefono, e i numeri pubblicati dal PC non la sovrascrivono
+       (quella è la data in cui il PC ha pubblicato, non oggi). */
     DATI.oggi.riga = giorni[d.getDay()] + " " + d.getDate() + " " + mesi[d.getMonth()];
+    DATI.oggi.iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   } catch (e) { /* resta quella che c'è */ }
-})();
+}
+dataVera();
 
 let vista = "casa";
 
@@ -861,6 +867,7 @@ function barra(on) {
 function vai(id, conStoria = true) {
   const s = SCHERME[id] || SCHERME.casa;
   vista = SCHERME[id] ? id : "casa";
+  dataVera();
   const schermo = document.getElementById("schermo");
   schermo.innerHTML = s.html();
   schermo.dataset.vista = vista;
