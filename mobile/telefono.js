@@ -335,7 +335,6 @@ ${strip("idle", `Scheda ${al.scheda}, settimana ${al.settimana}: ti seguo io! �
 
 <div class="weeks" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<div class="${n == al.settimana ? "on" : ""}">S${n}</div>`).join("")}</div>
 <div class="card"><div class="ch"><b style="font-size:15px">Oggi · Scheda ${al.scheda}</b><span class="pill ok">${al.completati} / ${al.esercizi} esercizi</span></div><div class="prog"><i style="width:0"></i></div><div class="sub">Inizia: completa il primo esercizio</div><button class="btn" data-vai="live">▶ Avvia in Live · esercizio 1 / ${al.esercizi}</button></div>
-<button class="btn" data-vai="live">▶ Apri la Live · esercizio 1 / ${al.esercizi}</button>
 <div class="card"><div class="tg"><div><b style="font-size:13px">🌟 Tieni lo schermo acceso</b><div class="sub">Durante l'allenamento, mentre l'app è aperta</div></div><div class="sw" data-interruttore></div></div></div>`;
 }
 
@@ -1027,6 +1026,11 @@ function aggiungiLimitazione(btn) {
 function tocco(e) {
   const t = e.target;
   if (!t || !t.closest) return;
+
+  /* Passo 79f — un tocco dentro la scheda della Live non deve MAI navigare:
+   * toccando un campo serie la pagina tornava alla scelta delle schede, e il
+   * workout saltava. Qui si esce prima di qualunque [data-vai]. */
+  if (t.closest("[data-live-scheda]") && (t.closest("[data-ls]") || t.matches("[data-ls]"))) return;
 
   if (t.closest("[data-tema-switch]")) { tgl(); return; }
   const interruttore = t.closest("[data-interruttore]");

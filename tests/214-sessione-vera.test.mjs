@@ -289,3 +289,12 @@ test("214.12 i tasti scheda spenti spiegano, e i comandi finti sono spariti", ()
   assert.ok(!/Non mi alleno oggi/.test(src), "via il comando che non faceva niente");
   assert.ok(!/<div class="seg" data-scelta><div data-vai="workout">Lista<\/div>/.test(src), "via il finto tab Lista");
 });
+
+test("214.13 un tocco su un campo serie non naviga, e il tasto Live è uno solo", () => {
+  const src = readFileSync(join(radice, "mobile", "telefono.js"), "utf8");
+  assert.ok(/data-live-scheda[^\n]*\[data-ls\]/.test(src) || /closest\("\[data-live-scheda\]"\)[^\n]*data-ls/.test(src),
+    "il tocco sui campi serie esce prima di qualunque [data-vai]");
+  const tastiLive = (src.match(/data-vai="live"/g) || []).length;
+  assert.ok(tastiLive <= 2, "niente tasti doppi per aprire la Live (trovati " + tastiLive + ")");
+  assert.ok(!/Apri la Live/.test(src), "via il tasto duplicato «Apri la Live»");
+});
