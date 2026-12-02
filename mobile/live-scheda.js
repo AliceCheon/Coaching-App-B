@@ -180,16 +180,36 @@ export function righePerSchermo(riga, scritte, quante) {
   return righe;
 }
 
-/* Una riga serie: kg e ripetizioni si scrivono, il segnaposto è la scheda. */
-export function rigaSerieHtml(n, riga) {
+/* Una riga serie: kg e ripetizioni si scrivono, il segnaposto è la scheda.
+ * `ultima` toglie il tasto «copia»: l'ultima serie non ha una successiva. */
+export function rigaSerieHtml(n, riga, ultima) {
   const x = riga || {};
+  const copia = ultima ? "" :
+    '<button type="button" class="cps" data-copia="' + n + '"' +
+    ' aria-label="Copia la serie ' + n + ' nella successiva" title="Copia nella serie successiva">⧉</button>';
   return '<div class="sr" data-serie="' + n + '">' +
     '<span>S' + n + '</span>' +
     '<input type="text" inputmode="decimal" class="in" data-ls="kg" value="' + fuori(x.kg) + '"' +
     ' placeholder="' + fuori(x.kgSegnaposto || "kg") + '" aria-label="Serie ' + n + ': chilogrammi">' +
     '<span>×</span>' +
     '<input type="text" inputmode="numeric" class="in" data-ls="rip" value="' + fuori(x.rip) + '"' +
-    ' placeholder="' + fuori(x.ripSegnaposto || "reps") + '" aria-label="Serie ' + n + ': ripetizioni"></div>';
+    ' placeholder="' + fuori(x.ripSegnaposto || "reps") + '" aria-label="Serie ' + n + ': ripetizioni">' +
+    copia + '</div>';
+}
+
+/* Copia kg e ripetizioni di una serie in quella dopo: è il gesto che Alice fa
+ * sessanta volte per allenamento. Restituisce quello che ha scritto, così la
+ * sessione e lo schermo restano d'accordo. Solo se le serie esistono. */
+export function copiaSerie(scritte, da, quante) {
+  const elenco = Array.isArray(scritte) ? scritte : [];
+  const i = Math.round(Number(da) || 0);
+  const n = Math.max(1, Math.round(Number(quante) || 1));
+  if (i < 1 || i >= n) return null;
+  const origine = elenco[i - 1] || {};
+  const kg = t(origine.kg);
+  const rip = t(origine.rip);
+  if (!kg && !rip) return null;
+  return { verso: i + 1, kg, rip };
 }
 
 /* Il blocco serie, uno solo, con il nome dell'esercizio nell'attributo: è da lì
@@ -199,7 +219,7 @@ export function bloccoSerie(o) {
   const righe = Array.isArray(x.righe) ? x.righe : [];
   return '<div class="setblk" data-blocco="serie"' + (x.nome ? ' data-esercizio="' + fuori(x.nome) + '"' : '') + '>' +
     '<h4>Serie</h4><small>' + fuori(x.etichetta || COME_DA_SCHEDA) + '</small>' +
-    righe.map((r, i) => rigaSerieHtml(i + 1, r)).join("") + '</div>';
+    righe.map((r, i) => rigaSerieHtml(i + 1, r, i === righe.length - 1)).join("") + '</div>';
 }
 
 /* Il riquadro dei tempi, solo se c'è almeno un tempo vero. */
@@ -373,6 +393,37 @@ export function disegna(opz) {
   };
   piazza.oninput = scrivi;
   piazza.onchange = scrivi;
+
+  /* «Copia» accanto a una serie: kg e ripetizioni vanno nella serie dopo, e
+   * nella sessione insieme allo schermo — così salvare non li perde. */
+  Array.from(piazza.querySelectorAll("[data-copia]")).forEach((bottone) => {
+    bottone.addEventListener("click", (ev) => {
+      if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+      const riga = bottone.closest(".sr");
+      const bl = bottone.closest(".setblk");
+      if (!riga || !bl) return;
+      const righeEl = Array.from(bl.querySelectorAll(".sr"));
+      const i = righeEl.indexOf(riga) + 1;
+      const scritte = righeEl.map((el) => ({
+        kg: (el.querySelector('[data-ls="kg"]') || {}).value || "",
+        rip: (el.querySelector('[data-ls="rip"]') || {}).value || ""
+      }));
+      const c = copiaSerie(scritte, i, righeEl.length);
+      if (!c) return;
+      const dopo = righeEl[c.verso - 1];
+      if (!dopo) return;
+      const kgD = dopo.querySelector('[data-ls="kg"]');
+      const ripD = dopo.querySelector('[data-ls="rip"]');
+      if (kgD) kgD.value = c.kg;
+      if (ripD) ripD.value = c.rip;
+      if (S && typeof S.scrivi === "function") {
+        S.scrivi(n, c.verso, "kg", c.kg);
+        S.scrivi(n, c.verso, "rip", c.rip);
+      }
+      bottone.classList.add("fatto");
+      setTimeout(() => bottone.classList.remove("fatto"), 700);
+    });
+  });
 
   /* i numeri delle altre schermate (Dashboard, Salva) seguono la scheda vera */
   const T = win.BD_TELEFONO;
