@@ -250,6 +250,9 @@ export function htmlLive(opz) {
   const serieTesto = testoSerie(r);
   const rip = testoRipetizioni(r);
   const quante = Math.max(1, serie);
+  /* Passo 79d — la scheda in uso, scritta nell'intestazione: serve a capire
+   * subito se la Live sta mostrando la scheda scelta o quella della rotazione. */
+  const codiceScheda = String((o.esito && o.esito.scheda) || "").toUpperCase();
   const scritte = s && Array.isArray(s.righe) ? s.righe : [];
   const etichetta = serie || rip
     ? (serie ? serie : "?") + " × " + (rip || COME_DA_SCHEDA)
@@ -258,7 +261,8 @@ export function htmlLive(opz) {
   const intestazione = '<div class="card" data-live-esercizio="' + n + '">' +
     '<div class="car">' +
     '<div class="ab' + (n > 1 ? "" : " d") + '" data-live-nav="indietro">‹</div>' +
-    '<div class="c"><b>' + fuori(nome) + '</b><small>Esercizio ' + n + ' / ' + m + '</small></div>' +
+    '<div class="c"><b>' + fuori(nome) + '</b><small>Esercizio ' + n + ' / ' + m +
+    (codiceScheda ? ' · Scheda ' + fuori(codiceScheda) : '') + '</small></div>' +
     '<div class="ab' + (n < m ? "" : " d") + '" data-live-nav="avanti">›</div></div>' +
     '<div class="cd">' + Array.from({ length: m }, (_, i) => '<i class="' + (i + 1 === n ? "on" : "") + '"></i>').join("") + '</div></div>';
 

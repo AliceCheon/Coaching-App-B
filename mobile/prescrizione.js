@@ -84,7 +84,9 @@ export function esitoPerScheda(esito, codice) {
   const dati = esito.dati || {};
   const righe = eserciziDellaScheda(dati, codice);
   if (!Array.isArray(righe)) return esito;
-  return { stato: esito.stato, codice: esito.codice, dati: Object.assign({}, dati, { esercizi: righe }) };
+  /* Passo 79d — `scheda` dice quale scheda stanno guardando: la Live la scrive
+   * nell'intestazione, così si vede subito se ha preso quella scelta. */
+  return { stato: esito.stato, codice: esito.codice, scheda: String(codice || "").toUpperCase(), dati: Object.assign({}, dati, { esercizi: righe }) };
 }
 
 /* Il numero scritto all'italiana: 62.5 → «62,5». */
