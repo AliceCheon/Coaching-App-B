@@ -17,22 +17,21 @@ import * as S from "../mobile/sessione.js";
 const radice = join(dirname(fileURLToPath(import.meta.url)), "..");
 const esito = { stato: "letto", scheda: "C", dati: { esercizi: [{ nome: "Panca piana", serie: "2", ripetizioni: "8", nota: "schiena ferma" }] } };
 
-test("222.01 la Live ha il campo nota e la nota scritta", () => {
+test("222.01 la Live legge la nota dell'esercizio, ma non la scrive", () => {
   const sess = { esercizi: [{ nome: "Panca piana", nota: "gomito caldo", righe: [{ kg: "80", rip: "8" }] }] };
   const html = htmlLive({ esito: esito, sessione: sess, indice: 1 });
-  assert.match(html, /data-nota-apri/);
-  assert.match(html, /data-nota-campo/);
-  assert.match(html, /LA TUA NOTA/);
+  assert.match(html, /LA TUA NOTA/, "la nota scritta si rivede");
+  assert.ok(!/data-nota-apri/.test(html), "passo 86: niente secondo «aggiungi nota» in Live");
+  assert.ok(!/data-nota-campo/.test(html), "il campo si scrive in «Completa esercizio»");
   assert.match(html, /gomito caldo/);
   assert.match(html, /NOTA DELLA SCHEDA/, "la nota della scheda resta distinta");
   assert.match(html, /schiena ferma/);
 });
 
-test("222.02 senza nota il campo è chiuso e dice «Aggiungi nota»", () => {
+test("222.02 senza nota in Live non c'è nessun riquadro nota", () => {
   const html = htmlLive({ esito: esito, sessione: { esercizi: [{ nome: "Panca piana", nota: "" }] }, indice: 1 });
-  assert.match(html, /Aggiungi nota/);
-  assert.match(html, /data-nota-campo hidden/);
   assert.doesNotMatch(html, /LA TUA NOTA/);
+  assert.doesNotMatch(html, /Aggiungi nota/);
 });
 
 test("222.03 la nota resta nella sessione: torni e la ritrovi", () => {
@@ -61,7 +60,9 @@ test("222.05 lo snapshot porta anche RPE e RIR delle serie", () => {
   assert.equal(r.rir, "1");
 });
 
-test("222.06 la Live salva la nota con la sessione, non solo nello schermo", () => {
-  const src = readFileSync(join(radice, "mobile", "live-scheda.js"), "utf8");
-  assert.match(src, /S\.nota\(n, campoNota\.value\)/);
+test("222.06 la nota si scrive in «Completa esercizio» e resta nella sessione", () => {
+  const src = readFileSync(join(radice, "mobile", "sessione.js"), "utf8");
+  assert.match(src, /target\.matches\("\[data-nota\]"\).*nota\(n/);
+  const live = readFileSync(join(radice, "mobile", "live-scheda.js"), "utf8");
+  assert.ok(!/S\.nota\(n, campoNota/.test(live), "in Live non si scrive più");
 });

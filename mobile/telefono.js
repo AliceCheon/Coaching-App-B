@@ -1049,7 +1049,11 @@ function tocco(e) {
   /* Passo 79f — un tocco dentro la scheda della Live non deve MAI navigare:
    * toccando un campo serie la pagina tornava alla scelta delle schede, e il
    * workout saltava. Qui si esce prima di qualunque [data-vai]. */
-  if (t.closest("[data-live-scheda]") && (t.closest("[data-ls]") || t.matches("[data-ls]"))) return;
+  /* E nemmeno i tasti della riga serie («copia») o la nota: sono comandi della
+   * Live, non navigazione. Senza questo, ⧉ finiva su `data-esercizio` del
+   * blocco e la pagina tornava alla schermata prima perdendo il workout. */
+  if (t.closest("[data-live-scheda]") && (t.closest("[data-ls]") || t.matches("[data-ls]") ||
+      t.closest(".sr") || t.matches("[data-copia]"))) return;
 
   if (t.closest("[data-tema-switch]")) { tgl(); return; }
   const interruttore = t.closest("[data-interruttore]");
