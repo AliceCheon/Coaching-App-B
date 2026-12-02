@@ -239,8 +239,27 @@ export function monta(opz) {
       const testata = pronto.senzaScheda
         ? "Pubblicati i numeri (nessuna scheda attiva)"
         : "Pubblicata: scheda " + d.scheda + " · settimana " + d.settimana + " · " + d.esercizi.length + " esercizi";
+      /* Passo 79b — dopo aver scritto, si RILEGGE il documento: la riga deve
+       * dire cosa c'è davvero nel cloud, non cosa avrebbe dovuto esserci. */
+      let riletto = "";
+      try {
+        const db2 = o.db || (o.sdk || win.firebase).app("B").firestore();
+        const snap = await db2.collection(COLLEZIONE).doc(codice()).get();
+        const datiCloud = snap && snap.data ? snap.data() : null;
+        if (datiCloud) {
+          const chiavi = Object.keys(datiCloud).filter((k) => k !== "aggiornato").sort();
+          const codiciSchede = datiCloud.schede && typeof datiCloud.schede === "object"
+            ? Object.keys(datiCloud.schede).sort().join(", ")
+            : "nessuna";
+          riletto = " Nel cloud: campi " + chiavi.join(", ") + " · schede: " + codiciSchede + ".";
+        } else {
+          riletto = " Nel cloud non c'è il documento.";
+        }
+      } catch (e) {
+        riletto = " Rilettura non riuscita: " + testoErrore(e) + ".";
+      }
       scriviNota(testata + ". Numeri arrivati: " + (r.pieni.length ? r.pieni.join(", ") : "nessuno") +
-        (r.vuoti.length ? " · vuoti: " + r.vuoti.join(", ") : "") + ".", "ok");
+        (r.vuoti.length ? " · vuoti: " + r.vuoti.join(", ") : "") + "." + riletto, "ok");
       if (auto && typeof auto.segnata === "function") auto.segnata(esito.numeri);
       pubblicato = true;
       tasto.textContent = "Ripubblica ora";

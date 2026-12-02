@@ -29,7 +29,9 @@ import { dirname, join } from "node:path";
 
 import { confrontoSettimana, documentoPrescrizione, righePerSettimana, scegliScheda, testoPrescritto } from "../comune/prescrizione-giorno.js";
 import { datiPronti, pubblicaSettimana } from "../desktop/prescrivi-telefono.js";
-import { fattoDaSchermo, htmlPrescrizione, leggiPrescrizione, sullaScheda, testoFatto } from "../mobile/prescrizione.js";
+/* Passo 77: il tasto «Sulla scheda» è stato tolto su richiesta di Alice (sovrascriveva
+ * quello che aveva scritto), quindi non c'è più niente da importare né da provare. */
+import { fattoDaSchermo, htmlPrescrizione, leggiPrescrizione, testoFatto } from "../mobile/prescrizione.js";
 
 const radice = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -170,7 +172,7 @@ test("202.05 il telefono mostra prescritto e fatto, e la settimana diversa", asy
   assert.match(html, /prescritto 3×8 · 60 kg/);
   assert.match(html, /stai segnando la settimana 2, la scheda è la 3/);
   assert.match(html, /A · S3/);
-  assert.match(html, /Sulla scheda/);
+  assert.ok(!/Sulla scheda/.test(html), "il tasto «Sulla scheda» è stato tolto (passo 77)");
 
   const dom = new JSDOM('<div class="setblk"><div class="sr"><span>S1</span><input data-ls="kg"><span>×</span><input data-ls="rip"></div></div>');
   const doc = dom.window.document;
@@ -181,12 +183,9 @@ test("202.05 il telefono mostra prescritto e fatto, e la settimana diversa", asy
   assert.equal(fatto.kg, 62.5);
   assert.equal(testoFatto(fatto, { kg: "60" }), "oggi 1×8 · 62,5 kg · +2,5");
 
-  const messo = sullaScheda(doc, letto.dati.esercizi[0]);
-  assert.equal(messo.ok, true);
-  assert.equal(messo.serie, 3, "il prescritto dice 3 serie: la Live ne mostra 3");
-  assert.equal(doc.querySelectorAll(".sr").length, 3);
-  assert.equal(doc.querySelector('[data-ls="kg"]').value, "60");
-  assert.equal(doc.querySelector('[data-ls="rip"]').value, "8");
+  /* Il tasto «Sulla scheda» non esiste più: la Live parte già coi numeri della
+   * scheda e quello che Alice scrive non deve essere sovrascritto da niente. */
+  assert.ok(!/sulla-scheda|Sulla scheda/.test(htmlPrescrizione(letto)), "il tasto non c'è più");
 });
 
 test("202.06 senza prescritto il telefono dice che si segna libero", async () => {
