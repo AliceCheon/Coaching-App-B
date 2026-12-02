@@ -246,7 +246,7 @@ test("218.09 la pagina Questionari viene agganciata al check-in del telefono", a
   const src = readFileSync(join(radice, "desktop", "checkin-telefono-pc.js"), "utf8");
   assert.match(src, /export async function agganciaQuestionari/);
   assert.match(src, /data-sr-telefono/);
-  assert.match(src, /agganciaQuestionari\(\{ utente/, "il modulo la chiama dopo aver deciso la sessione");
+  assert.match(src, /agganciaQuestionari\(\{\}\)/, "la pagina si aggancia da sola");
   const senzaCommenti = src.split("\n").filter((r) => r.trim().indexOf("//") !== 0 && r.trim().indexOf("*") !== 0 && r.trim().indexOf("/*") !== 0).join("\n");
   assert.ok(!/non ancora collegato/.test(senzaCommenti), "nel codice (non nei commenti) non resta la frase statica");
 });
@@ -334,4 +334,12 @@ test("218.14 la riga distingue «nessun account» da «sessione anonima»", () =
   const src = readFileSync(join(radice, "desktop", "checkin-telefono-pc.js"), "utf8");
   assert.match(src, /in questa pagina non risulta nessun account collegato/);
   assert.match(src, /attendiSessione\(auth, \{ entro: 8000 \}\)/, "l'utente si aspetta qui, non si eredita da avvia");
+});
+
+test("218.15 le pagine Questionari/Salute si agganciano anche senza il campo del codice", () => {
+  const src = readFileSync(join(radice, "desktop", "checkin-telefono-pc.js"), "utf8");
+  const coda = src.slice(src.lastIndexOf("if (typeof document !==") );
+  assert.match(coda, /if \(document\.querySelector\("#st-telefono-campo"\)\) avvia/, "la card vive da sola");
+  assert.match(coda, /agganciaQuestionari\(\{\}\)\.catch/, "le due pagine si agganciano da sole");
+  assert.match(src, /nessun codice salvato su questo PC/, "senza codice la riga lo dice, non resta quella vecchia");
 });

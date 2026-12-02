@@ -557,7 +557,10 @@ export async function agganciaQuestionari(opz) {
   const config = o.config || win.BD_B;
   let codice = "";
   try { codice = String(win.localStorage.getItem(CHIAVE_CODICE) || ""); } catch (e) { codice = ""; }
-  if (!codice) return { stato: "senza-codice" };
+  if (!codice) {
+    riga.textContent = "Check-in dal telefono: nessun codice salvato su questo PC — incollalo in Impostazioni › Dati dal telefono.";
+    return { stato: "senza-codice" };
+  }
 
   /* L'utente non si eredita da fuori: `avvia` restituisce il valore letto al
    * momento del ritorno, che è ancora null. Si aspetta qui la sessione vera,
@@ -640,13 +643,12 @@ export async function agganciaQuestionari(opz) {
 
 if (typeof document !== "undefined" && typeof window !== "undefined") {
   window.BD_CHECKIN_PC = { avvia, agganciaQuestionari, pittaFineBlocco, pittaStoricoCheckin, leggiDalTelefono, pittaDaCheckin, pittaQuestionari, dettagliDi, appDiB };
-  if (document.querySelector("#st-telefono-campo")) {
-    /* La card di Impostazioni sa il codice: da lì si aggancia anche la pagina
-     * Questionari, che altrimenti resta con la riga scritta a mano. */
-    avvia({ entro: 10000 })
-      .then((c) => (c && typeof c.leggi === "function"
-        ? c.leggi().then(() => agganciaQuestionari({ utente: c.utente || null }))
-        : null))
-      .catch(() => {});
+  if (document.querySelector("#st-telefono-campo")) avvia({ entro: 10000 }).catch(() => {});
+  /* Le pagine «Questionari atleta» e «Salute e recupero» non hanno il campo del
+   * codice, ma hanno la riga da riempire: si agganciano da sole, sempre. Prima
+   * aspettavano la card di Impostazioni e restavano con la frase scritta a mano
+   * («non ancora collegato») — la pagina che Alice vedeva vuota. */
+  if (document.querySelector("[data-sr-telefono]") || document.querySelector("[data-ck-fine]")) {
+    agganciaQuestionari({}).catch(() => {});
   }
 }
