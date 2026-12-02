@@ -50,3 +50,9 @@ test("219.05 il tasto copia chiama scrivi per la riga dopo, non per l'ultima", (
   assert.match(src, /S\.scrivi\(n, c\.verso, "rip", c\.rip\)/);
   assert.match(src, /querySelectorAll\("\[data-copia\]"\)/);
 });
+
+test("219.06 il gesto indietro ha una presa nella pagina", async () => {
+  const src = readFileSync(join(radice, "mobile", "telefono.js"), "utf8");
+  assert.match(src, /window\.BD_INDIETRO = function/);
+  assert.match(src, /if \(vista && vista !== "casa"\)/);
+});

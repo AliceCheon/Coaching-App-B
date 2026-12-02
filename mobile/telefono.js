@@ -1128,6 +1128,18 @@ document.getElementById("testata").innerHTML = testata();
 document.addEventListener("click", tocco);
 window.addEventListener("hashchange", daHash);
 window.addEventListener("popstate", daHash);
+
+/* Passo 85 — il gesto «indietro» del telefono. Con la cronologia a hash funziona
+ * da sé (popstate torna alla schermata prima); quando la cronologia è vuota —
+ * app riaperta su #live dopo un riavvio — l'app deve comunque tornare a casa
+ * invece di chiudersi. Il guscio Android chiama questa funzione. */
+window.BD_INDIETRO = function () {
+  if (vista && vista !== "casa") {
+    vai("casa");
+    return true;
+  }
+  return false;
+};
 daHash();
 aggiornaTema();
 setTimeout(agganciaSync, 0);
