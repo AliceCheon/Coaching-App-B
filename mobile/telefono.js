@@ -254,7 +254,9 @@ function tastiSchede() {
   const ora = S && typeof S.scheda === "function" ? S.scheda() : "";
   return codici.map((c) => {
     const cE = presenti.indexOf(c) >= 0;
-    const classi = [c === consigliata ? "on" : "", cE ? "" : "off", c === ora ? "sel" : ""].filter(Boolean).join(" ");
+    /* Passo 79e — rosa **solo** la scheda che stai facendo; quella consigliata
+     * porta solo la stellina, altrimenti sembra «bloccata» sulla A. */
+    const classi = [c === ora ? "on sel" : "", cE ? "" : "off"].filter(Boolean).join(" ");
     return '<div class="' + classi + '" data-scheda-tasto="' + c + '" data-abilitato="' + (cE ? "1" : "0") + '"' +
       (cE ? "" : ' aria-disabled="true" style="opacity:.35"') +
       (c === ora ? ' data-scelta-ora="1"' : "") + '>Scheda ' + c +
@@ -344,7 +346,6 @@ function live() {
   return `
 ${strip("focus", "La scheda dice cosa fare: tu segni quello che fai")}
 <div data-live-scheda><div class="card"><div class="ch"><b style="font-size:15px">🏋️ esercizio</b><span class="pill">…</span></div><div class="sub">leggo la scheda del PC…</div></div><div class="card"><b style="font-size:16px">Segna quello che fai</b><div class="sub">le serie arrivano dalla scheda…</div></div></div>
-<div data-prescrivo></div>
 <button class="btn" data-vai="recupero">✓ Completa esercizio</button>
 <div class="row"><button class="btn" style="background:linear-gradient(90deg,#ff4fa3,#c35be0)" data-salva="metronomo">▶ Metronomo TUT</button><button class="btn sec" data-vai="recupero">⏱ Timer recupero</button></div>
 <button class="btn sec" data-salva="storico esercizio">📈 Storico esercizio</button>

@@ -226,8 +226,11 @@ test("215.04 la scheda consigliata resta evidenziata, quella scelta si vede", ()
 
   const a = dom.window.document.querySelector('[data-scheda-tasto="A"]');
   const b = dom.window.document.querySelector('[data-scheda-tasto="B"]');
-  assert.match(a.className, /\bon\b/, "la consigliata (A) resta accesa come prima");
-  assert.doesNotMatch(b.className, /\bon\b/);
+  /* Passo 79e — rosa solo la scheda in corso: la consigliata porta la stella,
+     ma non resta accesa, altrimenti sembra bloccata sulla A. */
+  assert.doesNotMatch(a.className, /\bon\b/, "la consigliata non resta accesa");
+  assert.match(a.innerHTML, /★/, "ma conserva la sua stella");
+  assert.match(b.className, /\bon\b/, "la scelta è accesa");
   assert.equal(b.getAttribute("data-scelta-ora"), "1", "la B è quella che stai facendo");
   const avviso = dom.window.document.querySelector("[data-scheda-avviso]");
   assert.match(avviso.textContent, /consigliata è la A/);
