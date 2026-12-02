@@ -555,12 +555,6 @@ export async function agganciaQuestionari(opz) {
   if (!riga) return null;
   const sdk = o.sdk || win.firebase;
   const config = o.config || win.BD_B;
-  let codice = "";
-  try { codice = String(win.localStorage.getItem(CHIAVE_CODICE) || ""); } catch (e) { codice = ""; }
-  if (!codice) {
-    riga.textContent = "Check-in dal telefono: nessun codice salvato su questo PC — incollalo in Impostazioni › Dati dal telefono.";
-    return { stato: "senza-codice" };
-  }
 
   /* L'utente non si eredita da fuori: `avvia` restituisce il valore letto al
    * momento del ritorno, che è ancora null. Si aspetta qui la sessione vera,
@@ -571,28 +565,28 @@ export async function agganciaQuestionari(opz) {
     const auth = app && typeof app.auth === "function" ? app.auth() : null;
     const primo = await attendiSessione(auth, { entro: 8000 });
     utente = primo.utente || null;
-    scriviAccount();
-    if (primo.stato === "errore") {
-      riga.textContent = "Check-in dal telefono: " + (primo.motivo || "l'accesso non è caricato nella pagina") + ".";
-      return { stato: "errore", motivo: primo.motivo };
-    }
+    o.statoSessione = primo.stato;
   }
-  /* Prima di ogni altra riga: con quale account sta leggendo questa pagina.
-   * Senza questo, «anonimo» e «loggata» restano due ipotesi e si va avanti a
-   * tentativi — è quello che è successo stanotte. */
+
+  /* Prima di ogni altra riga: con quale account sta leggendo questa pagina, e
+   * con quale build. Senza questo, «anonimo» e «loggata» restano due ipotesi e
+   * si va avanti a tentativi — è quello che è successo stanotte. */
   const rigaAccount = doc.querySelector("[data-sr-account]");
-  function scriviAccount() {
-    if (!rigaAccount) return;
-    if (!utente) { rigaAccount.textContent = "Account della pagina: nessuno (l'accesso non è partito)"; return; }
-    const email = utente.email || "";
-    const uid = String(utente.uid || "").slice(0, 8);
-    if (utente.isAnonymous) {
-      rigaAccount.textContent = "Account della pagina: anonimo · uid " + uid + "… — per i tuoi dati serve Google";
-    } else {
-      rigaAccount.textContent = "Account della pagina: " + (email || "senza email") + " · uid " + uid + "…";
-    }
+  const build = String((win.BD_B && win.BD_B.build) || "build non dichiarata");
+  if (rigaAccount) {
+    let chi;
+    if (!utente) chi = "nessuno (l'accesso non è partito)";
+    else if (utente.isAnonymous) chi = "anonimo · uid " + String(utente.uid || "").slice(0, 8) + "… — per i tuoi dati serve Google";
+    else chi = (utente.email || "senza email") + " · uid " + String(utente.uid || "").slice(0, 8) + "…";
+    rigaAccount.textContent = "Account della pagina: " + chi + " · " + build;
   }
-  scriviAccount();
+
+  let codice = "";
+  try { codice = String(win.localStorage.getItem(CHIAVE_CODICE) || ""); } catch (e) { codice = ""; }
+  if (!codice) {
+    riga.textContent = "Check-in dal telefono: nessun codice salvato su questo PC — incollalo in Impostazioni › Dati dal telefono.";
+    return { stato: "senza-codice" };
+  }
 
   if (!puoLeggere(utente)) {
     if (!utente) {
