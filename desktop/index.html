@@ -1895,14 +1895,14 @@ document.addEventListener('DOMContentLoaded',function(){
         <div class="ck-sez"><svg class="ck-ic" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.5h6l2.5 2.5v8.5H4z"/><path d="M6 6.5h4M6 9h4"/></svg><span>Questionari atleta</span></div>
 
         <div class="ck-due">
-          <article class="ck-card">
+          <article class="ck-card" data-ck-fine>
             <header class="ck-h"><div><h4>Fine blocco allenamento</h4>
-              <p>check-in · date nel backup, risposte non salvate dall'app</p></div><span class="ck-data">21/10/2026</span></header>
-            <div class="ck-parole">              <div class="ck-pw"><span>Come ti senti</span><b>alto</b></div>              <div class="ck-pw"><span>Affaticamento</span><b>medio</b></div>              <div class="ck-pw"><span>Dolori</span><b>no</b></div>              <div class="ck-pw"><span>Qualità del sonno</span><b>bene</b></div>              <div class="ck-pw"><span>Fame</span><b>alta</b></div>              <div class="ck-pw"><span>Digestione</span><b>regolare</b></div>              <div class="ck-pw"><span>Stress</span><b>basso</b></div>              <div class="ck-pw"><span>Allenamento</span><b>bene</b></div>              <div class="ck-pw"><span>Recupero</span><b>indolenzita</b></div>              <div class="ck-pw"><span>Schede adatte</span><b>bene</b></div>              <div class="ck-pw"><span>Motivazione</span><b>alta</b></div></div>
+              <p data-ck-fine-sotto>questionario · le risposte come le scrivi tu</p></div><span class="ck-data" data-ck-fine-data>—</span></header>
+            <div class="ck-parole" data-ck-fine-parole></div>
             <div class="ck-dove-t" style="margin-top:12px">Storico</div>
-            <div class="ck-qst-list">              <div class="ck-qst"><b>07/09/2026</b><span>hunger: bassa · stress: basso</span></div>              <div class="ck-qst"><b>21/10/2026</b><span>stress: basso · hunger: alta</span></div></div>
-            <p class="ck-piede-card">Le risposte del check-in sono parole, non voti da 0 a 10: l'app in questa versione
-            non chiede la scala. Le barre numeriche arrivano quando il questionario la chiederà.</p>
+            <div class="ck-qst-list" data-ck-fine-storico></div>
+            <p class="ck-piede-card" data-ck-fine-piede>Qui finiscono le risposte al questionario che compili sul telefono:
+            le domande aperte così come le scrivi, i voti 1-10 come li dai. Nessun voto inventato.</p>
           </article>
           <article class="ck-card">
             <header class="ck-h"><div><h4>Biofeedback settimanale</h4>
@@ -11589,7 +11589,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b1.51-passo80c-salute-legge-checkin"></script>
+<script src="../app-config-b.js?v=b1.52-passo80d-fine-blocco-vero"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -11922,11 +11922,11 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b1.51-passo80c-salute-legge-checkin"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b1.51-passo80c-salute-legge-checkin"></script>
-<script type="module" src="./app-v31.js?v=b1.51-passo80c-salute-legge-checkin"></script>
-<script type="module" src="./diva-pc.js?v=b1.51-passo80c-salute-legge-checkin"></script>
-<script type="module" src="./importa-storico-a.js?v=b1.51-passo80c-salute-legge-checkin"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b1.52-passo80d-fine-blocco-vero"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b1.52-passo80d-fine-blocco-vero"></script>
+<script type="module" src="./app-v31.js?v=b1.52-passo80d-fine-blocco-vero"></script>
+<script type="module" src="./diva-pc.js?v=b1.52-passo80d-fine-blocco-vero"></script>
+<script type="module" src="./importa-storico-a.js?v=b1.52-passo80d-fine-blocco-vero"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 </body>
 </html>

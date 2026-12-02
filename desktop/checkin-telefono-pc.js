@@ -380,6 +380,123 @@ export async function avvia(opz) {
   return { leggi, stato: primo.stato, utente };
 }
 
+/* Passo 80d — la card «Fine blocco allenamento»: prima era HTML con date e
+ * risposte inventate (21/10, «come ti senti: alto», storico 07/09). Ora prende
+ * il questionario vero del telefono: domande aperte, voti 1-10, nota, e dietro
+ * lo storico dei questionari che ci sono davvero. */
+const ETICHETTE_Q = {
+  q1: "Muscoli più affaticati",
+  q2: "Muscoli recuperati meglio",
+  q3: "Esercizi con migliori progressioni",
+  q4: "Esercizi con peggiori progressioni",
+  q5: "Seduta più pesante",
+  q9: "Affaticamento dal programma",
+  q10: "Affaticamento vita generale",
+  q11: "Livello stress oggi",
+  q12: "Stress medio ultime 4-6 settimane",
+  q13: "Qualità sonno",
+  q14: "Andamento nutrizione",
+  q15: "Andamento allenamento",
+  q16: "Motivazione"
+};
+
+function giornoBreve(valore) {
+  const t = String(valore || "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(t)) return t || "—";
+  return t.split("-").reverse().join("/");
+}
+
+export function pittaFineBlocco(doc, elenco) {
+  if (!doc) return { pittato: false };
+  const card = doc.querySelector("[data-ck-fine]");
+  if (!card) return { pittato: false };
+  const conQuestionario = (elenco || [])
+    .map((d) => {
+      const dato = (d && d.dato) || d || {};
+      const q = dato.dettagli && dato.dettagli.questionario;
+      if (!q) return null;
+      return { quando: dato.aggiornato || q.data || dato.data || "", giorno: String(dato.data || dato.giorno || ""), q };
+    })
+    .filter(Boolean)
+    .sort((a, b) => String(b.quando || "").localeCompare(String(a.quando || "")));
+
+  const corpo = doc.querySelector("[data-ck-fine-parole]");
+  const storico = doc.querySelector("[data-ck-fine-storico]");
+  const data = doc.querySelector("[data-ck-fine-data]");
+  const sotto = doc.querySelector("[data-ck-fine-sotto]");
+  if (corpo) corpo.innerHTML = "";
+  if (storico) storico.innerHTML = "";
+
+  if (!conQuestionario.length) {
+    if (data) data.textContent = "—";
+    if (sotto) sotto.textContent = "questionario · nessuna risposta dal telefono";
+    if (storico) {
+      const r = doc.createElement("div");
+      r.className = "ck-qst";
+      r.textContent = "Nessun questionario ancora compilato sul telefono.";
+      storico.appendChild(r);
+    }
+    return { pittato: true, quanti: 0 };
+  }
+
+  const ultimo = conQuestionario[0];
+  const q = ultimo.q;
+  if (data) data.textContent = giornoBreve(q.data || ultimo.giorno);
+  if (sotto) sotto.textContent = "questionario · " + conQuestionario.length + (conQuestionario.length === 1 ? " compilato" : " compilati");
+  if (corpo) {
+    const ordine = ["q1", "q2", "q3", "q4", "q5", "q9", "q10", "q11", "q12", "q13", "q14", "q15", "q16"];
+    ordine.forEach((k) => {
+      const grezzo = (q.aperte && q.aperte[k]) != null ? q.aperte[k] : (q.voti && q.voti[k]);
+      if (grezzo == null || grezzo === "") return;
+      const riga = doc.createElement("div");
+      riga.className = "ck-pw";
+      const et = doc.createElement("span");
+      et.textContent = ETICHETTE_Q[k] || k;
+      const b = doc.createElement("b");
+      b.textContent = String(grezzo);
+      riga.appendChild(et);
+      riga.appendChild(b);
+      corpo.appendChild(riga);
+    });
+    if (q.nota) {
+      const riga = doc.createElement("div");
+      riga.className = "ck-pw";
+      const et = doc.createElement("span");
+      et.textContent = "Nota";
+      const b = doc.createElement("b");
+      b.textContent = String(q.nota);
+      riga.appendChild(et);
+      riga.appendChild(b);
+      corpo.appendChild(riga);
+    }
+  }
+  if (storico) {
+    conQuestionario.slice(1, 5).forEach((x) => {
+      const qq = x.q;
+      const riga = doc.createElement("div");
+      riga.className = "ck-qst";
+      const b = doc.createElement("b");
+      b.textContent = giornoBreve(qq.data || x.giorno);
+      const sp = doc.createElement("span");
+      const pezzi = [];
+      if (qq.voti && qq.voti.q11) pezzi.push("stress: " + qq.voti.q11);
+      if (qq.voti && qq.voti.q13) pezzi.push("sonno: " + qq.voti.q13);
+      if (qq.aperte && qq.aperte.q1) pezzi.push("affaticati: " + qq.aperte.q1);
+      sp.textContent = pezzi.length ? pezzi.join(" · ") : "compilato";
+      riga.appendChild(b);
+      riga.appendChild(sp);
+      storico.appendChild(riga);
+    });
+    if (!storico.children.length) {
+      const r = doc.createElement("div");
+      r.className = "ck-qst";
+      r.textContent = "Questo è il primo questionario: lo storico comincia da qui.";
+      storico.appendChild(r);
+    }
+  }
+  return { pittato: true, quanti: conQuestionario.length };
+}
+
 /* Passo 80b — la pagina «Questionari atleta» aveva la riga «Check-in dal
  * telefono: non ancora collegato» scritta a mano e non la aggiornava nessuno:
  * il check-in arrivava dal telefono e la pagina continuava a dire che mancava.
@@ -408,6 +525,7 @@ export async function agganciaQuestionari(opz) {
   if (esito.stato === "letto") {
     riga.textContent = "Check-in dal telefono: letto · " + etichettaQuando(esito.checkin.quando, adesso());
     try { pittaQuestionari(doc, esito.elenco, adesso()); } catch (e) { /* la pagina resta com'è */ }
+    try { pittaFineBlocco(doc, esito.elenco); } catch (e) { /* la pagina resta com'è */ }
     try { pittaDaCheckin(doc, esito.checkin, adesso()); } catch (e) { /* la pagina resta com'è */ }
   } else if (esito.stato === "vuoto" || esito.stato === "nessun-telefono") {
     riga.textContent = "Check-in dal telefono: nessun check-in da leggere — " + (esito.motivo || "il telefono non ha ancora inviato.");
@@ -418,7 +536,7 @@ export async function agganciaQuestionari(opz) {
 }
 
 if (typeof document !== "undefined" && typeof window !== "undefined") {
-  window.BD_CHECKIN_PC = { avvia, agganciaQuestionari, leggiDalTelefono, pittaDaCheckin, pittaQuestionari, dettagliDi, appDiB };
+  window.BD_CHECKIN_PC = { avvia, agganciaQuestionari, pittaFineBlocco, leggiDalTelefono, pittaDaCheckin, pittaQuestionari, dettagliDi, appDiB };
   if (document.querySelector("#st-telefono-campo")) {
     /* La card di Impostazioni sa il codice: da lì si aggancia anche la pagina
      * Questionari, che altrimenti resta con la riga scritta a mano. */

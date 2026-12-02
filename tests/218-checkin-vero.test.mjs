@@ -250,3 +250,39 @@ test("218.09 la pagina Questionari viene agganciata al check-in del telefono", a
   const senzaCommenti = src.split("\n").filter((r) => r.trim().indexOf("//") !== 0 && r.trim().indexOf("*") !== 0 && r.trim().indexOf("/*") !== 0).join("\n");
   assert.ok(!/non ancora collegato/.test(senzaCommenti), "nel codice (non nei commenti) non resta la frase statica");
 });
+
+test("218.10 la card Fine blocco non mostra più risposte inventate", () => {
+  const html = readFileSync(join(radice, "desktop", "index.html"), "utf8");
+  const i = html.indexOf("data-ck-fine");
+  assert.ok(i > 0, "la card ha gli agganci");
+  const card = html.slice(html.lastIndexOf("<article", i), html.indexOf("</article>", i));
+  assert.ok(!/21\/10\/2026|07\/09\/2026/.test(card), "niente date finte");
+  assert.ok(!/Come ti senti|Digestione/.test(card), "niente risposte finte");
+  assert.match(card, /data-ck-fine-parole/);
+  assert.match(card, /data-ck-fine-storico/);
+});
+
+test("218.11 pittaFineBlocco scrive il questionario vero e lo storico", async () => {
+  const { JSDOM } = await import("jsdom");
+  const { pittaFineBlocco } = await import(join(radice, "desktop", "checkin-telefono-pc.js"));
+  const dom = new JSDOM(`<div data-ck-fine><span data-ck-fine-data>x</span><p data-ck-fine-sotto></p>
+    <div data-ck-fine-parole></div><div data-ck-fine-storico></div></div>`);
+  const doc = dom.window.document;
+  const elenco = [
+    { dato: { data: "2026-12-02", aggiornato: "2026-12-02T22:00:00Z", dettagli: { questionario: { data: "2026-12-02", aperte: { q1: "quadricipiti" }, voti: { q11: 7 }, nota: "ok" } } } },
+    { dato: { data: "2026-11-25", aggiornato: "2026-11-25T22:00:00Z", dettagli: { questionario: { data: "2026-11-25", voti: { q11: 9 } } } } },
+    { dato: { data: "2026-11-20", aggiornato: "2026-11-20T22:00:00Z", dettagli: { sonno: 4 } } }
+  ];
+  const esito = pittaFineBlocco(doc, elenco);
+  assert.equal(esito.quanti, 2, "conta solo i check-in che hanno un questionario");
+  assert.equal(doc.querySelector("[data-ck-fine-data]").textContent, "02/12/2026");
+  const parole = doc.querySelector("[data-ck-fine-parole]").textContent;
+  assert.match(parole, /Muscoli più affaticati/);
+  assert.match(parole, /quadricipiti/);
+  assert.match(parole, /Livello stress oggi/);
+  assert.match(doc.querySelector("[data-ck-fine-storico]").textContent, /25\/11\/2026/);
+  const vuota = new JSDOM(`<div data-ck-fine><span data-ck-fine-data>21/10/2026</span>
+    <div data-ck-fine-parole></div><div data-ck-fine-storico></div></div>`);
+  pittaFineBlocco(vuota.window.document, []);
+  assert.equal(vuota.window.document.querySelector("[data-ck-fine-data]").textContent, "—", "senza dati la data finta sparisce");
+});
