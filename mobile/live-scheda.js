@@ -331,12 +331,24 @@ export function htmlLive(opz) {
     ? '<div class="card desc" data-live-descrizione><small>DESCRIZIONE</small><p>' + fuori(descrizioneDi(r)) + '</p></div>'
     : "";
 
-  const nota = t(r.note || r.nota)
-    ? '<div class="note" data-live-nota><b>NOTA</b> · ' + fuori(t(r.note || r.nota)) + '</div>'
+  const notaScheda = t(r.note || r.nota);
+  const nota = notaScheda
+    ? '<div class="note" data-live-nota><b>NOTA DELLA SCHEDA</b> · ' + fuori(notaScheda) + '</div>'
     : "";
 
+  /* Passo 84 — la nota dell'esercizio scritta durante l'allenamento: qui si
+   * legge e si scrive, e resta nella sessione, così tornando su un esercizio
+   * già fatto la ritrovi. È quella che entra nella seduta salvata. */
+  const notaTua = t(s && s.nota);
+  const notaBlocco = '<div class="pills"><div data-nota-apri>' +
+    (notaTua ? "✏️ Modifica nota" : "✏️ Aggiungi nota") + '</div></div>' +
+    (notaTua ? '<div class="note" data-live-nota-tua><b>LA TUA NOTA</b> · ' + fuori(notaTua) + '</div>' : '') +
+    '<div data-nota-campo' + (notaTua ? "" : " hidden") + '>' +
+    '<textarea class="ta" data-nota placeholder="Nota su questo esercizio: va con la seduta">' +
+    fuori(notaTua) + '</textarea></div>';
+
   const serieHtml = '<div class="card"><b style="font-size:16px">' + fuori(nome) + '</b>' +
-    nota +
+    nota + notaBlocco +
     bloccoSerie({ righe: righePerSchermo(r, scritte, quante), nome: nome, etichetta: etichetta }) +
     bloccoUltima(ultimaSeduta(o.sedute, nome)) + '</div>';
 
@@ -428,6 +440,29 @@ export function disegna(opz) {
   };
   piazza.oninput = scrivi;
   piazza.onchange = scrivi;
+
+  /* La nota dell'esercizio (passo 84): si apre, si scrive, resta nella sessione. */
+  const apriNota = piazza.querySelector("[data-nota-apri]");
+  if (apriNota) {
+    apriNota.addEventListener("click", () => {
+      const campo = piazza.querySelector("[data-nota-campo]");
+      if (!campo) return;
+      campo.hidden = !campo.hidden;
+      const ta = campo.querySelector("[data-nota]");
+      if (!campo.hidden && ta && ta.focus) ta.focus();
+    });
+  }
+  const campoNota = piazza.querySelector("[data-nota]");
+  if (campoNota && S && typeof S.nota === "function") {
+    const salvaNota = () => {
+      S.nota(n, campoNota.value);
+      const tuo = piazza.querySelector("[data-live-nota-tua]");
+      const testo = String(campoNota.value || "").trim();
+      if (tuo) tuo.textContent = testo ? "LA TUA NOTA · " + testo : "";
+    };
+    campoNota.addEventListener("input", salvaNota);
+    campoNota.addEventListener("change", salvaNota);
+  }
 
   /* «Copia» accanto a una serie: kg e ripetizioni vanno nella serie dopo, e
    * nella sessione insieme allo schermo — così salvare non li perde. */

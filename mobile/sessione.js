@@ -247,7 +247,7 @@ export function snapshot() {
       sostituito: !!e.sostituito,
       nota: e.nota,
       riga: e.riga,
-      righe: e.righe.map((r) => ({ kg: r.kg, rip: r.rip }))
+      righe: e.righe.map((r) => ({ kg: r.kg, rip: r.rip, rpe: r.rpe, rir: r.rir }))
     }))
   };
 }
