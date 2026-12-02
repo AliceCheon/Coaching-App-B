@@ -63,10 +63,34 @@ export function istanteDi(v) {
   return isNaN(d.getTime()) ? null : d;
 }
 
+/* Passo 80 — i dettagli del check-in (sonno, questionario, limitazioni) letti
+ * dal documento. Nessuna interpretazione: si porta su quello che c'è. */
+export function leggiDettagli(dato) {
+  const d = dato && typeof dato.dettagli === "object" && dato.dettagli ? dato.dettagli : null;
+  if (!d) return { esiste: false };
+  const sonno = Number(d.sonno);
+  const ore = Number(d.oreSonno);
+  const lim = d.limitazioni && typeof d.limitazioni === "object" ? d.limitazioni : null;
+  const q = d.questionario && typeof d.questionario === "object" ? d.questionario : null;
+  return {
+    esiste: true,
+    sonno: Number.isInteger(sonno) && sonno >= 1 && sonno <= 5 ? sonno : null,
+    oreSonno: Number.isFinite(ore) && ore > 0 && ore <= 24 ? ore : null,
+    limitazioni: lim
+      ? {
+          distretti: Array.isArray(lim.distretti) ? lim.distretti.map(String) : [],
+          voci: Array.isArray(lim.voci) ? lim.voci.map(String) : [],
+          nota: String(lim.nota || "")
+        }
+      : { distretti: [], voci: [], nota: "" },
+    questionario: q
+  };
+}
+
 /* Un documento della collezione checkins diventa uno stato leggibile. Un valore
  * fuori dalla scala 1-5 non è «quasi giusto»: resta null e non si conta. */
 export function leggiCheckin(dato) {
-  if (!dato || typeof dato !== "object") return { esiste: false, motivo: "nessun check-in", valori: {}, registrate: 0 };
+  if (!dato || typeof dato !== "object") return { esiste: false, motivo: "nessun check-in", valori: {}, registrate: 0, dettagli: { esiste: false } };
   const valori = {};
   let registrate = 0;
   CAMPI.forEach((k) => {
@@ -85,6 +109,7 @@ export function leggiCheckin(dato) {
     uid: String(dato.uid || ""),
     valori,
     registrate,
+    dettagli: leggiDettagli(dato),
     quando: istanteDi(dato.aggiornato)
   };
 }

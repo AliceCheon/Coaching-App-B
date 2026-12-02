@@ -204,8 +204,8 @@ ${rigaAggiornato()}
  <div class="lr" data-vai="checkin"><div><b>Sonno e passi</b><small>Ore, qualità percepita, passi</small></div><span class="ar">›</span></div>
  <div class="lr" data-vai="checkin"><div><b>Energia, ciclo e dolori</b><small>Segnali rapidi di oggi</small></div><span class="ar">›</span></div>
  <div class="lr" data-vai="alimentazione"><div><b>Calorie e proteine</b><small>Inserimento manuale, se vuoi</small></div><span class="ar">›</span></div>
- <button class="btn" data-checkin-salva disabled aria-disabled="true">💾 Salva il check-in di oggi</button>
- <div class="sub" data-checkin-stato role="status">Tocca i cinque segnali, poi salva: il check-in arriva al PC.</div></div>
+ <button class="btn" data-checkin-salva disabled aria-disabled="true">💾 Salva le spunte di oggi</button>
+ <div class="sub" data-checkin-stato role="status">Tocca almeno un segnale, poi salva: il check-in arriva al PC.</div></div>
 <div class="card soft"><div class="ch"><h3>Il tuo allenamento</h3><span class="pill ok">Programma pronto</span></div>
  <div class="ch"><span class="sub">Mesociclo</span><span class="pill">Sett. ${al.settimana} / ${al.settimane}</span></div>
  <div class="dots">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<div><i class="${n == 1 ? "done" : n == al.settimana ? "now" : ""}">${n == 1 ? "✓" : n}</i>${n == al.settimana ? "SEI QUI" : "S" + n}</div>`).join("")}<div><i style="border-color:#ffb8dc">🏆</i>Picco</div></div>
@@ -215,7 +215,7 @@ ${cartaCiclo()}
 ${cartaTrend()}
 ${cartaMacro()}
 <div class="card"><div class="ch"><h3>🚶 Passi giornalieri</h3><span class="pill">${DATI.passi && DATI.passi.reale ? "Media " + DATI.passi.media : "—"}</span></div><div class="f2"><input type="date" id="passiData" class="in" style="flex:2" max="2026-12-01" aria-label="Data dei passi"><input type="text" inputmode="numeric" class="in" id="passiVal" style="flex:1.2" placeholder="Passi" aria-label="Passi del giorno"><button type="button" class="in" style="flex:0 0 44px;background:linear-gradient(135deg,#FF4FA3,#A855F7);color:#190c1c;justify-content:center;cursor:pointer;font-family:inherit" data-salva="passi" aria-label="Salva passi di oggi">💾</button></div>${DATI.passi && DATI.passi.reale ? graficoPassi() : VUOTO((DATI.motivi || {}).passi)}</div>
-<div class="card"><h3 style="font-size:16px">😴 Sonno &amp; Recupero</h3><div class="sub">Tutto facoltativo: se sincronizzi il sonno dallo smartwatch arriva da solo.</div><div class="f2"><div><div class="sub" style="margin-bottom:4px;font-weight:700">Data</div><input type="date" id="sonnoData" class="in" max="2026-12-01" aria-label="Data del sonno"></div><div><div class="sub" style="margin-bottom:4px;font-weight:700">Ore sonno</div><input type="text" inputmode="decimal" class="in" id="sonnoOre" placeholder="es. 7,5" aria-label="Ore di sonno di oggi"></div></div><div class="q5" id="sonnoVolti" data-scelta><div data-sonno="1"><span>😫</span>Pessima</div><div data-sonno="2"><span>😔</span>Scarsa</div><div data-sonno="3"><span>😐</span>OK</div><div data-sonno="4"><span>😊</span>Buona</div><div data-sonno="5"><span>😴</span>Ottima</div></div><button class="btn" data-salva="sonno">💾 Salva</button></div>
+<div class="card"><h3 style="font-size:16px">😴 Sonno &amp; Recupero</h3><div class="sub">Tutto facoltativo: se sincronizzi il sonno dallo smartwatch arriva da solo.</div><div class="f2"><div><div class="sub" style="margin-bottom:4px;font-weight:700">Data</div><input type="date" id="sonnoData" class="in" max="2026-12-01" aria-label="Data del sonno"></div><div><div class="sub" style="margin-bottom:4px;font-weight:700">Ore sonno</div><input type="text" inputmode="decimal" class="in" id="sonnoOre" placeholder="es. 7,5" aria-label="Ore di sonno di oggi"></div></div><div class="q5" id="sonnoVolti" data-scelta><div data-sonno="1"><span>😫</span>Pessima</div><div data-sonno="2"><span>😔</span>Scarsa</div><div data-sonno="3"><span>😐</span>OK</div><div data-sonno="4"><span>😊</span>Buona</div><div data-sonno="5"><span>😴</span>Ottima</div></div><button class="btn" data-dettagli="sonno">💾 Salva</button><div class="sub" data-dettagli-stato="sonno" role="status"></div></div>
 <div class="foot">I dati non compilati restano «non registrati».</div>`;
 }
 
@@ -557,7 +557,7 @@ ${strip("worried", "Dimmi cosa va risparmiato: ne tengo conto nelle schede.")}
 <div class="note">Anelli deboli, dolori, movimenti da evitare: il PC li mostra in «Dati cliente · Anelli deboli / controllo motorio».</div>
 <div class="card"><h3>➕ Aggiungi</h3><div class="fld"><label>Cosa va risparmiato o controllato</label><textarea class="ta2" id="limTesto" placeholder="Es: ginocchio destro — niente deep squat"></textarea></div><button class="btn" data-add-lim>➕ Aggiungi alla lista</button>
  <div class="hd" style="padding:0">La tua lista</div><div id="limLista"><div class="sub">Nessuna limitazione dichiarata: ottima notizia 💜</div></div>
- <button class="btn" data-salva="limitazioni">💾 Salva e invia al PC</button></div>`;
+ <button class="btn" data-dettagli="limitazioni">💾 Salva e invia al PC</button><div class="sub" data-dettagli-stato="limitazioni" role="status"></div></div>`;
 
 /* ============================================================================
    17 · QUESTIONARIO SETTIMANALE
@@ -570,7 +570,7 @@ const questionario = () => `
 <div class="card" data-qs="affaticamento_stress"><div class="ch"><h3>Affaticamento &amp; Stress</h3><span class="pill warn" id="media-affaticamento_stress">Media: —</span></div>${[["q9", "Q9. Affaticamento dal programma (1-10)"], ["q10", "Q10. Affaticamento vita generale (1-10)"], ["q11", "Q11. Livello stress oggi (1-10)"], ["q12", "Q12. Stress medio ultime 4-6 sett. (1-10)"]].map(([k, t]) => `<div class="srow"><div class="t">${t}</div><div class="sig fless" data-q="${k}" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button type="button">${n}</button>`).join("")}</div></div>`).join("")}</div>
 <div class="card" data-qs="benessere_performance"><div class="ch"><h3>Benessere &amp; Performance</h3><span class="pill warn" id="media-benessere_performance">Media: —</span></div>${[["q13", "Q13. Qualità sonno (1-10)"], ["q14", "Q14. Andamento nutrizione (1-10)"], ["q15", "Q15. Andamento allenamento (1-10)"], ["q16", "Q16. Motivazione (1-10)"]].map(([k, t]) => `<div class="srow"><div class="t">${t}</div><div class="sig fless" data-q="${k}" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button type="button">${n}</button>`).join("")}</div></div>`).join("")}</div>
 <div class="card"><div class="fld"><label>Q17. Note aggiuntive</label><textarea class="ta2" id="qsNota" placeholder="Qualsiasi cosa vuoi aggiungere…"></textarea></div></div>
-<button class="btn" data-salva="questionario">Invia questionario</button><div style="text-align:center">${SYNC}</div>
+<button class="btn" data-dettagli="questionario">Invia questionario</button><div class="sub" data-dettagli-stato="questionario" role="status"></div><div style="text-align:center">${SYNC}</div>
 <div class="hd">Questionari precedenti</div>
 <div class="card"><div class="hist"><div>2026-05-25<small>Gambe</small></div><div style="display:flex;gap:10px;align-items:center"><span class="sub">Stress: 9 · Sonno: 7</span><div class="trash" style="width:32px;height:32px">${sv(I.trash)}</div></div></div></div>`;
 
@@ -1104,6 +1104,16 @@ function tocco(e) {
 
   const sdVera = t.closest("[data-seduta-salva]");
   if (sdVera) { salvaSedutaVera(sdVera); return; }
+
+  /* Passo 80 — sonno, questionario e limitazioni salvano davvero: il modulo
+   * legge la schermata e chiama la scrittura di sync.js. Niente salvaFinto. */
+  const dettagliTasto = t.closest("[data-dettagli]");
+  if (dettagliTasto) {
+    const M = window.BD_CHECKIN_DETTAGLI;
+    if (M && M.salva) M.salva(dettagliTasto.dataset.dettagli);
+    else toast("Dettagli non collegati: riapri la pagina");
+    return;
+  }
 
   const salva = t.closest("[data-salva]");
   if (salva) { salvaFinto(salva.dataset.salva); return; }

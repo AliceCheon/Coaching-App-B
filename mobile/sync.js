@@ -25,6 +25,12 @@ export function giornoLocale(d) {
   return x.getFullYear() + "-" + due(x.getMonth() + 1) + "-" + due(x.getDate());
 }
 
+export function oraBreve(d) {
+  const x = d instanceof Date ? d : new Date();
+  const due = (n) => (n < 10 ? "0" : "") + n;
+  return due(x.getHours()) + ":" + due(x.getMinutes());
+}
+
 /* I cinque cursori accesi nella card: {energia: 4, sonno: 3, …}. Un cursore
  * spento resta null: non diventa un 3 «così, tanto per». */
 export function valoriDaSchermo(doc) {
@@ -89,8 +95,15 @@ export function dimentica() {
 export async function salvaCheckin(opz) {
   const o = opz || {};
   const valori = o.valori || {};
-  const mancanti = CAMPI.filter((k) => !(Number.isInteger(valori[k]) && valori[k] >= 1 && valori[k] <= 5));
-  if (mancanti.length) throw new Error("servono cinque valori 1-5: mancano " + mancanti.join(", "));
+  /* Passo 80 — le spunte si salvano anche parziali: chi tocca due segnali ha
+   * scritto due segnali, gli altri restano null (mai 0). Il controllo stretto
+   * dei cinque vale ancora per chi chiama senza `parziale`. */
+  const scelti = CAMPI.filter((k) => valori[k] !== null && valori[k] !== undefined);
+  const fuoriScala = scelti.filter((k) => !(Number.isInteger(valori[k]) && valori[k] >= 1 && valori[k] <= 5));
+  if (fuoriScala.length) throw new Error("valore fuori scala 1-5: " + fuoriScala.join(", "));
+  const mancanti = CAMPI.filter((k) => scelti.indexOf(k) === -1);
+  if (!o.parziale && mancanti.length) throw new Error("servono cinque valori 1-5: mancano " + mancanti.join(", "));
+  if (o.parziale && !scelti.length) throw new Error("nessuna spunta: scegli almeno un segnale");
   const giorno = String(o.giorno || "");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(giorno)) throw new Error("giorno non valido");
   if (!o.db || !o.uid) throw new Error("connessione al cloud non pronta");
@@ -100,16 +113,44 @@ export async function salvaCheckin(opz) {
 
   const riga = {
     data: giorno,
-    energia: valori.energia,
-    sonno: valori.sonno,
-    doms: valori.doms,
-    stress: valori.stress,
-    fame: valori.fame,
+    energia: valori.energia == null ? null : valori.energia,
+    sonno: valori.sonno == null ? null : valori.sonno,
+    doms: valori.doms == null ? null : valori.doms,
+    stress: valori.stress == null ? null : valori.stress,
+    fame: valori.fame == null ? null : valori.fame,
     aggiornato,
     uid: o.uid
   };
   await o.db.collection(COLLEZIONE).doc(giorno).set(riga, { merge: true });
   return riga;
+}
+
+/* Passo 80 — i dettagli del check-in (sonno, questionario, limitazioni) nello
+ * STESSO documento del giorno, dentro `dettagli`. I campi si scrivono con il
+ * percorso puntato (`dettagli.sonno`, `dettagli.questionario`…): con merge: true
+ * il documento esistente non perde energia, sonno, doms, stress, fame e i
+ * dettagli di un altro comando non vengono cancellati. */
+export async function salvaDettagli(opz) {
+  const o = opz || {};
+  const giorno = String(o.giorno || "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(giorno)) throw new Error("giorno non valido");
+  if (!o.db || !o.uid) throw new Error("connessione al cloud non pronta");
+  const d = o.dettagli;
+  if (!d || typeof d !== "object") throw new Error("niente da salvare: mancano i dettagli");
+  const campi = {};
+  Object.keys(d).forEach((k) => {
+    const v = d[k];
+    if (v === undefined || v === null || v === "") return;
+    campi["dettagli." + k] = v;
+  });
+  if (!Object.keys(campi).length) throw new Error("niente da salvare: i dettagli sono vuoti");
+
+  const campo = o.sdk && o.sdk.firestore && o.sdk.firestore.FieldValue;
+  const aggiornato = campo && typeof campo.serverTimestamp === "function" ? campo.serverTimestamp() : new Date();
+  const riga = { data: giorno, uid: o.uid, aggiornato };
+  Object.keys(campi).forEach((k) => { riga[k] = campi[k]; });
+  await o.db.collection(COLLEZIONE).doc(giorno).set(riga, { merge: true });
+  return { giorno, campi: Object.keys(campi) };
 }
 
 /* La colla della schermata: un controllore per la card del check-in di oggi. */
@@ -136,14 +177,17 @@ export function creaCheckin(opz) {
     if (b) b.setAttribute("style", "width:" + Math.round((quanti / CAMPI.length) * 100) + "%");
     const t = bottone();
     if (t && !stato.inCorso) {
-      t.disabled = quanti < CAMPI.length;
+      /* Passo 80 — basta un segnale: anche uno solo è un check-in vero. */
+      t.disabled = quanti === 0;
       t.setAttribute("aria-disabled", t.disabled ? "true" : "false");
     }
     const n = nota();
     if (n && !stato.inCorso && !stato.esito) {
-      n.textContent = quanti < CAMPI.length
-        ? "Tocca i cinque segnali (" + quanti + " su 5), poi salva: il check-in arriva al PC."
-        : "Cinque segnali pronti: salva e il PC lo legge.";
+      n.textContent = quanti === 0
+        ? "Tocca almeno un segnale, poi salva: il check-in arriva al PC."
+        : quanti < CAMPI.length
+          ? "Pronti " + quanti + " segnali su 5: salva anche così, gli altri restano vuoti."
+          : "Cinque segnali pronti: salva e il PC lo legge.";
     }
     return v;
   }
@@ -151,15 +195,15 @@ export function creaCheckin(opz) {
   async function invia() {
     if (stato.inCorso) return { ok: false, motivo: "in corso" };
     const v = valori();
-    const mancanti = CAMPI.filter((k) => v[k] == null);
+    const quanti = CAMPI.filter((k) => v[k] != null).length;
     const t = bottone();
     const n = nota();
-    if (mancanti.length) {
-      const testo = "Mancano " + mancanti.length + " segnali: " + mancanti.join(", ") + ". Niente invio finché non ci sono tutti e cinque.";
+    if (!quanti) {
+      const testo = "Nessuna spunta: scegli almeno un segnale, poi salva.";
       aggiorna();
       const n2 = nota();
       if (n2) n2.textContent = testo;
-      return { ok: false, motivo: "mancanti" };
+      return { ok: false, motivo: testo };
     }
     stato.inCorso = true;
     stato.esito = null;
@@ -172,16 +216,17 @@ export function creaCheckin(opz) {
       const c = await collega(sdk, config);
       stato.uid = c.uid;
       const giorno = giornoLocale(adesso());
-      await salvaCheckin({ sdk, db: c.db, uid: c.uid, valori: v, giorno });
+      await salvaCheckin({ sdk, db: c.db, uid: c.uid, valori: v, giorno, parziale: true });
+      const ora = oraBreve(adesso());
       stato.inCorso = false;
       stato.esito = "salvato";
       stato.errore = null;
       stato.giorno = giorno;
       if (t) {
         t.disabled = false;
-        t.textContent = "✓ Salvato · arriva al PC";
+        t.textContent = "✓ Salvato · " + ora;
       }
-      if (n) n.textContent = "Check-in di " + giorno + " salvato nel cloud. Il PC lo legge appena apri la Dashboard.";
+      if (n) n.textContent = "Check-in di " + giorno + " salvato nel cloud · " + ora + ". Il PC lo legge appena apri la Dashboard.";
       return { ok: true, giorno, uid: c.uid };
     } catch (e) {
       stato.inCorso = false;
@@ -190,7 +235,7 @@ export function creaCheckin(opz) {
       const msg = (e && (e.message || e.code)) || "errore sconosciuto";
       if (t) {
         t.disabled = false;
-        t.textContent = "💾 Salva il check-in di oggi";
+        t.textContent = "💾 Salva le spunte di oggi";
       }
       if (n) n.textContent = "Non salvato: " + msg;
       return { ok: false, motivo: msg };
@@ -250,7 +295,7 @@ export function aggiorna() {
 }
 
 if (typeof globalThis !== "undefined") {
-  globalThis.BD_SYNC = { monta, invia, aggiorna, collega, salvaCheckin, giornoLocale, valoriDaSchermo, completo };
+  globalThis.BD_SYNC = { monta, invia, aggiorna, collega, salvaCheckin, salvaDettagli, giornoLocale, valoriDaSchermo, completo };
   /* auto-aggancio: il modulo gira dopo il primo disegno della schermata,
    * quindi la card del check-in va presa qui la prima volta. */
   if (globalThis.document && globalThis.document.querySelector("[data-checkin-salva]")) {
@@ -261,6 +306,10 @@ if (typeof globalThis !== "undefined") {
 /* Passo 64 — la scheda della settimana sul telefono. Il modulo si carica da qui
  * perché la pagina ha un solo <script type="module">: quello di sync.js. */
 import "./prescrizione.js";
+
+/* Passo 80 — sonno, questionario e limitazioni: leggono la schermata e
+ * chiamano salvaDettagli (qui sopra); nessuna scrittura nel modulo. */
+import "./checkin-dettagli.js";
 
 /* Passo 73 — la seduta salvata dal telefono (seduteTelefono/{uid}/sedute): stesso
  * modulo, stessa sessione, nessun secondo accesso. */

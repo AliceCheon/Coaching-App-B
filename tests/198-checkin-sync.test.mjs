@@ -108,7 +108,8 @@ test("198.1 il telefono scrive il documento giusto: id del giorno, cinque valori
   );
   assert.equal(s.dati.aggiornato, "SENTINELLA-ORA-SERVER", "l'ora la mette il server, non il telefono");
   assert.equal(s.dati.uid, "ab12cd34ef5678901234");
-  assert.equal(doc.querySelector("[data-checkin-salva]").textContent, "✓ Salvato · arriva al PC");
+  /* Passo 80: la conferma porta l'ora vera. */
+  assert.equal(doc.querySelector("[data-checkin-salva]").textContent, "✓ Salvato · 11:27");
 });
 
 test("198.2 rifare il check-in aggiorna la stessa riga", async () => {
@@ -147,7 +148,7 @@ test("198.3 un errore di rete si vede con il suo messaggio, niente finto success
   assert.equal(doc.querySelector("[data-checkin-salva]").textContent.includes("Salvato"), false);
 });
 
-test("198.4 senza SDK o senza cinque valori il modulo si ferma e lo dice", async () => {
+test("198.4 senza SDK o senza spunte il modulo si ferma e lo dice", async () => {
   dimentica();
   await assert.rejects(() => collega(null, { firebase: {} }), /SDK Firebase non caricato/);
   await assert.rejects(() => salvaCheckin({ db: {}, uid: "x", valori: { energia: 3 }, giorno: "2026-12-01" }), /servono cinque valori 1-5/);
@@ -156,10 +157,18 @@ test("198.4 senza SDK o senza cinque valori il modulo si ferma e lo dice", async
   const c = creaCheckin({ documento: doc, sdk: f.sdk, config: { firebase: {} } });
   scegliTutti(doc, { energia: 3 });
   c.aggiorna();
+  /* Passo 80: anche un segnale solo è un check-in vero; gli altri restano null. */
   const esito = await c.invia();
-  assert.equal(esito.ok, false);
-  assert.match(doc.querySelector("[data-checkin-stato]").textContent, /Mancano 4 segnali/);
-  assert.equal(f.scritture.length, 0, "niente da scrivere con un solo segnale");
+  assert.equal(esito.ok, true);
+  assert.equal(f.scritture.length, 1);
+  assert.equal(f.scritture[0].dati.energia, 3);
+  assert.equal(f.scritture[0].dati.sonno, null, "i segnali non toccati restano null, mai 0");
+  doc.querySelectorAll(".on").forEach((b) => b.classList.remove("on"));
+  c.aggiorna();
+  const senza = await c.invia();
+  assert.equal(senza.ok, false);
+  assert.match(doc.querySelector("[data-checkin-stato]").textContent, /Nessuna spunta/);
+  assert.equal(f.scritture.length, 1, "senza nemmeno una spunta non si scrive");
 });
 
 test("198.5 il codice corto è di 8 caratteri e si risolve solo se è unico", () => {

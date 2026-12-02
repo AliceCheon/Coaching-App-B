@@ -1,0 +1,243 @@
+/* tests/218-checkin-vero.test.mjs — passo 80.
+ *
+ * I quattro comandi del check-in smettono di essere muti:
+ *   1. «Salva le spunte di oggi» scrive `checkins/{oggi}` con i valori scelti;
+ *   2. le spunte parziali si salvano, i segnali non toccati restano null;
+ *   3. il sonno scrive `dettagli.sonno` / `dettagli.oreSonno` con merge, senza
+ *      cancellare i campi esistenti;
+ *   4. questionario e limitazioni finiscono in `dettagli` così come sono;
+ *   5. nessuno di quei comandi chiama più `salvaFinto` (scansione);
+ *   6. un errore di scrittura porta la ragione vera e non inventa un successo;
+ *   7. il lettore del PC espone `dettagli` e la card «Questionari atleta»
+ *      mostra le limitazioni vere, o «nessun check-in di oggi».
+ *
+ * Tutto con un Firestore finto e jsdom: nessuna rete, nessun accesso, nessun
+ * dato vero.
+ */
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import { JSDOM } from "jsdom";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+import { creaCheckin, dimentica, salvaDettagli } from "../mobile/sync.js";
+import { leggiSonno, leggiQuestionario, leggiLimitazioni, salva } from "../mobile/checkin-dettagli.js";
+import { leggiDalTelefono, pittaQuestionari } from "../desktop/checkin-telefono-pc.js";
+import { leggiDettagli } from "../comune/checkin-telefono.js";
+
+const radice = join(dirname(fileURLToPath(import.meta.url)), "..");
+const OGGI = new Date(2026, 11, 2, 9, 5);
+
+function firebaseFinto(opz) {
+  const o = opz || {};
+  const scritture = [];
+  const db = {
+    collection: (nome) => ({
+      doc: (id) => ({
+        set: (dati, opzioni) => {
+          if (o.errore) return Promise.reject(new Error(o.errore));
+          scritture.push({ collezione: nome, id, dati, opzioni });
+          return Promise.resolve();
+        }
+      })
+    })
+  };
+  const auth = {
+    currentUser: null,
+    setPersistence: () => Promise.resolve(),
+    signInAnonymously: () => Promise.resolve({ user: { uid: o.uid || "ab12cd34ef5678901234" } })
+  };
+  const app = { name: "B", auth: () => auth, firestore: () => db };
+  const sdk = {
+    apps: [],
+    initializeApp: () => app,
+    firestore: { FieldValue: { serverTimestamp: () => "ORA-SERVER" } }
+  };
+  return { sdk, db, scritture };
+}
+
+function cardCheckin() {
+  const cursori = ["energia", "sonno", "doms", "stress", "fame"]
+    .map((k) => '<div class="srow"><div class="sig" data-sig="' + k + '" data-scelta>' +
+      [1, 2, 3, 4, 5].map((n) => '<button type="button">' + n + "</button>").join("") + "</div></div>")
+    .join("");
+  return new JSDOM('<div class="prog"><i data-checkin-barra></i></div>' + cursori +
+    '<button class="btn" data-checkin-salva disabled>💾 Salva le spunte di oggi</button>' +
+    '<div class="sub" data-checkin-stato role="status"></div>').window.document;
+}
+
+function scegli(doc, k, n) {
+  doc.querySelector('[data-sig="' + k + '"] button:nth-child(' + n + ")").classList.toggle("on", true);
+}
+
+test("218.1 le spunte scelte finiscono in checkins/{oggi}, con uid e merge", async () => {
+  dimentica();
+  const f = firebaseFinto();
+  const doc = cardCheckin();
+  const c = creaCheckin({ documento: doc, sdk: f.sdk, config: { firebase: {} }, adesso: () => OGGI });
+  scegli(doc, "energia", 4);
+  c.aggiorna();
+  assert.equal(doc.querySelector("[data-checkin-salva]").disabled, false, "basta un segnale per salvare");
+  const esito = await c.invia();
+  assert.equal(esito.ok, true);
+  assert.equal(f.scritture.length, 1);
+  const s = f.scritture[0];
+  assert.equal(s.collezione, "checkins");
+  assert.equal(s.id, "2026-12-02", "l'id è la data di oggi");
+  assert.deepEqual(s.opzioni, { merge: true });
+  assert.equal(s.dati.energia, 4);
+  assert.equal(s.dati.uid, "ab12cd34ef5678901234");
+  assert.equal(doc.querySelector("[data-checkin-salva]").textContent, "✓ Salvato · 09:05");
+});
+
+test("218.2 le spunte mancanti restano null, mai 0", async () => {
+  dimentica();
+  const f = firebaseFinto();
+  const doc = cardCheckin();
+  const c = creaCheckin({ documento: doc, sdk: f.sdk, config: { firebase: {} }, adesso: () => OGGI });
+  scegli(doc, "energia", 3);
+  scegli(doc, "stress", 1);
+  c.aggiorna();
+  await c.invia();
+  const d = f.scritture[0].dati;
+  assert.equal(d.energia, 3);
+  assert.equal(d.stress, 1);
+  assert.equal(d.sonno, null);
+  assert.equal(d.doms, null);
+  assert.equal(d.fame, null, "un segnale non toccato non diventa 0");
+});
+
+test("218.3 il sonno scrive dettagli.oreSonno e dettagli.sonno, senza toccare il resto", async () => {
+  const doc = new JSDOM('<input type="date" id="sonnoData" value="2026-12-02">' +
+    '<input type="text" id="sonnoOre" value="7,5">' +
+    '<div id="sonnoVolti"><div data-sonno="1"></div><div data-sonno="2"></div>' +
+    '<div data-sonno="3"></div><div data-sonno="4" class="on"></div><div data-sonno="5"></div></div>' +
+    '<button data-dettagli="sonno"></button><div data-dettagli-stato="sonno"></div>').window.document;
+  const letto = leggiSonno(doc);
+  assert.equal(letto.errore, undefined);
+  assert.deepEqual(letto.dettagli, { sonno: 4, oreSonno: 7.5 });
+
+  const f = firebaseFinto();
+  const esito = await salvaDettagli({ sdk: f.sdk, db: f.db, uid: "ab12cd34ef56", giorno: letto.giorno, dettagli: letto.dettagli });
+  const s = f.scritture[0];
+  assert.equal(s.id, "2026-12-02");
+  assert.deepEqual(s.opzioni, { merge: true });
+  assert.equal(s.dati["dettagli.sonno"], 4);
+  assert.equal(s.dati["dettagli.oreSonno"], 7.5);
+  assert.equal(s.dati.data, "2026-12-02");
+  assert.equal(s.dati.uid, "ab12cd34ef56");
+  assert.equal("energia" in s.dati, false, "le spunte esistenti non si toccano");
+  assert.deepEqual(esito.campi, ["dettagli.sonno", "dettagli.oreSonno"]);
+});
+
+test("218.4 questionario e limitazioni finiscono in dettagli, così come sono", async () => {
+  const q = new JSDOM('<input id="qsData" type="date" value="2026-12-02">' +
+    '<textarea id="qsAperta1">Gambe affaticate</textarea>' +
+    '<div data-q="q9"><button>5</button><button class="on">7</button></div>' +
+    '<div data-q="q10"><button class="on">3</button><button>6</button></div>' +
+    '<textarea id="qsNota">settimana piena</textarea>').window.document;
+  const ql = leggiQuestionario(q);
+  assert.equal(ql.errore, undefined);
+  assert.deepEqual(ql.dettagli.questionario.voti, { q9: 7, q10: 3 });
+  assert.deepEqual(ql.dettagli.questionario.aperte, { q1: "Gambe affaticate" });
+  assert.equal(ql.dettagli.questionario.nota, "settimana piena");
+
+  const l = new JSDOM('<div id="limLista"><div class="srow"><div class="t">ginocchio destro — niente deep squat</div></div>' +
+    '<div class="srow"><div class="t">spalla sinistra</div></div></div>' +
+    '<div data-distretto="Lombare" class="on"></div>').window.document;
+  const ll = leggiLimitazioni(l);
+  assert.deepEqual(ll.dettagli.limitazioni, {
+    distretti: ["Lombare"],
+    voci: ["ginocchio destro — niente deep squat", "spalla sinistra"],
+    nota: ""
+  });
+
+  const f = firebaseFinto();
+  await salvaDettagli({ sdk: f.sdk, db: f.db, uid: "u1", giorno: ql.giorno, dettagli: ql.dettagli });
+  await salvaDettagli({ sdk: f.sdk, db: f.db, uid: "u1", giorno: ll.giorno, dettagli: ll.dettagli });
+  assert.equal(f.scritture[0].dati["dettagli.questionario"].voti.q9, 7);
+  assert.equal(f.scritture[1].dati["dettagli.limitazioni"].voci.length, 2);
+  assert.equal(f.scritture[1].dati["dettagli.limitazioni"].distretti[0], "Lombare");
+});
+
+test("218.5 i quattro comandi non passano più da salvaFinto", () => {
+  const telefono = readFileSync(join(radice, "mobile", "telefono.js"), "utf8");
+  ["sonno", "questionario", "limitazioni"].forEach((tipo) => {
+    assert.equal(telefono.includes('data-salva="' + tipo + '"'), false, "«" + tipo + "» non è più un tasto muto");
+    assert.match(telefono, new RegExp('data-dettagli="' + tipo + '"'));
+  });
+  assert.match(telefono, /data-checkin-salva/);
+  assert.match(telefono, /window\.BD_CHECKIN_DETTAGLI/);
+  const modulo = readFileSync(join(radice, "mobile", "checkin-dettagli.js"), "utf8");
+  assert.equal(/\.set\s*\(/.test(modulo), false, "la scrittura vive solo in mobile/sync.js");
+  assert.match(readFileSync(join(radice, "mobile", "sync.js"), "utf8"), /salvaDettagli/);
+});
+
+test("218.6 un errore di scrittura porta la ragione vera e non inventa niente", async () => {
+  const doc = new JSDOM('<input type="date" id="sonnoData" value="2026-12-02">' +
+    '<input type="text" id="sonnoOre" value="8">' +
+    '<div data-dettagli-stato="sonno"></div>').window.document;
+  const f = firebaseFinto({ errore: "permission-denied: manca l'autorizzazione" });
+  const finestra = {
+    BD_SYNC: { collega: () => Promise.resolve({ db: f.db, uid: "u1" }), salvaDettagli },
+    firebase: {},
+    BD_B: { firebase: {} }
+  };
+  const esito = await salva("sonno", { documento: doc, finestra, adesso: () => OGGI });
+  assert.equal(esito.ok, false);
+  assert.match(esito.motivo, /permission-denied/);
+  assert.match(doc.querySelector('[data-dettagli-stato="sonno"]').textContent, /Non salvato: permission-denied/);
+  assert.equal(f.scritture.length, 0, "niente scritto, niente inventato");
+});
+
+test("218.7 il lettore del PC espone dettagli e la card mostra le limitazioni vere", async () => {
+  const docs = [{
+    id: "2026-12-02",
+    dato: {
+      data: "2026-12-02", energia: 4, sonno: 3, doms: 2, stress: 2, fame: 4,
+      uid: "ab12cd34ef5678901234", aggiornato: new Date("2026-12-02T08:00:00Z"),
+      dettagli: { limitazioni: { distretti: [], voci: ["ginocchio destro — niente deep squat"], nota: "" },
+        sonno: 4, oreSonno: 7.5 }
+    }
+  }];
+  const db = {
+    collection: () => ({
+      orderBy: () => ({
+        limit: () => ({
+          get: () => Promise.resolve({ docs: docs.map((d) => ({ id: d.id, data: () => d.dato })) })
+        })
+      })
+    })
+  };
+  const app = { name: "B", auth: () => null, firestore: () => db };
+  const sdk = { apps: [app] };
+  const esito = await leggiDalTelefono({
+    sdk, utente: { uid: "pc-utente", isAnonymous: false }, codice: "ab12cd34", sessioneDecisa: true, adesso: () => OGGI
+  });
+  assert.equal(esito.stato, "letto");
+  assert.equal(esito.dettagli.esiste, true);
+  assert.deepEqual(esito.dettagli.limitazioni.voci, ["ginocchio destro — niente deep squat"]);
+  assert.deepEqual(esito.checkin.dettagli, esito.dettagli, "il check-in letto porta i dettagli");
+  assert.equal(leggiDettagli({ dettagli: null }).esiste, false, "senza dettagli non si inventa niente");
+
+  const pagina = new JSDOM('<p data-ck-bio-sotto></p>' +
+    '<div data-ck-bio-vuoto><b>Check-in di oggi non arrivato</b><p data-ck-bio-perche></p></div>' +
+    '<div data-ck-bio-barre hidden></div>').window.document;
+  const p = pittaQuestionari(pagina, esito.elenco, OGGI);
+  assert.equal(p.pittato, true);
+  const barre = pagina.querySelector("[data-ck-bio-barre]");
+  assert.equal(barre.hidden, false);
+  assert.match(barre.textContent, /ginocchio destro/);
+  assert.match(barre.textContent, /7,5/, "le ore del sonno si leggono");
+  assert.match(pagina.querySelector("[data-ck-bio-sotto]").textContent, /dettagli letti dal telefono/);
+
+  const vuota = new JSDOM('<p data-ck-bio-sotto></p>' +
+    '<div data-ck-bio-vuoto><b>Check-in di oggi non arrivato</b><p data-ck-bio-perche></p></div>' +
+    '<div data-ck-bio-barre hidden></div>').window.document;
+  const v = pittaQuestionari(vuota, [], OGGI);
+  assert.equal(v.pittato, false);
+  assert.equal(vuota.querySelector("[data-ck-bio-perche]").textContent, "nessun check-in di oggi");
+  assert.equal(vuota.querySelector("[data-ck-bio-vuoto]").hidden, false);
+});
