@@ -298,3 +298,11 @@ test("214.13 un tocco su un campo serie non naviga, e il tasto Live è uno solo"
   assert.ok(tastiLive <= 2, "niente tasti doppi per aprire la Live (trovati " + tastiLive + ")");
   assert.ok(!/Apri la Live/.test(src), "via il tasto duplicato «Apri la Live»");
 });
+
+test("214.14 la fine allenamento non annuncia record inventati", () => {
+  const src = readFileSync(join(radice, "mobile", "telefono.js"), "utf8");
+  assert.ok(!/Nuovo record sulla/.test(src), "niente «nuovo record» finto");
+  assert.ok(!/\+9 kg!/.test(src), "niente +9 kg inventato nel testo mostrato");
+  assert.ok(/esercizi su \$\{c\.totale\}|esercizi su /.test(src), "il riepilogo conta gli esercizi scritti");
+  assert.ok(/contoScritto/.test(src), "i numeri vengono dalla sessione, non dal mockup");
+});

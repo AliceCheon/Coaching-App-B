@@ -398,7 +398,26 @@ ${[["pump", "💪 Pump", "congestione muscolare", 5], ["fatica", "😮‍💨 Fa
    7 · FINE ALLENAMENTO
    ============================================================================ */
 const confetti = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;top:${(i * 53) % 36}%;background:${["#ff4fa3", "#a855f7", "#ffd166", "#7be0a8", "#8fd3ff"][i % 5]};transform:rotate(${i * 41}deg)"></i>`).join("");
-const stratiFine = () => `<div class="mo"><div class="modal cele" style="position:relative;padding-top:20px"><div class="conf">${confetti}</div><div class="bot">${bot("cele")}</div><h3 style="font-size:20px;color:var(--text)">Hai terminato l'allenamento!</h3><div class="sub" style="font-size:13px">Ottimo lavoro, ${DATI.atleta.nome} 💪</div><div class="bubble" style="max-width:none;align-self:center;margin:2px 0;font-size:12px">Nuovo record sulla ${DATI.allenamento.esercizio}: +9 kg! 🎉</div><button class="btn" style="width:60%" data-vai="workout">Chiudi</button></div></div>`;
+/* Passo 79g — la fine dell'allenamento dice solo cose vere: quanti esercizi
+ * hanno almeno una serie scritta, quante serie in tutto. Niente «nuovo record
+ * +9 kg» (era testo del mockup) e niente esercizi «mancanti» inventati. */
+function contoScritto() {
+  const S = window.BD_SESSIONE;
+  try {
+    const snap = S && typeof S.snapshot === "function" ? S.snapshot() : null;
+    const esercizi = (snap && Array.isArray(snap.esercizi)) ? snap.esercizi : [];
+    const conSerie = esercizi.filter((e) => Array.isArray(e.righe) && e.righe.some((r) => String(r.kg || "").trim() !== "" || String(r.rip || "").trim() !== "")).length;
+    const serie = esercizi.reduce((n, e) => n + (Array.isArray(e.righe) ? e.righe.filter((r) => String(r.kg || "").trim() !== "" || String(r.rip || "").trim() !== "").length : 0), 0);
+    return { totale: esercizi.length, conSerie, serie };
+  } catch (e) { return { totale: 0, conSerie: 0, serie: 0 }; }
+}
+const stratiFine = () => {
+  const c = contoScritto();
+  const riga = c.totale
+    ? `${c.conSerie} esercizi su ${c.totale} con almeno una serie · ${c.serie} ${c.serie === 1 ? "serie scritta" : "serie scritte"}`
+    : "Nessuna serie scritta: la seduta si salva comunque, ma resta vuota.";
+  return `<div class="mo"><div class="modal cele" style="position:relative;padding-top:20px"><div class="conf">${confetti}</div><div class="bot">${bot("cele")}</div><h3 style="font-size:20px;color:var(--text)">Hai terminato l'allenamento!</h3><div class="sub" style="font-size:13px">Ottimo lavoro, ${DATI.atleta.nome} 💪</div><div class="bubble" style="max-width:none;align-self:center;margin:2px 0;font-size:12px">${riga}</div><button class="btn" style="width:60%" data-vai="workout">Chiudi</button></div></div>`;
+};
 
 /* ============================================================================
    8 · WORKOUT · LOGBOOK
