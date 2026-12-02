@@ -408,6 +408,7 @@ export async function agganciaQuestionari(opz) {
   if (esito.stato === "letto") {
     riga.textContent = "Check-in dal telefono: letto · " + etichettaQuando(esito.checkin.quando, adesso());
     try { pittaQuestionari(doc, esito.elenco, adesso()); } catch (e) { /* la pagina resta com'è */ }
+    try { pittaDaCheckin(doc, esito.checkin, adesso()); } catch (e) { /* la pagina resta com'è */ }
   } else if (esito.stato === "vuoto" || esito.stato === "nessun-telefono") {
     riga.textContent = "Check-in dal telefono: nessun check-in da leggere — " + (esito.motivo || "il telefono non ha ancora inviato.");
   } else {
