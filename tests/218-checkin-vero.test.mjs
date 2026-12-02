@@ -343,3 +343,10 @@ test("218.15 le pagine Questionari/Salute si agganciano anche senza il campo del
   assert.match(coda, /agganciaQuestionari\(\{\}\)\.catch/, "le due pagine si agganciano da sole");
   assert.match(src, /nessun codice salvato su questo PC/, "senza codice la riga lo dice, non resta quella vecchia");
 });
+
+test("218.16 il canarino dice perché il modulo non ha risposto", () => {
+  const html = readFileSync(join(radice, "desktop", "index.html"), "utf8");
+  assert.match(html, /Canarino del caricamento/);
+  assert.match(html, /il modulo del check-in non ha risposto/);
+  assert.match(html, /window\.addEventListener\("error"/);
+});

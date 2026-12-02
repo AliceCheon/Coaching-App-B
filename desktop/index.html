@@ -11591,7 +11591,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b1.58-passo80l-build-in-riga"></script>
+<script src="../app-config-b.js?v=b1.59-passo80m-canarino"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -11924,11 +11924,37 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b1.58-passo80l-build-in-riga"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b1.58-passo80l-build-in-riga"></script>
-<script type="module" src="./app-v31.js?v=b1.58-passo80l-build-in-riga"></script>
-<script type="module" src="./diva-pc.js?v=b1.58-passo80l-build-in-riga"></script>
-<script type="module" src="./importa-storico-a.js?v=b1.58-passo80l-build-in-riga"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b1.59-passo80m-canarino"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b1.59-passo80m-canarino"></script>
+<script type="module" src="./app-v31.js?v=b1.59-passo80m-canarino"></script>
+<script type="module" src="./diva-pc.js?v=b1.59-passo80m-canarino"></script>
+<script type="module" src="./importa-storico-a.js?v=b1.59-passo80m-canarino"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
+<script>
+/* Canarino del caricamento (passo 80m). Script classico, senza import: se i
+ * moduli non partono — errore in un modulo, browser vecchio, pagina vecchia —
+ * questo resta vivo e lo scrive dove si legge, invece di lasciare per sempre
+ * la frase statica «non ancora collegato». */
+(function () {
+  var preso = null;
+  window.addEventListener("error", function (e) {
+    if (!preso) preso = (e && (e.message || (e.error && e.error.message))) || "errore sconosciuto";
+  }, true);
+  window.addEventListener("unhandledrejection", function (e) {
+    if (!preso) preso = String((e && e.reason && (e.reason.message || e.reason)) || "promessa rifiutata");
+  });
+  function riga() { return document.querySelector("[data-sr-telefono]"); }
+  function build() { return (window.BD_B && window.BD_B.build) || "build non dichiarata"; }
+  setTimeout(function () {
+    var r = riga();
+    if (!r) return;
+    var t = String(r.textContent || "");
+    if (t.indexOf("non ancora collegato") !== -1 || t === "") {
+      r.textContent = "Check-in dal telefono: il modulo del check-in non ha risposto (" + build() + ")" +
+        (preso ? " · errore: " + preso.slice(0, 140) : " · nessun errore in pagina: il file del check-in non è arrivato");
+    }
+  }, 6000);
+})();
+</script>
 </body>
 </html>
