@@ -24,7 +24,7 @@ import { dirname, join } from "node:path";
 
 import { creaCheckin, dimentica, salvaDettagli } from "../mobile/sync.js";
 import { leggiSonno, leggiQuestionario, leggiLimitazioni, salva } from "../mobile/checkin-dettagli.js";
-import { leggiDalTelefono, pittaQuestionari } from "../desktop/checkin-telefono-pc.js";
+import { leggiDalTelefono } from "../desktop/checkin-telefono-pc.js";
 import { leggiDettagli } from "../comune/checkin-telefono.js";
 
 const radice = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -192,7 +192,7 @@ test("218.6 un errore di scrittura porta la ragione vera e non inventa niente", 
   assert.equal(f.scritture.length, 0, "niente scritto, niente inventato");
 });
 
-test("218.7 il lettore del PC espone dettagli e la card mostra le limitazioni vere", async () => {
+test("218.7 il lettore del PC espone dettagli, ma la card Biofeedback non c'è più", async () => {
   const docs = [{
     id: "2026-12-02",
     dato: {
@@ -222,24 +222,13 @@ test("218.7 il lettore del PC espone dettagli e la card mostra le limitazioni ve
   assert.deepEqual(esito.checkin.dettagli, esito.dettagli, "il check-in letto porta i dettagli");
   assert.equal(leggiDettagli({ dettagli: null }).esiste, false, "senza dettagli non si inventa niente");
 
-  const pagina = new JSDOM('<p data-ck-bio-sotto></p>' +
-    '<div data-ck-bio-vuoto><b>Check-in di oggi non arrivato</b><p data-ck-bio-perche></p></div>' +
-    '<div data-ck-bio-barre hidden></div>').window.document;
-  const p = pittaQuestionari(pagina, esito.elenco, OGGI);
-  assert.equal(p.pittato, true);
-  const barre = pagina.querySelector("[data-ck-bio-barre]");
-  assert.equal(barre.hidden, false);
-  assert.match(barre.textContent, /ginocchio destro/);
-  assert.match(barre.textContent, /7,5/, "le ore del sonno si leggono");
-  assert.match(pagina.querySelector("[data-ck-bio-sotto]").textContent, /dettagli letti dal telefono/);
-
-  const vuota = new JSDOM('<p data-ck-bio-sotto></p>' +
-    '<div data-ck-bio-vuoto><b>Check-in di oggi non arrivato</b><p data-ck-bio-perche></p></div>' +
-    '<div data-ck-bio-barre hidden></div>').window.document;
-  const v = pittaQuestionari(vuota, [], OGGI);
-  assert.equal(v.pittato, false);
-  assert.equal(vuota.querySelector("[data-ck-bio-perche]").textContent, "nessun check-in di oggi");
-  assert.equal(vuota.querySelector("[data-ck-bio-vuoto]").hidden, false);
+  /* Passo 87: la card «Biofeedback settimanale» è stata tolta dalla Dashboard
+   * e con lei il suo pittore. La lettura del telefono resta: i dettagli sono
+   * ancora esposti e alimentano il Questionario settimanale. */
+  const src = readFileSync(join(radice, "desktop", "checkin-telefono-pc.js"), "utf8");
+  assert.ok(!/pittaQuestionari|data-ck-bio/.test(src), "la card tolta non deve avere un pittore");
+  const html = readFileSync(join(radice, "desktop", "index.html"), "utf8");
+  assert.ok(!/Biofeedback settimanale|data-ck-bio/.test(html), "la card non è più nella pagina");
 });
 
 test("218.09 la pagina Questionari viene agganciata al check-in del telefono", async () => {

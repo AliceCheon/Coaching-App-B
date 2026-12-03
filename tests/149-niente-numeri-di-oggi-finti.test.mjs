@@ -1,10 +1,9 @@
 /* Guardia 149 (passo 18): nessun numero fisso si presenta come dato di oggi.
  *
- *  149.1 Dashboard «Biofeedback settimanale»: senza check-in nessuna barra, e
- *        la carta dice che il check-in di oggi non è arrivato (come la Readiness)
- *  149.2 Dashboard: un check-in di oggi disegna le cinque barre dai suoi valori,
- *        e la Readiness si accende con la stessa media
- *  149.3 un check-in vecchio porta la sua data e non diventa «di oggi»
+ *  149.1 Dashboard: la card «Biofeedback settimanale» non c'è più; senza
+ *        check-in la Readiness resta a trattino e lo dice (passo 87)
+ *  149.2 Dashboard: un check-in di oggi accende la Readiness con la sua media
+ *  149.3 un check-in vecchio non accende la Readiness e non diventa «di oggi»
  *  149.4 Salute & recupero: niente «21/10/2026 · 6 note», niente «/ 10», niente
  *        giudizio senza il dato; la scala 1-5 è dichiarata una volta
  *  149.5 Salute & recupero con un check-in di oggi: 5 su 5 è una barra piena
@@ -54,17 +53,14 @@ const giorniFa = (n) => new Date(OGGI.getFullYear(), OGGI.getMonth(), OGGI.getDa
 const PIENO = { energy: 4, sleep: 5, doms: 3, stress: 2, hunger: 4 };
 const aspetta = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
-test("149.1 Biofeedback senza check-in: nessuna barra, e lo dice", () => {
+test("149.1 senza check-in la Readiness resta a trattino e la card Biofeedback non c'è più", () => {
   const { w, rumori } = pagina();
   try {
-    const carta = w.document.querySelector("[data-ck-bio-barre]").closest("article");
-    assert.equal(carta.querySelectorAll(".ck-r").length, 0, "ci sono ancora barre senza check-in");
-    assert.doesNotMatch(carta.textContent, /i cinque segnali di oggi/, "la carta promette ancora i segnali di oggi");
-    assert.doesNotMatch(carta.textContent, /\d\/5/, "c'è ancora un voto scritto");
-    assert.match(testo(w, "[data-ck-bio-sotto]"), /check-in di oggi non arrivato · scala 1-5/);
-    assert.match(testo(w, "[data-ck-bio-perche]"), /non è arrivato: nella zona B non ci sono ancora check-in, arriveranno dal telefono/);
-    assert.equal(w.document.querySelector("[data-ck-bio-vuoto]").hidden, false);
-    /* e la Readiness dice la stessa cosa: la pagina non si contraddice */
+    /* Passo 87: la card «Biofeedback settimanale» è stata tolta dalla Dashboard. */
+    assert.equal(w.document.querySelector("[data-ck-bio-barre]"), null, "la card tolta è ancora in pagina");
+    assert.equal(w.document.querySelector("[data-ck-bio-sotto]"), null, "resta il pittore della card tolta");
+    assert.doesNotMatch(w.document.querySelector("#pag-dashboard").textContent, /Biofeedback settimanale/, "il titolo della card tolta è ancora scritto");
+    /* e la Readiness dice cosa manca */
     assert.equal(testo(w, ".ck-gauge-num"), "—");
     assert.match(testo(w, ".ck-ready .ck-frase"), /non è stato letto/);
     assert.equal(w.document.querySelector(".ck-anello-valore").getAttribute("stroke-dasharray").split(" ")[0], "0.0", "l'anello resta disegnato al 72% del mockup");
@@ -76,15 +72,7 @@ test("149.2 un check-in di oggi disegna le barre dai suoi valori e accende la Re
   const { w, rumori } = pagina();
   try {
     w.BDCK_PITTA(K.leggiCheckin({ checkin: { date: isoDi(OGGI), wellness: { energy: 2, sleep: 3, doms: 5, stress: 1, hunger: 4 } } }));
-    const barre = w.document.querySelector("[data-ck-bio-barre]");
-    assert.equal(barre.hidden, false);
-    assert.equal(w.document.querySelector("[data-ck-bio-vuoto]").hidden, true);
-    const righe = [...barre.querySelectorAll(".ck-r")].map((r) => [r.querySelector(".ck-rn").textContent, r.querySelector(".ck-rv").textContent, r.querySelector("i").style.width]);
-    assert.deepEqual(righe, [
-      ["DOMS", "5/5", "100%"], ["Stress", "1/5", "20%"],
-      ["Energia", "2/5", "40%"], ["Sonno", "3/5", "60%"], ["Fame", "4/5", "80%"]
-    ]);
-    assert.match(testo(w, "[data-ck-bio-sotto]"), /^check-in di oggi · scala 1-5$/);
+    assert.equal(w.document.querySelector("[data-ck-bio-barre]"), null, "la card tolta è tornata");
     /* media 3/5 = 60 */
     assert.equal(testo(w, ".ck-gauge-num"), "60");
     assert.match(testo(w, ".ck-ready-testa h3"), /60\/100/);
@@ -98,10 +86,7 @@ test("149.3 un check-in vecchio porta la sua data e non diventa «di oggi»", ()
   const { w } = pagina();
   try {
     w.BDCK_PITTA(K.leggiCheckin({ checkin: { date: "2026-10-21", wellness: PIENO }, oggi: isoDi(OGGI) }));
-    const sotto = testo(w, "[data-ck-bio-sotto]");
-    assert.match(sotto, /ultimo check-in del 21\/10\/2026, non di oggi/);
-    assert.doesNotMatch(sotto, /^check-in di oggi/);
-    assert.match(testo(w, "[data-ck-bio-barre]"), /non di oggi/, "sotto le barre manca la data vera");
+    assert.equal(w.document.querySelector("[data-ck-bio-sotto]"), null, "la card tolta è tornata");
     /* la Readiness non usa un check-in vecchio come se fosse di oggi */
     assert.equal(testo(w, ".ck-gauge-num"), "—");
     assert.match(testo(w, ".ck-ready .ck-frase"), /l'ultimo è del 21\/10\/2026 e non lo uso come se fosse di oggi/);

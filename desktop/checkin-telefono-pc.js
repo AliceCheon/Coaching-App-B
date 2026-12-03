@@ -138,85 +138,6 @@ export function pittaDaCheckin(doc, ck, adesso) {
   return { recupero: pittaRecupero(doc, ck, adesso), salute: pittaSalute(doc, ck, adesso) };
 }
 
-/* Passo 80 — la card «Questionari atleta» (Biofeedback settimanale) con i
- * dettagli veri del telefono: limitazioni e dolori, sonno, questionario. Senza
- * dettagli di oggi NON inventa niente: scrive «nessun check-in di oggi». */
-export function pittaQuestionari(doc, elenco, adesso) {
-  if (!doc) return { pittato: false, motivo: "nessun documento" };
-  const sotto = doc.querySelector("[data-ck-bio-sotto]");
-  const vuoto = doc.querySelector("[data-ck-bio-vuoto]");
-  const barre = doc.querySelector("[data-ck-bio-barre]");
-  const perche = doc.querySelector("[data-ck-bio-perche]");
-  const giorno = giornoISO(adesso instanceof Date ? adesso : new Date());
-  const det = dettagliDi(elenco, giorno);
-  if (!det.esiste) {
-    if (sotto) sotto.textContent = "check-in di oggi · nessun check-in di oggi";
-    if (vuoto) { vuoto.removeAttribute("hidden"); vuoto.style.display = ""; }
-    if (perche) perche.textContent = "nessun check-in di oggi";
-    if (barre) { barre.setAttribute("hidden", ""); barre.style.display = "none"; barre.textContent = ""; }
-    return { pittato: false, motivo: "nessun check-in di oggi" };
-  }
-  if (sotto) sotto.textContent = "check-in di oggi · dettagli letti dal telefono";
-  if (vuoto) { vuoto.setAttribute("hidden", ""); vuoto.style.display = "none"; }
-  if (perche) perche.textContent = "";
-  if (!barre) return { pittato: true, dettagli: det };
-
-  function riga(etichetta, valore) {
-    const r = doc.createElement("div");
-    r.className = "ck-r";
-    const a = doc.createElement("span");
-    a.className = "ck-rn";
-    a.textContent = etichetta;
-    const b = doc.createElement("span");
-    b.className = "ck-rv";
-    b.textContent = valore;
-    r.appendChild(a);
-    r.appendChild(b);
-    return r;
-  }
-  function gruppo(titolo) {
-    const g = doc.createElement("div");
-    g.className = "ck";
-    const c = doc.createElement("div");
-    c.className = "ck-cat";
-    c.textContent = titolo;
-    g.appendChild(c);
-    return g;
-  }
-
-  barre.removeAttribute("hidden");
-  barre.style.display = "";
-  barre.textContent = "";
-
-  const lim = det.limitazioni || { distretti: [], voci: [], nota: "" };
-  const gl = gruppo("Limitazioni e dolori");
-  if (lim.distretti.length || lim.voci.length || lim.nota) {
-    lim.distretti.forEach((x) => gl.appendChild(riga("Distretto", x)));
-    lim.voci.forEach((x) => gl.appendChild(riga("Da risparmiare", x)));
-    if (lim.nota) gl.appendChild(riga("Nota", lim.nota));
-  } else {
-    const p = doc.createElement("p");
-    p.className = "ck-piede-card";
-    p.textContent = "Nessuna limitazione dichiarata.";
-    gl.appendChild(p);
-  }
-  barre.appendChild(gl);
-
-  if (det.sonno != null || det.oreSonno != null) {
-    const gs = gruppo("Sonno");
-    if (det.sonno != null) gs.appendChild(riga("Qualità", det.sonno + "/5"));
-    if (det.oreSonno != null) gs.appendChild(riga("Ore", String(det.oreSonno).replace(".", ",")));
-    barre.appendChild(gs);
-  }
-  if (det.questionario) {
-    const gq = gruppo("Questionario");
-    const risposte = Object.keys(det.questionario.aperte || {}).length + Object.keys(det.questionario.voti || {}).length;
-    gq.appendChild(riga("Risposte salvate", String(risposte)));
-    barre.appendChild(gq);
-  }
-  return { pittato: true, dettagli: det };
-}
-
 function scriviNota(doc, testo, esito) {
   const n = doc.querySelector("#st-telefono-nota");
   if (!n) return;
@@ -306,9 +227,6 @@ export async function avvia(opz) {
       scriviNota(doc, m.testo, m.esito);
     } else if (esito.stato === "errore") {
       scriviNota(doc, "Lettura non riuscita: " + (esito.metodo || esito.motivo), "errore");
-    }
-    if (esito.stato === "letto" || esito.stato === "vuoto") {
-      try { pittaQuestionari(doc, esito.elenco, adesso()); } catch (e) { /* la card resta com'è */ }
     }
     return esito;
   }
@@ -649,7 +567,6 @@ export async function agganciaQuestionari(opz) {
   const adesso = typeof o.adesso === "function" ? o.adesso : () => new Date();
   if (esito.stato === "letto") {
     riga.textContent = "Check-in dal telefono: letto · " + etichettaQuando(esito.checkin.quando, adesso());
-    try { pittaQuestionari(doc, esito.elenco, adesso()); } catch (e) { /* la pagina resta com'è */ }
     try { pittaFineBlocco(doc, esito.elenco); } catch (e) { /* la pagina resta com'è */ }
     try { pittaStoricoCheckin(doc, esito.elenco); } catch (e) { /* la pagina resta com'è */ }
     try { pittaDaCheckin(doc, esito.checkin, adesso()); } catch (e) { /* la pagina resta com'è */ }
@@ -662,7 +579,7 @@ export async function agganciaQuestionari(opz) {
 }
 
 if (typeof document !== "undefined" && typeof window !== "undefined") {
-  window.BD_CHECKIN_PC = { avvia, agganciaQuestionari, pittaFineBlocco, pittaStoricoCheckin, leggiDalTelefono, pittaDaCheckin, pittaQuestionari, dettagliDi, appDiB };
+  window.BD_CHECKIN_PC = { avvia, agganciaQuestionari, pittaFineBlocco, pittaStoricoCheckin, leggiDalTelefono, pittaDaCheckin, dettagliDi, appDiB };
   if (document.querySelector("#st-telefono-campo")) avvia({ entro: 10000 }).catch(() => {});
   /* Le pagine «Questionari atleta» e «Salute e recupero» non hanno il campo del
    * codice, ma hanno la riga da riempire: si agganciano da sole, sempre. Prima

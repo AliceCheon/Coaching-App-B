@@ -28,8 +28,11 @@ test("146.1 il questionario personale e' uscito dal file", () => {
   for (const residuo of ["sk-qrisp", "sk-qscore", "disegnaQuestionario"]) {
     assert.equal(sorgente.includes(residuo), false, "e' rimasto " + residuo);
   }
+  /* Passo 87: anche il riquadro morto «Questionario» è uscito da Scheletri:
+   * non resta né il titolo né la nota «Nessun questionario registrato». */
   const schede = sorgente.slice(sorgente.indexOf('id="pag-scheletri"'), sorgente.indexOf('id="pag-programma-1"'));
-  assert.match(schede, /Nessun questionario registrato/, "la pagina non dichiara che non c'e' un questionario");
+  assert.equal(schede.includes("Nessun questionario registrato"), false, "è tornata la nota del questionario");
+  assert.equal(schede.includes('<div class="sk-q">'), false, "è tornato il riquadro del questionario");
 });
 
 test("146.2 Cloudflare fuori: indirizzo in chiaro, nessun link protetto", () => {

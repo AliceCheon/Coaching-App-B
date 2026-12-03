@@ -1804,7 +1804,6 @@ document.addEventListener('DOMContentLoaded',function(){
               <circle cx="48" cy="48" r="34" class="ck-anello-valore ok"
                 stroke-dasharray="153.8 213.6" transform="rotate(-90 48 48)"></circle>
               <text x="48" y="52" text-anchor="middle" class="ck-gauge-num">&mdash;</text>
-                          <text x="48" y="52" text-anchor="middle" class="ck-gauge-num">&mdash;</text>
             </svg>
             <span class="ck-gauge-lab">Readiness</span>
           </div>
@@ -1815,13 +1814,13 @@ document.addEventListener('DOMContentLoaded',function(){
             </div>
             <p class="ck-frase">Il check-in di oggi non &egrave; stato letto: senza i cinque segnali non calcolo una media.</p>
             <p class="ck-legenda-scala"><b>Come leggerlo:</b>
-              <span class="v-ok">≥65 buono → progredisci</span> <span class="sep">|</span>
-              <span class="v-mid">40-64 medio → mantieni carico e recupero</span> <span class="sep">|</span>
-              <span class="v-low">&lt;40 basso → prima il recupero</span></p>
+              <span class="v-low">1-2 basso → prima il recupero</span> <span class="sep">|</span>
+              <span class="v-mid">3 medio → mantieni carico e recupero</span> <span class="sep">|</span>
+              <span class="v-ok">4-5 buono → progredisci</span></p>
             <div class="ck-chips"><span class="ck-chip"><em>Energia</em><b>&mdash;</b></span><span class="ck-chip"><em>Sonno</em><b>&mdash;</b></span><span class="ck-chip"><em>DOMS</em><b>&mdash;</b></span><span class="ck-chip"><em>Stress</em><b>&mdash;</b></span><span class="ck-chip"><em>Fame</em><b>&mdash;</b></span></div>
           </div>
           <div class="ck-ready-nota">
-            <p><b>Da dove viene.</b> Media delle risposte del check-in di oggi (energia, sonno, DOMS, stress, fame).</p>
+            <p><b>Da dove viene.</b> L'energia del check-in di oggi, sulla scala 1-5 (1-2 basso, 3 medio, 4-5 buono).</p>
             <p>Non è la prontezza pesata del piano G3: quella vuole sei segnali, e due — sonno misurato e
             carico settimanale — l'app ancora non li registra.</p>
           </div>
@@ -1898,19 +1897,13 @@ document.addEventListener('DOMContentLoaded',function(){
 
         <div class="ck-due">
           <article class="ck-card" data-ck-fine>
-            <header class="ck-h"><div><h4>Fine blocco allenamento</h4>
+            <header class="ck-h"><div><h4>Questionario settimanale</h4>
               <p data-ck-fine-sotto>questionario · le risposte come le scrivi tu</p></div><span class="ck-data" data-ck-fine-data>—</span></header>
             <div class="ck-parole" data-ck-fine-parole></div>
             <div class="ck-dove-t" style="margin-top:12px">Storico</div>
             <div class="ck-qst-list" data-ck-fine-storico></div>
             <p class="ck-piede-card" data-ck-fine-piede>Qui finiscono le risposte al questionario che compili sul telefono:
             le domande aperte così come le scrivi, i voti 1-10 come li dai. Nessun voto inventato.</p>
-          </article>
-          <article class="ck-card">
-            <header class="ck-h"><div><h4>Biofeedback settimanale</h4>
-              <p data-ck-bio-sotto>check-in · scala 1-5 · non ancora letto</p></div></header>
-            <div class="ck-vuoto-c" data-ck-bio-vuoto><span class="ck-ic-vuoto">!</span><div><b>Check-in di oggi non arrivato</b><p data-ck-bio-perche>Il check-in non &egrave; ancora stato letto: arriva dal telefono.</p></div></div>
-            <div data-ck-bio-barre hidden></div>
           </article>
         </div>
 
@@ -4038,10 +4031,6 @@ tr.riga.custom td.nm b,tr.riga.custom td{border-left:2px solid #FF4FA3}
         </div>
 
         <aside class="sk-lato">
-          <div class="sk-q">
-            <div class="sk-qh">Questionario</div>
-            <div class="sk-qnota">Nessun questionario registrato.</div>
-          </div>
           <div class="sk-leg">
             <div class="sk-qsub">Legenda colori</div>
             <div id="sk-legenda"></div>
@@ -11591,7 +11580,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b1.66-passo86-copia-e-nota"></script>
+<script src="../app-config-b.js?v=b1.67-passo87-pulizia-dashboard"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -11605,35 +11594,12 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   function qa(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
   function uno(s){ return document.querySelector(s); }
   function set(s,t){ qa(s).forEach(function(e){ e.textContent = t; }); }
-  function esc(v){ return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
 
   function pitta(stato){
     var st = stato || K.leggiCheckin();
     var letto = st.stato === 'letto';
     var testo = K.testoCheckin(st);
     var nome = K.etichetta(st);
-
-    /* --- Dashboard, carta «Biofeedback settimanale» --- */
-    set('[data-ck-bio-sotto]', (letto ? nome : 'check-in di oggi non arrivato') + ' · ' + K.SCALA.testo);
-    var vuoto = uno('[data-ck-bio-vuoto]'), barre = uno('[data-ck-bio-barre]');
-    /* .ck-vuoto-c ha display:flex nel CSS, che batte l'attributo hidden: si spegne con lo stile */
-    if(vuoto){ vuoto.hidden = letto; vuoto.style.display = letto ? 'none' : ''; }
-    set('[data-ck-bio-perche]', testo);
-    if(barre){
-      barre.hidden = !letto; barre.style.display = letto ? '' : 'none';
-      if(!letto){ barre.innerHTML = ''; }
-      else {
-        function riga(v){
-          var col = v.meglio === 'basso' ? '#FF4FA3' : '#7BE0A8';
-          return '<div class="ck-r"><span class="ck-rn">' + esc(v.nome) + '</span><span class="ck-rb"><i style="width:' + K.percento(v.valore) + '%;background:' + col + '"></i></span><span class="ck-rv">' + (v.registrato ? v.valore + '/' + K.SCALA.max : '—') + '</span></div>';
-        }
-        var fat = st.voci.filter(function(v){ return v.meglio === 'basso'; });
-        var ben = st.voci.filter(function(v){ return v.meglio !== 'basso'; });
-        barre.innerHTML = '<div class="ck rg-fatica"><div class="ck-cat">Fatica (↓ meglio)</div>' + fat.map(riga).join('') + '</div>'
-          + '<div class="ck rg-bene"><div class="ck-cat">Stato (↑ meglio)</div>' + ben.map(riga).join('') + '</div>'
-          + (st.diOggi ? '' : '<p class="ck-piede-card">' + esc(testo) + '</p>');
-      }
-    }
 
     /* --- Dashboard, Readiness: stessa fonte, media solo con le cinque voci di oggi --- */
     var med = st.diOggi ? K.media(st) : null;
@@ -11924,11 +11890,11 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b1.66-passo86-copia-e-nota"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b1.66-passo86-copia-e-nota"></script>
-<script type="module" src="./app-v31.js?v=b1.66-passo86-copia-e-nota"></script>
-<script type="module" src="./diva-pc.js?v=b1.66-passo86-copia-e-nota"></script>
-<script type="module" src="./importa-storico-a.js?v=b1.66-passo86-copia-e-nota"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b1.67-passo87-pulizia-dashboard"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b1.67-passo87-pulizia-dashboard"></script>
+<script type="module" src="./app-v31.js?v=b1.67-passo87-pulizia-dashboard"></script>
+<script type="module" src="./diva-pc.js?v=b1.67-passo87-pulizia-dashboard"></script>
+<script type="module" src="./importa-storico-a.js?v=b1.67-passo87-pulizia-dashboard"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i

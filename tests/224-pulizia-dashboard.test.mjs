@@ -1,0 +1,106 @@
+/* Guardia 224 (passo 87) — la pulizia della Dashboard di Barbell Diva B.
+ *
+ * Una prova per ogni cosa tolta o cambiata, così che torni il doppione se
+ * qualcuno lo rimette:
+ *   224.1  l'anello readiness ha UN solo numero (niente due <text> sovrapposti)
+ *   224.2  la legenda è sulla scala 1-5 e la nota «Da dove viene» parla di
+ *          energia del check-in di oggi, 1-5 (non più 65 / 40-64 / <40)
+ *   224.3  la card «Biofeedback settimanale» non c'è più, né in pagina né con
+ *          il suo pittore in desktop/checkin-telefono-pc.js
+ *   224.4  «Fine blocco allenamento» è diventata «Questionario settimanale»,
+ *          con gli stessi contenuti e gli stessi agganci data-ck-fine*
+ *   224.5  il riquadro morto «Questionario» non è più in Scheletri
+ *   224.6  la build è quella nuova e le sei ?v= della pagina la seguono
+ *   224.7  gli agganci del telefono (check-in, salute, fine blocco) sono intatti
+ */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const radice = join(dirname(fileURLToPath(import.meta.url)), "..");
+const pagina = readFileSync(join(radice, "desktop", "index.html"), "utf8");
+const modulo = readFileSync(join(radice, "desktop", "checkin-telefono-pc.js"), "utf8");
+const config = readFileSync(join(radice, "app-config-b.js"), "utf8");
+
+const iDash = pagina.indexOf('<section class="voce-pag on" id="pag-dashboard">');
+const jDash = pagina.indexOf('<section class="voce-pag" id="pag-dati-cliente">');
+assert.ok(iDash > 0 && jDash > iDash, "la sezione Dashboard non si trova");
+const dashboard = pagina.slice(iDash, jDash);
+
+const iSkel = pagina.indexOf('<section class="voce-pag" id="pag-scheletri">');
+const jSkel = pagina.indexOf('<section class="voce-pag" id="pag-programma-1">');
+assert.ok(iSkel > 0 && jSkel > iSkel, "la sezione Scheletri non si trova");
+const scheletri = pagina.slice(iSkel, jSkel);
+
+test("224.1 l'anello readiness ha un solo numero sovrapposto", () => {
+  assert.equal((dashboard.match(/class="ck-gauge-num"/g) || []).length, 1, "ci sono ancora due numeri sull'anello");
+  assert.doesNotMatch(dashboard, /class="ck-gauge-num">[^<]*<\/text>\s*<text[^>]*class="ck-gauge-num"/, "le due righe del numero si sovrappongono ancora");
+});
+
+test("224.2 la legenda dell'anello è sulla scala 1-5, con la nota allineata", () => {
+  assert.match(dashboard, /ck-legenda-scala/, "manca la legenda");
+  assert.match(dashboard, /1-2 basso → prima il recupero/, "manca la fascia bassa 1-2");
+  assert.match(dashboard, /3 medio → mantieni carico e recupero/, "manca la fascia media 3");
+  assert.match(dashboard, /4-5 buono → progredisci/, "manca la fascia alta 4-5");
+  assert.doesNotMatch(dashboard, /≥65|40-64|<40/, "la legenda è ancora su cento");
+  assert.match(dashboard, /Da dove viene\.<\/b> L'energia del check-in di oggi, sulla scala 1-5/, "la nota «Da dove viene» non è allineata alla scala 1-5");
+  assert.doesNotMatch(dashboard, /Media delle risposte del check-in di oggi \(energia, sonno, DOMS, stress, fame\)/, "la nota parla ancora della media delle cinque voci");
+});
+
+test("224.3 la card «Biofeedback settimanale» non c'è più, né il suo pittore", () => {
+  assert.doesNotMatch(dashboard, /Biofeedback settimanale/, "il titolo della card è ancora nella Dashboard");
+  assert.doesNotMatch(pagina, /data-ck-bio-/, "restano gli agganci della card tolta");
+  assert.doesNotMatch(modulo, /pittaQuestionari/, "il pittore pittaQuestionari è ancora nel modulo");
+  assert.doesNotMatch(modulo, /data-ck-bio-/, "il modulo cerca ancora la card tolta");
+  assert.doesNotMatch(pagina, /carta «Biofeedback settimanale»/, "il pittore in pagina nomina ancora la card");
+});
+
+test("224.4 «Questionario settimanale» ha preso il posto di «Fine blocco allenamento»", () => {
+  assert.doesNotMatch(dashboard, /Fine blocco allenamento/, "il vecchio titolo è ancora scritto");
+  const i = dashboard.indexOf("data-ck-fine");
+  assert.ok(i > 0, "manca la card del questionario");
+  const card = dashboard.slice(dashboard.lastIndexOf("<article", i), dashboard.indexOf("</article>", i));
+  assert.match(card, /<h4>Questionario settimanale<\/h4>/, "il titolo nuovo non c'è");
+  for (const aggancio of ["data-ck-fine-data", "data-ck-fine-sotto", "data-ck-fine-parole", "data-ck-fine-storico"]) {
+    assert.match(card, new RegExp(aggancio), "manca l'aggancio " + aggancio);
+  }
+  assert.match(modulo, /pittaFineBlocco/, "il pittore del questionario è sparito");
+});
+
+test("224.5 il riquadro morto «Questionario» non è più in Scheletri", () => {
+  assert.doesNotMatch(scheletri, /<div class="sk-q">/, "il riquadro Questionario è ancora in Scheletri");
+  assert.doesNotMatch(scheletri, />Questionario</, "resta il titolo del riquadro");
+  assert.doesNotMatch(scheletri, /Nessun questionario registrato/, "resta la nota del riquadro");
+  assert.match(scheletri, /id="sk-legenda"/, "la legenda colori deve restare");
+});
+
+test("224.6 la build nuova è nelle sei ?v= della pagina", () => {
+  const build = (config.split("\n").filter((r) => r.trim().indexOf("build:") === 0)[0] || "").split('"')[1] || "";
+  assert.match(build, /^b1\.67-passo87-/, "la build non è stata portata al passo 87");
+  const url = [...pagina.matchAll(/src="([^"]*\.js)\?v=([^"]*)"/g)];
+  const locali = url.filter((m) => /^\.\.?\//.test(m[1]));
+  assert.equal(locali.length, 6, "attese sei ?v= (config + cinque moduli), trovate " + locali.length);
+  locali.forEach((m) => assert.equal(m[2], build, "versione vecchia in " + m[1]));
+});
+
+test("224.7 gli agganci del telefono sono intatti", () => {
+  for (const aggancio of ["data-ck-fine", "data-ck-fine-data", "data-ck-fine-sotto", "data-ck-fine-parole", "data-ck-fine-storico"]) {
+    assert.ok(pagina.includes(aggancio), "manca " + aggancio + " in pagina");
+  }
+  for (const aggancio of ["data-sr-account", "data-sr-telefono", "data-sr-ck-frase", 'id="sr-ckstorico"']) {
+    assert.ok(pagina.includes(aggancio), "manca " + aggancio + " in pagina");
+  }
+  for (const chiave of ["energy", "sleep", "doms", "stress", "hunger"]) {
+    assert.ok(pagina.includes('data-sr-m="' + chiave + '"'), "manca il segnale " + chiave);
+  }
+  for (const chiave of ["energy", "sleep", "doms", "stress"]) {
+    assert.ok(pagina.includes('data-sr-i="' + chiave + '"'), "manca l'indice " + chiave);
+  }
+  assert.match(modulo, /export async function agganciaQuestionari/, "la pagina Questionari non si aggancia più");
+  assert.match(modulo, /pittaSalute/, "la pittura di Salute e recupero è sparita");
+  assert.match(pagina, /<script id="checkin-pittore">/, "manca il pittore del check-in");
+  assert.equal((pagina.match(/http-equiv="Cache-Control"/g) || []).length, 1, "manca il meta no-cache");
+  assert.equal((pagina.match(/http-equiv="Pragma"/g) || []).length, 1, "manca il secondo meta no-cache");
+});

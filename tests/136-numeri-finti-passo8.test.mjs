@@ -60,8 +60,15 @@ test("136.5 Dashboard: via readiness 72, il titolo e le chips fissi", () => {
   assert.doesNotMatch(pagina, /72\/100/, "nemmeno il 72/100 scritto accanto");
   assert.doesNotMatch(pagina, /DATI SUFFICIENTI/, "la pillola non promette piu` 5/5");
   assert.doesNotMatch(pagina, /class="ck-chip"><em>[^<]+<\/em><b>\d/, "nessuna chip porta un voto scritto a mano");
-  const s = sezione("pag-dashboard");
+  /* Passo 87: la sezione giusta comincia al <section> della Dashboard, non
+   * alla prima regola CSS che nomina #pag-dashboard. E il fumetto «Il consiglio
+   * di oggi» del v31 non c'è più: al suo posto c'è la carta di Diva Bot. */
+  const i = pagina.indexOf('<section class="voce-pag on" id="pag-dashboard">');
+  const j = pagina.indexOf('<section class="voce-pag" id="pag-dati-cliente">');
+  assert.ok(i > 0 && j > i, "la sezione Dashboard non si trova");
+  const s = pagina.slice(i, j);
+  assert.equal((s.match(/class="ck-gauge-num"/g) || []).length, 1, "l'anello ha un solo numero");
   assert.match(s, /class="ck-gauge-num">&mdash;</, "l'anello mostra il trattino");
-  assert.match(s, /Il consiglio di oggi/, "il titolo e` un'etichetta, non una promessa");
+  assert.match(s, /id="db-diva-carta"/, "al posto del fumetto c'è la carta di Diva Bot");
   assert.match(s, /senza i cinque segnali non calcolo una media/, "e la frase dichiara cosa manca");
 });
