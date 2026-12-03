@@ -2836,6 +2836,28 @@ document.addEventListener('DOMContentLoaded',function(){
       <div class="p7-note2" style="margin-top:10px">Nel backup non c&rsquo;&egrave; nessuna fase registrata: le cifre sono il calcolo, non una scelta fatta.</div>
     </div>
   </div>
+
+  <div class="p7-one" style="margin-top:12px">
+    <div class="p7-card" data-nutrizione>
+      <h2>Come ti senti dopo mangiato</h2>
+      <div class="p7-note2" data-nut-frase>Le sei voci che compili dal telefono dopo i pasti, con la nota e la compliance.</div>
+      <div class="p7-note2" data-nut-vuoto style="margin-top:8px"><b>Nessuna risposta ancora.</b> Si compila dal telefono, in <b>Alimentazione &rsaquo; Come ti senti dopo mangiato</b>: qui arriva la prossima volta che salvi.</div>
+      <div data-nut-corpo hidden>
+        <div class="p7-note2" style="margin:8px 0">Ultimo: <b data-nut-data>—</b> &middot; compliance pasti <b data-nut-compliance>—</b></div>
+        <div class="p7-fasi" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+          <div><div class="p7-note2">Fame</div><div style="font:800 18px/1.2 'Inter',system-ui,sans-serif;color:var(--text);margin-top:4px"><b data-nut-val="fame">—</b><small>/10</small></div></div>
+          <div><div class="p7-note2">Voglie</div><div style="font:800 18px/1.2 'Inter',system-ui,sans-serif;color:var(--text);margin-top:4px"><b data-nut-val="voglie">—</b><small>/10</small></div></div>
+          <div><div class="p7-note2">Pensiero al cibo</div><div style="font:800 18px/1.2 'Inter',system-ui,sans-serif;color:var(--text);margin-top:4px"><b data-nut-val="pensiero_cibo">—</b><small>/10</small></div></div>
+          <div><div class="p7-note2">Gonfiore</div><div style="font:800 18px/1.2 'Inter',system-ui,sans-serif;color:var(--text);margin-top:4px"><b data-nut-val="gonfiore">—</b><small>/10</small></div></div>
+          <div><div class="p7-note2">Pesantezza</div><div style="font:800 18px/1.2 'Inter',system-ui,sans-serif;color:var(--text);margin-top:4px"><b data-nut-val="pesantezza">—</b><small>/10</small></div></div>
+          <div><div class="p7-note2">Difficoltà a finire i pasti</div><div style="font:800 18px/1.2 'Inter',system-ui,sans-serif;color:var(--text);margin-top:4px"><b data-nut-val="difficolta_pasti">—</b><small>/10</small></div></div>
+        </div>
+        <div class="p7-note2" style="margin-top:10px">Nota: <span data-nut-nota>—</span></div>
+        <div class="p7-note2" style="margin-top:12px"><b>Storico per data</b></div>
+        <div data-nut-storico></div>
+      </div>
+    </div>
+  </div>
 </section>
 
     <section class="voce-pag" id="pag-monitor-annuale">
@@ -11585,7 +11607,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b1.67-passo87-pulizia-dashboard"></script>
+<script src="../app-config-b.js?v=b1.68-passo88-domande-una-per-ritmo"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -11895,11 +11917,11 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b1.67-passo87-pulizia-dashboard"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b1.67-passo87-pulizia-dashboard"></script>
-<script type="module" src="./app-v31.js?v=b1.67-passo87-pulizia-dashboard"></script>
-<script type="module" src="./diva-pc.js?v=b1.67-passo87-pulizia-dashboard"></script>
-<script type="module" src="./importa-storico-a.js?v=b1.67-passo87-pulizia-dashboard"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b1.68-passo88-domande-una-per-ritmo"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b1.68-passo88-domande-una-per-ritmo"></script>
+<script type="module" src="./app-v31.js?v=b1.68-passo88-domande-una-per-ritmo"></script>
+<script type="module" src="./diva-pc.js?v=b1.68-passo88-domande-una-per-ritmo"></script>
+<script type="module" src="./importa-storico-a.js?v=b1.68-passo88-domande-una-per-ritmo"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i

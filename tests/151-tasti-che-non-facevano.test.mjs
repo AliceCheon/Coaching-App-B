@@ -23,7 +23,9 @@ const codice = readFileSync(join(radice, "desktop", "app-v31.js"), "utf8")
 test("151.1 «Apri analisi completa» punta a una pagina che c'è", () => {
   const dom = new JSDOM(sorgente, { runScripts: "outside-only" });
   const doc = dom.window.document;
-  const tasto = doc.querySelector('[data-vai]');
+  /* Passo 88: il primo [data-vai] della pagina ora è il rimando della
+   * Dashboard a Salute e recupero; il tasto in prova è quello col suo testo. */
+  const tasto = [...doc.querySelectorAll('[data-vai]')].find((t) => /Apri analisi completa/.test(t.textContent));
   assert.ok(tasto, "manca il tasto «Apri analisi completa»");
   const bersaglio = tasto.dataset.vai;
   assert.ok(doc.querySelector('.voce[data-vista="' + bersaglio + '"]'), "nessuna voce del menu si chiama «" + bersaglio + "»: il tocco cadrebbe nel vuoto");

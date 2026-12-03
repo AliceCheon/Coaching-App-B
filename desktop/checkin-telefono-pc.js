@@ -356,6 +356,92 @@ export function pittaStoricoCheckin(doc, elenco) {
   return { pittato: true, righe: righe.length };
 }
 
+/* Passo 88 — la scheda «Come ti senti dopo mangiato» in Reset / Bulk / Cut.
+ * Legge `dettagli.nutrizione` dai check-in del telefono: le sei voci 1-10, la
+ * nota e (dallo stesso giorno) la compliance dei pasti del questionario. Se non
+ * c'è niente lo dice e spiega che si compila dal telefono; nessun numero
+ * inventato, nessun giorno senza risposta messo in tabella. */
+const VOCI_NUT = ["fame", "voglie", "pensiero_cibo", "gonfiore", "pesantezza", "difficolta_pasti"];
+const ETICHETTE_NUT = {
+  fame: "Fame",
+  voglie: "Voglie",
+  pensiero_cibo: "Pensiero",
+  gonfiore: "Gonfiore",
+  pesantezza: "Pesantezza",
+  difficolta_pasti: "Pasti"
+};
+
+function nutrizioneDi(dato) {
+  const n = dato && dato.dettagli && dato.dettagli.nutrizione;
+  if (!n || typeof n !== "object") return null;
+  const voci = {};
+  let quante = 0;
+  VOCI_NUT.forEach((k) => {
+    const v = Number(n[k]);
+    if (Number.isInteger(v) && v >= 1 && v <= 10) { voci[k] = v; quante += 1; } else { voci[k] = null; }
+  });
+  const nota = String(n.nota || "");
+  if (!quante && !nota) return null;
+  const q = dato && dato.dettagli && dato.dettagli.questionario;
+  const compliance = Number(n.compliance);
+  const compQ = Number(q && q.compliancePasti);
+  return {
+    giorno: String((dato && (dato.data || dato.giorno)) || ""),
+    voci, quante, nota,
+    compliance: Number.isInteger(compliance) && compliance >= 0 && compliance <= 100 ? compliance
+      : Number.isInteger(compQ) && compQ >= 0 && compQ <= 100 ? compQ : null
+  };
+}
+
+export function pittaNutrizione(doc, elenco) {
+  if (!doc) return { pittato: false };
+  const cassa = doc.querySelector("[data-nutrizione]");
+  if (!cassa) return { pittato: false };
+  const righe = (elenco || [])
+    .map((d) => nutrizioneDi((d && d.dato) || d || {}))
+    .filter(Boolean)
+    .sort((a, b) => String(b.giorno).localeCompare(String(a.giorno)));
+  const corpo = cassa.querySelector("[data-nut-corpo]");
+  const vuoto = cassa.querySelector("[data-nut-vuoto]");
+  const storico = cassa.querySelector("[data-nut-storico]");
+  if (storico) storico.innerHTML = "";
+  if (!righe.length) {
+    if (corpo) corpo.setAttribute("hidden", "");
+    if (vuoto) vuoto.removeAttribute("hidden");
+    return { pittato: true, quanti: 0 };
+  }
+  if (vuoto) vuoto.setAttribute("hidden", "");
+  if (corpo) corpo.removeAttribute("hidden");
+  const ultima = righe[0];
+  const data = cassa.querySelector("[data-nut-data]");
+  if (data) data.textContent = giornoBreve(ultima.giorno);
+  VOCI_NUT.forEach((k) => {
+    const el = cassa.querySelector('[data-nut-val="' + k + '"]');
+    if (el) el.textContent = ultima.voci[k] == null ? "—" : String(ultima.voci[k]);
+  });
+  const nota = cassa.querySelector("[data-nut-nota]");
+  if (nota) nota.textContent = ultima.nota ? ultima.nota : "nessuna nota";
+  const comp = cassa.querySelector("[data-nut-compliance]");
+  if (comp) comp.textContent = ultima.compliance == null ? "—" : ultima.compliance + "%";
+  if (storico) {
+    righe.slice(1, 9).forEach((r) => {
+      const riga = doc.createElement("div");
+      riga.className = "p7-note2";
+      const pezzi = [];
+      VOCI_NUT.forEach((k) => { if (r.voci[k] != null) pezzi.push(ETICHETTE_NUT[k].toLowerCase() + " " + r.voci[k]); });
+      riga.textContent = giornoBreve(r.giorno) + " · " + (pezzi.length ? pezzi.join(" · ") : "nota");
+      storico.appendChild(riga);
+    });
+    if (!storico.children.length) {
+      const r = doc.createElement("div");
+      r.className = "p7-note2";
+      r.textContent = "Questa è la prima risposta: lo storico comincia da qui.";
+      storico.appendChild(r);
+    }
+  }
+  return { pittato: true, quanti: righe.length };
+}
+
 /* Passo 80d — la card «Fine blocco allenamento»: prima era HTML con date e
  * risposte inventate (21/10, «come ti senti: alto», storico 07/09). Ora prende
  * il questionario vero del telefono: domande aperte, voti 1-10, nota, e dietro
@@ -577,10 +663,17 @@ export async function agganciaQuestionari(opz) {
   }
   const esito = await leggiDalTelefono({ sdk, utente, codice, limite: 40, sessioneDecisa: true });
   const adesso = typeof o.adesso === "function" ? o.adesso : () => new Date();
-  if (esito.stato === "letto") {
-    riga.textContent = "Check-in dal telefono: letto · " + etichettaQuando(esito.checkin.quando, adesso());
+  /* Passo 88 — questionario, storico e dopo mangiato si dipingono da TUTTI i
+   * documenti letti, anche quando il check-in di oggi con i cinque segnali non
+   * c'è: un giorno con il solo questionario (o la sola nutrizione) è un dato
+   * vero e non deve sparire dalla pagina. */
+  if (esito && Array.isArray(esito.elenco) && esito.elenco.length) {
     try { pittaFineBlocco(doc, esito.elenco); } catch (e) { /* la pagina resta com'è */ }
     try { pittaStoricoCheckin(doc, esito.elenco); } catch (e) { /* la pagina resta com'è */ }
+    try { pittaNutrizione(doc, esito.elenco); } catch (e) { /* la pagina resta com'è */ }
+  }
+  if (esito.stato === "letto") {
+    riga.textContent = "Check-in dal telefono: letto · " + etichettaQuando(esito.checkin.quando, adesso());
     try { pittaDaCheckin(doc, esito.checkin, adesso()); } catch (e) { /* la pagina resta com'è */ }
   } else if (esito.stato === "vuoto" || esito.stato === "nessun-telefono") {
     riga.textContent = "Check-in dal telefono: nessun check-in da leggere — " + (esito.motivo || "il telefono non ha ancora inviato.");
@@ -591,7 +684,7 @@ export async function agganciaQuestionari(opz) {
 }
 
 if (typeof document !== "undefined" && typeof window !== "undefined") {
-  window.BD_CHECKIN_PC = { avvia, agganciaQuestionari, pittaFineBlocco, pittaStoricoCheckin, leggiDalTelefono, pittaDaCheckin, dettagliDi, appDiB };
+  window.BD_CHECKIN_PC = { avvia, agganciaQuestionari, pittaFineBlocco, pittaStoricoCheckin, pittaNutrizione, leggiDalTelefono, pittaDaCheckin, dettagliDi, appDiB };
   if (document.querySelector("#st-telefono-campo")) avvia({ entro: 10000 }).catch(() => {});
   /* Le pagine «Questionari atleta» e «Salute e recupero» non hanno il campo del
    * codice, ma hanno la riga da riempire: si agganciano da sole, sempre. Prima

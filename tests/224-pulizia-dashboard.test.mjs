@@ -83,7 +83,8 @@ test("224.5 il riquadro morto «Questionario» non è più in Scheletri", () => 
 
 test("224.6 la build nuova è nelle sei ?v= della pagina", () => {
   const build = (config.split("\n").filter((r) => r.trim().indexOf("build:") === 0)[0] || "").split('"')[1] || "";
-  assert.match(build, /^b1\.67-passo87-/, "la build non è stata portata al passo 87");
+  assert.match(build, /^b1\.\d+-[A-Za-z0-9-]+$/, "la build non è nella forma b1.NN-nome");
+  assert.doesNotMatch(build, /passo87/, "la build è rimasta quella del passo 87");
   const url = [...pagina.matchAll(/src="([^"]*\.js)\?v=([^"]*)"/g)];
   const locali = url.filter((m) => /^\.\.?\//.test(m[1]));
   assert.equal(locali.length, 6, "attese sei ?v= (config + cinque moduli), trovate " + locali.length);
