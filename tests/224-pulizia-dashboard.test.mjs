@@ -101,9 +101,9 @@ test("224.7 gli agganci del telefono sono intatti", () => {
   for (const chiave of ["energy", "sleep", "doms", "stress", "hunger"]) {
     assert.ok(pagina.includes('data-sr-m="' + chiave + '"'), "manca il segnale " + chiave);
   }
-  for (const chiave of ["energy", "sleep", "doms", "stress"]) {
-    assert.ok(pagina.includes('data-sr-i="' + chiave + '"'), "manca l'indice " + chiave);
-  }
+  /* passo 89: le quattro card doppie e la griglia «Indici» non ci sono più */
+  assert.equal(pagina.indexOf('data-sr-i="'), -1, "una card doppia del check-in è ancora in pagina");
+  assert.match(pagina, /Prontezza pesata e indici di recupero non si calcolano/, "manca la riga che dice perché");
   assert.match(modulo, /export async function agganciaQuestionari/, "la pagina Questionari non si aggancia più");
   assert.match(modulo, /pittaSalute/, "la pittura di Salute e recupero è sparita");
   assert.match(pagina, /<script id="checkin-pittore">/, "manca il pittore del check-in");

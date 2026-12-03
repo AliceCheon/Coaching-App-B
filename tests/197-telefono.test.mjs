@@ -272,10 +272,9 @@ test("197.18 lo schermo largo apre il layout a due colonne che stringono", () =>
 test("197.19 in largo la Dashboard mette il recupero a destra e il check-in sotto", () => {
   assert.match(html, /#schermo\[data-vista="casa"\]>\.greet\{grid-column:1\}/, "il saluto non è in prima colonna");
   assert.match(html, /#schermo\[data-vista="casa"\]>\.readiness\{grid-column:2\}/, "il recupero non è in seconda colonna");
-  assert.match(html, /#schermo\[data-vista="casa"\]>\*:nth-child\(4\)\{grid-column:2\}/, "«Come ti senti oggi?» non sta sotto il recupero");
-  assert.match(html, /#schermo\[data-vista="casa"\]>\*:nth-child\(5\)\{grid-column:1\/-1\}/, "il check-in non prende tutta la larghezza");
+  assert.match(html, /#schermo\[data-vista="casa"\]>\.ck-oggi\{grid-column:1\/-1\}/, "il check-in non prende tutta la larghezza");
   /* la riga non si fissa a mano: su 800×360 il recupero era più alto della
-     riga e finiva sopra la card dell'umore. */
+     riga e finiva sopra la card sotto di lui. */
   assert.ok(!/#schermo\[data-vista="casa"\][^{]*\{grid-column:[^}]*grid-row:/.test(html), "la Dashboard fissa ancora le righe a mano");
   const dom = pagina();
   const d = dom.window.document;

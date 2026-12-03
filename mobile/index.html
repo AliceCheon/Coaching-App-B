@@ -71,17 +71,10 @@ h1.t{font-size:13px;font-weight:700;color:var(--muted);text-align:center;max-wid
 .tabs{display:flex;gap:6px;padding:4px;background:var(--field);border:1px solid var(--line);border-radius:14px}
 .tabs div{flex:1;text-align:center;font-size:12px;font-weight:800;padding:10px 4px;border-radius:10px;color:var(--muted)}
 .tabs div.on{background:linear-gradient(90deg,#ff4fa3,#c35be0);color:#190c1c}
-.mood{display:flex;gap:8px}
-.mood button{flex:1;background:var(--chip);border:1px solid var(--line);border-radius:14px;color:var(--muted);padding:10px 3px;font:700 10px inherit;cursor:pointer}
-.mood button span{display:block;font-size:20px;margin-bottom:5px}
-.mood button.on{border-color:var(--pink);background:#ff4fa315;color:var(--text)}
 .ring{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--pink) 0 77%,#4a385955 77% 100%);position:relative;flex:none}
 .ring:before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--surface)}
 .ring span{position:relative;font-size:19px;font-weight:900}
 .readiness{display:grid;grid-template-columns:74px 1fr;gap:14px;align-items:center;flex-direction:row}
-.sub3{display:flex;gap:14px;margin-top:8px}
-.sub3 div{font-size:9px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
-.sub3 b{display:block;font-size:16px;color:var(--text);margin-top:2px;letter-spacing:0}
 .metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .metric{border-radius:16px;border:1px solid var(--line);background:var(--chip);padding:12px}
 .metric label{display:block;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.08em;font-weight:800}
@@ -323,16 +316,15 @@ body{min-height:0;padding:0;display:block;overflow:hidden}
  /* le strisce e le teste di sezione prendono tutta la larghezza, come i
    gruppi di tasti che altrimenti si schiaccerebbero */
  #schermo>*:where(.tabs,.strip,.weeks,.chips,.seg,.row,.hd,.metrics,.timer,.xs,.foot,.greet){grid-column:1/-1}
- /* --- Dashboard: saluto e robottina a sinistra, recupero e umore a destra,
-        check-in sotto a tutta larghezza. Solo la colonna è fissata: la riga
-        la decide il contenuto, così una card più alta non finisce sopra la
-        successiva (su 800×360 il recupero sforava sulla card dell'umore). --- */
+ /* --- Dashboard: saluto e robottina a sinistra, recupero a destra, check-in
+        sotto a tutta larghezza. Solo la colonna è fissata: la riga la decide
+        il contenuto, così una card più alta non finisce sopra la successiva
+        (su 800×360 il recupero sforava sulla card sotto di lui). --- */
  #schermo[data-vista="casa"]{grid-auto-flow:row}
  #schermo[data-vista="casa"]>.greet{grid-column:1}
  #schermo[data-vista="casa"]>.readiness{grid-column:2}
  #schermo[data-vista="casa"]>.hero{grid-column:1}
- #schermo[data-vista="casa"]>*:nth-child(4){grid-column:2}
- #schermo[data-vista="casa"]>*:nth-child(5){grid-column:1/-1}
+ #schermo[data-vista="casa"]>.ck-oggi{grid-column:1/-1}
  /* --- misure moderate: crescono col lato corto, mai oltre il leggibile --- */
  .card{padding:clamp(13px,1.5vmin,22px);border-radius:clamp(18px,2.2vmin,24px);gap:clamp(8px,1.2vmin,13px)}
  .ch h2,.ch h3{font-size:clamp(14px,1.5vmin,19px)}
@@ -419,7 +411,7 @@ body{min-height:0;padding:0;display:block;overflow:hidden}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="./telefono.js?v=b1.68-passo88-domande-una-per-ritmo"></script>
-<script type="module" src="./sync.js?v=b1.68-passo88-domande-una-per-ritmo"></script>
+<script src="./telefono.js?v=b1.69-passo89-salute-pulita"></script>
+<script type="module" src="./sync.js?v=b1.69-passo89-salute-pulita"></script>
 </body>
 </html>

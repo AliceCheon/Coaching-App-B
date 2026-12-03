@@ -242,18 +242,6 @@ export function pittaRecupero(doc, ck, adesso) {
  * senza questa mappa si dipingevano solo DOMS e STRESS. */
 export const CHIAVE_PAGINA = Object.freeze({ energia: "energy", sonno: "sleep", doms: "doms", stress: "stress", fame: "hunger" });
 
-function scriviValore(doc, selettore, val, nota) {
-  const el = doc.querySelector(selettore);
-  if (!el) return false;
-  const b = el.querySelector("b");
-  if (b) b.textContent = val == null ? "—" : String(val);
-  if (nota) {
-    const i = el.querySelector("i");
-    if (i) i.textContent = nota;
-  }
-  return true;
-}
-
 export function pittaSalute(doc, ck, adesso) {
   if (!doc || !ck || !ck.esiste) return { pittato: false, motivo: "nessun check-in" };
   const quando = etichettaQuando(ck.quando, adesso);
@@ -273,9 +261,6 @@ export function pittaSalute(doc, ck, adesso) {
       if (bb) bb.textContent = val == null ? "—" : String(val);
       if (barra) barra.setAttribute("style", "width:" + (val == null ? 0 : val * 20) + "%");
     }
-    /* nella griglia «Indici» restano le chiavi della griglia: sleep, energy, doms, stress */
-    const chiaveGriglia = k === "sonno" ? "sleep" : k === "fame" ? null : k;
-    if (chiaveGriglia) scriviValore(doc, '[data-sr-i="' + chiaveGriglia + '"]', val, "check-in dal telefono · scala 1-5");
   });
   return { pittato: true, quando };
 }

@@ -93,7 +93,8 @@ test("149.3 un check-in vecchio porta la sua data e non diventa «di oggi»", ()
     assert.deepEqual([...w.document.querySelectorAll(".ck-ready .ck-chip b")].map((b) => b.textContent), ["—", "—", "—", "—", "—"]);
     /* Salute & recupero: il titolo non dice «di oggi» */
     assert.match(testo(w, "[data-sr-ck-tit]"), /^Ultimo check-in del 21\/10\/2026, non di oggi$/);
-    assert.match(testo(w, '[data-sr-i="sleep"] i'), /dal check-in del 21\/10\/2026/);
+    /* le quattro card doppie non ci sono più: il valore sta nella barra */
+    assert.equal(testo(w, '[data-sr-m="sleep"] b'), "5");
   } finally { w.close(); }
 });
 
@@ -116,7 +117,7 @@ test("149.4 Salute & recupero: niente valori fissi, una scala sola, nessun giudi
       assert.equal(testo(w, '[data-sr-m="' + k + '"] b'), "—");
       assert.equal(w.document.querySelector('[data-sr-m="' + k + '"] .sr-bar i').style.width, "0%");
     }
-    for (const k of ["energy", "sleep", "doms", "stress"]) assert.equal(testo(w, '[data-sr-i="' + k + '"] b'), "—");
+    assert.equal(w.document.querySelector("[data-sr-i]"), null, "le quattro card doppie sono ancora in pagina");
     /* le note del diario contano il logbook vero quando arriva */
     w.BD_LB_SEED = { fonte: "25/11/2026", sedute: [] };
     w.BD_LB._prende({ fonte: "25/11/2026", sedute: [], journal: [{ e: 3, r: 8 }, { e: 4, r: 9 }] });
@@ -130,10 +131,8 @@ test("149.5 Salute & recupero con un check-in di oggi: 5 su 5 è una barra piena
   const { w } = pagina();
   try {
     w.BDCK_PITTA(K.leggiCheckin({ checkin: { date: isoDi(OGGI), wellness: PIENO } }));
-    assert.equal(testo(w, '[data-sr-i="sleep"] b'), "5 / 5");
-    assert.equal(testo(w, '[data-sr-i="energy"] b'), "4 / 5");
-    assert.match(testo(w, '[data-sr-i="sleep"] i'), /check-in di oggi, scala 1-5/);
     assert.equal(testo(w, '[data-sr-m="sleep"] b'), "5");
+    assert.equal(testo(w, '[data-sr-m="energy"] b'), "4");
     assert.equal(w.document.querySelector('[data-sr-m="sleep"] .sr-bar i').style.width, "100%");
     assert.equal(w.document.querySelector('[data-sr-m="doms"] .sr-bar i').style.width, "60%");
     assert.match(testo(w, "[data-sr-ck-tit]"), /^Check-in di oggi$/);

@@ -42,8 +42,9 @@ test("227.2 in cima a Salute restano il check-in di oggi e la riga di stato", ()
     assert.ok(salute.includes('data-sr-m="' + k + '"'), "manca la barra " + k);
   }
   assert.ok(salute.includes("data-sr-ck-frase"), "manca la riga di stato del check-in");
-  assert.ok(salute.includes('data-sr-i="sleep"'), "manca il sonno percepito in cima");
-  assert.ok(salute.includes('data-sr-i="doms"'), "mancano i dolori (DOMS) in cima");
+  /* passo 89: le quattro card in cima sono state tolte, restano le cinque barre */
+  assert.equal(salute.indexOf('data-sr-i="'), -1, "una card doppia del check-in è ancora in cima");
+  assert.ok(salute.includes("Prontezza pesata e indici di recupero non si calcolano"), "manca la riga sul perché");
 });
 
 test("227.3 la Dashboard non ha più la card: resta il rimando a Salute", () => {
