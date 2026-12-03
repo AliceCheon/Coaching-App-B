@@ -46,7 +46,6 @@ const TAVOLA = [
   ["fine", "Hai terminato l'allenamento!"],
   ["logbook", "Solo le ultime 5"],
   ["alimentazione", "Calorie di oggi"],
-  ["dopomangiato", "Dopo mangiato"],
   ["corpo", "Trend (ultimi 30 giorni)"],
   ["circonferenze", "Circonferenze"],
   ["pliche", "Misure in mm: tre rilevazioni per plica, le fai tu."],
@@ -54,7 +53,6 @@ const TAVOLA = [
   ["mieidati", "I miei dati"],
   ["limitazioni", "Limitazioni e dolori"],
   ["questionario", "Questionario settimanale"],
-  ["checkin", "Check-in settimanale"],
   ["anamnesi", "Anamnesi"],
   ["backup", "File di backup"]
 ];
@@ -94,17 +92,36 @@ test("197.04 la barra porta alla schermata della voce, e una sola è accesa", ()
   assert.equal(d.querySelector('.nav > [data-nav="Corpo"]').className, "on");
 });
 
-test("197.05 il check-in settimanale ha i suoi campi", () => {
+test("197.05 il questionario settimanale ha le sue voci, comprese libido, sostenibilità e compliance", () => {
   const dom = pagina();
   const d = dom.window.document;
-  dom.window.BD_TELEFONO.vai("checkin", false);
-  const gruppi = Array.from(d.querySelectorAll("[data-chk]")).map((g) => g.dataset.chk);
-  assert.deepEqual(gruppi, ["fame", "voglie", "pensiero_cibo", "gonfiore", "pesantezza", "difficolta_pasti", "libido", "sostenibilita"]);
-  gruppi.forEach((k) => assert.equal(d.querySelectorAll('[data-chk="' + k + '"] button').length, 10, "il segnale " + k + " non ha dieci tacche"));
-  assert.ok(d.getElementById("chkComp"), "manca la compliance dei pasti");
-  assert.ok(d.getElementById("chkNota"), "manca la nota libera");
-  assert.ok(d.getElementById("chkData"), "manca la data del check-in");
-  assert.equal(d.querySelectorAll('[data-chk="fame"] button.on').length, 0, "all'apertura nessun segnale è toccato");
+  dom.window.BD_TELEFONO.vai("questionario", false);
+  const voti = Array.from(d.querySelectorAll("[data-q]")).map((g) => g.dataset.q);
+  ["q9", "q10", "q11", "q12", "q13", "q14", "q15", "q16", "libido", "sostenibilita"].forEach((k) => {
+    assert.ok(voti.includes(k), "manca la voce " + k);
+    assert.equal(d.querySelectorAll('[data-q="' + k + '"] button').length, 10, "la voce " + k + " non ha dieci tacche");
+  });
+  assert.ok(d.getElementById("qsComp"), "manca la compliance dei pasti");
+  assert.ok(d.getElementById("qsNota"), "manca la nota libera");
+  assert.ok(d.getElementById("qsData"), "manca la data del questionario");
+  assert.equal(d.querySelectorAll('[data-q="libido"] button.on').length, 0, "all'apertura nessuna voce è toccata");
+});
+
+test("197.05b una sola schermata per ritmo: il check-in settimanale non esiste più", () => {
+  const dom = pagina();
+  const api = dom.window.BD_TELEFONO;
+  assert.equal(api.schermate.includes("checkin"), false, "la schermata «checkin» è ancora lì");
+  dom.window.BD_TELEFONO.vai("altro", false);
+  assert.equal(dom.window.document.querySelector('[data-vai="checkin"]'), null, "resta il tassello che apre il check-in");
+  assert.doesNotMatch(testo(dom), /Check-in settimanale/);
+  const posti = [];
+  api.vai("casa", false);
+  if (dom.window.document.querySelector('[data-checkin-salva]')) posti.push("dashboard");
+  api.vai("altro", false);
+  if (dom.window.document.querySelector('[data-vai="questionario"]')) posti.push("altro");
+  api.vai("alimentazione", false);
+  if (dom.window.document.querySelector("[data-dopo-mangiato]")) posti.push("alimentazione");
+  assert.deepEqual(posti, ["dashboard", "altro", "alimentazione"], "i posti che chiedono qualcosa devono essere tre");
 });
 
 test("197.06 i segnali si accendono uno alla volta, e si spengono col secondo tocco", () => {

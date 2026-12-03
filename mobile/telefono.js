@@ -201,8 +201,6 @@ ${rigaAggiornato()}
 <div class="card"><div class="ch"><div><h2>Come ti senti oggi?</h2><div class="sub">Un tocco, se ti va.</div></div><span class="pill pink">NUOVO</span></div><div class="mood" data-scelta><button><span>😴</span>Bassa</button><button class="on"><span>🙂</span>Così così</button><button><span>⚡</span>Carica</button></div></div>
 <div class="card"><div class="ch"><div><h2>Check-in di oggi</h2><div class="sub">Facoltativo · anche un segnale solo va bene</div></div><span class="pill">5 segnali</span></div><div class="prog"><i data-checkin-barra style="width:0%"></i></div>
  ${DATI.checkin.map((s) => `<div class="srow"><div class="t">${s.nome}<small>${s.scala}</small></div><div class="sig" data-sig="${s.chiave}" data-scelta>${[1, 2, 3, 4, 5].map((n) => `<button type="button">${n}</button>`).join("")}</div></div>`).join("")}
- <div class="lr" data-vai="checkin"><div><b>Sonno e passi</b><small>Ore, qualità percepita, passi</small></div><span class="ar">›</span></div>
- <div class="lr" data-vai="checkin"><div><b>Energia, ciclo e dolori</b><small>Segnali rapidi di oggi</small></div><span class="ar">›</span></div>
  <div class="lr" data-vai="alimentazione"><div><b>Calorie e proteine</b><small>Inserimento manuale, se vuoi</small></div><span class="ar">›</span></div>
  <button class="btn" data-checkin-salva disabled aria-disabled="true">💾 Salva le spunte di oggi</button>
  <div class="sub" data-checkin-stato role="status">Tocca almeno un segnale, poi salva: il check-in arriva al PC.</div></div>
@@ -530,7 +528,7 @@ ${strip("happy", "Qui sistemi tutto: sync, backup e check-in.")}
 <div class="card" data-vai="mieidati"><div class="ch"><h3>🧍 I miei dati</h3><span class="pill pink">✎ Modifica</span></div><div class="sub" style="font-size:13px;color:var(--text)">${DATI.atleta.eta} anni<br>📏 ${DATI.atleta.altezza_cm} cm · ⚖ ${DATI.peso && DATI.peso.attuale != null ? DATI.peso.attuale + " kg" : "—"}</div></div>
 <div class="card" style="flex-direction:row;justify-content:space-between;align-items:center"><b style="font-size:14px">🔔 Notifiche</b><span class="pill ok">Attive ›</span></div>
 <div class="g2">
- <div class="card ti" data-vai="limitazioni"><div class="ic">🚫</div><b>Limitazioni e dolori</b><small>Anelli deboli per il PC</small></div><div class="card ti" data-vai="checkin"><div class="ic">🧬</div><b>Check-in settimanale</b><small>Biofeedback ogni 7 giorni</small></div>
+ <div class="card ti" data-vai="limitazioni"><div class="ic">🚫</div><b>Limitazioni e dolori</b><small>Anelli deboli per il PC</small></div>
  <div class="card ti" data-vai="questionario"><div class="ic">📋</div><b>Questionario</b><small>Affaticamento, stress, benessere</small></div>
  <div class="card ti" data-vai="anamnesi"><div class="ic">📝</div><b>Anamnesi</b><small>La tua scheda iniziale</small></div>
  <div class="card ti" data-vai="alimentazione"><div class="ic">⌚</div><b>Integrazioni</b><small>Orologi e app salute</small></div>
@@ -575,33 +573,15 @@ const questionario = () => `
 <div class="card"><h3>Domande aperte</h3>${["Q1. Muscoli più affaticati", "Q2. Muscoli recuperati meglio", "Q3. Esercizi con migliori progressioni", "Q4. Esercizi con peggiori progressioni", "Q5. Seduta più pesante"].map((q, i) => `<div class="fld"><label>${q}</label><textarea class="ta2" id="qsAperta${i + 1}" placeholder="Scrivi qui…"></textarea></div>`).join("")}</div>
 <div class="card" data-qs="affaticamento_stress"><div class="ch"><h3>Affaticamento &amp; Stress</h3><span class="pill warn" id="media-affaticamento_stress">Media: —</span></div>${[["q9", "Q9. Affaticamento dal programma (1-10)"], ["q10", "Q10. Affaticamento vita generale (1-10)"], ["q11", "Q11. Livello stress oggi (1-10)"], ["q12", "Q12. Stress medio ultime 4-6 sett. (1-10)"]].map(([k, t]) => `<div class="srow"><div class="t">${t}</div><div class="sig fless" data-q="${k}" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button type="button">${n}</button>`).join("")}</div></div>`).join("")}</div>
 <div class="card" data-qs="benessere_performance"><div class="ch"><h3>Benessere &amp; Performance</h3><span class="pill warn" id="media-benessere_performance">Media: —</span></div>${[["q13", "Q13. Qualità sonno (1-10)"], ["q14", "Q14. Andamento nutrizione (1-10)"], ["q15", "Q15. Andamento allenamento (1-10)"], ["q16", "Q16. Motivazione (1-10)"]].map(([k, t]) => `<div class="srow"><div class="t">${t}</div><div class="sig fless" data-q="${k}" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button type="button">${n}</button>`).join("")}</div></div>`).join("")}</div>
+<div class="card" data-qs="recupero_piano"><div class="ch"><h3>💗 Recupero e piano</h3><span class="pill">ogni settimana</span></div>
+ <div class="srow"><div class="t">Libido<small>1 = buon segno · 10 = energia bassa</small></div><div class="sig fless" data-q="libido" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button type="button">${n}</button>`).join("")}</div></div>
+ <div class="srow"><div class="t">Sostenibilità del piano<small>1 = insostenibile · 10 = posso continuare per mesi</small></div><div class="sig fless" data-q="sostenibilita" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button type="button">${n}</button>`).join("")}</div></div>
+ <div class="srow"><div class="t">Compliance pasti (% rispettati)<small>0 = nessuno · 100 = tutti</small></div><input type="number" min="0" max="100" class="in" id="qsComp" style="width:92px;height:40px;flex:none" placeholder="es. 85" aria-label="Compliance pasti in percentuale"></div>
+ <div class="sub">Sono le tre voci del vecchio check-in settimanale: ora la domanda vive qui e la nutrizione è nella card di Alimentazione.</div></div>
 <div class="card"><div class="fld"><label>Q17. Note aggiuntive</label><textarea class="ta2" id="qsNota" placeholder="Qualsiasi cosa vuoi aggiungere…"></textarea></div></div>
 <button class="btn" data-dettagli="questionario">Invia questionario</button><div class="sub" data-dettagli-stato="questionario" role="status"></div><div style="text-align:center">${SYNC}</div>
 <div class="hd">Questionari precedenti</div>
 <div class="card"><div class="hist"><div>2026-05-25<small>Gambe</small></div><div style="display:flex;gap:10px;align-items:center"><span class="sub">Stress: 9 · Sonno: 7</span><div class="trash" style="width:32px;height:32px">${sv(I.trash)}</div></div></div></div>`;
-
-/* ============================================================================
-   18 · CHECK-IN SETTIMANALE
-   ============================================================================ */
-const seg10 = (k) => `<div class="sig fless" data-chk="${k}" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button type="button">${n}</button>`).join("")}</div>`;
-
-const checkin = () => `
-<div class="greet"><div><div class="eyebrow">Altro</div><h1 style="font-size:22px">Check-in settimanale</h1></div>${SYNC}</div>
-<div class="sub">Risposta veloce ogni 7 giorni circa. Tutti i campi sono opzionali.</div>
-<div class="card" style="border-color:#ffb45466;background:#ffb4541a;flex-direction:row;align-items:center"><div style="flex:1"><b style="font-size:13px;color:#ffb454">⏰ Tempo di un nuovo check-in</b><div class="sub">Ultimo: 49 giorni fa</div></div><span class="pill warn">Nuovo →</span></div>
-<div class="card" style="flex-direction:row;align-items:center;border-color:#5b8cff55;background:#5b8cff14"><div style="flex:1"><b style="font-size:13px;color:#8fb0ff">⌚ Dati smartwatch recenti</b><div class="sub">Ultimo: oggi</div></div><span class="pill" style="color:#8fb0ff">Aggiorna →</span></div>
-<div class="card"><div class="ch"><h3>Compila</h3><input type="date" id="chkData" class="in" style="height:36px;font-size:12px" max="2026-12-01" aria-label="Data del check-in settimanale"></div>
- <div class="hd" style="padding:0;color:#ffb454">🍽 Nutrizione · scala 1-10</div>
-  ${[["fame", "Quanta fame hai avuto?", "1 = mai · 10 = sempre affamata"], ["voglie", "Voglie (dolce/salato)", "1 = nessuna · 10 = fortissime"], ["pensiero_cibo", "Quanto pensi al cibo?", "1 = quasi mai · 10 = tutto il giorno"], ["gonfiore", "Gonfiore addominale", "1 = pancia piatta · 10 = sempre"], ["pesantezza", "Pesantezza dopo i pasti", "1 = leggera · 10 = sempre appesantita"], ["difficolta_pasti", "Difficoltà a finire i pasti", "1 = facilità · 10 = fatica"]].map(([c, t, s]) => `<div class="srow"><div class="t">${t}<small>${s}</small></div>${seg10(c)}</div>`).join("")}
- <div class="hd" style="padding:0;margin-top:6px">💗 Recupero · trend</div>
-  <div class="srow"><div class="t">Libido<small>1 = buon segno · 10 = energia bassa</small></div>${seg10("libido")}</div>
- <div class="hd" style="padding:0;margin-top:6px">📋 Qualità del piano</div>
- <div class="srow"><div class="t">Sostenibilità del piano<small>1 = insostenibile · 10 = posso continuare per mesi</small></div>${seg10("sostenibilita")}</div>
- <div class="srow"><div class="t">Compliance pasti (% rispettati)<small>0 = 0% · 100 = tutti i pasti rispettati</small></div><input type="number" min="0" max="100" class="in" id="chkComp" style="width:92px;height:40px;flex:none" placeholder="es. 85"></div>
- <div class="fld"><label>Nota libera (opzionale)</label><textarea class="ta2" id="chkNota" placeholder="Eventi della settimana, sintomi, contesto…"></textarea></div>
- <div class="row"><button class="btn" data-salva="check-in settimanale">Invia check-in</button><button class="btn sec" style="flex:.6" data-vai="altro">Annulla</button></div></div>
-<div class="hd">📅 Storia recente</div>
-<div class="card"><div class="hist"><div>2026-06-10<small>49gg fa</small></div><span class="sub">Fame 8 · Sost. 8</span></div><div class="hist"><div>2026-06-03<small>57gg fa</small></div><span class="sub">Fame 2 · Sost. 9</span></div><div class="hist"><div>2026-05-24<small>66gg fa</small></div><span class="sub">Fame 7 · Sost. 10</span></div></div>`;
 
 /* ============================================================================
    19 · ANAMNESI
@@ -668,7 +648,6 @@ const SCHERME = {
   mieidati: { nav: "Altro", html: mieidati },
   limitazioni: { nav: "Altro", html: limitazioni },
   questionario: { nav: "Altro", html: questionario },
-  checkin: { nav: "Altro", html: checkin },
   anamnesi: { nav: "Altro", html: anamnesi },
   backup: { nav: "Altro", html: backup },
   aspetto: { nav: "Altro", html: aspetto }

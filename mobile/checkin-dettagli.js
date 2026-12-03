@@ -95,10 +95,23 @@ export function leggiQuestionario(doc) {
     if (Number.isInteger(n) && n >= 1 && n <= 10) voti[gruppo.getAttribute("data-q")] = n;
   });
   const nota = valore(doc, "#qsNota");
-  if (!Object.keys(aperte).length && !Object.keys(voti).length && !nota) {
+  /* Le due voci del vecchio check-in settimanale arrivano in `voti` con le
+   * altre (libido, sostenibilita): stesso percorso, nessun campo nuovo. */
+  const compGrezzo = valore(doc, "#qsComp");
+  let compliancePasti = null;
+  if (compGrezzo) {
+    const n = Number(compGrezzo);
+    if (!Number.isInteger(n) || n < 0 || n > 100) {
+      return { errore: "La compliance pasti non si legge: scrivi un numero tra 0 e 100." };
+    }
+    compliancePasti = n;
+  }
+  if (!Object.keys(aperte).length && !Object.keys(voti).length && !nota && compliancePasti == null) {
     return { errore: "Questionario vuoto: rispondi almeno a una domanda." };
   }
-  return { giorno, dettagli: { questionario: { data: giorno, aperte, voti, nota } } };
+  const questionario = { data: giorno, aperte, voti, nota };
+  if (compliancePasti != null) questionario.compliancePasti = compliancePasti;
+  return { giorno, dettagli: { questionario } };
 }
 
 /* Il «dopo mangiato»: le sei voci 1-10 (fame, voglie, pensiero_cibo, gonfiore,
