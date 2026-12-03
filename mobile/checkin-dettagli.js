@@ -101,6 +101,30 @@ export function leggiQuestionario(doc) {
   return { giorno, dettagli: { questionario: { data: giorno, aperte, voti, nota } } };
 }
 
+/* Il «dopo mangiato»: le sei voci 1-10 (fame, voglie, pensiero_cibo, gonfiore,
+ * pesantezza, difficoltà_pasti) e la nota libera. Il salvataggio è quello di
+ * `salva()` qui sotto: scrive `dettagli.nutrizione` nello stesso documento del
+ * giorno, con merge. Un tocco senza nessuna risposta non inventa niente. */
+export function leggiNutrizione(doc, adesso) {
+  if (!doc || !doc.querySelector) return { errore: "Dopo mangiato non in pagina." };
+  const giorno = giornoLocale(typeof adesso === "function" ? adesso() : adesso instanceof Date ? adesso : new Date());
+  const voci = {};
+  Array.from(doc.querySelectorAll("[data-qm]")).forEach((gruppo) => {
+    const scelto = gruppo.querySelector(".on");
+    if (!scelto) return;
+    const n = Number(String(scelto.textContent || "").trim());
+    if (Number.isInteger(n) && n >= 1 && n <= 10) voci[gruppo.getAttribute("data-qm")] = n;
+  });
+  const nota = valore(doc, "#qmNota");
+  if (!Object.keys(voci).length && !nota) {
+    return { errore: "Niente da salvare: scegli almeno una voce o scrivi la nota." };
+  }
+  const nutrizione = { data: giorno };
+  Object.keys(voci).forEach((k) => { nutrizione[k] = voci[k]; });
+  if (nota) nutrizione.nota = nota;
+  return { giorno, dettagli: { nutrizione } };
+}
+
 /* Limitazioni e dolori: i distretti spuntati (se la schermata li ha), le voci
  * scritte nella lista e la nota. Nessuna interpretazione: si salvano le spunte. */
 export function leggiLimitazioni(doc) {
@@ -127,6 +151,7 @@ export function leggiComando(tipo, doc, adesso) {
   if (tipo === "sonno") return leggiSonno(doc, adesso);
   if (tipo === "questionario") return leggiQuestionario(doc);
   if (tipo === "limitazioni") return leggiLimitazioni(doc);
+  if (tipo === "nutrizione") return leggiNutrizione(doc, adesso);
   return { errore: "Comando non riconosciuto: " + String(tipo || "") };
 }
 
@@ -162,7 +187,9 @@ export function salva(tipo, opz) {
     .then((c) => B.salvaDettagli({ sdk, db: c.db, uid: c.uid, giorno: letto.giorno, dettagli: letto.dettagli }))
     .then((esito) => {
       const ora = oraBreve(adesso());
-      scriviStato(doc, tipo, "✓ salvato · " + ora);
+      /* «Arriva al PC» si scrive SOLO quando il salvataggio è andato: prima era
+       * una promessa statica nella schermata del telefono. */
+      scriviStato(doc, tipo, "✓ salvato · " + ora + (tipo === "nutrizione" ? " · arriva al PC" : ""));
       return { ok: true, giorno: letto.giorno, campi: (esito && esito.campi) || [] };
     })
     .catch((e) => {
@@ -173,5 +200,5 @@ export function salva(tipo, opz) {
 }
 
 if (typeof globalThis !== "undefined") {
-  globalThis.BD_CHECKIN_DETTAGLI = { salva, leggiComando, leggiSonno, leggiQuestionario, leggiLimitazioni };
+  globalThis.BD_CHECKIN_DETTAGLI = { salva, leggiComando, leggiSonno, leggiQuestionario, leggiLimitazioni, leggiNutrizione };
 }

@@ -431,11 +431,30 @@ ${DATI.sedute.map((s) => `<div class="lg"><div class="dt"><b>${s.giorno}</b><sma
 <div class="foot">Lo storico completo e le analisi stanno sul PC.</div>`;
 
 /* ============================================================================
-   9 · ALIMENTAZIONE
+   9 · ALIMENTAZIONE — le sei voci del «dopo mangiato»
    ============================================================================ */
+/* Le stesse sei voci che stavano nel vecchio check-in settimanale e nella
+ * schermata «Dopo mangiato»: ora la domanda vive qui, una per ritmo. */
+const VOCI_DOPO = [
+  ["fame", "Quanta fame hai avuto?", "1 = mai fame · 10 = sempre affamata"],
+  ["voglie", "Voglie (dolce / salato)", "1 = nessuna voglia · 10 = voglie fortissime"],
+  ["pensiero_cibo", "Quanto pensi al cibo?", "1 = quasi mai · 10 = tutto il giorno"],
+  ["gonfiore", "Gonfiore addominale", "1 = pancia piatta · 10 = gonfia sempre"],
+  ["pesantezza", "Pesantezza dopo i pasti", "1 = leggera · 10 = sempre appesantita"],
+  ["difficolta_pasti", "Difficoltà a finire i pasti", "1 = finisco con facilità · 10 = faccio fatica"]
+];
+
+const dopoMangiatoCard = () => `
+<div class="card" data-dopo-mangiato><div class="ch"><div><h3>Come ti senti dopo mangiato</h3><div class="sub">Fame, voglie, gonfiore, pesantezza… 30 secondi</div></div><span class="pill">oggi</span></div>
+ <div class="hd" style="padding:0;color:#ffb454">🍽 Nutrizione · scala 1-10</div>
+ ${VOCI_DOPO.map((r) => `<div><b style="font-size:12px">${r[1]}</b> <span class="sub">· ${r[2]}</span></div><div class="sig fless" data-qm="${r[0]}" data-scelta>${Array.from({ length: 10 }, (_, i) => `<button type="button">${i + 1}</button>`).join("")}</div>`).join("")}
+ <div class="fld"><label>Nota libera (opzionale)</label><textarea class="ta2" id="qmNota" placeholder="Cosa hai mangiato, come ti sei sentita…"></textarea></div>
+ <button class="btn" data-dettagli="nutrizione">💾 Salva come ti sei sentita</button>
+ <div class="sub" data-dettagli-stato="nutrizione" role="status"></div></div>`;
+
 const alimentazione = () => {
   const a = DATI.alimentazione, m = DATI.macro, q = (v, t) => Math.round(v / t * 100);
-  if (!m || !a) return `<div class="greet"><div><div class="eyebrow">Oggi</div><h1 style="font-size:24px">Alimentazione</h1></div></div>${strip("idle", "Il cibo lo registri tu: qui contano solo i numeri veri.")}${manca((DATI.motivi || {}).macro)}${manca((DATI.motivi || {}).alimentazione)}`;
+  if (!m || !a) return `<div class="greet"><div><div class="eyebrow">Oggi</div><h1 style="font-size:24px">Alimentazione</h1></div></div>${strip("idle", "Il cibo lo registri tu: qui contano solo i numeri veri.")}${manca((DATI.motivi || {}).macro)}${manca((DATI.motivi || {}).alimentazione)}${dopoMangiatoCard()}`;
   return `
 <div class="greet"><div><div class="eyebrow">Oggi</div><h1 style="font-size:24px">Alimentazione</h1></div>${SYNC}</div>
 ${strip("happy", "Calorie, macro, integratori: tutto il cibo sta qui 🍽")}
@@ -457,22 +476,9 @@ ${strip("happy", "Calorie, macro, integratori: tutto il cibo sta qui 🍽")}
  <div class="g2"><div class="fld"><label>Fine scorta</label><input class="in" id="intScorta" placeholder="2026-11-15"></div><div class="fld"><label>Note e tolleranza</label><input class="in" id="intNote" placeholder="nessun problema"></div></div>
  <button class="btn" data-salva="integratore in lista">➕ Aggiungi integratore</button><div class="hd" style="padding:0">La tua lista</div><div id="intConf">${DATI.integratori.map((s) => `<div class="srow"><div class="t">${s.nome}<small>${[s.dose, s.orario, s.periodo].filter(Boolean).join(" · ")}${s.note ? " · " + s.note : ""}</small></div><span class="pill pink">✕</span></div>`).join("")}</div>
  <button class="btn" data-salva="elenco integratori">💾 Salva l'elenco</button></div>
-<div class="card" style="flex-direction:row;align-items:center;gap:12px" data-vai="dopomangiato"><div style="font-size:28px">😋</div><div style="flex:1"><b style="font-size:14px">Come ti senti dopo mangiato?</b><div class="sub">Fame, voglie, gonfiore, pesantezza… 30 secondi.</div></div><span class="ar">›</span></div>
+${dopoMangiatoCard()}
 <div class="foot">I dati non compilati restano «non registrati».</div>`;
 };
-
-/* ============================================================================
-   10 · ALIMENTAZIONE · DOPO MANGIATO
-   ============================================================================ */
-const dopomangiato = () => `
-<div class="greet"><div><div class="eyebrow">Alimentazione</div><h1 style="font-size:23px">Dopo mangiato</h1></div>${SYNC}</div>
-${strip("idle", "Dimmi come stai dopo i pasti, poi ci ragiono io.")}
-<div class="sub">Scala da 1 a 10. Tutto facoltativo: rispondi solo a quello che ti va.</div>
-<div class="card"><div class="hd" style="padding:0;color:#ffb454">🍽 Nutrizione · scala 1-10</div>
- ${[["fame", "Quanta fame hai avuto?", "1 = mai fame · 10 = sempre affamata"], ["voglie", "Voglie (dolce / salato)", "1 = nessuna voglia · 10 = voglie fortissime"], ["pensiero_cibo", "Quanto pensi al cibo?", "1 = quasi mai · 10 = tutto il giorno"], ["gonfiore", "Gonfiore addominale", "1 = pancia piatta · 10 = gonfia sempre"], ["pesantezza", "Pesantezza dopo i pasti", "1 = leggera · 10 = sempre appesantita"], ["difficolta_pasti", "Difficoltà a finire i pasti", "1 = finisco con facilità · 10 = faccio fatica"]].map((r) => `<div><b style="font-size:12px">${r[1]}</b> <span class="sub">· ${r[2]}</span></div><div class="sig fless" data-qm="${r[0]}" data-scelta>${Array.from({ length: 10 }, (_, i) => `<button type="button">${i + 1}</button>`).join("")}</div>`).join("")}</div>
-<div class="card"><div class="fld"><label>Nota libera (opzionale)</label><textarea class="ta2" id="qmNota" placeholder="Cosa hai mangiato, come ti sei sentita…"></textarea></div></div>
-<button class="btn" data-salva="risposte di oggi">Salva risposte</button>
-<div class="note">☁ Queste risposte arrivano sul PC e compaiono anche nel check-in settimanale, senza doverle compilare due volte.</div>`;
 
 /* ============================================================================
    11-13 · CORPO
@@ -655,7 +661,6 @@ const SCHERME = {
   fine: { nav: "Workout", html: feedback, strati: stratiFine },
   logbook: { nav: "Workout", html: logbook },
   alimentazione: { nav: "Alimentazione", html: alimentazione },
-  dopomangiato: { nav: "Alimentazione", html: dopomangiato },
   corpo: { nav: "Corpo", html: corpo },
   circonferenze: { nav: "Corpo", html: circonferenze },
   pliche: { nav: "Corpo", html: pliche },
