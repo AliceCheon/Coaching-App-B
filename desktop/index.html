@@ -1892,18 +1892,14 @@ document.addEventListener('DOMContentLoaded',function(){
             e la tolleranza di recupero per articolazione. Se la scheda non è leggibile, qui c'è il motivo invece di uno zero.</span></div>
         </article>
 
-        <!-- ============ 6 · QUESTIONARI ATLETA ============ -->
+        <!-- ============ 6 · QUESTIONARI ATLETA (rimando a Salute e recupero) ============ -->
         <div class="ck-sez"><svg class="ck-ic" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.5h6l2.5 2.5v8.5H4z"/><path d="M6 6.5h4M6 9h4"/></svg><span>Questionari atleta</span></div>
 
         <div class="ck-due">
-          <article class="ck-card" data-ck-fine>
+          <article class="ck-card ck-rimando" data-ck-rimando data-vai="salute-recupero" role="button" tabindex="0" style="cursor:pointer">
             <header class="ck-h"><div><h4>Questionario settimanale</h4>
-              <p data-ck-fine-sotto>questionario · le risposte come le scrivi tu</p></div><span class="ck-data" data-ck-fine-data>—</span></header>
-            <div class="ck-parole" data-ck-fine-parole></div>
-            <div class="ck-dove-t" style="margin-top:12px">Storico</div>
-            <div class="ck-qst-list" data-ck-fine-storico></div>
-            <p class="ck-piede-card" data-ck-fine-piede>Qui finiscono le risposte al questionario che compili sul telefono:
-            le domande aperte così come le scrivi, i voti 1-10 come li dai. Nessun voto inventato.</p>
+              <p data-ck-rimando-frase>ultimo compilato dal telefono</p></div><span class="ck-data" data-ck-rimando-data>—</span></header>
+            <p class="ck-piede-card">Le risposte complete, lo storico e il check-in di oggi sono in <b>Salute &amp; recupero</b>. <em>Apri →</em></p>
           </article>
         </div>
 
@@ -2030,14 +2026,12 @@ document.addEventListener('DOMContentLoaded',function(){
 
   <div class="dc-tit">
     <h2>Dati <i>Cliente</i></h2>
-    <p>Anagrafica, Anamnesi, Biofeedback e Questionari</p>
+    <p>Anagrafica e Anamnesi</p>
   </div>
 
   <div class="dc-tabs">
     <button class="dc-tab on" data-dc="anagrafica">Anagrafica</button>
     <button class="dc-tab" data-dc="anamnesi">Anamnesi</button>
-    <button class="dc-tab" data-dc="biofeedback">Biofeedback</button>
-    <button class="dc-tab" data-dc="questionari">Questionari</button>
   </div>
   
       <div class="dc-pan on" data-pan="anagrafica">
@@ -2131,8 +2125,6 @@ document.addEventListener('DOMContentLoaded',function(){
         <div class="dc-nota" style="margin-top:14px">Qui si raccolgono informazioni, non si prescrive: questa app non produce piani alimentari (L. 396/1967, DM 362/1993). La dieta resta materia del professionista abilitato.</div>
       </div>
 </div>
-      <div class="dc-pan" data-pan="biofeedback"><div class="dc-card"><div class="dc-vuot"><b>Biofeedback: manca il dato</b>Qui non c'è niente da compilare: HRV e frequenza cardiaca a riposo non sono nel backup. Arriveranno dal check-in del telefono.</div></div></div>
-      <div class="dc-pan" data-pan="questionari"><div class="dc-card"><div class="dc-vuot"><b>Questionari: manca la vista</b>Qui non c'è niente da compilare: nel backup ci sono il check-in corrente e lo storico delle risposte. Arriveranno dal check-in del telefono.</div></div></div>
 
 </div>
 </section>
@@ -2196,6 +2188,19 @@ document.addEventListener('DOMContentLoaded',function(){
    <div class="sr-jr sr-th"><span>Data</span><span>Fame</span><span>Stress</span><span>Note</span></div>
    <div id="sr-ckstorico"></div>
    <p class="sr-note"><b>Nessun giudizio senza il dato.</b> RPE medio <span id="sr-nota-rpe">—</span> (calcolato dal diario). Per dire se il freno &egrave; il recupero serve anche il check-in di oggi, sulla stessa scala 1-5: finch&eacute; non arriva, qui non si commenta. Con due compilazioni settimanali non si parla di trend.</p>
+  </div>
+
+  <div class="sr-box" data-ck-questionari>
+   <div class="sr-boxh"><b>Questionario settimanale</b><span class="sr-legend">l'ultimo compilato dal telefono, con tutte le risposte</span></div>
+   <article class="ck-card" data-ck-fine style="background:transparent;border:0;padding:0">
+    <header class="ck-h"><div><h4>Ultimo questionario</h4>
+      <p data-ck-fine-sotto>questionario · le risposte come le scrivi tu</p></div><span class="ck-data" data-ck-fine-data>—</span></header>
+    <div class="ck-parole" data-ck-fine-parole></div>
+    <div class="ck-dove-t" style="margin-top:12px">Storico questionari</div>
+    <div class="ck-qst-list" data-ck-fine-storico></div>
+    <p class="ck-piede-card" data-ck-fine-piede>Qui finiscono le risposte al questionario che compili sul telefono:
+    le domande aperte così come le scrivi, i voti 1-10 come li dai. Nessun voto inventato.</p>
+   </article>
   </div>
  </div>
  <script>

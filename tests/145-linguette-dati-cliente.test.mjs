@@ -1,7 +1,8 @@
-/* Guardia 145 (passo 15): in Dati Cliente restano QUATTRO linguette —
- * Anagrafica, Anamnesi, Biofeedback, Questionari. «Wearable» e
- * «Personalizzati» sono usciti dal file: erano gusci nati dal video, senza
- * un dato dietro e senza un bisogno espresso. Non restano nascosti.
+/* Guardia 145 (passo 15, aggiornata al passo 88): in Dati Cliente restano DUE
+ * linguette — Anagrafica e Anamnesi. Biofeedback e Questionari sono usciti:
+ * il nome «biofeedback» non esiste più (HRV e FC non li misura nessuno) e i
+ * questionari veri ora vivono in Salute e recupero. «Wearable» e
+ * «Personalizzati» erano già usciti dal file.
  * Il tipo esercizio «personalizzata» di comune/schede-v2.js resta: è un'altra cosa. */
 
 import test from "node:test";
@@ -40,27 +41,29 @@ test("145.2 i due pannelli non ci sono piu'", () => {
   assert.equal(rigaPannello("personalizzati"), undefined);
 });
 
-test("145.3 restano quattro linguette, nell'ordine, ognuna col suo pannello", () => {
-  assert.deepEqual(KEYS, ["anagrafica", "anamnesi", "biofeedback", "questionari"]);
+test("145.3 restano due linguette, nell'ordine, ognuna col suo pannello", () => {
+  assert.deepEqual(KEYS, ["anagrafica", "anamnesi"]);
   for (const k of KEYS) assert.ok(rigaPannello(k), "la linguetta " + k + " non ha il pannello");
   const pannelli = (pagina.match(/data-pan="/g) || []).length;
-  assert.equal(pannelli, 4, "ci sono " + pannelli + " pannelli invece di quattro");
+  assert.equal(pannelli, 2, "ci sono " + pannelli + " pannelli invece di due");
 });
 
-test("145.4 la riga delle linguette elenca le quattro, e la frase del video e' andata", () => {
-  assert.match(pagina, /<p>Anagrafica, Anamnesi, Biofeedback e Questionari<\/p>/);
+test("145.4 la riga delle linguette elenca le due, e la frase del video e' andata", () => {
+  assert.match(pagina, /<p>Anagrafica e Anamnesi<\/p>/);
   assert.equal((pagina.match(/da costruire con i tuoi screen/gi) || []).length, 0, "e' rimasta la frase dei gusci");
 });
 
-test("145.5 Biofeedback e Questionari dicono cosa manca e da dove arriva, senza campi", () => {
+test("145.5 Biofeedback e Questionari non sono più linguette né pannelli", () => {
   for (const k of ["biofeedback", "questionari"]) {
-    const riga = rigaPannello(k);
-    assert.ok(riga, "manca il pannello " + k);
-    assert.doesNotMatch(riga, /<(input|textarea|select)\b/i, k + " ha un campo editabile");
-    assert.doesNotMatch(riga, /contenteditable/i, k + " ha un campo editabile");
-    assert.match(riga, /telefono|check-in/i, k + " non dice da dove arriva il dato");
-    assert.match(riga, /manca/i, k + " non dice cosa manca");
+    assert.equal(rigaPannello(k), undefined, "resta il pannello " + k);
+    assert.equal((pagina.match(new RegExp('data-dc="' + k + '"', "g")) || []).length, 0, "resta la linguetta " + k);
   }
+  assert.doesNotMatch(pagina, /biofeedback/i, "il nome «biofeedback» è ancora nella pagina");
+  /* i questionari veri sono in Salute e recupero, non in Dati cliente */
+  const iS = pagina.indexOf('id="pag-salute-recupero"');
+  const jS = pagina.indexOf('id="pag-misure"');
+  assert.ok(iS > 0 && jS > iS, "manca Salute e recupero");
+  assert.match(pagina.slice(iS, jS), /data-ck-fine/, "il questionario non è in Salute e recupero");
 });
 
 test("145.6 nessun riferimento orfano a wearable o personalizzati in desktop/ e comune/", () => {

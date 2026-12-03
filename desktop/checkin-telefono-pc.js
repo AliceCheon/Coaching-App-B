@@ -385,7 +385,11 @@ function giornoBreve(valore) {
 export function pittaFineBlocco(doc, elenco) {
   if (!doc) return { pittato: false };
   const card = doc.querySelector("[data-ck-fine]");
-  if (!card) return { pittato: false };
+  /* Passo 88 — la card completa vive in Salute e recupero; in Dashboard resta
+   * un rimando con l'ultimo questionario e la data. Lo stesso pittore serve
+   * tutti e due: se una delle due case non c'è, scrive solo quella presente. */
+  const rimando = doc.querySelector("[data-ck-rimando]");
+  if (!card && !rimando) return { pittato: false };
   const conQuestionario = (elenco || [])
     .map((d) => {
       const dato = (d && d.dato) || d || {};
@@ -395,6 +399,14 @@ export function pittaFineBlocco(doc, elenco) {
     })
     .filter(Boolean)
     .sort((a, b) => String(b.quando || "").localeCompare(String(a.quando || "")));
+
+  const ultimoQ = conQuestionario[0] || null;
+  if (rimando) {
+    const rd = doc.querySelector("[data-ck-rimando-data]");
+    const rf = doc.querySelector("[data-ck-rimando-frase]");
+    if (rd) rd.textContent = ultimoQ ? giornoBreve(ultimoQ.q.data || ultimoQ.giorno) : "—";
+    if (rf) rf.textContent = ultimoQ ? "ultimo compilato dal telefono" : "nessun questionario dal telefono";
+  }
 
   const corpo = doc.querySelector("[data-ck-fine-parole]");
   const storico = doc.querySelector("[data-ck-fine-storico]");
@@ -415,7 +427,7 @@ export function pittaFineBlocco(doc, elenco) {
     return { pittato: true, quanti: 0 };
   }
 
-  const ultimo = conQuestionario[0];
+  const ultimo = ultimoQ;
   const q = ultimo.q;
   if (data) data.textContent = giornoBreve(q.data || ultimo.giorno);
   if (sotto) sotto.textContent = "questionario · " + conQuestionario.length + (conQuestionario.length === 1 ? " compilato" : " compilati");

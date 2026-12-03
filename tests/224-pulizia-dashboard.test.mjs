@@ -57,15 +57,20 @@ test("224.3 la card «Biofeedback settimanale» non c'è più, né il suo pittor
   assert.doesNotMatch(pagina, /carta «Biofeedback settimanale»/, "il pittore in pagina nomina ancora la card");
 });
 
-test("224.4 «Questionario settimanale» ha preso il posto di «Fine blocco allenamento»", () => {
-  assert.doesNotMatch(dashboard, /Fine blocco allenamento/, "il vecchio titolo è ancora scritto");
-  const i = dashboard.indexOf("data-ck-fine");
-  assert.ok(i > 0, "manca la card del questionario");
-  const card = dashboard.slice(dashboard.lastIndexOf("<article", i), dashboard.indexOf("</article>", i));
-  assert.match(card, /<h4>Questionario settimanale<\/h4>/, "il titolo nuovo non c'è");
+test("224.4 il questionario è in Salute e recupero, con gli stessi agganci", () => {
+  /* Passo 88: la card è stata spostata da Dashboard a Salute e recupero. */
+  assert.doesNotMatch(dashboard, /data-ck-fine/, "la card è ancora in Dashboard");
+  const iS = pagina.indexOf('<section class="voce-pag" id="pag-salute-recupero">');
+  const jS = pagina.indexOf('<section class="voce-pag" id="pag-misure">');
+  assert.ok(iS > 0 && jS > iS, "manca Salute e recupero");
+  const salute = pagina.slice(iS, jS);
+  const i = salute.indexOf("data-ck-fine");
+  assert.ok(i > 0, "manca la card del questionario in Salute");
+  const card = salute.slice(salute.lastIndexOf("<article", i), salute.indexOf("</article>", i));
   for (const aggancio of ["data-ck-fine-data", "data-ck-fine-sotto", "data-ck-fine-parole", "data-ck-fine-storico"]) {
     assert.match(card, new RegExp(aggancio), "manca l'aggancio " + aggancio);
   }
+  assert.doesNotMatch(salute, /Fine blocco allenamento/, "il vecchio titolo è ancora scritto");
   assert.match(modulo, /pittaFineBlocco/, "il pittore del questionario è sparito");
 });
 
