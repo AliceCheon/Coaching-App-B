@@ -2149,10 +2149,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="sr-m" data-sr-m="stress"><span>Stress</span><b>—</b><div class="sr-bar"><i style="width:0%"></i></div></div>
     <div class="sr-m" data-sr-m="hunger"><span>Fame</span><b>—</b><div class="sr-bar"><i style="width:0%"></i></div></div>
    </div>
-   <p class="sr-legend" style="margin:10px 0 0">Prontezza pesata e indici di recupero non si calcolano: mancano i due segnali fisiologici, il carico settimanale e le formule dell'app.</p>
-   <p class="sr-legend" style="margin:10px 0 0" data-sr-account></p>
    <p class="sr-legend" style="margin:10px 0 0" data-sr-telefono>Check-in dal telefono: non ancora collegato — il codice si incolla in Impostazioni › Dati dal telefono.</p>
-   <p class="sr-legend" style="margin:10px 0 0" data-sr-ck-frase>Il check-in di oggi non &egrave; arrivato: arriva dal telefono.</p>
   </div>
 
   <div class="sr-box">
@@ -2978,7 +2975,7 @@ document.addEventListener('DOMContentLoaded',function(){
       <div class="p7-note2">Le date vengono dalla colonna &laquo;Ultima&raquo; delle schede: &egrave; l&rsquo;ultima volta che hai eseguito quell&rsquo;esercizio.</div>
     </div>
   </div>
-  <div class="p7-note3"><b>Cosa non c&rsquo;&egrave; e perch&eacute;:</b> sonno, HRV, passi e macro non sono nel backup &mdash;
+  <div class="p7-note3"><b>Cosa non c&rsquo;&egrave; e perch&eacute;:</b> sonno, battito, passi e macro non sono nel backup &mdash;
   arrivano dall&rsquo;app del telefono. I riquadri restano spenti finch&eacute; non li colleghi, invece di mostrare zeri finti.</div>
 <script>
 /* Mostra (stato) e Fonte come nell app — v3: mappatura data-lb, niente osservatori */
@@ -10304,7 +10301,6 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
       {id:'ov-k-peso', l:'Peso', v:it(PESO, 1), u:'kg', f: ultimo ? gg(ultimo.d) + (delta !== null ? ' · ' + (delta > 0 ? '+' : '') + it(delta,1) + ' kg dalla prima pesata' : '') : '',
        s: pesi.length > 1 ? spark(pesi.map(function(p){ return p.w; }), 'var(--lav)') : '', on: pesi.length > 0},
       {l:'Sonno', v:'—', u:'', f:'serve HealthKit', s:'', on:false},
-      {l:'HRV / FC', v:'—', u:'', f:'serve HealthKit', s:'', on:false},
       {l:'Passi', v:'—', u:'', f:'serve HealthKit', s:'', on:false},
       {l:'Macro', v:'—', u:'', f:'serve il diario', s:'', on:false},
       {l:'Carico', v: cOk ? it(carE.serie) : '—', u: cOk ? 'serie S' + carE.settimana : '',
@@ -11576,7 +11572,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b1.69-passo89-salute-pulita"></script>
+<script src="../app-config-b.js?v=b1.70-passo90-senza-hrv"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -11625,7 +11621,6 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
     /* --- Salute & recupero --- */
     set('[data-sr-ck]', letto ? nome : 'check-in di oggi non arrivato');
     set('[data-sr-ck-tit]', letto ? nome.charAt(0).toUpperCase() + nome.slice(1) : 'Check-in di oggi');
-    set('[data-sr-ck-frase]', testo);
     var voci = st.voci.length ? st.voci : K.VOCI.map(function(v){ return { chiave:v.chiave, nome:v.nome, valore:null, registrato:false }; });
     voci.forEach(function(v){
       var m = uno('[data-sr-m="' + v.chiave + '"]');
@@ -11880,11 +11875,11 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b1.69-passo89-salute-pulita"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b1.69-passo89-salute-pulita"></script>
-<script type="module" src="./app-v31.js?v=b1.69-passo89-salute-pulita"></script>
-<script type="module" src="./diva-pc.js?v=b1.69-passo89-salute-pulita"></script>
-<script type="module" src="./importa-storico-a.js?v=b1.69-passo89-salute-pulita"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b1.70-passo90-senza-hrv"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b1.70-passo90-senza-hrv"></script>
+<script type="module" src="./app-v31.js?v=b1.70-passo90-senza-hrv"></script>
+<script type="module" src="./diva-pc.js?v=b1.70-passo90-senza-hrv"></script>
+<script type="module" src="./importa-storico-a.js?v=b1.70-passo90-senza-hrv"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i

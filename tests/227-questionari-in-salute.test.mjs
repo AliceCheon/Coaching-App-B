@@ -30,7 +30,6 @@ test("227.1 Salute ha questionario, storico, account e codice del telefono", () 
     assert.ok(salute.includes(aggancio), "in Salute manca " + aggancio);
   }
   assert.ok(salute.includes('id="sr-ckstorico"'), "in Salute manca lo storico per data dei check-in");
-  assert.ok(salute.includes("data-sr-account"), "in Salute manca la riga dell'account");
   assert.ok(salute.includes("data-sr-telefono"), "in Salute manca la riga del codice del telefono");
 });
 
@@ -41,10 +40,10 @@ test("227.2 in cima a Salute restano il check-in di oggi e la riga di stato", ()
   for (const k of ["energy", "sleep", "doms", "stress", "hunger"]) {
     assert.ok(salute.includes('data-sr-m="' + k + '"'), "manca la barra " + k);
   }
-  assert.ok(salute.includes("data-sr-ck-frase"), "manca la riga di stato del check-in");
+  assert.ok(salute.includes("data-sr-telefono"), "manca la riga di stato del check-in");
   /* passo 89: le quattro card in cima sono state tolte, restano le cinque barre */
   assert.equal(salute.indexOf('data-sr-i="'), -1, "una card doppia del check-in è ancora in cima");
-  assert.ok(salute.includes("Prontezza pesata e indici di recupero non si calcolano"), "manca la riga sul perché");
+  assert.equal(/Prontezza pesata/.test(salute), false, "la riga sul perché è tornata");
 });
 
 test("227.3 la Dashboard non ha più la card: resta il rimando a Salute", () => {

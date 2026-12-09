@@ -246,11 +246,9 @@ export function pittaSalute(doc, ck, adesso) {
   if (!doc || !ck || !ck.esiste) return { pittato: false, motivo: "nessun check-in" };
   const quando = etichettaQuando(ck.quando, adesso);
   const riga = doc.querySelector("[data-sr-telefono]");
-  if (riga) riga.textContent = "Check-in dal telefono: " + quando;
+  if (riga) riga.textContent = "Check-in del telefono: " + quando + " · " + ck.registrate + " segnali su 5.";
   const chi = doc.querySelector("[data-sr-ck]");
   if (chi) chi.textContent = "check-in dal telefono · " + quando;
-  const frase = doc.querySelector("[data-sr-ck-frase]");
-  if (frase) frase.textContent = "Check-in del telefono letto " + quando + ": " + ck.registrate + " segnali su 5.";
   CAMPI.forEach((k) => {
     const val = ck.valori[k];
     const chiave = CHIAVE_PAGINA[k] || k;

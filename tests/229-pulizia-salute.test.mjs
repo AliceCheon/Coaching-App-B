@@ -64,13 +64,10 @@ test("229.3 «Indici di recupero» e la frase su q13-q16 non ci sono più", () =
   assert.doesNotMatch(salute, /MD score/, "la card MD score è ancora in pagina");
 });
 
-test("229.4 resta una riga sola, senza HRV né FC, che dice perché i numeri mancano", () => {
-  const righe = salute.match(/Prontezza pesata[^<]*/g) || [];
-  assert.equal(righe.length, 1, "la riga sul perché deve essere una sola");
-  assert.match(righe[0], /non si calcolano/);
-  assert.match(righe[0], /due segnali fisiologici/);
-  assert.match(righe[0], /carico settimanale/);
-  assert.doesNotMatch(righe[0], /HRV|FC/);
+test("229.4 la riga sul perché non c'è più (passo 90: sparita del tutto)", () => {
+  assert.doesNotMatch(salute, /Prontezza pesata/, "la riga sul perché è tornata in pagina");
+  assert.doesNotMatch(salute, /non si calcolano/, "resta una spiegazione sui numeri che mancano");
+  assert.doesNotMatch(salute, /HRV|\bFC\b/, "in Salute è rimasta la parola HRV o FC");
 });
 
 test("229.5 la Dashboard ha cinque tile senza HRV / FC, l'Overview le tiene", () => {
@@ -79,8 +76,10 @@ test("229.5 la Dashboard ha cinque tile senza HRV / FC, l'Overview le tiene", ()
     .map((e) => ((e.querySelector(".ck-met-t span") || {}).textContent || "").trim());
   assert.deepEqual(mets, ["Peso", "Sonno", "Passi", "Macro", "Carico"]);
   assert.doesNotMatch(d.querySelector("#pag-dashboard").textContent, /HRV|ms\/bpm/);
-  /* l'Overview è un'altra pagina: le sue sei tile restano come sono */
-  assert.match(overview, /l:'HRV \/ FC'/);
+  /* passo 90: via anche dall'Overview, che non ha più la voce HRV / FC
+   * (la ricerca è sulla voce dell'elenco: il base64 delle immagini contiene
+   * per caso le tre lettere, e non è testo della pagina) */
+  assert.doesNotMatch(overview, /l:'HRV/);
 });
 
 test("229.6 il telefono non ha più «Come ti senti oggi?» né i tre numeri del recupero", () => {
@@ -114,7 +113,7 @@ test("229.7 pittaSalute dipinge le cinque barre e non scrive più gli indici", a
 });
 
 test("229.8 gli agganci che restano sono intatti", () => {
-  for (const aggancio of ["data-sr-account", "data-sr-telefono", "data-sr-ck-frase", "data-sr-ck-tit", 'id="sr-ckstorico"']) {
+  for (const aggancio of ["data-sr-telefono", "data-sr-ck-tit", 'id="sr-ckstorico"']) {
     assert.ok(salute.includes(aggancio), "manca " + aggancio + " in Salute");
   }
   assert.match(modulo, /export function pittaSalute/, "la pittura di Salute è sparita");

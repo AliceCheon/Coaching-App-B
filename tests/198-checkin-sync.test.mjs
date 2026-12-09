@@ -207,7 +207,7 @@ test("198.6 il PC legge l'ultimo check-in e riempie readiness (= energia) e sonn
   assert.equal(s.pittato, true);
   const riga = pagina.querySelector("[data-sr-telefono]");
   assert.ok(riga, "manca la riga del check-in in Salute e recupero");
-  assert.equal(riga.textContent, "Check-in dal telefono: " + etichettaQuando(ck.quando, null), "l'ora è quella di scrittura");
+  assert.equal(riga.textContent, "Check-in del telefono: " + etichettaQuando(ck.quando, new Date(2026, 11, 1, 15, 0)) + " · 5 segnali su 5.", "l'ora è quella di scrittura");
 });
 
 test("198.7 senza check-in resta «non registrato», non un numero inventato", () => {

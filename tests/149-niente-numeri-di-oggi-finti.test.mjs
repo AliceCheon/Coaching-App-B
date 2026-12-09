@@ -112,7 +112,7 @@ test("149.4 Salute & recupero: niente valori fissi, una scala sola, nessun giudi
   const { w, rumori } = pagina();
   try {
     assert.match(testo(w, ".sr-who"), /check-in di oggi non arrivato · diario non ancora letto/);
-    assert.match(testo(w, "[data-sr-ck-frase]"), /non è arrivato/);
+    assert.match(testo(w, "[data-sr-telefono]"), /non ancora collegato/);
     for (const k of ["energy", "sleep", "doms", "stress", "hunger"]) {
       assert.equal(testo(w, '[data-sr-m="' + k + '"] b'), "—");
       assert.equal(w.document.querySelector('[data-sr-m="' + k + '"] .sr-bar i').style.width, "0%");

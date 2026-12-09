@@ -301,7 +301,7 @@ test("218.13 i cinque segnali usano le chiavi della pagina (energy/sleep/hunger)
     assert.ok(html.includes('data-sr-m="' + k + '"'), "la pagina ha " + k);
   }
   const dom = new JSDOM(`
-    <p data-sr-telefono></p><p data-sr-ck-frase></p>
+    <p data-sr-telefono></p>
     <div data-sr-m="energy"><b>—</b><div class="sr-bar"><i></i></div></div>
     <div data-sr-m="sleep"><b>—</b><div class="sr-bar"><i></i></div></div>
     <div data-sr-m="doms"><b>—</b><div class="sr-bar"><i></i></div></div>
@@ -316,7 +316,7 @@ test("218.13 i cinque segnali usano le chiavi della pagina (energy/sleep/hunger)
   assert.equal(q('[data-sr-m="sleep"] b').textContent, "3");
   assert.equal(q('[data-sr-m="hunger"] b').textContent, "5");
   assert.equal(q('[data-sr-m="energy"] .sr-bar i').getAttribute("style"), "width:80%");
-  assert.match(q("[data-sr-ck-frase]").textContent, /5 segnali su 5/);
+  assert.match(q("[data-sr-telefono]").textContent, /5 segnali su 5/);
 });
 
 test("218.14 la riga distingue «nessun account» da «sessione anonima»", () => {

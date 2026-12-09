@@ -95,7 +95,7 @@ test("224.7 gli agganci del telefono sono intatti", () => {
   for (const aggancio of ["data-ck-fine", "data-ck-fine-data", "data-ck-fine-sotto", "data-ck-fine-parole", "data-ck-fine-storico"]) {
     assert.ok(pagina.includes(aggancio), "manca " + aggancio + " in pagina");
   }
-  for (const aggancio of ["data-sr-account", "data-sr-telefono", "data-sr-ck-frase", 'id="sr-ckstorico"']) {
+  for (const aggancio of ["data-sr-telefono", 'id="sr-ckstorico"']) {
     assert.ok(pagina.includes(aggancio), "manca " + aggancio + " in pagina");
   }
   for (const chiave of ["energy", "sleep", "doms", "stress", "hunger"]) {
@@ -103,7 +103,8 @@ test("224.7 gli agganci del telefono sono intatti", () => {
   }
   /* passo 89: le quattro card doppie e la griglia «Indici» non ci sono più */
   assert.equal(pagina.indexOf('data-sr-i="'), -1, "una card doppia del check-in è ancora in pagina");
-  assert.match(pagina, /Prontezza pesata e indici di recupero non si calcolano/, "manca la riga che dice perché");
+  /* passo 90: la riga sulla prontezza pesata è stata tolta del tutto */
+  assert.equal(/Prontezza pesata/.test(pagina), false, "la riga sulla prontezza pesata è tornata");
   assert.match(modulo, /export async function agganciaQuestionari/, "la pagina Questionari non si aggancia più");
   assert.match(modulo, /pittaSalute/, "la pittura di Salute e recupero è sparita");
   assert.match(pagina, /<script id="checkin-pittore">/, "manca il pittore del check-in");
