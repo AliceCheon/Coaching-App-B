@@ -122,8 +122,10 @@ const DATI = {
   /* passi della settimana (migliaia) */
   passi: { media: "7.0K/gg", giorni: [["ven", 4.2], ["sab", 9.1], ["dom", 12.8], ["lun", 6.5], ["mar", 7.9], ["mer", 5.3], ["gio", 3.1]] },
 
-  /* il ciclo: giorno e fase */
-  ciclo: { giorno: 21, fase: "Fase luteale", durata: 5 }
+  /* il ciclo: nessun giorno scritto a mano. Si riempie con lo stato vero
+   * (data d'inizio salvata dal telefono) appena il modulo è pronto; senza
+   * data resta null e la card dice che manca. */
+  ciclo: null
 };
 
 /* ============================================================================
@@ -729,10 +731,59 @@ function cartaMacro() {
   if (!m) return '<div class="hd">● Macro giornalieri target</div>' + manca((DATI.motivi || {}).macro);
   return '<div class="hd">● Macro giornalieri target</div><div class="card macros"><div><b>' + m.carbo + 'g</b><span>Carbo</span></div><div><b>' + m.proteine + 'g</b><span>Proteine</span></div><div><b>' + m.grassi + 'g</b><span>Grassi</span></div><div><b>' + m.kcal + '</b><span>Kcal</span></div></div>';
 }
+/* Passo 97 — il ciclo è uno stato vero.
+ *
+ * La data d'inizio si registra qui (o si sposta quando il ciclo arriva prima
+ * o dopo) e da quella giorno e fase si contano da soli ogni giorno, con la
+ * regola dichiarata in comune/ciclo.js — la stessa che usa il PC, così le due
+ * pagine non possono dire cose diverse. Senza una data la card dice che manca
+ * e offre di registrarla: non mostra un giorno inventato. */
 function cartaCiclo() {
   const c = DATI.ciclo;
-  if (!c) return manca((DATI.motivi || {}).ciclo);
-  return '<div class="card" style="flex-direction:row;gap:12px;align-items:center"><div style="font-size:30px">🌸</div><div style="flex:1;display:flex;flex-direction:column;gap:6px"><div class="ch"><span class="hd" style="padding:0">Ciclo · oggi</span><span class="pill pink">giorno ' + c.giorno + '</span></div><b style="font-size:17px">ultima mestruazione ' + breve(c.ultima) + '</b><div class="phases"><i></i><i></i><i></i><i class="on"></i></div><div class="sub">Il giorno del ciclo viene dall’ultima data registrata, non da una stima.</div><button class="btn" data-salva="ciclo iniziato oggi">🌸 È iniziato oggi</button></div></div>';
+  const st = c && c.registrato ? c : null;
+  const C = window.BD_CICLO;
+  const durata = st && st.durata ? st.durata : 28;
+  const inizio = st && st.inizio ? st.inizio : "";
+  const forma =
+    '<div class="f2" style="margin-top:6px">' +
+      '<div style="flex:2"><div class="sub" style="margin-bottom:4px;font-weight:700">Primo giorno</div>' +
+        '<input type="date" id="cicloData" class="in" value="' + inizio + '" aria-label="Primo giorno del ciclo"></div>' +
+      '<div style="flex:1"><div class="sub" style="margin-bottom:4px;font-weight:700">Durata (giorni)</div>' +
+        '<input type="text" inputmode="numeric" id="cicloDurata" class="in" value="' + durata + '" aria-label="Durata del ciclo in giorni"></div>' +
+    "</div>" +
+    '<button class="btn" data-ciclo-salva>💾 Salva la data d\'inizio</button>' +
+    '<button class="btn sec" data-ciclo-oggi>🌸 È iniziato oggi</button>' +
+    '<div class="sub" data-ciclo-stato role="status">Cambia il primo giorno quando serve: giorno e fase si ricalcolano subito.</div>';
+
+  if (!st) {
+    return '<div class="card" data-ciclo-card style="flex-direction:row;gap:12px;align-items:flex-start"><div style="font-size:30px">🌸</div><div style="flex:1;display:flex;flex-direction:column;gap:6px">' +
+      '<div class="ch"><span class="hd" style="padding:0">Ciclo · oggi</span><span class="pill" data-ciclo-giorno>non registrato</span></div>' +
+      '<b style="font-size:16px" data-ciclo-fase>Fase non registrata</b>' +
+      '<div class="sub" data-ciclo-nota>Nessuna data d\'inizio: il giorno e la fase non si calcolano, non si inventano. Scegli il primo giorno qui sotto e da lì conta l\'app.</div>' +
+      forma + "</div></div>";
+  }
+
+  const pill = st.prima ? "da iniziare" : "giorno " + st.giorno + (st.oltre ? "" : " di " + st.durata);
+  const fase = st.prima ? "Non ancora iniziato"
+    : st.oltre ? "Oltre il ciclo dichiarato"
+      : (st.fase && st.fase.nome ? "Fase " + String(st.fase.nome).toLowerCase() : "Fase non calcolabile");
+  let testo;
+  if (C && typeof C.testoCiclo === "function") testo = C.testoCiclo(st);
+  else testo = st.prima ? "La data d'inizio è nel futuro: il ciclo parte quel giorno."
+    : st.oltre ? "Giorno " + st.giorno + ", oltre i " + st.durata + " giorni dichiarati: aggiorna il primo giorno quando arriva."
+    : "Giorno " + st.giorno + " di " + st.durata;
+  const fasi = C && Array.isArray(C.FASI) ? C.FASI : [];
+  const attiva = st.fase ? st.fase.chiave : "";
+  const barra = '<div class="phases" data-ciclo-fasi>' + (fasi.length
+    ? fasi.map((f) => '<i class="' + (f.chiave === attiva ? "on" : "") + '" title="' + f.nome + '"></i>').join("")
+    : '<i></i><i></i><i></i><i></i>') + "</div>";
+
+  return '<div class="card" data-ciclo-card style="flex-direction:row;gap:12px;align-items:flex-start"><div style="font-size:30px">🌸</div><div style="flex:1;display:flex;flex-direction:column;gap:6px">' +
+    '<div class="ch"><span class="hd" style="padding:0">Ciclo · oggi</span><span class="pill pink" data-ciclo-giorno>' + pill + "</span></div>" +
+    '<b style="font-size:17px" data-ciclo-fase>' + fase + "</b>" +
+    barra +
+    '<div class="sub" style="color:var(--muted)">' + testo + "</div>" +
+    forma + "</div></div>";
 }
 /* applicaNumeri: riempie DATI PRIMA del disegno. Le schermate non cambiano. */
 function applicaNumeri(n) {
@@ -800,7 +851,9 @@ function applicaNumeri(n) {
   }
   DATI.macro = n.macro || null;
   DATI.alimentazione = n.alimentazione || null;
-  DATI.ciclo = n.ciclo || null;
+  /* Passo 97 — il ciclo: comanda la data salvata sul telefono (è lì che si
+   * scrive); i numeri del PC valgono solo se il telefono non ha niente. */
+  DATI.ciclo = componiCiclo(n);
   /* Passo 70 — la scheda e la settimana pubblicate dal PC. Se i numeri non le
      portano, DATI.allenamento resta quello del mockup: nessun valore inventato. */
   const al = n.allenamento;
@@ -829,6 +882,58 @@ function applicaNumeri(n) {
   }
   return true;
 }
+
+/* Passo 97 — lo stato del ciclo da mostrare.
+ * Comanda la data salvata su questo telefono (è qui che si scrive); i numeri
+ * pubblicati dal PC valgono solo se il telefono non ha niente. Senza nessuno
+ * dei due resta null: la card dice che manca. */
+function componiCiclo(n) {
+  const C = window.BD_CICLO;
+  if (C && typeof C.componiStato === "function") {
+    try { return C.componiStato(window, n) || null; } catch (e) { /* ripiego sotto */ }
+  }
+  const c = n && n.ciclo;
+  if (c && c.giorno != null) {
+    return {
+      registrato: true,
+      inizio: c.ultima || null,
+      durata: c.durata || 28,
+      giorno: c.giorno,
+      fase: c.fase ? { chiave: "", nome: c.fase } : null,
+      oltre: !!c.oltre,
+      prima: false
+    };
+  }
+  return null;
+}
+
+/* Rilegge il ciclo dal telefono (memoria locale) e dice se è cambiato: serve
+ * al primo giro, quando il modulo arriva con sync.js dopo il primo disegno. */
+function aggiornaCiclo() {
+  const C = window.BD_CICLO;
+  if (!C || typeof C.stato !== "function") return false;
+  let nuovo = null;
+  try { nuovo = C.stato(window); } catch (e) { return false; }
+  const prima = JSON.stringify(DATI.ciclo || null);
+  if (nuovo && nuovo.registrato) DATI.ciclo = nuovo;
+  else if (!DATI.ciclo) DATI.ciclo = nuovo || null;
+  return JSON.stringify(DATI.ciclo || null) !== prima;
+}
+function attendiCiclo() {
+  if (window.BD_CICLO) {
+    if (aggiornaCiclo()) vai(vista, false);
+    return;
+  }
+  let giri = 0;
+  const attesa = setInterval(() => {
+    giri += 1;
+    if (window.BD_CICLO) {
+      clearInterval(attesa);
+      if (aggiornaCiclo()) vai(vista, false);
+    } else if (giri > 60) clearInterval(attesa);
+  }, 100);
+}
+
 function caricaNumeri() {
   let giri = 0;
   const prova = setInterval(() => {
@@ -1229,6 +1334,58 @@ function salvaPesoVera(tasto) {
   });
 }
 
+/* Passo 97 — il primo giorno del ciclo si salva davvero.
+ *
+ * `oggi` (il tasto «È iniziato oggi») scrive la data del telefono; l'altro
+ * tasto legge il campo: così si può spostare la data quando il ciclo arriva
+ * prima o dopo. Il modulo `mobile/ciclo.js` valida, scrive in locale e manda
+ * il dato al PC con lo stesso documento del check-in; qui si ridisegna la
+ * card e si dice cosa è successo, compreso «sul telefono sì, al PC non
+ * ancora».
+ */
+function salvaCicloVera(oggi) {
+  const C = window.BD_CICLO;
+  const nota = () => document.querySelector("[data-ciclo-stato]");
+  if (!C || typeof C.salva !== "function") {
+    const n = nota();
+    if (n) n.textContent = "Ciclo non collegato: riapri la pagina e riprova.";
+    return;
+  }
+  const campoData = document.getElementById("cicloData");
+  const campoDurata = document.getElementById("cicloDurata");
+  const inizio = oggi ? oggiISO() : String((campoData && campoData.value) || "");
+  const durata = String((campoDurata && campoDurata.value) || "").trim();
+  const prima = nota();
+  if (prima) { prima.textContent = "Sto salvando…"; prima.setAttribute("data-esito", "attesa"); }
+  C.salva({
+    finestra: window,
+    documento: document,
+    inizio: inizio,
+    durata: durata || undefined,
+    sdk: window.firebase,
+    config: window.BD_B
+  }).then((esito) => {
+    if (!esito.ok) {
+      const n = nota();
+      if (n) { n.textContent = esito.motivo; n.setAttribute("data-esito", "errore"); }
+      toast("Ciclo non salvato: " + esito.motivo);
+      return;
+    }
+    DATI.ciclo = esito.stato;
+    vai("casa", false);
+    const dopo = nota();
+    const testo = C.riepilogo(esito);
+    if (dopo) {
+      dopo.textContent = testo;
+      dopo.setAttribute("data-esito", esito.cloud && esito.cloud.salvato ? "ok" : "solo-telefono");
+    }
+    toast("🌸 " + testo);
+  }).catch((e) => {
+    const n = nota();
+    if (n) { n.textContent = "Salvataggio non riuscito: " + ((e && e.message) || "errore sconosciuto"); n.setAttribute("data-esito", "errore"); }
+  });
+}
+
 /* Le circonferenze: stesso documento del giorno, stesse chiavi della
  * schermata (`data-cm`). Se il salvataggio non va, la schermata lo dice. */
 function salvaCircoVera(tasto) {
@@ -1437,6 +1594,12 @@ function tocco(e) {
   if (cancellaSi) { eseguiCancella(cancellaSi.dataset.cancellaSi, cancellaSi.dataset.giorno, cancellaSi); return; }
   if (t.closest("[data-cancella-no]")) { disegnaStorico(); return; }
 
+  /* Passo 97 — il ciclo: «È iniziato oggi» e «Salva la data d'inizio» non sono
+   * più finti. Il primo scrive la data del telefono, il secondo quella del
+   * campo (per spostarla quando il ciclo arriva prima o dopo). */
+  if (t.closest("[data-ciclo-oggi]")) { salvaCicloVera(true); return; }
+  if (t.closest("[data-ciclo-salva]")) { salvaCicloVera(false); return; }
+
   const salva = t.closest("[data-salva]");
   if (salva) { salvaFinto(salva.dataset.salva); return; }
 }
@@ -1465,6 +1628,9 @@ window.BD_INDIETRO = function () {
 daHash();
 aggiornaTema();
 setTimeout(agganciaSync, 0);
+/* Passo 97 — il ciclo: si aspetta il modulo (arriva con sync.js) e la card si
+ * ridisegna una volta con la data vera, senza inventare un giorno. */
+attendiCiclo();
 /* Il salvataggio di una seduta avvisa la griglia con questo evento: chi salva
  * (oggi ancora il mockup, domani il modulo delle sedute) non deve sapere niente
  * né ridisegnare niente. */

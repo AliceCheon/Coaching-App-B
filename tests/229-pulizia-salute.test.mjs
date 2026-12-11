@@ -12,7 +12,7 @@
  *          sotto «Il tuo recupero»; il check-in resta a tutta larghezza
  *   229.7  pittaSalute dipinge le cinque barre e non scrive più gli indici
  *   229.8  gli agganci che restano ([data-sr-*], #sr-ckstorico) sono intatti
- *   229.9  la build nuova è nelle otto ?v= della pagina (passo 96: due moduli in più)
+ *   229.9  la build nuova è nelle nove ?v= della pagina (passo 96: due moduli in più)
  */
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -120,12 +120,12 @@ test("229.8 gli agganci che restano sono intatti", () => {
   assert.match(pagina, /<script id="checkin-pittore">/, "manca il canarino della pagina");
 });
 
-test("229.9 la build nuova è nelle otto ?v= della pagina", () => {
+test("229.9 la build nuova è nelle nove ?v= della pagina", () => {
   const build = (config.split("\n").filter((r) => r.trim().indexOf("build:") === 0)[0] || "").split('"')[1] || "";
   assert.match(build, /^b1\.\d+-[A-Za-z0-9-]+$/, "la build non è nella forma b1.NN-nome");
   assert.doesNotMatch(build, /passo8[78]/, "la build è rimasta quella del passo 87 o 88");
   const url = [...pagina.matchAll(/src="([^"]*\.js)\?v=([^"]*)"/g)];
   const locali = url.filter((m) => /^\.\.?\//.test(m[1]));
-  assert.equal(locali.length, 8, "attese otto ?v= (config + sette moduli), trovate " + locali.length);
+  assert.equal(locali.length, 9, "attese nove ?v= (config + otto moduli), trovate " + locali.length);
   locali.forEach((m) => assert.equal(m[2], build, "versione vecchia in " + m[1]));
 });

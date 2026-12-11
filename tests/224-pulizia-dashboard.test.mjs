@@ -10,7 +10,7 @@
  *   224.4  «Fine blocco allenamento» è diventata «Questionario settimanale»,
  *          con gli stessi contenuti e gli stessi agganci data-ck-fine*
  *   224.5  il riquadro morto «Questionario» non è più in Scheletri
- *   224.6  la build è quella nuova e le otto ?v= della pagina la seguono
+ *   224.6  la build è quella nuova e le nove ?v= della pagina la seguono
  *   224.7  gli agganci del telefono (check-in, salute, fine blocco) sono intatti
  */
 import test from "node:test";
@@ -81,7 +81,7 @@ test("224.5 il riquadro morto «Questionario» non è più in Scheletri", () => 
   assert.match(scheletri, /id="sk-legenda"/, "la legenda colori deve restare");
 });
 
-test("224.6 la build nuova è nelle otto ?v= della pagina", () => {
+test("224.6 la build nuova è nelle nove ?v= della pagina", () => {
   const build = (config.split("\n").filter((r) => r.trim().indexOf("build:") === 0)[0] || "").split('"')[1] || "";
   assert.match(build, /^b1\.\d+-[A-Za-z0-9-]+$/, "la build non è nella forma b1.NN-nome");
   assert.doesNotMatch(build, /passo87/, "la build è rimasta quella del passo 87");
@@ -89,7 +89,7 @@ test("224.6 la build nuova è nelle otto ?v= della pagina", () => {
   const locali = url.filter((m) => /^\.\.?\//.test(m[1]));
   /* Passo 96: `misure-telefono-pc.js` (plicometria) e `peso-telefono-pc.js`
    * (le pesate del telefono in «Medie per periodo»). */
-  assert.equal(locali.length, 8, "attese otto ?v= (config + sette moduli), trovate " + locali.length);
+  assert.equal(locali.length, 9, "attese nove ?v= (config + otto moduli), trovate " + locali.length);
   locali.forEach((m) => assert.equal(m[2], build, "versione vecchia in " + m[1]));
 });
 

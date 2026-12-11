@@ -1840,14 +1840,19 @@ document.addEventListener('DOMContentLoaded',function(){
             </div>
             <p class="ck-piede-card">Confronto fra il miglior carico della prima metà e quello della seconda metà delle sedute, per distretto: 119 sedute lette · istantanea del 28/10, non collegata al logbook (lo sarà in Fase C) · 226 esercizi senza distretto riconosciuto.</p>
           </article>
-          <article class="ck-card">
-            <header class="ck-h"><h4><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2"/><path d="M8 6c0-1.6.8-2.6 2-2.6S12 5.4 10 6.5M8 10c0 1.6-.8 2.6-2 2.6S4 10.6 6 9.5M6 8c-1.6 0-2.6-.8-2.6-2S5.4 4 6.5 6M10 8c1.6 0 2.6.8 2.6 2S10.6 12 9.5 10"/></svg> Ciclo mestruale</h4></header>
-            <div class="ck-vuoto-c">
+          <article class="ck-card" data-ciclo-card>
+            <header class="ck-h"><h4><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2"/><path d="M8 6c0-1.6.8-2.6 2-2.6S12 5.4 10 6.5M8 10c0 1.6-.8 2.6-2 2.6S4 10.6 6 9.5M6 8c-1.6 0-2.6-.8-2.6-2S5.4 4 6.5 6M10 8c1.6 0 2.6.8 2.6 2S10.6 12 9.5 10"/></svg> Ciclo mestruale</h4><span class="ck-pill ok" data-ciclo-giorno hidden>giorno —</span></header>
+            <div class="ck-vuoto-c" data-ciclo-vuoto>
               <span class="ck-ic-vuoto">!</span>
               <div><b>Fase non registrata</b>
-              <p>Nel backup il ciclo ha solo lo stato «ok»: nessuna data d'inizio, nessuna fase, nessun giorno.
-              Senza la data non posso dire «luteale, giorno 18 di 28» — sarebbe un'invenzione.</p></div>
+              <p data-ciclo-perche>Nessuna data d'inizio del ciclo dal telefono: giorno e fase non si calcolano, non si inventano.</p></div>
             </div>
+            <div data-ciclo-valore hidden>
+              <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:9px"><b style="font-size:17px" data-ciclo-fase>&mdash;</b><span style="font-size:9.6px;color:var(--muted)" data-ciclo-frase>&mdash;</span></div>
+              <div style="display:flex;gap:4px;margin:9px 0 0" data-ciclo-fasi></div>
+              <p class="ck-piede-card" data-ciclo-piede>Dal telefono.</p>
+            </div>
+            <p class="ck-piede-card" data-ciclo-nota>La data d'inizio si registra dal telefono, card «Ciclo» della Dashboard.</p>
           </article>
         </div>
 
@@ -11722,7 +11727,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b1.76-passo96-plicometria-peso-testi"></script>
+<script src="../app-config-b.js?v=b1.77-passo97-ciclo-vero"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -12025,13 +12030,14 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b1.76-passo96-plicometria-peso-testi"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b1.76-passo96-plicometria-peso-testi"></script>
-<script type="module" src="./app-v31.js?v=b1.76-passo96-plicometria-peso-testi"></script>
-<script type="module" src="./diva-pc.js?v=b1.76-passo96-plicometria-peso-testi"></script>
-<script type="module" src="./importa-storico-a.js?v=b1.76-passo96-plicometria-peso-testi"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b1.76-passo96-plicometria-peso-testi"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b1.76-passo96-plicometria-peso-testi"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b1.77-passo97-ciclo-vero"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b1.77-passo97-ciclo-vero"></script>
+<script type="module" src="./app-v31.js?v=b1.77-passo97-ciclo-vero"></script>
+<script type="module" src="./diva-pc.js?v=b1.77-passo97-ciclo-vero"></script>
+<script type="module" src="./importa-storico-a.js?v=b1.77-passo97-ciclo-vero"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b1.77-passo97-ciclo-vero"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b1.77-passo97-ciclo-vero"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b1.77-passo97-ciclo-vero"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i

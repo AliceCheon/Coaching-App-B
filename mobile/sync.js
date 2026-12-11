@@ -14,6 +14,10 @@
  */
 
 import { CAMPI, codiceCorto } from "../comune/checkin-telefono.js";
+/* Passo 97 — il ciclo (giorno e fase veri) si salva da qui, nello stesso
+ * documento del giorno: il modulo sta in mobile/ciclo.js e si importa qui per
+ * lasciare un solo ingresso di modulo nella pagina del telefono. */
+import "./ciclo.js";
 
 export const NOME_APP = "B";
 export const COLLEZIONE = "checkins";

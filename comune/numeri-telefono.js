@@ -12,6 +12,8 @@
  * Object.create(null) e array con indexOf.
  */
 
+import { statoCiclo } from "./ciclo.js";
+
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
 const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
 
@@ -465,15 +467,25 @@ export function componiNumeri(fonti) {
     delete motivi.progresso;
   }
 
-  /* ciclo: solo se registrato */
+  /* ciclo: solo se registrato. Giorno e fase vengono dalla regola dichiarata
+   * (comune/ciclo.js), la stessa che usa il telefono per la sua card: due
+   * pagine, un conto solo. Oltre la durata dichiarata la fase resta null. */
   const c = o.ciclo || null;
-  const inizio = c ? istante(c.ultima || c.inizio || c.data) : null;
-  if (inizio) {
-    const giorno = Math.floor((adesso.getTime() - inizio.getTime()) / 86400000) + 1;
-    if (giorno >= 1) {
-      numeri.ciclo = { ultima: isoGiorno(inizio), ultimaBreve: dataBreve(inizio), giorno: giorno };
-      delete motivi.ciclo;
-    }
+  const st = statoCiclo({
+    inizio: c && (c.inizio || c.ultima || c.data),
+    durata: c && c.durata,
+    oggi: isoGiorno(adesso)
+  });
+  if (st.registrato && st.giorno != null) {
+    numeri.ciclo = {
+      ultima: st.inizio,
+      ultimaBreve: dataBreve(st.inizio),
+      giorno: st.giorno,
+      durata: st.durata,
+      fase: st.fase ? st.fase.nome : null,
+      oltre: st.oltre
+    };
+    delete motivi.ciclo;
   }
 
   /* macro e alimentazione: passano solo se hanno un numero vero dentro */
