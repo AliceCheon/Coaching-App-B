@@ -2371,10 +2371,15 @@ document.addEventListener('DOMContentLoaded',function(){
   var t=Date.parse(s); if(!isNaN(t))return new Date(t).toISOString().slice(0,10);
   return null;
  }
+ /* Passo 96 — senza età E senza sesso dichiarato non c'è formula: prima il
+    sesso mancante diventava «uomo» e la % di grasso era un numero inventato.
+    Ora bd vale null e la pagina dice cosa manca. */
  function bd7(s,eta,sesso){ if(!s||!isNum(eta))return null;
+  if(sesso!=="d"&&sesso!=="u")return null;
   return sesso==="d" ? 1.097-0.00046971*s+0.00000056*s*s-0.00012828*eta
                      : 1.112-0.00043499*s+0.00000055*s*s-0.00028826*eta; }
  function bd3(s,eta,sesso){ if(!s||!isNum(eta))return null;
+  if(sesso!=="d"&&sesso!=="u")return null;
   return sesso==="d" ? 1.0994921-0.0009929*s+0.0000023*s*s-0.0001392*eta
                      : 1.10938-0.0008267*s+0.0000016*s*s-0.0002574*eta; }
  function siri(bd){return bd?(495/bd)-450:null;}

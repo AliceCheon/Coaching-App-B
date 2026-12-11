@@ -281,6 +281,18 @@ test("235.6 senza età, sesso o siti completi il PC dice perché e non stima", (
   assert.match(perche, /manca il sesso/);
   assert.match(perche, /linguetta «Pliche 3»/, "non dice dove si dichiarano età e sesso");
 
+  /* I sette siti e l'età ci sono, il sesso no: la % non si stima lo stesso
+   * (il sesso mancante non diventa «uomo»). */
+  const senzaSesso = paginaMisure();
+  senzaSesso.BDM.daTelefono([{ data: "2026-12-09", fonte: "telefono", pliche7: SETTE_TELEFONO, peso: 63.4 }]);
+  const sdoc = senzaSesso.document;
+  sdoc.getElementById("p7-eta").value = "31";
+  sdoc.getElementById("p7-eta").dispatchEvent(new senzaSesso.Event("input", { bubbles: true }));
+  const rigaSenza = sdoc.getElementById("ms-stor").textContent.replace(/\s+/g, " ");
+  assert.doesNotMatch(rigaSenza, /\d+(?:[.,]\d+)? %/, "ha stimato la % di grasso senza il sesso: " + rigaSenza);
+  assert.match(sdoc.getElementById("ms-perche").textContent, /manca il sesso/);
+  senzaSesso.close();
+
   /* Con età e sesso dichiarati la stima c'è, ed è la formula, non un numero a caso. */
   doc.getElementById("p7-eta").value = "31";
   doc.getElementById("p7-eta").dispatchEvent(new w.Event("input", { bubbles: true }));
