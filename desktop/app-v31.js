@@ -66,6 +66,7 @@ import { annodaGuideVive } from "../comune/guide-vive.js";
 import { montaAnagrafica, mostraAnagrafica, anagraficaDalRegistro, versioneDi, voceAnagrafica, aggiornaBannerCognome, nomeAtleta, mostraNomeAtleta } from "../comune/anagrafica-b.js";
 import { montaImpostazioni, mostraVersione } from "../comune/impostazioni-b.js";
 import { montaQuaderno, mostraQuaderno, quadernoDalRegistro, voceQuaderno, CAMPI_QUADERNO } from "../comune/quaderno-b.js";
+import { pitturaCiambella } from "../comune/ciambella-volume.js";
 
 /* PASSO 14d — l'esito della dichiarazione sopravvive ai ridisegni: se no,
  * «Salvato alle 15:04» sparirebbe al primo giro di pagina. */
@@ -1521,6 +1522,9 @@ export async function avvia(doc, win) {
       /* Passo 44 — la settimana che sta facendo: la stessa della Dashboard. */
       settimanaCorrente: settimanaBlocco && settimanaBlocco.numero ? settimanaBlocco.numero : null
     });
+    /* Passo 94 — la ciambella del Quadro atleta sullo stesso conteggio del
+     * Riepilogo volume: se i due numeri non coincidono è un difetto. */
+    pitturaCiambella(doc, rp.schede, { quante: 8 });
     /* B.14k: la Specializzazione conta dal programma attivo, stessa regola del Riepilogo volume. */
     /* Passo 45 — la curva di forza: carico massimo per seduta, dal Logbook.
      * Passo 48 — la pagina rifatta sul mockup ha bisogno anche delle schede

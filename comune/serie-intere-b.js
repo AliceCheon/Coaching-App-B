@@ -71,6 +71,9 @@ export function contaSerieIntere(righe, opzioni) {
   const mappa = Object.create(null);
   const mappaSecondi = Object.create(null);
   const secondari = Object.create(null);
+  /* Passo 94 — le coppie principale<-secondario, per dire DA DOVE arriva
+   * ogni sinergico: la stessa serie vista dal lato del muscolo che la genera. */
+  const coppie = Object.create(null);
   const totale = cella();
   let fuoriVolume = 0;
   let contate = 0;
@@ -145,6 +148,11 @@ export function contaSerieIntere(righe, opzioni) {
         mappaSecondi[nome][n] = (mappaSecondi[nome][n] || 0) + serie;
         const etichetta = testoCampo(primoCampoNome(riga)) || padre && testoCampo(primoCampoNome(padre)) || "";
         if (etichetta && s.esercizi.indexOf(etichetta) === -1) s.esercizi.push(etichetta);
+        /* la stessa cosa dal lato del principale: chi lavora con lui */
+        const perPrincipale = coppie[principale] || (coppie[principale] = Object.create(null));
+        const coppia = perPrincipale[nome] || (perPrincipale[nome] = { serie: 0, esercizi: [] });
+        coppia.serie += serie;
+        if (etichetta && coppia.esercizi.indexOf(etichetta) === -1) coppia.esercizi.push(etichetta);
       });
     }
   });
@@ -188,6 +196,23 @@ export function contaSerieIntere(righe, opzioni) {
       .map((n) => ({ numero: n, serie: mappaSecondi[d][n] }));
   });
 
+  const coppieOrdinate = Object.keys(coppie)
+    .map((principale) => {
+      const con = Object.keys(coppie[principale])
+        .map((secondario) => ({
+          distretto: secondario,
+          serie: coppie[principale][secondario].serie,
+          esercizi: coppie[principale][secondario].esercizi.slice()
+        }))
+        .sort((a, b) => b.serie - a.serie || a.distretto.localeCompare(b.distretto, "it"));
+      return {
+        distretto: principale,
+        serie: con.reduce((a, c) => a + c.serie, 0),
+        con: con
+      };
+    })
+    .sort((a, b) => b.serie - a.serie || a.distretto.localeCompare(b.distretto, "it"));
+
   /* La media: l'unico numero con un decimale, e solo se serve. */
   const conLavoro = elencoSettimane.filter((s) => s.serie > 0 && s.numero > 0);
   const somma = conLavoro.reduce((a, s) => a + s.serie, 0);
@@ -201,6 +226,7 @@ export function contaSerieIntere(righe, opzioni) {
     perDistrettoSettimana,
     perSecondarioSettimana,
     secondari: secondariOrdinati,
+    coppie: coppieOrdinate,
     serieSecondarie: secondariOrdinati.reduce((a, s) => a + s.serie, 0),
     mediaSettimana,
     piuSettimana: piuSettimana ? { numero: piuSettimana.numero, serie: piuSettimana.serie } : null,

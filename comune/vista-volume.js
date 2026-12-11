@@ -290,6 +290,50 @@ function cellaMedia(doc, valore, attributi) {
 }
 
 /* La tabella completa: sempre aperta, scorre in orizzontale dentro la card. */
+/* Passo 94 — da dove arrivano i sinergici: per ogni distretto principale,
+ * quali muscoli lavorano con lui e da quali esercizi. Stesse serie del
+ * principale: si legge il lavoro da due lati, non si conta due volte. */
+export function sezioneSinergie(doc, conto, modo) {
+  if (modo === "principali") return null;
+  const card = n(doc, "section", "rv-card rv-card-sinergie");
+  card.setAttribute("data-sinergie", "1");
+  const ch = n(doc, "div", "rv-ch");
+  ch.appendChild(n(doc, "h3", "", "Da dove arrivano i sinergici"));
+  ch.appendChild(n(doc, "span", "rv-chnota", (conto.coppie || []).length + " distretti con secondari"));
+  card.appendChild(ch);
+  card.appendChild(n(doc, "p", "rv-spiega",
+    "Per ogni distretto, i muscoli che lavorano con lui (i secondari dell'esercizio nel catalogo), sulle stesse serie del principale: per questo una serie compare in due righe. I numeri sono la media a settimana."));
+  const coppie = conto.coppie || [];
+  if (!coppie.length) {
+    card.appendChild(n(doc, "p", "pg-vuoto",
+      "Nessun esercizio della scheda porta i muscoli secondari: non c'è nessuna coppia da mostrare."));
+    return card;
+  }
+  const media = (v) => String(Math.round((v / Math.max(1, conto.settimaneContate)) * 10) / 10).replace(".", ",");
+  const lista = n(doc, "div", "rv-sinergie");
+  coppie.forEach((p) => {
+    const riga = n(doc, "div", "rv-sinergia");
+    riga.setAttribute("data-sinergia", p.distretto);
+    const t = n(doc, "div", "rv-sin-t");
+    t.appendChild(n(doc, "b", "", p.distretto));
+    t.appendChild(n(doc, "span", "rv-sin-freccia", "\u2190"));
+    t.appendChild(n(doc, "span", "rv-sin-elenco", p.con.map((c) => c.distretto + " " + media(c.serie)).join(" \u00b7 ")));
+    riga.appendChild(t);
+    const det = n(doc, "details", "rv-sin-dett");
+    det.appendChild(n(doc, "summary", "", "gli esercizi"));
+    p.con.forEach((c) => {
+      const r = n(doc, "div", "rv-sin-ese");
+      r.appendChild(n(doc, "span", "", c.esercizi.length ? c.esercizi.join(", ") : "esercizio senza nome"));
+      r.appendChild(n(doc, "b", "", "\u2192 " + c.distretto + " " + media(c.serie)));
+      det.appendChild(r);
+    });
+    riga.appendChild(det);
+    lista.appendChild(riga);
+  });
+  card.appendChild(lista);
+  return card;
+}
+
 function tabellaCompleta(doc, conto, quante, modo, onCambiaModo) {
   const card = n(doc, "section", "rv-card rv-card-tabella");
   card.setAttribute("data-tabella-volume", "1");
@@ -486,6 +530,8 @@ export function renderVolume(doc, contenitore, schede, opzioni) {
 
     /* --- la tabella completa, sempre aperta --- */
     wrap.appendChild(tabellaCompleta(doc, conto, quante, modoSin, (m) => { modoSin = m; disegna(); }));
+    const sezSin = sezioneSinergie(doc, conto, modoSin);
+    if (sezSin) wrap.appendChild(sezSin);
 
     /* --- dove va il lavoro --- */
     const cardBarre = n(doc, "section", "rv-card");

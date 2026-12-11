@@ -1835,7 +1835,7 @@ document.addEventListener('DOMContentLoaded',function(){
         <div class="ck-due">
           <article class="ck-card">
             <header class="ck-h"><h4><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12l4-4.5 3 2.2L14 4"/><path d="M10.5 4H14v3.5"/></svg> Trend gruppi muscolari <span class="ck-sub">· curva di forza</span></h4><span class="ck-pill ok">Petto 100%</span></header>
-            <div class="ck-spec">
+            <div class="ck-spec" data-ck-vol-spec>
               <div class="ck-riga"><span class="ck-badge">P</span><span class="ck-nome">Petto</span><span class="ck-bar"><i style="width:100%;background:#7BE0A8"></i></span><span class="ck-num su">+100%</span></div>              <div class="ck-riga"><span class="ck-badge">B</span><span class="ck-nome">Bicipiti</span><span class="ck-bar"><i style="width:40%;background:#7BE0A8"></i></span><span class="ck-num su">+40%</span></div>              <div class="ck-riga"><span class="ck-badge">G</span><span class="ck-nome">Glutei</span><span class="ck-bar"><i style="width:31%;background:#7BE0A8"></i></span><span class="ck-num su">+31%</span></div>              <div class="ck-riga"><span class="ck-badge">Q</span><span class="ck-nome">Quadricipiti</span><span class="ck-bar"><i style="width:16%;background:#7BE0A8"></i></span><span class="ck-num su">+16%</span></div>              <div class="ck-riga"><span class="ck-badge">L</span><span class="ck-nome">Polpacci</span><span class="ck-bar"><i style="width:7%;background:#7BE0A8"></i></span><span class="ck-num su">+7%</span></div>              <div class="ck-riga"><span class="ck-badge">D</span><span class="ck-nome">Dorsali</span><span class="ck-bar"><i style="width:0%;background:#7BE0A8"></i></span><span class="ck-num su">+0%</span></div>
             </div>
             <p class="ck-piede-card">Confronto fra il miglior carico della prima metà e quello della seconda metà delle sedute, per distretto: 119 sedute lette · istantanea del 28/10, non collegata al logbook (lo sarà in Fase C) · 226 esercizi senza distretto riconosciuto.</p>
@@ -1940,14 +1940,14 @@ document.addEventListener('DOMContentLoaded',function(){
 
         <div class="ck-griglia">
           <div class="ck-centro">
-            <article class="ck-card">
-              <header><h4>Volume <span class="ck-slash">—</span> Intensità ottobre-dicembre</h4>
-                <p>serie per settimana · solo serie dirette</p></header>
+            <article class="ck-card" data-ck-vol>
+              <header><h4>Volume <span class="ck-slash">—</span> <span data-ck-vol-periodo>S1–S8</span></h4>
+                <p data-ck-vol-nota>serie per settimana · solo serie dirette</p></header>
               <div class="ck-vol">
-                <div class="ck-ciambella" style="background:conic-gradient(#FF4FA3 0.00% 21.43%, #A855F7 21.43% 34.52%, #C9A7FF 34.52% 46.43%, #7BE0A8 46.43% 57.14%, #FFE066 57.14% 67.86%, #F08A5D 67.86% 76.19%, #5CC8E0 76.19% 83.33%, #E06CD8 83.33% 90.48%, #9AA7FF 90.48% 92.86%, #8FD3A8 92.86% 95.24%, #C77DFF 95.24% 97.62%, #F2B5D4 97.62% 100.00%)">
-                  <div class="ck-ciambella-dentro"><b>84</b><span>serie</span></div>
+                <div class="ck-ciambella" data-ck-vol-torta style="background:conic-gradient(#FF4FA3 0.00% 21.43%, #A855F7 21.43% 34.52%, #C9A7FF 34.52% 46.43%, #7BE0A8 46.43% 57.14%, #FFE066 57.14% 67.86%, #F08A5D 67.86% 76.19%, #5CC8E0 76.19% 83.33%, #E06CD8 83.33% 90.48%, #9AA7FF 90.48% 92.86%, #8FD3A8 92.86% 95.24%, #C77DFF 95.24% 97.62%, #F2B5D4 97.62% 100.00%)">
+                  <div class="ck-ciambella-dentro"><b data-ck-vol-centro>84</b><span data-ck-vol-udm>serie</span></div>
                 </div>
-                <ul class="ck-legend">              <li><span class="pt" style="background:#FF4FA3"></span><b>Spalle</b><span class="ser">18</span><span class="pct">21%</span></li>              <li><span class="pt" style="background:#A855F7"></span><b>Quadricipiti</b><span class="ser">11</span><span class="pct">13%</span></li>              <li><span class="pt" style="background:#C9A7FF"></span><b>Femorali</b><span class="ser">10</span><span class="pct">12%</span></li>              <li><span class="pt" style="background:#7BE0A8"></span><b>Bicipiti</b><span class="ser">9</span><span class="pct">11%</span></li>              <li><span class="pt" style="background:#FFE066"></span><b>Tricipiti</b><span class="ser">9</span><span class="pct">11%</span></li>              <li><span class="pt" style="background:#F08A5D"></span><b>Glutei</b><span class="ser">7</span><span class="pct">8%</span></li>              <li><span class="pt" style="background:#5CC8E0"></span><b>Polpacci</b><span class="ser">6</span><span class="pct">7%</span></li>              <li><span class="pt" style="background:#E06CD8"></span><b>Petto</b><span class="ser">6</span><span class="pct">7%</span></li>              <li><span class="pt" style="background:#9AA7FF"></span><b>Dorsali</b><span class="ser">2</span><span class="pct">2%</span></li>              <li><span class="pt" style="background:#8FD3A8"></span><b>Centro schiena</b><span class="ser">2</span><span class="pct">2%</span></li>              <li><span class="pt" style="background:#C77DFF"></span><b>Addominali</b><span class="ser">2</span><span class="pct">2%</span></li>              <li><span class="pt" style="background:#F2B5D4"></span><b>gluteo medio</b><span class="ser">2</span><span class="pct">2%</span></li></ul>
+                <ul class="ck-legend" data-ck-vol-legenda>              <li><span class="pt" style="background:#FF4FA3"></span><b>Spalle</b><span class="ser">18</span><span class="pct">21%</span></li>              <li><span class="pt" style="background:#A855F7"></span><b>Quadricipiti</b><span class="ser">11</span><span class="pct">13%</span></li>              <li><span class="pt" style="background:#C9A7FF"></span><b>Femorali</b><span class="ser">10</span><span class="pct">12%</span></li>              <li><span class="pt" style="background:#7BE0A8"></span><b>Bicipiti</b><span class="ser">9</span><span class="pct">11%</span></li>              <li><span class="pt" style="background:#FFE066"></span><b>Tricipiti</b><span class="ser">9</span><span class="pct">11%</span></li>              <li><span class="pt" style="background:#F08A5D"></span><b>Glutei</b><span class="ser">7</span><span class="pct">8%</span></li>              <li><span class="pt" style="background:#5CC8E0"></span><b>Polpacci</b><span class="ser">6</span><span class="pct">7%</span></li>              <li><span class="pt" style="background:#E06CD8"></span><b>Petto</b><span class="ser">6</span><span class="pct">7%</span></li>              <li><span class="pt" style="background:#9AA7FF"></span><b>Dorsali</b><span class="ser">2</span><span class="pct">2%</span></li>              <li><span class="pt" style="background:#8FD3A8"></span><b>Centro schiena</b><span class="ser">2</span><span class="pct">2%</span></li>              <li><span class="pt" style="background:#C77DFF"></span><b>Addominali</b><span class="ser">2</span><span class="pct">2%</span></li>              <li><span class="pt" style="background:#F2B5D4"></span><b>gluteo medio</b><span class="ser">2</span><span class="pct">2%</span></li></ul>
               </div>
               <p class="ck-piede-card">Pieno = serie dirette dell'esercizio sul suo distretto. Fette e legenda sono calcolate dal programma attivo e dal catalogo normalizzato: niente fette scritte a mano.
               Le indirette non ci sono: il backup non le registra, e non le stimo a occhio.</p>
@@ -1970,7 +1970,7 @@ document.addEventListener('DOMContentLoaded',function(){
                   <line x1="96.0" y1="96.0" x2="37.0" y2="115.2"/>
                   <line x1="96.0" y1="96.0" x2="37.0" y2="76.8"/>
                   <line x1="96.0" y1="96.0" x2="59.6" y2="45.8"/></g>
-                  <polygon class="ck-area" points="96.0,34.0 124.5,56.8 140.0,81.7 137.7,109.5 121.8,131.5 96.0,134.7 75.0,125.0 62.0,107.1 76.3,89.6 83.9,79.3"></polygon>
+                  <polygon class="ck-area" data-ck-vol-radar points="96.0,34.0 124.5,56.8 140.0,81.7 137.7,109.5 121.8,131.5 96.0,134.7 75.0,125.0 62.0,107.1 76.3,89.6 83.9,79.3"></polygon>
                   <g class="ck-etichette"><text x="96.0" y="24.0" text-anchor="middle">Spalle</text>
                   <text x="140.1" y="38.3" text-anchor="start">Quadricipit</text>
                   <text x="167.3" y="75.8" text-anchor="start">Femorali</text>
@@ -3650,6 +3650,18 @@ document.addEventListener('DOMContentLoaded',function(){
 .rv-testa h2 i,.sp-testa h2 i,.db-testa h2 i{font-style:italic;color:var(--lav)}
 .rv-btn,.sp-btn,.db-btn{background:var(--surface2);border:1px solid var(--linea);color:var(--lav);font-family:inherit;font-weight:800;font-size:12.5px;padding:9px 15px;border-radius:11px;cursor:pointer;white-space:nowrap}
 .rv-btn:hover,.sp-btn:hover,.db-btn:hover{border-color:var(--purple);color:var(--testo)}
+/* Passo 94 — «Da dove arrivano i sinergici»: una riga per distretto, il dettaglio degli esercizi si apre sotto. */
+.rv-card-sinergie .rv-sinergie{display:flex;flex-direction:column;gap:2px}
+.rv-sinergia{border-top:1px solid var(--linea);padding:9px 0 7px}
+.rv-sinergia:first-child{border-top:0}
+.rv-sin-t{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rv-sin-t b{font-size:12.5px;font-weight:900;color:var(--testo)}
+.rv-sin-freccia{color:var(--fioco);font-weight:900}
+.rv-sin-elenco{font-size:12px;color:var(--testo);opacity:.9}
+.rv-sin-dett{margin:4px 0 0 2px}
+.rv-sin-dett summary{cursor:pointer;font-size:10.5px;font-weight:800;color:var(--lav);letter-spacing:.04em}
+.rv-sin-ese{display:flex;justify-content:space-between;gap:12px;font-size:11.5px;color:var(--muted);padding:3px 0 3px 12px}
+.rv-sin-ese b{color:var(--testo);font-weight:800;white-space:nowrap}
 .rv-kpi,.sp-kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
 .rv-k,.sp-k{background:var(--surface);border:1px solid var(--linea);border-radius:13px;padding:11px 13px}
 .rv-k>span,.sp-k>span{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.11em;color:var(--fioco);font-weight:800;margin-bottom:5px}
@@ -11602,7 +11614,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b1.73-passo93-volume-tabella"></script>
+<script src="../app-config-b.js?v=b1.74-passo94-ciambella-sinergie"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -11905,11 +11917,11 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b1.73-passo93-volume-tabella"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b1.73-passo93-volume-tabella"></script>
-<script type="module" src="./app-v31.js?v=b1.73-passo93-volume-tabella"></script>
-<script type="module" src="./diva-pc.js?v=b1.73-passo93-volume-tabella"></script>
-<script type="module" src="./importa-storico-a.js?v=b1.73-passo93-volume-tabella"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b1.74-passo94-ciambella-sinergie"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b1.74-passo94-ciambella-sinergie"></script>
+<script type="module" src="./app-v31.js?v=b1.74-passo94-ciambella-sinergie"></script>
+<script type="module" src="./diva-pc.js?v=b1.74-passo94-ciambella-sinergie"></script>
+<script type="module" src="./importa-storico-a.js?v=b1.74-passo94-ciambella-sinergie"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i
