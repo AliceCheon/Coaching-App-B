@@ -72,10 +72,18 @@ export function leggiDettagli(dato) {
   const ore = Number(d.oreSonno);
   const lim = d.limitazioni && typeof d.limitazioni === "object" ? d.limitazioni : null;
   const q = d.questionario && typeof d.questionario === "object" ? d.questionario : null;
+  /* Passo 91 — la pesata del telefono: `dettagli.peso = {data, kg, nota}`.
+   * Il PC la legge da qui; un kg illeggibile resta null, non zero. */
+  const pes = d.peso && typeof d.peso === "object" ? d.peso : null;
+  const kgPeso = pes ? Number(pes.kg) : NaN;
+  const dataPeso = pes ? String(pes.data || "") : "";
   return {
     esiste: true,
     sonno: Number.isInteger(sonno) && sonno >= 1 && sonno <= 5 ? sonno : null,
     oreSonno: Number.isFinite(ore) && ore > 0 && ore <= 24 ? ore : null,
+    peso: pes && Number.isFinite(kgPeso) && kgPeso >= 30 && kgPeso <= 250
+      ? { kg: Math.round(kgPeso * 10) / 10, nota: String(pes.nota || ""), data: /^\d{4}-\d{2}-\d{2}$/.test(dataPeso) ? dataPeso : null }
+      : null,
     limitazioni: lim
       ? {
           distretti: Array.isArray(lim.distretti) ? lim.distretti.map(String) : [],

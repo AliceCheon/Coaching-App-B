@@ -311,6 +311,10 @@ import "./prescrizione.js";
  * chiamano salvaDettagli (qui sopra); nessuna scrittura nel modulo. */
 import "./checkin-dettagli.js";
 
+/* Passo 91 — la pesata: stesso documento del giorno (`dettagli.peso`), stessa
+ * sessione; il conto del delta e la memoria locale stanno nel modulo. */
+import "./peso.js";
+
 /* Passo 73 — la seduta salvata dal telefono (seduteTelefono/{uid}/sedute): stesso
  * modulo, stessa sessione, nessun secondo accesso. */
 import "./sedute.js";

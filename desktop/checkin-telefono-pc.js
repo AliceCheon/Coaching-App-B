@@ -671,6 +671,7 @@ export async function agganciaQuestionari(opz) {
     try { pittaFineBlocco(doc, esito.elenco); } catch (e) { /* la pagina resta com'è */ }
     try { pittaStoricoCheckin(doc, esito.elenco); } catch (e) { /* la pagina resta com'è */ }
     try { pittaNutrizione(doc, esito.elenco); } catch (e) { /* la pagina resta com'è */ }
+    try { pittaPesoTelefono(doc, esito.elenco, win); } catch (e) { /* la pagina resta com'è */ }
   }
   if (esito.stato === "letto") {
     riga.textContent = "Check-in dal telefono: letto · " + etichettaQuando(esito.checkin.quando, adesso());
@@ -683,8 +684,46 @@ export async function agganciaQuestionari(opz) {
   return esito;
 }
 
+/* Passo 91 — Monitor peso legge anche le pesate del telefono.
+ *
+ * Le pesate del telefono arrivano dallo stesso documento del giorno
+ * (`checkins/{AAAA-MM-GG}`, `dettagli.peso`). Qui si uniscono a quelle della
+ * scheda della coach: a parità di giorno vince quella del telefono, e la
+ * pagina si ridipinge con il suo pittore (`BDPESO_PITTA`). Se non c'è nessuna
+ * pesata, lo stato resta quello di prima e la pagina dice perché è vuota. */
+function pesateTelefono(elenco) {
+  const fuori = [];
+  (elenco || []).forEach((d) => {
+    const dato = (d && d.dato) || d || {};
+    const p = dato.dettagli && dato.dettagli.peso;
+    if (!p) return;
+    const kg = Number(p.kg);
+    const data = String(p.data || dato.data || dato.giorno || (d && d.id) || "");
+    if (!Number.isFinite(kg) || kg < 30 || kg > 250 || !/^\d{4}-\d{2}-\d{2}$/.test(data)) return;
+    fuori.push({ data, kg: Math.round(kg * 10) / 10, fonte: "telefono" });
+  });
+  return fuori;
+}
+
+export function pittaPesoTelefono(doc, elenco, finestra) {
+  const win = finestra || (typeof window !== "undefined" ? window : null);
+  const P = win && win.BDPesoB;
+  if (!doc || !P || typeof P.leggiPeso !== "function") return { pittato: false };
+  const telefono = pesateTelefono(elenco);
+  const perData = {};
+  (Array.isArray(P.PESATE_SCHEDA) ? P.PESATE_SCHEDA : []).forEach((x) => {
+    if (x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.data))) perData[x.data] = x;
+  });
+  telefono.forEach((x) => { perData[x.data] = x; });
+  const pesate = Object.keys(perData).sort().map((k) => perData[k]);
+  const stato = P.leggiPeso({ pesate });
+  const profilo = win.__BDPESO_ULTIMO && win.__BDPESO_ULTIMO.profilo ? win.__BDPESO_ULTIMO.profilo : null;
+  if (typeof win.BDPESO_PITTA === "function") win.BDPESO_PITTA(stato, profilo);
+  return { pittato: true, telefono: telefono.length, pesate: pesate.length, stato: stato.stato };
+}
+
 if (typeof document !== "undefined" && typeof window !== "undefined") {
-  window.BD_CHECKIN_PC = { avvia, agganciaQuestionari, pittaFineBlocco, pittaStoricoCheckin, pittaNutrizione, leggiDalTelefono, pittaDaCheckin, dettagliDi, appDiB };
+  window.BD_CHECKIN_PC = { avvia, agganciaQuestionari, pittaFineBlocco, pittaStoricoCheckin, pittaNutrizione, pittaPesoTelefono, leggiDalTelefono, pittaDaCheckin, dettagliDi, appDiB, pesateTelefono };
   if (document.querySelector("#st-telefono-campo")) avvia({ entro: 10000 }).catch(() => {});
   /* Le pagine «Questionari atleta» e «Salute e recupero» non hanno il campo del
    * codice, ma hanno la riga da riempire: si agganciano da sole, sempre. Prima

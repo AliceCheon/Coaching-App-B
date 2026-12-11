@@ -96,6 +96,10 @@ h1.t{font-size:13px;font-weight:700;color:var(--muted);text-align:center;max-wid
 .phases{display:flex;gap:3px}.phases i{flex:1;height:8px;border-radius:4px;background:var(--chip);border:1px solid var(--line)}
 .phases i.on{background:linear-gradient(90deg,#ff4fa3,#a855f7);border:0}
 .note{font-size:10px;color:var(--muted);line-height:1.5;background:#c9a7ff12;border-left:2px solid var(--lav);padding:9px 10px;border-radius:0 9px 9px 0}
+/* Passo 91 — il delta della pesata: verde verso l'obiettivo, rosa dall'altra
+   parte, neutro quando l'obiettivo non è dichiarato. */
+.sub.peso-bene{color:var(--green)}
+.sub.peso-fuori{color:var(--pink2)}
 .foot{text-align:center;color:var(--dim);font-size:9.5px}
 
 /* ===== workout ===== */
@@ -411,7 +415,7 @@ body{min-height:0;padding:0;display:block;overflow:hidden}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="./telefono.js?v=b1.70-passo90-senza-hrv"></script>
-<script type="module" src="./sync.js?v=b1.70-passo90-senza-hrv"></script>
+<script src="./telefono.js?v=b1.71-passo91-peso-percentuale"></script>
+<script type="module" src="./sync.js?v=b1.71-passo91-peso-percentuale"></script>
 </body>
 </html>

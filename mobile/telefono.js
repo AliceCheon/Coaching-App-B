@@ -28,7 +28,7 @@ const DATI = {
   motivoLettura: null,
 
   /* chi sei — Dashboard in alto e «I miei dati» */
-  atleta: { nome: "Alice", sesso: "Donna", eta: 31, altezza_cm: 170, peso_kg: 63.9 },
+  atleta: { nome: "Alice", sesso: "Donna", eta: 31, altezza_cm: 170, peso_kg: 63.9, obiettivo: null },
 
   /* la data scritta nella Dashboard (esempio del mockup: 31 ottobre) */
   oggi: { riga: "Sabato 31 ott" },
@@ -486,8 +486,8 @@ const corpo = () => `
 ${corpoTab(0)}
 <div class="greet"><h1 style="font-size:24px">Corpo</h1>${SYNC}</div>
 ${strip("idle", "Il peso è solo un numero, io guardo il trend 💜")}
-<div class="card"><div class="g2"><div class="fld"><label>Data</label><input type="date" id="pesoData" class="in" max="2026-12-01" aria-label="Data della pesata"></div><div class="fld"><label>Peso (kg)</label><input type="text" inputmode="decimal" class="in" id="pesoVal" placeholder="es. 63,5" aria-label="Peso di oggi in kg"></div></div><div class="fld"><label>Note (opzionale)</label><input type="text" class="in" id="pesoNota" placeholder="es. dopo pranzo, a digiuno…" aria-label="Nota della pesata"></div><button class="btn" data-salva="peso">Registra peso</button></div>
-<div class="card"><div class="ch"><h3>Trend (ultimi 30 giorni)</h3><span class="pill ok">${DATI.peso && DATI.peso.reale ? DATI.peso.media7 + " kg di media" : "—"}</span></div>${DATI.peso && DATI.peso.reale ? graficoPeso("C") : VUOTO((DATI.motivi || {}).peso)}</div>
+<div class="card"><div class="g2"><div class="fld"><label>Data</label><input type="date" id="pesoData" class="in" max="2026-12-01" aria-label="Data della pesata"></div><div class="fld"><label>Peso (kg)</label><input type="text" inputmode="decimal" class="in" id="pesoVal" placeholder="es. 63,5" aria-label="Peso di oggi in kg"></div></div><div class="fld"><label>Note (opzionale)</label><input type="text" class="in" id="pesoNota" placeholder="es. dopo pranzo, a digiuno…" aria-label="Nota della pesata"></div><button class="btn" data-peso-salva>Registra peso</button><div class="sub" data-peso-delta role="status" aria-live="polite"></div></div>
+<div class="card"><div class="ch"><h3>Trend (ultimi 30 giorni)</h3><span class="pill ok">${DATI.peso && DATI.peso.reale ? DATI.peso.media7 + " kg di media" : "—"}</span></div>${DATI.peso && DATI.peso.reale ? graficoPeso("C") : VUOTO((DATI.motivi || {}).peso)}<div class="sub" data-peso-periodo>${testoPeriodo((DATI.peso || {}).giorni)}</div></div>
 <div class="hd">● Storico</div>
 <div class="card">${DATI.peso.storico.map((h) => `<div class="hist"><div>${h.data}<small>${h.nota}</small></div><b>${h.kg} kg</b></div>`).join("")}</div>`;
 
@@ -709,6 +709,7 @@ function applicaNumeri(n) {
     if (at.sesso) DATI.atleta.sesso = at.sesso;
     if (at.eta != null) DATI.atleta.eta = at.eta;
     if (at.altezza_cm != null) DATI.atleta.altezza_cm = at.altezza_cm;
+    if (at.obiettivo) DATI.atleta.obiettivo = at.obiettivo;
   }
   const r = n.recupero;
   DATI.recupero = r ? {
@@ -741,10 +742,13 @@ function applicaNumeri(n) {
       attuale: ultimo.kg,
       media7: media,
       trend: p.giorni.map((x) => x.kg),
-      storico: p.giorni.slice(-5).reverse().map((x) => ({ data: breve(x.data), nota: "", kg: x.kg }))
+      /* Passo 91 — i giorni veri servono al riepilogo del Trend (variazione
+       * rispetto alla prima pesata del periodo) e alla pesata precedente. */
+      giorni: p.giorni.map((x) => ({ data: String(x.data), kg: x.kg })),
+      storico: p.giorni.slice(-5).reverse().map((x) => ({ data: breve(x.data), iso: String(x.data), nota: "", kg: x.kg }))
     };
   } else {
-    DATI.peso = { reale: false, attuale: at && at.peso_kg != null ? at.peso_kg : null, media7: "—", trend: [], storico: [] };
+    DATI.peso = { reale: false, attuale: at && at.peso_kg != null ? at.peso_kg : null, media7: "—", trend: [], giorni: [], storico: [] };
   }
   if (n.passi && Array.isArray(n.passi.giorni) && n.passi.giorni.length) {
     DATI.passi = {
@@ -981,6 +985,69 @@ function salvaFinto(cosa) {
   toast("💾 " + cosa + ": nella copia del mockup resta qui. Il collegamento ai dati veri è il passo dopo.");
 }
 
+/* Passo 91 — la pesata: salvataggio vero e conto rispetto alla precedente.
+ * Il modulo `mobile/peso.js` legge la schermata, scrive `dettagli.peso` nello
+ * stesso documento del giorno che il PC già legge, e torna il testo del delta. */
+function testoPeriodo(giorni) {
+  const M = window.BD_PESO;
+  if (!M || typeof M.testoPeriodo !== "function") return "";
+  try { return M.testoPeriodo(giorni) || ""; } catch (e) { return ""; }
+}
+
+function applicaPesoSalvato(esito) {
+  const p = DATI.peso && typeof DATI.peso === "object" ? DATI.peso : {};
+  const trend = Array.isArray(p.trend) ? p.trend.slice() : [];
+  const giorni = Array.isArray(p.giorni) ? p.giorni.slice() : [];
+  const iGiorno = giorni.findIndex((x) => x && x.data === esito.giorno);
+  if (iGiorno === -1) {
+    trend.push(esito.kg);
+    giorni.push({ data: esito.giorno, kg: esito.kg });
+  } else {
+    giorni[iGiorno] = { data: esito.giorno, kg: esito.kg };
+    trend[trend.length - 1] = esito.kg;
+  }
+  const sette = trend.slice(-7);
+  const media = sette.length ? Math.round((sette.reduce((s, x) => s + x, 0) / sette.length) * 10) / 10 : "—";
+  const storici = Array.isArray(p.storico) ? p.storico : [];
+  const vecchi = storici.filter((h) => (h.iso || "") !== esito.giorno && h.data !== breve(esito.giorno));
+  DATI.peso = {
+    reale: true,
+    attuale: esito.kg,
+    media7: typeof media === "number" ? media.toFixed(1).replace(".", ",") : media,
+    trend,
+    giorni,
+    storico: [{ data: breve(esito.giorno), iso: esito.giorno, nota: esito.nota || "", kg: esito.kg }].concat(vecchi).slice(0, 5)
+  };
+}
+
+function salvaPesoVera(tasto) {
+  const nodo = document.querySelector("[data-peso-delta]");
+  const M = window.BD_PESO;
+  if (!M || typeof M.salva !== "function") {
+    if (nodo) nodo.textContent = "Peso non collegato: riapri la pagina e riprova.";
+    return;
+  }
+  if (tasto) tasto.disabled = true;
+  if (nodo) { nodo.className = "sub"; nodo.textContent = "Sto salvando…"; }
+  M.salva({ documento: document, peso: DATI.peso, atleta: DATI.atleta }).then((esito) => {
+    if (!esito.ok) {
+      if (tasto) tasto.disabled = false;
+      if (nodo) { nodo.className = "sub"; nodo.textContent = "Non salvato: " + esito.motivo; }
+      return;
+    }
+    applicaPesoSalvato(esito);
+    vai("corpo");
+    const dopo = document.querySelector("[data-peso-delta]");
+    if (dopo) {
+      dopo.className = "sub" + (esito.colore ? " peso-" + esito.colore : "");
+      dopo.textContent = "✓ Pesata del " + breve(esito.giorno) + " salvata · " + esito.testo;
+    }
+  }).catch((e) => {
+    if (tasto) tasto.disabled = false;
+    if (nodo) { nodo.className = "sub"; nodo.textContent = "Non salvato: " + ((e && e.message) || "errore sconosciuto"); }
+  });
+}
+
 /* --- passo 73: la seduta si salva davvero. Il modulo delle sedute scrive nel
  * cloud con la sessione di sync.js; se non c'è (le prove del solo mockup), il
  * tasto resta quello di prima. Dopo un esito ok si va dove portava il tasto. */
@@ -1101,6 +1168,9 @@ function tocco(e) {
     else toast("Dettagli non collegati: riapri la pagina");
     return;
   }
+
+  const pesoTasto = t.closest("[data-peso-salva]");
+  if (pesoTasto) { salvaPesoVera(pesoTasto); return; }
 
   const salva = t.closest("[data-salva]");
   if (salva) { salvaFinto(salva.dataset.salva); return; }

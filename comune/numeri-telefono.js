@@ -357,7 +357,10 @@ export function componiNumeri(fonti) {
         sesso: pulito(a.sesso) || null,
         eta: eta,
         altezza_cm: altezza,
-        peso_kg: peso
+        peso_kg: peso,
+        /* Passo 91 — se il profilo dichiara l'obiettivo, il telefono colora il
+         * delta della pesata; se manca resta neutro. */
+        obiettivo: pulito(a.obiettivo) || null
       };
       delete motivi.atleta;
     }
