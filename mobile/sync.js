@@ -153,6 +153,26 @@ export async function salvaDettagli(opz) {
   return { giorno, campi: Object.keys(campi) };
 }
 
+/* Passo 94 — il cestino dello storico toglie DAVVERO il campo dal documento
+ * del giorno: `dettagli.peso` o `dettagli.circonferenze`. È una cancellazione
+ * di campo con merge, non un documento svuotato: gli altri dettagli del giorno
+ * (sonno, questionario, limitazioni…) restano dove sono. Se la scrittura
+ * fallisce, chi chiama lo dice e la riga resta. */
+export async function cancellaDettaglio(opz) {
+  const o = opz || {};
+  const giorno = String(o.giorno || "");
+  const campo = String(o.campo || "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(giorno)) throw new Error("giorno non valido");
+  if (campo !== "peso" && campo !== "circonferenze") throw new Error("campo non cancellabile: " + (campo || "vuoto"));
+  if (!o.db || !o.uid) throw new Error("connessione al cloud non pronta");
+  const FV = o.sdk && o.sdk.firestore && o.sdk.firestore.FieldValue;
+  if (!FV || typeof FV.delete !== "function") throw new Error("il cloud non sa cancellare: riapri la pagina");
+  const riga = {};
+  riga["dettagli." + campo] = FV.delete();
+  await o.db.collection(COLLEZIONE).doc(giorno).set(riga, { merge: true });
+  return { giorno, campo };
+}
+
 /* La colla della schermata: un controllore per la card del check-in di oggi. */
 export function creaCheckin(opz) {
   const o = opz || {};
@@ -295,7 +315,7 @@ export function aggiorna() {
 }
 
 if (typeof globalThis !== "undefined") {
-  globalThis.BD_SYNC = { monta, invia, aggiorna, collega, salvaCheckin, salvaDettagli, giornoLocale, valoriDaSchermo, completo };
+  globalThis.BD_SYNC = { monta, invia, aggiorna, collega, salvaCheckin, salvaDettagli, cancellaDettaglio, giornoLocale, valoriDaSchermo, completo };
   /* auto-aggancio: il modulo gira dopo il primo disegno della schermata,
    * quindi la card del check-in va presa qui la prima volta. */
   if (globalThis.document && globalThis.document.querySelector("[data-checkin-salva]")) {
@@ -314,6 +334,11 @@ import "./checkin-dettagli.js";
 /* Passo 91 — la pesata: stesso documento del giorno (`dettagli.peso`), stessa
  * sessione; il conto del delta e la memoria locale stanno nel modulo. */
 import "./peso.js";
+
+/* Passo 94 — lo storico di peso e circonferenze: legge i documenti del giorno
+ * (una sessione sola, quella di questo modulo), salva le circonferenze e
+ * cancella davvero il campo scelto. */
+import "./storico-misure.js";
 
 /* Passo 73 — la seduta salvata dal telefono (seduteTelefono/{uid}/sedute): stesso
  * modulo, stessa sessione, nessun secondo accesso. */

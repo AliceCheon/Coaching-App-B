@@ -211,8 +211,8 @@ ${cartaCiclo()}
 <div class="metrics"><div class="metric"><label>Peso attuale</label><b style="color:var(--lav)">${p.attuale == null ? "—" : p.attuale + " kg"}</b></div><div class="metric"><label>🏋 Allenamenti</label><b>0<em> / 4</em></b></div><div class="metric"><label>Kcal target</label><b>${m ? m.kcal : "—"}</b></div><div class="metric"><label>Settimana</label><b>${al.settimana} / ${al.settimane}</b></div></div>
 ${cartaTrend()}
 ${cartaMacro()}
-<div class="card"><div class="ch"><h3>🚶 Passi giornalieri</h3><span class="pill">${DATI.passi && DATI.passi.reale ? "Media " + DATI.passi.media : "—"}</span></div><div class="f2"><input type="date" id="passiData" class="in" style="flex:2" max="2026-12-01" aria-label="Data dei passi"><input type="text" inputmode="numeric" class="in" id="passiVal" style="flex:1.2" placeholder="Passi" aria-label="Passi del giorno"><button type="button" class="in" style="flex:0 0 44px;background:linear-gradient(135deg,#FF4FA3,#A855F7);color:#190c1c;justify-content:center;cursor:pointer;font-family:inherit" data-salva="passi" aria-label="Salva passi di oggi">💾</button></div>${DATI.passi && DATI.passi.reale ? graficoPassi() : VUOTO((DATI.motivi || {}).passi)}</div>
-<div class="card"><h3 style="font-size:16px">😴 Sonno &amp; Recupero</h3><div class="sub">Tutto facoltativo: se sincronizzi il sonno dallo smartwatch arriva da solo.</div><div class="f2"><div><div class="sub" style="margin-bottom:4px;font-weight:700">Data</div><input type="date" id="sonnoData" class="in" max="2026-12-01" aria-label="Data del sonno"></div><div><div class="sub" style="margin-bottom:4px;font-weight:700">Ore sonno</div><input type="text" inputmode="decimal" class="in" id="sonnoOre" placeholder="es. 7,5" aria-label="Ore di sonno di oggi"></div></div><div class="q5" id="sonnoVolti" data-scelta><div data-sonno="1"><span>😫</span>Pessima</div><div data-sonno="2"><span>😔</span>Scarsa</div><div data-sonno="3"><span>😐</span>OK</div><div data-sonno="4"><span>😊</span>Buona</div><div data-sonno="5"><span>😴</span>Ottima</div></div><button class="btn" data-dettagli="sonno">💾 Salva</button><div class="sub" data-dettagli-stato="sonno" role="status"></div></div>
+<div class="card"><div class="ch"><h3>🚶 Passi giornalieri</h3><span class="pill">${DATI.passi && DATI.passi.reale ? "Media " + DATI.passi.media : "—"}</span></div><div class="f2"><input type="date" id="passiData" class="in" style="flex:2" aria-label="Data dei passi"><input type="text" inputmode="numeric" class="in" id="passiVal" style="flex:1.2" placeholder="Passi" aria-label="Passi del giorno"><button type="button" class="in" style="flex:0 0 44px;background:linear-gradient(135deg,#FF4FA3,#A855F7);color:#190c1c;justify-content:center;cursor:pointer;font-family:inherit" data-salva="passi" aria-label="Salva passi di oggi">💾</button></div>${DATI.passi && DATI.passi.reale ? graficoPassi() : VUOTO((DATI.motivi || {}).passi)}</div>
+<div class="card"><h3 style="font-size:16px">😴 Sonno &amp; Recupero</h3><div class="sub">Tutto facoltativo: se sincronizzi il sonno dallo smartwatch arriva da solo.</div><div class="f2"><div><div class="sub" style="margin-bottom:4px;font-weight:700">Data</div><input type="date" id="sonnoData" class="in" aria-label="Data del sonno"></div><div><div class="sub" style="margin-bottom:4px;font-weight:700">Ore sonno</div><input type="text" inputmode="decimal" class="in" id="sonnoOre" placeholder="es. 7,5" aria-label="Ore di sonno di oggi"></div></div><div class="q5" id="sonnoVolti" data-scelta><div data-sonno="1"><span>😫</span>Pessima</div><div data-sonno="2"><span>😔</span>Scarsa</div><div data-sonno="3"><span>😐</span>OK</div><div data-sonno="4"><span>😊</span>Buona</div><div data-sonno="5"><span>😴</span>Ottima</div></div><button class="btn" data-dettagli="sonno">💾 Salva</button><div class="sub" data-dettagli-stato="sonno" role="status"></div></div>
 <div class="foot">I dati non compilati restano «non registrati».</div>`;
 }
 
@@ -486,24 +486,26 @@ const corpo = () => `
 ${corpoTab(0)}
 <div class="greet"><h1 style="font-size:24px">Corpo</h1>${SYNC}</div>
 ${strip("idle", "Il peso è solo un numero, io guardo il trend 💜")}
-<div class="card"><div class="g2"><div class="fld"><label>Data</label><input type="date" id="pesoData" class="in" max="2026-12-01" aria-label="Data della pesata"></div><div class="fld"><label>Peso (kg)</label><input type="text" inputmode="decimal" class="in" id="pesoVal" placeholder="es. 63,5" aria-label="Peso di oggi in kg"></div></div><div class="fld"><label>Note (opzionale)</label><input type="text" class="in" id="pesoNota" placeholder="es. dopo pranzo, a digiuno…" aria-label="Nota della pesata"></div><button class="btn" data-peso-salva>Registra peso</button><div class="sub" data-peso-delta role="status" aria-live="polite"></div></div>
-<div class="card"><div class="ch"><h3>Trend (ultimi 30 giorni)</h3><span class="pill ok">${DATI.peso && DATI.peso.reale ? DATI.peso.media7 + " kg di media" : "—"}</span></div>${DATI.peso && DATI.peso.reale ? graficoPeso("C") : VUOTO((DATI.motivi || {}).peso)}<div class="sub" data-peso-periodo>${testoPeriodo((DATI.peso || {}).giorni)}</div></div>
-<div class="hd">● Storico</div>
-<div class="card">${DATI.peso.storico.map((h) => `<div class="hist"><div>${h.data}<small>${h.nota}</small></div><b>${h.kg} kg</b></div>`).join("")}</div>`;
+<div class="card"><div class="g2"><div class="fld"><label>Data</label><input type="date" id="pesoData" class="in" aria-label="Data della pesata"></div><div class="fld"><label>Peso (kg)</label><input type="text" inputmode="decimal" class="in" id="pesoVal" placeholder="es. 63,5" aria-label="Peso di oggi in kg"></div></div><div class="fld"><label>Note (opzionale)</label><input type="text" class="in" id="pesoNota" placeholder="es. dopo pranzo, a digiuno…" aria-label="Nota della pesata"></div><button class="btn" data-peso-salva>Registra peso</button><div class="sub" data-peso-delta role="status" aria-live="polite"></div></div>
+<div class="card"><div class="ch"><h3>Trend delle pesate</h3><span class="pill ok">${DATI.peso && DATI.peso.reale ? DATI.peso.media7 + " kg di media" : "—"}</span></div>${DATI.peso && DATI.peso.reale ? graficoPeso("C") : VUOTO((DATI.motivi || {}).peso)}<div class="sub" data-peso-periodo>${testoPeriodo((DATI.peso || {}).giorni)}</div></div>
+<div class="hd">● Storico · tutte le pesate</div>
+<div class="card" data-storico-peso>${storicoPesoHTML()}</div>`;
 
 const circonferenze = () => `
 ${corpoTab(1)}
 <div class="greet"><h1 style="font-size:24px">Corpo</h1>${SYNC}</div>
 <div class="seg" data-scelta><div class="on" data-vai="circonferenze">Circonferenze</div><div data-vai="pliche">Pliche</div></div>
-<div class="card"><div class="fld"><label>Data</label><input type="date" id="circData" class="in" max="2026-12-01" aria-label="Data delle circonferenze"></div>
+<div class="card"><div class="fld"><label>Data</label><input type="date" id="circData" class="in" aria-label="Data delle circonferenze"></div>
  <div class="g2">${[["collo", "🧣 Collo"], ["spalle", "🤷 Spalle"], ["torace", "🫁 Torace"], ["braccio_rilassato", "💪 Braccio rilassato"], ["braccio_contratto", "💪 Braccio contratto"], ["avambraccio", "🦾 Avambraccio"], ["polso", "⌚ Polso"], ["vita", "📏 Vita"], ["fianchi", "📐 Fianchi"], ["glutei", "🍑 Glutei"], ["coscia", "🦵 Coscia"], ["radice_coscia_dx", "🦵 Radice coscia DX"], ["radice_coscia_sx", "🦵 Radice coscia SX"], ["caviglia", "🦶 Caviglia"], ["polpaccio", "🦵 Polpaccio"]].map((r) => `<div class="fld"><label>${r[1]} (cm)</label><input type="text" inputmode="decimal" class="in" data-cm="${r[0]}" placeholder="cm" aria-label="${r[1]}"></div>`).join("")}</div>
- <button class="btn" data-salva="circonferenze">Salva circonferenze</button></div>`;
+ <button class="btn" data-salva="circonferenze">Salva circonferenze</button><div class="sub" data-circ-stato role="status" aria-live="polite"></div></div>
+<div class="hd">● Storico misure</div>
+<div class="card" data-storico-circ>${storicoCircHTML()}</div>`;
 
 const pliche = () => `
 ${corpoTab(2)}
 <div class="greet"><h1 style="font-size:24px">Corpo</h1>${SYNC}</div>
 <div class="seg" data-scelta><div data-vai="circonferenze">Circonferenze</div><div class="on" data-vai="pliche">Pliche</div></div>
-<div class="card"><div class="fld"><label>Data</label><input type="date" id="plicheData" class="in" max="2026-12-01" aria-label="Data delle pliche"></div><div class="sub">Misure in mm: tre rilevazioni per plica, le fai tu.</div>
+<div class="card"><div class="fld"><label>Data</label><input type="date" id="plicheData" class="in" aria-label="Data delle pliche"></div><div class="sub">Misure in mm: tre rilevazioni per plica, le fai tu.</div>
  <div class="ph h"><span style="text-align:left">Plica</span><span>1ª</span><span>2ª</span><span>3ª</span></div>
  ${[["tricipite", "Tricipite"], ["sottoscapolare", "Sottoscapolare"], ["pettorale", "Pettorale"], ["ascellare", "Ascellare"], ["soprailiaca", "Soprailiaca"], ["addome", "Addome"], ["coscia", "Coscia"]].map((n) => `<div class="ph"><b>${n[1]}</b>${["r1", "r2", "r3"].map((r) => `<input type="text" inputmode="decimal" class="in" data-pl="${n[0]}" data-r="${r}" placeholder="mm" aria-label="${n[1]} ${r}">`).join("")}</div>`).join("")}
  <button class="btn" data-salva="pliche">Salva pliche</button></div>`;
@@ -568,7 +570,7 @@ ${strip("worried", "Dimmi cosa va risparmiato: ne tengo conto nelle schede.")}
 const questionario = () => `
 <div class="greet"><div><div class="eyebrow">Altro</div><h1 style="font-size:22px">Questionario settimanale</h1></div></div>
 <div class="warnb"><span>⚠️</span><div>È ora di compilare il questionario!<div class="sub" style="margin-top:2px">Ultimo compilato: 2026-05-25</div></div></div>
-<div class="fld"><label>Data</label><input type="date" id="qsData" class="in" max="2026-12-01" aria-label="Data del questionario"></div>
+<div class="fld"><label>Data</label><input type="date" id="qsData" class="in" aria-label="Data del questionario"></div>
 <div class="card"><h3>Domande aperte</h3>${["Q1. Muscoli più affaticati", "Q2. Muscoli recuperati meglio", "Q3. Esercizi con migliori progressioni", "Q4. Esercizi con peggiori progressioni", "Q5. Seduta più pesante"].map((q, i) => `<div class="fld"><label>${q}</label><textarea class="ta2" id="qsAperta${i + 1}" placeholder="Scrivi qui…"></textarea></div>`).join("")}</div>
 <div class="card" data-qs="affaticamento_stress"><div class="ch"><h3>Affaticamento &amp; Stress</h3><span class="pill warn" id="media-affaticamento_stress">Media: —</span></div>${[["q9", "Q9. Affaticamento dal programma (1-10)"], ["q10", "Q10. Affaticamento vita generale (1-10)"], ["q11", "Q11. Livello stress oggi (1-10)"], ["q12", "Q12. Stress medio ultime 4-6 sett. (1-10)"]].map(([k, t]) => `<div class="srow"><div class="t">${t}</div><div class="sig fless" data-q="${k}" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button type="button">${n}</button>`).join("")}</div></div>`).join("")}</div>
 <div class="card" data-qs="benessere_performance"><div class="ch"><h3>Benessere &amp; Performance</h3><span class="pill warn" id="media-benessere_performance">Media: —</span></div>${[["q13", "Q13. Qualità sonno (1-10)"], ["q14", "Q14. Andamento nutrizione (1-10)"], ["q15", "Q15. Andamento allenamento (1-10)"], ["q16", "Q16. Motivazione (1-10)"]].map(([k, t]) => `<div class="srow"><div class="t">${t}</div><div class="sig fless" data-q="${k}" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button type="button">${n}</button>`).join("")}</div></div>`).join("")}</div>
@@ -682,8 +684,8 @@ function rigaAggiornato() {
 }
 function cartaTrend() {
   const p = DATI.peso || {};
-  if (!p.reale) return '<div class="hd"><span>● Trend peso · 30 giorni</span></div>' + manca((DATI.motivi || {}).peso);
-  return '<div class="hd"><span>● Trend peso · 30 giorni</span><span style="text-transform:none;letter-spacing:0;color:var(--lav)">Ultimo: ' + p.attuale + ' kg</span></div><div class="card">' + graficoPeso("D") + "</div>";
+  if (!p.reale) return '<div class="hd"><span>● Trend peso · tutte le pesate</span></div>' + manca((DATI.motivi || {}).peso);
+  return '<div class="hd"><span>● Trend peso · tutte le pesate</span><span style="text-transform:none;letter-spacing:0;color:var(--lav)">Ultimo: ' + p.attuale + ' kg</span></div><div class="card">' + graficoPeso("D") + "</div>";
 }
 function cartaMacro() {
   const m = DATI.macro;
@@ -883,6 +885,7 @@ function vai(id, conStoria = true) {
   riempiDate();
   agganciaSync();
   agganciaSchede();
+  if (vista === "corpo" || vista === "circonferenze") attendiStorico();
   if (vista === "workout") caricaSchede();
   /* La card della settimana arriva dal modulo che si carica con sync.js: se non
    * è ancora pronto si aspetta (max 4 s), invece di perdere il montaggio. */
@@ -994,30 +997,156 @@ function testoPeriodo(giorni) {
   try { return M.testoPeriodo(giorni) || ""; } catch (e) { return ""; }
 }
 
-function applicaPesoSalvato(esito) {
-  const p = DATI.peso && typeof DATI.peso === "object" ? DATI.peso : {};
-  const trend = Array.isArray(p.trend) ? p.trend.slice() : [];
-  const giorni = Array.isArray(p.giorni) ? p.giorni.slice() : [];
-  const iGiorno = giorni.findIndex((x) => x && x.data === esito.giorno);
-  if (iGiorno === -1) {
-    trend.push(esito.kg);
-    giorni.push({ data: esito.giorno, kg: esito.kg });
-  } else {
-    giorni[iGiorno] = { data: esito.giorno, kg: esito.kg };
-    trend[trend.length - 1] = esito.kg;
+/* Passo 94 — lo storico del peso e delle misure. La lista ordinata (dalla
+ * pesata più recente in giù) viene dal modulo `mobile/storico-misure.js`:
+ * quello che è nei documenti del giorno, quello salvato su questo telefono e,
+ * per il peso, quello che il PC pubblica. Una pesata con data vecchia si
+ * inserisce al suo posto, non in cima. */
+function storicoPesoHTML() {
+  const S = window.BD_STORICO;
+  if (!S || typeof S.istantanea !== "function") return '<div class="sub">Carico lo storico…</div>';
+  return S.righePeso(S.istantanea(window, DATI.peso).peso);
+}
+
+function storicoCircHTML() {
+  const S = window.BD_STORICO;
+  if (!S || typeof S.istantanea !== "function") return '<div class="sub">Carico lo storico…</div>';
+  return S.righeCirconferenze(S.istantanea(window, DATI.peso).circonferenze);
+}
+
+function disegnaStorico() {
+  const S = window.BD_STORICO;
+  if (!S) return;
+  const s = S.istantanea(window, DATI.peso);
+  const peso = document.querySelector("[data-storico-peso]");
+  if (peso) peso.innerHTML = S.righePeso(s.peso);
+  const circ = document.querySelector("[data-storico-circ]");
+  if (circ) circ.innerHTML = S.righeCirconferenze(s.circonferenze);
+}
+
+/* Il grafico legge DATI.peso: qui lo si ricostruisce da TUTTE le pesate vere,
+ * in ordine crescente. Senza pesate non si disegna una linea inventata:
+ * `reale` resta false. */
+function trendDaElenco(elenco) {
+  return (Array.isArray(elenco) ? elenco : [])
+    .slice()
+    .sort((a, b) => (a.giorno < b.giorno ? -1 : a.giorno > b.giorno ? 1 : 0))
+    .map((r) => ({ data: r.giorno, kg: r.kg }));
+}
+
+function firmaPeso(elenco) {
+  return (Array.isArray(elenco) ? elenco : []).map((x) => (x.giorno || x.data) + ":" + x.kg).join("|");
+}
+
+function applicaStoricoPeso(elenco) {
+  const trend = trendDaElenco(elenco);
+  if (!trend.length) {
+    DATI.peso = { reale: false, attuale: null, media7: "—", trend: [], giorni: [], storico: [] };
+    return;
   }
   const sette = trend.slice(-7);
-  const media = sette.length ? Math.round((sette.reduce((s, x) => s + x, 0) / sette.length) * 10) / 10 : "—";
-  const storici = Array.isArray(p.storico) ? p.storico : [];
-  const vecchi = storici.filter((h) => (h.iso || "") !== esito.giorno && h.data !== breve(esito.giorno));
+  const media = Math.round((sette.reduce((s, x) => s + x.kg, 0) / sette.length) * 10) / 10;
+  const ordinati = (Array.isArray(elenco) ? elenco : []).slice()
+    .sort((a, b) => (a.giorno < b.giorno ? 1 : a.giorno > b.giorno ? -1 : 0));
   DATI.peso = {
     reale: true,
-    attuale: esito.kg,
-    media7: typeof media === "number" ? media.toFixed(1).replace(".", ",") : media,
-    trend,
-    giorni,
-    storico: [{ data: breve(esito.giorno), iso: esito.giorno, nota: esito.nota || "", kg: esito.kg }].concat(vecchi).slice(0, 5)
+    attuale: trend[trend.length - 1].kg,
+    media7: media.toFixed(1).replace(".", ","),
+    trend: trend.map((x) => x.kg),
+    giorni: trend,
+    storico: ordinati.slice(0, 5).map((r) => ({ data: breve(r.giorno), iso: r.giorno, nota: r.nota || "", kg: r.kg }))
   };
+}
+
+/* Senza il modulo dello storico (una pagina vecchia in cache) la pesata
+ * appena salvata aggiorna comunque il grafico: si riparte dai giorni noti. */
+function applicaPesoSalvato(esito) {
+  if (!esito || !esito.ok) return;
+  const p = DATI.peso && typeof DATI.peso === "object" ? DATI.peso : {};
+  const giorni = (Array.isArray(p.giorni) ? p.giorni : [])
+    .filter((x) => x && x.data !== esito.giorno)
+    .concat([{ data: esito.giorno, kg: esito.kg }]);
+  applicaStoricoPeso(giorni.map((x) => ({ giorno: x.data, kg: x.kg, nota: "" })));
+}
+
+/* Una lettura del cloud ogni tanto, non a ogni disegno: `forza` la pretende
+ * subito dopo un salvataggio o una cancellazione. Se lo storico cambia forma
+ * il grafico si ridisegna una volta e si ferma (nessun giro infinito). */
+let storicoQuando = 0;
+let storicoInCorso = false;
+function caricaStorico(forza) {
+  const S = window.BD_STORICO;
+  if (!S || typeof S.leggiStorico !== "function" || storicoInCorso) return;
+  const adesso = Date.now();
+  if (!forza && adesso - storicoQuando < 60000) return;
+  storicoQuando = adesso;
+  storicoInCorso = true;
+  S.leggiStorico({ finestra: window, peso: DATI.peso }).then((esito) => {
+    storicoInCorso = false;
+    const ora = S.istantanea(window, DATI.peso);
+    const prima = firmaPeso(DATI.peso && DATI.peso.giorni);
+    const dopo = firmaPeso(trendDaElenco(ora.peso));
+    if (prima !== dopo) {
+      applicaStoricoPeso(ora.peso);
+      if (vista === "corpo" || vista === "circonferenze") vai(vista, false);
+      return;
+    }
+    disegnaStorico();
+    if (!esito.ok) {
+      const nodo = document.querySelector("[data-storico-peso]");
+      if (nodo && !ora.peso.length) {
+        nodo.innerHTML = '<div class="sub">Non riesco a leggere lo storico dal cloud (' + String(esito.motivo || "errore") + '): resta quello salvato su questo telefono.</div>';
+      }
+    }
+  }).catch(() => { storicoInCorso = false; });
+}
+
+function attendiStorico() {
+  if (window.BD_STORICO) { disegnaStorico(); caricaStorico(); return; }
+  let giri = 0;
+  const attesa = setInterval(() => {
+    giri += 1;
+    if (window.BD_STORICO) {
+      clearInterval(attesa);
+      disegnaStorico();
+      caricaStorico();
+    } else if (giri > 40) clearInterval(attesa);
+  }, 100);
+}
+
+/* Il cestino: prima chiede, poi cancella davvero. Il "No" ridisegna la lista
+ * com'era; se la cancellazione fallisce la riga resta e il motivo si dice. */
+function chiediCancella(tipo, giorno, riga) {
+  const S = window.BD_STORICO;
+  if (!S || !riga) return;
+  const quando = S.dataBreve(giorno);
+  const cosa = tipo === "peso" ? "la pesata" : "le misure";
+  riga.dataset.conferma = tipo + ":" + giorno;
+  riga.innerHTML = "<div>" + quando + "<small>Cancello " + cosa + " del " + quando + "? Il dato sparisce dal giorno.</small></div>" +
+    '<div class="hist-azioni">' +
+    '<button type="button" class="conf-si" data-cancella-si="' + tipo + '" data-giorno="' + giorno + '">Sì, cancella</button>' +
+    '<button type="button" class="conf-no" data-cancella-no="1">No</button></div>';
+}
+
+function eseguiCancella(tipo, giorno, bottone) {
+  const S = window.BD_STORICO;
+  if (!S || typeof S.cancella !== "function") { toast("Storico non collegato: riapri la pagina"); return; }
+  const riga = bottone ? bottone.closest("[data-conferma]") : null;
+  if (bottone) bottone.disabled = true;
+  const stato = riga ? riga.querySelector("small") : null;
+  if (stato) stato.textContent = "Sto cancellando…";
+  S.cancella({ tipo, giorno }).then((esito) => {
+    if (!esito.ok) {
+      toast("Non cancellata: " + esito.motivo);
+      disegnaStorico();
+      return;
+    }
+    toast(tipo === "peso"
+      ? "Pesata del " + S.dataBreve(giorno) + " cancellata"
+      : "Misure del " + S.dataBreve(giorno) + " cancellate");
+    applicaStoricoPeso(S.istantanea(window, DATI.peso).peso);
+    vai(vista, false);
+  });
 }
 
 function salvaPesoVera(tasto) {
@@ -1035,16 +1164,48 @@ function salvaPesoVera(tasto) {
       if (nodo) { nodo.className = "sub"; nodo.textContent = "Non salvato: " + esito.motivo; }
       return;
     }
-    applicaPesoSalvato(esito);
+    const S = window.BD_STORICO;
+    if (S && typeof S.istantanea === "function") applicaStoricoPeso(S.istantanea(window, DATI.peso).peso);
+    else applicaPesoSalvato(esito);
     vai("corpo");
     const dopo = document.querySelector("[data-peso-delta]");
     if (dopo) {
       dopo.className = "sub" + (esito.colore ? " peso-" + esito.colore : "");
       dopo.textContent = "✓ Pesata del " + breve(esito.giorno) + " salvata · " + esito.testo;
     }
+    caricaStorico(true);
   }).catch((e) => {
     if (tasto) tasto.disabled = false;
     if (nodo) { nodo.className = "sub"; nodo.textContent = "Non salvato: " + ((e && e.message) || "errore sconosciuto"); }
+  });
+}
+
+/* Le circonferenze: stesso documento del giorno, stesse chiavi della
+ * schermata (`data-cm`). Se il salvataggio non va, la schermata lo dice. */
+function salvaCircoVera(tasto) {
+  const stato = document.querySelector("[data-circ-stato]");
+  const S = window.BD_STORICO;
+  if (!S || typeof S.salvaCirconferenze !== "function") {
+    if (stato) stato.textContent = "Misure non collegate: riapri la pagina e riprova.";
+    return;
+  }
+  if (tasto) tasto.disabled = true;
+  if (stato) { stato.className = "sub"; stato.textContent = "Sto salvando…"; }
+  S.salvaCirconferenze({ documento: document, finestra: window }).then((esito) => {
+    if (tasto) tasto.disabled = false;
+    if (!esito.ok) {
+      if (stato) { stato.className = "sub"; stato.textContent = "Non salvato: " + esito.motivo; }
+      return;
+    }
+    if (stato) {
+      stato.className = "sub";
+      stato.textContent = "✓ Misure del " + breve(esito.giorno) + " salvate · " + esito.quante + (esito.quante === 1 ? " voce" : " voci");
+    }
+    disegnaStorico();
+    caricaStorico(true);
+  }).catch((e) => {
+    if (tasto) tasto.disabled = false;
+    if (stato) { stato.className = "sub"; stato.textContent = "Non salvato: " + ((e && e.message) || "errore sconosciuto"); }
   });
 }
 
@@ -1171,6 +1332,20 @@ function tocco(e) {
 
   const pesoTasto = t.closest("[data-peso-salva]");
   if (pesoTasto) { salvaPesoVera(pesoTasto); return; }
+
+  /* Passo 94 — il tasto delle circonferenze porta l'aggancio di sempre
+   * (`data-salva="circonferenze"`): qui smette di essere finto e salva. */
+  const circoTasto = t.closest('[data-salva="circonferenze"]');
+  if (circoTasto) { salvaCircoVera(circoTasto); return; }
+
+  /* Il cestino dello storico: chiede, poi cancella davvero. */
+  const cestinoPeso = t.closest("[data-peso-cancella]");
+  if (cestinoPeso) { chiediCancella("peso", cestinoPeso.dataset.pesoCancella, cestinoPeso.closest(".hist")); return; }
+  const cestinoCirc = t.closest("[data-circ-cancella]");
+  if (cestinoCirc) { chiediCancella("circonferenze", cestinoCirc.dataset.circCancella, cestinoCirc.closest(".hist")); return; }
+  const cancellaSi = t.closest("[data-cancella-si]");
+  if (cancellaSi) { eseguiCancella(cancellaSi.dataset.cancellaSi, cancellaSi.dataset.giorno, cancellaSi); return; }
+  if (t.closest("[data-cancella-no]")) { disegnaStorico(); return; }
 
   const salva = t.closest("[data-salva]");
   if (salva) { salvaFinto(salva.dataset.salva); return; }

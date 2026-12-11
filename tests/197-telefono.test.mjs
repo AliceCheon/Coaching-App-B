@@ -46,7 +46,7 @@ const TAVOLA = [
   ["fine", "Hai terminato l'allenamento!"],
   ["logbook", "Solo le ultime 5"],
   ["alimentazione", "Calorie di oggi"],
-  ["corpo", "Trend (ultimi 30 giorni)"],
+  ["corpo", "Trend delle pesate"],
   ["circonferenze", "Circonferenze"],
   ["pliche", "Misure in mm: tre rilevazioni per plica, le fai tu."],
   ["altro", "Sincronizzazione con il PC"],
@@ -87,7 +87,7 @@ test("197.04 la barra porta alla schermata della voce, e una sola è accesa", ()
   const corpo = d.querySelector('.nav > [data-nav="Corpo"]');
   corpo.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));
   assert.equal(dom.window.BD_TELEFONO.vista(), "corpo");
-  assert.ok(testo(dom).includes("Trend (ultimi 30 giorni)"));
+  assert.ok(testo(dom).includes("Trend delle pesate"));
   assert.equal(d.querySelectorAll("[data-nav].on").length, 1);
   assert.equal(d.querySelector('.nav > [data-nav="Corpo"]').className, "on");
 });
