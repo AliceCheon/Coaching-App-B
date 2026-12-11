@@ -69,6 +69,7 @@ export function contaSerieIntere(righe, opzioni) {
   const settimane = Object.create(null);
   const distretti = Object.create(null);
   const mappa = Object.create(null);
+  const mappaSecondi = Object.create(null);
   const secondari = Object.create(null);
   const totale = cella();
   let fuoriVolume = 0;
@@ -137,6 +138,11 @@ export function contaSerieIntere(righe, opzioni) {
         visti[nome] = true;
         const s = cellaSecondaria(nome);
         s.serie += serie;
+        /* Passo 93 — anche la settimana del contributo: la tabella completa
+         * mostra, per distretto e per settimana, sia il principale sia il
+         * sinergico. Stesse serie, contate una volta per distretto. */
+        if (!mappaSecondi[nome]) mappaSecondi[nome] = Object.create(null);
+        mappaSecondi[nome][n] = (mappaSecondi[nome][n] || 0) + serie;
         const etichetta = testoCampo(primoCampoNome(riga)) || padre && testoCampo(primoCampoNome(padre)) || "";
         if (etichetta && s.esercizi.indexOf(etichetta) === -1) s.esercizi.push(etichetta);
       });
@@ -165,8 +171,22 @@ export function contaSerieIntere(righe, opzioni) {
   });
 
   const secondariOrdinati = Object.keys(secondari)
-    .map((d) => ({ distretto: d, serie: secondari[d].serie, esercizi: secondari[d].esercizi.slice() }))
+    .map((d) => ({
+      distretto: d,
+      serie: secondari[d].serie,
+      esercizi: secondari[d].esercizi.slice(),
+      settimane: Object.keys(mappaSecondi[d] || {}).map(Number).sort((a, b) => a - b)
+        .map((n) => ({ numero: n, serie: mappaSecondi[d][n] }))
+    }))
     .sort((a, b) => b.serie - a.serie || a.distretto.localeCompare(b.distretto, "it"));
+
+  /* Passo 93 — la stessa mappa, per distretto nel formato di
+   * perDistrettoSettimana: la tabella la legge senza ricalcolare niente. */
+  const perSecondarioSettimana = Object.create(null);
+  Object.keys(mappaSecondi).forEach((d) => {
+    perSecondarioSettimana[d] = Object.keys(mappaSecondi[d]).map(Number).sort((a, b) => a - b)
+      .map((n) => ({ numero: n, serie: mappaSecondi[d][n] }));
+  });
 
   /* La media: l'unico numero con un decimale, e solo se serve. */
   const conLavoro = elencoSettimane.filter((s) => s.serie > 0 && s.numero > 0);
@@ -179,6 +199,7 @@ export function contaSerieIntere(righe, opzioni) {
     settimane: elencoSettimane,
     distretti: elencoDistretti,
     perDistrettoSettimana,
+    perSecondarioSettimana,
     secondari: secondariOrdinati,
     serieSecondarie: secondariOrdinati.reduce((a, s) => a + s.serie, 0),
     mediaSettimana,

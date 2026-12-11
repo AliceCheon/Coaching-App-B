@@ -138,6 +138,239 @@ function vaiAlla(doc, id) {
   return false;
 }
 
+/* ---------------------------------------------------------------------------
+ * PASSO 93 (11/12/2026) — «Riepilogo volume completo», come lo chiede Alice:
+ * «non voglio impazzire a capire cosa sto facendo». La tabella sta sempre
+ * aperta: righe = distretti, colonne = S1…S8 + media + totale. Il selettore
+ * delle settimane resta solo per il grafico a barre.
+ *
+ * Tre modi di contare, dichiarati sotto la tabella:
+ *   principali — una serie conta una volta, sul distretto principale;
+ *   anche      — le stesse serie contate anche sul secondario, accanto al
+ *                principale (numero chiaro, con il «+»);
+ *   solo       — soltanto il contributo indiretto (i secondari).
+ * Nessun ricalcolo: i numeri vengono tutti da contaSerieIntere.
+ * ------------------------------------------------------------------------- */
+
+export const MODI_SINERGICI = Object.freeze([
+  { chiave: "principali", testo: "Principali" },
+  { chiave: "anche", testo: "Anche sinergici" },
+  { chiave: "solo", testo: "Solo sinergici" }
+]);
+
+/* La regola in una riga: senza, i numeri sembrano sbagliati. */
+export function testoRegolaVolume(modo) {
+  if (modo === "anche") {
+    return "Le serie principali contano sul distretto principale; accanto, in chiaro con il +, le stesse serie quando quel distretto è secondario. Una serie può comparire in due righe: è lo stesso lavoro visto dai due lati.";
+  }
+  if (modo === "solo") {
+    return "Si conta soltanto il contributo indiretto: le serie degli esercizi che hanno quel distretto tra i muscoli secondari. Il distretto principale resta fuori.";
+  }
+  return "Una serie conta una volta sola, sul distretto principale dell'esercizio; i muscoli secondari non entrano in questi numeri (li vedi con «Anche sinergici»).";
+}
+
+/* I dati della tabella, già in ordine: righe per distretto dalla media più
+ * alta alla più bassa, colonne S1…S8, poi media e totale. */
+export function datiTabellaVolume(conto, opzioni) {
+  const o = opzioni && typeof opzioni === "object" ? opzioni : {};
+  const quante = Number.isFinite(Number(o.quante)) && Number(o.quante) > 0 ? Math.floor(Number(o.quante)) : 8;
+  const modo = MODI_SINERGICI.some((m) => m.chiave === o.modo) ? o.modo : "principali";
+  const settimaneContate = Number(conto && conto.settimaneContate) > 0 ? Number(conto.settimaneContate) : 0;
+  const media = (totale) => (settimaneContate ? Math.round((totale / settimaneContate) * 10) / 10 : null);
+  const per = (mappa, d) => {
+    const elenco = mappa && mappa[d] ? mappa[d] : [];
+    const out = Object.create(null);
+    elenco.forEach((x) => { if (x && Number.isFinite(Number(x.numero))) out[Number(x.numero)] = interoValore(x.serie); });
+    return out;
+  };
+  const principi = (conto && conto.perDistrettoSettimana) || Object.create(null);
+  const secondi = (conto && conto.perSecondarioSettimana) || Object.create(null);
+  const nomi = modo === "solo" ? [] : Object.keys(principi).slice();
+  if (modo !== "principali") {
+    Object.keys(secondi).forEach((d) => { if (nomi.indexOf(d) === -1) nomi.push(d); });
+  }
+
+  const righe = nomi.map((d) => {
+    const pp = per(principi, d);
+    const ss = per(secondi, d);
+    const celle = [];
+    let totale = 0;
+    for (let w = 1; w <= quante; w += 1) {
+      const p = pp[w] || 0;
+      const s = ss[w] || 0;
+      const serie = modo === "principali" ? p : (modo === "anche" ? p + s : s);
+      totale += serie;
+      celle.push({ numero: w, serie: serie, principale: p, sinergico: s });
+    }
+    return { distretto: d, celle: celle, totale: totale, media: media(totale) };
+  }).sort((a, b) => {
+    const ma = a.media == null ? -1 : a.media;
+    const mb = b.media == null ? -1 : b.media;
+    return mb - ma || b.totale - a.totale || a.distretto.localeCompare(b.distretto, "it");
+  });
+
+  const totaliCelle = [];
+  let totale = 0;
+  for (let w = 1; w <= quante; w += 1) {
+    const v = righe.reduce((somma, r) => somma + (r.celle[w - 1] ? r.celle[w - 1].serie : 0), 0);
+    totaliCelle.push({ numero: w, serie: v });
+    totale += v;
+  }
+
+  return {
+    modo: modo,
+    quante: quante,
+    settimane: Array.from({ length: quante }, (_, i) => i + 1),
+    righe: righe,
+    totali: { celle: totaliCelle, totale: totale, media: media(totale) }
+  };
+}
+
+function selettoreSinergici(doc, modo, onScegli) {
+  const box = n(doc, "div", "rv-seg rv-seg-sin");
+  box.setAttribute("role", "group");
+  box.setAttribute("aria-label", "come contare i muscoli sinergici");
+  box.setAttribute("data-scelta-sinergici", "1");
+  MODI_SINERGICI.forEach((m) => {
+    const b = n(doc, "button", modo === m.chiave ? "on" : "", m.testo);
+    b.setAttribute("type", "button");
+    b.setAttribute("data-modo", m.chiave);
+    if (modo === m.chiave) b.setAttribute("aria-pressed", "true");
+    b.onclick = () => { if (modo !== m.chiave) onScegli(m.chiave); };
+    box.appendChild(b);
+  });
+  return box;
+}
+
+function interoValore(valore) {
+  const n = Number(valore);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.round(n);
+}
+
+/* Una cella della tabella. `o` dice i tre numeri veri (principale, sinergico,
+ * serie del modo) e `mostra` cosa scrivere:
+ *   principale — il numero del distretto principale;
+ *   entrambi   — principale in pieno, sinergico accanto in chiaro («+2»);
+ *   sinergico  — solo il contributo indiretto;
+ *   testo      — una stringa già pronta (media, totali).
+ * Gli attributi data-* portano sempre il principale e il sinergico veri, cosi'
+ * la prova puo' confrontarli con il conteggio in tutti e tre i modi.
+ * Zero serie = trattino tenue, mai uno «0» che sembra un errore. */
+function cellaTabella(doc, o, attributi) {
+  const c = o && typeof o === "object" ? o : {};
+  const td = n(doc, "td", "rv-tnum");
+  Object.keys(attributi || {}).forEach((k) => td.setAttribute(k, String(attributi[k])));
+  const principale = interoValore(c.principale);
+  const sinergico = interoValore(c.sinergico);
+  const serie = interoValore(c.serie != null ? c.serie : principale + sinergico);
+  td.setAttribute("data-serie", String(serie));
+  td.setAttribute("data-principale", String(principale));
+  td.setAttribute("data-sinergico", String(sinergico));
+  if (!serie) {
+    td.appendChild(n(doc, "span", "rv-zero", "\u2013"));
+    return td;
+  }
+  if (c.testo != null) { td.appendChild(n(doc, "b", "", c.testo)); return td; }
+  if (c.mostra === "sinergico") {
+    td.appendChild(n(doc, "b", "", formattaNumero(sinergico)));
+    return td;
+  }
+  if (principale > 0) td.appendChild(n(doc, "b", "", formattaNumero(principale)));
+  if (c.mostra === "entrambi" && sinergico > 0) td.appendChild(n(doc, "i", "rv-sin", "+" + formattaNumero(sinergico)));
+  /* Una cella che porta solo la serie del modo (i totali) scrive il numero. */
+  if (!principale && !(c.mostra === "entrambi" && sinergico > 0)) td.appendChild(n(doc, "b", "", formattaNumero(serie)));
+  return td;
+}
+
+function cellaMedia(doc, valore, attributi) {
+  const arrotondato = Number(valore);
+  if (!Number.isFinite(arrotondato)) return cellaTabella(doc, {}, attributi);
+  return cellaTabella(doc, { testo: testoMedia(arrotondato), serie: arrotondato, principale: 0, sinergico: 0 }, attributi);
+}
+
+/* La tabella completa: sempre aperta, scorre in orizzontale dentro la card. */
+function tabellaCompleta(doc, conto, quante, modo, onCambiaModo) {
+  const card = n(doc, "section", "rv-card rv-card-tabella");
+  card.setAttribute("data-tabella-volume", "1");
+  card.setAttribute("data-modo", modo);
+  const ch = n(doc, "div", "rv-ch");
+  ch.appendChild(n(doc, "h3", "", "Tutte le settimane in una tabella"));
+  ch.appendChild(n(doc, "span", "rv-chnota", "serie intere · " + conto.settimaneContate + (conto.settimaneContate === 1 ? " settimana contata" : " settimane contate")));
+  card.appendChild(ch);
+  card.appendChild(n(doc, "p", "rv-spiega",
+    "Righe: distretti, dal più allenato in media. Colonne: le otto settimane, la media e il totale del distretto. Una cella a zero è un trattino, non un numero."));
+  const rigaSel = n(doc, "div", "rv-selriga");
+  rigaSel.appendChild(selettoreSinergici(doc, modo, onCambiaModo));
+  card.appendChild(rigaSel);
+
+  const dati = datiTabellaVolume(conto, { quante: quante, modo: modo });
+  if (!dati.righe.length) {
+    card.appendChild(n(doc, "p", "pg-vuoto",
+      "Nessun esercizio della scheda ha i muscoli secondari scritti: non c'è contributo indiretto da mostrare. La scheda non lo inventa."));
+    return card;
+  }
+  const scroll = n(doc, "div", "rv-tabscroll");
+  const tab = n(doc, "table", "rv-tab rv-tab-volume");
+  const thead = n(doc, "thead");
+  const trh = n(doc, "tr");
+  trh.appendChild(n(doc, "th", "rv-tlab", "Distretto"));
+  dati.settimane.forEach((w) => trh.appendChild(n(doc, "th", "rv-tnum", "S" + w)));
+  const thMedia = n(doc, "th", "rv-tnum", "Media");
+  thMedia.title = "media per settimana sulle settimane contate";
+  trh.appendChild(thMedia);
+  const thTot = n(doc, "th", "rv-tnum", "Totale");
+  thTot.title = "tutte le serie del distretto sulle otto settimane";
+  trh.appendChild(thTot);
+  thead.appendChild(trh);
+  tab.appendChild(thead);
+
+  const tbody = n(doc, "tbody");
+  dati.righe.forEach((r) => {
+    const tr = n(doc, "tr", "rv-tr");
+    tr.setAttribute("data-distretto", r.distretto);
+    const th = n(doc, "th", "rv-tlab", r.distretto);
+    th.setAttribute("scope", "row");
+    tr.appendChild(th);
+    r.celle.forEach((c) => {
+      const mostra = modo === "anche" ? "entrambi" : (modo === "solo" ? "sinergico" : "principale");
+      const serie = modo === "anche" ? c.principale + c.sinergico : (modo === "solo" ? c.sinergico : c.principale);
+      tr.appendChild(cellaTabella(doc, { principale: c.principale, sinergico: c.sinergico, serie: serie, mostra: mostra },
+        { "data-tcol": "S" + c.numero }));
+    });
+    tr.appendChild(cellaMedia(doc, r.media, { "data-tcol": "media" }));
+    tr.appendChild(cellaTabella(doc, { serie: r.totale }, { "data-tcol": "totale" }));
+    tbody.appendChild(tr);
+  });
+  tab.appendChild(tbody);
+
+  const tfoot = n(doc, "tfoot");
+  const trf = n(doc, "tr", "rv-tr-tot");
+  const tht = n(doc, "th", "rv-tlab", "Totale");
+  tht.setAttribute("scope", "row");
+  trf.appendChild(tht);
+  dati.totali.celle.forEach((c) => {
+    trf.appendChild(cellaTabella(doc, { serie: c.serie }, { "data-ttot": "S" + c.numero }));
+  });
+  trf.appendChild(cellaMedia(doc, dati.totali.media, { "data-ttot": "media" }));
+  trf.appendChild(cellaTabella(doc, { serie: dati.totali.totale }, { "data-ttot": "totale" }));
+  tfoot.appendChild(trf);
+  tab.appendChild(tfoot);
+
+  scroll.appendChild(tab);
+  card.appendChild(scroll);
+
+  const regola = n(doc, "p", "rv-regola");
+  regola.setAttribute("data-regola-volume", modo);
+  regola.textContent = testoRegolaVolume(modo);
+  card.appendChild(regola);
+  if (conto.righeSenzaSecondari) {
+    card.appendChild(n(doc, "p", "rv-nota",
+      "Gli esercizi senza i muscoli secondari scritti nella scheda non aggiungono niente: quelli mancano e basta, non si mettono a occhio."));
+  }
+  return card;
+}
+
 /* I conteggi delle righe: una riga sola, sempre la stessa, in fondo. */
 function rigaConteggi(doc, conto) {
   const nota = n(doc, "p", "rv-nota");
@@ -155,6 +388,9 @@ export function renderVolume(doc, contenitore, schede, opzioni) {
   const corrente = Number.isFinite(Number(o.settimanaCorrente)) && Number(o.settimanaCorrente) > 0
     ? Number(o.settimanaCorrente) : null;
   let scelta = String(o.scheda == null ? "" : o.scheda).trim();
+  /* Passo 93 — come contare i sinergici nella tabella. La scelta resta finche'
+   * si cambia scheda o settimana: la pagina non torna da sola al primo modo. */
+  let modoSin = MODI_SINERGICI.some((m) => m.chiave === o.modoSinergici) ? o.modoSinergici : "principali";
   /* La settimana mostrata: quella corrente se il programma la dichiara,
    * altrimenti l'ultima con serie scritte, altrimenti la prima. */
   let settimana = corrente;
@@ -182,7 +418,7 @@ export function renderVolume(doc, contenitore, schede, opzioni) {
     titolo.appendChild(doc.createTextNode(" fai"));
     colonna.appendChild(titolo);
     colonna.appendChild(n(doc, "p", "v-testo",
-      "Le serie che fai in una settimana, distretto per distretto. Conti interi: una serie vale una volta sola, sul distretto principale."));
+      "Le serie che fai in una settimana, distretto per distretto. Conti interi: la tabella dice sotto, in una riga, come sono contate."));
     const dove = n(doc, "div", "rv-contesto");
     const chi = n(doc, "span", "", etichetta.testo);
     chi.setAttribute("data-scheda-etichetta", "1");
@@ -248,6 +484,9 @@ export function renderVolume(doc, contenitore, schede, opzioni) {
     numeri.appendChild(tre);
     wrap.appendChild(numeri);
 
+    /* --- la tabella completa, sempre aperta --- */
+    wrap.appendChild(tabellaCompleta(doc, conto, quante, modoSin, (m) => { modoSin = m; disegna(); }));
+
     /* --- dove va il lavoro --- */
     const cardBarre = n(doc, "section", "rv-card");
     const chB = n(doc, "div", "rv-ch");
@@ -307,32 +546,6 @@ export function renderVolume(doc, contenitore, schede, opzioni) {
       cardSett.appendChild(frase);
     }
     wrap.appendChild(cardSett);
-
-    /* --- contate a parte --- */
-    if (conto.secondari.length) {
-      const cardSec = n(doc, "section", "rv-card");
-      const chSec = n(doc, "div", "rv-ch");
-      chSec.appendChild(n(doc, "h3", "", "Contate a parte"));
-      cardSec.appendChild(chSec);
-      cardSec.appendChild(n(doc, "p", "rv-spiega",
-        "Quando un esercizio lavora anche un altro muscolo, quelle serie non entrano nel conteggio principale: stanno qui, intere e separate. Così il numero di sopra resta pulito."));
-      const lista = n(doc, "ul", "rv-aparte");
-      conto.secondari.forEach((s) => {
-        const li = n(doc, "li");
-        const cosa = n(doc, "span", "rv-acosa");
-        cosa.appendChild(n(doc, "b", "", s.distretto));
-        if (s.esercizi && s.esercizi.length) cosa.appendChild(doc.createTextNode(" \u2014 " + s.esercizi.slice(0, 3).join(", ")));
-        li.appendChild(cosa);
-        li.appendChild(n(doc, "span", "rv-aquanto", "+" + formattaNumero(s.serie) + " serie"));
-        lista.appendChild(li);
-      });
-      cardSec.appendChild(lista);
-      cardSec.appendChild(n(doc, "p", "rv-spiega",
-        conto.righeSenzaSecondari
-          ? "Il resto degli esercizi non ha i muscoli secondari scritti nella scheda. Non li ho messi a occhio: quelli mancano e basta."
-          : "Tutti gli esercizi hanno i muscoli secondari scritti nella scheda."));
-      wrap.appendChild(cardSec);
-    }
 
     const ponte = n(doc, "div", "rv-ponte");
     const p1 = n(doc, "p");
