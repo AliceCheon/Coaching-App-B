@@ -331,3 +331,40 @@ test("237.14 i numeri pubblicati portano giorno e fase dalla stessa regola", () 
   assert.equal(senza.ciclo, null);
   assert.equal(senza.motivi.ciclo, "ciclo non registrato");
 });
+
+/* ------------------- la memoria persa: si rilegge dal cloud --------------- */
+
+function documentiCloud() {
+  const riga = (id, data) => ({ id, data: () => data });
+  return [
+    riga("2026-12-12", { data: "2026-12-12", dettagli: { sonno: 4 } }),
+    riga("2026-12-11", { data: "2026-12-11", dettagli: { ciclo: { inizio: "2026-12-09", durata: 28 } } })
+  ];
+}
+
+function dbFinto(opz) {
+  const o = opz || {};
+  return {
+    collection: () => ({
+      orderBy: () => {
+        if (o.senzaOrdine) throw new Error("orderBy non disponibile");
+        return { limit: () => ({ get: () => Promise.resolve({ docs: documentiCloud() }) }) };
+      },
+      limit: () => ({ get: () => Promise.resolve({ docs: documentiCloud() }) })
+    })
+  };
+}
+
+test("237.15 con la memoria locale vuota il primo giorno si rilegge dai documenti già scritti", async () => {
+  const win = telefono();
+  win.BD_SYNC = { collega: () => Promise.resolve({ db: dbFinto(), uid: "u" }) };
+  assert.deepEqual(await CICLO.leggiDalCloud({ finestra: win }), { inizio: "2026-12-09", durata: 28 });
+  /* Il documento di ieri con il sonno non porta un ciclo: non diventa un giorno. */
+  assert.equal(CICLO.cicloDaDocumenti([{ id: "2026-12-12", dato: { dettagli: { sonno: 4 } } }]), null);
+  /* Se `orderBy` non si può fare si riprova senza: un documento vecchio non sparisce. */
+  win.BD_SYNC = { collega: () => Promise.resolve({ db: dbFinto({ senzaOrdine: true }), uid: "u" }) };
+  assert.deepEqual(await CICLO.leggiDalCloud({ finestra: win }), { inizio: "2026-12-09", durata: 28 });
+  /* Una lettura impossibile non inventa niente. */
+  win.BD_SYNC = { collega: () => Promise.reject(new Error("rete")) };
+  assert.equal(await CICLO.leggiDalCloud({ finestra: win }), null);
+});

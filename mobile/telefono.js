@@ -919,17 +919,35 @@ function aggiornaCiclo() {
   else if (!DATI.ciclo) DATI.ciclo = nuovo || null;
   return JSON.stringify(DATI.ciclo || null) !== prima;
 }
-function attendiCiclo() {
-  if (window.BD_CICLO) {
-    if (aggiornaCiclo()) vai(vista, false);
+/* Se questo telefono ha perso la memoria locale (reinstallazione, un altro
+ * browser), il primo giorno si rilegge dai documenti già scritti: è la stessa
+ * raccolta `checkins` del check-in, non un ponte nuovo. Un errore non cambia
+ * niente: la card resta «non registrata» e lo dice. */
+function recuperaCiclo() {
+  const C = window.BD_CICLO;
+  if (!C || typeof C.leggiDalCloud !== "function") return;
+  try {
+    if (C.stato(window).registrato) return;
+  } catch (e) {
     return;
   }
+  C.leggiDalCloud({ finestra: window }).then((trovato) => {
+    if (!trovato || !C.scrivi(window, trovato)) return;
+    if (aggiornaCiclo()) vai(vista, false);
+  }).catch(() => { /* niente: si resta sul «non registrato» */ });
+}
+function attendiCiclo() {
+  const pronto = () => {
+    if (aggiornaCiclo()) vai(vista, false);
+    recuperaCiclo();
+  };
+  if (window.BD_CICLO) { pronto(); return; }
   let giri = 0;
   const attesa = setInterval(() => {
     giri += 1;
     if (window.BD_CICLO) {
       clearInterval(attesa);
-      if (aggiornaCiclo()) vai(vista, false);
+      pronto();
     } else if (giri > 60) clearInterval(attesa);
   }, 100);
 }
