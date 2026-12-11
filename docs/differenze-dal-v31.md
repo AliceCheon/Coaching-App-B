@@ -255,7 +255,7 @@ Una riga per blocco: il numero di riga (o l'intervallo) in `desktop/index.html` 
 - righe 11386 — kpi.innerHTML =
 - righe 11561-11570 — // Passo 30: nei campi si lascia al browser la cronologia del testo.
 - righe 11680 — (riga vuota)
-- righe 11724-12059 — <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e
+- righe 11724-12061 — <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e
 
 ### Cosa è cambiato, per passi (prosa, non blocchi)
 
