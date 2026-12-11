@@ -786,6 +786,150 @@ export function aggiungiEsercizio(dati, richiesta, opzioni) {
   return { ok: true, dati: nuovo, voce: voce, id: id };
 }
 
+/* --- Lo spostamento di una riga dentro la scheda (passo 92, 11/12/2026) ----
+ * Si sposta la POSIZIONE, non i dati: nessun campo dell'esercizio cambia
+ * (nome, distretto, serie, ripetizioni, recupero, TUT, nota, tecniche). Il
+ * campo che conta e' `order`: e' quello che leggono il PC (schede-v2 ordina
+ * per `order`) e l'app del telefono, quindi il nuovo ordine si vede uguale
+ * da tutte e due le parti. L'elenco del documento si riordina insieme ai
+ * numeri, cosi' chi legge l'array grezzo (le superserie guardano le righe di
+ * fila) vede la stessa fila della tabella.
+ * Le righe tolte e le figlie delle tecniche restano dove sono: non sono
+ * esercizi e non entrano nello scambio.
+ * Richiesta: { idScheda, idEsercizio, verso: -1|1 } per le frecce,
+ *            { idScheda, idEsercizio, a: <posizione di arrivo 0-based> }
+ *            per il trascinamento. */
+
+/* Le righe che sono esercizi vivi, nell'ordine dell'elenco. */
+function righeViveDi(elenco) {
+  const vive = [];
+  (Array.isArray(elenco) ? elenco : []).forEach((e, i) => {
+    if (!e || typeof e !== "object") return;
+    if (e.deletedAt || String(e.padreId || "") || e.tipo === "tecnica") return;
+    vive.push({ riga: e, indice: i });
+  });
+  return vive;
+}
+
+/* Rimette le righe vive nell'ordine degli id dati, scrivendo `order` (e
+ * `ordine`, se il documento usa quello). Le righe tolte e le figlie restano
+ * al loro posto. Null se un id non si ritrova: meglio non scrivere che
+ * scrivere un ordine a meta'. */
+function mettiInOrdine(elenco, ids) {
+  const perId = Object.create(null);
+  righeViveDi(elenco).forEach((x) => { perId[testo(x.riga.id)] = x.riga; });
+  const vive = [];
+  for (let i = 0; i < ids.length; i += 1) {
+    const riga = perId[testo(ids[i])];
+    if (!riga) return null;
+    vive.push(riga);
+  }
+  let k = 0;
+  return elenco.map((e) => {
+    if (!e || typeof e !== "object") return e;
+    if (e.deletedAt || String(e.padreId || "") || e.tipo === "tecnica") return e;
+    const riga = vive[k];
+    k += 1;
+    if (!riga) return e;
+    const copia = Object.assign({}, riga);
+    copia.order = k - 1;
+    if (copia.ordine != null) copia.ordine = k - 1;
+    return copia;
+  });
+}
+
+export function spostaEsercizio(dati, richiesta, opzioni) {
+  const r = richiesta || {};
+  const o = opzioni || {};
+  const quando = o.quando ? String(o.quando) : new Date().toISOString();
+  const f = foglioDi(dati);
+  if (!f) return { ok: false, motivo: "questo documento non contiene una scheda" };
+  const chiave = chiaveEsercizi(f);
+  if (!chiave) return { ok: false, motivo: "la scheda non ha un elenco di esercizi" };
+  const elenco = f[chiave];
+  const vive = righeViveDi(elenco);
+  if (vive.length < 2) return { ok: false, motivo: "in questa giornata c'e' una riga sola: non c'e' niente da spostare" };
+  const idCercato = testo(r.idEsercizio);
+  let da = -1;
+  if (idCercato) da = vive.findIndex((x) => testo(x.riga.id) === idCercato);
+  if (da < 0) return { ok: false, motivo: "l'esercizio non si ritrova in questa scheda: non ho spostato niente" };
+  const quante = vive.length;
+  let a = null;
+  if (r.verso != null) {
+    const verso = Number(r.verso);
+    if (verso !== 1 && verso !== -1) return { ok: false, motivo: "lo spostamento si fa di una riga per volta: non ho spostato niente" };
+    a = da + verso;
+    if (a < 0) return { ok: false, motivo: "la riga e' gia' la prima della giornata: non sale di piu'" };
+    if (a >= quante) return { ok: false, motivo: "la riga e' gia' l'ultima della giornata: non scende di piu'" };
+  } else if (r.a != null) {
+    const n = Number(r.a);
+    if (!Number.isFinite(n)) return { ok: false, motivo: "la posizione di arrivo non e' un numero: non ho spostato niente" };
+    a = Math.max(0, Math.min(quante - 1, Math.round(n)));
+  } else {
+    return { ok: false, motivo: "manca la posizione di arrivo: non ho spostato niente" };
+  }
+  if (a === da) return { ok: false, motivo: "la riga e' gia' in quella posizione: non ho spostato niente" };
+  const idsPrima = vive.map((x) => testo(x.riga.id));
+  const idsDopo = idsPrima.slice();
+  const mosso = idsDopo.splice(da, 1)[0];
+  idsDopo.splice(a, 0, mosso);
+  const nuovoElenco = mettiInOrdine(elenco, idsDopo);
+  if (!nuovoElenco) return { ok: false, motivo: "le righe della scheda non hanno tutte un identificativo: non posso rimetterle in ordine" };
+  const nome = nomeDi(vive[da].riga);
+  const nuovo = chiudiDocumento(dati, f, chiave, nuovoElenco, quando, o.uid, "riga");
+  const voce = {
+    idVoce: idVoceRegistro(quando),
+    quando: quando,
+    tipo: "sposta-riga",
+    origine: "modifica-fatta-in-B",
+    scheda: testo(r.idScheda),
+    codice: codiceScheda(nuovo),
+    esercizio: nome,
+    idEsercizio: idsPrima[da],
+    settimana: null,
+    campo: "sposta-riga",
+    prima: { ordine: idsPrima },
+    dopo: { ordine: idsDopo },
+    dopoTesto: "\u00ab" + nome + "\u00bb " + (a < da ? "sale" : "scende") + " in posizione " + (a + 1) + " di " + quante,
+    versionePrima: versioneDi(dati),
+    versioneDopo: nuovo.versione
+  };
+  return { ok: true, dati: nuovo, voce: voce };
+}
+
+/* L'Annulla dello spostamento: si rimette l'ordine di prima, in blocco, e la
+ * voce nuova cita quella annullata. Una voce sola, un Annulla. */
+function annullaSpostamento(dati, v, quando, uid) {
+  const f = foglioDi(dati);
+  if (!f) return { ok: false, motivo: "questo documento non contiene una scheda" };
+  const chiave = chiaveEsercizi(f);
+  if (!chiave) return { ok: false, motivo: "la scheda non ha un elenco di esercizi" };
+  const prima = v && v.prima && Array.isArray(v.prima.ordine) ? v.prima.ordine.map(testo) : [];
+  if (!prima.length) return { ok: false, motivo: "la voce del registro non dice l'ordine di prima: non ho rimesso niente" };
+  const nuovoElenco = mettiInOrdine(f[chiave], prima);
+  if (!nuovoElenco) return { ok: false, motivo: "le righe della scheda non si ritrovano tutte: non ho rimesso l'ordine" };
+  const nuovo = chiudiDocumento(dati, f, chiave, nuovoElenco, quando, uid, "riga");
+  const voce2 = {
+    idVoce: idVoceRegistro(quando),
+    quando: quando,
+    tipo: "annulla-modifica",
+    origine: "annullamento-in-B",
+    annullaDi: String((v && v.idVoce) || ""),
+    scheda: testo(v && v.scheda),
+    codice: codiceScheda(nuovo),
+    esercizio: testo(v && v.esercizio),
+    idEsercizio: testo(v && v.idEsercizio),
+    settimana: null,
+    campo: "sposta-riga",
+    prima: (v && v.dopo) || null,
+    dopo: (v && v.prima) || null,
+    dopoTesto: "ordine della giornata rimesso com'era",
+    versionePrima: versioneDi(dati),
+    versioneDopo: nuovo.versione
+  };
+  return { ok: true, dati: nuovo, voce: voce2 };
+}
+
 /* --- I gruppi veri (passo B.16a, 14/11/2026) ------------------------------
  * supAttivi restituisce gli id degli esercizi che stanno in un GRUPPO vero:
  * un tratto di fila di almeno DUE esercizi vivi con lo stesso campo sup. Le
@@ -1231,6 +1375,11 @@ export function annullaModifica(dati, voce, opzioni) {
     return { ok: true, dati: nuovo, voce: voce2 };
   }
 
+  /* Passo 92 — lo spostamento di una riga: si rimette l'ordine di prima in
+   * blocco (le serie, le rip, i carichi non si toccano: non sono mai
+   * cambiati). */
+  if (tipo === "sposta-riga") return annullaSpostamento(dati, v, quando, o.uid);
+
   if (tipo === "sostituzione-riga") {
     const prima = v.prima && typeof v.prima === "object" ? v.prima : {};
     if (!testo(prima.nome)) return { ok: false, motivo: "la voce del registro non dice quale nome rimettere" };
@@ -1405,7 +1554,7 @@ export function ultimaAnnullabile(registro) {
   elenco.forEach((d) => { if (d.dati.annullaDi) rifatte[String(d.dati.annullaDi)] = true; });
   const candidate = elenco
     .map((d) => Object.assign({}, d.dati, { idVoce: String(d.dati.idVoce || d.id || "") }))
-    .filter((v) => (v.tipo === "modifica-serie-ripetizioni" || v.tipo === "modifica-rec-tut" || v.tipo === "modifica-progressione" || v.tipo === "modifica-progressione-scheda" || v.tipo === "cancella-riga" || v.tipo === "aggiunta-riga" || v.tipo === "modifica-tecnica" || v.tipo === "sostituzione-riga" || v.tipo === "superserie" || v.tipo === "attiva-programma" || v.tipo === "bozza-programma" || v.tipo === "piano-scheda" || v.tipo === "testata-programma" || v.tipo === "copia-esercizi" || v.tipo === "sposta-esercizi" || v.tipo === "scarico-tutte" || v.tipo === "applica-scheletro" || v.tipo === "nota-scheda" || v.tipo === "nota-esercizio" || v.tipo === "togli-scheda" || v.tipo === "progressioni-custom" || v.tipo === "progressioni-libreria" || v.tipo === "progressioni-preferenze" || v.tipo === "scheletro-programma")
+    .filter((v) => (v.tipo === "modifica-serie-ripetizioni" || v.tipo === "modifica-rec-tut" || v.tipo === "modifica-progressione" || v.tipo === "modifica-progressione-scheda" || v.tipo === "cancella-riga" || v.tipo === "aggiunta-riga" || v.tipo === "modifica-tecnica" || v.tipo === "sostituzione-riga" || v.tipo === "sposta-riga" || v.tipo === "superserie" || v.tipo === "attiva-programma" || v.tipo === "bozza-programma" || v.tipo === "piano-scheda" || v.tipo === "testata-programma" || v.tipo === "copia-esercizi" || v.tipo === "sposta-esercizi" || v.tipo === "scarico-tutte" || v.tipo === "applica-scheletro" || v.tipo === "nota-scheda" || v.tipo === "nota-esercizio" || v.tipo === "togli-scheda" || v.tipo === "progressioni-custom" || v.tipo === "progressioni-libreria" || v.tipo === "progressioni-preferenze" || v.tipo === "scheletro-programma")
       && v.idVoce && !rifatte[v.idVoce]);
   candidate.sort((a, b) => String(a.quando || "").localeCompare(String(b.quando || "")));
   return candidate.length ? candidate[candidate.length - 1] : null;

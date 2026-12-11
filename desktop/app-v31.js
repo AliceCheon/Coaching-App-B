@@ -560,6 +560,9 @@ export function testoEsito(richiesta, esito) {
   if (r.campo === "progressione-scheda") {
     return "progressione «" + (v.nomeProgressione || r.progressione || "") + "» applicata alle 8 settimane di tutte le righe · Annulla per annullare";
   }
+  if (r.campo === "sposta-riga") {
+    return String(v.dopoTesto || "riga spostata") + " \u00b7 Annulla per rimetterla dov'era";
+  }
   if (r.campo === "superserie") {
     return "superserie: " + (v.dopoTesto || "gruppo aggiornato") + " · Annulla per rimetterla";
   }

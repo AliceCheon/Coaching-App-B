@@ -30,6 +30,7 @@ export const CAMPI_CHE_RIDISEGNANO = Object.freeze([
   "tecnica-settimana",
   "tecnica-nota",
   "sostituzione-riga",
+  "sposta-riga",
   "superserie",
   "svuota-scheda",
   "ripristina-scheda",

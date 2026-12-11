@@ -2500,6 +2500,193 @@ function anelloRipeti(doc) {
   return s;
 }
 
+/* ---------- Passo 92 · l'ordine della giornata ----------------------------
+ * Alice sposta gli esercizi DENTRO la giornata trascinando la riga col mouse
+ * nell'editor del PC (drag & drop HTML5): le altre si fanno da parte (la riga
+ * segno mostra dove finira') e il rilascio scrive l'ordine nuovo nella scheda.
+ * Si parte SOLO dalla maniglia: scegliere il testo o cliccare nella riga non
+ * sposta niente. Le due frecce sono l'alternativa per chi non trascina e per
+ * la tastiera.
+ * La scheda si modifica solo dal PC: il telefono la legge e la esegue, non la
+ * edita, quindi qui non c'e' nessun gesto per il dito. */
+
+function ordineRiga(doc, contesto) {
+  const c = contesto || {};
+  const mod = c.mod;
+  const box = n(doc, "div", "ese-ord");
+  const nome = c.e && c.e.nome != null ? String(c.e.nome).trim() : "";
+  const chiedi = (extra) => {
+    if (!mod || typeof mod.onCambia !== "function") return null;
+    return mod.onCambia(Object.assign({
+      idScheda: c.scheda.id, idEsercizio: c.e.id, esercizio: nome, campo: "sposta-riga"
+    }, extra || {}));
+  };
+
+  const maniglia = n(doc, "button", "p8-grip", "\u28ff");
+  maniglia.type = "button";
+  maniglia.title = "trascina con il mouse per spostare la riga";
+  maniglia.setAttribute("aria-label", "maniglia: trascina l'esercizio per spostarlo nella giornata (da tastiera usa le frecce)");
+  maniglia.setAttribute("draggable", "false");
+  box.appendChild(maniglia);
+
+  const frecce = n(doc, "span", "ese-ord-frecce");
+  const su = n(doc, "button", "p8-freccia", "\u25b2");
+  const giu = n(doc, "button", "p8-freccia", "\u25bc");
+  [["su", su, -1], ["giu", giu, 1]].forEach(([quale, b, verso]) => {
+    b.type = "button";
+    b.title = verso < 0 ? "sposta la riga su" : "sposta la riga giu'";
+    b.setAttribute("aria-label", verso < 0 ? "sposta la riga su di una posizione" : "sposta la riga giu' di una posizione");
+    b.setAttribute("data-ord", quale);
+  });
+  if (!(c.posizione > 0)) { su.disabled = true; su.setAttribute("aria-disabled", "true"); }
+  if (!(c.posizione < c.quante - 1)) { giu.disabled = true; giu.setAttribute("aria-disabled", "true"); }
+  su.addEventListener("click", (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); chiedi({ verso: -1 }); });
+  giu.addEventListener("click", (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); chiedi({ verso: 1 }); });
+  frecce.appendChild(su);
+  frecce.appendChild(giu);
+  box.appendChild(frecce);
+
+  if (mod) rendiTrascinabile(doc, { maniglia, tr: c.tr, scheda: c.scheda, e: c.e, nome, mod });
+  return box;
+}
+
+/* Un solo trascinamento per volta: la riga che si sta portando e la riga
+ * segno che mostra dove finira'. Il corpo della tabella si aggancia una volta
+ * per disegno (le righe nascono nuove a ogni ridisegno). */
+let trascinamento = null;
+
+function chiudiTrascinamento(doc) {
+  const t = trascinamento;
+  trascinamento = null;
+  if (!t) return;
+  if (t.segno && t.segno.parentNode) t.segno.parentNode.removeChild(t.segno);
+  t.tr.classList.remove("p8-trascina");
+  if (doc && doc.body && doc.body.classList) doc.body.classList.remove("p8-trasporto");
+}
+
+/* La riga segno va DOPO la riga (e dopo le sue figlie tecniche): cosi' le
+ * altre righe si fanno davvero da parte e si vede dove finira'. */
+function posizionaSegno(corpo, segno, riga, sopra) {
+  if (!corpo || !segno || !riga || riga === segno) return;
+  if (sopra) { corpo.insertBefore(segno, riga); return; }
+  let dopo = riga.nextSibling;
+  while (dopo && dopo.classList && dopo.classList.contains("p8-tec")) dopo = dopo.nextSibling;
+  corpo.insertBefore(segno, dopo);
+}
+
+function bersaglioTrascinamento(corpo, segno, y) {
+  const vive = Array.prototype.slice.call(corpo.querySelectorAll("tr.p8-r:not(.p8-tec)"))
+    .filter((r) => r !== segno);
+  if (!vive.length) return false;
+  for (let i = 0; i < vive.length; i += 1) {
+    const r = vive[i].getBoundingClientRect();
+    if (y >= r.top && y <= r.bottom) {
+      posizionaSegno(corpo, segno, vive[i], y < r.top + r.height / 2);
+      return true;
+    }
+  }
+  return false;
+}
+
+function posizioneDiInserimento(corpo, segno) {
+  if (!corpo || !segno || segno.parentNode !== corpo) return null;
+  let n2 = 0;
+  const figli = Array.prototype.slice.call(corpo.children);
+  for (let i = 0; i < figli.length; i += 1) {
+    const r = figli[i];
+    if (r === segno) return n2;
+    if (r.classList && r.classList.contains("p8-r") && !r.classList.contains("p8-tec")) n2 += 1;
+  }
+  return null;
+}
+
+/* Passo 92 — il trascinamento e' quello HTML5 del PC (mouse): si afferra la
+ * maniglia della riga e la si lascia su o giu'. Il rilascio NON muove il DOM:
+ * scrive l'ordine nella scheda (campo `sposta-riga`), e la tabella ridisegnata
+ * dalla rilettura e' quella vera. Se il salvataggio fallisce la riga resta
+ * dov'era e la riga di stato lo dice. */
+function rendiTrascinabile(doc, contesto) {
+  const c = contesto || {};
+  const { maniglia, tr, scheda, e, nome, mod } = c;
+  let daManiglia = false;
+
+  /* La riga diventa trascinabile SOLO mentre si tiene premuta la maniglia:
+   * cosi' scegliere il testo nelle celle (che si scrivono) resta possibile e
+   * il trascinamento non parte mai da un campo. */
+  maniglia.addEventListener("mousedown", () => {
+    daManiglia = true;
+    tr.setAttribute("draggable", "true");
+  });
+  const lasciaLaManiglia = () => {
+    daManiglia = false;
+    if (!trascinamento) tr.removeAttribute("draggable");
+  };
+  maniglia.addEventListener("mouseup", lasciaLaManiglia);
+  maniglia.addEventListener("mouseleave", lasciaLaManiglia);
+
+  tr.addEventListener("dragstart", (ev) => {
+    if (!daManiglia) {
+      /* il trascinamento parte solo dalla maniglia: un dito o il mouse che
+         scelgono il testo nella riga non devono spostare niente */
+      if (ev && ev.preventDefault) ev.preventDefault();
+      return;
+    }
+    daManiglia = false;
+    if (ev.dataTransfer) {
+      try {
+        ev.dataTransfer.effectAllowed = "move";
+        ev.dataTransfer.setData("text/plain", String(e && e.id || ""));
+      } catch (errore) {}
+    }
+    tr.classList.add("p8-trascina");
+    if (doc.body && doc.body.classList) doc.body.classList.add("p8-trasporto");
+    const segno = n(doc, "tr", "p8-segno");
+    const cella = n(doc, "td", "");
+    cella.setAttribute("colspan", "40");
+    let altezza = 0;
+    try { altezza = tr.getBoundingClientRect ? tr.getBoundingClientRect().height : 0; } catch (errore) { altezza = 0; }
+    if (altezza > 0) { segno.style.height = altezza + "px"; cella.style.height = altezza + "px"; }
+    segno.appendChild(cella);
+    /* subito sotto la riga afferrata: da li' si muove col mouse */
+    if (tr.parentNode) posizionaSegno(tr.parentNode, segno, tr, false);
+    trascinamento = { tr: tr, segno: segno, scheda: scheda, e: e, nome: nome, mod: mod };
+  });
+  tr.addEventListener("dragend", () => {
+    tr.removeAttribute("draggable");
+    chiudiTrascinamento(doc);
+  });
+
+  /* Il corpo: una volta sola per disegno. */
+  const corpo = tr.parentNode;
+  if (!corpo || corpo.__bdOrdine) return;
+  corpo.__bdOrdine = true;
+  corpo.addEventListener("dragover", (ev) => {
+    if (!trascinamento || !trascinamento.segno) return;
+    if (ev && ev.preventDefault) ev.preventDefault();
+    if (ev && ev.dataTransfer) { try { ev.dataTransfer.dropEffect = "move"; } catch (errore) {} }
+    if (!bersaglioTrascinamento(corpo, trascinamento.segno, ev.clientY)) {
+      if (trascinamento.segno.parentNode) trascinamento.segno.parentNode.removeChild(trascinamento.segno);
+    }
+  });
+  corpo.addEventListener("drop", (ev) => {
+    if (!trascinamento || !trascinamento.segno) return;
+    if (ev && ev.preventDefault) ev.preventDefault();
+    bersaglioTrascinamento(corpo, trascinamento.segno, ev.clientY);
+    const inserimento = posizioneDiInserimento(corpo, trascinamento.segno);
+    const mosso = trascinamento;
+    const vive = Array.prototype.slice.call(corpo.querySelectorAll("tr.p8-r:not(.p8-tec)"));
+    const da = vive.indexOf(mosso.tr);
+    chiudiTrascinamento(doc);
+    if (inserimento == null || da < 0) return;
+    const arrivo = inserimento > da ? inserimento - 1 : inserimento;
+    if (arrivo === da) return;
+    const esito = mosso.mod.onCambia({
+      idScheda: mosso.scheda.id, idEsercizio: mosso.e.id, esercizio: mosso.nome, campo: "sposta-riga", a: arrivo
+    });
+    if (esito && typeof esito.catch === "function") esito.catch(() => {});
+  });
+}
+
 function tabellaEsercizi(doc, scheda, r) {
   const mod = r && r.modifica && r.modifica.attivo === true ? r.modifica : null;
   const elenco = scheda.esercizi || [];
@@ -2579,6 +2766,15 @@ function tabellaEsercizi(doc, scheda, r) {
     else { contatoreUnita += 1; unita.push(contatoreUnita); }
     supPrecedente = sup;
   });
+  /* Passo 92 — la fila delle righe vive: serve alle frecce (la prima non sale,
+   * l'ultima non scende) e al trascinamento. Si conta sull'elenco mostrato,
+   * non sulla posizione nell'array (che porta anche righe tolte e figlie). */
+  const viveOrdine = elenco.filter((x) => x && typeof x === "object" && !x.deletedAt && !String(x.padreId || "") && x.tipo !== "tecnica");
+  const posizioneViva = (ex) => {
+    const idVivo = String((ex && ex.id) || "");
+    for (let i2 = 0; i2 < viveOrdine.length; i2 += 1) if (String((viveOrdine[i2] && viveOrdine[i2].id) || "") === idVivo) return i2;
+    return -1;
+  };
   const corpo = n(doc, "tbody");
   elenco.forEach((e, indice) => {
     /* Passo B.14h: l'unita' che alterna e' l'esercizio, non la riga: le figlie
@@ -2596,6 +2792,9 @@ function tabellaEsercizi(doc, scheda, r) {
     tr.appendChild(dist);
 
     const ese = n(doc, "td", "c-ese");
+    /* Passo 92 — maniglia e frecce: si sposta solo la POSIZIONE della riga
+     * nella giornata (serie, rip, carichi, note non si toccano). */
+    if (mod) ese.appendChild(ordineRiga(doc, { mod, scheda, e, tr, posizione: posizioneViva(e), quante: viveOrdine.length }));
     const nome = n(doc, "div", "ese-name");
     const p8ese = n(doc, "span", "p8-ese");
     p8ese.appendChild(n(doc, "span", "p8-t", nomePulito(e.nome)));

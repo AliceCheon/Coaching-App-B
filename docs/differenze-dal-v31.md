@@ -189,43 +189,44 @@ Una riga per blocco: il numero di riga (o l'intervallo) in `desktop/index.html` 
 - righe 8270-8565 — /* Passo 41/42: il pannello di «Cambia» - l'elenco dei programmi di B.
 - righe 8596 — (riga vuota)
 - righe 8623-8650 — /* ---- zebra (B.14h): un tono per esercizio, classi z-a/z-b; i due toni per
-- righe 8695 — html body #pag-programma-1 td.c-rec .rec,html body #pag-programma-1 td.c-ese .ese-name{white-space:n
-- righe 8741 — (riga vuota)
-- righe 8781-8786 — /* 29/11/2026 - le carte custom hanno TRE tasti («Vedi la tabella», «Modifica»,
-- righe 8796-8797 — /* ---- settimane: due celle, SER e REPS affiancate (niente RM) ---- */
-- righe 8870 — html body .p7-donut .dperche{max-width:150px;text-align:center;font:500 9px/1.3 'Inter',system-ui,sa
-- righe 9149 — window.BD_LB_SEED = null; /* passo 3c: tolto il seme di esempio del logbook; le sedute vere arrivano
-- righe 9306 — ese.push('<div class="lb-ex"><b>' + sc(e.np // e.n) + '</b>' + (window.BD_LB_EXCAT && BD_LB_EXCAT[e.
-- righe 9408 — if (cont) cont.textContent = this.filtrate().length + (this.filtrate().length === 1 ? ' seduta' : ' 
-- righe 9412-9414 — for (i2 = 0; i2 < a2.length; i2++) a2[i2].textContent = (this.fonte // 'istantanea incorporata') + '
-- righe 9613 — listaModal('Confronta con un altro programma', 'Confronto tra programmi: nel mockup la vista di diff
-- righe 9618 — listaModal('Copia da un altro programma', 'I programmi della Libreria: la copia reale non è collegat
-- righe 9694-9695 — /* Passo B.20b: anche la Stampa da Compilare vive in comune/vista-programma.js
-- righe 10148 — var SEED = {config:{}, sessioni:[]};
-- righe 10163-10166 — var P_ST = window.BDPesoB ? window.BDPesoB.leggiPeso() : { stato:'non-letto', pesate:[], motivo:'il 
-- righe 10190-10193 — var P_PROF = window.BDPesoB ? window.BDPesoB.leggiProfilo(null) : { confermato:false, altezza:null, 
-- righe 10200-10230 — /* ---------- Passo 18: l'Overview conta dal programma letto e dal logbook ----------
-- righe 10233-10238 — function logbookVivo(){
-- righe 10241-10244 — function pittaOverview(){
-- righe 10247-10286 — var aderE = OV ? OV.aderenza({ sedute: LV.sedute, letto: LV.letto, motivoLogbook: LV.motivo, giorni:
-- righe 10299-10302 — var delta = (ultimo && primo) ? (ultimo.w - primo.w) : null;
-- righe 10306-10308 — {l:'Carico', v: cOk ? it(carE.serie) : '-', u: cOk ? 'serie S' + carE.settimana : '',
-- righe 10311 — return '<div class="p7-k' + (k.on ? '' : ' nd') + '"' + (k.id ? ' id="' + k.id + '"' : '') + '><div 
-- righe 10317 — PV.righe.forEach(function(r){ var v = r.serie[0]; if(!r.dist // r.dist === '-' // v === null) return
-- righe 10325-10327 — el('ov-barsn').textContent = PV.letto
-- righe 10330-10333 — /* Passo 32: disegno nelle misure vere del riquadro (prima era un 100x34
-- righe 10337-10344 — var xdi = function(i){ return 8 + i * ((W - 18) / (pesi.length - 1)); };
-- righe 10347 — el('ov-pesot').textContent = 'Andamento peso · ' + P_TESTO;
-- righe 10355-10375 — el('ov-sed').innerHTML = '<span class="p7-chip">' + (LV.letto ? 'nessuna seduta nel logbook' : LV.mo
-- righe 10378-10390 — if(el('tb-bmr') && (!P_PROF.confermato // P_PROF.mancanti.length // PESO === null)){
-- righe 10429 — bf = GRASSO === null ? ' · massa magra non registrata: Katch non calcolabile' : ' · grasso stimato '
-- righe 10480 — if(false){
-- righe 10677 — '<div class="ese-chips2">' +
-- righe 11228-11231 — /* I riquadri dell'analisi non sono in pagina (la linguetta mostra la tabella):
-- righe 11236 — kpi.innerHTML =
-- righe 11411-11420 — // Passo 30: nei campi si lascia al browser la cronologia del testo.
-- righe 11530 — (riga vuota)
-- righe 11574-11909 — <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e
+- righe 8654-8669 — html body #pag-programma-1 .p8-r td.c-ese{padding:5px 6px 5px 27px!important;position:relative}
+- righe 8710 — html body #pag-programma-1 td.c-rec .rec,html body #pag-programma-1 td.c-ese .ese-name{white-space:n
+- righe 8756 — (riga vuota)
+- righe 8796-8801 — /* 29/11/2026 - le carte custom hanno TRE tasti («Vedi la tabella», «Modifica»,
+- righe 8811-8812 — /* ---- settimane: due celle, SER e REPS affiancate (niente RM) ---- */
+- righe 8885 — html body .p7-donut .dperche{max-width:150px;text-align:center;font:500 9px/1.3 'Inter',system-ui,sa
+- righe 9164 — window.BD_LB_SEED = null; /* passo 3c: tolto il seme di esempio del logbook; le sedute vere arrivano
+- righe 9321 — ese.push('<div class="lb-ex"><b>' + sc(e.np // e.n) + '</b>' + (window.BD_LB_EXCAT && BD_LB_EXCAT[e.
+- righe 9423 — if (cont) cont.textContent = this.filtrate().length + (this.filtrate().length === 1 ? ' seduta' : ' 
+- righe 9427-9429 — for (i2 = 0; i2 < a2.length; i2++) a2[i2].textContent = (this.fonte // 'istantanea incorporata') + '
+- righe 9628 — listaModal('Confronta con un altro programma', 'Confronto tra programmi: nel mockup la vista di diff
+- righe 9633 — listaModal('Copia da un altro programma', 'I programmi della Libreria: la copia reale non è collegat
+- righe 9709-9710 — /* Passo B.20b: anche la Stampa da Compilare vive in comune/vista-programma.js
+- righe 10163 — var SEED = {config:{}, sessioni:[]};
+- righe 10178-10181 — var P_ST = window.BDPesoB ? window.BDPesoB.leggiPeso() : { stato:'non-letto', pesate:[], motivo:'il 
+- righe 10205-10208 — var P_PROF = window.BDPesoB ? window.BDPesoB.leggiProfilo(null) : { confermato:false, altezza:null, 
+- righe 10215-10245 — /* ---------- Passo 18: l'Overview conta dal programma letto e dal logbook ----------
+- righe 10248-10253 — function logbookVivo(){
+- righe 10256-10259 — function pittaOverview(){
+- righe 10262-10301 — var aderE = OV ? OV.aderenza({ sedute: LV.sedute, letto: LV.letto, motivoLogbook: LV.motivo, giorni:
+- righe 10314-10317 — var delta = (ultimo && primo) ? (ultimo.w - primo.w) : null;
+- righe 10321-10323 — {l:'Carico', v: cOk ? it(carE.serie) : '-', u: cOk ? 'serie S' + carE.settimana : '',
+- righe 10326 — return '<div class="p7-k' + (k.on ? '' : ' nd') + '"' + (k.id ? ' id="' + k.id + '"' : '') + '><div 
+- righe 10332 — PV.righe.forEach(function(r){ var v = r.serie[0]; if(!r.dist // r.dist === '-' // v === null) return
+- righe 10340-10342 — el('ov-barsn').textContent = PV.letto
+- righe 10345-10348 — /* Passo 32: disegno nelle misure vere del riquadro (prima era un 100x34
+- righe 10352-10359 — var xdi = function(i){ return 8 + i * ((W - 18) / (pesi.length - 1)); };
+- righe 10362 — el('ov-pesot').textContent = 'Andamento peso · ' + P_TESTO;
+- righe 10370-10390 — el('ov-sed').innerHTML = '<span class="p7-chip">' + (LV.letto ? 'nessuna seduta nel logbook' : LV.mo
+- righe 10393-10405 — if(el('tb-bmr') && (!P_PROF.confermato // P_PROF.mancanti.length // PESO === null)){
+- righe 10444 — bf = GRASSO === null ? ' · massa magra non registrata: Katch non calcolabile' : ' · grasso stimato '
+- righe 10495 — if(false){
+- righe 10692 — '<div class="ese-chips2">' +
+- righe 11243-11246 — /* I riquadri dell'analisi non sono in pagina (la linguetta mostra la tabella):
+- righe 11251 — kpi.innerHTML =
+- righe 11426-11435 — // Passo 30: nei campi si lascia al browser la cronologia del testo.
+- righe 11545 — (riga vuota)
+- righe 11589-11924 — <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e
 
 ### Cosa è cambiato, per passi (prosa, non blocchi)
 

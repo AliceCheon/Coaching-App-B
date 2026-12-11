@@ -40,6 +40,7 @@ import {
   sostituisciEsercizio,
   cambiaSuperserie,
   aggiungiEsercizio,
+  spostaEsercizio,
   aggiungiTecnica,
   scriviTecnica,
   rimuoviTecnica,
@@ -337,6 +338,11 @@ export function creaEditorSchede(opzioni) {
         esito = applicaProgressioneScheda(letto.dati, r, { quando: quando(), uid: uid });
       } else if (campo === "aggiunta-riga") {
         esito = aggiungiEsercizio(letto.dati, r, { quando: quando(), uid: uid });
+      } else if (campo === "sposta-riga") {
+        /* Passo 92 — il trascinamento e le frecce: cambia solo la POSIZIONE
+         * della riga nella giornata, con la stessa coda, la stessa versione e
+         * la stessa voce di registro delle altre modifiche (un Annulla). */
+        esito = spostaEsercizio(letto.dati, r, { quando: quando(), uid: uid });
       } else if (campo === "aggiunta-tecnica") {
         esito = aggiungiTecnica(letto.dati, r, { quando: quando(), uid: uid });
       } else if (campo === "rimozione-tecnica") {
