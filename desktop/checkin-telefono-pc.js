@@ -82,12 +82,23 @@ export async function leggiDalTelefono(opz) {
   }
 
   let docs = [];
+  const quanti = Number(o.limite) > 0 ? Number(o.limite) : 40;
   try {
-    const snap = await db.collection(COLLEZIONE).orderBy("aggiornato", "desc").limit(o.limite || 40).get();
+    const snap = await db.collection(COLLEZIONE).orderBy("aggiornato", "desc").limit(quanti).get();
     if (snap && Array.isArray(snap.docs)) snap.docs.forEach((d) => docs.push({ id: d.id, dato: d.data() }));
     else if (snap && typeof snap.forEach === "function") snap.forEach((d) => docs.push({ id: d.id, dato: d.data ? d.data() : {} }));
   } catch (e) {
-    return { stato: "errore", motivo: "lettura non riuscita: " + testoErrore(e) };
+    /* Passo 96 — `orderBy("aggiornato")` scarta in silenzio i documenti che
+     * quel campo non ce l'hanno (un dato scritto da una pagina vecchia): le
+     * pesate di quei giorni non arrivavano e sembrava persa. Prima di dire
+     * «errore» si riprova senza ordine, e il limite vale lo stesso. */
+    try {
+      const snap = await db.collection(COLLEZIONE).limit(quanti).get();
+      if (snap && Array.isArray(snap.docs)) snap.docs.forEach((d) => docs.push({ id: d.id, dato: d.data() }));
+      else if (snap && typeof snap.forEach === "function") snap.forEach((d) => docs.push({ id: d.id, dato: d.data ? d.data() : {} }));
+    } catch (e2) {
+      return { stato: "errore", motivo: "lettura non riuscita: " + testoErrore(e2) };
+    }
   }
 
   /* lo stesso telefono ha una riga per giorno: gli uid si contano una volta */
@@ -661,7 +672,9 @@ export async function agganciaQuestionari(opz) {
     if (fraseAnon) fraseAnon.textContent = "Con una sessione anonima la pagina non legge né la zona B né il telefono.";
     return { stato: "serve-account" };
   }
-  const esito = await leggiDalTelefono({ sdk, utente, codice, limite: 40, sessioneDecisa: true });
+  /* Passo 96: 40 giorni non bastano quando si inseriscono i mesi scorsi —
+   * le date più vecchie restavano fuori. La lettura è una per pagina. */
+  const esito = await leggiDalTelefono({ sdk, utente, codice, limite: 200, sessioneDecisa: true });
   const adesso = typeof o.adesso === "function" ? o.adesso : () => new Date();
   /* Passo 88 — questionario, storico e dopo mangiato si dipingono da TUTTI i
    * documenti letti, anche quando il check-in di oggi con i cinque segnali non

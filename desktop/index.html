@@ -2202,7 +2202,7 @@ document.addEventListener('DOMContentLoaded',function(){
    <div>
     <div class="v-occhiello">Alimentazione · Monitoraggio composizione corporea</div>
     <h2>Misure <i>&amp; plicometria</i></h2>
-    <div class="ms-who"><b>atleta</b> &middot; altezza, et&agrave; e sessioni non registrate: nessuna misura &egrave; arrivata dall'app telefono</div>
+    <div class="ms-who"><b>atleta</b> &middot; <span id="ms-chi">nessuna misura &egrave; arrivata dall'app telefono</span></div>
     <p class="v-testo" style="margin:6px 0 0">Il modulo non si compila a mano: aspetta i dati dall'app telefono. Fino ad allora mostra lo stato reale, cioè vuoto.</p>
    </div>
    <div class="ms-top">
@@ -2246,6 +2246,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="ms-boxh"><b>Storico sessioni</b><span class="ms-legend">somma delle 7 pliche, % grasso stimata, massa magra</span></div>
     <div class="ms-storh"><span>Data</span><span>Peso</span><span>Somma 7</span><span>% grasso</span><span>Massa magra</span><span>Vita</span><span>Fonte</span></div>
     <div id="ms-stor"></div>
+    <div class="ms-note2" id="ms-perche"></div>
    </div>
   </div>
 
@@ -2256,7 +2257,7 @@ document.addEventListener('DOMContentLoaded',function(){
      <label class="ms-mini">Data <input id="p7-date" type="date"></label>
      <label class="ms-mini">Peso <input id="p7-peso" type="number" step="0.1" placeholder="—"> kg</label>
      <label class="ms-mini">Età <input id="p7-eta" type="number" placeholder="—"></label>
-     <label class="ms-mini">Sesso <select id="p7-sesso"><option value="u">uomo</option><option value="d">donna</option></select></label>
+     <label class="ms-mini">Sesso <select id="p7-sesso"><option value="">non dichiarato</option><option value="u">uomo</option><option value="d">donna</option></select></label>
      <button class="ms-btn" id="ms-save">Salva sessione</button>
     </div>
     <div class="ms-pl" id="p3-siti"></div>
@@ -2295,7 +2296,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="ms-boxh"><b>Andamento nel tempo</b><span class="ms-legend">somma pliche e % grasso, una riga per sessione</span></div>
     <div id="ms-chart" class="ms-chart"></div>
    </div>
-   <div class="ms-note2"><b>Perché ora è vuoto.</b> Nel backup non c'è nemmeno una misura corporea né una plica: i campi del tuo gestionale sono a trattino e peso e altezza sono <code>null</code>. Il grafico parte da solo alla seconda sessione che arriva dall'app — non da numeri miei.</div>
+   <div class="ms-note2" id="ms-perche-gra"><b>Perch&eacute; ora &egrave; vuoto.</b> Servono due sessioni con le sette pliche complete: il grafico parte dalla seconda che arriva, non da numeri miei.</div>
   </div>
 
   <div class="ms-pane" data-p="ing">
@@ -2314,6 +2315,7 @@ document.addEventListener('DOMContentLoaded',function(){
     ]
   }
 }</b></div>
+    <div class="ms-note2"><b>Le pliche del telefono non passano di qui.</b> Il telefono le salva da s&eacute; nel documento del giorno, con i suoi nomi: <code>"pliche": { "tricipite": [8,9,8], "sottoscapolare": [12,13,12], "pettorale": [7,7,8], "ascellare": [10,10,11], "soprailiaca": [14,13,14], "addome": [19,20,19], "coscia": [18,17,18] }</code>. Il PC le legge con il codice di 8 caratteri (Impostazioni &rsaquo; Dati dal telefono) e le riconosce: <i>pettorale</i> &egrave; il petto, <i>ascellare</i> l'ascella, <i>sottoscapolare</i> il subscapolare.</div>
     <p class="ms-note">Tre strade, la prima che colleghiamo basta: <b>postMessage</b> con l'oggetto qui sopra (l'app è in una webview o in un iframe), <b><code>window.BDM.ingest(payload)</code></b> richiamato dalla pagina, oppure la <b>colla</b> qui sotto. Le date si possono scrivere <code>2026-11-02</code> o <code>02/11/2026</code>. Pliche singole o triple: se sono tre, conta la mediana.</p>
     <div style="display:flex;gap:10px;margin-top:4px;flex-wrap:wrap;align-items:center">
      <button class="ms-btn" id="ms-import">Importa</button>
@@ -2325,7 +2327,8 @@ document.addEventListener('DOMContentLoaded',function(){
    </div>
    <div class="ms-box">
     <div class="ms-boxh"><b>Cosa frena il collegamento</b><span class="ms-legend">dichiarato, non aggirato</span></div>
-    <p class="ms-note" style="margin:0">Oggi i dati restano <b>solo su questo computer</b> (memoria del browser): nessun server, nessun account, niente che parta da solo. Il progetto Firebase di prova che servirebbe a sincronizzare telefono e PC non è disponibile, quindi l'aggancio è pronto ma spento: quando l'app telefono esisterà, si mette l'indirizzo in un punto solo e il resto funziona già. Fino ad allora la verità è questa e la scrivo a schermo, non la nascondo.</p>
+    <div class="ms-note2" id="ms-telefono-stato" role="status">Le pliche del telefono: sto guardando se c'&egrave; il codice.</div>
+    <p class="ms-note" style="margin:0">Le <b>pliche del telefono</b> arrivano da sole: stesso canale del check-in (Impostazioni &rsaquo; Dati dal telefono, il codice di 8 caratteri), lette dai documenti del giorno. Restano <b>su questo computer</b> l'import manuale e le sessioni che scrivi qui: sono una copia locale, non un invio. Il peso di ogni sessione &egrave; quello del telefono in quel giorno, se c'&egrave;: senza peso la massa magra non si calcola e la riga lo dice.</p>
    </div>
   </div>
  </div>
@@ -2343,6 +2346,14 @@ document.addEventListener('DOMContentLoaded',function(){
  var N7={petto:"Petto",ascella:"Ascella",tricipite:"Tricipite",subscapolare:"Subscapolare",
   addome:"Addome",soprailiaca:"Soprailiaca",coscia:"Coscia",bassaSchiena:"Bassa schiena"};
  var P3={u:["petto","addome","coscia"],d:["tricipite","soprailiaca","coscia"]};
+ /* Passo 96 — i nomi dei siti della plicometria come li manda il telefono
+    («pettorale», «ascellare», «sottoscapolare») e come li chiama il PC
+    («petto», «ascella», «subscapolare»): senza questa tabella le pliche
+    arrivavano e finivano fuori, perché nessuna chiave combaciava. */
+ var PL_ALIAS={pettorale:"petto",ascellare:"ascella",sottoscapolare:"subscapolare",
+   petto:"petto",ascella:"ascella",tricipite:"tricipite",subscapolare:"subscapolare",
+   addome:"addome",soprailiaca:"soprailiaca",coscia:"coscia",
+   bassaschiena:"bassaSchiena",schiena:"bassaSchiena",lombare:"bassaSchiena"};
  var ALIAS={collo:"collo",spalle:"spalle",torace:"torace",petto_cm:"torace",
   braccio:"braccioRil",bracciorilassato:"braccioRil",bracciocontratto:"braccioCon",bracciocon:"braccioCon",
   avambraccio:"avambraccio",polso:"polso",vita:"vita",fianchi:"fianchi",glutei:"glutei",coscia:"coscia",
@@ -2380,6 +2391,38 @@ document.addEventListener('DOMContentLoaded',function(){
   var b=bd3(s,cfg.eta,cfg.sesso); var bf=b?siri(b):null;
   return {somma:s,bd:b,bf:bf,siti:siti};
  }
+ /* Passo 96 — la somma dei sette siti la calcola anche il telefono, ma qui serve
+    sapere QUANTO è completa: «somma 46» con tre siti non è la somma a sette. */
+ var SETTE=L7.slice(0,7);
+ function somma7(s){
+  /* Accetta la sessione (`{pl7:{…}}`) o direttamente la mappa dei siti. */
+  var p=(s&&(s.pl7||s))||{}, tot=0, quanti=0, siti={};
+  for(var i=0;i<SETTE.length;i++){
+   var k=SETTE[i], m=med(p[k]||[]);
+   if(m==null) continue;
+   siti[k]=m; tot+=m; quanti++;
+  }
+  if(!quanti) return null;
+  return {somma:Math.round(tot*10)/10, quanti:quanti, siti:siti, completo:quanti===SETTE.length};
+ }
+ /* Cosa manca per la % di grasso: i sette siti, l'età, il sesso (e il peso
+    per la massa magra). Si dichiara invece di riempire il vuoto. */
+ function mancantiCalcolo(s, c){
+  var k=c||cfg(), p=(s&&s.pl7)||{}, siti=[];
+  for(var i=0;i<SETTE.length;i++){ if(med(p[SETTE[i]]||[])==null) siti.push(N7[SETTE[i]]); }
+  return {siti:siti, eta:!isNum(k.eta), sesso:(k.sesso!=="d"&&k.sesso!=="u"), peso:!(s&&isNum(s.peso))};
+ }
+ function testoPerche(s){
+  if(!s) return "Nessuna plicometria in archivio: nessuna percentuale da stimare.";
+  var m=mancantiCalcolo(s), pezzi=[];
+  if(m.siti.length) pezzi.push("mancano "+m.siti.length+(m.siti.length===1?" sito":" siti")+" ("+m.siti.join(", ")+")");
+  if(m.eta) pezzi.push("manca l'età");
+  if(m.sesso) pezzi.push("manca il sesso");
+  if(m.peso) pezzi.push("manca il peso di quel giorno");
+  if(!pezzi.length) return "Sessione del "+s.data.split("-").reverse().join("/")+": i sette siti ci sono e la formula ha età e sesso.";
+  return "Sessione del "+s.data.split("-").reverse().join("/")+": "+pezzi.join(" · ")+
+   ". Età e sesso si dichiarano nella linguetta «Pliche 3»; il peso arriva dalla pesata del telefono.";
+ }
  function normSess(r){
   var o={data:dISO(r.data||r.date||r.quando),fonte:r.fonte||r.source||"app",
    peso:num(r.peso||r.weightKg),altezza:num(r.altezza||r.heightCm),eta:num(r.eta||r.age),
@@ -2388,8 +2431,8 @@ document.addEventListener('DOMContentLoaded',function(){
   for(var k in c){ var a=ALIAS[String(k).toLowerCase().replace(/[^a-z]/g,"")]; var v=num(c[k]); if(a&&v!=null)o.circ[a]=v; }
   for(var k2 in r){ var a2=ALIAS[String(k2).toLowerCase().replace(/[^a-z]/g,"")]; var v2=num(r[k2]); if(a2&&v2!=null&&o.circ[a2]==null)o.circ[a2]=v2; }
   var p7=r.pliche7||r.pliche_7||r.pliche||r.pl7||{};
-  for(var k3 in p7){ var kk=String(k3).toLowerCase().replace(/[^a-z]/g,""); var tgt=null;
-   for(var j=0;j<L7.length;j++){ if(L7[j].toLowerCase()===kk||(kk==="bassaschiena"&&L7[j]==="bassaSchiena"))tgt=L7[j]; }
+  for(var k3 in p7){ var kk=String(k3).toLowerCase().replace(/[^a-z]/g,""); var tgt=PL_ALIAS[kk]||null;
+   if(!tgt){ for(var j=0;j<L7.length;j++){ if(L7[j].toLowerCase()===kk)tgt=L7[j]; } }
    if(tgt){var val=p7[k3]; o.pl7[tgt]=Array.isArray(val)?val.map(num).filter(function(x){return x!=null;}):[num(val)].filter(function(x){return x!=null;});}
   }
   var p3=r.pliche3||r.pliche_3||r.pl3||{};
@@ -2400,7 +2443,10 @@ document.addEventListener('DOMContentLoaded',function(){
   return o;
 }
 
- var ST={v:V,config:{altezza:null,sesso:"u",eta:null},sessioni:[],sync:null};
+ var ST={v:V,config:{altezza:null,sesso:null,eta:null},sessioni:[],sync:null};
+ /* Il disegno della pagina vive dentro boot(): la presa la riempie lì, così
+    il canale del telefono può ridipingere senza far ripartire la pagina. */
+ var riDisegna=null;
  function seed(){
   var S=null;
   if(!S||ST.sessioni.length)return false;
@@ -2456,12 +2502,28 @@ document.addEventListener('DOMContentLoaded',function(){
   return out;
 }
  function ultimaSess(){ var a=ST.sessioni.slice().sort(function(x,y){return x.data<y.data?1:-1;}); return a[0]||null; }
- function cfg(){ var u=ultimaSess(); var c={altezza:ST.config.altezza,sesso:ST.config.sesso||"u",eta:ST.config.eta};
+ function cfg(){ var u=ultimaSess(); var c={altezza:ST.config.altezza,sesso:ST.config.sesso||null,eta:ST.config.eta};
   if(u){ if(u.altezza&&!c.altezza)c.altezza=u.altezza; if(u.eta&&!c.eta)c.eta=u.eta; if(u.sesso)c.sesso=u.sesso; }
   return c; }
 
+ /* Passo 96 — le sessioni del telefono entrano da qui: prima si tolgono le
+  sessioni «telefono» che il telefono non ha più (una plica cancellata sul
+  telefono non deve restare nel computer), poi si uniscono quelle lette ora.
+  `render` rifà la pagina, così lo storico e il grafico si vedono subito. */
+ function daTelefono(lista){
+  var arr=Array.isArray(lista)?lista:[];
+  var nuove={};
+  arr.forEach(function(x){ if(x&&x.data) nuove[x.data]=1; });
+  ST.sessioni=ST.sessioni.filter(function(x){ return !(x&&x.fonte==="telefono"&&!nuove[x.data]); });
+  var r=ingest(arr,{fonte:"telefono"});
+  save();
+  if(riDisegna) riDisegna();
+  return r;
+ }
  var API={ingest:ingest,all:function(){return JSON.parse(JSON.stringify(ST));},schema:V,key:KEY,
-  calc7:calc7,calc3:calc3,med:med,normSess:normSess,_store:ST};
+  calc7:calc7,calc3:calc3,med:med,normSess:normSess,somma7:somma7,
+  mancantiCalcolo:mancantiCalcolo,testoPerche:testoPerche,daTelefono:daTelefono,
+  render:function(){ if(riDisegna) riDisegna(); },_store:ST};
  if(typeof window!=="undefined"){ window.BDM=API; }
 
  function boot(){
@@ -2475,6 +2537,16 @@ document.addEventListener('DOMContentLoaded',function(){
   var f=function(v,d){return v==null?"—":v.toFixed(d==null?1:d);};
   var BO={circ:{},pl7:{},pl3:{},peso:null,eta:null,sesso:"u",data:new Date().toISOString().slice(0,10)};
 
+  /* La riga sotto il titolo dice da dove arrivano i numeri: è la prima cosa
+     che si legge, e prima era una frase fissa («nessuna misura è arrivata»)
+     che restava vera anche con le sessioni in tabella. */
+  function chi(){
+   var n=q("ms-chi"); if(!n)return;
+   var tel=ST.sessioni.filter(function(x){return x.fonte==="telefono";});
+   if(!tel.length){ n.textContent="nessuna misura è arrivata dall'app telefono: le pliche le leggi con il codice in Impostazioni"; return; }
+   var ultima=tel[tel.length-1].data.split("-").reverse().join("/");
+   n.textContent=tel.length+(tel.length===1?" sessione":" sessioni")+" dal telefono, ultima il "+ultima;
+  }
   function badge(){
    var b=q("ms-src");
    if(!ST.sessioni.length){ b.className="ms-badge"; b.innerHTML='<i></i>Nessuna sorgente connessa · in attesa dell\'app'; }
@@ -2564,6 +2636,13 @@ document.addEventListener('DOMContentLoaded',function(){
      '<br><span id="ms-cn">Ora: '+serie7.length+' rilevazion'+(serie7.length===1?"e":"i")+' utilizzabil'+(serie7.length===1?"e":"i")+'.</span>'+
      '<br><button class="ms-cta" data-go="p7">Compila Pliche 7</button>'+
      '<br><button class="ms-cta ghost" data-imp="1">Importa dall\'app</button></div>';
+    var notaG=q("ms-perche-gra");
+    if(notaG){
+     var ultimaCon=null;
+     for(var ig=ss.length-1;ig>=0;ig--){ if(ss[ig].pl7&&Object.keys(ss[ig].pl7).length){ ultimaCon=ss[ig]; break; } }
+     notaG.innerHTML='<b>Perch&eacute; ora non c&egrave; una linea.</b> '+(ultimaCon?testoPerche(ultimaCon):"Nessuna plicometria in archivio.")+
+      ' Le rilevazioni utilizzabili sono '+serie7.length+'.';
+    }
     return;
    }
    c.innerHTML='<div class="ms-two">'+mini(serie7,"Somma 7 pliche","mm","rosa")+mini(serieb,"% grasso stimato","%","lav")+'</div>';
@@ -2620,24 +2699,38 @@ document.addEventListener('DOMContentLoaded',function(){
    });
    out.push(sess);return out;
   }
+  /* Passo 96 — la somma delle pliche si mostra anche quando i siti non sono
+     tutti e sette, ma allora DICE quanti sono: 46 su tre siti non è la somma a
+     sette e non si spaccia per quella. La % di grasso resta un trattino se
+     mancano siti, età o sesso, e la riga sotto spiega perché. */
   function stor(){
    var w=q("ms-stor"); if(!w)return;
    var ss=ST.sessioni.slice().sort(function(a,b){return a.data<b.data?-1:1;});
-   var hh="";
+   var c=cfg(), hh="";
    ss.forEach(function(sx){
-    var r=calc7(sx.pl7,cfg()); var c=sx.circ||{};
+    var r=calc7(sx.pl7,c); var somma=somma7(sx.pl7); var cir=sx.circ||{};
+    var txtSomma=somma?(f(somma.somma)+(somma.completo?"":" <em>· "+somma.quanti+" siti</em>")):"—";
     hh+='<div class="ms-storr"><span>'+sx.data.split("-").reverse().join("/")+'</span>'+
       '<span>'+(sx.peso!=null?f(sx.peso)+" kg":"—")+'</span>'+
-      '<span>'+(r?f(r.somma):"—")+'</span>'+
+      '<span>'+txtSomma+'</span>'+
       '<span>'+(r?"<b>"+f(r.bf)+" %</b>":"—")+'</span>'+
-      '<span>'+((r&&sx.peso)?f(sx.peso*(1-r.bf/100))+" kg":"—")+'</span>'+
-      '<span>'+(c.vita!=null?f(c.vita):"—")+'</span>'+
-      '<span class="src">'+(sx.fonte==="app"?"app":"scheda")+'</span></div>';
+      '<span>'+((r&&r.bf!=null&&sx.peso)?f(sx.peso*(1-r.bf/100))+" kg":"—")+'</span>'+
+      '<span>'+(cir.vita!=null?f(cir.vita):"—")+'</span>'+
+      '<span class="src">'+(sx.fonte==="telefono"?"telefono":sx.fonte==="app"?"app":"scheda")+'</span></div>';
    });
    w.innerHTML=ss.length?hh:'<div class="ms-empty" style="padding:18px">Nessuna sessione in archivio.</div>';
+   /* Il perché della % assente, scritto sotto la tabella invece di lasciarlo
+      intuire da un trattino. Si guarda la sessione più recente con le pliche. */
+   var perche=q("ms-perche");
+   if(perche){
+    var con=null;
+    for(var i=ss.length-1;i>=0;i--){ if(ss[i].pl7&&Object.keys(ss[i].pl7).length){ con=ss[i]; break; } }
+    if(ss.length) perche.innerHTML=testoPerche(con);
+    else perche.textContent="";
+   }
   }
   function render(){
-   righe();kpi();pl7();pl3();graph();stor();badge();
+   righe();kpi();pl7();pl3();graph();stor();badge();chi();
   }
   document.querySelectorAll(".ms-tab").forEach(function(b){
    b.onclick=function(){
@@ -2664,12 +2757,21 @@ document.addEventListener('DOMContentLoaded',function(){
    }
    if(el.classList&&el.classList.contains("ms-in")){ BO.circ[el.dataset.k]=num(el.value); }
   });
+  /* Passo 96 — l'età e il sesso valgono per tutte le sessioni, anche quelle
+     che arrivano dal telefono: si tengono nella configurazione della pagina
+     (prima l'età restava nella bozza e spariva a ogni ricarica). */
   ["p7-peso","p7-eta","p3-peso","p3-eta"].forEach(function(id){
    var e=q(id); if(!e)return;
-   e.oninput=function(){ var v=num(e.value); if(id.indexOf("peso")>0){BO.peso=v;} else {BO.eta=v;} pl3(); risultato("p7",calc7(BO.pl7,cfg())); };
+   e.oninput=function(){
+    var v=num(e.value);
+    if(id.indexOf("peso")>0){BO.peso=v;}
+    else {BO.eta=v; ST.config.eta=v; save();}
+    pl3(); risultato("p7",calc7(BO.pl7,cfg())); stor();
+   };
   });
   ["p7-sesso","p3-sesso"].forEach(function(id){ var e=q(id); if(!e)return;
-   e.onchange=function(){ BO.sesso=e.value; ST.config.sesso=e.value; pl3(); }; });
+   e.onchange=function(){ BO.sesso=e.value||null; ST.config.sesso=e.value||null; save(); pl3(); stor(); }; });
+  riDisegna=render;
   var hh=q("ms-h"); if(hh)hh.oninput=function(){ ST.config.altezza=num(hh.value); save(); kpi(); };
   var nb=q("ms-new"); if(nb)nb.onclick=function(){ BO.data=new Date().toISOString().slice(0,10); q("p7-date").value=BO.data; var t=document.querySelector('.ms-tab[data-t="p7"]'); if(t)t.click(); };
   var sv=q("ms-save"); if(sv)sv.onclick=function(){
@@ -2769,7 +2871,7 @@ document.addEventListener('DOMContentLoaded',function(){
   if(ST.config.sesso){ BO.sesso=ST.config.sesso;
    if(q("p7-sesso"))q("p7-sesso").value=ST.config.sesso;
    if(q("p3-sesso"))q("p3-sesso").value=ST.config.sesso; }
-  if(ST.config.sesso&&ST.config.sesso==="d"&&q("p7-sesso"))q("p7-sesso").value="d";
+  else if(q("p7-sesso"))q("p7-sesso").value="";
   var _u=ultimaSess(); if(_u&&_u.peso!=null){ BO.peso=_u.peso; if(q("p7-peso"))q("p7-peso").value=_u.peso; if(q("p3-peso"))q("p3-peso").value=_u.peso; }
   if(ST.config.eta){ BO.eta=ST.config.eta;
    if(q("p7-eta"))q("p7-eta").value=ST.config.eta;
@@ -2860,7 +2962,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <h2>Monitor <i>peso</i></h2>
     <div class="mp-who"><b>atleta</b> · <span data-peso-profilo>altezza e età non registrate</span> · <span data-peso-sommario>Non ho ancora letto il peso.</span></div>
    </div>
-   <div class="ms-top"><span class="ms-badge carta" id="mp-badge"><i></i>lettura del peso…</span></div>
+   <div class="ms-top"><span class="ms-badge carta" id="mp-badge"><i></i>lettura del peso…</span><span class="ms-legend" id="mp-telefono">pesate del telefono: sto guardando</span></div>
   </div>
 
   <div class="mp-kpi" id="mp-kpi"></div>
@@ -11615,7 +11717,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b1.76-passo96-testi-veri"></script>
+<script src="../app-config-b.js?v=b1.76-passo96-plicometria-peso-testi"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -11918,11 +12020,11 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b1.76-passo96-testi-veri"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b1.76-passo96-testi-veri"></script>
-<script type="module" src="./app-v31.js?v=b1.76-passo96-testi-veri"></script>
-<script type="module" src="./diva-pc.js?v=b1.76-passo96-testi-veri"></script>
-<script type="module" src="./importa-storico-a.js?v=b1.76-passo96-testi-veri"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b1.76-passo96-plicometria-peso-testi"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b1.76-passo96-plicometria-peso-testi"></script>
+<script type="module" src="./app-v31.js?v=b1.76-passo96-plicometria-peso-testi"></script>
+<script type="module" src="./diva-pc.js?v=b1.76-passo96-plicometria-peso-testi"></script>
+<script type="module" src="./importa-storico-a.js?v=b1.76-passo96-plicometria-peso-testi"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i

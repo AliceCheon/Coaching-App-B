@@ -171,13 +171,48 @@ const PAGINA = { Dashboard: "casa", Workout: "workout", Alimentazione: "alimenta
 const SYNC = '<span class="sync">☁ Va sul PC</span>';
 const inpSerie = (i, bl, tipo) => `<input type="text" inputmode="decimal" class="in" data-ls="${tipo}" placeholder="${tipo === "kg" ? "kg" : "reps"}" aria-label="Serie ${i} ${bl}: ${tipo === "kg" ? "chilogrammi" : "ripetizioni"}">`;
 
+/* Passo 96b — il trend delle pesate: ogni pallino si tocca e dice il peso di
+ * quel giorno con la sua data («7 dic · 64,3 kg»). Il tocco è un cerchio
+ * trasparente più largo del pallino, così il dito non deve essere preciso;
+ * sotto c'è la stessa riga di sempre, i pallini non sono decorativi.
+ * Il peso e la data vengono da `DATI.peso.giorni` (le pesate vere, in ordine):
+ * senza la data non si mostra un numero solo, perché non si saprebbe a quando
+ * appartiene. */
 function graficoPeso(id) {
+  const giorni = DATI.peso && Array.isArray(DATI.peso.giorni) ? DATI.peso.giorni : [];
   const v = (DATI.peso && DATI.peso.trend) || [], w = 330, h = 120;
   if (!Array.isArray(v) || v.length < 2) return VUOTO((DATI.motivi || {}).peso);
   const mn = Math.min.apply(null, v) - 0.5, mx = Math.max.apply(null, v) + 0.5;
   const p = v.map((y, i) => [8 + i * (w - 16) / (v.length - 1), h - 14 - (y - mn) / (mx - mn) * (h - 30)]);
   const d = p.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join("");
-  return `<svg viewBox="0 0 ${w} ${h}" width="100%"><defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF4FA3" stop-opacity=".35"/><stop offset="1" stop-color="#A855F7" stop-opacity="0"/></linearGradient></defs><path d="${d}L${p[p.length - 1][0]} ${h - 6}L${p[0][0]} ${h - 6}Z" fill="url(#g${id})"/><path d="${d}" fill="none" stroke="#ff4fa3" stroke-width="2.5" stroke-linejoin="round"/>${p.filter((_, i) => i % 4 === 0 || i === p.length - 1).map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="3.5" fill="var(--bg2)" stroke="#ff4fa3" stroke-width="2"/>`).join("")}</svg>`;
+  const conData = giorni.length === p.length;
+  const punti = p.map((q, i) => {
+    const g = conData ? giorni[i] : null;
+    const attr = g ? ` data-gp="${i}" data-gp-x="${q[0].toFixed(1)}" data-gp-y="${q[1].toFixed(1)}" data-gp-testo="${breve(g.data)} · ${String(g.kg).replace(".", ",")} kg"` : "";
+    return `<g class="gp-punto"${attr}><circle cx="${q[0]}" cy="${q[1]}" r="${conData ? 11 : 3.5}" fill="transparent" stroke="none"/>` +
+      `<circle cx="${q[0]}" cy="${q[1]}" r="3.2" fill="var(--bg2)" stroke="#ff4fa3" stroke-width="2"/></g>`;
+  }).join("");
+  return `<div class="gp" data-gp-area="${id}" data-gp-w="${w}" data-gp-h="${h}">` +
+    `<svg viewBox="0 0 ${w} ${h}" width="100%"><defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF4FA3" stop-opacity=".35"/><stop offset="1" stop-color="#A855F7" stop-opacity="0"/></linearGradient></defs><path d="${d}L${p[p.length - 1][0]} ${h - 6}L${p[0][0]} ${h - 6}Z" fill="url(#g${id})"/><path d="${d}" fill="none" stroke="#ff4fa3" stroke-width="2.5" stroke-linejoin="round"/>${punti}</svg>` +
+    `<div class="gp-tip" data-gp-tip hidden role="status" aria-live="polite"></div></div>`;
+}
+
+/* Il fumetto sul punto toccato: si apre sopra il pallino, si sposta se esce
+ * dal bordo, e un secondo tocco sullo stesso pallino lo chiude. */
+function mostraPuntoPeso(g) {
+  const area = g.closest("[data-gp-area]");
+  const tip = area && area.querySelector("[data-gp-tip]");
+  if (!area || !tip || !g.dataset.gpTesto) return false;
+  if (!tip.hidden && tip.dataset.per === g.dataset.gp) { tip.hidden = true; tip.dataset.per = ""; return true; }
+  const W = Number(area.dataset.gpW) || 330, H = Number(area.dataset.gpH) || 120;
+  const x = Number(g.dataset.gpX) || 0, y = Number(g.dataset.gpY) || 0;
+  tip.textContent = g.dataset.gpTesto;
+  tip.hidden = false;
+  tip.dataset.per = g.dataset.gp;
+  /* In percentuale: l'SVG si allarga con lo schermo, il fumetto lo segue. */
+  tip.style.left = Math.min(88, Math.max(12, (x / W) * 100)) + "%";
+  tip.style.top = Math.max(4, (y / H) * 100) + "%";
+  return true;
 }
 
 function graficoPassi() {
@@ -508,7 +543,9 @@ ${corpoTab(2)}
 <div class="card"><div class="fld"><label>Data</label><input type="date" id="plicheData" class="in" aria-label="Data delle pliche"></div><div class="sub">Misure in mm: tre rilevazioni per plica, le fai tu.</div>
  <div class="ph h"><span style="text-align:left">Plica</span><span>1ª</span><span>2ª</span><span>3ª</span></div>
  ${[["tricipite", "Tricipite"], ["sottoscapolare", "Sottoscapolare"], ["pettorale", "Pettorale"], ["ascellare", "Ascellare"], ["soprailiaca", "Soprailiaca"], ["addome", "Addome"], ["coscia", "Coscia"]].map((n) => `<div class="ph"><b>${n[1]}</b>${["r1", "r2", "r3"].map((r) => `<input type="text" inputmode="decimal" class="in" data-pl="${n[0]}" data-r="${r}" placeholder="mm" aria-label="${n[1]} ${r}">`).join("")}</div>`).join("")}
- <button class="btn" data-salva="pliche">Salva pliche</button></div>`;
+ <button class="btn" data-salva="pliche">Salva pliche</button><div class="sub" data-pliche-stato role="status" aria-live="polite"></div></div>
+<div class="hd">● Storico pliche</div>
+<div class="card" data-storico-pliche>${storicoPlicheHTML()}</div>`;
 
 /* ============================================================================
    14 · ALTRO
@@ -885,7 +922,7 @@ function vai(id, conStoria = true) {
   riempiDate();
   agganciaSync();
   agganciaSchede();
-  if (vista === "corpo" || vista === "circonferenze") attendiStorico();
+  if (vista === "corpo" || vista === "circonferenze" || vista === "pliche") attendiStorico();
   if (vista === "workout") caricaSchede();
   /* La card della settimana arriva dal modulo che si carica con sync.js: se non
    * è ancora pronto si aspetta (max 4 s), invece di perdere il montaggio. */
@@ -1014,6 +1051,12 @@ function storicoCircHTML() {
   return S.righeCirconferenze(S.istantanea(window, DATI.peso).circonferenze);
 }
 
+function storicoPlicheHTML() {
+  const S = window.BD_STORICO;
+  if (!S || typeof S.istantanea !== "function" || typeof S.righePliche !== "function") return '<div class="sub">Carico lo storico…</div>';
+  return S.righePliche(S.istantanea(window, DATI.peso).pliche);
+}
+
 function disegnaStorico() {
   const S = window.BD_STORICO;
   if (!S) return;
@@ -1022,6 +1065,8 @@ function disegnaStorico() {
   if (peso) peso.innerHTML = S.righePeso(s.peso);
   const circ = document.querySelector("[data-storico-circ]");
   if (circ) circ.innerHTML = S.righeCirconferenze(s.circonferenze);
+  const pli = document.querySelector("[data-storico-pliche]");
+  if (pli && typeof S.righePliche === "function") pli.innerHTML = S.righePliche(s.pliche);
 }
 
 /* Il grafico legge DATI.peso: qui lo si ricostruisce da TUTTE le pesate vere,
@@ -1088,7 +1133,7 @@ function caricaStorico(forza) {
     const dopo = firmaPeso(trendDaElenco(ora.peso));
     if (prima !== dopo) {
       applicaStoricoPeso(ora.peso);
-      if (vista === "corpo" || vista === "circonferenze") vai(vista, false);
+      if (vista === "corpo" || vista === "circonferenze" || vista === "pliche") vai(vista, false);
       return;
     }
     disegnaStorico();
@@ -1120,7 +1165,7 @@ function chiediCancella(tipo, giorno, riga) {
   const S = window.BD_STORICO;
   if (!S || !riga) return;
   const quando = S.dataBreve(giorno);
-  const cosa = tipo === "peso" ? "la pesata" : "le misure";
+  const cosa = tipo === "peso" ? "la pesata" : tipo === "pliche" ? "le pliche" : "le misure";
   riga.dataset.conferma = tipo + ":" + giorno;
   riga.innerHTML = "<div>" + quando + "<small>Cancello " + cosa + " del " + quando + "? Il dato sparisce dal giorno.</small></div>" +
     '<div class="hist-azioni">' +
@@ -1143,7 +1188,9 @@ function eseguiCancella(tipo, giorno, bottone) {
     }
     toast(tipo === "peso"
       ? "Pesata del " + S.dataBreve(giorno) + " cancellata"
-      : "Misure del " + S.dataBreve(giorno) + " cancellate");
+      : tipo === "pliche"
+        ? "Pliche del " + S.dataBreve(giorno) + " cancellate"
+        : "Misure del " + S.dataBreve(giorno) + " cancellate");
     applicaStoricoPeso(S.istantanea(window, DATI.peso).peso);
     vai(vista, false);
   });
@@ -1170,7 +1217,9 @@ function salvaPesoVera(tasto) {
     vai("corpo");
     const dopo = document.querySelector("[data-peso-delta]");
     if (dopo) {
-      dopo.className = "sub" + (esito.colore ? " peso-" + esito.colore : "");
+      /* Passo 96b — segno e percentuale, senza colore: il giudizio dipende
+       * dalla fase (bulk, cut, mantenimento) e le fasi non ci sono ancora. */
+      dopo.className = "sub";
       dopo.textContent = "✓ Pesata del " + breve(esito.giorno) + " salvata · " + esito.testo;
     }
     caricaStorico(true);
@@ -1200,6 +1249,36 @@ function salvaCircoVera(tasto) {
     if (stato) {
       stato.className = "sub";
       stato.textContent = "✓ Misure del " + breve(esito.giorno) + " salvate · " + esito.quante + (esito.quante === 1 ? " voce" : " voci");
+    }
+    disegnaStorico();
+    caricaStorico(true);
+  }).catch((e) => {
+    if (tasto) tasto.disabled = false;
+    if (stato) { stato.className = "sub"; stato.textContent = "Non salvato: " + ((e && e.message) || "errore sconosciuto"); }
+  });
+}
+
+/* Le pliche: stesso documento del giorno, stesse chiavi della schermata
+ * (`data-pl` + `data-r`). Se il salvataggio non va, la schermata lo dice. */
+function salvaPlicheVera(tasto) {
+  const stato = document.querySelector("[data-pliche-stato]");
+  const S = window.BD_STORICO;
+  if (!S || typeof S.salvaPliche !== "function") {
+    if (stato) stato.textContent = "Pliche non collegate: riapri la pagina e riprova.";
+    return;
+  }
+  if (tasto) tasto.disabled = true;
+  if (stato) { stato.className = "sub"; stato.textContent = "Sto salvando…"; }
+  S.salvaPliche({ documento: document, finestra: window }).then((esito) => {
+    if (tasto) tasto.disabled = false;
+    if (!esito.ok) {
+      if (stato) { stato.className = "sub"; stato.textContent = "Non salvato: " + esito.motivo; }
+      return;
+    }
+    if (stato) {
+      stato.className = "sub";
+      stato.textContent = "✓ Pliche del " + breve(esito.giorno) + " salvate · " + esito.siti +
+        (esito.siti === 1 ? " sito" : " siti") + (esito.somma != null ? " · somma " + String(esito.somma).replace(".", ",") + " mm" : "");
     }
     disegnaStorico();
     caricaStorico(true);
@@ -1265,6 +1344,10 @@ function tocco(e) {
    * blocco e la pagina tornava alla schermata prima perdendo il workout. */
   if (t.closest("[data-live-scheda]") && (t.closest("[data-ls]") || t.matches("[data-ls]") ||
       t.closest(".sr") || t.matches("[data-copia]"))) return;
+
+  /* Passo 96b — un pallino del trend: mostra il peso di quel giorno. */
+  const puntoPeso = t.closest("[data-gp]");
+  if (puntoPeso) { mostraPuntoPeso(puntoPeso); return; }
 
   if (t.closest("[data-tema-switch]")) { tgl(); return; }
   const interruttore = t.closest("[data-interruttore]");
@@ -1338,11 +1421,18 @@ function tocco(e) {
   const circoTasto = t.closest('[data-salva="circonferenze"]');
   if (circoTasto) { salvaCircoVera(circoTasto); return; }
 
+  /* Passo 96 — il tasto delle pliche porta l'aggancio di sempre
+   * (`data-salva="pliche"`): qui smette di essere finto e salva. */
+  const plicheTasto = t.closest('[data-salva="pliche"]');
+  if (plicheTasto) { salvaPlicheVera(plicheTasto); return; }
+
   /* Il cestino dello storico: chiede, poi cancella davvero. */
   const cestinoPeso = t.closest("[data-peso-cancella]");
   if (cestinoPeso) { chiediCancella("peso", cestinoPeso.dataset.pesoCancella, cestinoPeso.closest(".hist")); return; }
   const cestinoCirc = t.closest("[data-circ-cancella]");
   if (cestinoCirc) { chiediCancella("circonferenze", cestinoCirc.dataset.circCancella, cestinoCirc.closest(".hist")); return; }
+  const cestinoPli = t.closest("[data-pliche-cancella]");
+  if (cestinoPli) { chiediCancella("pliche", cestinoPli.dataset.plicheCancella, cestinoPli.closest(".hist")); return; }
   const cancellaSi = t.closest("[data-cancella-si]");
   if (cancellaSi) { eseguiCancella(cancellaSi.dataset.cancellaSi, cancellaSi.dataset.giorno, cancellaSi); return; }
   if (t.closest("[data-cancella-no]")) { disegnaStorico(); return; }

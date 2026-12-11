@@ -154,7 +154,8 @@ export async function salvaDettagli(opz) {
 }
 
 /* Passo 94 — il cestino dello storico toglie DAVVERO il campo dal documento
- * del giorno: `dettagli.peso` o `dettagli.circonferenze`. È una cancellazione
+ * del giorno: `dettagli.peso`, `dettagli.circonferenze` o `dettagli.pliche`.
+ * È una cancellazione
  * di campo con merge, non un documento svuotato: gli altri dettagli del giorno
  * (sonno, questionario, limitazioni…) restano dove sono. Se la scrittura
  * fallisce, chi chiama lo dice e la riga resta. */
@@ -163,7 +164,7 @@ export async function cancellaDettaglio(opz) {
   const giorno = String(o.giorno || "");
   const campo = String(o.campo || "");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(giorno)) throw new Error("giorno non valido");
-  if (campo !== "peso" && campo !== "circonferenze") throw new Error("campo non cancellabile: " + (campo || "vuoto"));
+  if (campo !== "peso" && campo !== "circonferenze" && campo !== "pliche") throw new Error("campo non cancellabile: " + (campo || "vuoto"));
   if (!o.db || !o.uid) throw new Error("connessione al cloud non pronta");
   const FV = o.sdk && o.sdk.firestore && o.sdk.firestore.FieldValue;
   if (!FV || typeof FV.delete !== "function") throw new Error("il cloud non sa cancellare: riapri la pagina");

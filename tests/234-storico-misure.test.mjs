@@ -229,8 +229,9 @@ test("234.9 niente data fissa e niente tasto finto: la pagina è agganciata", ()
   assert.match(telefono, /data-cancella-si/, "manca la conferma del cestino");
   assert.match(sync, /cancellaDettaglio/, "manca la cancellazione del campo in sync.js");
   assert.match(sync, /import "\.\/storico-misure\.js"/, "il modulo dello storico non è caricato dalla pagina");
-  /* La plicometria resta com'è: è dichiarata finta, non toccata di nascosto. */
-  assert.match(telefono, /data-salva="pliche"/, "le pliche sono state cambiate senza dirlo");
+  /* Passo 96 — la plicometria ha il suo aggancio, e da allora salva anche lei:
+   * qui si guarda solo che l'aggancio di sempre non sia stato rinominato. */
+  assert.match(telefono, /data-salva="pliche"/, "l'aggancio delle pliche è stato rinominato");
   assert.equal(/salvaFinto\("circonferenze"\)/.test(telefono), false, "le circonferenze finiscono ancora in salvaFinto");
 });
 

@@ -97,9 +97,18 @@ h1.t{font-size:13px;font-weight:700;color:var(--muted);text-align:center;max-wid
 .phases i.on{background:linear-gradient(90deg,#ff4fa3,#a855f7);border:0}
 .note{font-size:10px;color:var(--muted);line-height:1.5;background:#c9a7ff12;border-left:2px solid var(--lav);padding:9px 10px;border-radius:0 9px 9px 0}
 /* Passo 91 — il delta della pesata: verde verso l'obiettivo, rosa dall'altra
-   parte, neutro quando l'obiettivo non è dichiarato. */
+   parte, neutro quando l'obiettivo non è dichiarato.
+   Passo 96b — per ora NON si colora: le fasi (bulk, cut, mantenimento…) non
+   sono ancora nell'app, quindi il segno +/− resta neutro. Le due classi
+   restano pronte per quando la fase ci sarà. */
 .sub.peso-bene{color:var(--green)}
 .sub.peso-fuori{color:var(--pink2)}
+/* Il fumetto sul punto del trend: si appoggia al pallino toccato. */
+.gp{position:relative}
+.gp svg{touch-action:manipulation}
+.gp-punto{cursor:pointer}
+.gp-tip{position:absolute;transform:translate(-50%,-140%);background:#2a1b3a;color:var(--text);border:1px solid #775091;border-radius:9px;padding:4px 9px;font-size:11px;font-weight:800;white-space:nowrap;pointer-events:none;box-shadow:0 6px 18px #0007}
+.gp-tip[hidden]{display:none}
 .foot{text-align:center;color:var(--dim);font-size:9.5px}
 
 /* ===== workout ===== */
@@ -418,7 +427,7 @@ body{min-height:0;padding:0;display:block;overflow:hidden}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="./telefono.js?v=b1.76-passo96-testi-veri"></script>
-<script type="module" src="./sync.js?v=b1.76-passo96-testi-veri"></script>
+<script src="./telefono.js?v=b1.76-passo96-plicometria-peso-testi"></script>
+<script type="module" src="./sync.js?v=b1.76-passo96-plicometria-peso-testi"></script>
 </body>
 </html>
