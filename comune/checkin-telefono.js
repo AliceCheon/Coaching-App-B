@@ -232,9 +232,19 @@ export function pittaRecupero(doc, ck, adesso) {
   }
   const frase = doc.querySelector(".ck-ready .ck-frase");
   if (frase) {
-    frase.textContent = "Dal telefono, " + quando + ": energia " + energia + "/5 (readiness) · sonno " + v.sonno +
-      "/5. Gli altri tre segnali sono nella card di Salute e recupero.";
+    frase.textContent = "Dal telefono, " + quando + ": Readiness " + energia + "/5 (l'energia del check-in) · sonno " + v.sonno +
+      "/5. Gli altri tre segnali sono in Salute & recupero.";
   }
+  /* La tile «Sonno» dello Stato di sintesi: le ore scritte sul telefono vivono
+   * in `dettagli.oreSonno` e prima nessuno le dipingeva — la tile restava a
+   * trattino con «nessuna durata registrata» anche con 7,5 ore nel check-in.
+   * Un'ora illeggibile non diventa zero: resta il trattino e il suo motivo. */
+  const ore = Number(ck.dettagli && ck.dettagli.oreSonno);
+  const oreBuone = Number.isFinite(ore) && ore > 0 && ore <= 24;
+  const tileV = doc.querySelector("#ck-sonno-v");
+  const tileN = doc.querySelector("#ck-sonno-n");
+  if (tileV) tileV.textContent = oreBuone ? String(ore).replace(".", ",") : "—";
+  if (tileN) tileN.textContent = oreBuone ? "h · dal check-in del telefono" : "nessuna durata registrata";
   Array.prototype.forEach.call(doc.querySelectorAll(".ck-ready .ck-chip"), (ch) => {
     const em = ch.querySelector("em");
     const val = ch.querySelector("b");
