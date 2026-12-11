@@ -89,7 +89,7 @@ test("236.2 «Medie per periodo» unisce telefono e scheda: ordinate, senza dopp
   } finally { w.close(); }
 });
 
-test("236.3 se orderBy rifiuta, la lettura riprova senza ordine (niente pesate perse)", async () => {
+test("236.3 se «aggiornato» non si ordina, la lettura riprova per data (niente pesate perse)", async () => {
   const documenti = [
     { id: "2026-12-07", dato: { data: "2026-12-07", uid: "abc12345-uid", dettagli: { peso: { data: "2026-12-07", kg: 64.3 } } } },
     { id: "2026-12-02", dato: { data: "2026-12-02", uid: "abc12345-uid", dettagli: { peso: { data: "2026-12-02", kg: 64.2 } } } }
@@ -103,7 +103,7 @@ test("236.3 se orderBy rifiuta, la lettura riprova senza ordine (niente pesate p
   };
   const sdk = { apps: [{ name: "B", firestore: () => db }] };
   const esito = await leggiDalTelefono({ sdk, utente: { uid: "abc12345-uid", isAnonymous: false }, codice: "abc12345", sessioneDecisa: true, limite: 300 });
-  assert.equal(ordinate, 1, "non è stato provato l'ordine per primo");
+  assert.equal(ordinate, 2, "non è stato provato prima «aggiornato» e poi la data");
   assert.ok(esito.stato === "letto" || esito.stato === "vuoto", "lettura non riuscita: " + esito.stato);
   assert.deepEqual(pesateDaDocumenti(esito.elenco).map((p) => p.data), ["2026-12-07", "2026-12-02"]);
 });

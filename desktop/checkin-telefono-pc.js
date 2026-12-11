@@ -83,24 +83,34 @@ export async function leggiDalTelefono(opz) {
 
   let docs = [];
   const quanti = Number(o.limite) > 0 ? Number(o.limite) : 40;
-  try {
-    const snap = await db.collection(COLLEZIONE).orderBy("aggiornato", "desc").limit(quanti).get();
+  const raccogli = (snap) => {
     if (snap && Array.isArray(snap.docs)) snap.docs.forEach((d) => docs.push({ id: d.id, dato: d.data() }));
     else if (snap && typeof snap.forEach === "function") snap.forEach((d) => docs.push({ id: d.id, dato: d.data ? d.data() : {} }));
+  };
+  try {
+    raccogli(await db.collection(COLLEZIONE).orderBy("aggiornato", "desc").limit(quanti).get());
   } catch (e) {
     /* Passo 96 — `orderBy("aggiornato")` scarta in silenzio i documenti che
      * quel campo non ce l'hanno (un dato scritto da una pagina vecchia): le
-     * pesate di quei giorni non arrivavano e sembrava persa. Prima di dire
-     * «errore» si riprova senza ordine, e il limite vale lo stesso. */
+     * pesate di quei giorni non arrivavano e sembrava perse. Se l'ordine non
+     * si può fare si riprova per data, che c'è sempre; un permesso negato
+     * invece si dice subito (una seconda query non lo cambierebbe, e la prova
+     * 201.04 vuole UNA lettura sola). */
+    const codice = String((e && e.code) || "");
+    const testo = String((e && (e.message || e.code)) || "");
+    if (/permission-denied|unauthorized|unauthenticated/i.test(codice + " " + testo)) {
+      return { stato: "errore", motivo: "lettura non riuscita: " + testoErrore(e) };
+    }
     try {
-      const snap = await db.collection(COLLEZIONE).limit(quanti).get();
-      if (snap && Array.isArray(snap.docs)) snap.docs.forEach((d) => docs.push({ id: d.id, dato: d.data() }));
-      else if (snap && typeof snap.forEach === "function") snap.forEach((d) => docs.push({ id: d.id, dato: d.data ? d.data() : {} }));
+      raccogli(await db.collection(COLLEZIONE).orderBy("data", "desc").limit(quanti).get());
     } catch (e2) {
-      return { stato: "errore", motivo: "lettura non riuscita: " + testoErrore(e2) };
+      try {
+        raccogli(await db.collection(COLLEZIONE).limit(quanti).get());
+      } catch (e3) {
+        return { stato: "errore", motivo: "lettura non riuscita: " + testoErrore(e3) };
+      }
     }
   }
-
   /* lo stesso telefono ha una riga per giorno: gli uid si contano una volta */
   const uid = Array.from(new Set(docs.map((d) => d.dato && d.dato.uid).filter(Boolean)));
   const scelto = uidDaCodice(uid, codice);
