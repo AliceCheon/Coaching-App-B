@@ -129,11 +129,17 @@ export async function salvaCheckin(opz) {
   return riga;
 }
 
-/* Passo 80 — i dettagli del check-in (sonno, questionario, limitazioni) nello
- * STESSO documento del giorno, dentro `dettagli`. I campi si scrivono con il
- * percorso puntato (`dettagli.sonno`, `dettagli.questionario`…): con merge: true
- * il documento esistente non perde energia, sonno, doms, stress, fame e i
- * dettagli di un altro comando non vengono cancellati. */
+/* Passo 80 — i dettagli del check-in (sonno, questionario, limitazioni, peso,
+ * circonferenze, pliche, ciclo) nello STESSO documento del giorno.
+ *
+ * Passo 97b — come sono scritti DAVVERO: con la chiave puntata
+ * (`dettagli.sonno`, `dettagli.ciclo`…). In Firestore `set({ merge: true })`
+ * lascia il punto NEL NOME del campo, non crea una mappa annidata: è quello
+ * che c'è nei documenti veri della raccolta `checkins`. Con `merge` il
+ * documento non perde energia, sonno, doms, stress, fame, e i dettagli di un
+ * altro comando restano dove sono. Chi legge usa `dettagliGrezzi`
+ * (comune/checkin-telefono.js), che trova sia questa forma sia quella
+ * annidata. */
 export async function salvaDettagli(opz) {
   const o = opz || {};
   const giorno = String(o.giorno || "");

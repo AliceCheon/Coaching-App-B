@@ -30,6 +30,7 @@ import {
   testoCiclo,
   etichettaFase
 } from "../comune/ciclo.js";
+import { dettagliGrezzi } from "../comune/checkin-telefono.js";
 
 export const CHIAVE = "bd.ciclo.v1";
 /* Quanti documenti si guardano quando la memoria locale è vuota: un giorno per
@@ -97,8 +98,9 @@ export function cicloDaDocumenti(elenco) {
   const trovati = [];
   (elenco || []).forEach((d) => {
     const dato = (d && d.dato) || d || {};
-    const c = dato.dettagli && typeof dato.dettagli === "object" ? dato.dettagli.ciclo : null;
-    const n = normalizza(c);
+    /* `dettagliGrezzi` legge il campo con il punto nel nome (`dettagli.ciclo`),
+     * che è come lo scrive `salvaDettagli`, e la forma annidata. */
+    const n = normalizza(dettagliGrezzi(dato).ciclo);
     if (!n) return;
     const giorno = String(dato.data || dato.giorno || (d && d.id) || "");
     trovati.push({ inizio: n.inizio, durata: n.durata, giornoDocumento: dataValida(giorno) ? giorno : "" });
@@ -174,7 +176,9 @@ export function riepilogo(esito) {
 export async function salva(opz) {
   const o = opz || {};
   const win = o.finestra || (typeof window !== "undefined" ? window : null);
-  const oggi = giornoLocale(o.adesso instanceof Date ? o.adesso : (typeof o.oggi === "string" && dataValida(o.oggi) ? o.oggi : new Date()));
+  const oggi = typeof o.oggi === "string" && dataValida(o.oggi)
+    ? o.oggi
+    : giornoLocale(o.adesso instanceof Date ? o.adesso : new Date());
   const inizio = String(o.inizio == null ? "" : o.inizio).trim();
   if (!dataValida(inizio)) {
     return { ok: false, motivo: "La data d'inizio non si legge: scegli il giorno e salva di nuovo." };

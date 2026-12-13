@@ -29,6 +29,8 @@
  * vuoto dice che è vuoto invece di inventare righe.
  */
 
+import { dettagliGrezzi } from "../comune/checkin-telefono.js";
+
 const COLLEZIONE = "checkins";
 const CHIAVE_CACHE = "bd.storico.v1";
 const CHIAVE_TOMBE = "bd.storico.cancellati.v1";
@@ -598,8 +600,10 @@ export async function leggiStorico(opz) {
     const cloudCirc = [];
     const cloudPli = [];
     documenti.forEach((d) => {
-      const det = d && d.dato && d.dato.dettagli;
-      if (!det || typeof det !== "object") return;
+      /* `dettagliGrezzi` legge il campo con il punto nel nome (`dettagli.peso`),
+       * che è come `salvaDettagli` lo scrive davvero. */
+      const det = dettagliGrezzi(d && d.dato);
+      if (!Object.keys(det).length) return;
       const p = det.peso && typeof det.peso === "object" ? det.peso : null;
       const kg = p ? kgValido(p.kg) : null;
       if (kg != null) {

@@ -63,11 +63,43 @@ export function istanteDi(v) {
   return isNaN(d.getTime()) ? null : d;
 }
 
-/* Passo 80 — i dettagli del check-in (sonno, questionario, limitazioni) letti
- * dal documento. Nessuna interpretazione: si porta su quello che c'è. */
+/* Passo 97b — dove stanno DAVVERO i dettagli nel documento.
+ *
+ * `salvaDettagli` li scrive con la chiave puntata (`dettagli.peso`,
+ * `dettagli.ciclo`): in Firestore `set({merge:true})` lascia il punto NEL NOME
+ * del campo, non crea una mappa annidata. Verificato sui documenti veri della
+ * raccolta `checkins` il 2026-12-13 (campi `dettagli.peso`, `dettagli.ciclo`…
+ * accanto a `data`, `uid`, `aggiornato`).
+ *
+ * Qui si leggono ENTRAMBE le forme — il punto nel nome e la mappa annidata — e
+ * si restituisce un oggetto solo con le chiavi vere (`sonno`, `ciclo`, …).
+ * Senza questo i dettagli scritti dal telefono restavano invisibili al PC
+ * (peso, circonferenze, pliche, questionario, sonno, ciclo). */
+export function dettagliGrezzi(dato) {
+  const fuori = {};
+  if (!dato || typeof dato !== "object") return fuori;
+  const dentro = dato.dettagli && typeof dato.dettagli === "object" && !Array.isArray(dato.dettagli) ? dato.dettagli : null;
+  if (dentro) {
+    Object.keys(dentro).forEach((k) => {
+      if (dentro[k] !== undefined && dentro[k] !== null) fuori[k] = dentro[k];
+    });
+  }
+  Object.keys(dato).forEach((k) => {
+    if (k.indexOf("dettagli.") !== 0) return;
+    const sotto = k.slice("dettagli.".length);
+    if (!sotto || fuori[sotto] !== undefined) return;
+    if (dato[k] !== undefined && dato[k] !== null) fuori[sotto] = dato[k];
+  });
+  return fuori;
+}
+
+/* Passo 80 — i dettagli del check-in (sonno, questionario, limitazioni,
+ * pesata, pliche, circonferenze, ciclo). Nessuna interpretazione: si porta su
+ * quello che c'è, con `dettagliGrezzi` che trova le due forme di scrittura. */
 export function leggiDettagli(dato) {
-  const d = dato && typeof dato.dettagli === "object" && dato.dettagli ? dato.dettagli : null;
-  if (!d) return { esiste: false };
+  const d = dettagliGrezzi(dato);
+  const chiavi = Object.keys(d);
+  if (!chiavi.length) return { esiste: false };
   const sonno = Number(d.sonno);
   const ore = Number(d.oreSonno);
   const lim = d.limitazioni && typeof d.limitazioni === "object" ? d.limitazioni : null;
@@ -77,6 +109,7 @@ export function leggiDettagli(dato) {
   const pes = d.peso && typeof d.peso === "object" ? d.peso : null;
   const kgPeso = pes ? Number(pes.kg) : NaN;
   const dataPeso = pes ? String(pes.data || "") : "";
+  const oggetto = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : null);
   return {
     esiste: true,
     sonno: Number.isInteger(sonno) && sonno >= 1 && sonno <= 5 ? sonno : null,
@@ -91,7 +124,13 @@ export function leggiDettagli(dato) {
           nota: String(lim.nota || "")
         }
       : { distretti: [], voci: [], nota: "" },
-    questionario: q
+    questionario: q,
+    /* Passo 97 — il ciclo registrato dal telefono: `{inizio, durata}`.
+     * Le regole per ricavarne giorno e fase stanno in comune/ciclo.js. */
+    ciclo: oggetto(d.ciclo),
+    circonferenze: oggetto(d.circonferenze),
+    pliche: oggetto(d.pliche),
+    nutrizione: oggetto(d.nutrizione)
   };
 }
 

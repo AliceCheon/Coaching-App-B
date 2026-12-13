@@ -45,6 +45,8 @@ import {
 import * as CICLO from "../mobile/ciclo.js";
 import { cicloDaDocumenti, pittaCiclo } from "../desktop/ciclo-telefono-pc.js";
 import { componiNumeri } from "../comune/numeri-telefono.js";
+import { leggiDettagli } from "../comune/checkin-telefono.js";
+import { pesateDaDocumenti } from "../desktop/peso-telefono-pc.js";
 
 const radice = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HTML_DESKTOP = readFileSync(join(radice, "desktop", "index.html"), "utf8");
@@ -367,4 +369,58 @@ test("237.15 con la memoria locale vuota il primo giorno si rilegge dai document
   /* Una lettura impossibile non inventa niente. */
   win.BD_SYNC = { collega: () => Promise.reject(new Error("rete")) };
   assert.equal(await CICLO.leggiDalCloud({ finestra: win }), null);
+});
+
+/* --- il ponte dei dettagli: come sono scritti DAVVERO ---------------------- */
+
+/* Il documento vero della raccolta `checkins` (letto il 2026-12-13): i dettagli
+ * sono campi con il PUNTO NEL NOME, non una mappa annidata. È la forma che il
+ * telefono scrive con `set({merge:true})` e che il PC deve saper leggere. */
+const DOC_CICLO = {
+  id: "2026-12-13",
+  dato: { data: "2026-12-13", uid: "XoWn2xqO", aggiornato: "2026-12-13T13:38:42Z", "dettagli.ciclo": { inizio: "2026-12-11", durata: 28 } }
+};
+
+test("237.16 i dettagli scritti con il punto nel nome si leggono lo stesso", () => {
+  const det = leggiDettagli(DOC_CICLO.dato);
+  assert.equal(det.esiste, true);
+  assert.deepEqual(det.ciclo, { inizio: "2026-12-11", durata: 28 });
+
+  const pieno = {
+    data: "2026-12-07",
+    "dettagli.peso": { data: "2026-12-07", kg: 64.3 },
+    "dettagli.circonferenze": { collo: 32 },
+    "dettagli.pliche": { tricipite: [8, 9] },
+    "dettagli.questionario": { nota: "ok" },
+    "dettagli.sonno": 4
+  };
+  const d2 = leggiDettagli(pieno);
+  assert.equal(d2.peso.kg, 64.3, "la pesata scritta con il punto nel nome si legge");
+  assert.equal(d2.pliche.tricipite.length, 2);
+  assert.equal(d2.circonferenze.collo, 32);
+  assert.equal(d2.questionario.nota, "ok");
+  assert.equal(d2.sonno, 4);
+
+  /* La forma annidata resta valida (e convive senza rompere niente). */
+  assert.deepEqual(leggiDettagli({ dettagli: { ciclo: { inizio: "2026-12-01" } } }).ciclo, { inizio: "2026-12-01" });
+  assert.deepEqual(leggiDettagli({ dettagli: { peso: { kg: 64 } }, "dettagli.ciclo": { inizio: "2026-12-01" } }).ciclo,
+    { inizio: "2026-12-01" });
+  /* Un documento senza dettagli dice che non ce ne sono. */
+  assert.equal(leggiDettagli({ data: "2026-12-11", uid: "x" }).esiste, false);
+});
+
+test("237.17 il PC trova la data del ciclo e la pesata scritte con il punto nel nome", () => {
+  assert.deepEqual(cicloDaDocumenti([DOC_CICLO]), { inizio: "2026-12-11", durata: 28 });
+  assert.deepEqual(CICLO.cicloDaDocumenti([DOC_CICLO]), { inizio: "2026-12-11", durata: 28 });
+  assert.deepEqual(pesateDaDocumenti([{ id: "2026-12-07", dato: { data: "2026-12-07", "dettagli.peso": { data: "2026-12-07", kg: 64.3 } } }]),
+    [{ data: "2026-12-07", kg: 64.3 }], "la pesata del telefono non resta invisibile al PC");
+
+  /* Fino in fondo: dai documenti veri alla card del PC. */
+  const doc = paginaDesktop();
+  const salvato = cicloDaDocumenti([DOC_CICLO]);
+  const dipinto = pittaCiclo(doc, salvato, "2026-12-13");
+  assert.equal(dipinto.registrato, true);
+  assert.equal(dipinto.giorno, 3);
+  assert.equal(doc.querySelector("[data-ciclo-fase]").textContent, "Fase mestruale");
+  assert.equal(doc.querySelector("[data-ciclo-giorno]").textContent, "giorno 3 di 28");
 });

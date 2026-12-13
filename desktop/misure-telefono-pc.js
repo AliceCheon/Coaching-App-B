@@ -19,7 +19,7 @@
  * giorno senza pliche non diventa una sessione vuota.
  */
 
-import { CHIAVE_CODICE } from "../comune/checkin-telefono.js";
+import { CHIAVE_CODICE, leggiDettagli } from "../comune/checkin-telefono.js";
 import { leggiDalTelefono, appDiB } from "./checkin-telefono-pc.js";
 import { attendiSessione, messaggioSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 
@@ -53,8 +53,8 @@ export function sessioniPliche(elenco) {
   const fuori = [];
   (elenco || []).forEach((d) => {
     const dato = (d && d.dato) || d || {};
-    const det = dato.dettagli && typeof dato.dettagli === "object" ? dato.dettagli : null;
-    const pl = det && det.pliche && typeof det.pliche === "object" ? det.pliche : null;
+    const det = leggiDettagli(dato);
+    const pl = det.pliche;
     if (!pl) return;
     const grezza = String(dato.data || (d && d.id) || "");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(grezza)) return;

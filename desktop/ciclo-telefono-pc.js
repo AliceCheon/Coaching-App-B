@@ -14,7 +14,7 @@
  */
 
 import { statoCiclo, normalizza, etichettaFase, testoCiclo, dataBreve, FASI, indiceFase, dataValida } from "../comune/ciclo.js";
-import { CHIAVE_CODICE } from "../comune/checkin-telefono.js";
+import { CHIAVE_CODICE, leggiDettagli } from "../comune/checkin-telefono.js";
 import { leggiDalTelefono, appDiB } from "./checkin-telefono-pc.js";
 import { attendiSessione, messaggioSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 
@@ -36,7 +36,9 @@ export function cicloDaDocumenti(elenco) {
   const trovati = [];
   (elenco || []).forEach((d) => {
     const dato = (d && d.dato) || d || {};
-    const c = dato.dettagli && typeof dato.dettagli === "object" ? dato.dettagli.ciclo : null;
+    /* I dettagli si leggono da `leggiDettagli`: trova il ciclo sia con il
+     * punto nel nome del campo (`dettagli.ciclo`) sia annidato. */
+    const c = leggiDettagli(dato).ciclo;
     const n = normalizza(c);
     if (!n) return;
     const giorno = String(dato.data || dato.giorno || (d && d.id) || "");

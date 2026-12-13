@@ -16,7 +16,7 @@
  * Nessuna scrittura: il PC legge e basta. Un kg illeggibile resta fuori.
  */
 
-import { CHIAVE_CODICE } from "../comune/checkin-telefono.js";
+import { CHIAVE_CODICE, leggiDettagli } from "../comune/checkin-telefono.js";
 import { leggiDalTelefono, appDiB, pittaPesoTelefono } from "./checkin-telefono-pc.js";
 import { attendiSessione, messaggioSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 
@@ -47,7 +47,7 @@ export function pesateDaDocumenti(elenco) {
   const fuori = [];
   (elenco || []).forEach((d) => {
     const dato = (d && d.dato) || d || {};
-    const p = dato.dettagli && typeof dato.dettagli === "object" ? dato.dettagli.peso : null;
+    const p = leggiDettagli(dato).peso;
     if (!p || typeof p !== "object") return;
     const kg = Number(p.kg);
     const grezza = /^\d{4}-\d{2}-\d{2}$/.test(String(p.data || "")) ? String(p.data) : String((d && d.id) || "");

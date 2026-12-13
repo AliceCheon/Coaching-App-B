@@ -366,8 +366,9 @@ export function pittaStoricoCheckin(doc, elenco) {
     const stress = doc.createElement("span");
     stress.textContent = x.stress == null ? "—" : x.stress + "/5";
     const nota = doc.createElement("em");
-    const n = x.dettagli && x.dettagli.questionario && x.dettagli.questionario.nota;
-    nota.textContent = n ? String(n) : (x.dettagli && x.dettagli.questionario ? "questionario compilato" : "");
+    const q = leggiDettagli(x).questionario;
+    const n = q && q.nota;
+    nota.textContent = n ? String(n) : (q ? "questionario compilato" : "");
     r.appendChild(d1);
     r.appendChild(fame);
     r.appendChild(stress);
@@ -393,7 +394,7 @@ const ETICHETTE_NUT = {
 };
 
 function nutrizioneDi(dato) {
-  const n = dato && dato.dettagli && dato.dettagli.nutrizione;
+  const n = leggiDettagli(dato).nutrizione;
   if (!n || typeof n !== "object") return null;
   const voci = {};
   let quante = 0;
@@ -403,7 +404,7 @@ function nutrizioneDi(dato) {
   });
   const nota = String(n.nota || "");
   if (!quante && !nota) return null;
-  const q = dato && dato.dettagli && dato.dettagli.questionario;
+  const q = leggiDettagli(dato).questionario;
   const compliance = Number(n.compliance);
   const compQ = Number(q && q.compliancePasti);
   return {
@@ -500,7 +501,7 @@ export function pittaFineBlocco(doc, elenco) {
   const conQuestionario = (elenco || [])
     .map((d) => {
       const dato = (d && d.dato) || d || {};
-      const q = dato.dettagli && dato.dettagli.questionario;
+      const q = leggiDettagli(dato).questionario;
       if (!q) return null;
       return { quando: dato.aggiornato || q.data || dato.data || "", giorno: String(dato.data || dato.giorno || ""), q };
     })
@@ -718,7 +719,7 @@ function pesateTelefono(elenco) {
   const fuori = [];
   (elenco || []).forEach((d) => {
     const dato = (d && d.dato) || d || {};
-    const p = dato.dettagli && dato.dettagli.peso;
+    const p = leggiDettagli(dato).peso;
     if (!p) return;
     const kg = Number(p.kg);
     const data = String(p.data || dato.data || dato.giorno || (d && d.id) || "");
