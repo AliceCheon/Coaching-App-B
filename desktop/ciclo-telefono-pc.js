@@ -49,6 +49,24 @@ export function cicloDaDocumenti(elenco) {
   return { inizio: trovati[0].inizio, durata: trovati[0].durata };
 }
 
+/* Mostrare/nascondere un pezzo della card.
+ *
+ * Non basta l'attributo `hidden`: `.ck-vuoto-c` ha `display:flex` nel foglio di
+ * stile della pagina, e una regola del foglio batte l'attributo (che vive nel
+ * foglio del browser). Per questo la card mostrava insieme «Fase non
+ * registrata» e il giorno vero. Qui si mette anche `display` in linea, così
+ * quella regola del foglio non può riportare a galla il riquadro. */
+function mostra(nodo, si) {
+  if (!nodo) return;
+  if (si) {
+    nodo.removeAttribute("hidden");
+    nodo.style.display = "";
+  } else {
+    nodo.setAttribute("hidden", "");
+    nodo.style.display = "none";
+  }
+}
+
 /* La barra delle fasi si costruisce da FASI: se la regola cambia, la card
  * cambia da sola. Un pezzetto acceso, quello della fase in corso. */
 function barraFasi(card, st) {
@@ -81,24 +99,27 @@ export function pittaCiclo(doc, salvato, oggi, motivo) {
   const perche = card.querySelector("[data-ciclo-perche]");
   const haGiorno = !!(st && st.registrato);
   if (!haGiorno) {
-    if (vuoto) vuoto.removeAttribute("hidden");
-    if (valore) valore.setAttribute("hidden", "");
-    if (pill) {
-      pill.setAttribute("hidden", "");
-      pill.textContent = "giorno —";
-    }
+    mostra(vuoto, true);
+    mostra(valore, false);
+    /* La riga in fondo torna a farsi vedere: negli stati vuoti è lei a dire
+     * perché (codice, sessione, nessuna data). */
+    mostra(card.querySelector("[data-ciclo-nota]"), true);
+    if (pill) pill.textContent = "giorno —";
+    mostra(pill, false);
     if (perche) {
       perche.textContent = motivo ||
         "Nessuna data d'inizio del ciclo dal telefono: giorno e fase non si calcolano, non si inventano.";
     }
     return { pittato: true, registrato: false };
   }
-  if (vuoto) vuoto.setAttribute("hidden", "");
-  if (valore) valore.removeAttribute("hidden");
-  if (pill) {
-    pill.removeAttribute("hidden");
-    pill.textContent = st.prima ? "da iniziare" : "giorno " + st.giorno + (st.oltre ? "" : " di " + st.durata);
-  }
+  mostra(vuoto, false);
+  mostra(valore, true);
+  mostra(pill, true);
+  /* Con i dati letti la riga in fondo non serve: il piede della card dice già
+   * da dove vengono e con quale regola. Resta per gli stati vuoti, dove è lei
+   * a spiegare perché. */
+  mostra(card.querySelector("[data-ciclo-nota]"), false);
+  if (pill) pill.textContent = st.prima ? "da iniziare" : "giorno " + st.giorno + (st.oltre ? "" : " di " + st.durata);
   const fase = card.querySelector("[data-ciclo-fase]");
   if (fase) {
     fase.textContent = st.prima ? "Non ancora iniziato"
@@ -123,6 +144,7 @@ export function pittaCiclo(doc, salvato, oggi, motivo) {
 function stato(doc, testo) {
   const n = doc && doc.querySelector ? doc.querySelector("[data-ciclo-nota]") : null;
   if (n) n.textContent = testo;
+  mostra(n, true);
   return !!n;
 }
 
@@ -188,7 +210,6 @@ export async function agganciaCicloPC(opz) {
     stato(doc, "Ciclo dal telefono: i documenti ci sono ma nessuno porta la data d'inizio. Registrala dalla card «Ciclo» del telefono.");
     return { stato: "vuoto", documenti: (esito.elenco || []).length };
   }
-  stato(doc, "Ciclo dal telefono: letto · primo giorno " + dataBreve(salvato.inizio) + " · " + (dipinto.oltre ? "oltre il ciclo dichiarato" : dipinto.prima ? "data d'inizio nel futuro" : "giorno " + dipinto.giorno));
   return { stato: "letto", salvato: salvato, dipinto: dipinto };
 }
 

@@ -286,6 +286,9 @@ test("237.12 la card del PC dice che manca e, con la data, mostra lo stesso gior
   const vuota = pittaCiclo(doc, null, "2026-12-18");
   assert.equal(vuota.registrato, false);
   assert.equal(doc.querySelector("[data-ciclo-vuoto]").hasAttribute("hidden"), false);
+  assert.notEqual(doc.querySelector("[data-ciclo-vuoto]").style.display, "none", "il riquadro «manca» si vede");
+  assert.equal(doc.querySelector("[data-ciclo-valore]").style.display, "none", "senza dati il blocco dei valori è nascosto");
+  assert.equal(doc.querySelector("[data-ciclo-giorno]").hasAttribute("hidden"), true);
   assert.match(doc.querySelector("[data-ciclo-card]").textContent, /Fase non registrata/);
   assert.equal(doc.querySelectorAll("[data-ciclo-valore] [data-ciclo-fase]").length, 1);
 
@@ -294,7 +297,13 @@ test("237.12 la card del PC dice che manca e, con la data, mostra lo stesso gior
   assert.equal(piena.giorno, 8);
   assert.equal(piena.fase, "Follicolare");
   assert.equal(doc.querySelector("[data-ciclo-vuoto]").hasAttribute("hidden"), true);
+  assert.equal(doc.querySelector("[data-ciclo-vuoto]").style.display, "none", "il riquadro «manca» sparisce davvero: `hidden` da solo non basta perché .ck-vuoto-c ha display:flex");
   assert.equal(doc.querySelector("[data-ciclo-valore]").hasAttribute("hidden"), false);
+  assert.notEqual(doc.querySelector("[data-ciclo-valore]").style.display, "none");
+  assert.equal(doc.querySelector("[data-ciclo-nota]").style.display, "none", "con i dati la riga in fondo non raddoppia il messaggio");
+  /* Il testo resta nel DOM (nascosto): quello che conta è che il riquadro
+   * «manca» non si veda, cioè che non dica insieme «manca» e «c'è». */
+  assert.match(doc.querySelector("[data-ciclo-fase]").textContent, /Fase follicolare/);
   assert.equal(doc.querySelector("[data-ciclo-giorno]").textContent, "giorno 8 di 28");
   assert.equal(doc.querySelector("[data-ciclo-fase]").textContent, "Fase follicolare");
   assert.match(doc.querySelector("[data-ciclo-frase]").textContent, /Giorno 8 di 28 · primo giorno 11 dic/);
