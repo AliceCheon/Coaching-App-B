@@ -294,7 +294,10 @@ function graficoRm(doc, serie) {
   const W = 1000, H = 300, L = 60, R = 18, T = 18, B = 34;
   const tela = svg(doc, "svg", {
     viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "xMidYMid meet",
-    class: "cf-grafico", role: "img",
+    /* `data-grafico` distingue questo grafico da quello del lavoro: sono due
+     * disegni diversi nella stessa pagina (passo 99b), e chi li legge — anche
+     * una prova — non deve contarli come se fossero lo stesso. */
+    class: "cf-grafico", "data-grafico": "rm", role: "img",
     "aria-label": "stima 1RM degli ultimi esercizi, " + serie.length + " curve"
   });
   const tutti = serie.reduce((a, s) => a.concat(s.punti.map((p) => p.e1rm)), []).filter((v) => v != null);

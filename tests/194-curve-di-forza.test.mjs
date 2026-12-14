@@ -140,8 +140,10 @@ test("194.6 \u00abSto migliorando?\u00bb: la frase prima di tutto, una curva sol
   assert.match(frase, /\d+% di lavoro in pi\u00f9/, "quanto lavoro in pi\u00f9");
   assert.match(frase, /carico \u00e8 salito su 1 esercizio su 2/, "e su quante prove il carico \u00e8 salito");
 
-  const grafici = box.querySelectorAll(".cf-grafico");
-  assert.equal(grafici.length, 1, "una sola curva: niente grafici multipli");
+  /* Passo 99b — la foto 16 mette nella stessa scheda anche la stima 1RM (un
+   * grafico suo): la curva del LAVORO resta una sola. */
+  const grafici = box.querySelectorAll('.cf-grafico:not([data-grafico="rm"])');
+  assert.equal(grafici.length, 1, "una sola curva del lavoro: niente grafici multipli");
   assert.equal(grafici[0].querySelectorAll("circle").length, 4, "un punto per settimana");
 
   const kpis = [...box.querySelectorAll(".cf-kpis .cf-k")];
@@ -215,11 +217,17 @@ test("194.9 i numeri secondari stanno dietro \u00abDettagli\u00bb, non in prima 
 
 test("194.10 niente gergo in vista: e1RM, % indiretto, dose-risposta non ci sono", () => {
   const { box } = paginaNuova(palestra());
-  assert.ok(!/e1RM|Epley/i.test(box.textContent), "scheda 1: niente stima del massimale");
+  /* Passo 99b — la carta della stima 1RM e' quella che Alice ha chiesto con la
+   * foto 16, e li' la parola Epley e' la fonte del numero, dichiarata: fuori da
+   * quella carta il gergo non entra. */
+  const cartaRm = box.querySelector(".cf-rm-leg");
+  assert.ok(cartaRm, "manca la carta della stima 1RM (foto 16)");
+  const fuoriDallaCarta = () => box.textContent.replace(cartaRm.closest(".cf-card").textContent, "");
+  assert.ok(!/e1RM|Epley/i.test(fuoriDallaCarta()), "scheda 1: stima del massimale fuori dalla sua carta");
   clicca(box, '[data-tab="dove"]');
-  assert.ok(!/e1RM|Epley|% indiretto/i.test(box.textContent), "scheda 2 chiusa: niente gergo");
+  assert.ok(!/e1RM|Epley|% indiretto/i.test(fuoriDallaCarta()), "scheda 2 chiusa: niente gergo");
   clicca(box, '[data-tab="faccio"]');
-  assert.ok(!/e1RM|Epley|% indiretto|dose-risposta/i.test(box.textContent), "scheda 3: nemmeno dietro la scheda atleta");
+  assert.ok(!/e1RM|Epley|% indiretto|dose-risposta/i.test(fuoriDallaCarta()), "scheda 3: nemmeno dietro la scheda atleta");
 });
 
 test("194.11 \u00abCosa faccio?\u00bb: la scheda della settimana e UNA proposta in fondo", () => {
@@ -277,7 +285,7 @@ test("194.15 senza la settimana nelle sedute, la curva va per seduta e lo dice",
     seduta("2026-10-05", [ex("Panca piana", [[60, 8]])]),
     seduta("2026-10-12", [ex("Panca piana", [[65, 8]])])
   ]);
-  assert.equal(box.querySelectorAll(".cf-grafico circle").length, 2, "un punto per seduta");
+  assert.equal(box.querySelectorAll('.cf-grafico:not([data-grafico="rm"]) circle').length, 2, "un punto per seduta");
   assert.match(box.textContent, /non portano la settimana/, "la settimana che manca si dichiara");
   assert.match(box.textContent, /Lavoro a seduta/, "e la carta cambia nome, non inventa settimane");
 });
