@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { JSDOM, VirtualConsole } from "jsdom";
 import "../comune/peso-b.js";
+import { renderMonitorPeso } from "../comune/vista-monitor-peso.js";
 
 const radice = join(dirname(fileURLToPath(import.meta.url)), "..");
 const P = globalThis.BDPesoB;
@@ -124,8 +125,12 @@ test("148.7 la legenda del peso non promette un tratteggio che non c'è", () => 
   assert.equal(sorgente.includes("tratteggio = tendenza"), false);
   const { w } = pagina();
   try {
-    const leg = testo(w, ".mp-legend");
-    assert.match(leg, /linea del peso/);
-    assert.doesNotMatch(leg, /tratteggio/);
+    /* Passo 101 — la tab Monitor peso la disegna comune/vista-monitor-peso.js:
+       senza obiettivo dichiarato la legenda non nomina né tratteggio né obiettivo. */
+    renderMonitorPeso(w.document, w.document.querySelector("#mp-corpo"),
+      { stato: P.leggiPeso(), testoStato: (x) => P.testoPeso(x) });
+    const leg = testo(w, ".pw-leg");
+    assert.match(leg, /Peso medio \(7 giorni\)/);
+    assert.doesNotMatch(leg, /trattegg|obiettivo/i);
   } finally { w.close(); }
 });

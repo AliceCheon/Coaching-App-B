@@ -25,6 +25,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { JSDOM, VirtualConsole } from "jsdom";
+import { renderMonitorPeso } from "../comune/vista-monitor-peso.js";
 import { creaZonaBFinta, creaSdkFinto } from "./finti/zona-b-finta.mjs";
 import { attendiFinche } from "./finti/attesa.mjs";
 
@@ -243,6 +244,9 @@ test("174.7 il nome viene dall'anagrafica: senza cognome nel profilo si legge so
 
   const dom = new JSDOM(HTML, { url: "http://localhost/desktop/index.html" });
   const doc = dom.window.document;
+  /* Passo 102 — la testata del Monitor peso la disegna la vista: il nodo del
+     nome nasce col disegno, e mostraNomeAtleta lo riempie come nelle altre. */
+  renderMonitorPeso(doc, doc.querySelector("#mp-corpo"), { stato: { stato: "vuoto", pesate: [], motivo: null } });
   mostraNomeAtleta(doc, "Alice");
   assert.ok(String(doc.querySelector(".rail .chi").textContent).startsWith("Alice"), "la barra laterale non mostra il nome");
   assert.equal(String(doc.querySelector(".dc-nome").textContent).trim(), "Alice");

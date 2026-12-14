@@ -10,6 +10,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { JSDOM } from "jsdom";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { createRequire } from "node:module";
@@ -49,12 +50,14 @@ test("158.2 media e conteggi non si inventano niente", () => {
   assert.equal(scarto[0].media, 71);
 });
 
-test("158.3 le linguette «Pesate / Mesi» accendono i pannelli", () => {
-  assert.match(pagina, /barraMp\.addEventListener\('click'/, "c'è il gestore del clic sulle linguette");
-  assert.match(pagina, /pannelli\[k\]\.classList\.toggle\('on'/, "il clic accende il pannello giusto");
-  assert.match(pagina, /data-t="sett"[\s\S]{0,200}data-t="mesi"/, "le due linguette ci sono");
-  const pannelli = [...pagina.matchAll(/<div class="mp-pane[^"]*" data-p="(\w+)"/g)].map((m) => m[1]);
-  assert.deepEqual(pannelli, ["sett", "mesi"], "i due pannelli ci sono: " + pannelli.join(","));
+test("158.3 le medie per mese non si perdono: le conta Monitor annuale (passo 102)", () => {
+  /* Passo 102 — la tabella della foto 07 è una sola: i pannelli Pesate/Mesi
+   * sono usciti dalla pagina. I mesi restano, nella carta «Peso medio per
+   * mese» di Monitor annuale, e il conto è sempre perMese (158.1/158.2). */
+  assert.equal(/class="mp-pane/.test(pagina), false, "sono rimasti i pannelli Pesate/Mesi");
+  assert.match(pagina, /P\.perMese\(st\)/, "il pittore di Monitor annuale non usa più perMese");
+  const ma = new JSDOM(pagina, { runScripts: "outside-only" }).window.document.getElementById("ma-kpi");
+  assert.ok(ma, "manca la carta dei mesi di Monitor annuale");
 });
 
 test("158.4 la regola delle linguette non schiaccia più le tabelle", () => {

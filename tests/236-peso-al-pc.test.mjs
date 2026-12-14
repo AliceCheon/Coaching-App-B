@@ -26,6 +26,7 @@ import { JSDOM, VirtualConsole } from "jsdom";
 import { leggiDalTelefono, pittaPesoTelefono } from "../desktop/checkin-telefono-pc.js";
 import { pesateDaDocumenti, testoPesate } from "../desktop/peso-telefono-pc.js";
 import { righePeso, testoVariazione } from "../mobile/storico-misure.js";
+import { renderMonitorPeso } from "../comune/vista-monitor-peso.js";
 
 const radice = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HTML = readFileSync(join(radice, "desktop", "index.html"), "utf8");
@@ -70,6 +71,10 @@ test("236.1 le pesate si prendono da dettagli.peso, con il giorno del documento"
 test("236.2 «Medie per periodo» unisce telefono e scheda: ordinate, senza doppioni", () => {
   const { w, rumori } = paginaPeso();
   try {
+    /* Passo 101 — la tabella la disegna la vista nuova: il ponte chiama il
+       pittore, il pittore passa lo stato unito alla vista (come in pagina). */
+    w.BD_MONITOR_PESO = { pitta: (st) => renderMonitorPeso(w.document, w.document.querySelector("#mp-corpo"),
+      { stato: st, testoStato: (x) => w.BDPesoB.testoPeso(x) }) };
     const esito = pittaPesoTelefono(w.document, documentiDicembre, w);
     assert.equal(esito.pittato, true);
     assert.equal(esito.telefono, 2);
@@ -78,10 +83,13 @@ test("236.2 «Medie per periodo» unisce telefono e scheda: ordinate, senza dopp
     ["13/03/2026", "27/10/2026", "02/12/2026", "07/12/2026"].forEach((d) => {
       assert.ok(tabella.indexOf(d) >= 0, "manca la pesata del " + d + " in «" + tabella + "»");
     });
-    assert.ok(tabella.indexOf("07/12/2026") > tabella.indexOf("02/12/2026"), "le pesate non sono in ordine di data");
-    assert.ok(tabella.indexOf("02/12/2026") > tabella.indexOf("27/10/2026"), "le pesate non sono in ordine di data");
+    /* Passo 101 — la tabella è dalla più recente in giù, come la foto. */
+    assert.ok(tabella.indexOf("07/12/2026") < tabella.indexOf("02/12/2026"), "le pesate non sono in ordine di data");
+    assert.ok(tabella.indexOf("02/12/2026") < tabella.indexOf("27/10/2026"), "le pesate non sono in ordine di data");
     assert.ok(tabella.indexOf("64,3") >= 0, "il peso di dicembre non si legge");
-    assert.ok(/-5,2%/.test(tabella), "il salto dal 27/10 non è quello vero: " + tabella);
+    /* Passo 101 — al posto della vecchia colonna Δ% c'è il delta con la
+       freccia: dal 27/10 (67,7) al 2/12 (64,2) sono 3,5 kg in giù. */
+    assert.ok(/↓ 3,5/.test(tabella), "il salto dal 27/10 non è quello vero: " + tabella);
     /* Una data non compare due volte (la stessa pesata non si duplica). */
     const quante = (tabella.match(/07\/12\/2026/g) || []).length;
     assert.equal(quante, 1, "la pesata del 7 dicembre è in tabella più di una volta");

@@ -53,6 +53,7 @@ import { pianoCopiaProgramma, scriviProgrammaCopiato } from "../comune/salva-com
 import { seduteLogbook } from "../comune/logbook.js";
 import { avviaSeduteTelefono, conTelefono, pittaPillole as pilloleTelefono, ripetiConTelefono } from "./sedute-telefono-pc.js";
 import { renderCurvaForza } from "../comune/vista-curva-forza.js";
+import { collegaMonitorPeso } from "../comune/vista-monitor-peso.js";
 import { montaEditorCatalogo, pubblicaCatalogo, leggiEserciziCustom, documentoConEsercizi } from "../comune/esercizi-custom-b.js";
 import { contaUsi } from "../comune/doppioni-b.js";
 import { normalizzaNome } from "../comune/riconoscimento-esercizio.js";
@@ -1914,6 +1915,19 @@ function doveVoce(voce) {
   if (v.settimana) return "S" + v.settimana + " " + v.campo;
   const nome = v.campo === "recupero" ? "rec" : "TUT";
   return v.esercizio ? nome + " di " + nomePulito(v.esercizio) : nome;
+}
+
+/* Passo 101 — il Monitor peso ha la struttura della foto 07: la tab la disegna
+ * comune/vista-monitor-peso.js, con le pesate di comune/peso-b.js (scheda della
+ * coach + telefono, gia' unite dal ponte). Nessuna lettura nuova: il primo
+ * disegno parte da qui, i successivi arrivano col pittore del peso
+ * (window.BDPESO_PITTA) quando il telefono risponde. */
+if (typeof document !== "undefined" && typeof window !== "undefined") {
+  const collegaPeso = () => {
+    try { collegaMonitorPeso(window); } catch (e) { /* la tab resta com'è */ }
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", collegaPeso);
+  else collegaPeso();
 }
 
 /* Le guide che nel v31 non facevano niente (passo 19): il tasto apre un

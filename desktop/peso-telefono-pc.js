@@ -63,7 +63,11 @@ export async function agganciaPesoTelefono(opz) {
   const doc = o.documento || (typeof document !== "undefined" ? document : null);
   const win = o.finestra || (typeof window !== "undefined" ? window : null);
   if (!doc || !win) return { stato: "errore", motivo: "pagina non disponibile" };
-  if (!doc.querySelector("#mp-sett")) return { stato: "assente" };
+  /* Passo 101 — la tab Monitor peso e' un guscio: la tabella (#mp-sett) la
+   * disegna comune/vista-monitor-peso.js dopo il caricamento. Qui si guarda la
+   * PAGINA, che c'e' sempre: con il vecchio controllo (#mp-sett) il ponte
+   * partiva prima del disegno e le pesate del telefono non arrivavano piu'. */
+  if (!doc.querySelector("#pag-monitor-peso")) return { stato: "assente" };
 
   let codice = "";
   try { codice = String(win.localStorage.getItem(CHIAVE_CODICE) || ""); } catch (e) { codice = ""; }
@@ -125,7 +129,7 @@ export async function agganciaPesoTelefono(opz) {
 
 if (typeof document !== "undefined" && typeof window !== "undefined") {
   window.BD_PESO_PC = { agganciaPesoTelefono, pesateDaDocumenti, testoPesate, LIMITE_DOCUMENTI };
-  if (document.querySelector("#mp-sett")) {
+  if (document.querySelector("#pag-monitor-peso")) {
     agganciaPesoTelefono({}).catch(() => {});
   }
 }

@@ -32,13 +32,16 @@ test("151.1 «Apri analisi completa» punta a una pagina che c'è", () => {
   assert.equal(bersaglio, "riepilogo-volume");
 });
 
-test("151.2 la coppia «Pesate / Mesi» è tornata (passo 24: i tasti non si tolgono)", () => {
+test("151.2 le medie per mese sono in Monitor annuale, non una coppia di linguette (passo 102)", () => {
   const dom = new JSDOM(sorgente, { runScripts: "outside-only" });
   const doc = dom.window.document;
-  const tab = doc.querySelector('#pag-monitor-peso .mp-tab');
-  assert.ok(tab, "in Monitor peso manca di nuovo la coppia «Pesate / Mesi»");
-  const coppia = [...doc.querySelectorAll('#pag-monitor-peso .mp-tab')].map((b) => b.textContent.trim());
-  assert.deepEqual(coppia, ["Pesate", "Mesi"], "la coppia non è quella di prima: " + coppia.join(" / "));
+  /* Passo 102 — la foto 07 ha UNA tabella («Ultime pesate»): la coppia
+   * «Pesate / Mesi» esce da Monitor peso, ma i mesi non si perdono — stanno
+   * nella carta «Peso medio per mese» di Monitor annuale, che conta con lo
+   * stesso perMese. Se un giorno la coppia torna, questo test lo dice. */
+  assert.equal(doc.querySelector("#pag-monitor-peso .mp-tab"), null, "sono tornate le linguette «Pesate / Mesi»");
+  assert.match(sorgente, /Peso medio per mese/, "manca la carta dei mesi in Monitor annuale");
+  assert.match(sorgente, /P\.perMese\(st\)/, "il pittore non conta più i mesi per Monitor annuale");
 });
 
 test("151.3 la data di una seduta porta all'Archivio", () => {

@@ -13,6 +13,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { JSDOM } from "jsdom";
+import { renderMonitorPeso } from "../comune/vista-monitor-peso.js";
 
 const radice = join(dirname(fileURLToPath(import.meta.url)), "..");
 const html = readFileSync(join(radice, "desktop", "index.html"), "utf8");
@@ -80,6 +81,10 @@ test("154.3 tessera Peso: disegno alto come il riquadro e punti dentro", () => {
 
 test("154.4 Monitor peso: grafico alto 190 e dentro il riquadro", () => {
   const w = pagina(900);
+  /* Passo 101 — la tab la disegna il modulo della vista: qui si disegna la
+     pagina vera e si guarda il grafico che ne esce. */
+  renderMonitorPeso(w.document, w.document.querySelector("#mp-corpo"),
+    { stato: w.BDPesoB.leggiPeso(), testoStato: (x) => w.BDPesoB.testoPeso(x) });
   const svg = w.document.querySelector("#mp-chart svg");
   assert.ok(svg, "manca il grafico di Monitor peso");
   assert.equal(svg.getAttribute("height"), "190");

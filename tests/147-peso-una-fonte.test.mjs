@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { JSDOM, VirtualConsole } from "jsdom";
 import "../comune/peso-b.js";
+import { renderMonitorPeso } from "../comune/vista-monitor-peso.js";
 
 const radice = join(dirname(fileURLToPath(import.meta.url)), "..");
 const P = globalThis.BDPesoB;
@@ -75,12 +76,18 @@ function pagina() {
   return { w: dom.window, rumori };
 }
 const testo = (w, sel) => (w.document.querySelector(sel) || {}).textContent || "";
+/* Passo 101 — la tab Monitor peso la disegna comune/vista-monitor-peso.js sul
+ * suo guscio (#mp-corpo): le prove qui sotto le passano lo stato dipinto, come
+ * fa il pittore della pagina. */
+const vista = (w, stato) => renderMonitorPeso(w.document, w.document.querySelector("#mp-corpo"),
+  { stato, testoStato: (x) => P.testoPeso(x) });
 
 test("147.5 le cinque pagine dicono lo stesso numero e la stessa data", () => {
   const { w, rumori } = pagina();
   try {
     const atteso = P.testoPeso(P.leggiPeso());
     w.BDPESO_PITTA(P.leggiPeso());
+    vista(w, P.leggiPeso());
     const pezzi = {
       dashboard: testo(w, "[data-peso-p]"),
       monitorPeso: testo(w, "#mp-badge"),
@@ -111,6 +118,7 @@ test("147.6 col vuoto tutte dicono nessuna pesata registrata", () => {
   try {
     const vuoto = P.leggiPeso({ pesate: [] });
     w.BDPESO_PITTA(vuoto);
+    vista(w, vuoto);
     for (const sel of ["[data-peso-p]", "#mp-badge", "#mp-kpi", "#ma-kpi", "#ma-year", "#ov-pesot", "#ov-spark"]) {
       const t2 = testo(w, sel);
       assert.ok(/nessuna pesata registrata/i.test(t2), sel + ": " + t2);
@@ -124,6 +132,7 @@ test("147.7 con la lettura negata dicono non ho potuto leggere", () => {
   const { w } = pagina();
   try {
     w.BDPESO_PITTA(P.leggiPeso({ errore: "permission-denied" }));
+    vista(w, P.leggiPeso({ errore: "permission-denied" }));
     for (const sel of ["[data-peso-p]", "#mp-badge", "#mp-kpi", "#ma-kpi", "#ov-pesot"]) {
       const t2 = testo(w, sel);
       assert.match(t2, /non ho potuto leggere/i, sel + ": " + t2);
