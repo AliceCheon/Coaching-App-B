@@ -52,14 +52,14 @@ await page.evaluate(() => {
   /* Il modulo si è già riletto da solo e ha lasciato la card vuota (nessun
    * codice in questa pagina): qui si dipinge con il codice vero, come se i
    * documenti del telefono fossero arrivati. */
-  window.BD_CICLO_PC.pittaCiclo(document, { inizio: "2026-12-11", durata: 28 }, "2026-12-18");
+  window.BD_CICLO_PC.pittaCiclo(document, { inizio: "2026-12-11", durata: 28 }, "2026-12-14");
 });
 
 const tema = await page.evaluate(() => document.body.getAttribute("data-theme") || "(nessuno)");
 console.log("tema della pagina:", tema);
 await page.evaluate(() => window.BDVAI("dashboard"));
 await page.waitForTimeout(500);
-await page.evaluate(() => window.BD_CICLO_PC.pittaCiclo(document, { inizio: "2026-12-11", durata: 28 }, "2026-12-18"));
+await page.evaluate(() => window.BD_CICLO_PC.pittaCiclo(document, { inizio: "2026-12-11", durata: 28 }, "2026-12-14"));
 
 async function scatto(nome, selettore) {
   const nodo = await page.$(selettore);
@@ -88,7 +88,7 @@ for (const [nome, salvato, oggi] of stati) {
 /* Sotto i 560 px: ruota e legenda una sopra l'altra. */
 await page.setViewportSize({ width: 520, height: 900 });
 await page.waitForTimeout(600);
-await page.evaluate(() => window.BD_CICLO_PC.pittaCiclo(document, { inizio: "2026-12-11", durata: 28 }, "2026-12-18"));
+await page.evaluate(() => window.BD_CICLO_PC.pittaCiclo(document, { inizio: "2026-12-11", durata: 28 }, "2026-12-14"));
 await scatto("card-stretta", "[data-ciclo-card]");
 
 /* Il telefono: la stessa ruota nella card dove si scrive il primo giorno. */
