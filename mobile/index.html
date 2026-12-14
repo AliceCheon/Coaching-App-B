@@ -95,6 +95,28 @@ h1.t{font-size:13px;font-weight:700;color:var(--muted);text-align:center;max-wid
 .dots i.now{border:2px solid var(--pink);color:var(--text)}
 .phases{display:flex;gap:3px}.phases i{flex:1;height:8px;border-radius:4px;background:var(--chip);border:1px solid var(--line)}
 .phases i.on{background:linear-gradient(90deg,#ff4fa3,#a855f7);border:0}
+/* Passo 98 — la ruota del ciclo: lo stesso disegno del PC (una tacca per
+   giorno, oggi acceso, i futuri spenti) e la legenda delle quattro fasi. */
+.rc-ruota{position:relative;width:100%;aspect-ratio:1 / 1}
+.rc-svg{display:block;width:100%;height:100%;overflow:visible}
+.rc-centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1px;text-align:center;pointer-events:none;padding:0 16px}
+.rc-etichetta{font-size:8px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.rc-giorno{font-size:36px;font-weight:900;line-height:.95;color:var(--text);letter-spacing:-.03em}
+.rc-giorno--nessuno{font-size:22px;color:var(--muted)}
+.rc-fase{font-size:11px;font-weight:800;line-height:1.2;color:var(--muted)}
+.rc-ruota--compatto{width:166px;margin:4px auto 0}
+.rc-legenda{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.rc-legenda--due{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+.rc-voce{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:6px;
+  padding:4px 6px;border-radius:8px;border:1px solid transparent;font-size:10.5px;color:var(--muted)}
+.rc-punto{width:8px;height:8px;border-radius:50%;display:block}
+.rc-nome{color:var(--text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-giorni{font-size:9.5px;color:var(--muted);white-space:nowrap}
+.rc-voce[data-corrente="si"]{border-color:var(--line);background:var(--chip)}
+.rc-voce[data-corrente="si"] .rc-nome{font-weight:800}
+.rc-voce[data-corrente="si"] .rc-giorni{color:var(--text)}
+body[data-theme="light"] .rc-fase{text-shadow:0 0 1px rgba(36,18,56,.5)}
 .note{font-size:10px;color:var(--muted);line-height:1.5;background:#c9a7ff12;border-left:2px solid var(--lav);padding:9px 10px;border-radius:0 9px 9px 0}
 /* Passo 91 — il delta della pesata: verde verso l'obiettivo, rosa dall'altra
    parte, neutro quando l'obiettivo non è dichiarato.
@@ -427,7 +449,7 @@ body{min-height:0;padding:0;display:block;overflow:hidden}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="./telefono.js?v=b1.79-passo97c-ciclo-niente-doppio"></script>
-<script type="module" src="./sync.js?v=b1.79-passo97c-ciclo-niente-doppio"></script>
+<script src="./telefono.js?v=b1.80-passo98-ruota-ciclo"></script>
+<script type="module" src="./sync.js?v=b1.80-passo98-ruota-ciclo"></script>
 </body>
 </html>

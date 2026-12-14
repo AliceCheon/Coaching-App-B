@@ -614,6 +614,39 @@ h2.titolo i{font-style:italic;font-weight:600;color:var(--lav)}
   color:var(--muted);font-family:var(--mono);font-size:10.5px}
 .ck-vuoto-p{font-size:9.6px;color:var(--muted)}
 
+/* Passo 98 — la ruota del ciclo: una tacca per giorno del ciclo dichiarato.
+ * I giorni futuri sono spenti, oggi è acceso con la pallina e l'anello del
+ * colore della fase, al centro il giorno con OGGI e il nome della fase. */
+.ck-ciclo{display:flex;align-items:center;gap:16px;margin-top:10px;min-width:0;flex-wrap:wrap}
+.ck-ciclo-ruota{flex:0 0 186px;width:186px;min-width:0}
+.ck-ciclo-legenda{flex:1 1 170px;min-width:0}
+.ck-ciclo-ruota{position:relative}
+.rc-ruota{position:relative;width:100%;aspect-ratio:1 / 1}
+.rc-svg{display:block;width:100%;height:100%;overflow:visible}
+.rc-centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1px;text-align:center;pointer-events:none;padding:0 18px}
+.rc-etichetta{font-family:var(--mono);font-size:7.6px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.rc-giorno{font-family:var(--ff);font-size:40px;font-weight:900;line-height:.95;color:var(--testo);letter-spacing:-.03em}
+.rc-giorno--nessuno{font-size:26px;font-weight:800;color:var(--muted);letter-spacing:0}
+.rc-fase{font-size:9.6px;font-weight:800;line-height:1.25;color:var(--muted)}
+body[data-theme="light"] .rc-fase{text-shadow:0 0 1px rgba(36,18,56,.5)}
+.rc-legenda{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.rc-voce{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:7px;
+  padding:4px 7px;border-radius:7px;border:1px solid transparent;font-size:10.2px;color:var(--muted)}
+.rc-punto{width:8px;height:8px;border-radius:50%;display:block}
+.rc-nome{color:var(--testo);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-giorni{font-family:var(--mono);font-size:9.2px;color:var(--muted);white-space:nowrap}
+.rc-voce[data-corrente="si"]{border-color:var(--line);background:var(--card-2)}
+.rc-voce[data-corrente="si"] .rc-nome{font-weight:800}
+.rc-voce[data-corrente="si"] .rc-giorni{color:var(--testo)}
+.ck-ciclo-frase{font-size:10.2px;color:var(--muted);line-height:1.55;margin-top:10px}
+@media (max-width:560px){
+  .ck-ciclo{flex-direction:column;align-items:stretch;gap:12px}
+  .ck-ciclo-ruota{align-self:center;flex:0 0 auto;width:172px}
+  .rc-centro{padding:0 14px}
+  .rc-giorno{font-size:36px}
+}
+
 .ck-red-corpo{display:flex;align-items:center;gap:16px;margin-top:10px}
 .ck-red-num{display:flex;align-items:center;gap:9px}
 .ck-red-num b{font-family:var(--mono);font-size:26px;color:var(--muted);line-height:1}
@@ -1848,8 +1881,11 @@ document.addEventListener('DOMContentLoaded',function(){
               <p data-ciclo-perche>Nessuna data d'inizio del ciclo dal telefono: giorno e fase non si calcolano, non si inventano.</p></div>
             </div>
             <div data-ciclo-valore hidden>
-              <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:9px"><b style="font-size:17px" data-ciclo-fase>&mdash;</b><span style="font-size:9.6px;color:var(--muted)" data-ciclo-frase>&mdash;</span></div>
-              <div style="display:flex;gap:4px;margin:9px 0 0" data-ciclo-fasi></div>
+              <div class="ck-ciclo">
+                <div class="ck-ciclo-ruota" data-ciclo-ruota></div>
+                <div class="ck-ciclo-legenda" data-ciclo-legenda></div>
+              </div>
+              <p class="ck-ciclo-frase" data-ciclo-frase>&mdash;</p>
               <p class="ck-piede-card" data-ciclo-piede>Dal telefono.</p>
             </div>
             <p class="ck-piede-card" data-ciclo-nota>La data d'inizio si registra dal telefono, card «Ciclo» della Dashboard.</p>
@@ -11727,7 +11763,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b1.79-passo97c-ciclo-niente-doppio"></script>
+<script src="../app-config-b.js?v=b1.80-passo98-ruota-ciclo"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -12030,14 +12066,14 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b1.79-passo97c-ciclo-niente-doppio"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b1.79-passo97c-ciclo-niente-doppio"></script>
-<script type="module" src="./app-v31.js?v=b1.79-passo97c-ciclo-niente-doppio"></script>
-<script type="module" src="./diva-pc.js?v=b1.79-passo97c-ciclo-niente-doppio"></script>
-<script type="module" src="./importa-storico-a.js?v=b1.79-passo97c-ciclo-niente-doppio"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b1.79-passo97c-ciclo-niente-doppio"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b1.79-passo97c-ciclo-niente-doppio"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b1.79-passo97c-ciclo-niente-doppio"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b1.80-passo98-ruota-ciclo"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b1.80-passo98-ruota-ciclo"></script>
+<script type="module" src="./app-v31.js?v=b1.80-passo98-ruota-ciclo"></script>
+<script type="module" src="./diva-pc.js?v=b1.80-passo98-ruota-ciclo"></script>
+<script type="module" src="./importa-storico-a.js?v=b1.80-passo98-ruota-ciclo"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b1.80-passo98-ruota-ciclo"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b1.80-passo98-ruota-ciclo"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b1.80-passo98-ruota-ciclo"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i

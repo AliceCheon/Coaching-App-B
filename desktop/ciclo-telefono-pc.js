@@ -13,7 +13,8 @@
  * Nessuna scrittura: il PC legge e basta.
  */
 
-import { statoCiclo, normalizza, etichettaFase, testoCiclo, dataBreve, FASI, indiceFase, dataValida } from "../comune/ciclo.js";
+import { statoCiclo, normalizza, testoCiclo, dataBreve, FASI, dataValida } from "../comune/ciclo.js";
+import { ruotaHtml, legendaHtml, eNeutra } from "../comune/ruota-ciclo.js";
 import { CHIAVE_CODICE, leggiDettagli } from "../comune/checkin-telefono.js";
 import { leggiDalTelefono, appDiB } from "./checkin-telefono-pc.js";
 import { attendiSessione, messaggioSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
@@ -67,21 +68,18 @@ function mostra(nodo, si) {
   }
 }
 
-/* La barra delle fasi si costruisce da FASI: se la regola cambia, la card
- * cambia da sola. Un pezzetto acceso, quello della fase in corso. */
-function barraFasi(card, st) {
-  const barra = card.querySelector("[data-ciclo-fasi]");
-  if (!barra || !card.ownerDocument) return;
-  const i = indiceFase(st);
-  barra.innerHTML = "";
-  FASI.forEach((f, k) => {
-    const pezzo = card.ownerDocument.createElement("i");
-    const fine = f.a == null ? (st && st.durata ? st.durata : 28) : f.a;
-    pezzo.setAttribute("title", f.nome + " · giorni " + f.da + "-" + fine);
-    pezzo.setAttribute("style", "flex:1;height:8px;border-radius:4px;border:1px solid var(--linea);background:" +
-      (k === i ? "linear-gradient(90deg,#ff4fa3,#a855f7);border:0" : "var(--card-2)"));
-    barra.appendChild(pezzo);
-  });
+/* La ruota: una tacca per ogni giorno del ciclo dichiarato, e la legenda con
+ * i giorni di ogni fase. Il disegno lo fa `comune/ruota-ciclo.js` (stesse
+ * funzioni pure del telefono): qui si mette nella card e basta. Con uno stato
+ * neutro (ciclo finito, data nel futuro) la ruota resta spenta e lo dice. */
+function ruotaFasi(card, st) {
+  const dove = card.querySelector("[data-ciclo-ruota]");
+  if (!dove) return false;
+  dove.innerHTML = ruotaHtml(st);
+  const legenda = card.querySelector("[data-ciclo-legenda]");
+  if (legenda) legenda.innerHTML = legendaHtml(st);
+  /* L'anello e la pallina ci sono solo con un giorno vero acceso. */
+  return !eNeutra(st);
 }
 
 /* Pittura della card. `motivo` è la frase del perche quando non c'è un ciclo
@@ -120,12 +118,6 @@ export function pittaCiclo(doc, salvato, oggi, motivo) {
    * a spiegare perché. */
   mostra(card.querySelector("[data-ciclo-nota]"), false);
   if (pill) pill.textContent = st.prima ? "da iniziare" : "giorno " + st.giorno + (st.oltre ? "" : " di " + st.durata);
-  const fase = card.querySelector("[data-ciclo-fase]");
-  if (fase) {
-    fase.textContent = st.prima ? "Non ancora iniziato"
-      : st.oltre ? "Oltre il ciclo dichiarato"
-        : (etichettaFase(st) || "Fase non calcolabile");
-  }
   const frase = card.querySelector("[data-ciclo-frase]");
   if (frase) frase.textContent = testoCiclo(st);
   const piede = card.querySelector("[data-ciclo-piede]");
@@ -136,7 +128,7 @@ export function pittaCiclo(doc, salvato, oggi, motivo) {
       ? "Dal telefono: primo giorno " + inizio + ", ciclo dichiarato di " + durata + " giorni. Se il ciclo è arrivato prima o dopo, sposta il primo giorno dal telefono e qui cambia subito."
       : "Dal telefono: primo giorno " + inizio + ", ciclo dichiarato di " + durata + " giorni · le fasi sono una regola dell'app (1-5 mestruale, 6-13 follicolare, 14 ovulazione, " + (FASI[3].da) + "-" + durata + " luteale).";
   }
-  barraFasi(card, st);
+  ruotaFasi(card, st);
   return { pittato: true, registrato: true, giorno: st.giorno, fase: st.fase ? st.fase.nome : null, oltre: st.oltre, prima: st.prima };
 }
 

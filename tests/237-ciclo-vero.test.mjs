@@ -290,7 +290,10 @@ test("237.12 la card del PC dice che manca e, con la data, mostra lo stesso gior
   assert.equal(doc.querySelector("[data-ciclo-valore]").style.display, "none", "senza dati il blocco dei valori è nascosto");
   assert.equal(doc.querySelector("[data-ciclo-giorno]").hasAttribute("hidden"), true);
   assert.match(doc.querySelector("[data-ciclo-card]").textContent, /Fase non registrata/);
-  assert.equal(doc.querySelectorAll("[data-ciclo-valore] [data-ciclo-fase]").length, 1);
+  /* Passo 98: la ruota si disegna al momento della pittura, quindi prima non
+   * c'è ancora né il disegno né il testo della fase. */
+  assert.equal(doc.querySelectorAll("[data-ciclo-ruota] .rc-tacca").length, 0, "senza dati nessuna tacca: non si inventa un giorno");
+  assert.equal(doc.querySelector("[data-ciclo-ruota]").textContent.trim(), "");
 
   const piena = pittaCiclo(doc, { inizio: "2026-12-11", durata: 28 }, "2026-12-18");
   assert.equal(piena.registrato, true);
@@ -307,9 +310,13 @@ test("237.12 la card del PC dice che manca e, con la data, mostra lo stesso gior
   assert.equal(doc.querySelector("[data-ciclo-giorno]").textContent, "giorno 8 di 28");
   assert.equal(doc.querySelector("[data-ciclo-fase]").textContent, "Fase follicolare");
   assert.match(doc.querySelector("[data-ciclo-frase]").textContent, /Giorno 8 di 28 · primo giorno 11 dic/);
-  assert.equal(doc.querySelectorAll("[data-ciclo-fasi] i").length, 4, "la barra ha una tacca per fase");
-  assert.equal(doc.querySelectorAll("[data-ciclo-fasi] i")[1].getAttribute("style").indexOf("linear-gradient") >= 0, true,
-    "la tacca accesa è quella follicolare");
+  /* Passo 98: al posto della barra di quattro pezzi c'è la ruota, una tacca
+   * per giorno del ciclo dichiarato, e la sola di oggi è accesa. */
+  assert.equal(doc.querySelectorAll("[data-ciclo-ruota] .rc-tacca").length, 28, "una tacca per giorno (28)");
+  const oggiTacca = doc.querySelector('[data-ciclo-ruota] .rc-tacca[data-oggi="si"]');
+  assert.ok(oggiTacca, "oggi ha la sua tacca accesa");
+  assert.equal(oggiTacca.getAttribute("data-giorno"), "8");
+  assert.equal(doc.querySelectorAll("[data-ciclo-ruota] .rc-tacca[data-oggi=\"si\"]").length, 1, "una sola tacca è oggi");
 
   /* Telefono e PC dicono la stessa cosa: la regola è una sola. */
   const win = telefono();
@@ -325,7 +332,7 @@ test("237.13 oltre il ciclo il PC non inventa la fase e chiede di spostare la da
   const esito = pittaCiclo(doc, { inizio: "2026-12-11", durata: 28 }, "2027-01-08");
   assert.equal(esito.oltre, true);
   assert.equal(esito.fase, null);
-  assert.equal(doc.querySelector("[data-ciclo-fase]").textContent, "Oltre il ciclo dichiarato");
+  assert.equal(doc.querySelector("[data-ciclo-fase]").textContent, "Aggiorna il primo giorno", "la ruota è neutra e dice cosa fare, non un giorno");
   assert.match(doc.querySelector("[data-ciclo-frase]").textContent, /oltre i 28 giorni dichiarati/);
   assert.equal(doc.querySelector("[data-ciclo-giorno]").textContent, "giorno 29");
   assert.match(doc.querySelector("[data-ciclo-piede]").textContent, /sposta il primo giorno dal telefono/);

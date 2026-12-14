@@ -756,34 +756,30 @@ function cartaCiclo() {
     '<div class="sub" data-ciclo-stato role="status">Cambia il primo giorno quando serve: giorno e fase si ricalcolano subito.</div>';
 
   if (!st) {
-    return '<div class="card" data-ciclo-card style="flex-direction:row;gap:12px;align-items:flex-start"><div style="font-size:30px">🌸</div><div style="flex:1;display:flex;flex-direction:column;gap:6px">' +
-      '<div class="ch"><span class="hd" style="padding:0">Ciclo · oggi</span><span class="pill" data-ciclo-giorno>non registrato</span></div>' +
+    return '<div class="card" data-ciclo-card>' +
+      '<div class="ch"><span class="hd" style="padding:0">🌸 Ciclo · oggi</span><span class="pill" data-ciclo-giorno>non registrato</span></div>' +
       '<b style="font-size:16px" data-ciclo-fase>Fase non registrata</b>' +
       '<div class="sub" data-ciclo-nota>Nessuna data d\'inizio: il giorno e la fase non si calcolano, non si inventano. Scegli il primo giorno qui sotto e da lì conta l\'app.</div>' +
-      forma + "</div></div>";
+      forma + "</div>";
   }
 
   const pill = st.prima ? "da iniziare" : "giorno " + st.giorno + (st.oltre ? "" : " di " + st.durata);
-  const fase = st.prima ? "Non ancora iniziato"
-    : st.oltre ? "Oltre il ciclo dichiarato"
-      : (st.fase && st.fase.nome ? "Fase " + String(st.fase.nome).toLowerCase() : "Fase non calcolabile");
   let testo;
   if (C && typeof C.testoCiclo === "function") testo = C.testoCiclo(st);
   else testo = st.prima ? "La data d'inizio è nel futuro: il ciclo parte quel giorno."
     : st.oltre ? "Giorno " + st.giorno + ", oltre i " + st.durata + " giorni dichiarati: aggiorna il primo giorno quando arriva."
     : "Giorno " + st.giorno + " di " + st.durata;
-  const fasi = C && Array.isArray(C.FASI) ? C.FASI : [];
-  const attiva = st.fase ? st.fase.chiave : "";
-  const barra = '<div class="phases" data-ciclo-fasi>' + (fasi.length
-    ? fasi.map((f) => '<i class="' + (f.chiave === attiva ? "on" : "") + '" title="' + f.nome + '"></i>').join("")
-    : '<i></i><i></i><i></i><i></i>') + "</div>";
+  /* La stessa ruota del PC: una tacca per giorno, oggi acceso, i futuri spenti.
+   * Il disegno lo fa comune/ruota-ciclo.js, qui si mette nella card. */
+  const ruota = C && typeof C.ruotaHtml === "function" ? C.ruotaHtml(st, { compatto: true }) : "";
+  const legenda = C && typeof C.legendaHtml === "function" ? C.legendaHtml(st, { due: true }) : "";
 
-  return '<div class="card" data-ciclo-card style="flex-direction:row;gap:12px;align-items:flex-start"><div style="font-size:30px">🌸</div><div style="flex:1;display:flex;flex-direction:column;gap:6px">' +
-    '<div class="ch"><span class="hd" style="padding:0">Ciclo · oggi</span><span class="pill pink" data-ciclo-giorno>' + pill + "</span></div>" +
-    '<b style="font-size:17px" data-ciclo-fase>' + fase + "</b>" +
-    barra +
+  return '<div class="card" data-ciclo-card>' +
+    '<div class="ch"><span class="hd" style="padding:0">🌸 Ciclo · oggi</span><span class="pill pink" data-ciclo-giorno>' + pill + "</span></div>" +
+    ruota +
+    legenda +
     '<div class="sub" style="color:var(--muted)">' + testo + "</div>" +
-    forma + "</div></div>";
+    forma + "</div>";
 }
 /* applicaNumeri: riempie DATI PRIMA del disegno. Le schermate non cambiano. */
 function applicaNumeri(n) {

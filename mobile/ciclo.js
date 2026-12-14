@@ -19,6 +19,7 @@
 
 import {
   DURATA_PREDEFINITA,
+  FASI,
   DURATA_MIN,
   DURATA_MAX,
   MOTIVO_CICLO,
@@ -31,6 +32,11 @@ import {
   etichettaFase
 } from "../comune/ciclo.js";
 import { dettagliGrezzi } from "../comune/checkin-telefono.js";
+import { ruotaHtml, legendaHtml } from "../comune/ruota-ciclo.js";
+
+/* Il disegno della ruota si riusa qui e sul PC: si riesporta, così chi prende
+ * questo modulo (`window.BD_CICLO`) trova anche la ruota. */
+export { ruotaHtml, legendaHtml };
 
 export const CHIAVE = "bd.ciclo.v1";
 /* Quanti documenti si guardano quando la memoria locale è vuota: un giorno per
@@ -218,6 +224,9 @@ export async function salva(opz) {
 if (typeof globalThis !== "undefined") {
   globalThis.BD_CICLO = {
     stato,
+    ruotaHtml,
+    legendaHtml,
+    FASI,
     componiStato,
     salva,
     leggi,
