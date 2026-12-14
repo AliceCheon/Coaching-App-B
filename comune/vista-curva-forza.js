@@ -220,6 +220,217 @@ function graficoLavoro(doc, punti, unita) {
   return tela;
 }
 
+/* ---------------- passo 99: il blocco della foto, la stima 1RM ----------------
+ *
+ * La foto 16 mette in alto un grafico con tre esercizi e in fondo tre card:
+ * 1RM stimato adesso, quanto è salito in chili, quanto in percentuale. Il
+ * numero c'era già (Epley, 1-12 ripetizioni, `curve-forza-dati.js`): qui si
+ * legge nella forma della foto, e il selettore sceglie quante settimane
+ * guardare.
+ */
+
+const RM_QUANTI = 3;
+const RM_INTERVALLI = [
+  { chiave: "tutto", testo: "Tutto il Logbook", settimane: 0 },
+  { chiave: "8", testo: "Ultime 8 settimane", settimane: 8 },
+  { chiave: "4", testo: "Ultime 4 settimane", settimane: 4 }
+];
+/* I colori delle tre curve: i nostri token, non tre colori nuovi. */
+const RM_COLORE = ["var(--pink)", "var(--purple)", "var(--lav)"];
+
+/* Un decimale, all'italiana: la stessa regola dei conti, senza importarla. */
+function arrotonda1(v) {
+  return Math.round(Number(v) * 10) / 10;
+}
+
+/* Le tre curve: gli esercizi con più sedute che portano una stima, il più
+ * pesante per primo a parità. Un esercizio con un punto solo non è una curva
+ * e resta fuori — e la pagina dice quanti sono rimasti fuori. */
+export function curveRm(dati, intervallo) {
+  const scelto = String(intervallo || "tutto");
+  const voce = RM_INTERVALLI.filter((i) => i.chiave === scelto)[0] || RM_INTERVALLI[0];
+  const esercizi = Array.isArray(dati && dati.esercizi) ? dati.esercizi : [];
+  const conPunti = esercizi
+    .map((e) => {
+      const punti = (e.punti || []).filter((p) => p && p.e1rm != null);
+      return { nome: e.nome, punti: punti, ultimo: e.e1rmUltima, primo: e.e1rmPrima,
+        delta: e.e1rmDelta, pct: e.e1rmDeltaPct };
+    })
+    .filter((e) => e.punti.length >= 1);
+  /* Una curva con un punto solo non è una curva: chi ne ha uno resta fuori e
+   * lo si conta a parte, se no la nota direbbe una cosa per due. */
+  const conStima = conPunti.filter((e) => e.punti.length >= 2);
+  conStima.sort((a, b) => (b.punti.length - a.punti.length) || ((b.ultimo || 0) - (a.ultimo || 0)));
+
+  /* L'intervallo taglia le settimane: se i punti non portano la settimana, non
+   * si taglia niente e lo si dice (invece di indovinare un ordine). */
+  const conSettimana = conStima.length && conStima.every((e) => e.punti.every((p) => p.settimana != null));
+  let serie = conStima.slice(0, RM_QUANTI);
+  let tagliato = false;
+  if (voce.settimane > 0 && conSettimana) {
+    const tutte = conStima.reduce((a, e) => a.concat(e.punti.map((p) => p.settimana)), []);
+    const ultima = Math.max.apply(null, tutte);
+    const da = ultima - voce.settimane + 1;
+    serie = serie.map((e) => {
+      const punti = e.punti.filter((p) => p.settimana >= da);
+      if (!punti.length) return e;
+      tagliato = true;
+      return Object.assign({}, e, { punti: punti, primo: punti[0].e1rm, ultimo: punti[punti.length - 1].e1rm });
+    }).map((e) => Object.assign({}, e, {
+      delta: e.primo != null && e.ultimo != null ? arrotonda1(e.ultimo - e.primo) : null,
+      pct: e.primo != null && e.ultimo != null && e.primo > 0
+        ? arrotonda1(((e.ultimo - e.primo) / e.primo) * 100) : null
+    }));
+  }
+  return { serie: serie, intervallo: voce.chiave, tagliato: tagliato,
+    conSettimana: Boolean(conSettimana),
+    fuori: conPunti.length - conStima.length,
+    oltre: Math.max(conStima.length - serie.length, 0) };
+}
+
+/* Tre linee su un grafico solo: la scala è la stessa per tutte, se no il
+ * confronto fra le curve è una bugia. */
+function graficoRm(doc, serie) {
+  const W = 1000, H = 300, L = 60, R = 18, T = 18, B = 34;
+  const tela = svg(doc, "svg", {
+    viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "xMidYMid meet",
+    class: "cf-grafico", role: "img",
+    "aria-label": "stima 1RM degli ultimi esercizi, " + serie.length + " curve"
+  });
+  const tutti = serie.reduce((a, s) => a.concat(s.punti.map((p) => p.e1rm)), []).filter((v) => v != null);
+  if (!tutti.length) return tela;
+  const massimo = Math.max.apply(null, tutti);
+  const minimo = Math.min.apply(null, tutti);
+  const campo = Math.max(massimo - minimo, massimo * 0.12, 5);
+  const grezzo = campo / 4;
+  const potenza = Math.pow(10, Math.floor(Math.log10(grezzo)));
+  const scalini = [1, 2, 2.5, 5, 10];
+  let passo = scalini[scalini.length - 1] * potenza;
+  for (let i = 0; i < scalini.length; i += 1) {
+    if (scalini[i] * potenza >= grezzo) { passo = scalini[i] * potenza; break; }
+  }
+  const da = Math.max(0, Math.floor((minimo - campo * 0.12) / passo) * passo);
+  const a = Math.ceil((massimo + campo * 0.12) / passo) * passo;
+  const quanti = Math.max.apply(null, serie.map((s) => s.punti.length));
+  const x = (i) => (quanti === 1 ? L + (W - L - R) / 2 : L + (i * (W - L - R)) / (quanti - 1));
+  const y = (v) => T + (1 - (v - da) / ((a - da) || 1)) * (H - T - B);
+
+  for (let v = da; v <= a + passo / 2; v += passo) {
+    tela.appendChild(svg(doc, "line", { x1: L, x2: W - R, y1: y(v).toFixed(1), y2: y(v).toFixed(1), class: "cf-griglia" }));
+    const t = svg(doc, "text", { x: L - 10, y: (y(v) + 4).toFixed(1), class: "cf-asse", "text-anchor": "end" });
+    t.textContent = String(Math.round(v));
+    tela.appendChild(t);
+  }
+
+  serie.forEach((s, j) => {
+    const colore = RM_COLORE[j % RM_COLORE.length];
+    let d = "";
+    s.punti.forEach((p, i) => { d += (i === 0 ? "M" : "L") + x(i).toFixed(1) + " " + y(p.e1rm).toFixed(1) + " "; });
+    if (s.punti.length > 1) {
+      const tratto = svg(doc, "path", {
+        d: d.trim(), "stroke-width": "2.6",
+        "stroke-linejoin": "round", "stroke-linecap": "round"
+      });
+      tratto.style.fill = "none";
+      tratto.style.stroke = colore;
+      tela.appendChild(tratto);
+    }
+    s.punti.forEach((p, i) => {
+      const c = svg(doc, "circle", {
+        cx: x(i).toFixed(1), cy: y(p.e1rm).toFixed(1), r: "3.6", "stroke-width": "1.3"
+      });
+      c.style.fill = colore;
+      c.style.stroke = "var(--card-2)";
+      const t = svg(doc, "title");
+      t.textContent = s.nome + " · " + (p.settimana != null ? "settimana " + p.settimana + " · " : "")
+        + (p.d || "") + " · " + String(p.e1rm).replace(".", ",") + " kg stimati";
+      c.appendChild(t);
+      tela.appendChild(c);
+    });
+  });
+
+  const primaSerie = serie[0];
+  const indici = primaSerie.punti.length <= 4 ? primaSerie.punti.map((p, i) => i)
+    : [0, Math.floor((primaSerie.punti.length - 1) / 3), Math.floor((2 * (primaSerie.punti.length - 1)) / 3), primaSerie.punti.length - 1];
+  indici.forEach((i) => {
+    const t = svg(doc, "text", {
+      x: x(i).toFixed(1), y: H - 9, class: "cf-asse",
+      "text-anchor": i === 0 ? "start" : i === primaSerie.punti.length - 1 ? "end" : "middle"
+    });
+    const p = primaSerie.punti[i];
+    t.textContent = p && p.settimana != null ? "S" + p.settimana : (p && p.d ? dataCorta(p.d) : "");
+    tela.appendChild(t);
+  });
+  return tela;
+}
+
+/* Il blocco della foto: titolo, legenda e selettore in testa, il grafico, e in
+ * fondo le tre card. `stato.rm` tiene l'intervallo scelto fra un disegno e
+ * l'altro, come le linguette. */
+function bloccoRm(doc, dati, stato, ridisegna) {
+  const conto = curveRm(dati, stato.rm);
+  if (!conto.serie.length) {
+    return vuoto(doc, "Per la stima 1RM servono almeno due sedute con i chili e le ripetizioni scritte sullo stesso esercizio: con una sola non c'è una curva, e un punto solo non si disegna.");
+  }
+  const card = carta(doc, "Stima 1RM (kg)", "il massimo di ogni settimana, stimato dalle ripetizioni vere");
+  const testa = card.querySelector(".cf-ch");
+  const legenda = n(doc, "div", "cf-rm-leg");
+  conto.serie.forEach((s, j) => {
+    const v = n(doc, "span", "cf-rm-legv");
+    const i = n(doc, "i");
+    i.style.background = RM_COLORE[j % RM_COLORE.length];
+    v.appendChild(i);
+    v.appendChild(doc.createTextNode(String(s.nome).toUpperCase()));
+    legenda.appendChild(v);
+  });
+  testa.appendChild(legenda);
+  if (conto.conSettimana) {
+    const sel = n(doc, "div", "rv-seg cf-rm-sel");
+    sel.setAttribute("data-scelta-intervallo", "1");
+    RM_INTERVALLI.forEach((opt) => {
+      const b = n(doc, "button", stato.rm === opt.chiave ? "on" : "", opt.testo);
+      b.type = "button";
+      b.setAttribute("data-intervallo", opt.chiave);
+      b.onclick = () => { if (stato.rm !== opt.chiave) { stato.rm = opt.chiave; ridisegna(); } };
+      sel.appendChild(b);
+    });
+    testa.appendChild(sel);
+  }
+  card.appendChild(graficoRm(doc, conto.serie));
+  card.appendChild(nota(doc, conto.conSettimana
+    ? "La stima è Epley (kg × (1 + ripetizioni/30)) e vale solo per serie da 1 a 12 ripetizioni. Ogni punto è il massimo di quella settimana, non la media: una settimana scarica non abbassa la curva."
+    : "Le sedute non portano la settimana del blocco: le curve vanno seduta per seduta e il selettore dell'intervallo non compare — invece di tagliare a un numero inventato."));
+  return card;
+}
+
+function cardRm(doc, conto) {
+  const riga3 = n(doc, "div", "cf-rm-cards");
+  riga3.setAttribute("data-cards-rm", "1");
+  conto.serie.forEach((s, j) => {
+    const c = n(doc, "div", "cf-rm-card");
+    const capo = n(doc, "div", "cf-rm-capo");
+    const i = n(doc, "i");
+    i.style.background = RM_COLORE[j % RM_COLORE.length];
+    capo.appendChild(i);
+    capo.appendChild(n(doc, "span", "", String(s.nome).toUpperCase()));
+    c.appendChild(capo);
+    const val = n(doc, "b", "cf-rm-val");
+    val.textContent = s.ultimo == null ? "—" : String(s.ultimo).replace(".", ",");
+    val.appendChild(n(doc, "small", "", " kg"));
+    c.appendChild(val);
+    const sotto = n(doc, "span", "cf-rm-sotto");
+    if (s.delta == null) {
+      sotto.textContent = "un punto solo: senza un prima non c'è un delta";
+    } else {
+      sotto.textContent = (s.delta > 0 ? "+" : s.delta < 0 ? "−" : "") + Math.abs(s.delta).toFixed(1).replace(".", ",")
+        + " kg | " + (s.pct == null ? "—" : (s.pct > 0 ? "+" : s.pct < 0 ? "−" : "") + Math.abs(s.pct).toFixed(1).replace(".", ",") + "%");
+    }
+    c.appendChild(sotto);
+    riga3.appendChild(c);
+  });
+  return riga3;
+}
+
 function fraseMiglioro(dati) {
   const l = dati.lavoro;
   if (l.pct == null || !l.eserciziConConfronto) {
@@ -249,6 +460,18 @@ function linguettaMiglioro(doc, dati, stato, ridisegna) {
   }
 
   box.appendChild(risposta(doc, fraseMiglioro(dati)));
+
+  /* Il blocco della foto 16: le tre curve con la loro stima, e in fondo le tre
+   * card. Sta sopra il lavoro a settimana, che è la curva che il mockup non ha. */
+  const contoRm = curveRm(dati, stato.rm);
+  if (contoRm.serie.length) {
+    box.appendChild(bloccoRm(doc, dati, stato, ridisegna));
+    box.appendChild(cardRm(doc, contoRm));
+    if (contoRm.fuori) {
+      box.appendChild(nota(doc, contoRm.fuori + (contoRm.fuori === 1 ? " altro esercizio resta" : " altri esercizi restano")
+        + " fuori dal grafico: " + (contoRm.fuori === 1 ? "ha" : "hanno") + " meno di due sedute con la stima, e una curva con un punto solo non dice niente. Il numero sta nella linguetta «Dove?»."));
+    }
+  }
 
   /* Una curva sola: se le sedute portano la settimana, il punto \u00e8 la
    * settimana; se non la portano, \u00e8 la seduta \u2014 e la pagina lo dice. */
@@ -1142,6 +1365,8 @@ export function renderCurvaForza(doc, contenitore, sedute, opzioni) {
     vivo && vivo.length ? { catalogo: vivo } : null, { categorie: categorie }));
   const stato = {
     tab: "miglioro",
+    /* Passo 99 — quante settimane guarda il grafico delle stime. */
+    rm: "tutto",
     /* Passo 53 \u2014 lo stato delle tre schede: l'interruttore di \u00abDove?\u00bb, i
      * Dettagli chiusi di partenza, e i tasti della mappa (che restano quelli
      * del passo 52). */

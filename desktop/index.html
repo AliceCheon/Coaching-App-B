@@ -4008,6 +4008,21 @@ tr.riga.custom td.nm b,tr.riga.custom td{border-left:2px solid #FF4FA3}
 
 body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-theme="light"] .db-btn{color:var(--text);border-color:var(--line)}
 
+
+/* ---- passo 99 · Curve di forza: le tre stime e le tre card della foto 16 ---- */
+.cf-rm-leg{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-left:auto}
+.cf-rm-legv{display:inline-flex;align-items:center;gap:6px;font-size:9.5px;font-weight:800;letter-spacing:.08em;color:var(--muto)}
+.cf-rm-legv i{width:11px;height:3px;border-radius:2px;display:inline-block}
+.cf-rm-sel{margin-left:10px}
+.cf-rm-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 14px}
+@media(max-width:820px){.cf-rm-cards{grid-template-columns:1fr}}
+.cf-rm-card{background:var(--surface);border:1px solid var(--linea);border-radius:14px;padding:12px 14px;min-width:0}
+.cf-rm-capo{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--muto);margin-bottom:6px}
+.cf-rm-capo i{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.cf-rm-capo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cf-rm-val{display:block;font-family:var(--mono);font-size:22px;font-weight:800;color:var(--testo);line-height:1.15}
+.cf-rm-val small{font-size:11px;font-weight:800;color:var(--muto)}
+.cf-rm-sotto{display:block;margin-top:4px;font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--muto)}
 /* ---------- passo 99 · sagome del corpo e struttura del mockup ----------
  * Le figure sono le foto del mockup (scripts/sagoma-da-mockup.py): il corpo
  * sta sotto, i muscoli accesi sopra, allo stesso ingrandimento. Qui c'e' solo
@@ -11830,7 +11845,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b1.81-passo99-tab-mockup"></script>
+<script src="../app-config-b.js?v=b1.82-passo99b-curve"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -12133,14 +12148,14 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b1.81-passo99-tab-mockup"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b1.81-passo99-tab-mockup"></script>
-<script type="module" src="./app-v31.js?v=b1.81-passo99-tab-mockup"></script>
-<script type="module" src="./diva-pc.js?v=b1.81-passo99-tab-mockup"></script>
-<script type="module" src="./importa-storico-a.js?v=b1.81-passo99-tab-mockup"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b1.81-passo99-tab-mockup"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b1.81-passo99-tab-mockup"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b1.81-passo99-tab-mockup"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b1.82-passo99b-curve"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b1.82-passo99b-curve"></script>
+<script type="module" src="./app-v31.js?v=b1.82-passo99b-curve"></script>
+<script type="module" src="./diva-pc.js?v=b1.82-passo99b-curve"></script>
+<script type="module" src="./importa-storico-a.js?v=b1.82-passo99b-curve"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b1.82-passo99b-curve"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b1.82-passo99b-curve"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b1.82-passo99b-curve"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i
