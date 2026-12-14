@@ -4087,6 +4087,57 @@ body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-them
 .sg-badge.neg{color:var(--verde);border-color:rgba(123,224,168,.5);background:rgba(123,224,168,.10)}
 .sg-badge.zero{color:var(--muto);border-color:var(--linea);background:none}
 @media(max-width:720px){.sg-riga{grid-template-columns:112px minmax(0,1fr) 48px;row-gap:2px}.sg-badge{display:none}.sg-asse{display:none}}
+
+/* ---------- passo 100 · il pannello di un distretto ----------
+ * Il muscolo acceso si clicca (mouse, dito, Tab + Invio) e apre i suoi numeri:
+ * volume, esercizi, scheda e giorno, prescrizione, Logbook. Il pannello e'
+ * scritto in comune/distretto-pannello.js e lo possono aprire anche le altre
+ * pagine con la stessa sagoma. Colori: solo i nostri token. */
+.sg-m-clic{pointer-events:auto;cursor:pointer}
+.sg-m-clic:hover,.sg-m-clic:focus-visible{filter:drop-shadow(0 0 7px rgba(255,79,163,.85))}
+.sg-m-clic:focus{outline:none}
+.sg-m-clic:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.sg-scelto{filter:drop-shadow(0 0 6px rgba(201,167,255,.95))}
+.dp-velo{position:fixed;inset:0;z-index:10030;display:flex;align-items:flex-start;justify-content:center;padding:26px 18px;overflow:auto;background:rgba(9,7,20,.78);backdrop-filter:blur(3px)}
+.dp{background:var(--surface);border:1px solid var(--linea);border-radius:18px;width:min(660px,100%);padding:16px 18px 12px;box-shadow:0 24px 60px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:12px;color:var(--testo);font-family:inherit}
+.dp-testa{display:flex;align-items:flex-start;gap:12px}
+.dp-testa-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.dp-occhiello{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--fioco);font-weight:800}
+.dp-testa h3{font-size:19px;font-weight:900;margin:0}
+.dp-sotto{margin:0;font-size:11px;color:var(--muto)}
+.dp-x{width:30px;height:30px;border-radius:50%;border:1px solid var(--linea);background:none;color:var(--muto);font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;flex:none}
+.dp-x:hover{color:var(--testo);border-color:var(--lav)}
+.dp-avviso{margin:0;font-size:11px;line-height:1.55;color:var(--muto);border-left:2px solid var(--lav);padding:2px 0 2px 10px}
+.dp-sez{display:flex;flex-direction:column;gap:7px;border-top:1px solid var(--linea);padding-top:11px}
+.dp-ch{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dp-ch h4{margin:0;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+.dp-ch span{font-size:10px;color:var(--fioco);font-weight:700}
+.dp-tessere{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dp-tessera{background:var(--card-2);border:1px solid var(--linea);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:2px}
+.dp-tessera span{font-size:9.5px;font-weight:800;letter-spacing:.05em;color:var(--fioco);text-transform:uppercase}
+.dp-tessera b{font-family:var(--mono);font-size:20px;font-weight:800}
+.dp-tessera p{margin:0;font-size:9.5px;color:var(--muto)}
+.dp-sottot{font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--fioco);margin-top:2px}
+.dp-riga{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:12px;padding:4px 2px;border-bottom:1px dashed var(--linea)}
+.dp-riga:last-child{border-bottom:0}
+.dp-nome{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dp-val{font-size:10.5px;color:var(--muto);white-space:nowrap}
+.dp-scheda{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline;font-size:12px}
+.dp-scheda b{font-weight:800}
+.dp-scheda span{color:var(--muto);font-size:11px}
+.dp-tab{display:flex;flex-direction:column;gap:5px}
+.dp-tabriga{display:grid;grid-template-columns:minmax(0,1fr) auto 34px;gap:10px;align-items:center;font-size:12px}
+.dp-p{font-family:var(--mono);font-size:12.5px;font-weight:800;color:var(--pink)}
+.dp-fonte{font-size:9.5px;color:var(--fioco);font-family:var(--mono);text-align:right}
+.dp-seduta{border:1px solid var(--linea);border-radius:11px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.dp-sed-t{display:flex;justify-content:space-between;gap:10px;font-size:12px}
+.dp-sed-t span{font-size:10.5px;color:var(--fioco);font-family:var(--mono)}
+.dp-sed-c{font-size:11.5px;font-weight:800}
+.dp-sed-v{display:flex;gap:12px;flex-wrap:wrap;font-size:10.5px;color:var(--muto)}
+.dp-nota{margin:0;font-size:10.5px;line-height:1.55;color:var(--muto)}
+.dp-vuoto{margin:0;font-size:11.5px;line-height:1.55;color:var(--muto)}
+.dp-piede{margin:0;font-size:9.5px;color:var(--fioco)}
+@media(max-width:560px){.dp-velo{padding:0}.dp{border-radius:0;width:100%;min-height:100vh;max-height:none}.dp-tessere{grid-template-columns:1fr 1fr}}
 </style><script>(function(){
   var EX = window.__CVX || {};
   function q(s, r){ return (r||document).querySelector(s); }
@@ -11845,7 +11896,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b1.82-passo99b-curve"></script>
+<script src="../app-config-b.js?v=b1.83-passo100-muscoli-cliccabili"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -12148,14 +12199,14 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b1.82-passo99b-curve"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b1.82-passo99b-curve"></script>
-<script type="module" src="./app-v31.js?v=b1.82-passo99b-curve"></script>
-<script type="module" src="./diva-pc.js?v=b1.82-passo99b-curve"></script>
-<script type="module" src="./importa-storico-a.js?v=b1.82-passo99b-curve"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b1.82-passo99b-curve"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b1.82-passo99b-curve"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b1.82-passo99b-curve"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b1.83-passo100-muscoli-cliccabili"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b1.83-passo100-muscoli-cliccabili"></script>
+<script type="module" src="./app-v31.js?v=b1.83-passo100-muscoli-cliccabili"></script>
+<script type="module" src="./diva-pc.js?v=b1.83-passo100-muscoli-cliccabili"></script>
+<script type="module" src="./importa-storico-a.js?v=b1.83-passo100-muscoli-cliccabili"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b1.83-passo100-muscoli-cliccabili"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b1.83-passo100-muscoli-cliccabili"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b1.83-passo100-muscoli-cliccabili"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i

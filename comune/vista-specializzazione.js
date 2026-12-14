@@ -178,7 +178,13 @@ function vaiAlla(doc, id) {
  */
 
 import { codiceDistretto, NOMI_DISTRETTI } from "./distretti-b.js";
+import { nomePulito } from "./nome-pulito.js";
 import { sagoma, accendi, icona, FORME, SENZA_FORMA } from "./sagoma-corpo.js";
+/* Passo 100 — il pannello di un distretto vive in un modulo suo: qui si apre
+ * soltanto. La stessa sagoma sta nel Riepilogo volume e nello Stress, e il
+ * pannello e' scritto per essere chiamato da li' con `datiDistretto`: una
+ * copia sola, non tre. */
+import { datiDistretto, apriPannelloDistretto } from "./distretto-pannello.js";
 
 /* Il taglio fra «spinge» e «in linea»: cinque punti di indice. Non e' una
  * soglia della foto — la foto non ne dichiara una — e' la nostra, scritta in
@@ -281,6 +287,40 @@ export function renderSpecializzazione(doc, contenitore, schede, opzioni) {
     });
     if (!aperto || !elenco.some((v) => v.distretto === aperto)) aperto = elenco[0].distretto;
 
+    /* Apre il pannello di un distretto. `voce` e' la riga dell'elenco (o null
+     * per un muscolo della figura che non e' in classifica: in quel caso il
+     * pannello dice che il conto non lo porta). Il fuoco torna al nodo che ha
+     * aperto: la riga, o il muscolo. */
+    const apriDistretto = (voce, ritorno) => {
+      const dati = datiDistretto({
+        distretto: voce && voce.distretto ? voce.distretto : "",
+        codice: voce && voce.codice ? voce.codice : "",
+        haFigura: !(voce && SENZA_FORMA.indexOf(voce.codice) !== -1),
+        indice: voce ? voce.indice : null,
+        media: media,
+        schede: usate,
+        conto: calcolo.conto,
+        sedute: o.sedute,
+        settimana: corrente,
+        rotazione: o.rotazione,
+        giorniSettimana: o.giorniSettimana,
+        esercizi: o.esercizi,
+        quanteSedute: o.quanteSedute
+      });
+      if (!dati || !dati.distretto) return null;
+      return apriPannelloDistretto(doc, dati, { ritornoFocus: ritorno || null });
+    };
+
+    /* Dalla figura: arriva il codice del disegno; il nome del distretto e'
+     * quello dell'elenco, cosi' i due lati non si chiamano in due modi. */
+    const apriDaFigura = (codice) => {
+      const voce = elenco.find((v) => v.codice === codice) || null;
+      const nodo = contenitore.querySelector('.sg-m[data-cod="' + codice + '"]');
+      if (voce) return apriDistretto(voce, nodo);
+      const nomeForma = FORME[codice] ? nomePulito(FORME[codice]["nome"]) : "";
+      return apriDistretto({ distretto: nomeForma, codice: codice, indice: null }, nodo);
+    };
+
     const wrap = n(doc, "div", "rv-wrap sp-wrap");
 
     /* --- la testata: titolo, una riga di spiegazione, il selettore a destra --- */
@@ -363,7 +403,23 @@ export function renderSpecializzazione(doc, contenitore, schede, opzioni) {
       riga.appendChild(n(doc, "span", "sg-indice " + fascia, conSegno(voce.indice)));
       riga.appendChild(n(doc, "span", "sg-badge " + fascia, testoFascia(fascia)));
 
-      riga.onclick = () => { aperto = voce.distretto; disegna(); };
+      riga.onclick = () => {
+        aperto = voce.distretto;
+        disegna();
+        /* La riga appena disegnata e' quella che riprende il fuoco alla
+         * chiusura: quella vecchia non e' piu' nella pagina. */
+        const nuove = contenitore.querySelectorAll(".sg-riga");
+        let torna = null;
+        nuove.forEach((x) => { if (x.getAttribute("data-distretto") === voce.distretto) torna = x; });
+        apriDistretto(voce, torna);
+      };
+      riga.onkeydown = (ev) => {
+        const k = ev && ev.key;
+        if (k !== "Enter" && k !== " " && k !== "Spacebar") return;
+        if (ev.preventDefault) ev.preventDefault();
+        riga.onclick();
+      };
+      riga.setAttribute("aria-haspopup", "dialog");
       lista.appendChild(riga);
     });
     card.appendChild(lista);
@@ -405,9 +461,19 @@ export function renderSpecializzazione(doc, contenitore, schede, opzioni) {
     const tela = sagoma(doc, accesi, {
       larghezza: 126,
       testoFuoco: "Sopra la media",
-      testoCand: "Sotto la media"
+      testoCand: "Sotto la media",
+      apribile: apriDaFigura
     });
     dx.appendChild(tela);
+
+    /* Il distretto scelto si vede anche sulla figura: se ha una forma, il suo
+     * pezzo prende un alone. Chi non ce l'ha resta senza — e la nota in fondo
+     * dice perche': il disegno non lo sa accendere. */
+    const codiceScelto = (elenco.find((v) => v.distretto === aperto) || {}).codice;
+    if (codiceScelto) {
+      const pezzoScelto = tela.querySelector('.sg-m[data-cod="' + codiceScelto + '"]');
+      if (pezzoScelto) pezzoScelto.classList.add("sg-scelto");
+    }
 
     /* la riga del distretto scelto: sta sotto la legenda, dove il mockup
      * lascia lo spazio — un clic sulla riga la riempie */

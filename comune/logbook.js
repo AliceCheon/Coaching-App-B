@@ -128,7 +128,11 @@ function eserciziDella(s) {
     if (!nome) return;
     const grezze = e.completedSets != null ? e.completedSets : primoCampo(e, ["sets", "serie", "setList"]);
     const cs = (Array.isArray(grezze) ? grezze : []).map(serieCs).filter(Boolean);
-    out.push({ n: nome, np: nomePulito(nome), cs });
+    /* Passo 100 — la nota dell'esercizio: il pannello di un distretto la mostra
+     * accanto al carico. Se il documento non la porta resta vuota, e il
+     * pannello scrive «non registrato». */
+    const nota = testo(primoCampo(e, ["note", "notes", "nota", "userNote"]));
+    out.push({ n: nome, np: nomePulito(nome), cs, nt: nota });
   });
   return out;
 }

@@ -107,6 +107,12 @@ export function figura(doc, vista, opzioni) {
   corpo.setAttribute("aria-hidden", "true");
   piano.appendChild(corpo);
 
+  /* Il muscolo si puo' cliccare quando il chiamante sa cosa aprirgli: il
+   * pezzo e' gia' un'area vera, e con tabindex e' anche un tasto (Alice,
+   * 14/12: «ogni singolo muscolo cliccabile», da mouse, da tastiera e col
+   * dito). Chi non ha una forma nel disegno non e' qui: la sua riga
+   * nell'elenco fa lo stesso lavoro. */
+  const apribile = typeof o.apribile === "function" ? o.apribile : null;
   Object.keys(dati.distretti).forEach((nome) => {
     const p = dati.distretti[nome];
     const codice = Object.keys(FORME).find((c) => FORME[c].vista === vista && FORME[c].nome === nome);
@@ -120,6 +126,19 @@ export function figura(doc, vista, opzioni) {
     m.style.top = p.y + "px";
     m.style.width = p.larghezza + "px";
     m.style.height = p.altezza + "px";
+    if (apribile) {
+      m.className = "sg-m sg-m-clic";
+      m.setAttribute("role", "button");
+      m.setAttribute("aria-label", "Apri i numeri di " + nome);
+      const apri = () => { apribile(codice, nome); };
+      m.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); apri(); };
+      m.onkeydown = (ev) => {
+        const k = ev && ev.key;
+        if (k !== "Enter" && k !== " " && k !== "Spacebar") return;
+        if (ev.preventDefault) ev.preventDefault();
+        apri();
+      };
+    }
     piano.appendChild(m);
   });
 
@@ -152,8 +171,11 @@ export function sagoma(doc, accesi, opzioni) {
   if (o.classe) tela.className += " " + o.classe;
 
   const coppia = n(doc, "div", "sg-coppia");
-  coppia.appendChild(figura(doc, "fronte", { larghezza: larghezza }));
-  coppia.appendChild(figura(doc, "retro", { larghezza: larghezza }));
+  /* Le due figure ricevono le stesse opzioni: se il muscolo si clicca su una,
+   * si clicca anche sull'altra. */
+  const opzioniFigura = { larghezza: larghezza, apribile: o.apribile };
+  coppia.appendChild(figura(doc, "fronte", opzioniFigura));
+  coppia.appendChild(figura(doc, "retro", opzioniFigura));
   tela.appendChild(coppia);
 
   const legenda = n(doc, "div", "sg-legenda");
@@ -188,14 +210,25 @@ export function accendi(tela, accesi) {
     const nome = m.getAttribute("data-nome");
     const vista = m.parentNode.parentNode.getAttribute("data-vista");
     const stato = mappa[cod];
+    const cliccabile = m.classList.contains("sg-m-clic");
     if (!stato || (stato !== "fuoco" && stato !== "cand")) {
       m.classList.remove("on", "fuoco", "cand");
       m.removeAttribute("src");
+      /* Un muscolo spento non sta nella pagina: non deve stare nemmeno nel
+       * giro del Tab (Tab + Invio vale solo dove c'e' qualcosa da aprire). */
+      if (cliccabile) {
+        m.removeAttribute("tabindex");
+        m.setAttribute("aria-hidden", "true");
+      }
       return;
     }
     const src = filePezzo(vista, nome, stato);
     if (m.getAttribute("src") !== src) m.setAttribute("src", src);
     m.classList.add("on", stato);
+    if (cliccabile) {
+      m.setAttribute("tabindex", "0");
+      m.setAttribute("aria-hidden", "false");
+    }
     quanti += 1;
   });
   return quanti;

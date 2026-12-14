@@ -1574,7 +1574,13 @@ export async function avvia(doc, win) {
     renderSpecializzazione(doc, doc.querySelector("#sp-corpo"), rp.schede, {
       quante: 8,
       programma: rp.profilo && rp.profilo.presente ? nomePulito(rp.profilo.nome) : "",
-      settimanaCorrente: settimanaBlocco && settimanaBlocco.numero ? settimanaBlocco.numero : null
+      settimanaCorrente: settimanaBlocco && settimanaBlocco.numero ? settimanaBlocco.numero : null,
+      /* Passo 100 — il muscolo cliccabile apre i suoi numeri: le sedute sono le
+       * stesse del Logbook lette qui sopra (nessuna lettura nuova), e la
+       * rotazione e' quella del programma, per dire «Scheda B · giorno 2». */
+      sedute: lb.sedute,
+      rotazione: rp.rotazione && Array.isArray(rp.rotazione.codici) ? rp.rotazione.codici : [],
+      giorniSettimana: rp.profilo && rp.profilo.giorni ? rp.profilo.giorni : null
     });
     notaLogbook(doc, lb);
     /* Passo 23 — i tre numeri che erano scritti a mano. */
