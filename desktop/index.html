@@ -3001,12 +3001,53 @@ document.addEventListener('DOMContentLoaded',function(){
 </section>
 
     <section class="voce-pag" id="pag-monitor-peso">
-      <!-- Passo 101 — la tab ha la struttura della foto 07: andamento del peso
-           medio a 7 giorni con l'obiettivo tratteggiato (solo se dichiarato) e
-           le ultime pesate con delta e media. La disegna
-           comune/vista-monitor-peso.js; i conti stanno in comune/peso-medie.js. -->
-      <div class="pw" id="mp-corpo"></div>
-    </section>
+ <div class="ms">
+  <div class="ms-head">
+   <div>
+    <div class="v-occhiello">Alimentazione · Tracciamento peso corporeo nel tempo</div>
+    <h2>Monitor <i>peso</i></h2>
+    <div class="mp-who"><b>atleta</b> · <span data-peso-profilo>altezza e età non registrate</span> · <span data-peso-sommario>Non ho ancora letto il peso.</span></div>
+   </div>
+   <div class="ms-top"><span class="ms-badge carta" id="mp-badge"><i></i>lettura del peso…</span><span class="ms-legend" id="mp-telefono">pesate del telefono: sto guardando</span></div>
+  </div>
+
+  <div class="mp-kpi" id="mp-kpi"></div>
+
+  <div class="mp-box">
+   <div class="mp-boxh"><b>Andamento peso</b><span class="mp-legend">linea del peso · le pesate registrate</span></div>
+   <div id="mp-chart" style="min-height:220px"></div>
+  </div>
+
+  <div class="mp-box">
+   <div class="mp-boxh"><b>Medie per periodo</b>
+    <!-- Passo 24: la coppia «Pesate / Mesi» torna com'era. Il passo 21 l'aveva tolta
+         perche' senza comando: sbagliato. Un tasto che dorme non si toglie, si chiede
+         a cosa deve servire e si costruisce. -->
+    <div class="mp-tabs"><button class="mp-tab on" data-t="sett">Pesate</button><button class="mp-tab" data-t="mesi">Mesi</button></div>
+   </div>
+   <div class="mp-pane on" data-p="sett">
+    <div class="mp-th"><span>Data</span><span>Kg</span><span>Δ vs prec.</span><span>Δ %</span><span>Da inizio</span><span>Giorni</span></div>
+    <div id="mp-sett"></div>
+   </div>
+   <div class="mp-pane" data-p="mesi">
+    <div class="mp-th"><span>Mese</span><span>Ril.</span><span>Media</span><span>Min – Max</span><span>Δ vs prec.</span><span>Δ %</span></div>
+    <div id="mp-mesi"></div>
+   </div>
+  </div>
+
+  <div class="mp-box">
+   <div class="mp-boxh"><b>Aggiungi pesata</b><span class="mp-legend">finisce nello stesso archivio di Misure &amp; plicometria</span></div>
+   <div class="mp-add">
+    <input class="mp-in" id="mp-d" type="date"><input class="mp-in" id="mp-p" type="number" step="0.1" placeholder="kg">
+    <button class="mp-btn" id="mp-add">Salva</button>
+    <span class="mp-legend" id="mp-msg"></span>
+   </div>
+  </div>
+
+  <div class="mp-note"><b>Perché qui non c'è la media a 7 giorni.</b> Le pesate sono poche e distanti fra loro: con buchi di settimane una media mobile a 7 giorni non esiste, e non te la disegno. Servono 3-4 pesate a settimana perché quel numero abbia senso; appena ci sono, compare da sola.</div>
+ </div>
+ 
+</section>
 
 <section class="voce-pag" id="pag-integratori">
       <div class="v">
@@ -6989,61 +7030,40 @@ setTimeout(function(){
 #pag-misure .ms-storr .src{font-size:9.5px;color:var(--fioco);text-transform:uppercase;letter-spacing:.06em}
 </style>
 <style>
-/* ---------- passo 101 · Monitor peso: la struttura della foto 07 ----------
- * Testata con il selettore dell'intervallo, carta grande dell'andamento (linea
- * del peso medio a 7 giorni, tratteggiata dell'obiettivo, targhette, due
- * riquadri) e tabella delle ultime pesate con delta e media. Solo token:
- * nessun colore nuovo. */
-.pw{display:flex;flex-direction:column;gap:16px}
-.pw-testa{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap}
-.pw-testa-t{min-width:0}
-.pw-testa h2{font-size:30px;line-height:1.05;font-weight:900;margin:4px 0 6px;letter-spacing:-.02em}
-.pw-testa h2 i{font-style:italic;color:var(--lav)}
-.pw-testa .v-testo{margin:0;max-width:64ch;font-size:12.5px;color:var(--muto);line-height:1.55}
-.pw-stato{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
-.pw-badge{display:inline-flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--linea);border-radius:999px;padding:6px 12px;font-size:11.5px;color:var(--muto)}
-.pw-badge i{width:7px;height:7px;border-radius:50%;background:var(--fioco);display:block}
-.pw-fi{font-size:11px;color:var(--fioco)}
-.pw-filtri{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.pw-sel{background:var(--surface);border:1px solid var(--linea);border-radius:9px;color:var(--testo);font-family:var(--mono);font-size:11.5px;font-weight:700;padding:8px 10px;outline:none;cursor:pointer}
-.pw-periodo{font-family:var(--mono);font-size:11px;color:var(--muto)}
-.pw-card{background:var(--surface);border:1px solid var(--linea);border-radius:16px;padding:14px 16px;min-width:0}
-.pw-ch{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
-.pw-ch h4{margin:0;font-size:12.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
-.pw-ch span{font-size:10px;color:var(--fioco);font-weight:700}
-.pw-leg{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.pw-legv{display:inline-flex;align-items:center;gap:7px;font-size:9.5px;font-weight:800;letter-spacing:.06em;color:var(--muto);text-transform:uppercase}
-.pw-legv i{width:15px;height:3px;border-radius:2px;display:inline-block;flex:none}
-.pw-legv i.linea-peso{background:var(--pink)}
-.pw-legv i.linea-obiettivo{height:0;border-top:2px dashed var(--verde);background:none;width:15px}
-.pw-corpo{display:grid;grid-template-columns:minmax(0,1fr) 252px;gap:14px;align-items:start}
-@media(max-width:980px){.pw-corpo{grid-template-columns:1fr}}
-.pw-grafico{min-width:0}
-.pw-kpi{display:flex;flex-direction:column;gap:10px}
-.pw-k{background:var(--surface2);border:1px solid var(--linea);border-radius:13px;padding:11px 13px;display:flex;flex-direction:column;gap:3px}
-.pw-kl{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--fioco);font-weight:800}
-.pw-kv{font-family:var(--mono);font-size:23px;font-weight:800;color:var(--testo);line-height:1.1}
-.pw-kv small{font-size:11px;font-weight:800;color:var(--muto)}
-.pw-kn{font-style:normal;font-size:10.5px;color:var(--muto);line-height:1.45}
-.pw-k.media .pw-kv{color:var(--pink)}
-.pw-k.obiettivo .pw-kv{color:var(--verde)}
-.pw-k.assente .pw-kv{color:var(--fioco)}
-.pw-vuoto{margin:0;font-size:12px;line-height:1.6;color:var(--muto);border-left:2px solid var(--core);border-radius:0 10px 10px 0;background:var(--card-2);padding:11px 13px}
-.pw-nota{margin:10px 0 0;font-size:11px;color:var(--fioco);line-height:1.55}
-.pw-tab{display:flex;flex-direction:column}
-.pw-th,.pw-tr{display:grid;grid-template-columns:minmax(0,1.2fr) 92px 86px 132px;gap:10px;align-items:center;padding:9px 8px}
-.pw-th{font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--fioco);font-weight:800;border-bottom:1px solid var(--linea)}
-.pw-tr{border-bottom:1px solid var(--linea);font-family:var(--mono);font-size:12px;color:var(--muto)}
-.pw-tr:nth-child(odd){background:color-mix(in srgb, var(--lav) 7%, transparent)}
-.pw-c1{color:var(--testo);font-family:var(--sans);font-weight:800;font-size:12.5px;display:flex;align-items:baseline;gap:6px}
-.pw-ora{font-family:var(--mono);font-size:10.5px;color:var(--fioco);font-weight:600}
-.pw-c2,.pw-c3,.pw-c4{text-align:right}
-.pw-c3{font-weight:800;white-space:nowrap}
-.pw-c3.giu{color:var(--verde)}
-.pw-c3.su{color:var(--pink)}
-.pw-c3.pari{color:var(--muto)}
-.pw-th span:nth-child(n+2){text-align:right}
-@media(max-width:720px){.pw-th,.pw-tr{grid-template-columns:minmax(0,1fr) 66px 74px 92px;gap:6px;font-size:11px}.pw-testa h2{font-size:24px}}
+/* ---------- Monitor peso ---------- */
+#pag-monitor-peso .mp-kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+#pag-monitor-peso .mp-k{background:var(--surface2);border:1px solid var(--linea);border-radius:13px;padding:13px 15px;display:flex;flex-direction:column;gap:3px}
+#pag-monitor-peso .mp-k span{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--fioco)}
+#pag-monitor-peso .mp-k b{font-family:'JetBrains Mono',monospace;font-size:23px;color:var(--testo);line-height:1.1}
+#pag-monitor-peso .mp-k i{font-style:normal;font-size:11px;color:var(--muto)}
+#pag-monitor-peso .mp-k b.giu{color:var(--verde)}
+#pag-monitor-peso .mp-box{background:var(--surface);border:1px solid var(--linea);border-radius:14px;padding:16px 18px}
+#pag-monitor-peso .mp-boxh{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:12px;flex-wrap:wrap}
+#pag-monitor-peso .mp-boxh b{font-size:13.5px}
+#pag-monitor-peso .mp-legend{font-size:11.5px;color:var(--fioco)}
+#pag-monitor-peso .mp-tabs{display:flex;gap:4px;border-bottom:1px solid var(--linea);margin-bottom:2px}
+#pag-monitor-peso .mp-tab{background:transparent;border:0;border-bottom:2px solid transparent;color:var(--muto);font-family:'Nunito Sans',sans-serif;font-weight:700;font-size:12.5px;padding:8px 13px;cursor:pointer}
+#pag-monitor-peso .mp-tab.on{color:var(--testo);border-bottom-color:var(--rosa)}
+/* Passo 40: le tabelle dentro i pannelli hanno la loro intestazione (thead):
+   la striscia `.mp-th` sopra era una seconda copia delle stesse colonne. */
+#pag-monitor-peso .mp-pane .mp-th{display:none}
+#pag-monitor-peso .mp-pane{display:none}
+#pag-monitor-peso .mp-pane.on{display:block}
+#pag-monitor-peso .mp-th,#pag-monitor-peso .mp-tr{display:grid;grid-template-columns:110px 60px 92px 96px 96px 80px;gap:8px;align-items:center;padding:8px 8px;border-bottom:1px solid rgba(58,39,73,.55)}
+#pag-monitor-peso .mp-th{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--fioco);background:rgba(51,33,65,.5);border-bottom:1px solid var(--linea)}
+#pag-monitor-peso .mp-tr{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muto)}
+#pag-monitor-peso .mp-tr:nth-child(odd){background:rgba(51,33,65,.28)}
+#pag-monitor-peso .mp-tr span:first-child{color:var(--testo)}
+#pag-monitor-peso .mp-th span:nth-child(n+2),#pag-monitor-peso .mp-tr span:nth-child(n+2){text-align:right}
+#pag-monitor-peso .mp-tr .up{color:var(--rosa)}
+#pag-monitor-peso .mp-tr .dn{color:var(--verde)}
+#pag-monitor-peso .mp-add{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#pag-monitor-peso .mp-in{background:#1E1329;border:1px solid var(--linea);border-radius:9px;color:var(--testo);font-family:'JetBrains Mono',monospace;font-size:12.5px;padding:8px 10px;outline:none;width:110px}
+#pag-monitor-peso .mp-btn{background:var(--rosa);color:#12070E;box-shadow:0 3px 0 rgba(0,0,0,.35);border:1px solid #FF86C0;border:0;border-radius:9px;padding:9px 14px;font-family:'Nunito Sans',sans-serif;font-weight:800;font-size:12.5px;cursor:pointer}
+#pag-monitor-peso .mp-note{margin-top:12px;font-size:12px;color:var(--lav);line-height:1.7;background:var(--surface);border-left:2px solid var(--core);border-radius:0 10px 10px 0;padding:12px 15px}
+#pag-monitor-peso .mp-note b{color:var(--testo)}
+#pag-monitor-peso .mp-who{font-size:11.5px;color:var(--muto);margin-top:5px}
+#pag-monitor-peso .mp-who b{color:var(--lav)}
 
 /* ---------- Salute e recupero ---------- */
 #pag-salute-recupero .sr-box{background:var(--surface);border:1px solid var(--linea);border-radius:14px;padding:16px 18px}
@@ -12046,19 +12066,113 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
     set('[data-peso-t]', r.titolo);
     set('[data-peso-p]', testo);
 
-    /* --- Monitor peso (passo 101) ---
-     * La tab la disegna comune/vista-monitor-peso.js sulla struttura della foto
-     * 07: qui si passano solo lo stato e il profilo. Se il modulo non è in
-     * pagina (una prova che isola il pittore) la tab resta com'è: nessun
-     * numero inventato. Il badge e il profilo si scrivono ancora qui perché
-     * li leggono anche le altre pagine e le guardie del peso. */
+    /* --- Monitor peso --- */
     set('[data-peso-profilo]', P.profiloTesto(pr));
     set('[data-peso-sommario]', testo);
     var b = uno('#mp-badge'); if(b) b.innerHTML = '<i></i>' + esc(testo);
-    var vistaPeso = window.BD_MONITOR_PESO;
-    if (vistaPeso && typeof vistaPeso.pitta === 'function') {
-      try { vistaPeso.pitta(st); } catch (e2) { /* la tab resta com'è */ }
+
+    /* --- Dashboard, «Stato di sintesi»: la tessera Peso dice lo stesso numero della card --- */
+    var tpv = uno('#ck-peso-v');
+    if(tpv){
+      var u1 = letto && a.length ? a[a.length - 1] : null;
+      tpv.textContent = u1 ? P.kg(u1.kg) : '—';
+      var tpn = uno('#ck-peso-n');
+      if(tpn) tpn.textContent = u1 ? a.length + (a.length === 1 ? ' pesata' : ' pesate') + ' · ' + P.dataCorta(u1.data)
+        : (st.stato === 'vuoto' ? 'letta e vuota: nessuna pesata registrata' : testo);
+      var tpi = uno('#ck-peso-ico');
+      if(tpi) tpi.textContent = u1 ? '✓' : '!';
     }
+
+    /* --- Overview: il KPI del peso si ridipinge insieme al resto (prima restava fermo al caricamento) --- */
+    var kpv = uno('#ov-k-peso');
+    if(kpv){
+      var u2 = letto && a.length ? a[a.length - 1] : null;
+      var kv = kpv.querySelector('.kv'), kf = kpv.querySelector('.kf'), ks = kpv.querySelector('.ks');
+      if(kv) kv.innerHTML = u2 ? P.kg(u2.kg) + '<small>kg</small>' : '—';
+      if(ks){ disegna(ks, 14, (letto && a.length > 1) ? a : []); if(!(letto && a.length > 1)) ks.innerHTML = ''; }
+      if(kf) kf.textContent = u2 ? P.dataCorta(u2.data) : testo;
+      if(!u2) kpv.classList.add('nd'); else kpv.classList.remove('nd');
+    }
+
+    var kpi = uno('#mp-kpi');
+    if(kpi){
+      if(!letto){
+        kpi.innerHTML = '<div class="mp-k"><span>Pesate</span><b>—</b><i>' + esc(testo) + '</i></div>';
+      } else {
+        var primo=a[0], ultimo=a[a.length-1];
+        var media=a.reduce(function(s2,x){return s2+x.kg;},0)/a.length;
+        var mn=Math.min.apply(null,a.map(function(x){return x.kg;}));
+        var mx=Math.max.apply(null,a.map(function(x){return x.kg;}));
+        var delta=ultimo.kg-primo.kg;
+        kpi.innerHTML =
+          '<div class="mp-k"><span>Peso attuale</span><b>'+P.kg(ultimo.kg)+' kg</b><i>'+P.dataBreve(ultimo.data)+'</i></div>'+
+          '<div class="mp-k"><span>Peso iniziale</span><b>'+P.kg(primo.kg)+' kg</b><i>'+P.dataBreve(primo.data)+'</i></div>'+
+          '<div class="mp-k"><span>Δ totale</span><b class="'+(delta>0?'su':'giu')+'">'+(delta>0?'+':'')+P.kg(delta)+' kg</b><i>'+P.dataCorta(primo.data)+' → '+P.dataBreve(ultimo.data)+'</i></div>'+
+          '<div class="mp-k"><span>Media periodo</span><b>'+P.kg(media)+' kg</b><i>'+esc(testo)+'</i></div>'+
+          '<div class="mp-k"><span>Min – Max</span><b>'+P.kg(mn)+'–'+P.kg(mx)+'</b><i>escursione '+P.kg(mx-mn)+' kg</i></div>';
+      }
+    }
+
+    var chart = uno('#mp-chart');
+    if(chart){
+      if(letto){ chart.style.minHeight = '0'; disegna(chart, 190, a); }
+      else { chart.__bddati = []; chart.innerHTML = '<div class="p7-note2">'+esc(testo)+': la linea compare quando ci sono pesate.</div>'; }
+    }
+
+    var sett = uno('#mp-sett');
+    if(sett){
+      if(!letto){ sett.innerHTML = '<div class="p7-note2">'+esc(testo)+'</div>'; }
+      else {
+        var righe='', prima=a[0];
+        a.forEach(function(x,i){
+          var gg=Math.round((Date.parse(x.data)-Date.parse(prima.data))/86400000);
+          var dp=i?(x.kg-a[i-1].kg):null, pc=i?(100*(x.kg-a[i-1].kg)/a[i-1].kg):null;
+          righe+='<tr><td>'+P.dataBreve(x.data)+'</td><td>'+P.kg(x.kg)+'</td><td>'+(dp===null?'—':(dp>0?'+':'')+P.kg(dp))+'</td><td>'+(pc===null?'—':(pc>0?'+':'')+P.kg(pc)+'%')+'</td><td>'+P.kg(x.kg-prima.kg)+'</td><td>'+gg+'</td></tr>';
+        });
+        sett.innerHTML = '<table class="pg-tab"><thead><tr><th>Data</th><th>Kg</th><th>Δ vs prec.</th><th>Δ %</th><th>Da inizio</th><th>Giorni</th></tr></thead><tbody>'+righe+'</tbody></table>';
+      }
+    }
+    var mesi = uno('#mp-mesi');
+    if(mesi){
+      var mm = P.perMese(st);
+      if(!mm.length){ mesi.innerHTML = '<div class="p7-note2">'+esc(testo)+'</div>'; }
+      else {
+        var MESI=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+        var rr='', prec=null;
+        mm.forEach(function(m){
+          var vs=a.filter(function(x){ return x.data.slice(0,7)===m.chiave; }).map(function(x){return x.kg;});
+          var d=prec===null?null:m.media-prec, pc=prec?100*(m.media-prec)/prec:null;
+          rr+='<tr><td>'+MESI[m.mese-1]+' '+m.anno+'</td><td>'+m.n+'</td><td>'+P.kg(m.media)+'</td><td>'+P.kg(Math.min.apply(null,vs))+' – '+P.kg(Math.max.apply(null,vs))+'</td><td>'+(d===null?'—':(d>0?'+':'')+P.kg(d))+'</td><td>'+(pc===null?'—':(pc>0?'+':'')+P.kg(pc)+'%')+'</td></tr>';
+          prec=m.media;
+        });
+        mesi.innerHTML = '<table class="pg-tab"><thead><tr><th>Mese</th><th>Ril.</th><th>Media</th><th>Min – Max</th><th>Δ vs prec.</th><th>Δ %</th></tr></thead><tbody>'+rr+'</tbody></table>';
+      }
+    }
+
+    /* Passo 40 — «Pesate / Mesi»: le due linguette si accendono davvero.
+     * Prima erano due disegni: si premeva «Mesi» e non succedeva niente. */
+    var barraMp = document.querySelector('#pag-monitor-peso .mp-tabs');
+    if (barraMp && !barraMp.__bdLegato) {
+      barraMp.__bdLegato = true;
+      barraMp.addEventListener('click', function(ev){
+        var b = ev.target && ev.target.closest ? ev.target.closest('.mp-tab') : null;
+        if (!b) return;
+        var quale = b.getAttribute('data-t');
+        var linguette = barraMp.querySelectorAll('.mp-tab');
+        for (var i = 0; i < linguette.length; i++) linguette[i].classList.toggle('on', linguette[i] === b);
+        var pannelli = document.querySelectorAll('#pag-monitor-peso .mp-pane');
+        for (var k = 0; k < pannelli.length; k++) pannelli[k].classList.toggle('on', pannelli[k].getAttribute('data-p') === quale);
+      });
+    }
+
+    var add = uno('#mp-add');
+    if(add) add.onclick = function(){
+      var d=(uno('#mp-d')||{}).value, v=parseFloat((uno('#mp-p')||{}).value);
+      var msg=uno('#mp-msg');
+      if(!d||!isFinite(v)){ if(msg) msg.textContent='servono data e kg'; return; }
+      if(msg) msg.textContent='salvata solo in questa pagina';
+      pitta(P.leggiPeso({ pesate: a.concat([{ data:d, kg:v, fonte:'inserita a mano' }]) }), pr);
+    };
 
     /* --- Monitor annuale --- */
     var ANNO = letto ? st.anno : null;
