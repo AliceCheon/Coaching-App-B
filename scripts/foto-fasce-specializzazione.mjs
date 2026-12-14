@@ -64,6 +64,13 @@ await page.waitForTimeout(1800);
 await page.screenshot({ path: join(uscita, "1-figura-tre-fasce.png") });
 console.log("1: figura con le tre fasce");
 
+/* 1b. la tabella da sola: i nomi allineati sulla stessa verticale (passo 101). */
+const tabella = await page.$("#pag-specializzazione .mk-card");
+if (tabella) {
+  await tabella.screenshot({ path: join(uscita, "2-tabella-nomi-allineati.png") });
+  console.log("2: tabella con i nomi allineati");
+}
+
 /* 2. il pannello di un gruppo che prima era spento: i femorali. */
 await page.evaluate(() => {
   const r = Array.from(document.querySelectorAll("#pag-specializzazione .sg-riga"))
@@ -71,8 +78,8 @@ await page.evaluate(() => {
   if (r) r.click();
 });
 await page.waitForTimeout(600);
-await page.screenshot({ path: join(uscita, "2-pannello-femorali.png") });
-console.log("2: pannello dei femorali");
+await page.screenshot({ path: join(uscita, "3-pannello-femorali.png") });
+console.log("3: pannello dei femorali");
 await page.evaluate(() => { const x = document.querySelector(".dp-x"); if (x) x.click(); });
 await page.waitForTimeout(300);
 
@@ -83,8 +90,8 @@ await page.evaluate(() => {
   if (b) b.click();
 });
 await page.waitForTimeout(600);
-await page.screenshot({ path: join(uscita, "3-scheda-a-tasti.png") });
-console.log("3: Scheda A con i tasti in vista");
+await page.screenshot({ path: join(uscita, "4-scheda-a-tasti.png") });
+console.log("4: Scheda A con i tasti in vista");
 
 await browser.close();
 server.close();
