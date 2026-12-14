@@ -34,6 +34,7 @@ function cartaKpi(doc, etichetta, valore, sotto) {
   return k;
 }
 
+
 /* Quota di un distretto sul volume del blocco, in percentuale. Resta per il
  * contatore vecchio (e le sue prove): la pagina non la stampa piu'. */
 function quota(distretto, somma) {
@@ -155,20 +156,37 @@ function selettoreScheda(doc, codici, scelta, onScegli) {
   return box;
 }
 
-/* PASSO 44 (30/11/2026) — il disegno del mockup di Alice: la Specializzazione
- * risponde a un'ALTRA domanda del Riepilogo volume. Là «quanto e dove», qui
- * «chi sta davanti e chi resta indietro». Stessi numeri, letti in fila. */
-function mediaDeiDistretti(calcolo) {
-  const n = calcolo.classifica.length;
-  if (!n) return null;
-  return calcolo.somma / n;
-}
 
 function vaiAlla(doc, id) {
   const w = doc && doc.defaultView;
   if (w && typeof w.BDVAI === "function") { w.BDVAI(id); return true; }
   return false;
 }
+
+
+/* ---- la pagina, nella forma del mockup (passo 99) -------------------------
+ *
+ * Alice, 14/12: «le tab che mi piacciono devono avere la struttura delle foto
+ * del mockup», con i nostri colori e i nostri font. La foto 15 mette: a
+ * sinistra l'elenco (icona, nome, barra che parte dallo zero su scala -30/+30,
+ * indice, badge), a destra le due figure del corpo con la legenda, e una nota
+ * in fondo a sinistra.
+ *
+ * Il numero non cambia: le serie intere sul distretto principale. Cambia solo
+ * come si legge — la differenza dalla media diventa un indice in percentuale,
+ * che e' quello che il mockup scrive grande a destra della barra.
+ */
+
+import { codiceDistretto, NOMI_DISTRETTI } from "./distretti-b.js";
+import { sagoma, accendi, icona, FORME, SENZA_FORMA } from "./sagoma-corpo.js";
+
+/* Il taglio fra «spinge» e «in linea»: cinque punti di indice. Non e' una
+ * soglia della foto — la foto non ne dichiara una — e' la nostra, scritta in
+ * chiaro sotto la lista, cosi' il badge non e' un mistero. */
+const SOGLIA = 5;
+/* La scala della barra: -30% .. +30%, come la foto. Oltre, la barra si ferma
+ * al bordo e il numero accanto dice il resto. */
+const SCALA = 30;
 
 function numeroUno(valore) {
   if (valore == null || !Number.isFinite(valore)) return "\u2014";
@@ -178,29 +196,46 @@ function numeroUno(valore) {
     : arrotondato.toFixed(1).replace(".", ","));
 }
 
-/* La riga dell'ordine: nome, barra, differenza dalla media, serie. */
-function rigaOrdine(doc, voce, massimo, media, fascia, scelto, onScegli) {
-  const riga = n(doc, "button", "sp-ord" + (scelto ? " on" : "") + " " + fascia);
-  riga.setAttribute("type", "button");
-  riga.setAttribute("data-distretto", voce.distretto);
-  riga.setAttribute("data-serie", String(voce.serie));
-  const nm = n(doc, "span", "sp-ordnome", voce.distretto);
-  riga.appendChild(nm);
-  const bin = n(doc, "span", "sp-ordbin");
-  const pieno = n(doc, "i");
-  pieno.style.width = massimo ? Math.round((voce.serie / massimo) * 100) + "%" : "0%";
-  bin.appendChild(pieno);
-  /* la linea della media */
-  const linea = n(doc, "span", "sp-ordmedia");
-  linea.style.left = massimo ? Math.round((media / massimo) * 100) + "%" : "0%";
-  bin.appendChild(linea);
-  riga.appendChild(bin);
-  const diff = voce.serie - media;
-  const d = n(doc, "span", "sp-orddiff", (diff > 0 ? "+" : diff < 0 ? "\u2212" : "") + numeroUno(Math.abs(diff)));
-  riga.appendChild(d);
-  riga.appendChild(n(doc, "span", "sp-ordnum", formattaNumero(voce.serie)));
-  riga.onclick = () => onScegli(voce.distretto);
-  return riga;
+function conSegno(valore) {
+  if (valore == null || !Number.isFinite(valore)) return "\u2014";
+  const testo = numeroUno(Math.abs(valore));
+  if (Math.abs(valore) < 0.05) return "0%";
+  return (valore > 0 ? "+" : "\u2212") + testo + "%";
+}
+
+function fasciaDi(indice) {
+  if (indice == null) return "zero";
+  if (indice >= SOGLIA) return "pos";
+  if (indice <= -SOGLIA) return "neg";
+  return "zero";
+}
+
+/* L'indice di ogni distretto, con il codice e la fascia: una funzione sola,
+ * cosi' la prova e la pagina leggono lo stesso conto. */
+export function indiciSpecializzazione(classifica) {
+  const elenco = Array.isArray(classifica) ? classifica.filter((v) => v && typeof v === "object") : [];
+  if (!elenco.length) return [];
+  const somma = elenco.reduce((a, v) => a + (Number(v.serie) || 0), 0);
+  const media = somma / elenco.length;
+  return elenco.map((voce) => {
+    const indice = media > 0 ? Math.round((voce.serie / media - 1) * 1000) / 10 : null;
+    return Object.assign({}, voce, {
+      indice: indice,
+      codice: codiceDistretto(voce.distretto),
+      fascia: indice == null ? "zero" : fasciaDi(indice)
+    });
+  });
+}
+
+function testoFascia(fascia) {
+  if (fascia === "pos") return "spinge";
+  if (fascia === "neg") return "indietro";
+  return "in linea";
+}
+
+/* L'elenco dei distretti che il disegno non sa accendere, a parole. */
+function senzaFigura() {
+  return SENZA_FORMA.map((c) => (NOMI_DISTRETTI[c] || c).toLowerCase()).join(", ");
 }
 
 export function renderSpecializzazione(doc, contenitore, schede, opzioni) {
@@ -233,15 +268,22 @@ export function renderSpecializzazione(doc, contenitore, schede, opzioni) {
       return calcolo;
     }
 
-    const media = mediaDeiDistretti(calcolo);
-    const massimo = calcolo.classifica[0].serie;
-    const sogliaAlta = Math.round(media * 1.25);
-    const sogliaBassa = Math.round(media * 0.75);
-    const fasciaDi = (v) => v >= sogliaAlta ? "spinge" : (v < sogliaBassa ? "indietro" : "in-linea");
-    if (!aperto) aperto = calcolo.classifica[0].distretto;
+    const quanti = calcolo.classifica.length;
+    const media = calcolo.somma / quanti;
+    /* L'indice: di quanto un distretto sta sopra o sotto la media del corpo.
+     * E' l'unico numero derivato, ed e' dichiarato sotto la lista. */
+    const elenco = indiciSpecializzazione(calcolo.classifica);
+    const accesi = Object.create(null);
+    elenco.forEach((v) => {
+      const f = fasciaDi(v.indice);
+      if (f === "pos") accesi[v.codice] = "fuoco";
+      else if (f === "neg") accesi[v.codice] = "cand";
+    });
+    if (!aperto || !elenco.some((v) => v.distretto === aperto)) aperto = elenco[0].distretto;
 
     const wrap = n(doc, "div", "rv-wrap sp-wrap");
 
+    /* --- la testata: titolo, una riga di spiegazione, il selettore a destra --- */
     const testa = n(doc, "header", "rv-testa");
     const colonna = n(doc, "div");
     colonna.appendChild(n(doc, "div", "v-occhiello", "Programmi \u00b7 Specializzazione"));
@@ -251,13 +293,13 @@ export function renderSpecializzazione(doc, contenitore, schede, opzioni) {
     titolo.appendChild(doc.createTextNode(" di pi\u00f9"));
     colonna.appendChild(titolo);
     colonna.appendChild(n(doc, "p", "v-testo",
-      "Sono gli stessi numeri dell'altra pagina, messi in fila dal pi\u00f9 allenato al meno. Qui non conta quanto lavori in tutto: conta l'ordine."));
+      "Quanto ogni distretto sta sopra o sotto la media del corpo. Sopra la barra il numero lo dice in percentuale."));
     const dove = n(doc, "div", "rv-contesto");
     const chi = n(doc, "span", "", etichetta.testo);
     chi.setAttribute("data-scheda-etichetta", "1");
     dove.appendChild(chi);
     dove.appendChild(n(doc, "span", "rv-viso", "\u00b7"));
-    dove.appendChild(n(doc, "span", "", "Stesse " + formattaNumero(calcolo.somma) + " serie del Riepilogo volume"));
+    dove.appendChild(n(doc, "span", "", formattaNumero(calcolo.somma) + " serie in tutto"));
     const indietro = n(doc, "button", "rv-link", "\u2190 torna ai numeri");
     indietro.setAttribute("type", "button");
     indietro.setAttribute("data-vai-volume", "1");
@@ -265,110 +307,132 @@ export function renderSpecializzazione(doc, contenitore, schede, opzioni) {
     dove.appendChild(indietro);
     colonna.appendChild(dove);
     testa.appendChild(colonna);
+
+    const destra = n(doc, "div");
     const selScheda = selettoreScheda(doc, etichetta.schede, scelta, (k) => { scelta = k; aperto = ""; disegna(); });
-    if (selScheda) testa.appendChild(selScheda);
+    if (selScheda) destra.appendChild(selScheda);
+    /* Il tasto della guida sta nella pagina (lo lega guide-vive.js): qui si
+     * sposta accanto al selettore, dove il mockup mette il suo «i». Spostare
+     * il nodo non stacca il clic: la legatura e' sull'elemento. */
+    const guida = typeof doc.getElementById === "function" ? doc.getElementById("sp-guida") : null;
+    if (guida && guida.parentNode !== destra) destra.appendChild(guida);
+    testa.appendChild(destra);
     wrap.appendChild(testa);
 
-    const regola = n(doc, "p", "rv-nota");
-    regola.appendChild(doc.createTextNode("La regola, una sola: "));
-    regola.appendChild(n(doc, "b", "", "una serie conta una volta, sul distretto principale"));
-    regola.appendChild(doc.createTextNode(". I numeri sono serie intere; l'unico calcolo \u00e8 la differenza dalla media."));
-    wrap.appendChild(regola);
+    /* --- le due colonne --- */
+    const mk = n(doc, "div", "mk");
+    const sx = n(doc, "div", "mk-sx");
+    const card = n(doc, "section", "mk-card");
 
-    /* --- l'ordine dei distretti --- */
-    const cardOrdine = n(doc, "section", "rv-card");
-    const chO = n(doc, "div", "rv-ch");
-    chO.appendChild(n(doc, "h3", "", "L'ordine dei distretti"));
-    chO.appendChild(n(doc, "span", "rv-chnota", "media: " + numeroUno(media) + " serie"));
-    cardOrdine.appendChild(chO);
-    cardOrdine.appendChild(n(doc, "p", "rv-spiega",
-      "La linea in mezzo a ogni barra \u00e8 la media di " + numeroUno(media) + " serie. Chi sta a destra spinge, chi sta a sinistra \u00e8 indietro; il numero a fianco sono le serie in pi\u00f9 o in meno."));
-    const fasce = n(doc, "div", "sp-fasce");
-    [["spinge", "spinge \u00b7 " + sogliaAlta + " o pi\u00f9"], ["in-linea", "in linea \u00b7 da " + sogliaBassa + " a " + (sogliaAlta - 1)], ["indietro", "indietro \u00b7 meno di " + sogliaBassa]]
-      .forEach(([k, t]) => { const s = n(doc, "span", "sp-fascia " + k, t); fasce.appendChild(s); });
-    cardOrdine.appendChild(fasce);
-    const lista = n(doc, "div", "sp-ordine");
-    calcolo.classifica.forEach((voce) => {
-      lista.appendChild(rigaOrdine(doc, voce, massimo, media, fasciaDi(voce.serie), voce.distretto === aperto, (nome) => { aperto = nome; disegna(); }));
+    const ch = n(doc, "div", "mk-ch");
+    ch.appendChild(n(doc, "h4", "", "Gruppo muscolare"));
+    ch.appendChild(n(doc, "span", "", "Indice di specializzazione"));
+    card.appendChild(ch);
+
+    const lista = n(doc, "div", "sg-lista");
+    elenco.forEach((voce) => {
+      const fascia = voce.indice == null ? "zero" : fasciaDi(voce.indice);
+      const riga = n(doc, "button", "sg-riga" + (voce.distretto === aperto ? " on" : ""));
+      riga.setAttribute("type", "button");
+      riga.setAttribute("data-distretto", voce.distretto);
+      riga.setAttribute("data-indice", voce.indice == null ? "" : String(voce.indice));
+      riga.setAttribute("aria-pressed", voce.distretto === aperto ? "true" : "false");
+
+      const nome = n(doc, "span", "sg-nome");
+      const ic = icona(doc, voce.codice, fascia === "neg" ? "cand" : "fuoco");
+      if (ic) nome.appendChild(ic);
+      else nome.appendChild(n(doc, "span", "sg-ic vuoto"));
+      nome.appendChild(n(doc, "span", "", voce.distretto));
+      riga.appendChild(nome);
+
+      const cella = n(doc, "span", "sg-barraCella");
+      const barra = n(doc, "span", "sg-barra");
+      const larghezza = voce.indice == null ? 0 : Math.min(Math.abs(voce.indice), SCALA) / SCALA * 50;
+      const pieno = n(doc, "i", fascia === "neg" ? "neg" : "pos");
+      if (fascia === "neg") { pieno.style.right = "50%"; } else { pieno.style.left = "50%"; }
+      pieno.style.width = larghezza.toFixed(2) + "%";
+      if (!larghezza) pieno.style.display = "none";
+      barra.appendChild(pieno);
+      barra.appendChild(n(doc, "b"));
+      cella.appendChild(barra);
+      const asse = n(doc, "span", "sg-asse");
+      ["\u221230%", "\u221215%", "0", "+15%", "+30%"].forEach((t) => asse.appendChild(n(doc, "i", "", t)));
+      cella.appendChild(asse);
+      riga.appendChild(cella);
+
+      riga.appendChild(n(doc, "span", "sg-indice " + fascia, conSegno(voce.indice)));
+      riga.appendChild(n(doc, "span", "sg-badge " + fascia, testoFascia(fascia)));
+
+      riga.onclick = () => { aperto = voce.distretto; disegna(); };
+      lista.appendChild(riga);
     });
-    cardOrdine.appendChild(lista);
-    wrap.appendChild(cardOrdine);
+    card.appendChild(lista);
 
-    /* --- il distretto scelto --- */
-    const scelto = calcolo.classifica.find((d) => d.distretto === aperto) || calcolo.classifica[0];
-    if (scelto) {
-      const cardDett = n(doc, "section", "rv-card");
-      const chD = n(doc, "div", "rv-ch");
-      chD.appendChild(n(doc, "h3", "", scelto.distretto));
-      chD.appendChild(n(doc, "span", "rv-chnota", fasciaDi(scelto.serie) === "spinge" ? "spinge" : fasciaDi(scelto.serie) === "indietro" ? "indietro" : "in linea"));
-      cardDett.appendChild(chD);
-      const tre = n(doc, "div", "rv-numeri");
-      [["Serie a settimana", formattaNumero(scelto.serie), "contate sul principale"],
-       ["Differenza dalla media", (scelto.serie - media > 0 ? "+" : scelto.serie - media < 0 ? "\u2212" : "") + numeroUno(Math.abs(scelto.serie - media)), "media " + numeroUno(media)],
-       ["Serie sul totale", formattaNumero(scelto.serie) + " di " + formattaNumero(calcolo.somma), "niente percentuali"]]
-        .forEach(([et, cifra, nota]) => {
-          const c = n(doc, "div", "rv-numero");
-          c.appendChild(n(doc, "span", "rv-et", et));
-          c.appendChild(n(doc, "b", "rv-cifra", cifra));
-          c.appendChild(n(doc, "p", "rv-nota", nota));
-          tre.appendChild(c);
-        });
-      cardDett.appendChild(tre);
-      if (scelto.esercizi && scelto.esercizi.length) {
-        cardDett.appendChild(n(doc, "p", "rv-spiega", "Da dove viene: " + scelto.esercizi.slice(0, 6).join(", ") + (scelto.esercizi.length > 6 ? " e altri." : ".")));
-      }
-      wrap.appendChild(cardDett);
-    }
+    const regola = n(doc, "p", "rv-spiega");
+    regola.appendChild(doc.createTextNode("L'indice \u00e8 la differenza dalla media del corpo (" + numeroUno(media) + " serie): "));
+    regola.appendChild(n(doc, "b", "", "\u00abspinge\u00bb da +" + SOGLIA + "% in su"));
+    regola.appendChild(doc.createTextNode(", \u00abindietro\u00bb da \u2212" + SOGLIA + "% in gi\u00f9, in mezzo \u00abin linea\u00bb."));
+    card.appendChild(regola);
+    sx.appendChild(card);
 
-    /* --- quanto ti costa --- */
-    const ultimi = calcolo.classifica.slice(-3).reverse();
-    if (ultimi.length >= 2) {
-      const cardCosto = n(doc, "section", "rv-card");
-      const chC = n(doc, "div", "rv-ch");
-      chC.appendChild(n(doc, "h3", "", "Quanto ti costa"));
-      cardCosto.appendChild(chC);
-      cardCosto.appendChild(n(doc, "p", "rv-spiega",
-        "Ogni serie che dai a un distretto la togli a un altro. Questi " + (ultimi.length === 3 ? "tre" : "due") + " sono quelli che restano indietro."));
-      const ul = n(doc, "ul", "rv-aparte");
-      ultimi.forEach((d) => {
-        const li = n(doc, "li");
-        const cosa = n(doc, "span", "rv-acosa");
-        cosa.appendChild(n(doc, "b", "", d.distretto));
-        li.appendChild(cosa);
-        li.appendChild(n(doc, "span", "rv-aquanto", formattaNumero(d.serie) + " serie"));
-        ul.appendChild(li);
-      });
-      cardCosto.appendChild(ul);
-      const sommaUltimi = ultimi.reduce((a, d) => a + d.serie, 0);
-      const frase = n(doc, "p", "rv-spiega");
-      frase.appendChild(doc.createTextNode("In " + ultimi.length + " distretti fai "));
-      frase.appendChild(n(doc, "b", "", formattaNumero(sommaUltimi) + " serie in tutto"));
-      frase.appendChild(doc.createTextNode(". " + calcolo.inTesta.distretto + " da soli ne fanno " + formattaNumero(calcolo.inTesta.serie) + ". Non è un errore: è una scelta. Ma è meglio saperlo."));
-      cardCosto.appendChild(frase);
-      wrap.appendChild(cardCosto);
-    }
+    /* la nota in fondo, dove il mockup la mette */
+    const nota = n(doc, "div", "mk-nota");
+    nota.appendChild(n(doc, "span", "mk-nota-ic", "i"));
+    const nt = n(doc, "span");
+    nt.appendChild(doc.createTextNode("La figura accende i sette gruppi che il disegno ha. "));
+    nt.appendChild(n(doc, "b", "", senzaFigura()));
+    nt.appendChild(doc.createTextNode(" restano con il numero e senza figura: il disegno non li ha, e accendere il muscolo sbagliato sarebbe peggio."));
+    nota.appendChild(nt);
+    sx.appendChild(nota);
 
-    /* --- cosa non so ancora --- */
-    const cardSo = n(doc, "section", "rv-card");
-    const chSo = n(doc, "div", "rv-ch");
-    chSo.appendChild(n(doc, "h3", "", "Cosa non so ancora"));
-    chSo.appendChild(n(doc, "span", "rv-chnota", "tre cose che mancano"));
-    cardSo.appendChild(chSo);
-    const ul = n(doc, "ul", "rv-aparte");
-    const punti = [
+    /* Le cose che questa pagina non sa, chiuse in una riga: il mockup non le
+     * ha, ma non saperle e non dirlo sarebbe peggio che averle fuori posto. */
+    const piu = n(doc, "details", "mk-piu");
+    piu.appendChild(n(doc, "summary", "", "Cosa non so ancora"));
+    const el = n(doc, "ul");
+    [
+      "La regola: una serie conta una volta, sul distretto principale. Le serie dei secondari stanno nel Riepilogo volume, contate a parte.",
       corrente
-        ? "La settimana che stai facendo è la " + corrente + " di " + quante + ". Con una settimana sola non posso dire se è un ciclo o un'abitudine."
-        : "Non so quale settimana stai facendo: il programma non porta la data di inizio, quindi non ti dico «oggi sei alla S4».",
-      "Quanto vuoi che cresca ogni distretto: nel programma non c'è scritto. Questa pagina legge quello che fai, non quello che dovresti fare.",
-      "Le serie dei secondari: se un esercizio per le spalle carica anche il petto, quel lavoro qui non si vede. Sta nel Riepilogo volume, contato a parte."
-    ];
-    punti.forEach((t) => {
-      const li = n(doc, "li");
-      li.appendChild(n(doc, "span", "rv-acosa", t));
-      ul.appendChild(li);
+        ? "La settimana che stai facendo \u00e8 la " + corrente + " di " + quante + "."
+        : "Non so quale settimana stai facendo: il programma non porta la data di inizio.",
+      "Quanto vuoi che cresca ogni distretto non sta scritto nel programma: qui leggo quello che fai, non quello che dovresti fare."
+    ].forEach((t) => el.appendChild(n(doc, "li", "", t)));
+    piu.appendChild(el);
+    sx.appendChild(piu);
+
+    /* --- la colonna della figura --- */
+    const dx = n(doc, "aside", "mk-card mk-figura");
+    const tela = sagoma(doc, accesi, {
+      larghezza: 126,
+      testoFuoco: "Sopra la media",
+      testoCand: "Sotto la media"
     });
-    cardSo.appendChild(ul);
-    wrap.appendChild(cardSo);
+    dx.appendChild(tela);
+
+    /* la riga del distretto scelto: sta sotto la legenda, dove il mockup
+     * lascia lo spazio — un clic sulla riga la riempie */
+    const dett = n(doc, "p", "sg-dett");
+    dett.setAttribute("data-dettaglio-distretto", "1");
+    const scelto = elenco.find((v) => v.distretto === aperto) || elenco[0];
+    const b = n(doc, "b", "", scelto.distretto);
+    dett.appendChild(b);
+    dett.appendChild(doc.createTextNode(
+      " \u00b7 " + formattaNumero(scelto.serie) + " serie nel blocco, media " + numeroUno(media)
+      + (scelto.indice == null ? "" : " \u00b7 indice " + conSegno(scelto.indice))));
+    if (scelto.esercizi && scelto.esercizi.length) {
+      dett.appendChild(doc.createTextNode(" \u00b7 da: " + scelto.esercizi.slice(0, 4).join(", ")
+        + (scelto.esercizi.length > 4 ? " e altri" : "") + "."));
+    }
+    dx.appendChild(dett);
+
+    const quantiAccesi = Object.keys(accesi).filter((c) => FORME[c]).length;
+    dx.appendChild(n(doc, "p", "sg-nota", quantiAccesi
+      ? "Accesi " + quantiAccesi + " gruppi su " + quanti + ": quelli fuori dalla linea del " + SOGLIA + "%."
+      : "Nessun distretto esce dalla linea del " + SOGLIA + "%: la figura resta spenta, perche' non c'e' niente da indicare."));
+
+    mk.appendChild(sx);
+    mk.appendChild(dx);
+    wrap.appendChild(mk);
 
     const ponte = n(doc, "div", "rv-ponte");
     const p1 = n(doc, "p");

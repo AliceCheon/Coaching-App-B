@@ -150,10 +150,13 @@ test("138.3 le schede con nomi veri: Volume e Specializzazione mostrano distrett
   renderSpecializzazione(documento, sp, [schedaVera], { quante: 8 });
   const testoSp = sp.textContent;
   assert.doesNotMatch(testoSp, /distretti riconoscibili/);
-  assert.ok(sp.querySelectorAll(".sp-ord").length >= 3, "la classifica deve avere i distretti");
-  const kpi = [...sp.querySelectorAll(".rv-numero .rv-cifra")].map((x) => x.textContent);
-  assert.ok(kpi.length >= 3);
-  assert.ok(kpi.every((v) => v && v !== "—"), "nessun KPI a trattino: i numeri sono veri");
+  /* passo 99: la classifica ha le righe del mockup (.sg-riga), e i numeri
+   * stanno nell'indice e nel dettaglio del distretto scelto */
+  assert.ok(sp.querySelectorAll(".sg-riga").length >= 3, "la classifica deve avere i distretti");
+  const numeri = [...sp.querySelectorAll(".sg-indice")].map((x) => x.textContent).filter((t) => t && t !== "\u2014");
+  assert.ok(numeri.length >= 3, "ogni riga porta il suo indice: " + numeri.join(" "));
+  const dettaglio = String((sp.querySelector("[data-dettaglio-distretto]") || {}).textContent || "");
+  assert.match(dettaglio, /\d/, "il distretto scelto porta le sue serie: " + dettaglio);
 });
 
 test("138.4 una riga davvero sconosciuta resta dichiarata e non dà punti", () => {

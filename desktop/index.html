@@ -4005,6 +4005,73 @@ tr.riga.custom td.nm b,tr.riga.custom td{border-left:2px solid #FF4FA3}
 .rv-leg{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--fioco);font-weight:700;margin-top:9px}
 .rv-leg i{width:16px;height:8px;border-radius:2px;display:inline-block}
 @media(max-width:1100px){.rv-kpi,.sp-kpi{grid-template-columns:repeat(2,1fr)}.rv-due,.sp-due{grid-template-columns:1fr}}
+
+body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-theme="light"] .db-btn{color:var(--text);border-color:var(--line)}
+
+/* ---------- passo 99 · sagome del corpo e struttura del mockup ----------
+ * Le figure sono le foto del mockup (scripts/sagoma-da-mockup.py): il corpo
+ * sta sotto, i muscoli accesi sopra, allo stesso ingrandimento. Qui c'e' solo
+ * dove metterli. Colori e font restano i nostri: nessun token nuovo. */
+.sg{display:flex;flex-direction:column;align-items:center;gap:12px}
+.sg-coppia{display:flex;gap:26px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.sg-col{display:flex;flex-direction:column;align-items:center;gap:7px}
+.sg-vista{font-size:9px;letter-spacing:.18em;color:var(--fioco);font-weight:800}
+.sg-fig{position:relative}
+.sg-piano{position:relative;transform-origin:top left}
+.sg-corpo{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.sg-m{position:absolute;display:none;pointer-events:none}
+.sg-m.on{display:block}
+.sg-legenda{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.sg-voce{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:700;color:var(--muto)}
+.sg-pallino{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.sg-pallino.fuoco{background:var(--pink)}
+.sg-pallino.cand{background:var(--verde)}
+.sg-nota{font-size:10.5px;line-height:1.55;color:var(--muto);text-align:center;max-width:340px}
+.sg-dett{font-size:11px;line-height:1.5;color:var(--muto);text-align:center;min-height:16px;max-width:340px}
+.sg-dett b{color:var(--testo);font-weight:800}
+.sg-ic{height:26px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35))}
+.sg-ic.cand{height:24px}
+.sg-ic.vuoto{width:22px;height:22px;border-radius:50%;border:1px dashed var(--linea);display:inline-block;flex:none;opacity:.7}
+
+/* la pagina a due colonne del mockup: elenco a sinistra, figura a destra */
+.mk{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media(max-width:1080px){.mk{grid-template-columns:1fr}}
+.mk-sx{display:flex;flex-direction:column;gap:12px;min-width:0}
+.mk-card{background:var(--surface);border:1px solid var(--linea);border-radius:16px;padding:14px 16px;min-width:0}
+.mk-card.mk-figura{display:flex;flex-direction:column;gap:12px;align-items:center;padding:16px 14px}
+.mk-ch{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px;padding:0 9px;flex-wrap:wrap}
+.mk-ch h4{font-size:13.5px;font-weight:900;margin:0}
+.mk-ch span{font-size:10px;color:var(--fioco);font-weight:700;letter-spacing:.04em}
+.mk-piu{margin-top:2px}
+.mk-piu summary{cursor:pointer;font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.04em;padding:4px 2px}
+.mk-piu ul{margin:6px 0 0 16px;font-size:11px;line-height:1.55;color:var(--muto)}
+.mk-piu li{margin-bottom:4px}
+.mk-nota{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--linea);border-radius:12px;padding:11px 13px;background:var(--card-2);font-size:11px;line-height:1.55;color:var(--muto)}
+.mk-nota .mk-nota-ic{width:16px;height:16px;border-radius:50%;border:1px solid var(--linea);color:var(--muted);font-size:10px;font-weight:900;display:grid;place-items:center;flex:none;margin-top:1px}
+.mk-info{width:22px;height:22px;border-radius:50%;border:1px solid var(--linea);background:none;color:var(--muto);font-family:inherit;font-size:11px;font-weight:900;cursor:help;display:grid;place-items:center;flex:none}
+
+/* la riga del distretto: icona, nome, barra che parte dallo zero, indice, badge */
+.sg-riga{display:grid;grid-template-columns:150px minmax(0,1fr) 54px 88px;gap:12px;align-items:center;padding:7px 9px;border-radius:11px;border:1px solid transparent;cursor:pointer;background:none;font-family:inherit;text-align:left;width:100%;color:var(--testo)}
+.sg-riga:hover{background:var(--surface2)}
+.sg-riga.on{border-color:var(--linea);background:var(--surface2)}
+.sg-nome{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:800;min-width:0}
+.sg-nome span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-barraCella{display:block;min-width:0}
+.sg-barra{display:block;position:relative;height:11px;border-radius:6px;background:rgba(201,167,255,.14);box-shadow:inset 0 0 0 1px rgba(201,167,255,.10)}
+.sg-barra i{position:absolute;top:0;bottom:0;border-radius:6px;min-width:2px}
+.sg-barra i.pos{background:var(--pink)}
+.sg-barra i.neg{background:var(--verde)}
+.sg-barra b{position:absolute;top:-3px;bottom:-3px;left:50%;width:1px;background:var(--linea);display:block}
+.sg-asse{display:flex;justify-content:space-between;margin-top:3px;font-family:var(--mono);font-size:7.5px;color:var(--fioco);font-weight:600;letter-spacing:.02em}
+.sg-indice{font-family:var(--mono);font-size:12.5px;font-weight:800;text-align:right;white-space:nowrap}
+.sg-indice.pos{color:var(--pink)}
+.sg-indice.neg{color:var(--verde)}
+.sg-indice.zero{color:var(--muto)}
+.sg-badge{justify-self:end;font-size:9px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;padding:4px 9px;border-radius:999px;border:1px solid;white-space:nowrap}
+.sg-badge.pos{color:var(--pink);border-color:rgba(255,79,163,.5);background:rgba(255,79,163,.10)}
+.sg-badge.neg{color:var(--verde);border-color:rgba(123,224,168,.5);background:rgba(123,224,168,.10)}
+.sg-badge.zero{color:var(--muto);border-color:var(--linea);background:none}
+@media(max-width:720px){.sg-riga{grid-template-columns:112px minmax(0,1fr) 48px;row-gap:2px}.sg-badge{display:none}.sg-asse{display:none}}
 </style><script>(function(){
   var EX = window.__CVX || {};
   function q(s, r){ return (r||document).querySelector(s); }
@@ -11763,7 +11830,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b1.80-passo98-ruota-ciclo"></script>
+<script src="../app-config-b.js?v=b1.81-passo99-tab-mockup"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -12066,14 +12133,14 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b1.80-passo98-ruota-ciclo"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b1.80-passo98-ruota-ciclo"></script>
-<script type="module" src="./app-v31.js?v=b1.80-passo98-ruota-ciclo"></script>
-<script type="module" src="./diva-pc.js?v=b1.80-passo98-ruota-ciclo"></script>
-<script type="module" src="./importa-storico-a.js?v=b1.80-passo98-ruota-ciclo"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b1.80-passo98-ruota-ciclo"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b1.80-passo98-ruota-ciclo"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b1.80-passo98-ruota-ciclo"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b1.81-passo99-tab-mockup"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b1.81-passo99-tab-mockup"></script>
+<script type="module" src="./app-v31.js?v=b1.81-passo99-tab-mockup"></script>
+<script type="module" src="./diva-pc.js?v=b1.81-passo99-tab-mockup"></script>
+<script type="module" src="./importa-storico-a.js?v=b1.81-passo99-tab-mockup"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b1.81-passo99-tab-mockup"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b1.81-passo99-tab-mockup"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b1.81-passo99-tab-mockup"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i

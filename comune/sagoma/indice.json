@@ -1,0 +1,63 @@
+{
+ "fronte": {
+  "larghezza": 196,
+  "altezza": 473,
+  "distretti": {
+   "pettorali": {
+    "pixel": 2946,
+    "x": 58,
+    "y": 84,
+    "larghezza": 76,
+    "altezza": 59
+   },
+   "spalle": {
+    "pixel": 1452,
+    "x": 43,
+    "y": 94,
+    "larghezza": 111,
+    "altezza": 75
+   },
+   "quadricipiti": {
+    "pixel": 5882,
+    "x": 53,
+    "y": 222,
+    "larghezza": 91,
+    "altezza": 118
+   }
+  }
+ },
+ "retro": {
+  "larghezza": 197,
+  "altezza": 469,
+  "distretti": {
+   "centro schiena": {
+    "pixel": 1286,
+    "x": 93,
+    "y": 77,
+    "larghezza": 16,
+    "altezza": 111
+   },
+   "dorsali": {
+    "pixel": 4525,
+    "x": 43,
+    "y": 79,
+    "larghezza": 114,
+    "altezza": 97
+   },
+   "glutei": {
+    "pixel": 1950,
+    "x": 66,
+    "y": 195,
+    "larghezza": 68,
+    "altezza": 42
+   },
+   "polpacci": {
+    "pixel": 3589,
+    "x": 56,
+    "y": 308,
+    "larghezza": 88,
+    "altezza": 101
+   }
+  }
+ }
+}

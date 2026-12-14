@@ -100,8 +100,10 @@ test("137.4 pagina vera: Riepilogo volume e Specializzazione mostrano le otto se
   const media = String((volume.querySelector('[data-numero="media"] .rv-cifra') || {}).textContent || "").trim();
   assert.match(media, /\d/, "la media per distretto deve essere un numero, non un trattino: " + media);
   assert.equal(spec.querySelectorAll(".pg-vuoto").length, 0, "la Specializzazione non e' vuota");
-  assert.ok(spec.querySelector(".sp-ordine"), "e mostra l'ordine dei distretti");
-  assert.ok(spec.querySelectorAll(".sp-ord").length >= 1, "con la classifica dei distretti");
+  /* passo 99: la lista ha la forma del mockup (righe con barra e indice),
+   * quindi le classi sono .sg-lista / .sg-riga invece di .sp-ordine / .sp-ord */
+  assert.ok(spec.querySelector(".sg-lista"), "e mostra l'ordine dei distretti");
+  assert.ok(spec.querySelectorAll(".sg-riga").length >= 1, "con la classifica dei distretti");
 });
 
 test("137.5 una sola ricerca: vista-reds non tiene piu' il suo duplicato", () => {

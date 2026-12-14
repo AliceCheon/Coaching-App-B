@@ -147,7 +147,14 @@ test("192.4 le due pagine dicono su cosa contano: programma, schede, scheda scel
   assert.match(unaSola.textContent, /scheda A \u00b7 Dorsali e braccia/, "con una scheda sola manca il suo nome: " + unaSola.textContent.slice(0, 160));
 });
 
-test("192.5 la Specializzazione usa lo stesso conto a serie intere, senza percentuali", () => {
+/* Passo 99 (14/12/2026) — cambia la FORMA, non il conto. Alice ha chiesto le
+ * tab con la struttura delle foto del mockup, e la foto 15 scrive accanto a
+ * ogni distretto un indice in percentuale: quanto sta sopra o sotto la media
+ * del corpo. Non e' la vecchia «quota sul volume» che il passo 43 aveva
+ * tolto — quella divideva le serie per il totale. Questa e' una posizione, e
+ * si legge uguale a come la legge la foto. Il conto resta quello a serie
+ * intere: qui si controlla che i due numeri vengano da lì e non da altro. */
+test("192.5 la Specializzazione usa lo stesso conto a serie intere; l'indice e' la posizione, non una quota", () => {
   const c = calcolaSpecializzazioneSerie(RIGHE, { quante: 2 });
   assert.equal(c.vuoto, false);
   assert.equal(c.somma, 28, "totale serie: " + c.somma);
@@ -157,10 +164,20 @@ test("192.5 la Specializzazione usa lo stesso conto a serie intere, senza percen
   assert.equal(c.leaders[0].serie, 4, "S1: glutei 4");
   assert.equal(c.leaders[1].serie, 5, "S2: glutei 5");
 
+  /* Due distretti, 6 e 4 serie: media 5, quindi +20% e -20%. */
   const doc = documento();
   const box = doc.getElementById("c");
-  renderSpecializzazione(doc, box, [scheda("A", "Dorsali", [esercizio("a1", "Lat machine", "dorsali", 4)])], { quante: 1, programma: "Prova" });
-  assert.equal(/\d+(,\d+)?%/.test(box.textContent), false, "la pagina stampa ancora percentuali: " + box.textContent.slice(0, 200));
+  renderSpecializzazione(doc, box, [
+    scheda("A", "Dorsali", [esercizio("a1", "Lat machine", "dorsali", 6)]),
+    scheda("B", "Petto", [esercizio("b1", "Panca piana", "pettorali", 4)])
+  ], { quante: 1, programma: "Prova" });
+  const indici = [...box.querySelectorAll(".sg-indice")].map((x) => x.textContent);
+  assert.ok(indici.includes("+20%"), "manca l'indice del distretto sopra la media: " + indici.join(" | "));
+  assert.ok(indici.includes("\u221220%"), "manca l'indice del distretto sotto la media: " + indici.join(" | "));
+  /* nessuna riga dice quanto pesa un distretto sul totale: quella era la
+   * quota tolta dal passo 43, e non deve tornare dalla finestra. */
+  assert.equal(/quota|% del volume|% sul totale/i.test(box.textContent), false,
+    "e' tornata la quota sul volume: " + box.textContent.slice(0, 200));
 });
 
 /* ======================================================================== */
