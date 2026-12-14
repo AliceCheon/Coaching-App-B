@@ -31,6 +31,7 @@ import { muscoliEsercizio, normalizzaNome } from "./muscoli-b.js";
 import { settimaneDellaRiga } from "./volume-b.js";
 import { testoSerie, testoRipetizioni } from "./schede-v2.js";
 import { nomePulito } from "./nome-pulito.js";
+import { fascia as fasciaDiChiave } from "./fasce-volume.js";
 
 export const NON = "non registrato";
 
@@ -372,6 +373,9 @@ export function datiDistretto(opzioni) {
     codice: testo(o.codice),
     haFigura: o.haFigura !== false,
     indice: numero(o.indice),
+    /* La fascia di volume: la stessa della tabella e della figura. Il pannello
+     * ne prende il colore, cosi' clic e figura dicono la stessa cosa. */
+    fascia: o.fascia == null ? null : fasciaDiChiave(o.fascia).chiave,
     media: numero(o.media),
     settimana: numero(o.settimana),
     volume: {
@@ -455,6 +459,10 @@ export function pannelloDistretto(doc, dati, opzioni) {
   const p = n(doc, "section", "dp");
   p.setAttribute("data-pannello", "distretto");
   p.setAttribute("data-distretto", dati.distretto);
+  if (dati.fascia) {
+    p.setAttribute("data-fascia", dati.fascia);
+    p.className = "dp dp-fascia-" + dati.fascia;
+  }
   p.setAttribute("role", "dialog");
   p.setAttribute("aria-modal", "true");
   p.setAttribute("aria-labelledby", "dp-titolo");
@@ -468,6 +476,7 @@ export function pannelloDistretto(doc, dati, opzioni) {
   colonna.appendChild(titolo);
   const sotto = [];
   if (dati.indice != null) sotto.push("indice " + conSegno(dati.indice));
+  if (dati.fascia) sotto.push(fasciaDiChiave(dati.fascia).parola);
   if (dati.volume.registrato) sotto.push(numeroUno(dati.volume.serieTotali) + " serie nel blocco");
   if (!dati.haFigura) sotto.push("senza figura nel disegno");
   if (sotto.length) colonna.appendChild(n(doc, "p", "dp-sotto", sotto.join(" \u00b7 ")));

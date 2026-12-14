@@ -138,19 +138,26 @@ function rigaScheda(doc, opzioni) {
   return p;
 }
 
-function selettoreScheda(doc, codici, scelta, onScegli) {
-  if (!Array.isArray(codici) || codici.length < 2) return null;
-  const box = n(doc, "div", "rv-seg");
+/* PASSO 101 — i tasti delle schede, sempre in vista.
+ *
+ * Prima il selettore spariva quando si sceglieva una scheda (restava solo
+ * «torna ai numeri», che porta al Riepilogo volume) e non c'era piu' modo di
+ * tornare all'insieme: difetto trovato da Alice. Adesso la riga dei tasti c'e'
+ * sempre, «Tutte» e' la vista d'insieme e si accende quando non hai scelto
+ * nulla, e ricliccare la scheda gia' scelta riporta a «Tutte». */
+function tastiScheda(doc, codici, scelta, onScegli) {
+  const box = n(doc, "div", "rv-seg sp-tasti");
   box.setAttribute("role", "group");
-  box.setAttribute("aria-label", "scheda da contare");
+  box.setAttribute("aria-label", "schede: tutte o una");
   box.setAttribute("data-scelta-scheda", "1");
   const voci = [{ chiave: "", testo: "Tutte" }].concat(codici.map((c) => ({ chiave: c, testo: "Scheda " + c })));
   voci.forEach((v) => {
-    const b = n(doc, "button", scelta === v.chiave ? "on" : "", v.testo);
+    const acceso = scelta === v.chiave;
+    const b = n(doc, "button", acceso ? "on" : "", v.testo);
     b.setAttribute("type", "button");
     b.setAttribute("data-scheda", v.chiave || "tutte");
-    if (scelta === v.chiave) b.setAttribute("aria-pressed", "true");
-    b.onclick = () => { if (scelta !== v.chiave) onScegli(v.chiave); };
+    b.setAttribute("aria-pressed", acceso ? "true" : "false");
+    b.onclick = () => onScegli(v.chiave);
     box.appendChild(b);
   });
   return box;
@@ -179,20 +186,16 @@ function vaiAlla(doc, id) {
 
 import { codiceDistretto, NOMI_DISTRETTI } from "./distretti-b.js";
 import { nomePulito } from "./nome-pulito.js";
-import { sagoma, accendi, icona, FORME, SENZA_FORMA } from "./sagoma-corpo.js";
+import { sagoma, accendi, icona, FORME, SENZA_FORMA, formaDi } from "./sagoma-corpo.js";
 /* Passo 100 — il pannello di un distretto vive in un modulo suo: qui si apre
  * soltanto. La stessa sagoma sta nel Riepilogo volume e nello Stress, e il
  * pannello e' scritto per essere chiamato da li' con `datiDistretto`: una
  * copia sola, non tre. */
 import { datiDistretto, apriPannelloDistretto } from "./distretto-pannello.js";
-
-/* Il taglio fra «spinge» e «in linea»: cinque punti di indice. Non e' una
- * soglia della foto — la foto non ne dichiara una — e' la nostra, scritta in
- * chiaro sotto la lista, cosi' il badge non e' un mistero. */
-const SOGLIA = 5;
-/* La scala della barra: -30% .. +30%, come la foto. Oltre, la barra si ferma
- * al bordo e il numero accanto dice il resto. */
-const SCALA = 30;
+/* Passo 101 — le tre fasce di volume (e la soglia che le separa) stanno in un
+ * modulo solo: la tabella, la figura e il pannello leggono gli stessi numeri e
+ * gli stessi colori. */
+import { SOGLIA, SCALA, fasciaDi, bandaDi, testoFascia, FASCE } from "./fasce-volume.js";
 
 function numeroUno(valore) {
   if (valore == null || !Number.isFinite(valore)) return "\u2014";
@@ -207,13 +210,6 @@ function conSegno(valore) {
   const testo = numeroUno(Math.abs(valore));
   if (Math.abs(valore) < 0.05) return "0%";
   return (valore > 0 ? "+" : "\u2212") + testo + "%";
-}
-
-function fasciaDi(indice) {
-  if (indice == null) return "zero";
-  if (indice >= SOGLIA) return "pos";
-  if (indice <= -SOGLIA) return "neg";
-  return "zero";
 }
 
 /* L'indice di ogni distretto, con il codice e la fascia: una funzione sola,
@@ -231,12 +227,6 @@ export function indiciSpecializzazione(classifica) {
       fascia: indice == null ? "zero" : fasciaDi(indice)
     });
   });
-}
-
-function testoFascia(fascia) {
-  if (fascia === "pos") return "spinge";
-  if (fascia === "neg") return "indietro";
-  return "in linea";
 }
 
 /* L'elenco dei distretti che il disegno non sa accendere, a parole. */
@@ -279,11 +269,14 @@ export function renderSpecializzazione(doc, contenitore, schede, opzioni) {
     /* L'indice: di quanto un distretto sta sopra o sotto la media del corpo.
      * E' l'unico numero derivato, ed e' dichiarato sotto la lista. */
     const elenco = indiciSpecializzazione(calcolo.classifica);
+    /* Ogni distretto ha la sua fascia: non ci sono più gruppi spenti. Chi non
+     * ha una forma nel disegno non entra qui — la sua riga resta il modo per
+     * aprirlo, e la nota in fondo dice quali sono. */
     const accesi = Object.create(null);
     elenco.forEach((v) => {
-      const f = fasciaDi(v.indice);
-      if (f === "pos") accesi[v.codice] = "fuoco";
-      else if (f === "neg") accesi[v.codice] = "cand";
+      /* Il nome conta: «Q» e' sia quadricipiti sia adduttori, ma la forma nel
+       * disegno e' una sola — quella del quadricipite. */
+      if (formaDi(v.codice, v.distretto)) accesi[v.codice] = bandaDi(v.indice);
     });
     if (!aperto || !elenco.some((v) => v.distretto === aperto)) aperto = elenco[0].distretto;
 
@@ -295,8 +288,9 @@ export function renderSpecializzazione(doc, contenitore, schede, opzioni) {
       const dati = datiDistretto({
         distretto: voce && voce.distretto ? voce.distretto : "",
         codice: voce && voce.codice ? voce.codice : "",
-        haFigura: !(voce && SENZA_FORMA.indexOf(voce.codice) !== -1),
+        haFigura: Boolean(voce && formaDi(voce.codice, voce.distretto)),
         indice: voce ? voce.indice : null,
+        fascia: voce ? fasciaDi(voce.indice) : null,
         media: media,
         schede: usate,
         conto: calcolo.conto,
@@ -338,8 +332,8 @@ export function renderSpecializzazione(doc, contenitore, schede, opzioni) {
     const chi = n(doc, "span", "", etichetta.testo);
     chi.setAttribute("data-scheda-etichetta", "1");
     dove.appendChild(chi);
+    /* Il conteggio delle serie sta nella riga sotto i tasti: qui non si ripete. */
     dove.appendChild(n(doc, "span", "rv-viso", "\u00b7"));
-    dove.appendChild(n(doc, "span", "", formattaNumero(calcolo.somma) + " serie in tutto"));
     const indietro = n(doc, "button", "rv-link", "\u2190 torna ai numeri");
     indietro.setAttribute("type", "button");
     indietro.setAttribute("data-vai-volume", "1");
@@ -349,8 +343,27 @@ export function renderSpecializzazione(doc, contenitore, schede, opzioni) {
     testa.appendChild(colonna);
 
     const destra = n(doc, "div");
-    const selScheda = selettoreScheda(doc, etichetta.schede, scelta, (k) => { scelta = k; aperto = ""; disegna(); });
-    if (selScheda) destra.appendChild(selScheda);
+
+    /* Passo 101 — i tasti delle schede restano SEMPRE in vista, con «Tutte» in
+     * testa: scegliendo una scheda i tasti non spariscono piu' (difetto
+     * trovato da Alice: restava solo «torna ai numeri»). Riclic sulla scheda
+     * gia' scelta = torna a «Tutte». */
+    const codiciSchede = (Array.isArray(schede) ? schede : [])
+      .map((s) => String((s && s.codice) || "").trim())
+      .filter((c) => c && c !== "—");
+    destra.appendChild(tastiScheda(doc, codiciSchede, scelta, (k) => {
+      scelta = k === scelta ? "" : k;
+      aperto = "";
+      disegna();
+    }));
+    /* La riga sotto i tasti: che cosa si sta contando. Se il filtro cambia i
+     * numeri, si vede qui — programma, scheda (o tutte), quante serie. */
+    const filtro = n(doc, "p", "sp-filtro");
+    filtro.setAttribute("data-filtro-scheda", scelta || "tutte");
+    filtro.textContent = (programma ? "Programma «" + programma + "» · " : "")
+      + (scelta ? "scheda " + scelta : "tutte le schede") + " · "
+      + formattaNumero(calcolo.somma) + " serie";
+    destra.appendChild(filtro);
     /* Il tasto della guida sta nella pagina (lo lega guide-vive.js): qui si
      * sposta accanto al selettore, dove il mockup mette il suo «i». Spostare
      * il nodo non stacca il clic: la legatura e' sull'elemento. */
@@ -372,17 +385,26 @@ export function renderSpecializzazione(doc, contenitore, schede, opzioni) {
     const lista = n(doc, "div", "sg-lista");
     elenco.forEach((voce) => {
       const fascia = voce.indice == null ? "zero" : fasciaDi(voce.indice);
+      const banda = bandaDi(voce.indice);
       const riga = n(doc, "button", "sg-riga" + (voce.distretto === aperto ? " on" : ""));
+      riga.setAttribute("data-banda", banda);
       riga.setAttribute("type", "button");
       riga.setAttribute("data-distretto", voce.distretto);
       riga.setAttribute("data-indice", voce.indice == null ? "" : String(voce.indice));
       riga.setAttribute("aria-pressed", voce.distretto === aperto ? "true" : "false");
 
+      /* Passo 101 — la colonna dell'icona ha una misura sola: il nome parte
+       * sempre dallo stesso pixel, anche quando l'icona manca (li' c'e' un
+       * cerchio vuoto della stessa misura). Prima la colonna si allargava e si
+       * stringeva col disegno, e i nomi uscivano sfalsati. */
       const nome = n(doc, "span", "sg-nome");
-      const ic = icona(doc, voce.codice, fascia === "neg" ? "cand" : "fuoco");
-      if (ic) nome.appendChild(ic);
-      else nome.appendChild(n(doc, "span", "sg-ic vuoto"));
-      nome.appendChild(n(doc, "span", "", voce.distretto));
+      const slot = n(doc, "span", "sg-icona");
+      slot.setAttribute("data-icona", voce.codice || "?");
+      const ic = formaDi(voce.codice, voce.distretto) ? icona(doc, voce.codice, banda) : null;
+      if (ic) slot.appendChild(ic);
+      else slot.appendChild(n(doc, "span", "sg-ic vuoto"));
+      nome.appendChild(slot);
+      nome.appendChild(n(doc, "span", "sg-nomix", nomePulito(voce.distretto)));
       riga.appendChild(nome);
 
       const cella = n(doc, "span", "sg-barraCella");
@@ -425,21 +447,31 @@ export function renderSpecializzazione(doc, contenitore, schede, opzioni) {
     card.appendChild(lista);
 
     const regola = n(doc, "p", "rv-spiega");
+    regola.setAttribute("data-regola-fasce", "1");
     regola.appendChild(doc.createTextNode("L'indice \u00e8 la differenza dalla media del corpo (" + numeroUno(media) + " serie): "));
-    regola.appendChild(n(doc, "b", "", "\u00abspinge\u00bb da +" + SOGLIA + "% in su"));
-    regola.appendChild(doc.createTextNode(", \u00abindietro\u00bb da \u2212" + SOGLIA + "% in gi\u00f9, in mezzo \u00abin linea\u00bb."));
+    regola.appendChild(n(doc, "b", "", "rosa da +" + SOGLIA + "% in su"));
+    regola.appendChild(doc.createTextNode(", "));
+    regola.appendChild(n(doc, "b", "", "giallo da \u2212" + SOGLIA + "% in gi\u00f9"));
+    regola.appendChild(doc.createTextNode(", "));
+    regola.appendChild(n(doc, "b", "", "verde in mezzo"));
+    regola.appendChild(doc.createTextNode(". La figura prende la stessa fascia del numero."));
     card.appendChild(regola);
     sx.appendChild(card);
 
-    /* la nota in fondo, dove il mockup la mette */
-    const nota = n(doc, "div", "mk-nota");
-    nota.appendChild(n(doc, "span", "mk-nota-ic", "i"));
-    const nt = n(doc, "span");
-    nt.appendChild(doc.createTextNode("La figura accende i sette gruppi che il disegno ha. "));
-    nt.appendChild(n(doc, "b", "", senzaFigura()));
-    nt.appendChild(doc.createTextNode(" restano con il numero e senza figura: il disegno non li ha, e accendere il muscolo sbagliato sarebbe peggio."));
-    nota.appendChild(nt);
-    sx.appendChild(nota);
+    /* la nota in fondo, dove il mockup la mette: resta solo per i gruppi che
+     * il disegno non sa dare (passo 101: femorali e addominali sono entrati,
+     * bicipiti e tricipiti no) */
+    if (SENZA_FORMA.length) {
+      const nota = n(doc, "div", "mk-nota");
+      nota.setAttribute("data-nota-senza-figura", "1");
+      nota.appendChild(n(doc, "span", "mk-nota-ic", "i"));
+      const nt = n(doc, "span");
+      nt.appendChild(doc.createTextNode("La figura colora tutti i gruppi che il disegno ha. "));
+      nt.appendChild(n(doc, "b", "", senzaFigura()));
+      nt.appendChild(doc.createTextNode(" restano con il numero e senza colore: nel disegno il deltoide copre tutto il braccio, e un ritaglio del bicipite sarebbe una fascia intorno al braccio, non un muscolo. Si aprono dalla loro riga nell'elenco."));
+      nota.appendChild(nt);
+      sx.appendChild(nota);
+    }
 
     /* Le cose che questa pagina non sa, chiuse in una riga: il mockup non le
      * ha, ma non saperle e non dirlo sarebbe peggio che averle fuori posto. */
@@ -460,8 +492,9 @@ export function renderSpecializzazione(doc, contenitore, schede, opzioni) {
     const dx = n(doc, "aside", "mk-card mk-figura");
     const tela = sagoma(doc, accesi, {
       larghezza: 126,
-      testoFuoco: "Sopra la media",
-      testoCand: "Sotto la media",
+      testoSopra: "Sopra la media",
+      testoLinea: "In linea",
+      testoSotto: "Sotto la media",
       apribile: apriDaFigura
     });
     dx.appendChild(tela);
@@ -493,8 +526,10 @@ export function renderSpecializzazione(doc, contenitore, schede, opzioni) {
 
     const quantiAccesi = Object.keys(accesi).filter((c) => FORME[c]).length;
     dx.appendChild(n(doc, "p", "sg-nota", quantiAccesi
-      ? "Accesi " + quantiAccesi + " gruppi su " + quanti + ": quelli fuori dalla linea del " + SOGLIA + "%."
-      : "Nessun distretto esce dalla linea del " + SOGLIA + "%: la figura resta spenta, perche' non c'e' niente da indicare."));
+      ? "Rosa sopra la media, verde in linea, giallo sotto: " + quantiAccesi + (quantiAccesi === 1 ? " gruppo" : " gruppi")
+        + " su " + quanti + " hanno la loro fascia e si aprono col clic"
+        + (scelta ? " (si conta la scheda " + scelta + ")" : "") + "."
+      : "Nessun distretto ha una forma in questa classifica: la figura resta senza colore, e i numeri stanno nell'elenco."));
 
     mk.appendChild(sx);
     mk.appendChild(dx);

@@ -10,10 +10,13 @@
  * dove metterli: il corpo sotto, i distretti accesi sopra, allo stesso
  * ingrandimento — se l'ingrandimento non e' lo stesso, i muscoli scivolano.
  *
- * La mappa qui sotto non e' il conto: dice solo quale distretto ha una forma
- * nel disegno. Chi non ce l'ha (femorali, tricipiti, addominali, bicipiti,
- * adduttori) resta spento, e la pagina lo dice invece di accendere il muscolo
- * sbagliato.
+ * PASSO 101 — il colore non e' piu' «acceso/spento»: e' la FASCIA di volume
+ * del distretto (sopra la media rosa, in linea verde, sotto giallo). E due
+ * gruppi che prima non avevano una forma — femorali e addominali — adesso ce
+ * l'hanno: lo script li ritaglia dallo stesso disegno (il corpo li aveva, solo
+ * non colorati). Bicipiti e tricipiti restano senza: nel disegno il deltoide
+ * copre tutto il braccio, e un ritaglio sarebbe una fascia intorno al braccio,
+ * non un muscolo. Per loro resta la riga, e la nota lo dice.
  */
 
 /* L'ingombro dei due ritagli e il posto di ogni pezzo, in pixel della foto.
@@ -25,7 +28,8 @@ export const PEZZI = {
     distretti: {
       pettorali: { x: 58, y: 84, larghezza: 76, altezza: 59 },
       spalle: { x: 43, y: 94, larghezza: 111, altezza: 75 },
-      quadricipiti: { x: 53, y: 222, larghezza: 91, altezza: 118 }
+      quadricipiti: { x: 53, y: 222, larghezza: 91, altezza: 118 },
+      addominali: { x: 81, y: 145, larghezza: 36, altezza: 59 }
     }
   },
   retro: {
@@ -34,7 +38,8 @@ export const PEZZI = {
       "centro schiena": { x: 93, y: 77, larghezza: 16, altezza: 111 },
       dorsali: { x: 43, y: 79, larghezza: 114, altezza: 97 },
       glutei: { x: 66, y: 195, larghezza: 68, altezza: 42 },
-      polpacci: { x: 56, y: 308, larghezza: 88, altezza: 101 }
+      polpacci: { x: 56, y: 308, larghezza: 88, altezza: 101 },
+      femorali: { x: 53, y: 231, larghezza: 92, altezza: 70 }
     }
   }
 };
@@ -44,18 +49,38 @@ export const FORME = {
   P: { vista: "fronte", nome: "pettorali" },
   S: { vista: "fronte", nome: "spalle" },
   Q: { vista: "fronte", nome: "quadricipiti" },
+  A: { vista: "fronte", nome: "addominali" },
   D: { vista: "retro", nome: "dorsali" },
   CS: { vista: "retro", nome: "centro schiena" },
   G: { vista: "retro", nome: "glutei" },
-  Z: { vista: "retro", nome: "polpacci" }
+  Z: { vista: "retro", nome: "polpacci" },
+  E: { vista: "retro", nome: "femorali" }
 };
 
 /* I distretti che il disegno non sa accendere. Chi disegna la pagina lo dice
- * a parole: qui c'e' l'elenco, non un muscolo acceso a caso. */
-export const SENZA_FORMA = ["E", "B", "T", "A"];
+ * a parole: qui c'e' l'elenco, non un muscolo acceso a caso.
+ * PASSO 101 — restano bicipiti e tricipiti: la prova e' che il ritaglio del
+ * braccio viene una fascia intorno al braccio, non un muscolo (vedi il riporto
+ * del passo). Femorali e addominali sono usciti dal gruppo. */
+export const SENZA_FORMA = ["B", "T"];
+
+/* Le tre fasce di volume, nell'ordine in cui la pagina le legge. Il nome e'
+ * quello della fascia: e' anche il nome del file del pezzo. */
+export const FASCE_CORPO = ["sopra", "linea", "sotto"];
 
 export function haForma(codice) {
   return Object.prototype.hasOwnProperty.call(FORME, String(codice || "").trim());
+}
+
+/* La forma di un distretto, guardando anche il NOME: il codice «Q» lo portano
+ * due distretti (quadricipiti e adduttori), ma nel disegno c'e' solo il
+ * quadricipite. Senza questo controllo l'adduttore accenderebbe la coscia, cioe'
+ * il muscolo sbagliato: meglio nessuna forma che una forma sbagliata. */
+export function formaDi(codice, nome) {
+  const f = FORME[String(codice == null ? "" : codice).trim()];
+  if (!f) return null;
+  const scritto = String(nome == null ? "" : nome).trim().toLowerCase().replace(/\s+/g, " ");
+  return scritto && scritto === f.nome ? f : null;
 }
 
 export function etichettaVista(vista) {
@@ -149,12 +174,13 @@ export function figura(doc, vista, opzioni) {
 
 /* Il muscolo in piccolo, per la riga dell'elenco: e' lo stesso pezzo della
  * figura, rimpicciolito — l'icona del mockup senza disegnare un'icona nuova. */
-export function icona(doc, codice, stato, larghezza) {
+export function icona(doc, codice, banda, larghezza) {
   const f = FORME[String(codice == null ? "" : codice).trim()];
   if (!f || !doc) return null;
+  const b = FASCE_CORPO.indexOf(banda) === -1 ? "linea" : banda;
   const img = doc.createElement("img");
-  img.className = "sg-ic" + (stato === "cand" ? " cand" : "");
-  img.src = filePezzo(f.vista, f.nome, stato === "cand" ? "cand" : "fuoco");
+  img.className = "sg-ic " + b;
+  img.src = filePezzo(f.vista, f.nome, b);
   img.alt = "";
   img.setAttribute("aria-hidden", "true");
   if (Number(larghezza) > 0) img.style.width = Number(larghezza) + "px";
@@ -162,7 +188,8 @@ export function icona(doc, codice, stato, larghezza) {
 }
 
 /* Le due figure con la legenda: quello che il mockup mette a destra.
- * `accesi` e' { S: "fuoco", G: "cand" } — chi non c'e' resta spento. */
+ * `bande` e' { S: "sopra", G: "sotto" } — chi non c'e' non ha una fascia, e la
+ * sua riga nell'elenco resta il modo per aprirlo. */
 export function sagoma(doc, accesi, opzioni) {
   const o = opzioni && typeof opzioni === "object" ? opzioni : {};
   const larghezza = Number.isFinite(Number(o.larghezza)) && Number(o.larghezza) > 0
@@ -179,15 +206,16 @@ export function sagoma(doc, accesi, opzioni) {
   tela.appendChild(coppia);
 
   const legenda = n(doc, "div", "sg-legenda");
-  const voce = (stato, testo) => {
+  const voce = (banda, testo) => {
     const v = n(doc, "span", "sg-voce");
-    const p = n(doc, "i", "sg-pallino " + stato);
-    v.appendChild(p);
+    v.setAttribute("data-banda", banda);
+    v.appendChild(n(doc, "i", "sg-pallino " + banda));
     v.appendChild(n(doc, "span", "", testo));
     return v;
   };
-  legenda.appendChild(voce("fuoco", o.testoFuoco || "Sopra la media"));
-  legenda.appendChild(voce("cand", o.testoCand || "Sotto la media"));
+  legenda.appendChild(voce("sopra", o.testoSopra || "Sopra la media"));
+  legenda.appendChild(voce("linea", o.testoLinea || "In linea"));
+  legenda.appendChild(voce("sotto", o.testoSotto || "Sotto la media"));
   tela.appendChild(legenda);
 
   const nota = n(doc, "p", "sg-nota");
@@ -211,8 +239,8 @@ export function accendi(tela, accesi) {
     const vista = m.parentNode.parentNode.getAttribute("data-vista");
     const stato = mappa[cod];
     const cliccabile = m.classList.contains("sg-m-clic");
-    if (!stato || (stato !== "fuoco" && stato !== "cand")) {
-      m.classList.remove("on", "fuoco", "cand");
+    if (!stato || FASCE_CORPO.indexOf(stato) === -1) {
+      m.classList.remove("on", "sopra", "linea", "sotto");
       m.removeAttribute("src");
       /* Un muscolo spento non sta nella pagina: non deve stare nemmeno nel
        * giro del Tab (Tab + Invio vale solo dove c'e' qualcosa da aprire). */

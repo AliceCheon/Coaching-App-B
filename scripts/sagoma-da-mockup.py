@@ -26,8 +26,15 @@ from PIL import Image
 SRC = "workspace/barbell-diva/mockup-16/15-specializzazione.png"  # solo documentazione
 FOTO = "mockup-16/15-specializzazione.png"
 USCITA = "comune/sagoma"
-VERDE = (0x7B, 0xE0, 0xA8)   # --verde
-ROSA = (0xFF, 0x4F, 0xA3)    # --pink
+VERDE = (0x7B, 0xE0, 0xA8)   # --verde   · in linea con la media
+ROSA = (0xFF, 0x4F, 0xA3)    # --pink    · sopra la media
+GIALLO = (0xFF, 0xE0, 0x66)  # --giallo  · sotto la media
+
+# I tre stati di un distretto sono le tre fasce di volume (Alice, 14/12:
+# «rosa quelli che hanno più volume, verdi chi sta nel mezzo e giallini chi ne
+# ha di meno»). Il nome dello stato e' quello della fascia, cosi' la pagina non
+# deve tradurre niente.
+STATI = (("sopra", ROSA), ("linea", VERDE), ("sotto", GIALLO))
 
 # Dove sta ogni distretto DENTRO la figura, in coordinate locali al ritaglio.
 # Non sono i confini anatomici: sono il taglio fra due muscoli che nella foto
@@ -44,6 +51,25 @@ DISTRETTI = {
         "dorsali":        [(30, 64, 95, 192), (107, 64, 165, 192)],
         "glutei":         [(60, 188, 96, 238), (98, 188, 134, 238)],
         "polpacci":       [(50, 300, 83, 415), (111, 300, 144, 415)],
+    },
+}
+
+# PASSO 101 — i distretti che nella foto NON erano rosa: il corpo li ha
+# disegnati (sono muscoli come gli altri), ma senza colore addosso. Per loro non
+# c'e' un rosa da ritagliare: c'e' la forma anatomica, e si prende quella,
+# dentro il corpo e fuori dai pezzi gia' colorati. Femorali e addominali
+# vengono bene; bicipiti e tricipiti no — nel disegno il deltoide copre tutto
+# il braccio, e un ritaglio del bicipite resterebbe una fascia intorno al
+# braccio: non e' credibile, quindi non si accende (resta la riga).
+POLIGONI = {
+    "fronte": {
+        "addominali": [((80, 146), (96, 144), (116, 146), (115, 178), (113, 198), (106, 216), (91, 216), (83, 198), (81, 178))],
+    },
+    "retro": {
+        "femorali": [
+            ((52, 234), (94, 230), (93, 278), (85, 300), (58, 298), (50, 268)),
+            ((103, 230), (145, 234), (147, 268), (139, 298), (112, 300), (104, 278)),
+        ],
     },
 }
 
@@ -77,6 +103,40 @@ def ritagli(a):
         "fronte": (x0 - 4, y0 - 4, x0 + w0 + 4, y0 + h0 + 6),
         "retro": (x1 - 4, y1 - 4, x1 + w1 + 4, y1 + h1 + 6),
     }
+
+
+def corpoPieno(sub):
+    """Il corpo senza i buchi delle pieghe: le linee scure fra un muscolo e
+    l'altro non devono tagliare a meta' un distretto che si ritaglia."""
+    bg = np.array([13, 16, 29], dtype=np.int16)
+    m = (np.abs(sub.astype(np.int16) - bg).max(axis=2) > 18).astype(np.uint8) * 255
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    h, w = m.shape
+    ff = m.copy()
+    maschera = np.zeros((h + 2, w + 2), np.uint8)
+    cv2.floodFill(ff, maschera, (0, 0), 255)
+    return cv2.bitwise_or(m, cv2.bitwise_not(ff))
+
+
+def mascheraPoligoni(sub, rosaMask, poligoni, pieghe=False):
+    """Il pezzo di un distretto senza rosa: dentro il poligono, dentro il corpo,
+    fuori dai pezzi gia' colorati. `pieghe` decide se la linea scura fra due
+    muscoli resta fuori dal colore: per gli addominali si' (i blocchi sono
+    blocchi anche nel disegno), per i femorali no — li' la piega taglierebbe la
+    coscia in schegge che non vogliono dire niente."""
+    corpo = corpoPieno(sub)
+    sel = np.zeros(sub.shape[:2], np.uint8)
+    for punti in poligoni:
+        cv2.fillPoly(sel, [np.array(punti, np.int32)], 1)
+    fuoriRosa = cv2.dilate(rosaMask, np.ones((3, 3), np.uint8))
+    m = (((sel > 0) & (corpo > 0) & (fuoriRosa == 0))).astype(np.uint8) * 255
+    if pieghe:
+        tono = cv2.cvtColor(sub.astype(np.uint8), cv2.COLOR_RGB2GRAY)
+        piega = (tono < 34).astype(np.uint8) * 255
+        m = cv2.bitwise_and(m, cv2.bitwise_not(piega))
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    m = cv2.erode(m, np.ones((2, 2), np.uint8))
+    return m
 
 
 def rosa(sub):
@@ -198,15 +258,20 @@ def main():
             "%s/%s-corpo.png" % (USCITA, vista), optimize=True)
         indice[vista] = {"larghezza": int(sub.shape[1]), "altezza": int(sub.shape[0]), "distretti": {}}
         preso = np.zeros_like(m)
-        for nome, riquadri in DISTRETTI[vista].items():
-            sel = np.zeros_like(m)
-            for (rx0, ry0, rx1, ry1) in riquadri:
-                sel[ry0:ry1, rx0:rx1] = 255
-            # un pixel appartiene a un distretto solo: il primo che lo prende
-            pezzo = cv2.bitwise_and(m, cv2.bitwise_and(sel, cv2.bitwise_not(preso)))
-            preso = cv2.bitwise_or(preso, pezzo)
+        dipinti = dict(DISTRETTI.get(vista, {}))
+        ritagliati = dict(POLIGONI.get(vista, {}))
+        for nome in list(dipinti) + list(ritagliati):
+            if nome in ritagliati:
+                pezzo = mascheraPoligoni(sub, m, ritagliati[nome], nome == "addominali")
+            else:
+                sel = np.zeros_like(m)
+                for (rx0, ry0, rx1, ry1) in dipinti[nome]:
+                    sel[ry0:ry1, rx0:rx1] = 255
+                # un pixel appartiene a un distretto solo: il primo che lo prende
+                pezzo = cv2.bitwise_and(m, cv2.bitwise_and(sel, cv2.bitwise_not(preso)))
+                preso = cv2.bitwise_or(preso, pezzo)
             # una scheggia di 3 pixel accanto al muscolo vicino si vede come una
-            # riga rosa che non vuol dire niente: via tutto cio' che e' piccolo
+            # riga colorata che non vuol dire niente: via tutto cio' che e' piccolo
             n2, l2, s2, _ = cv2.connectedComponentsWithStats(pezzo, connectivity=8)
             solo = np.zeros_like(pezzo)
             for i in range(1, n2):
@@ -214,10 +279,10 @@ def main():
                     solo[l2 == i] = 255
             pezzo = solo
             if not pezzo.any():
-                raise SystemExit("%s/%s: nessun pixel rosa nel riquadro" % (vista, nome))
+                raise SystemExit("%s/%s: nessun pixel nel ritaglio" % (vista, nome))
             base = nome.replace(" ", "-")
             bx, by, bw, bh = cv2.boundingRect(pezzo)
-            for stato, colore in (("fuoco", ROSA), ("cand", VERDE)):
+            for stato, colore in STATI:
                 img = Image.fromarray(con_alfa(tinta(sub, pezzo, colore), pezzo), "RGBA")
                 img = img.crop((bx, by, bx + bw, by + bh)).quantize(
                     colors=128, method=Image.FASTOCTREE, dither=Image.NONE)

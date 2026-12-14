@@ -189,7 +189,7 @@ html body #pag-dashboard .ck-dove b,html body #pag-dashboard .ck-dove span,html 
 <style>
 :root{
   /* solo ciò che NON dipende dal tema: accenti e font */
-  --pink:#FF4FA3; --purple:#A855F7; --lav:#C9A7FF;
+  --pink:#FF4FA3; --purple:#A855F7; --lav:#C9A7FF; --giallo:var(--core);
   --verde:#7BE0A8; --core:#FFE066;
   --ff:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -4039,14 +4039,20 @@ body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-them
 .sg-legenda{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
 .sg-voce{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:700;color:var(--muto)}
 .sg-pallino{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
-.sg-pallino.fuoco{background:var(--pink)}
-.sg-pallino.cand{background:var(--verde)}
+.sg-pallino.sopra{background:var(--pink)}
+.sg-pallino.linea{background:var(--verde)}
+.sg-pallino.sotto{background:var(--giallo)}
 .sg-nota{font-size:10.5px;line-height:1.55;color:var(--muto);text-align:center;max-width:340px}
 .sg-dett{font-size:11px;line-height:1.5;color:var(--muto);text-align:center;min-height:16px;max-width:340px}
 .sg-dett b{color:var(--testo);font-weight:800}
 .sg-ic{height:26px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35))}
-.sg-ic.cand{height:24px}
-.sg-ic.vuoto{width:22px;height:22px;border-radius:50%;border:1px dashed var(--linea);display:inline-block;flex:none;opacity:.7}
+.sg-ic.sopra{height:26px}
+.sg-ic.linea{height:24px}
+.sg-ic.sotto{height:24px}
+/* Passo 101 — la colonna dell'icona ha UNA misura: il nome parte sempre dallo
+ * stesso pixel, anche dove l'icona manca (li' c'e' un cerchio vuoto uguale). */
+.sg-icona{width:30px;height:30px;flex:none;display:grid;place-items:center}
+.sg-ic.vuoto{width:26px;height:26px;border-radius:50%;border:1px dashed var(--linea);display:block;flex:none;opacity:.7}
 
 /* la pagina a due colonne del mockup: elenco a sinistra, figura a destra */
 .mk{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
@@ -4070,12 +4076,12 @@ body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-them
 .sg-riga:hover{background:var(--surface2)}
 .sg-riga.on{border-color:var(--linea);background:var(--surface2)}
 .sg-nome{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:800;min-width:0}
-.sg-nome span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-nomix{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .sg-barraCella{display:block;min-width:0}
 .sg-barra{display:block;position:relative;height:11px;border-radius:6px;background:rgba(201,167,255,.14);box-shadow:inset 0 0 0 1px rgba(201,167,255,.10)}
 .sg-barra i{position:absolute;top:0;bottom:0;border-radius:6px;min-width:2px}
 .sg-barra i.pos{background:var(--pink)}
-.sg-barra i.neg{background:var(--verde)}
+.sg-barra i.neg{background:var(--giallo)}
 .sg-barra b{position:absolute;top:-3px;bottom:-3px;left:50%;width:1px;background:var(--linea);display:block}
 .sg-asse{display:flex;justify-content:space-between;margin-top:3px;font-family:var(--mono);font-size:7.5px;color:var(--fioco);font-weight:600;letter-spacing:.02em}
 .sg-indice{font-family:var(--mono);font-size:12.5px;font-weight:800;text-align:right;white-space:nowrap}
@@ -4084,9 +4090,11 @@ body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-them
 .sg-indice.zero{color:var(--muto)}
 .sg-badge{justify-self:end;font-size:9px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;padding:4px 9px;border-radius:999px;border:1px solid;white-space:nowrap}
 .sg-badge.pos{color:var(--pink);border-color:rgba(255,79,163,.5);background:rgba(255,79,163,.10)}
-.sg-badge.neg{color:var(--verde);border-color:rgba(123,224,168,.5);background:rgba(123,224,168,.10)}
-.sg-badge.zero{color:var(--muto);border-color:var(--linea);background:none}
-@media(max-width:720px){.sg-riga{grid-template-columns:112px minmax(0,1fr) 48px;row-gap:2px}.sg-badge{display:none}.sg-asse{display:none}}
+.sg-badge.neg{color:var(--giallo);border-color:rgba(255,224,102,.5);background:rgba(255,224,102,.10)}
+.sg-badge.zero{color:var(--verde);border-color:rgba(123,224,168,.5);background:rgba(123,224,168,.10)}
+.sp-tasti{flex-wrap:wrap}
+.sp-filtro{margin:6px 0 0;font-size:10.5px;line-height:1.5;color:var(--muto);text-align:right}
+@media(max-width:720px){.sg-riga{grid-template-columns:112px minmax(0,1fr) 48px;row-gap:2px}.sg-badge{display:none}.sg-asse{display:none}.sp-filtro{text-align:left}}
 
 /* ---------- passo 100 · il pannello di un distretto ----------
  * Il muscolo acceso si clicca (mouse, dito, Tab + Invio) e apre i suoi numeri:
@@ -4137,6 +4145,14 @@ body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-them
 .dp-nota{margin:0;font-size:10.5px;line-height:1.55;color:var(--muto)}
 .dp-vuoto{margin:0;font-size:11.5px;line-height:1.55;color:var(--muto)}
 .dp-piede{margin:0;font-size:9.5px;color:var(--fioco)}
+/* Passo 101 — il pannello prende il colore della fascia: clic e figura
+ * dicono la stessa cosa. */
+.dp-fascia-pos{border-color:rgba(255,79,163,.55)}
+.dp-fascia-pos .dp-testa h3{color:var(--pink)}
+.dp-fascia-zero{border-color:rgba(123,224,168,.55)}
+.dp-fascia-zero .dp-testa h3{color:var(--verde)}
+.dp-fascia-neg{border-color:rgba(255,224,102,.55)}
+.dp-fascia-neg .dp-testa h3{color:var(--giallo)}
 @media(max-width:560px){.dp-velo{padding:0}.dp{border-radius:0;width:100%;min-height:100vh;max-height:none}.dp-tessere{grid-template-columns:1fr 1fr}}
 </style><script>(function(){
   var EX = window.__CVX || {};
@@ -11896,7 +11912,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b1.83-passo100-muscoli-cliccabili"></script>
+<script src="../app-config-b.js?v=b1.84-passo101-fasce-volume"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -12199,14 +12215,14 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b1.83-passo100-muscoli-cliccabili"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b1.83-passo100-muscoli-cliccabili"></script>
-<script type="module" src="./app-v31.js?v=b1.83-passo100-muscoli-cliccabili"></script>
-<script type="module" src="./diva-pc.js?v=b1.83-passo100-muscoli-cliccabili"></script>
-<script type="module" src="./importa-storico-a.js?v=b1.83-passo100-muscoli-cliccabili"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b1.83-passo100-muscoli-cliccabili"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b1.83-passo100-muscoli-cliccabili"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b1.83-passo100-muscoli-cliccabili"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b1.84-passo101-fasce-volume"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b1.84-passo101-fasce-volume"></script>
+<script type="module" src="./app-v31.js?v=b1.84-passo101-fasce-volume"></script>
+<script type="module" src="./diva-pc.js?v=b1.84-passo101-fasce-volume"></script>
+<script type="module" src="./importa-storico-a.js?v=b1.84-passo101-fasce-volume"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b1.84-passo101-fasce-volume"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b1.84-passo101-fasce-volume"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b1.84-passo101-fasce-volume"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i

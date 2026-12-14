@@ -25,7 +25,7 @@ import { dirname, join } from "node:path";
 import { JSDOM } from "jsdom";
 
 import {
-  PEZZI, FORME, SENZA_FORMA, haForma, sagoma, figura, accendi, icona, distrettiConForma
+  PEZZI, FORME, SENZA_FORMA, FASCE_CORPO, haForma, sagoma, figura, accendi, icona, distrettiConForma
 } from "../comune/sagoma-corpo.js";
 import { indiciSpecializzazione } from "../comune/vista-specializzazione.js";
 
@@ -59,7 +59,7 @@ function IDVISTE() {
   return { fronte: 1, retro: 1 };
 }
 
-/* 239.2 — il corpo e ogni muscolo esistono come file. */
+/* 239.2 — il corpo e ogni muscolo esistono come file, nelle tre fasce. */
 test("239.2 ogni pezzo della figura esiste in comune/sagoma", () => {
   Object.keys(PEZZI).forEach((vista) => {
     assert.ok(existsSync(join(radice, "comune", "sagoma", vista + "-corpo.png")),
@@ -67,20 +67,24 @@ test("239.2 ogni pezzo della figura esiste in comune/sagoma", () => {
   });
   Object.keys(FORME).forEach((codice) => {
     const f = FORME[codice];
-    ["fuoco", "cand"].forEach((stato) => {
+    FASCE_CORPO.forEach((stato) => {
       const file = join(radice, "comune", "sagoma", f.vista + "-" + f.nome.replace(/ /g, "-") + "-" + stato + ".png");
       assert.ok(existsSync(file), "manca " + file);
     });
   });
 });
 
-/* 239.3 — chi ha una forma e chi no: la lista non e' un caso. */
+/* 239.3 — chi ha una forma e chi no: la lista non e' un caso.
+ * PASSO 101: femorali e addominali sono entrati (lo script li ritaglia dallo
+ * stesso disegno); restano fuori bicipiti e tricipiti, perche' nel disegno il
+ * deltoide copre tutto il braccio. */
 test("239.3 la mappa dice quali distretti la figura sa accendere", () => {
-  assert.deepEqual(distrettiConForma().sort(), ["CS", "D", "G", "P", "Q", "S", "Z"]);
+  assert.deepEqual(distrettiConForma().sort(), ["A", "CS", "D", "E", "G", "P", "Q", "S", "Z"]);
   assert.equal(haForma("S"), true);
-  assert.equal(haForma("E"), false, "i femorali non hanno forma nel disegno");
+  assert.equal(haForma("E"), true, "i femorali adesso hanno la loro forma");
+  assert.equal(haForma("A"), true, "gli addominali adesso hanno la loro forma");
   assert.equal(haForma(""), false);
-  assert.deepEqual(SENZA_FORMA.slice().sort(), ["A", "B", "E", "T"]);
+  assert.deepEqual(SENZA_FORMA.slice().sort(), ["B", "T"]);
   /* nessun distretto puo' stare in tutte e due le liste */
   SENZA_FORMA.forEach((c) => assert.equal(haForma(c), false, c + " e' in tutte e due le liste"));
 });
@@ -88,29 +92,31 @@ test("239.3 la mappa dice quali distretti la figura sa accendere", () => {
 /* 239.4 — accendere un distretto mette la sua immagine, spegnerlo la toglie. */
 test("239.4 accendere e spegnere un muscolo tocca solo quel muscolo", () => {
   const doc = documento();
-  const tela = sagoma(doc, { S: "fuoco", G: "cand" }, { larghezza: 120 });
+  const tela = sagoma(doc, { S: "sopra", G: "linea" }, { larghezza: 120 });
   doc.body.appendChild(tela);
   const per = (cod) => tela.querySelector('.sg-m[data-cod="' + cod + '"]');
-  assert.match(per("S").getAttribute("src"), /fronte-spalle-fuoco\.png$/);
+  assert.match(per("S").getAttribute("src"), /fronte-spalle-sopra\.png$/);
   assert.ok(per("S").classList.contains("on"));
-  assert.match(per("G").getAttribute("src"), /retro-glutei-cand\.png$/);
+  assert.match(per("G").getAttribute("src"), /retro-glutei-linea\.png$/);
   assert.ok(per("G").classList.contains("on"));
   assert.equal(per("P").getAttribute("src"), null, "un distretto non acceso non porta un'immagine");
   assert.equal(per("P").classList.contains("on"), false);
 
-  accendi(tela, { P: "fuoco" });
+  accendi(tela, { P: "sotto" });
   assert.equal(per("S").getAttribute("src"), null, "S doveva spegnersi");
-  assert.match(per("P").getAttribute("src"), /fronte-pettorali-fuoco\.png$/);
+  assert.match(per("P").getAttribute("src"), /fronte-pettorali-sotto\.png$/);
 });
 
-/* 239.5 — un distretto senza forma non produce una figura: resta vuoto. */
+/* 239.5 — un distretto senza forma non produce una figura: resta vuoto, e il
+ * suo colore non va a finire sul muscolo sbagliato. */
 test("239.5 i distretti senza forma non accendono niente", () => {
   const doc = documento();
-  const tela = sagoma(doc, { E: "fuoco", B: "cand", T: "fuoco", A: "cand" }, {});
+  const tela = sagoma(doc, { B: "sopra", T: "sotto", E: "linea", A: "sopra" }, {});
   doc.body.appendChild(tela);
-  assert.equal(tela.querySelectorAll(".sg-m.on").length, 0);
-  assert.equal(icona(doc, "E", "fuoco"), null);
-  assert.ok(icona(doc, "P", "cand"));
+  const accesi = Array.from(tela.querySelectorAll(".sg-m.on")).map((m) => m.getAttribute("data-cod")).sort();
+  assert.deepEqual(accesi, ["A", "E"], "accesi: " + accesi.join(", "));
+  assert.equal(icona(doc, "B", "sopra"), null, "i bicipiti non hanno un'icona");
+  assert.ok(icona(doc, "P", "linea"));
 });
 
 /* 239.6 — la figura ha due viste, ognuna con la sua etichetta. */
@@ -154,10 +160,14 @@ test("239.8 la soglia e' 5 punti e la barra si ferma a 30", () => {
   const larghezza = (i) => Math.min(Math.abs(i), 30) / 30 * 50;
   assert.equal(larghezza(righe[0].indice), 50, "oltre +30% la barra resta al bordo");
   assert.equal(larghezza(righe[2].indice), 50);
-  /* la soglia sta nella vista come parola: 5 punti, scala 30 */
+  /* PASSO 101 — la soglia e la scala stanno in un modulo solo (fasce-volume),
+   * e la pagina le legge da li': piu' copie sarebbero piu' soglie. */
+  const fasce = readFileSync(join(radice, "comune", "fasce-volume.js"), "utf8");
+  assert.match(fasce, /export const SOGLIA = 5/, "la soglia dei badge non e' piu' 5");
+  assert.match(fasce, /export const SCALA = 30/, "la scala della barra non e' piu' 30");
   const vista = readFileSync(join(radice, "comune", "vista-specializzazione.js"), "utf8");
-  assert.match(vista, /const SOGLIA = 5/, "la soglia dei badge non e' piu' 5");
-  assert.match(vista, /const SCALA = 30/, "la scala della barra non e' piu' 30");
+  assert.match(vista, /from "\.\/fasce-volume\.js"/, "la pagina non legge le fasce dal modulo");
+  assert.equal(/const SOGLIA =/.test(vista), false, "la soglia e' scritta due volte");
 });
 
 /* 239.9 — senza serie non si inventa un indice. */
@@ -173,6 +183,7 @@ test("239.10 i muscoli si tingono con i nostri token", () => {
   const script = readFileSync(join(radice, "scripts", "sagoma-da-mockup.py"), "utf8");
   assert.match(script, /ROSA = \(0xFF, 0x4F, 0xA3\)/, "il rosa della figura non e' --pink");
   assert.match(script, /VERDE = \(0x7B, 0xE0, 0xA8\)/, "il verde della figura non e' --verde");
+  assert.match(script, /GIALLO = \(0xFF, 0xE0, 0x66\)/, "il giallo della figura non e' --giallo");
   /* e il CSS nuovo non introduce colori in chiaro: solo rgba dei token */
   const inizio = pagina.indexOf("passo 99 · sagome del corpo");
   assert.ok(inizio > 0, "manca il blocco di stile del passo 99");

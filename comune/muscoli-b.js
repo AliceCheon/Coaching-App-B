@@ -160,19 +160,27 @@ export function muscoliEsercizio(nome, distrettoNoto, eserciziZonaB) {
     const primari = voce.primari.slice();
     const noto = distrettoDaParola(distrettoNoto) || "";
     if (!primari.length && noto) primari.push(noto);
-    return { primari, secondari: voce.secondari.slice(), fonte: voce.fonte, come: mappa.come, catalogo: mappa.chiave };
+    return conRegolaAccosciata(nome, primari, voce.secondari.slice(), voce.fonte, mappa.come, mappa.chiave);
   }
   const catalogo = risolviEsercizio(nome, { voci: catalogoBase(), distretto: distrettoNoto, eserciziZonaB });
   if (catalogo.distretto) {
-    return {
-      primari: [catalogo.distretto],
-      secondari: [],
-      fonte: catalogo.fonte === "catalogo esercizi" ? "catalogo esercizi" : catalogo.fonte,
-      come: catalogo.come,
-      catalogo: catalogo.chiave || null
-    };
+    return conRegolaAccosciata(nome, [catalogo.distretto], [],
+      catalogo.fonte === "catalogo esercizi" ? "catalogo esercizi" : catalogo.fonte,
+      catalogo.come, catalogo.chiave || null);
   }
   return null;
+}
+
+/* PASSO 101 — la regola dell'accosciata vale per OGNI esercizio riconosciuto
+ * come accosciata, non solo per i nomi che stanno nella mappa: «Split squat»
+ * arriva dal catalogo come quadricipiti, e senza questa riga i glutei non lo
+ * vedevano mai (difetto trovato da Alice, 14/12). La regola e' una, sta in
+ * `regolaAccosciata`, e qui si applica in un punto solo — mappa o catalogo che
+ * sia. Non si applica due volte: la regola e' idempotente (rifarla lascia
+ * primari e secondari com'erano). */
+function conRegolaAccosciata(nome, primari, secondari, fonte, come, catalogo) {
+  const finale = regolaAccosciata(nome, primari, secondari);
+  return { primari: finale.primari, secondari: finale.secondari, fonte, come, catalogo };
 }
 
 export function inMappa(nome) {

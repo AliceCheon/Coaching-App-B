@@ -23,6 +23,13 @@
     "y": 222,
     "larghezza": 91,
     "altezza": 118
+   },
+   "addominali": {
+    "pixel": 1245,
+    "x": 81,
+    "y": 145,
+    "larghezza": 36,
+    "altezza": 59
    }
   }
  },
@@ -57,6 +64,13 @@
     "y": 308,
     "larghezza": 88,
     "altezza": 101
+   },
+   "femorali": {
+    "pixel": 4883,
+    "x": 53,
+    "y": 231,
+    "larghezza": 92,
+    "altezza": 70
    }
   }
  }

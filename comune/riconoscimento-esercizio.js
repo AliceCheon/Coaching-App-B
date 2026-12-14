@@ -172,6 +172,43 @@ function uniche(voci) {
   return out;
 }
 
+/* Le parole che accompagnano un esercizio senza cambiarlo: l'attrezzo, il
+ * posto, il modo. Se il nome contiene un esercizio di catalogo piu' solo
+ * queste, l'esercizio e' quello (Alice, 14/12: «split squat manubri»). */
+export const PAROLE_ACCESSORIE = Object.freeze([
+  "manubri", "manubrio", "bilanciere", "bilancieri", "bilancere", "elastico",
+  "cavo", "cavi", "macchina", "macchinario", "machine", "kettlebell", "disco",
+  "seduto", "seduta", "in piedi", "corpo libero", "panca", "inclinata", "piana",
+  "singolo", "singola", "doppio", "doppia", "unilaterale", "alternato",
+  "con", "senza", "a", "al", "alla", "ai", "di", "da", "in", "su", "per",
+  "focus", "triset", "superserie", "lento", "controllato", "esplosivo"
+]);
+
+/* La chiave piu' lunga contenuta nel nome, se le parole in piu' sono tutte
+ * accessorie. Altrimenti null: si resta ambigui, come prima. */
+function piuSpecifico(n, candidate) {
+  const parole = n.split(" ").filter(Boolean);
+  const qualificate = [];
+  candidate.forEach((v) => {
+    const k = normalizzaNome(v.nome);
+    const chiave = k.split(" ").filter(Boolean);
+    if (!chiave.length) return;
+    /* la chiave deve stare dentro il nome come sequenza, non come lettere sparse */
+    const resto = [];
+    let i = 0;
+    while (i < parole.length) {
+      if (parole.slice(i, i + chiave.length).join(" ") === k) { i += chiave.length; continue; }
+      resto.push(parole[i]);
+      i += 1;
+    }
+    if (!resto.length) return;
+    const tuttaAccessoria = resto.every((p) => PAROLE_ACCESSORIE.indexOf(p) !== -1);
+    if (tuttaAccessoria) qualificate.push({ voce: v, lunghezza: k.length });
+  });
+  if (qualificate.length !== 1) return null;
+  return qualificate[0].voce;
+}
+
 function niente(come, candidati) {
   return { nome: null, chiave: null, distretto: "", come: come || null, candidati: candidati || [] };
 }
@@ -213,7 +250,18 @@ export function risolviInElenco(nome, voci) {
   if (unicheDentro.length === 1) {
     return { nome: unicheDentro[0].nome, chiave: unicheDentro[0].nome, distretto: unicheDentro[0].distretto, come: "contiene", candidati: [unicheDentro[0].nome] };
   }
-  if (unicheDentro.length > 1) return niente("ambiguo", unicheDentro.map((v) => v.nome));
+  /* PASSO 101 — due chiavi dentro il nome non sono per forza un'ambiguita':
+   * «Split squat manubri» contiene «split squat» e «squat», ma la piu' lunga
+   * e' quella giusta e le parole in piu' sono solo l'attrezzo. Vale solo per
+   * le parole accessorie: «Trazioni neutre supine» contiene due nomi veri e
+   * resta ambiguo (li' «supine» cambia l'esercizio, non e' un manubrio). */
+  if (unicheDentro.length > 1) {
+    const scelta = piuSpecifico(n, unicheDentro);
+    if (scelta) {
+      return { nome: scelta.nome, chiave: scelta.nome, distretto: scelta.distretto, come: "contiene", candidati: [scelta.nome] };
+    }
+    return niente("ambiguo", unicheDentro.map((v) => v.nome));
+  }
 
   /* 4. il nome scritto è contenuto in UNA chiave sola */
   if (n.length >= 3) {

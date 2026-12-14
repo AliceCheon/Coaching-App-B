@@ -61,7 +61,8 @@ const SCHEDE = [
   { codice: "B", nome: "Gambe", esercizi: [
     esercizio("b1", "Squat", "quadricipiti", 4, "8-10"),
     esercizio("b2", "Stacco_rumeno", "femorali", 3, "10"),
-    esercizio("b3", "Leg_curl", "femorali", 3, "12")
+    esercizio("b3", "Leg_curl", "femorali", 3, "12"),
+    esercizio("b4", "Curl_manubri", "bicipiti", 3, "12")
   ] }
 ];
 
@@ -129,17 +130,20 @@ test("241.1 clic su un muscolo della figura apre il pannello giusto, con i suoi 
 /* 241.2 — una riga senza figura apre lo stesso pannello, e lo dice. */
 test("241.2 una riga senza figura apre lo stesso pannello e dichiara che la figura non c'è", () => {
   const { doc, box } = paginaFinta();
-  const femorali = riga(box, "Femorali");
-  assert.ok(femorali, "manca la riga dei femorali");
-  assert.equal(pezzo(doc, "E"), null, "i femorali non devono avere un pezzo nella figura");
+  /* Passo 101 — femorali e addominali hanno ora la loro forma; senza figura
+   * restano bicipiti e tricipiti. */
+  const bicipiti = riga(box, "Bicipiti");
+  assert.ok(bicipiti, "manca la riga dei bicipiti");
+  assert.equal(pezzo(doc, "B"), null, "i bicipiti non devono avere un pezzo nella figura");
+  assert.ok(pezzo(doc, "E"), "i femorali adesso hanno la loro forma");
 
-  femorali.onclick();
+  bicipiti.onclick();
   const p = pannello(doc);
   assert.ok(p, "la riga senza figura non ha aperto il pannello");
-  assert.equal(p.getAttribute("data-distretto"), "Femorali", "pannello sbagliato: " + p.getAttribute("data-distretto"));
+  assert.equal(p.getAttribute("data-distretto"), "Bicipiti", "pannello sbagliato: " + p.getAttribute("data-distretto"));
   assert.match(p.textContent, /senza figura nel disegno/i, "il pannello non dice che il distretto non ha una figura");
   const nomi = Array.from(p.querySelectorAll('[data-ruolo="diretto"]')).map((x) => x.getAttribute("data-esercizio"));
-  assert.deepEqual(nomi.sort(), ["Leg_curl", "Stacco_rumeno"], "esercizi dei femorali: " + nomi.join(", "));
+  assert.deepEqual(nomi.sort(), ["Curl_manubri"], "esercizi dei bicipiti: " + nomi.join(", "));
 });
 
 /* 241.3 — da tastiera: Tab arriva al muscolo, Invio lo apre, Esc chiude e il
