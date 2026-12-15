@@ -53,6 +53,7 @@ import { pianoCopiaProgramma, scriviProgrammaCopiato } from "../comune/salva-com
 import { seduteLogbook } from "../comune/logbook.js";
 import { avviaSeduteTelefono, conTelefono, pittaPillole as pilloleTelefono, ripetiConTelefono } from "./sedute-telefono-pc.js";
 import { renderCurvaForza } from "../comune/vista-curva-forza.js";
+import { risolutoreDistretti } from "../comune/curve-forza-dati.js";
 import { collegaMonitorPeso } from "../comune/vista-monitor-peso.js";
 import { montaEditorCatalogo, pubblicaCatalogo, leggiEserciziCustom, documentoConEsercizi } from "../comune/esercizi-custom-b.js";
 import { contaUsi } from "../comune/doppioni-b.js";
@@ -1458,6 +1459,7 @@ export async function avvia(doc, win) {
           if (ovSed2 && win.BD_LB.chips) ovSed2.innerHTML = win.BD_LB.chips();
           pilloleTelefono(doc, conTel.sedute);
           if (typeof win.BD_RIDISEGNA_CURVE === "function") win.BD_RIDISEGNA_CURVE(conTel.sedute);
+          if (typeof win.BD_RIDISEGNA_VOLUME === "function") win.BD_RIDISEGNA_VOLUME(conTel.sedute);
         }
       });
     }
@@ -1522,12 +1524,29 @@ export async function avvia(doc, win) {
     /* B.14f: il volume è solo quello programmato (le schede).
      * Passo 43 — le due pagine dicono SU COSA contano: il nome del programma
      * arriva qui, e la scheda la sceglie il selettore (o resta «tutte»). */
-    renderVolume(doc, doc.querySelector("#rv-vivo"), rp.schede, {
+    /* Passo 104 — il Riepilogo volume nella forma della foto: le sedute del
+     * registro e i chili dei gruppi si leggono dal Logbook (le stesse sedute
+     * di qui sopra, telefono compreso: nessuna lettura nuova), le serie a
+     * settimana restano quelle delle schede. Il distretto di un nome lo
+     * risolve la stessa funzione delle Curve di forza (catalogo vivo, poi le
+     * categorie a mano, poi la mappa di B): un nome spostato nel Database
+     * conta dove Alice l'ha messo. */
+    const disegnaVolume = (seduteVolume) => renderVolume(doc, doc.querySelector("#rv-vivo"), rp.schede, {
       quante: 8,
       programma: rp.profilo && rp.profilo.presente ? nomePulito(rp.profilo.nome) : "",
       /* Passo 44 — la settimana che sta facendo: la stessa della Dashboard. */
-      settimanaCorrente: settimanaBlocco && settimanaBlocco.numero ? settimanaBlocco.numero : null
+      settimanaCorrente: settimanaBlocco && settimanaBlocco.numero ? settimanaBlocco.numero : null,
+      sedute: seduteVolume,
+      distrettoDi: risolutoreDistretti({
+        catalogo: win.BD_CATALOGO || null,
+        categorie: win.BD_CATEGORIE || null,
+        alias: win.BD_ALIAS || null
+      })
     });
+    disegnaVolume(lb.sedute);
+    /* Passo 104 — quando arrivano le sedute del telefono il registro si rifà,
+     * come fanno le Curve: le sedute del telefono sono sedute vere. */
+    win.BD_RIDISEGNA_VOLUME = disegnaVolume;
     /* Passo 94 — la ciambella del Quadro atleta sullo stesso conteggio del
      * Riepilogo volume: se i due numeri non coincidono è un difetto. */
     pitturaCiambella(doc, rp.schede, { quante: 8 });

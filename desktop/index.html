@@ -3797,7 +3797,7 @@ document.addEventListener('DOMContentLoaded',function(){
    righe = distretti, colonne = S1…S8 + media + totale. Scorre in orizzontale
    DENTRO la sua card: la pagina non si allarga. */
 .rv-card-tabella{max-width:100%;min-width:0}
-.rv-tabscroll{overflow-x:auto;max-width:100%;margin:2px 0 0}
+.rv-tabscroll{overflow-x:auto;max-width:100%;min-width:0;margin:2px 0 0}
 .rv-tab-volume{min-width:640px;margin-top:0}
 .rv-tab-volume th.rv-tnum,.rv-tab-volume td.rv-tnum{text-align:right;font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:10px;padding-right:6px}
 .rv-tab-volume tbody th.rv-tlab,tfoot th.rv-tlab{font-size:11.5px;color:var(--testo);font-weight:800;text-transform:none;letter-spacing:0;white-space:nowrap;padding:7px 12px 7px 0;border-bottom:1px solid rgba(58,39,73,.5);text-align:left}
@@ -3844,7 +3844,7 @@ document.addEventListener('DOMContentLoaded',function(){
 .rv-colonne{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;align-items:end;padding-top:6px}
 .rv-col{display:grid;gap:6px;justify-items:center}
 .rv-colval{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--testo);font-weight:700}
-.rv-coltorre{height:104px;width:100%;display:flex;align-items:flex-end;background:var(--bg);border:1px solid var(--linea);border-radius:7px;overflow:hidden}
+.rv-coltorre{height:76px;width:100%;display:flex;align-items:flex-end;background:var(--bg);border:1px solid var(--linea);border-radius:7px;overflow:hidden}
 .rv-coltorre i{display:block;width:100%;background:linear-gradient(180deg,#A855F7,#FF4FA3)}
 .rv-col.oggi .rv-colet{color:var(--rosa);font-weight:900}
 .rv-colet{font-size:10.5px;color:var(--fioco);font-weight:800}
@@ -4112,6 +4112,97 @@ body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-them
 .dp-fascia-zero .dp-testa h3{color:var(--verde)}
 .dp-fascia-neg{border-color:rgba(255,224,102,.55)}
 .dp-fascia-neg .dp-testa h3{color:var(--giallo)}
+/* ---------- passo 104 · Riepilogo volume nella forma della foto 14 ----------
+ * Tre blocchi come nella foto — registro sedute, volume per gruppi, mappa
+ * muscolare — e sotto il blocco delle serie per settimana, che la foto non ha.
+ * Il volume in kg sta nei primi tre, le serie intere nell'ultimo: ogni blocco
+ * lo dice nel suo piede. Solo token di Barbell Diva: nessuna tinta nuova. */
+.vv-blocchi{display:grid;grid-template-columns:minmax(0,1fr) 332px;grid-template-areas:"reg map" "gru map";gap:14px;align-items:start}
+.vv-blocchi>.rv-card{margin-bottom:0;min-width:0}
+.vv-serie{min-width:0}
+.vv-reg{grid-area:reg}
+.vv-gru{grid-area:gru}
+.vv-map{grid-area:map}
+.vv-ch{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.vv-ch-t{min-width:0}
+.vv-ch h3{font-size:14.5px;font-weight:900;margin:0;letter-spacing:.01em}
+.vv-ch-sotto{display:block;font-size:10.5px;color:var(--fioco);font-weight:700;margin-top:3px}
+.vv-ch-dx{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.vv-conta{font-size:10px;color:var(--fioco);font-family:var(--mono);white-space:nowrap}
+.vv-filtro{font-size:10px;color:var(--fioco);font-weight:700;margin:0;text-align:right}
+.vv-i{display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;border-radius:50%;border:1px solid var(--linea);color:var(--fioco);font-size:8px;font-weight:900;font-style:normal;margin-left:5px;cursor:help;vertical-align:middle}
+.vv-vuoto{font-size:11.5px;line-height:1.55;color:var(--muto);margin:0 0 8px}
+.vv-nota2{font-size:10.5px;line-height:1.55;color:var(--fioco);margin:6px 0 0}
+.vv-h4{font-size:12.5px;font-weight:900;margin:14px 0 4px}
+.vv-h5{font-size:11.5px;font-weight:900;margin:0}
+/* 1. registro sedute */
+.vv-scroll{overflow-x:auto;max-width:100%;min-width:0}
+.vv-tab{width:100%;border-collapse:collapse;min-width:540px}
+.vv-tab th{text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:.09em;color:var(--fioco);font-weight:800;padding:0 8px 7px;border-bottom:1px solid var(--linea);white-space:nowrap}
+.vv-tab th.vv-thv,.vv-tab th.vv-thr,.vv-tab th.vv-ths{text-align:left}
+.vv-tab th.vv-thm{width:22px}
+.vv-tab td{font-size:11.5px;padding:7px 8px;border-bottom:1px solid var(--linea);color:var(--muto);white-space:nowrap}
+.vv-td.vv-data,.vv-td.vv-dur{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:700;color:var(--testo)}
+.vv-td.vv-scheda{font-weight:800;color:var(--testo)}
+.vv-td.vv-vol{color:var(--testo)}
+.vv-td.vv-vol b{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;font-weight:800}
+.vv-td.vv-rpe{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--testo)}
+.vv-bar{display:inline-flex;gap:2px;vertical-align:middle;margin-left:10px}
+.vv-bar i{width:3px;height:9px;border-radius:1px;background:var(--surface2);border:1px solid var(--linea);display:block}
+.vv-bar i.on{background:var(--pink);border-color:var(--pink)}
+.vv-zero{color:var(--fioco);font-weight:700}
+.vv-pallino{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:7px;vertical-align:middle;background:var(--fioco)}
+.vv-pallino.completata{background:var(--verde)}
+.vv-pallino.bozza{background:var(--giallo)}
+.vv-pallino.non{background:var(--muto);opacity:.65}
+.vv-menu{width:22px;text-align:right}
+.vv-menu-d{position:relative;display:inline-block}
+.vv-kebab{cursor:pointer;list-style:none;color:var(--fioco);font-size:14px;line-height:1;padding:0 3px}
+.vv-kebab::-webkit-details-marker{display:none}
+.vv-kebab:hover,.vv-menu-d[open] .vv-kebab{color:var(--testo)}
+.vv-voci{position:absolute;right:0;top:18px;background:var(--surface2);border:1px solid var(--linea);border-radius:10px;padding:4px;z-index:6;box-shadow:0 10px 22px rgba(0,0,0,.28)}
+.vv-voce{background:none;border:0;color:var(--testo);font-family:inherit;font-size:11px;font-weight:800;padding:6px 10px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.vv-voce:hover{background:var(--surface);color:var(--pink)}
+/* 2. volume per gruppi muscolari */
+.vv-griglia-gru{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 26px}
+.vv-col-gru{min-width:0}
+.vv-int{display:grid;grid-template-columns:minmax(0,1fr) 52px 56px 42px;gap:5px;align-items:baseline;font-size:8px;text-transform:uppercase;letter-spacing:.05em;color:var(--fioco);font-weight:800;padding:0 0 6px;border-bottom:1px solid var(--linea);white-space:nowrap}
+.vv-int-v,.vv-int-d{text-align:right}
+.vv-riga{display:grid;grid-template-columns:minmax(0,1fr) 52px 56px 42px;gap:5px;align-items:center;padding:7px 0;border-bottom:1px solid var(--linea)}
+.vv-nome{font-size:11.5px;font-weight:800;color:var(--testo);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vv-gbin{height:7px;border-radius:4px;background:var(--surface2);border:1px solid var(--linea);overflow:hidden;display:block}
+.vv-gbin i{display:block;height:100%;background:var(--pink);border-radius:4px}
+.vv-num{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:11px;font-weight:800;color:var(--testo);text-align:right}
+.vv-delta{font-family:var(--mono);font-size:10.5px;font-weight:800;text-align:right}
+.vv-delta.su{color:var(--verde)}
+.vv-delta.giu{color:var(--giallo)}
+.vv-delta.fermo{color:var(--fioco)}
+/* 3. mappa muscolare */
+.vv-viste{display:flex;gap:6px;margin-bottom:12px}
+.vv-vista{flex:1 1 0;background:var(--surface2);border:1px solid var(--linea);color:var(--muto);font-family:inherit;font-size:11px;font-weight:800;padding:8px 6px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.vv-vista.on{background:var(--surface);border-color:var(--pink);color:var(--testo);box-shadow:inset 0 0 0 1px var(--pink)}
+.vv-vista:hover{border-color:var(--purple);color:var(--testo)}
+.vv-sagome .sg-coppia{gap:16px}
+.vv-sagome .sg-fig{border-radius:12px;transition:box-shadow .15s}
+.vv-sagome .sg-fig.vv-scelta{box-shadow:0 0 0 1px var(--purple),0 0 0 5px rgba(201,167,255,.14)}
+.vv-sagome .sg-legenda{gap:12px}
+.vv-sagome .sg-nota{max-width:300px}
+.vv-dett{font-size:10.5px;line-height:1.5;color:var(--muto);text-align:center;max-width:310px;margin:0}
+.vv-dett b{color:var(--testo);font-weight:800}
+.vv-banda{font-family:var(--mono);font-size:9px;font-weight:800;letter-spacing:.04em;margin-left:4px}
+.vv-banda.sopra{color:var(--pink)}
+.vv-banda.linea{color:var(--verde)}
+.vv-banda.sotto{color:var(--giallo)}
+/* 4. le serie per settimana, sotto */
+.vv-serie{margin-top:14px}
+.vv-sotto{border-top:1px solid var(--linea);margin-top:14px;padding-top:12px}
+@media(max-width:1180px){.vv-blocchi{grid-template-columns:1fr;grid-template-areas:"reg" "gru" "map"}}
+@media(max-width:760px){.vv-griglia-gru{grid-template-columns:1fr;gap:0}.vv-ch-dx{align-items:flex-start}.vv-filtro{text-align:left}}
+/* Sotto gli 820 px la barra a segmenti del registro sparisce (il numero resta)
+ * e la tabella sta nella card senza scorrere di lato; sotto i 560 px i due
+ * tasti della mappa vanno in colonna. */
+@media(max-width:820px){.vv-bar{display:none}.vv-tab{min-width:0}}
+@media(max-width:560px){.vv-viste{flex-wrap:wrap}.vv-vista{white-space:normal;flex:1 1 100%}}
 @media(max-width:560px){.dp-velo{padding:0}.dp{border-radius:0;width:100%;min-height:100vh;max-height:none}.dp-tessere{grid-template-columns:1fr 1fr}}
 </style><script>(function(){
   var EX = window.__CVX || {};
@@ -11896,7 +11987,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b1.87-passo103-pianificazione"></script>
+<script src="../app-config-b.js?v=b1.88-passo104-riepilogo-volume"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -12128,14 +12219,14 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b1.87-passo103-pianificazione"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b1.87-passo103-pianificazione"></script>
-<script type="module" src="./app-v31.js?v=b1.87-passo103-pianificazione"></script>
-<script type="module" src="./diva-pc.js?v=b1.87-passo103-pianificazione"></script>
-<script type="module" src="./importa-storico-a.js?v=b1.87-passo103-pianificazione"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b1.87-passo103-pianificazione"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b1.87-passo103-pianificazione"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b1.87-passo103-pianificazione"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b1.88-passo104-riepilogo-volume"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b1.88-passo104-riepilogo-volume"></script>
+<script type="module" src="./app-v31.js?v=b1.88-passo104-riepilogo-volume"></script>
+<script type="module" src="./diva-pc.js?v=b1.88-passo104-riepilogo-volume"></script>
+<script type="module" src="./importa-storico-a.js?v=b1.88-passo104-riepilogo-volume"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b1.88-passo104-riepilogo-volume"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b1.88-passo104-riepilogo-volume"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b1.88-passo104-riepilogo-volume"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i

@@ -47,3 +47,20 @@ export function nomeDistretto(codice) {
   if (!c || c === "—") return "Muscolo non riconosciuto";
   return NOMI_DISTRETTI[c] || c;
 }
+
+/* Il nome canonico di un gruppo. Le fonti scrivono lo stesso muscolo in modi
+ * diversi: la mappa di B dice «Pettorali», il catalogo del Database «Petto»,
+ * le schede «pettorali». Senza una risposta sola, la stessa pagina mostrerebbe
+ * due righe per lo stesso muscolo. «Q» e' l'unico codice che ne porta due
+ * (quadricipiti e adduttori): li' il nome scritto decide, e chi non dice
+ * «adduttore» e' un quadricipite.
+ * `codiceDistretto`/`nomeDistretto` restano come sono: quelli leggono un
+ * CODICE, questa legge un nome scritto. */
+export function nomeCanonicoGruppo(scritto) {
+  const testo = String(scritto == null ? "" : scritto).trim();
+  if (!testo) return "";
+  const codice = codiceDistretto(testo);
+  if (codice === "—") return testo;
+  if (codice === "Q") return /addut/i.test(testo) ? "Adduttori" : "Quadricipiti";
+  return NOMI_DISTRETTI[codice] || testo;
+}

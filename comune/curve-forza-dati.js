@@ -195,6 +195,20 @@ export function classeDi(distretto) {
   return "altro";
 }
 
+/* Il risolutore nome → distretto, fuori da `datiCurve`: lo stesso ordine
+ * (catalogo vivo, categorie a mano, mappa di B) serve a chi deve attribuire a
+ * un distretto il volume in chili del Logbook senza rifare i conti delle
+ * curve. Una sola strada per la stessa domanda: «questo esercizio, dove
+ * conta?». */
+export function risolutoreDistretti(opzioni) {
+  const o = opzioni && typeof opzioni === "object" ? opzioni : {};
+  const indice = indiceCatalogo(o.catalogo);
+  const indiceCat = indiceCategorie(o.categorie);
+  const alias = o.alias && typeof o.alias === "object" ? o.alias : null;
+  const cache = Object.create(null);
+  return (nome) => distrettoDi(String(nome == null ? "" : nome), cache, indice, indiceCat, alias);
+}
+
 /* Il cuore: da sedute → serie, punti per esercizio, settimane, distretti. */
 export function datiCurve(sedute, opzioni) {
   const o = opzioni && typeof opzioni === "object" ? opzioni : {};
