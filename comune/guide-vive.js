@@ -18,10 +18,14 @@ export const GUIDE_VIVE = [
     selettore: "#db-guida",
     id: "db-guida-box",
     dopo: ".db-testa",
-    html: "<b>Come si legge una riga.</b> <i>Distretto</i>: il gruppo muscolare principale. <i>Set base</i>: da quante serie parte l'esercizio quando entra in una scheda. "
-      + "<i>Sovrapposizione</i>: quanto lo stesso esercizio lavora anche un altro distretto, cioè il lavoro che conta due volte. "
-      + "<i>TUT</i>: il tempo sotto tensione, quanto dura una ripetizione. "
-      + "<b>179 non sono tutti.</b> Sono quelli importati dal catalogo vero: nel gestionale sono più e i prehab qui mancano — non li inventiamo."
+    /* Passo 106 — la guida dice le colonne che ci sono ADESSO. Il set base, la
+     * sovrapposizione e il TUT non sono spariti: sono passati nel pannello che
+     * si apre cliccando la riga, e la guida lo dice. */
+    html: "<b>Come si legge una riga.</b> <i>Codice</i>: un codice nostro (BB-gruppo-numero), non un identificativo del gestionale. "
+      + "<i>Attrezzo</i>: ricavato dal nome con la regola scritta sotto la tabella. <i>Serie</i>: quante ne prescrive la scheda del programma attivo. "
+      + "<i>Ultimo carico</i>: l'ultima seduta del Logbook in cui l'esercizio compare, con la data. "
+      + "Cliccando la riga si aprono il distretto, il <i>set base</i>, la <i>sovrapposizione</i> muscolare (il lavoro che conta due volte) e il <i>TUT</i>, il tempo sotto tensione. "
+      + "<b>I prehab qui mancano</b>: nel backup non c'è quella categoria, e non li inventiamo."
   },
   {
     selettore: "#sp-guida",

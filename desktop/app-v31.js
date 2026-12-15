@@ -56,6 +56,7 @@ import { renderCurvaForza } from "../comune/vista-curva-forza.js";
 import { risolutoreDistretti } from "../comune/curve-forza-dati.js";
 import { collegaMonitorPeso } from "../comune/vista-monitor-peso.js";
 import { collegaMisure } from "../comune/vista-misure.js";
+import { collegaDatabaseEsercizi } from "../comune/vista-database-esercizi.js";
 import { montaEditorCatalogo, pubblicaCatalogo, leggiEserciziCustom, documentoConEsercizi } from "../comune/esercizi-custom-b.js";
 import { contaUsi } from "../comune/doppioni-b.js";
 import { normalizzaNome } from "../comune/riconoscimento-esercizio.js";
@@ -1551,6 +1552,16 @@ export async function avvia(doc, win) {
     /* Passo 94 — la ciambella del Quadro atleta sullo stesso conteggio del
      * Riepilogo volume: se i due numeri non coincidono è un difetto. */
     pitturaCiambella(doc, rp.schede, { quante: 8 });
+    /* Passo 106 — le due colonne del Database che vengono dai dati: le serie
+     * prescritte dalle schede del programma attivo e l'ultimo carico dal
+     * Logbook. Sono le stesse schede e le stesse sedute già lette qui sopra:
+     * nessuna lettura nuova. I dati restano qui anche per chi apre la tab più
+     * tardi: la tab si aggancia alla prima apertura (vedi `apriDatabase`), non
+     * al caricamento della pagina. */
+    win.BD_DATI_DATABASE = { schede: rp.schede || [], sedute: lb.sedute || [] };
+    if (win.BD_DATABASE && typeof win.BD_DATABASE.pitta === "function") {
+      try { win.BD_DATABASE.pitta(win.BD_DATI_DATABASE); } catch (e2) { /* la tab resta com'è */ }
+    }
     /* B.14k: la Specializzazione conta dal programma attivo, stessa regola del Riepilogo volume. */
     /* Passo 45 — la curva di forza: carico massimo per seduta, dal Logbook.
      * Passo 48 — la pagina rifatta sul mockup ha bisogno anche delle schede
@@ -1953,6 +1964,52 @@ if (typeof document !== "undefined" && typeof window !== "undefined") {
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", collegaPeso);
   else collegaPeso();
+}
+
+/* Passo 106 — «Database esercizi» ha la struttura della foto 11: ricerca,
+ * filtri, la riga dei gruppi, la tabella a sei colonne e la carta del gruppo
+ * con le due sagome. Le righe sono il catalogo che sta già in pagina; le due
+ * colonne che nessuno scriveva (SERIE e ULTIMO CARICO) le riempie questa vista
+ * con le schede del programma attivo e le sedute del Logbook, che la pagina ha
+ * già letto (`BD_DATI_DATABASE`, riempito dove il programma è in mano).
+ *
+ * La tab si aggancia ALLA PRIMA APERTURA, non al caricamento: 551 righe e i
+ * loro codici sono lavoro che serve solo a chi guarda questa tab, e montarlo
+ * all'avvio sposta il montaggio di tutto il resto (l'accesso compreso). Chi
+ * apre la tab dopo una lettura trova i dati già lì (`BD_DATI_DATABASE`); se la
+ * tab è già aperta quando il modulo arriva, si aggancia subito. */
+if (typeof document !== "undefined" && typeof window !== "undefined") {
+  const apriDatabase = () => {
+    if (window.BD_DATABASE) return true;
+    const sezione = document.getElementById("pag-database-esercizi");
+    if (!sezione || !sezione.classList.contains("on")) return false;
+    const dati = window.BD_DATI_DATABASE && typeof window.BD_DATI_DATABASE === "object" ? window.BD_DATI_DATABASE : {};
+    try {
+      collegaDatabaseEsercizi(window, {
+        differito: true,
+        schede: Array.isArray(dati.schede) ? dati.schede : [],
+        sedute: Array.isArray(dati.sedute) ? dati.sedute : []
+      });
+    } catch (e) { /* la tab resta com'è */ }
+    return Boolean(window.BD_DATABASE);
+  };
+  window.__BD_APRI_DATABASE = apriDatabase;
+  /* `BDVAI` è l'unico modo con cui la pagina cambia tab (la rotaia e i rimandi
+   * interni passano tutti di lì): si aggancia l'apertura senza toccare la
+   * funzione, e si ricorda l'originale per non incatenarsi due volte. */
+  const vai = window.BDVAI;
+  if (typeof vai === "function" && !vai.__conDatabase) {
+    const conDatabase = function (id) {
+      const esito = vai.apply(this, arguments);
+      try { if (String(id) === "database-esercizi") apriDatabase(); } catch (e) { /* niente */ }
+      return esito;
+    };
+    conDatabase.__conDatabase = true;
+    window.BDVAI = conDatabase;
+  }
+  const avvia = () => { try { apriDatabase(); } catch (e) { /* la tab resta com'è */ } };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", avvia);
+  else avvia();
 }
 
 /* Passo 105 — «Misure & plicometria» ha la struttura della foto 04: le due

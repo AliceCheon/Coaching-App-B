@@ -258,6 +258,13 @@ export function applicaEserciziAlDom(doc, preferenze) {
     tr.setAttribute("data-n", c.nome.toLowerCase());
     tr.setAttribute("data-g", c.distretto);
     tr.setAttribute("data-dist", c.distretto.toLowerCase());
+    /* Passo 106 — la riga ha le sei colonne della tabella (prima erano tre:
+     * la tabella era un'altra). Codice, attrezzo, serie e carico li scrive
+     * comune/vista-database-esercizi.js al primo disegno: qui restano vuoti,
+     * come per le righe del catalogo. */
+    const cod = doc.createElement("td");
+    cod.className = "cod";
+    tr.appendChild(cod);
     const td1 = doc.createElement("td");
     td1.className = "nm";
     td1.appendChild(doc.createTextNode(c.nome));
@@ -266,17 +273,31 @@ export function applicaEserciziAlDom(doc, preferenze) {
     td1.appendChild(span);
     tr.appendChild(td1);
     const td2 = doc.createElement("td");
+    td2.className = "dist";
     const dist = doc.createElement("span");
     dist.className = "db-dist";
     dist.textContent = c.distretto;
     td2.appendChild(dist);
     tr.appendChild(td2);
-    const td3 = doc.createElement("td");
-    td3.className = "db-custom-etichetta";
-    td3.textContent = "custom";
-    tr.appendChild(td3);
+    const attr = doc.createElement("td");
+    attr.className = "attr";
+    tr.appendChild(attr);
+    const serie = doc.createElement("td");
+    serie.className = "num serie";
+    serie.textContent = "\u2014";
+    tr.appendChild(serie);
+    const carico = doc.createElement("td");
+    carico.className = "num carico";
+    carico.textContent = "\u2014";
+    tr.appendChild(carico);
     corpo.insertBefore(tr, corpo.firstChild);
   });
+  /* Passo 106 — il catalogo è cambiato: la vista del Database rifà i conti
+   * (codici, gruppi, attrezzi) invece di restare indietro. */
+  const finestra = doc.defaultView;
+  if (finestra && finestra.BD_DATABASE && typeof finestra.BD_DATABASE.pitta === "function") {
+    try { finestra.BD_DATABASE.pitta(); } catch (e) { /* la tab resta com'è */ }
+  }
   return toccate + custom.length;
 }
 
@@ -436,7 +457,12 @@ function apriPaginaEsercizio(doc, voci, alSalva, alElimina) {
 export function montaEditorCatalogo(doc, opzioni) {
   const o = opzioni && typeof opzioni === "object" ? opzioni : {};
   if (!doc || !doc.querySelector) return null;
-  const barra = doc.querySelector("#db-pan-db .db-bar");
+  /* Passo 106 — la barra e la riga dei gruppi non stanno più dentro
+   * `#db-pan-db`: la testata della foto mette «Nuovo esercizio» a destra del
+   * titolo e le pillole dei gruppi sotto la ricerca. I due punti di aggancio
+   * si cercano dove sono adesso, e il ripiego vecchio resta per le prove che
+   * montano solo il pezzo di pagina del v31. */
+  const barra = doc.querySelector(".db-bar") || doc.querySelector("#db-pan-db .db-bar");
   const corpo = doc.querySelector("#db-body");
   if (!barra || !corpo) return null;
   let stato = { custom: [], categorie: Object.create(null), extra: Object.create(null), alias: Object.create(null), ignorati: [] };
@@ -503,7 +529,7 @@ export function montaEditorCatalogo(doc, opzioni) {
   pannello.appendChild(testaDop);
   const corpoDop = el(doc, "div", "db-dop-corpo");
   pannello.appendChild(corpoDop);
-  const ancoraPannello = doc.querySelector("#db-pan-db .db-chips") || barra;
+  const ancoraPannello = doc.querySelector("#db-chips") || doc.querySelector("#db-pan-db .db-chips") || barra;
   ancoraPannello.parentNode.insertBefore(pannello, ancoraPannello.nextSibling);
   testaDop.onclick = () => {
     apertoDop = !apertoDop;
@@ -668,7 +694,7 @@ export function montaEditorCatalogo(doc, opzioni) {
     });
   }
 
-  const bottone = el(doc, "button", "db-btn", "+ Crea esercizio");
+  const bottone = el(doc, "button", "db-btn", "Nuovo esercizio");
   bottone.type = "button";
   bottone.id = "ec-crea";
   bottone.onclick = () => {
