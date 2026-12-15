@@ -358,7 +358,8 @@ const PUNTI_CHIARO = [
   ["body[data-theme=\"light\"] #pag-progressioni .pr-sub", "#b596dc", 4.5, "sottotitolo della pagina Progressioni"],
   ["body[data-theme=\"light\"] #pag-progressioni .pr-libn", "#a983d4", 4.5, "pastiglia «35 progressioni · 1 custom»"],
   ["body[data-theme=\"light\"] #pag-progressioni .pr-libhint", "#b596dc", 4.5, "riga di aiuto della libreria"],
-  ["body[data-theme=\"light\"] .pz-oc", "#b591da", 4.5, "occhiello «Programmi · Pianificazione»"],
+  ["body[data-theme=\"light\"] .pz-dates-lab", "#b591da", 4.5, "«Settimana in corso» della Pianificazione"],
+  ["body[data-theme=\"light\"] .pz-vai", "#b591da", 4.5, "tasto «Vai al calendario»"],
   ["body[data-theme=\"light\"] .ck-met-t", "#aa84d4", 4.5, "etichette delle carte KPI"],
   ["body[data-theme=\"light\"] .ck-met-u", "#aa84d4", 4.5, "unità delle carte KPI"],
   ["body[data-theme=\"light\"] #pag-study-time .st-kpi b", "#fffafd", 3.0, "numeri delle cinque stanze (21 px, grande)"],
@@ -369,10 +370,10 @@ const PUNTI_CHIARO = [
   ["body[data-theme=\"light\"] #pag-progressioni .pr-card p", "#fffafd", 4.5, "descrizione delle carte Progressioni"],
   ["body[data-theme=\"light\"] #pag-progressioni .pr-card .pr-esempio", "#fffafd", 4.5, "riga d'esempio delle carte"],
   ["body[data-theme=\"light\"] #pag-progressioni .pr-card .pr-cmeta", "#fffafd", 4.5, "formula in coda alla carta"],
-  ["body[data-theme=\"light\"] .pz-sett", "#fffafd", 4.5, "settimane del prospetto Pianificazione"],
-  ["body[data-theme=\"light\"] .pz-conteggio", "#d9d4d7", 4.5, "conteggi del prospetto, riga zebrata"],
-  ["body[data-theme=\"light\"] .pz-donut-lab", "#f9f4f7", 4.5, "etichetta della ciambella"],
-  ["body[data-theme=\"light\"] .pz-pillola", "#fffafd", 4.5, "pillola di stato della Pianificazione"]
+  ["body[data-theme=\"light\"] .pz-giorno-data", "#fffafd", 4.5, "data del giorno, Pianificazione"],
+  ["body[data-theme=\"light\"] .pz-scheda-tipo", "#fffafd", 4.5, "tipo della scheda, Pianificazione"],
+  ["body[data-theme=\"light\"] .pz-stato-in-programma", "#fffafd", 4.5, "stato «In programma», Pianificazione"],
+  ["body[data-theme=\"light\"] .pz-blocco-pct", "#fffafd", 4.5, "percentuale dei blocchi FATTO / IN CORSO / A VENIRE"]
 ];
 
 test("185.5 i colori del tema chiaro passano il contrasto minimo", () => {

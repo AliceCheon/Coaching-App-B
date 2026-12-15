@@ -151,7 +151,10 @@ test("174.4 la settimana del blocco è una sola e le tre pagine dicono la stessa
   const app = readFileSync(join(radice, "desktop", "app-v31.js"), "utf8");
   assert.match(app, /settimanaBlocco = settimanaCorrente\(rp, attivo/);
   assert.match(app, /aggiornaTestataDashboard\(doc, rp, settimanaBlocco, attivo\)/);
-  assert.match(app, /settimanaEtichetta: settimanaBlocco\.etichetta/);
+  /* Passo 103: la Pianificazione riceve lo stesso oggetto settimana e lo
+   * disegna con la sua etichetta (riepilogoSettimana), non con una copia. */
+  assert.match(app, /renderPianificazione\(doc, piazzaP, riepilogoSettimana\(\{/);
+  assert.match(app, /settimana: settimanaBlocco/);
   assert.match(HTML, /window\.BDSettimana\.settimanaDelBlocco\(\{ programmaPresente: PV\.letto/);
   assert.match(HTML, /SETT\.etichettaMaiuscola/);
 

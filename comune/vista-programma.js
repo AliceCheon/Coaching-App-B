@@ -28,8 +28,9 @@ import { settimanePerTabella, indiceScarico } from "./schede-v2.js";
 import {
   separaRecupero, separaTempo, sostituisciRecupero, sostituisciTempo,
   recuperoInColonna, tempoInColonna, etichettaSpostata, recuperoVisibile,
-  REC_TENDINA, TUT_TENDINA, passoRecupero, motivoPassoRecupero, intervalloSecondi,
-  secondiRecupero, recuperoScrittoValido, tempoScrittoValido } from "./tut-rec.js";
+  REC_TENDINA, TUT_TENDINA, passoRecupero, motivoPassoRecupero,
+  recuperoScrittoValido, tempoScrittoValido } from "./tut-rec.js";
+import { tempoScheda, minutiSecondi } from "./tempo-scheda.js";
 
 import { nomePulito } from "./nome-pulito.js";
 import { PROG, PRG, coppieRiga, coppieScheda, baseDaSettimane, baseMancante, PREFISSO_CUSTOM, SETTIMANE_CUSTOM } from "./progressioni-b.js";
@@ -3550,45 +3551,10 @@ function analisi(doc, r) {
 }
 
 /* Il tempo del v31 è una stima, e la formula è scritta nella riga stessa:
- * «S1 × serie × TUT + recuperi». S1 sono le ripetizioni della settimana 1,
- * TUT i secondi di esecuzione per ripetizione, i recuperi stanno tra una serie
- * e l'altra. Se anche un solo numero manca, la riga dice «non registrato»:
+ * «S1 × serie × TUT + recuperi». I conti stanno in comune/tempo-scheda.js
+ * (passo 103): la Pianificazione legge gli stessi numeri, e i due non possono
+ * divergere. Se anche un solo numero manca, la riga dice «non registrato»:
  * una durata inventata sarebbe peggio di un buco. */
-function minutiSecondi(secondi) {
-  const s = Math.round(secondi);
-  return Math.floor(s / 60) + "'" + String(s % 60).padStart(2, "0") + "\"";
-}
-
-/* Il recupero in secondi per la stima del tempo totale: un valore singolo
- * vale se stesso, un intervallo vale la media dei due estremi (2-3' -> 150").
- * Prima si prendeva il primo numero della cella: 1'30" contava 1 secondo e
- * 2-3' contava 2 secondi, e il tempo totale era sbagliato di un pezzo. */
-function secondiRecuperoStima(testo) {
-  const inter = intervalloSecondi(testo);
-  if (inter) return Math.round((inter.da + inter.a) / 2);
-  return secondiRecupero(testo);
-}
-
-function tempoScheda(scheda) {
-  let attivo = 0;
-  let totale = 0;
-  let manca = false;
-  (scheda.esercizi || []).forEach((e) => {
-    const sett = (e.prescrizione && e.prescrizione.elencoSettimane) || [];
-    const prima = settimanePerTabella(sett, 1)[0] || {};
-    const serie = Number(String(prima.serie == null ? "" : prima.serie).replace(",", "."));
-    const rip = Number((String(prima.ripetizioni == null ? "" : prima.ripetizioni).match(/\d+/) || [null])[0]);
-    const tut = Number(String((e.prescrizione && e.prescrizione.tempo) || "").replace(",", "."));
-    const grezzoRec = String((e.prescrizione && e.prescrizione.recupero) || "");
-    const rec = !grezzoRec.trim() ? 0 : secondiRecuperoStima(grezzoRec);
-    if (!Number.isFinite(serie) || serie <= 0 || !Number.isFinite(rip) || rip <= 0 || !Number.isFinite(tut) || tut <= 0) { manca = true; return; }
-    if (rec == null || !Number.isFinite(rec)) { manca = true; return; }
-    attivo += serie * rip * tut;
-    totale += serie * rip * tut + rec * Math.max(0, serie - 1);
-  });
-  if (manca || !attivo) return null;
-  return { attivo, totale };
-}
 
 function rigaTempo(doc, scheda) {
   const t = tempoScheda(scheda);

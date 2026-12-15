@@ -30,7 +30,7 @@ import { elencoVecchie, unisciSenzaDoppioni } from "../comune/progressioni-libre
 import { ultimaAnnullabile } from "../comune/modifiche-b.js";
 import { riepilogoProgramma, schedePerProgramma, profiloProgramma } from "../comune/programma.js";
 import { schedePerPubblicazione } from "../comune/prescrizione-giorno.js";
-import { riepilogoPianificazione } from "../comune/pianificazione.js";
+import { riepilogoSettimana } from "../comune/pianificazione-settimana.js";
 import { renderPianificazione } from "../comune/vista-pianificazione.js";
 import { elencoScheletri, salvaScheletroCostruito } from "../comune/scheletri.js";
 import { montaPaginaScheletri } from "../comune/vista-scheletri-pagina.js";
@@ -1014,20 +1014,25 @@ export async function avvia(doc, win) {
       win.BD_SETTIMANA = null;
       win.BD_SCHEDE = null;
     }
-    /* Passo 8 — la Pianificazione disegna la rotazione che i logbook dimostrano,
-     * non piu' il calendario del mockup. Se il programma non ha un nome, la
-     * vista lo dichiara: qui non si inventa niente. */
+    /* Passo 103 — la Pianificazione ha la struttura della foto: la settimana
+     * in corso del programma, sette righe (scheda, durata stimata, stato) e i
+     * tre blocchi FATTO / IN CORSO / A VENIRE. I conti stanno in
+     * comune/pianificazione-settimana.js; qui si passano i dati che la pagina
+     * ha gia' letto (programma, schede, rotazione, sedute): nessuna seconda
+     * lettura. La settimana e' quella calcolata da settimana-blocco.js, la
+     * stessa di Dashboard e Overview. */
     const piazzaP = doc.querySelector("#pianificazione-viva");
     if (piazzaP) {
-      const progAttivo = attivo && attivo.programma ? attivo.programma : null;
-      renderPianificazione(doc, piazzaP, {
-        programma: progAttivo ? {
-          nome: nomePulito(progAttivo.name || progAttivo.nome || ""),
-          esplicito: Boolean(progAttivo.active || String(progAttivo.status || "") === "active"),
-          settimana: settimanaBlocco.numero,
-          settimanaEtichetta: settimanaBlocco.etichetta
-        } : null
-      }, riepilogoPianificazione(sedutePulite.sedute, { oggi: new Date(), quante: 8, settimane: 8 }));
+      renderPianificazione(doc, piazzaP, riepilogoSettimana({
+        inizio: rp.profilo && rp.profilo.inizio,
+        durata: rp.profilo && rp.profilo.durata,
+        giorni: rp.profilo && rp.profilo.giorni,
+        schede: rp.schede,
+        rotazione: rp.rotazione && rp.rotazione.codici,
+        sedute: sedutePulite.sedute,
+        settimana: settimanaBlocco,
+        oggi: new Date()
+      }));
     }
     /* La Fase: se il campo del documento ripete il nome del programma, non è
      * una fase. Non lo mostro: il campo resta a «non registrato». La pagina

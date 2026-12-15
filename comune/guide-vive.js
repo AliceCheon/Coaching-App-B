@@ -50,8 +50,9 @@ export const TESTI_GUIDA = {
     + "Quello che arriva dal telefono è dichiarato come tale: se manca, non si inventa.",
   overview: "<b>Come si legge l'Overview.</b> Aderenza e carico vengono dal logbook: le sedute che hai registrato davvero, non quelle previste. "
     + "Se in una finestra non c'è nessuna seduta, la pagina dice «non registrato» invece di scrivere 0%: uno zero vorrebbe dire «non ti sei allenata», ed è un'altra cosa.",
-  pianificazione: "<b>Come si legge la Pianificazione.</b> Otto settimane, lunedì in testa, e in ogni casella la scheda che risulta dalle sedute registrate. "
-    + "Il piano futuro, lo scarico e il test non sono nei documenti che l'app legge: qui vedi il calendario che i logbook dimostrano, non quello che era previsto."
+  pianificazione: "<b>Come si legge la Pianificazione.</b> La settimana in corso del programma, lunedì in testa: in ogni riga la scheda prevista, la durata stimata e lo stato. "
+    + "Completata vuol dire che nel Logbook c'è una seduta in quel giorno; in programma, che il giorno è oggi o dopo; da confermare, che è passato senza una seduta registrata. "
+    + "Le settimane senza schede restano riposo, non un allenamento inventato."
 };
 
 /* Attacca UNA guida a un tasto che il modulo ha appena creato. Si chiama

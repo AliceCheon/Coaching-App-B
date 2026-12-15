@@ -447,7 +447,7 @@ export function riepilogoProgramma(programma, sedute, opzioni) {
 export function coseNonRegistrateProgramma() {
   return [
     ["Settimane rimaste", "la data di inizio e la durata ci sono, ma lo scarico e il test non sono nel documento: qui non si contano le settimane «di piano»"],
-    ["Giorni della settimana", "il programma dice quanti giorni a settimana, non quali: la rotazione sui giorni la mostra la Pianificazione, e solo per le sedute fatte"],
+    ["Giorni della settimana", "il programma dice quanti giorni a settimana, non quali: la Pianificazione mette le schede nei giorni nell'ordine della rotazione, e i giorni che avanzano sono riposo"],
     ["Visibilità all'atleta", "la data «visibile all'atleta dal» non è tra i campi che leggo: resta non registrata"],
     ["Ordine dei programmi", "il numero 1, 2, 3 non è un campo: qui l'ordine è per data di creazione, poi per id — dichiarato, non indovinato"]
   ];

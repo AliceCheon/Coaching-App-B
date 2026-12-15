@@ -344,40 +344,96 @@
 .ov-manca-r{display:flex;flex-direction:column;gap:1px;padding-left:10px;border-left:2px solid color-mix(in srgb,var(--purple) 55%,transparent)}
 .ov-manca-r b{font-size:10.4px;color:var(--testo)}
 .ov-manca-r span{font-size:9.6px;color:var(--muted);line-height:1.45}
-.pz-oc{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--pink);font-weight:700;margin-bottom:2px}
-.pz-sint{grid-template-columns:minmax(0,1fr) 118px;align-items:center;gap:20px}
-.pz-sint-testo h3{font-size:15px;font-weight:800;margin-top:2px}
-.pz-sint-nota{border-left:0;padding-left:0;margin-top:6px;font-size:10px}
-.pz-donut{width:104px;height:104px;border-radius:50%;position:relative;display:grid;place-items:center;flex:none;
-  background:conic-gradient(from -90deg,var(--pink) 0 calc(var(--q,0)*1%),color-mix(in srgb,var(--linea) 90%,transparent) calc(var(--q,0)*1%) 100%)}
-.pz-donut::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--card);border:1px solid var(--linea)}
-.pz-donut b{position:relative;z-index:1;font-family:var(--mono);font-size:16px;font-weight:600;color:var(--testo)}
-.pz-donut-lab{position:relative;z-index:1;font-size:8px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);text-align:center;max-width:74px;line-height:1.3;margin-top:-16px}
-.pz-kpi{margin-top:0}
-.pz-prospetto{margin-top:0}
-.pz-riga{display:grid;grid-template-columns:118px repeat(7,minmax(0,1fr)) 56px;gap:5px;align-items:center;padding:3px 0}
-.pz-intestazione{border-bottom:1px dashed var(--linea);padding-bottom:6px;margin-bottom:4px}
-.pz-intestazione .pz-giorno,.pz-intestazione .pz-sett,.pz-intestazione .pz-conteggio{font-family:var(--mono);font-size:8.6px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
-.pz-sett{font-size:9.4px;color:var(--muted);font-family:var(--mono);white-space:nowrap}
-.pz-riga.corrente .pz-sett{color:var(--pink)}
-.pz-riga.vuota .pz-sett{color:var(--muto);opacity:.75}
-.pz-cella{height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;gap:3px;font-family:var(--mono);font-size:10px;border:1px solid transparent}
-.pz-cella.vuota{background:color-mix(in srgb,var(--surface2) 70%,transparent);color:var(--muto);border-color:var(--linea);opacity:.55}
-.pz-cella.piena{background:linear-gradient(160deg,color-mix(in srgb,var(--pink) 26%,transparent),color-mix(in srgb,var(--purple) 26%,transparent));border-color:color-mix(in srgb,var(--pink) 40%,transparent);color:var(--testo);font-weight:700;box-shadow:0 0 10px color-mix(in srgb,var(--pink) 14%,transparent)}
-.pz-cella.piena i{font-style:normal;font-size:8px;color:var(--pink)}
-.pz-cella.oggi{outline:1.5px solid var(--pink);outline-offset:1px}
-.pz-conteggio{font-family:var(--mono);font-size:10px;color:var(--lav);text-align:right;font-weight:700}
-.pz-legenda{margin-top:12px}
-.pz-catena{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:10px 0 12px}
-.pz-passo{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--testo);background:color-mix(in srgb,var(--purple) 22%,transparent);border:1px solid color-mix(in srgb,var(--purple) 38%,transparent);border-radius:6px;padding:3px 7px}
-.pz-freccia{color:var(--muto);font-size:9px}
-.pz-conteggi{display:flex;flex-wrap:wrap;gap:6px}
-.pz-pillola{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:8px;border:1px solid var(--linea);background:var(--surface2);font-size:10px;color:var(--muted)}
-.pz-pillola b{font-family:var(--mono);font-size:9.6px;color:var(--pink)}
-.pz-manca-lista{display:flex;flex-direction:column;gap:8px;margin-top:11px}
-.pz-manca-r{display:flex;flex-direction:column;gap:1px;padding-left:10px;border-left:2px solid color-mix(in srgb,var(--purple) 55%,transparent)}
-.pz-manca-r b{font-size:10.4px;color:var(--testo)}
-.pz-manca-r span{font-size:9.6px;color:var(--muted);line-height:1.45}
+/* ---------- Pianificazione (passo 103) — la forma della foto 10 ----------
+ * Titolo grande, «Settimana in corso» con le date vere, il tasto del
+ * calendario; la tabella dei sette giorni; la carta FATTO / IN CORSO /
+ * A VENIRE con la barra segmentata. Solo token di Barbell Diva. */
+.pz-vista{display:flex;flex-direction:column;gap:14px;min-width:0}
+.pz-testa{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.pz-testa-testo{min-width:0}
+.pz-titolo{font-size:30px;line-height:1.05;font-weight:900;letter-spacing:-.02em;text-transform:uppercase;margin:0 0 7px}
+.pz-dates{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0}
+.pz-dates-lab{font-size:13.5px;font-weight:700;color:var(--testo)}
+.pz-dates-val{font-size:13.5px;font-weight:800;color:var(--pink)}
+.pz-meta{font-family:var(--mono);font-size:9.6px;color:var(--fioco);margin:5px 0 0;letter-spacing:.03em}
+.pz-sep{color:var(--linea);margin:0 6px}
+.pz-vai{display:inline-flex;align-items:center;gap:8px;padding:8px 15px;border-radius:999px;
+  border:1px solid color-mix(in srgb,var(--pink) 55%,transparent);background:color-mix(in srgb,var(--pink) 8%,transparent);
+  color:var(--pink);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.pz-vai:hover{background:color-mix(in srgb,var(--pink) 16%,transparent);color:var(--testo)}
+.pz-vai-ico{color:currentColor}
+
+.pz-tabella{padding:0;overflow:hidden;background:var(--surface)}
+.pz-intestazione,.pz-riga{display:grid;grid-template-columns:minmax(150px,1.05fr) minmax(0,2.2fr) minmax(120px,.8fr) minmax(128px,.85fr);
+  gap:14px;align-items:center;padding:11px 18px}
+.pz-intestazione{background:color-mix(in srgb,var(--surface2) 60%,transparent);border-bottom:1px solid var(--linea);padding-top:10px;padding-bottom:10px}
+.pz-th{font-family:var(--mono);font-size:9.2px;letter-spacing:.12em;text-transform:uppercase;color:var(--muto);font-weight:700}
+.pz-riga{padding-top:12px;padding-bottom:12px;border-top:1px solid color-mix(in srgb,var(--linea) 70%,transparent)}
+.pz-riga:nth-of-type(1){border-top:0}
+.pz-riga.oggi{background:color-mix(in srgb,var(--pink) 6%,transparent)}
+.pz-giorno{display:flex;flex-direction:column;gap:1px}
+.pz-giorno-nome{font-size:13.5px;font-weight:800;color:var(--testo)}
+.pz-giorno-data{font-size:10px;color:var(--muto)}
+.pz-riga.oggi .pz-giorno-nome{color:var(--pink)}
+.pz-scheda{display:flex;align-items:center;gap:11px;min-width:0}
+.pz-ico-box{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;color:var(--pink);
+  border:1px solid color-mix(in srgb,var(--pink) 36%,transparent);background:color-mix(in srgb,var(--pink) 7%,transparent)}
+.pz-ico-riposo{color:var(--lav);border-color:color-mix(in srgb,var(--lav) 32%,transparent);background:color-mix(in srgb,var(--lav) 6%,transparent)}
+.pz-scheda-testo{display:flex;flex-direction:column;gap:1px;min-width:0}
+.pz-scheda-nome{font-size:13.2px;font-weight:800;color:var(--testo);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pz-scheda-tipo{font-size:10px;color:var(--muto)}
+.pz-scheda-manca{font-size:11px;color:var(--muto);font-style:italic}
+.pz-durata{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:12.5px;color:var(--testo);font-weight:600}
+.pz-durata-ico{color:var(--muto)}
+.pz-durata-manca{font-family:var(--ff);font-size:11px;font-style:italic;font-weight:600;color:var(--muto)}
+.pz-stato{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
+.pz-pallino{width:8px;height:8px;border-radius:50%;background:var(--muto);flex:none}
+.pz-stato-completata{color:var(--verde)}
+.pz-stato-completata .pz-pallino{background:var(--verde);box-shadow:0 0 0 3px color-mix(in srgb,var(--verde) 16%,transparent)}
+.pz-stato-in-programma{color:var(--core)}
+.pz-stato-in-programma .pz-pallino{background:var(--core);box-shadow:0 0 0 3px color-mix(in srgb,var(--core) 16%,transparent)}
+.pz-stato-da-confermare{color:var(--muto)}
+.pz-stato-fuori{color:var(--fioco);font-weight:600}
+.pz-stato-fuori .pz-pallino{background:transparent;border:1px solid var(--linea)}
+.pz-regola{margin:0;padding:10px 18px 14px;border-top:1px dotted var(--linea);font-size:10.5px;line-height:1.55;color:var(--muto)}
+.pz-regola b{color:var(--lav)}
+
+.pz-conto{padding:16px 18px}
+.pz-conto-blocchi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.pz-blocco{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.pz-blocco-ico{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;border:1.5px solid currentColor}
+.pz-blocco-fatto .pz-blocco-ico{color:var(--verde)}
+.pz-blocco-corso .pz-blocco-ico{color:var(--core)}
+.pz-blocco-venire .pz-blocco-ico{color:var(--muto)}
+.pz-blocco-corpo{min-width:0}
+.pz-blocco-et{font-family:var(--mono);font-size:9.4px;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
+.pz-blocco-fatto .pz-blocco-et{color:var(--verde)}
+.pz-blocco-corso .pz-blocco-et{color:var(--core)}
+.pz-blocco-venire .pz-blocco-et{color:var(--muto)}
+.pz-blocco-n{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.pz-blocco-n b{font-family:var(--mono);font-size:30px;font-weight:500;letter-spacing:-.04em;color:var(--testo);line-height:1}
+.pz-blocco-n span{font-size:11px;color:var(--muto)}
+.pz-blocco-pct{font-family:var(--mono);font-size:10px;color:var(--muto);margin-top:5px}
+.pz-barra{display:flex;height:7px;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--linea) 55%,transparent);margin-top:16px}
+.pz-seg{display:block;height:100%}
+.pz-seg-fatto{background:var(--verde)}
+.pz-seg-corso{background:var(--core)}
+.pz-seg-venire{background:color-mix(in srgb,var(--lav) 55%,transparent)}
+.pz-conto-nota{font-size:10px;line-height:1.55;color:var(--fioco);margin:8px 0 0}
+
+.pz-note{display:flex;flex-direction:column;gap:4px;padding:0 2px}
+.pz-nota{font-size:10.5px;line-height:1.55;color:var(--fioco);margin:0;font-style:italic}
+
+@media(max-width:820px){
+  .pz-intestazione{display:none}
+  .pz-riga{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"giorno stato" "scheda durata";gap:7px 12px;padding:12px 14px}
+  .pz-giorno{grid-area:giorno;flex-direction:row;align-items:baseline;gap:7px}
+  .pz-scheda{grid-area:scheda}
+  .pz-durata{grid-area:durata;justify-content:flex-end}
+  .pz-stato{grid-area:stato;justify-content:flex-end}
+  .pz-conto-blocchi{grid-template-columns:1fr;gap:14px}
+  .pz-regola{padding-left:14px;padding-right:14px}
+}
 
 /* ---------- Schermata Programma 1/2/3 (2.5) ---------- */
 .pg-sint{grid-template-columns:minmax(0,1fr) 100px}
@@ -930,26 +986,44 @@ body[data-theme="light"] #pag-progressioni .pr-libhint {
   color: var(--text-primary);
 }
 
-/* L'occhiello della Pianificazione è rosa: sul lilla resta rosa, non nero */
-body[data-theme="light"] .pz-oc { color: #5F1436; }
+/* Pianificazione: il rosa del titolo e delle date, sul lilla, diventa un rosa
+ * profondo leggibile (il #FF4FA3 sul gradiente non arriva a 4,5:1). */
+body[data-theme="light"] .pz-vai,
+body[data-theme="light"] .pz-dates-val { color: #5F1436; }
+body[data-theme="light"] .pz-dates-lab { color: var(--text-primary); }
+body[data-theme="light"] .pz-meta,
+body[data-theme="light"] .pz-nota { color: var(--text-primary); }
 
 /* Le etichette piccole delle carte KPI: sul lilla valgono come testo normale */
 body[data-theme="light"] .ck-met-t,
 body[data-theme="light"] .ck-met-u,
 body[data-theme="light"] .ck-met-n { color: var(--text-primary); }
 
-/* Intestazioni della tabella del prospetto: sono su carta chiara, quindi
- * possono stare sul tono delle didascalie del mockup. */
-body[data-theme="light"] .pz-intestazione .pz-giorno,
-body[data-theme="light"] .pz-intestazione .pz-sett,
-body[data-theme="light"] .pz-intestazione .pz-conteggio,
-body[data-theme="light"] .pz-donut-lab { color: var(--dim); }
-body[data-theme="light"] .pz-sett,
-body[data-theme="light"] .pz-conteggio { color: var(--text-secondary); }
-body[data-theme="light"] .pz-riga.vuota .pz-sett { color: var(--dim); opacity: 1; }
-body[data-theme="light"] .pz-cella.vuota { color: var(--dim); opacity: 1; }
-body[data-theme="light"] .pz-pillola,
-body[data-theme="light"] .pz-manca-r span { color: var(--text-primary); }
+/* La tabella della Pianificazione sta su carta chiara: le didascalie prendono
+ * il tono del mockup, i tre stati i loro colori leggibili sul bianco. */
+body[data-theme="light"] .pz-th,
+body[data-theme="light"] .pz-giorno-data,
+body[data-theme="light"] .pz-scheda-tipo,
+body[data-theme="light"] .pz-durata-manca,
+body[data-theme="light"] .pz-scheda-manca,
+body[data-theme="light"] .pz-durata-ico { color: var(--dim); }
+body[data-theme="light"] .pz-stato-completata,
+body[data-theme="light"] .pz-blocco-fatto .pz-blocco-et { color: #1E7A4C; }
+body[data-theme="light"] .pz-stato-completata .pz-pallino,
+body[data-theme="light"] .pz-seg-fatto { background: #1E7A4C; }
+body[data-theme="light"] .pz-blocco-fatto .pz-blocco-ico { color: #1E7A4C; }
+body[data-theme="light"] .pz-stato-in-programma,
+body[data-theme="light"] .pz-blocco-corso .pz-blocco-et { color: #8A6A00; }
+body[data-theme="light"] .pz-stato-in-programma .pz-pallino,
+body[data-theme="light"] .pz-seg-corso { background: #8A6A00; }
+body[data-theme="light"] .pz-blocco-corso .pz-blocco-ico { color: #8A6A00; }
+body[data-theme="light"] .pz-stato-da-confermare,
+body[data-theme="light"] .pz-blocco-et,
+body[data-theme="light"] .pz-blocco-n span,
+body[data-theme="light"] .pz-blocco-pct,
+body[data-theme="light"] .pz-conto-nota,
+body[data-theme="light"] .pz-regola { color: var(--text-secondary); }
+body[data-theme="light"] .pz-stato-da-confermare .pz-pallino { background: var(--text-secondary); }
 
 /* Le carte della libreria Progressioni: descrizioni e riga d'esempio */
 body[data-theme="light"] #pag-progressioni .pr-card p { color: var(--text-secondary); }
@@ -959,9 +1033,9 @@ body[data-theme="light"] #pag-progressioni .pr-card .pr-cmeta { color: var(--dim
 
 /* I fili delle carte: quelli morbidi del mockup (#DFCFEE), non righe scure */
 body[data-theme="light"] #pag-progressioni .pr-card,
-body[data-theme="light"] .ck-met,
-body[data-theme="light"] .pz-prospetto { border-color: var(--line-soft); }
+body[data-theme="light"] .ck-met { border-color: var(--line-soft); }
 body[data-theme="light"] .pz-intestazione { border-bottom-color: var(--line); }
+body[data-theme="light"] .pz-riga { border-top-color: var(--line-soft); }
 
 /* I fili delle TABELLE restano chiari: il #9C7ABF pieno serve ai controlli
  * (campi, pastiglie, tasti), dove nel mockup --line borda i bottoni; come
@@ -971,7 +1045,6 @@ body[data-theme="light"] .prog-table td,
 body[data-theme="light"] .ck-giorn li { border-color: var(--line-soft); }
 body[data-theme="light"] .p8-scroll,
 body[data-theme="light"] .p8-box { border-color: var(--line-soft); }
-body[data-theme="light"] .pz-cella.vuota { border-color: var(--line-soft); }
 /* Le due regole della tabella del Programma stanno in index.html con
  * specificità alta (html body #pag-programma-1 …): qui la stessa forma. */
 body[data-theme="light"] #pag-programma-1 .p8-tab tbody tr.p8-r td,
