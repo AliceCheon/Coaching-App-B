@@ -55,6 +55,7 @@ import { avviaSeduteTelefono, conTelefono, pittaPillole as pilloleTelefono, ripe
 import { renderCurvaForza } from "../comune/vista-curva-forza.js";
 import { risolutoreDistretti } from "../comune/curve-forza-dati.js";
 import { collegaMonitorPeso } from "../comune/vista-monitor-peso.js";
+import { collegaMisure } from "../comune/vista-misure.js";
 import { montaEditorCatalogo, pubblicaCatalogo, leggiEserciziCustom, documentoConEsercizi } from "../comune/esercizi-custom-b.js";
 import { contaUsi } from "../comune/doppioni-b.js";
 import { normalizzaNome } from "../comune/riconoscimento-esercizio.js";
@@ -1952,6 +1953,20 @@ if (typeof document !== "undefined" && typeof window !== "undefined") {
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", collegaPeso);
   else collegaPeso();
+}
+
+/* Passo 105 — «Misure & plicometria» ha la struttura della foto 04: le due
+ * tabelle, il selettore della data e le due sagome. La tab la disegna
+ * comune/vista-misure.js leggendo l'archivio della pagina Misure (window.BDM:
+ * telefono + PC + importati, le stesse fonti di prima). Il primo disegno parte
+ * da qui; i successivi li chiede lo script della tab quando l'archivio cambia
+ * (window.BD_MISURE.pitta). */
+if (typeof document !== "undefined" && typeof window !== "undefined") {
+  const collegaMisureTelefono = () => {
+    try { collegaMisure(window); } catch (e) { /* la tab resta com'è */ }
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", collegaMisureTelefono);
+  else collegaMisureTelefono();
 }
 
 /* Le guide che nel v31 non facevano niente (passo 19): il tasto apre un

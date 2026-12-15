@@ -114,7 +114,10 @@ export function figura(doc, vista, opzioni) {
   const scala = larghezza / dati.larghezza;
 
   const colonna = n(doc, "div", "sg-col");
-  colonna.appendChild(n(doc, "span", "sg-vista", etichettaVista(vista)));
+  /* Passo 105 — l'etichetta si può cambiare: la tab Misure scrive «DIETRO»
+   * come la foto 04, le altre tab tengono «RETRO» (che è la parola di sempre
+   * qui dentro). Senza `etichetta` non cambia niente. */
+  colonna.appendChild(n(doc, "span", "sg-vista", o.etichetta || etichettaVista(vista)));
 
   const scatola = n(doc, "div", "sg-fig");
   scatola.setAttribute("data-vista", vista);

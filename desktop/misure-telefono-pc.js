@@ -11,12 +11,19 @@
  *
  * Dove finisce: in `window.BDM.daTelefono([...])`, cioè l'archivio locale della
  * pagina Misure (`bd.misure.v1`). Il normalizzatore della pagina (`normSess`)
- * conosce già `pliche7`/`pliche`/`pl7`; qui i nomi dei siti del telefono
- * («pettorale», «ascellare», «sottoscapolare») diventano quelli del PC
- * («petto», «ascella», «subscapolare»).
+ * conosce già `pliche7`/`pliche`/`pl7` e `circonferenze`; qui i nomi dei siti
+ * del telefono («pettorale», «ascellare», «sottoscapolare») diventano quelli
+ * del PC («petto», «ascella», «subscapolare»).
  *
- * Regole di sempre: una plica che non si legge resta fuori (mai zero), e un
- * giorno senza pliche non diventa una sessione vuota.
+ * PASSO 105 — la stessa lettura porta anche le CIRCONFERENZE. Prima la tab
+ * Misure leggeva dal telefono solo le pieghe, quindi le righe delle
+ * circonferenze restavano vuote anche con i dati veri nel documento del
+ * giorno (sono le circonferenze del passo 94, `dettagli.circonferenze`, con le
+ * chiavi della schermata Corpo › Misure). Stessa collezione, stesso codice,
+ * stessa sessione: nessuna lettura nuova e nessun secondo canale.
+ *
+ * Regole di sempre: una misura che non si legge resta fuori (mai zero), e un
+ * giorno senza misure non diventa una sessione vuota.
  */
 
 import { CHIAVE_CODICE, leggiDettagli } from "../comune/checkin-telefono.js";
@@ -36,6 +43,19 @@ export const SITI = {
 
 const MIN_MM = 1;
 const MAX_MM = 100;
+const MIN_CM = 1;
+const MAX_CM = 300;
+
+/* Le chiavi delle circonferenze come le scrive il telefono (`data-cm` della
+ * schermata Corpo › Misure). Passano così come sono: il normalizzatore della
+ * pagina (`normSess`) le conosce già tutte (`braccio_rilassato` →
+ * `braccioRil`, `polpaccio` → `polpacci`, …). Fuori da 1-300 cm non è un
+ * giro di metro: la misura resta fuori e la pagina scrive il trattino. */
+export const CHIAVI_CIRC = [
+  "collo", "spalle", "torace", "braccio_rilassato", "braccio_contratto",
+  "avambraccio", "polso", "vita", "fianchi", "glutei", "coscia",
+  "radice_coscia_dx", "radice_coscia_sx", "caviglia", "polpaccio"
+];
 
 /* «8,5» → 8.5 · «» → null · fuori da 1-100 mm → null (non è una plica). */
 export function mm(v) {
@@ -44,6 +64,28 @@ export function mm(v) {
   const n = Number(s);
   if (!Number.isFinite(n) || n < MIN_MM || n > MAX_MM) return null;
   return Math.round(n * 10) / 10;
+}
+
+/* «33,5» → 33.5 · «» → null · fuori da 1-300 cm → null (non è un giro). */
+export function cm(v) {
+  const s = String(v == null ? "" : v).trim().replace(",", ".");
+  if (!s) return null;
+  const n = Number(s);
+  if (!Number.isFinite(n) || n < MIN_CM || n > MAX_CM) return null;
+  return Math.round(n * 10) / 10;
+}
+
+/* Le circonferenze di un documento del giorno, con le chiavi del telefono e
+ * solo i numeri che si leggono. Vuoto quando il giorno non ne ha. */
+export function circonferenzeDi(detto) {
+  const c = detto && typeof detto === "object" && !Array.isArray(detto) ? detto : null;
+  const fuori = {};
+  if (!c) return fuori;
+  CHIAVI_CIRC.forEach((k) => {
+    const v = cm(c[k]);
+    if (v != null) fuori[k] = v;
+  });
+  return fuori;
 }
 
 /* I documenti del giorno → sessioni per la pagina Misure. Una sessione porta
@@ -55,22 +97,29 @@ export function sessioniPliche(elenco) {
     const dato = (d && d.dato) || d || {};
     const det = leggiDettagli(dato);
     const pl = det.pliche;
-    if (!pl) return;
+    const circ = circonferenzeDi(det.circonferenze);
+    /* Passo 105 — una sessione vale anche con le sole circonferenze: prima
+     * senza pliche il documento usciva qui e le misure del telefono non
+     * arrivavano mai alla tab (che le mostra, ma solo se le legge qualcuno). */
+    if (!pl && !Object.keys(circ).length) return;
     const grezza = String(dato.data || (d && d.id) || "");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(grezza)) return;
     const pliche7 = {};
-    Object.keys(SITI).forEach((chiave) => {
-      const v = pl[chiave];
-      const lista = (Array.isArray(v) ? v : v == null ? [] : [v]).map(mm).filter((x) => x != null);
-      if (lista.length) pliche7[SITI[chiave]] = lista;
-    });
-    if (!Object.keys(pliche7).length) return;
+    if (pl) {
+      Object.keys(SITI).forEach((chiave) => {
+        const v = pl[chiave];
+        const lista = (Array.isArray(v) ? v : v == null ? [] : [v]).map(mm).filter((x) => x != null);
+        if (lista.length) pliche7[SITI[chiave]] = lista;
+      });
+    }
+    if (!Object.keys(pliche7).length && !Object.keys(circ).length) return;
     const p = det.peso && typeof det.peso === "object" ? det.peso : null;
     const kg = p ? Number(p.kg) : NaN;
     fuori.push({
       data: grezza,
       fonte: "telefono",
       pliche7,
+      circonferenze: circ,
       peso: Number.isFinite(kg) && kg >= 30 && kg <= 250 ? Math.round(kg * 10) / 10 : null
     });
   });
@@ -166,18 +215,18 @@ export async function agganciaMisure(opz) {
   const report = win.BDM.daTelefono(sessioni);
   if (!sessioni.length) {
     scriviStato(doc, esito.elenco && esito.elenco.length
-      ? "Pliche del telefono: i documenti ci sono ma nessuno ha le pliche. Salvale dal telefono in Corpo › Pliche."
-      : "Pliche del telefono: il telefono non ha ancora inviato niente.");
+      ? "Misure del telefono: i documenti ci sono ma nessuno ha misure. Salvale dal telefono in Corpo › Misure (circonferenze o pliche)."
+      : "Misure del telefono: il telefono non ha ancora inviato niente.");
     return { stato: "vuoto", documenti: (esito.elenco || []).length, report };
   }
   const ultima = sessioni.slice().sort((a, b) => (a.data < b.data ? 1 : -1))[0];
-  scriviStato(doc, "Pliche lette dal telefono: " + sessioni.length + (sessioni.length === 1 ? " sessione" : " sessioni") +
+  scriviStato(doc, "Misure lette dal telefono: " + sessioni.length + (sessioni.length === 1 ? " sessione" : " sessioni") +
     ", ultima il " + ultima.data.split("-").reverse().join("/") + ".");
   return { stato: "letto", sessioni: sessioni.length, ultima: ultima.data, report };
 }
 
 if (typeof document !== "undefined" && typeof window !== "undefined") {
-  window.BD_MISURE_PC = { agganciaMisure, sessioniPliche, mm, SITI };
+  window.BD_MISURE_PC = { agganciaMisure, sessioniPliche, mm, cm, circonferenzeDi, SITI, CHIAVI_CIRC };
   if (document.querySelector("#ms-stor")) {
     agganciaMisure({}).catch(() => {});
   }

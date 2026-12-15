@@ -2238,13 +2238,18 @@ document.addEventListener('DOMContentLoaded',function(){
 </section>
 
 <section class="voce-pag" id="pag-misure">
+
+ <!-- Passo 105: la tab nella forma della foto 04 — le due tabelle, il selettore
+      della data, le sagome a destra. La disegna comune/vista-misure.js dai
+      numeri dell'archivio della pagina (telefono, PC, importati). -->
+ <div class="mv" id="mv-vivo"></div>
+
  <div class="ms">
   <div class="ms-head">
    <div>
-    <div class="v-occhiello">Alimentazione · Monitoraggio composizione corporea</div>
-    <h2>Misure <i>&amp; plicometria</i></h2>
+    <div class="v-occhiello">Alimentazione · Registrare e ritrovare le misure</div>
+    <h3 class="ms-h3">Registra, importa, storico</h3>
     <div class="ms-who"><b>atleta</b> &middot; <span id="ms-chi">nessuna misura &egrave; arrivata dall'app telefono</span></div>
-    <p class="v-testo" style="margin:6px 0 0">Il modulo non si compila a mano: aspetta i dati dall'app telefono. Fino ad allora mostra lo stato reale, cioè vuoto.</p>
    </div>
    <div class="ms-top">
     <span class="ms-badge" id="ms-src"><i></i>Nessuna sorgente connessa · in attesa dell'app</span>
@@ -2399,7 +2404,10 @@ document.addEventListener('DOMContentLoaded',function(){
   braccio:"braccioRil",bracciorilassato:"braccioRil",bracciocontratto:"braccioCon",bracciocon:"braccioCon",
   avambraccio:"avambraccio",polso:"polso",vita:"vita",fianchi:"fianchi",glutei:"glutei",coscia:"coscia",
   radicedx:"radiceDx",radicesx:"radiceSx",caviglia:"caviglia",polpacci:"polpacci",polpaccio:"polpacci"};
-
+ /* Passo 105 — le chiavi della schermata del telefono per la radice coscia
+    («radice_coscia_dx»/«_sx»): senza queste due voci le misure arrivavano dal
+    ponte e finivano fuori, perché nessuna chiave combaciava. */
+ ALIAS.radicecosciadx="radiceDx"; ALIAS.radicecosciasx="radiceSx";
  function isNum(x){return typeof x==="number"&&isFinite(x);}
  function med(a){a=a.filter(isNum);if(!a.length)return null;a.sort(function(x,y){return x-y;});var m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2;}
  function num(x){if(isNum(x))return x;if(typeof x==="string"){var v=parseFloat(x.replace(",","."));return isFinite(v)?v:null;}return null;}
@@ -2777,6 +2785,16 @@ document.addEventListener('DOMContentLoaded',function(){
   }
   function render(){
    righe();kpi();pl7();pl3();graph();stor();badge();chi();
+   /* Passo 105 — la tab nella forma della foto 04 si ridipinge dallo stesso
+      archivio: quando arrivano le pieghe e le circonferenze del telefono, o si
+      importa un file, o si salva dal modulo, le due tabelle, il selettore
+      della data e le sagome dicono la stessa cosa delle linguette qui sotto.
+      Se il modulo della vista non è in pagina (una prova che isola lo script,
+      una copia in cache) la pagina resta com'è: nessun errore, nessun numero
+      inventato. */
+   if(typeof window!=="undefined"&&window.BD_MISURE&&typeof window.BD_MISURE.pitta==="function"){
+    try{ window.BD_MISURE.pitta(); }catch(e){}
+   }
   }
   document.querySelectorAll(".ms-tab").forEach(function(b){
    b.onclick=function(){
@@ -4204,6 +4222,96 @@ body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-them
 @media(max-width:820px){.vv-bar{display:none}.vv-tab{min-width:0}}
 @media(max-width:560px){.vv-viste{flex-wrap:wrap}.vv-vista{white-space:normal;flex:1 1 100%}}
 @media(max-width:560px){.dp-velo{padding:0}.dp{border-radius:0;width:100%;min-height:100vh;max-height:none}.dp-tessere{grid-template-columns:1fr 1fr}}
+
+/* ---------- passo 105 · Misure & plicometria nella forma della foto 04 ----------
+ * Titolo e selettore della data in testa, le due tabelle a sinistra (distretto |
+ * valore | delta | tendenza | data, e la plicometria con la sua somma), le due
+ * sagome a destra, la riga dei delta in fondo. Solo token di Barbell Diva:
+ * nessuna tinta nuova, i font sono quelli della pagina. */
+.mv{display:block;margin-bottom:18px}
+.mv *{box-sizing:border-box}
+.mv-testa{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:14px;flex-wrap:wrap}
+.mv-tit{font-size:30px;line-height:1.05;font-weight:900;margin:2px 0 4px;letter-spacing:-.02em}
+.mv-tit i{font-style:italic;color:var(--lav)}
+.mv-sotto{display:block;font-size:11px;color:var(--muto);font-weight:700}
+.mv-data{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--linea);border-radius:999px;padding:4px 6px}
+.mv-freccia{width:26px;height:26px;border-radius:50%;border:0;background:none;color:var(--lav);font-family:inherit;font-size:16px;font-weight:900;line-height:1;cursor:pointer;display:grid;place-items:center}
+.mv-freccia:hover:not(:disabled){background:var(--surface);color:var(--testo)}
+.mv-freccia:disabled{color:var(--fioco);opacity:.55;cursor:default}
+.mv-pillola{display:inline-flex;align-items:center;gap:7px;padding:0 4px}
+.mv-pill-ico{color:var(--pink);font-size:11px;line-height:1}
+.mv-sel{background:none;border:0;color:var(--testo);font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.05em;cursor:pointer;outline:none;padding:2px 0;max-width:150px}
+.mv-sel:focus-visible{outline:2px solid var(--pink);outline-offset:2px;border-radius:6px}
+.mv-data-vuota{font-size:11px;color:var(--fioco);font-weight:800;padding:4px 8px}
+.mv-blocchi{display:grid;grid-template-columns:minmax(0,1fr) 382px;gap:14px;align-items:stretch}
+.mv-sinistra{display:flex;flex-direction:column;gap:14px;min-width:0}
+.mv-blocchi>.mv-card{margin-bottom:0}
+.mv-card{min-width:0}
+.mv-ch{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.mv-ch-t{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap}
+.mv-h3{font-size:13.5px;font-weight:900;margin:0;letter-spacing:.01em}
+.mv-ch-sotto{font-size:10px;color:var(--fioco);font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.mv-vuoto{font-size:11.5px;line-height:1.55;color:var(--muto);margin:0}
+.mv-tab{width:100%;border-collapse:collapse}
+.mv-tab th{text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:.09em;color:var(--fioco);font-weight:800;padding:0 8px 8px;border-bottom:1px solid var(--linea);white-space:nowrap}
+.mv-tab th.mv-num{text-align:right}
+.mv-tab td{font-size:12px;padding:7px 8px;border-bottom:1px solid var(--linea);color:var(--muto);white-space:nowrap}
+.mv-tab tr:last-child td{border-bottom:0}
+.mv-nome{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--testo)}
+.mv-nome-t{overflow:hidden;text-overflow:ellipsis}
+.mv-pallino{width:7px;height:7px;border-radius:50%;background:var(--fioco);display:inline-block;flex:none}
+.mv-pallino.su{background:var(--pink)}
+.mv-pallino.giu{background:var(--verde)}
+.mv-val{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:800;color:var(--testo);text-align:right}
+.mv-val.vuoto{color:var(--fioco);font-weight:700}
+.mv-delta{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:11.5px;font-weight:800;text-align:right;color:var(--fioco);white-space:nowrap}
+.mv-delta.su{color:var(--pink)}
+.mv-delta.giu{color:var(--verde)}
+.mv-delta.pari{color:var(--muto)}
+.mv-d-freccia{margin-left:5px}
+.mv-tend{width:76px}
+.mv-spark{display:block;overflow:visible}
+.mv-data-cella{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:10.5px;font-weight:700;color:var(--muto);text-align:right}
+/* la riga evidenziata della plicometria */
+.mv-tab tr.mv-somma td{border-top:1px solid var(--pink);border-bottom:0;background:rgba(255,79,163,.07);padding-top:9px;padding-bottom:9px}
+.mv-tab tr.mv-somma .mv-nome-t{letter-spacing:.04em;font-size:11.5px;color:var(--pink)}
+body[data-theme="light"] .mv-tab tr.mv-somma .mv-nome-t{color:color-mix(in srgb, var(--pink) 70%, var(--testo))}
+.mv-tab tr.mv-somma .mv-val{font-size:13.5px}
+.mv-somma-parziale{font-style:normal;font-size:8.5px;font-weight:800;color:var(--giallo);letter-spacing:.04em}
+/* Sul tema chiaro il rosa e il verde accesi sul bianco si leggono male (come i
+ * delta del Monitor peso): il testo scende verso il viola del tema, il pallino
+ * tiene il colore vero — il colore lo dice il pallino, la cifra si legge. */
+/* Anche le frecce del selettore, in lavanda chiara sul fondo chiaro, sparivano. */
+body[data-theme="light"] .mv-data{background:var(--surface)}
+body[data-theme="light"] .mv-freccia{color:color-mix(in srgb, var(--lav) 40%, var(--testo))}
+body[data-theme="light"] .mv-pill-ico{color:color-mix(in srgb, var(--pink) 70%, var(--testo))}
+body[data-theme="light"] .mv-delta.su{color:color-mix(in srgb, var(--pink) 76%, var(--testo))}
+body[data-theme="light"] .mv-delta.giu{color:color-mix(in srgb, var(--verde) 52%, var(--testo))}
+body[data-theme="light"] .mv-somma-parziale{color:color-mix(in srgb, var(--giallo) 45%, var(--testo))}
+.mv-piede-blocco{font-size:10px;line-height:1.5;color:var(--fioco);margin:8px 0 0}
+/* le due sagome */
+.mv-card-sagoma{display:flex;flex-direction:column}
+.mv-card-sagoma .mv-sagome{display:flex;gap:14px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+.mv-card-sagoma .sg-coppia{gap:14px}
+.mv-card-sagoma .sg-vista{color:var(--muto);letter-spacing:.14em;font-size:9.5px}
+.mv-legenda{display:flex;flex-direction:column;gap:6px;margin-top:auto;padding-top:14px}
+.mv-voce{display:flex;align-items:flex-start;gap:8px;font-size:10.5px;line-height:1.45;font-weight:700;color:var(--muto)}
+.mv-voce .mv-pallino{margin-top:4px}
+.mv-voce[data-voce-spento] .mv-pallino{background:none;border:1px solid var(--fioco);opacity:.75}
+.mv-nota-sagoma{font-size:10px;line-height:1.5;color:var(--fioco);margin:10px 0 0}
+/* in fondo, la riga della foto */
+.mv-piede{margin:12px 0 0;font-size:10.5px;color:var(--fioco);font-weight:700}
+.mv-piede2{margin:6px 0 0;font-size:10px;line-height:1.5;color:var(--fioco)}
+/* la testata della parte «si registra qui sotto» */
+.ms-h3{font-size:19px;line-height:1.15;font-weight:900;margin:4px 0 4px;letter-spacing:-.01em}
+@media(max-width:1180px){.mv-blocchi{grid-template-columns:1fr}.mv-card-sagoma{order:3}}
+@media(max-width:760px){
+  .mv-tit{font-size:24px}
+  .mv-sel{max-width:112px;font-size:10.5px}
+  .mv-tend{width:56px}
+  .mv-tab td,.mv-tab th{padding-left:5px;padding-right:5px}
+  .mv-card-sagoma .mv-sagome{gap:8px}
+}
 </style><script>(function(){
   var EX = window.__CVX || {};
   function q(s, r){ return (r||document).querySelector(s); }
@@ -11987,7 +12095,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b1.88-passo104-riepilogo-volume"></script>
+<script src="../app-config-b.js?v=b1.89-passo105-misure"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -12219,14 +12327,14 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b1.88-passo104-riepilogo-volume"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b1.88-passo104-riepilogo-volume"></script>
-<script type="module" src="./app-v31.js?v=b1.88-passo104-riepilogo-volume"></script>
-<script type="module" src="./diva-pc.js?v=b1.88-passo104-riepilogo-volume"></script>
-<script type="module" src="./importa-storico-a.js?v=b1.88-passo104-riepilogo-volume"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b1.88-passo104-riepilogo-volume"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b1.88-passo104-riepilogo-volume"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b1.88-passo104-riepilogo-volume"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b1.89-passo105-misure"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b1.89-passo105-misure"></script>
+<script type="module" src="./app-v31.js?v=b1.89-passo105-misure"></script>
+<script type="module" src="./diva-pc.js?v=b1.89-passo105-misure"></script>
+<script type="module" src="./importa-storico-a.js?v=b1.89-passo105-misure"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b1.89-passo105-misure"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b1.89-passo105-misure"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b1.89-passo105-misure"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i
