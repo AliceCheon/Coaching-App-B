@@ -63,3 +63,10 @@ test("260.5 Z Flip7 cover screen quasi quadrato riempie tutto, niente banda nera
   assert.match(html, /safe-area-inset-bottom/);
   assert.match(html, /height:100%;min-height:0/);
 });
+
+test("260.6 avvio APK va al file mobile/index.html, non alla cartella", () => {
+  const script = leggi("scripts/prepara-android.mjs");
+  assert.match(script, /url=\.\/mobile\/index\.html/);
+  assert.match(script, /location\.replace\("\.\/mobile\/index\.html"\)/);
+  assert.doesNotMatch(script, /url=\.\/mobile\/"|location\.replace\("\.\/mobile\/"\)/);
+});
