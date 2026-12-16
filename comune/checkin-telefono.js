@@ -319,3 +319,19 @@ export function pittaSalute(doc, ck, adesso) {
   });
   return { pittato: true, quando };
 }
+
+/* Fase 1 (privacy e accesso) — il codice di abbinamento è una chiave.
+ * Prima di salvarlo o usarlo per pubblicare, il PC ne controlla la forma:
+ * 8 caratteri (il codice corto) oppure lo uid intero del telefono, solo
+ * lettere, numeri, trattino e underscore, niente spazi dentro. Un codice
+ * malformato non si salva e non si usa: si dice perché, in chiaro.
+ * Torna { ok, codice, motivo }: `codice` è il valore ripulito (trim). */
+export function validaCodiceTelefono(valore) {
+  const c = String(valore == null ? "" : valore).trim();
+  if (!c) return { ok: false, codice: "", motivo: "manca il codice del telefono: sul telefono apri Altro › Dati sul PC, premi «Mostra codice» e incollalo qui" };
+  if (/\s/.test(c)) return { ok: false, codice: c, motivo: "il codice contiene spazi: ricopialo intero, senza spazi in mezzo" };
+  if (!/^[A-Za-z0-9_-]+$/.test(c)) return { ok: false, codice: c, motivo: "il codice contiene caratteri non validi: sono ammessi solo lettere, numeri, trattino e underscore" };
+  if (c.length < 8) return { ok: false, codice: c, motivo: "il codice ha meno di 8 caratteri: servono gli 8 caratteri mostrati dal telefono" };
+  if (c.length > 64) return { ok: false, codice: c, motivo: "il codice è troppo lungo: incolla gli 8 caratteri del telefono, oppure il suo identificativo intero" };
+  return { ok: true, codice: c, motivo: null };
+}

@@ -491,6 +491,7 @@ const alimentazione = () => {
   if (!m || !a) return `<div class="greet"><div><div class="eyebrow">Oggi</div><h1 style="font-size:24px">Alimentazione</h1></div></div>${strip("idle", "Il cibo lo registri tu: qui contano solo i numeri veri.")}${manca((DATI.motivi || {}).macro)}${manca((DATI.motivi || {}).alimentazione)}${dopoMangiatoCard()}`;
   return `
 <div class="greet"><div><div class="eyebrow">Oggi</div><h1 style="font-size:24px">Alimentazione</h1></div>${SYNC}</div>
+${fascia()}
 ${strip("happy", "Calorie, macro, integratori: tutto il cibo sta qui 🍽")}
 <div class="card"><div class="ch"><h3>Calorie di oggi</h3><span class="pill">Target ${m.kcal} kcal</span></div>
  <div style="display:flex;align-items:flex-end;gap:8px"><span class="big">${a.mangiate}</span><span class="sub" style="margin-bottom:5px">kcal mangiate · ne restano ${a.restano}</span></div>
@@ -522,6 +523,7 @@ const corpoTab = (a) => `<div class="tabs"><div class="${a == 0 ? "on" : ""}" da
 const corpo = () => `
 ${corpoTab(0)}
 <div class="greet"><h1 style="font-size:24px">Corpo</h1>${SYNC}</div>
+${fascia()}
 ${strip("idle", "Il peso è solo un numero, io guardo il trend 💜")}
 <div class="card"><div class="g2"><div class="fld"><label>Data</label><input type="date" id="pesoData" class="in" aria-label="Data della pesata"></div><div class="fld"><label>Peso (kg)</label><input type="text" inputmode="decimal" class="in" id="pesoVal" placeholder="es. 63,5" aria-label="Peso di oggi in kg"></div></div><div class="fld"><label>Note (opzionale)</label><input type="text" class="in" id="pesoNota" placeholder="es. dopo pranzo, a digiuno…" aria-label="Nota della pesata"></div><button class="btn" data-peso-salva>Registra peso</button><div class="sub" data-peso-delta role="status" aria-live="polite"></div></div>
 <div class="card"><div class="ch"><h3>Trend delle pesate</h3><span class="pill ok">${DATI.peso && DATI.peso.reale ? DATI.peso.media7 + " kg di media" : "—"}</span></div>${DATI.peso && DATI.peso.reale ? graficoPeso("C") : VUOTO((DATI.motivi || {}).peso)}<div class="sub" data-peso-periodo>${testoPeriodo((DATI.peso || {}).giorni)}</div></div>
@@ -554,16 +556,17 @@ ${corpoTab(2)}
    ============================================================================ */
 const altro = () => `
 <div class="greet"><h1 style="font-size:24px">Altro</h1></div>
+${fascia()}
 ${strip("happy", "Qui sistemi tutto: sync, backup e check-in.")}
 <div class="card"><div class="ch"><h3>☁ Sincronizzazione con il PC</h3><span class="pill ok" data-coda-pill>Tutto aggiornato</span></div>
- <div class="sub">Allenamenti, peso, misure, alimentazione, sonno e passi, check-in e questionari arrivano sul PC. <span data-ultimo>Ultimo invio: oggi alle 09:02</span>.</div>
+ <div class="sub">Allenamenti, peso, misure, alimentazione, sonno e passi, check-in e questionari arrivano sul PC. <span data-ultimo>Ultimo invio: non registrato su questa schermata</span>.</div>
  <div class="srow"><div class="t">Dati in attesa di invio<small>Restano nel telefono anche se chiudi l'app</small></div><span class="pill" data-coda-n>0</span></div>
  <div data-coda-lista></div>
  <button class="btn" data-salva="sincronizzazione">Sincronizza ora</button></div>
-<div class="card"><div class="ch"><h3>📲 Dati sul PC</h3><span class="pill">codice</span></div><div class="sub">Codice del telefono: <b data-codice-telefono>…</b></div><div class="sub" data-codice-nota>Primi 8 caratteri dello uid anonimo: incollali nel PC, in Impostazioni › Dati dal telefono.</div></div>
+<div class="card"><div class="ch"><h3>📲 Dati sul PC</h3><span class="pill">codice</span></div><div class="sub">Codice del telefono: <b data-codice-telefono>••••••••</b></div><div class="sub" data-codice-nota>Il codice è una chiave: resta nascosto finché non lo chiedi tu. Mostralo solo per incollarlo nel PC, in Impostazioni › Dati dal telefono, e non condividerlo con nessuno.</div><button class="btn sec" type="button" data-mostra-codice>Mostra codice</button></div>
 <div class="card"><h3>💗 Sincronizza con Salute</h3><div class="sub">Importa peso, passi, sonno e battito da Health Connect (Samsung Health, Fitbit, Garmin…).</div>
  <div class="srow" style="border:0"><div class="t">⚙ Scegli cosa importare<small>7 / 8 voci attive</small></div><span class="ar">›</span></div>
- <div class="tg"><div style="display:flex;gap:10px;align-items:center"><div class="cb on">✓</div><div class="t" style="font-size:12.5px;font-weight:700">Sincronizza automaticamente all'apertura<div class="sub">Una volta al giorno · ultima: oggi alle 07:33</div></div></div></div>
+ <div class="tg"><div style="display:flex;gap:10px;align-items:center"><div class="cb on">✓</div><div class="t" style="font-size:12.5px;font-weight:700">Sincronizza automaticamente all'apertura<div class="sub">Una volta al giorno · ultima: non registrata</div></div></div></div>
  <button class="btn" data-salva="importazione da Salute">💗 Importa ora</button></div>
 <div class="card" data-vai="mieidati"><div class="ch"><h3>🧍 I miei dati</h3><span class="pill pink">✎ Modifica</span></div><div class="sub" style="font-size:13px;color:var(--text)">${DATI.atleta.eta} anni<br>📏 ${DATI.atleta.altezza_cm} cm · ⚖ ${DATI.peso && DATI.peso.attuale != null ? DATI.peso.attuale + " kg" : "—"}</div></div>
 <div class="card" style="flex-direction:row;justify-content:space-between;align-items:center"><b style="font-size:14px">🔔 Notifiche</b><span class="pill ok">Attive ›</span></div>
@@ -572,7 +575,7 @@ ${strip("happy", "Qui sistemi tutto: sync, backup e check-in.")}
  <div class="card ti" data-vai="questionario"><div class="ic">📋</div><b>Questionario</b><small>Affaticamento, stress, benessere</small></div>
  <div class="card ti" data-vai="anamnesi"><div class="ic">📝</div><b>Anamnesi</b><small>La tua scheda iniziale</small></div>
  <div class="card ti" data-vai="alimentazione"><div class="ic">⌚</div><b>Integrazioni</b><small>Orologi e app salute</small></div>
- <div class="card ti" data-vai="backup"><div class="ic">💾</div><b>Backup</b><small>Salva e ripristina</small></div>
+ ${DATI.esempio ? '<div class="card ti" aria-disabled="true" style="opacity:.55"><div class="ic">💾</div><b>Backup</b><small>Si attiva dopo l’abbinamento col PC</small></div>' : '<div class="card ti" data-vai="backup"><div class="ic">💾</div><b>Backup</b><small>Salva e ripristina</small></div>'}
  <div class="card ti" data-vai="aspetto"><div class="ic">🎨</div><b>Aspetto</b><small>Tema, lingua, integratori</small></div>
 </div>
 <div class="foot">Barbell Diva · versione telefono · ${build()} · numeri e testi sono esempi</div>`;
@@ -639,11 +642,14 @@ const anamnesi = () => `
 /* ============================================================================
    20 · BACKUP
    ============================================================================ */
-const backup = () => `
+const backup = () => DATI.esempio ? `
 <div class="greet"><div><div class="eyebrow">Altro</div><h1 style="font-size:22px">💾 Backup</h1></div></div>
-<div class="card"><div class="ch"><h3>Stato</h3><span class="pill ok">Al sicuro</span></div>
- <div class="srow"><div class="t">Ultimo backup nel cloud<small>Oggi alle 09:02</small></div><span class="sync">☁ OK</span></div>
- <div class="srow"><div class="t">Ultima copia sul PC<small>Oggi alle 09:02</small></div><span class="sync">☁ OK</span></div>
+${fascia()}
+<div class="card"><h3>Backup non ancora attivo</h3><div class="sub">Prima abbina il telefono col PC (Altro › Dati sul PC: mostra il codice e incollalo nel PC, in Impostazioni › Dati dal telefono) e aspetta che il PC pubblichi i tuoi dati veri. Finché vedi i dati d'esempio, qui non c'è nessun backup da salvare o ripristinare.</div></div>` : `
+<div class="greet"><div><div class="eyebrow">Altro</div><h1 style="font-size:22px">💾 Backup</h1></div></div>
+<div class="card"><div class="ch"><h3>Stato</h3><span class="pill">da verificare</span></div>
+ <div class="srow"><div class="t">Ultimo backup nel cloud<small>non registrato su questa schermata</small></div><span class="sync">—</span></div>
+ <div class="srow"><div class="t">Ultima copia sul PC<small>non registrata su questa schermata</small></div><span class="sync">—</span></div>
  <div class="tg" style="padding-top:6px"><div class="t" style="font-size:12.5px;font-weight:700">Backup automatico<div class="sub">Ogni volta che salvi qualcosa</div></div><div class="sw on" data-interruttore></div></div></div>
 <div class="card"><h3>File di backup</h3><div class="sub">Salva tutti i tuoi dati in un file, o ripristinali da uno che hai già.</div><button class="btn" data-salva="esporta backup">⬇ Esporta backup</button><button class="btn sec" data-salva="importa backup">⬆ Importa backup</button></div>
 <div class="card"><h3>Cosa finisce sul PC</h3>${["Allenamenti e logbook", "Peso, circonferenze e pliche", "Alimentazione, integratori e quiz", "Sonno, passi e dati Salute", "Check-in e questionari", "Anamnesi e i miei dati"].map((t) => `<div class="sup"><div class="cb on">✓</div><div><b>${t}</b></div></div>`).join("")}</div>

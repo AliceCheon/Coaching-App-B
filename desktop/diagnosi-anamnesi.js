@@ -10,7 +10,7 @@
  */
 
 import { inizializzaAppB, authDi, firestoreDi, persistenzaLocale } from "../comune/firebase-client.js";
-import { entraConGoogle, esci, ascoltaStato } from "../comune/accesso.js";
+import { entraConGoogle, esci, ascoltaStato, utenteGoogleValido, motivoAccessoPc } from "../comune/accesso.js";
 import { leggiZonaB, scriviVoceRegistro } from "../comune/scritture-b.js";
 import {
   dichiarazioneDalRegistro, salvaAnamnesi, annullaAnamnesi, motivoLettura, oraBreve
@@ -26,7 +26,9 @@ let auth = null;
 let db = null;
 
 function uidCorrente() {
-  return (auth && auth.currentUser && auth.currentUser.uid) || "";
+  /* Fase 1: la sessione anonima del telefono non è un accesso PC. */
+  const u = auth && auth.currentUser;
+  return utenteGoogleValido(u) ? u.uid : "";
 }
 
 function percorso(uid, id) {
@@ -250,7 +252,10 @@ async function prova() {
   el("prova").disabled = false;
 }
 
-function mostraAccesso(utente) {
+function mostraAccesso(utenteGrezzo) {
+  /* Fase 1: solo account Google veri; l'anonimo del telefono non accende. */
+  const utente = utenteGoogleValido(utenteGrezzo) ? utenteGrezzo : null;
+  if (!utente && utenteGrezzo) el("stato").textContent = motivoAccessoPc(utenteGrezzo) + ".";
   if (utente) {
     el("chi").textContent = utente.displayName || utente.email || utente.uid;
     el("uid").textContent = utente.uid;

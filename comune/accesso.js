@@ -45,3 +45,30 @@ export function esci(auth) {
 export function ascoltaStato(auth, callback) {
   return auth.onAuthStateChanged(callback);
 }
+
+/* Fase 1 (privacy e accesso) — sul PC vale solo un account Google vero.
+ *
+ * Telefono e PC usano la stessa app Firebase ("B") e la sessione resta nel
+ * browser: aprire la versione telefono crea una sessione anonima, e senza
+ * questo controllo il PC la scambiava per un accesso e mostrava i dati.
+ * Qui la regola è una sola: niente sessione anonima, e fra i provider
+ * dell'account deve esserci google.com. Un utente senza providerData
+ * (o con altri provider) non passa: sul PC si entra con Google, punto. */
+export function utenteGoogleValido(utente) {
+  if (!utente || !utente.uid || utente.isAnonymous) return false;
+  const provider = Array.isArray(utente.providerData) ? utente.providerData : [];
+  return provider.some((p) => p && p.providerId === "google.com");
+}
+
+/* Perché l'accesso PC è negato, in parole semplici per la carta d'accesso.
+ * Torna "" se l'utente è un account Google valido. */
+export function motivoAccessoPc(utente) {
+  if (!utente) return "";
+  if (utente.isAnonymous) {
+    return "su questo browser c'è la sessione anonima del telefono: per i tuoi dati entra con Google";
+  }
+  if (!utenteGoogleValido(utente)) {
+    return "questo account non è un account Google: sul PC si entra con Google";
+  }
+  return "";
+}

@@ -11,7 +11,7 @@
  */
 
 import { inizializzaAppB, authDi, firestoreDi, persistenzaLocale } from "../comune/firebase-client.js";
-import { entraConGoogle, esci, ascoltaStato, eMobile } from "../comune/accesso.js";
+import { entraConGoogle, esci, ascoltaStato, eMobile, utenteGoogleValido, motivoAccessoPc } from "../comune/accesso.js";
 import { leggiProgrammiGrezzi, leggiSchedeGrezze, leggiSeduteGrezze } from "../comune/lettura-grezza.js";
 import { leggiDocumentoAtleta } from "../comune/lettura-dati.js";
 import { candidatiEsclusione, seduteNelBloccoLocale } from "../comune/esclusioni.js";
@@ -55,7 +55,9 @@ let db = null;
 let piano = null;
 
 function uidCorrente() {
-  return (auth && auth.currentUser && auth.currentUser.uid) || "";
+  /* Fase 1: la sessione anonima del telefono non è un accesso PC. */
+  const u = auth && auth.currentUser;
+  return utenteGoogleValido(u) ? u.uid : "";
 }
 
 function azzeraConteggio() {
@@ -88,7 +90,10 @@ function tabellaVuota() {
   corpo.appendChild(tr);
 }
 
-function accendi(utente) {
+function accendi(utenteGrezzo) {
+  /* Fase 1: solo account Google veri; l'anonimo del telefono non accende. */
+  const utente = utenteGoogleValido(utenteGrezzo) ? utenteGrezzo : null;
+  if (!utente && utenteGrezzo) mostra("stato", motivoAccessoPc(utenteGrezzo) + ".", "errore");
   el("chi").textContent = utente ? (utente.email || utente.uid) : "non collegato";
   el("corpo").hidden = !utente;
   el("entra").hidden = !!utente;

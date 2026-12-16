@@ -175,7 +175,13 @@ export function creaZonaBFinta(opzioni = {}) {
 }
 
 /* L'SDK finto: initializeApp come l'SDK compat, sessione gia' aperta. */
-export function creaSdkFinto(zona, utente) {
+export function creaSdkFinto(zona, utentePassato) {
+  /* Fase 1: sul PC vale solo un account Google vero, quindi l'utente finto
+   * lo è di default; un test che vuole la sessione anonima del telefono
+   * passa isAnonymous: true e resta anonimo. */
+  const utente = utentePassato && utentePassato.isAnonymous !== true
+    ? Object.assign({ isAnonymous: false, providerData: [{ providerId: "google.com" }] }, utentePassato)
+    : utentePassato;
   const auth = {
     setPersistence: async () => "ok",
     /* Il callback tenuto da parte: il test 63 lo richiama due volte, come fa
