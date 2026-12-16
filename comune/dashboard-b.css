@@ -421,6 +421,22 @@
 .pz-seg-venire{background:color-mix(in srgb,var(--lav) 55%,transparent)}
 .pz-conto-nota{font-size:10px;line-height:1.55;color:var(--fioco);margin:8px 0 0}
 
+.pz-programma{font-size:15px;font-weight:800;color:var(--lav);margin:0 0 2px}
+.pz-caricamento{font-size:12px;color:var(--muto);font-style:italic;padding:18px}
+.pz-prossima{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 18px}
+.pz-prossima-lab{font-family:var(--mono);font-size:9.4px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--pink)}
+.pz-prossima-nome{font-size:16px;font-weight:900;color:var(--testo)}
+.pz-prossima-quando{font-size:11.5px;color:var(--muto)}
+.pz-vuoto{padding:16px 18px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.pz-vuoto-titolo{font-size:14px;color:var(--testo)}
+.pz-vuoto-testo{font-size:11.5px;line-height:1.55;color:var(--muto);margin:0}
+.pz-settimane{padding:16px 18px}
+.pz-settimane-titolo{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px;color:var(--testo)}
+.pz-settimana{display:grid;grid-template-columns:minmax(110px,.8fr) minmax(150px,1.2fr) minmax(120px,1fr) minmax(130px,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--linea) 70%,transparent);font-size:11.5px;color:var(--muto)}
+.pz-settimana-n{color:var(--testo)}
+.pz-settimana-in-corso .pz-settimana-n,.pz-settimana-in-corso .pz-settimana-stato{color:var(--pink);font-weight:800}
+.pz-settimana-stato{font-weight:700}
+@media(max-width:820px){.pz-settimana{grid-template-columns:1fr auto}.pz-settimana-periodo,.pz-settimana-schede,.pz-settimana-sedute{grid-column:1/-1}}
 .pz-note{display:flex;flex-direction:column;gap:4px;padding:0 2px}
 .pz-nota{font-size:10.5px;line-height:1.55;color:var(--fioco);margin:0;font-style:italic}
 

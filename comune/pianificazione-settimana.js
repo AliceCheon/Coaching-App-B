@@ -296,12 +296,54 @@ export function riepilogoSettimana(opzioni) {
     };
   });
 
+  /* Prossima scheda: la prima prevista oggi o dopo con una scheda vera.
+   * Se questa settimana non ne ha più, lo si dichiara invece di pescare
+   * una scheda passata e chiamarla prossima. */
+  const prossimaGiorno = giorni.find((g) => g.stato === "in-programma" && (g.scheda || g.schedaMancante)) || null;
+  const prossima = prossimaGiorno ? {
+    codice: prossimaGiorno.codice,
+    nome: prossimaGiorno.scheda ? String(prossimaGiorno.scheda.nome || "") : "",
+    giorno: prossimaGiorno.nome,
+    data: prossimaGiorno.lunga,
+    oggi: prossimaGiorno.oggi,
+    durataTesto: prossimaGiorno.durataTesto,
+    schedaMancante: prossimaGiorno.schedaMancante
+  } : null;
+
+  /* Panoramica di tutte le settimane dichiarate dal programma: periodo,
+   * schede previste in rotazione e sedute registrate in quel periodo.
+   * Senza data d'inizio o durata non si inventa un calendario. */
+  const codiciPiano = piano.giorni.filter(Boolean).map((x) => String(x.codice || "")).filter(Boolean);
+  const settimane = [];
+  if (sett.inizio && sett.totale) {
+    for (let w = 1; w <= sett.totale; w += 1) {
+      const lun = lunediDi(new Date(soloGiorno(sett.inizio) + (w - 1) * 7 * GIORNO));
+      const dom = new Date(soloGiorno(lun) + 6 * GIORNO);
+      let seduteSettimana = 0;
+      for (let i = 0; i < 7; i += 1) {
+        const k = String(soloGiorno(lun) + i * GIORNO);
+        seduteSettimana += (perGiorno[k] || []).length;
+      }
+      settimane.push({
+        numero: w,
+        periodo: periodoTra(lun, dom),
+        stato: sett.numero == null ? "fuori" : (w < sett.numero ? "passata" : (w === sett.numero ? "in-corso" : "a-venire")),
+        statoEtichetta: sett.numero == null ? "—" : (w < sett.numero ? "Passata" : (w === sett.numero ? "In corso" : "A venire")),
+        codici: codiciPiano.slice(),
+        sedute: seduteSettimana
+      });
+    }
+  }
+
   const conto = { completata: 0, "in-programma": 0, "da-confermare": 0, fuori: 0 };
   giorni.forEach((g) => { conto[g.stato] = (conto[g.stato] || 0) + 1; });
   const conStato = giorni.length - conto.fuori;
   const percentuali = percentualiSuCento([conto.completata, conto["in-programma"], conto["da-confermare"]]);
 
   return {
+    programma: String(o.programma || "").trim(),
+    prossima,
+    settimane,
     settimana: sett,
     giorni,
     piano,

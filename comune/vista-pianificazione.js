@@ -80,6 +80,7 @@ function testa(doc, r) {
   riga.appendChild(n(doc, "b", "pz-dates-val", r.settimana.periodo));
   d.appendChild(riga);
 
+  if (r.programma) d.appendChild(n(doc, "p", "pz-programma", r.programma));
   const meta = n(doc, "p", "pz-meta");
   meta.appendChild(n(doc, "span", "", r.settimana.etichetta));
   if (r.settimana.coperta) {
@@ -232,6 +233,61 @@ function conto(doc, r) {
   return c;
 }
 
+function prossima(doc, r) {
+  const c = n(doc, "article", "ck-card pz-prossima");
+  c.appendChild(n(doc, "span", "pz-prossima-lab", "Prossima scheda"));
+  if (r.prossima) {
+    const nome = nomePulito(r.prossima.nome || "") || ("Scheda " + r.prossima.codice);
+    c.appendChild(n(doc, "b", "pz-prossima-nome",
+      (r.prossima.codice ? r.prossima.codice + " · " : "") + nome));
+    c.appendChild(n(doc, "span", "pz-prossima-quando",
+      (r.prossima.oggi ? "oggi" : r.prossima.giorno) + " " + r.prossima.data
+      + (r.prossima.durataTesto ? " · circa " + r.prossima.durataTesto : "")
+      + (r.prossima.schedaMancante ? " · dati scheda non leggibili" : "")));
+  } else {
+    c.appendChild(n(doc, "span", "pz-prossima-quando", r.settimana.coperta
+      ? "nessuna altra scheda prevista questa settimana"
+      : "non si può dire finché il programma non copre questa settimana"));
+  }
+  return c;
+}
+
+function settimane(doc, r) {
+  if (!Array.isArray(r.settimane) || !r.settimane.length) return null;
+  const c = n(doc, "article", "ck-card pz-settimane");
+  c.appendChild(n(doc, "h3", "pz-settimane-titolo", "Tutte le settimane del programma"));
+  r.settimane.forEach((w) => {
+    const rigaW = n(doc, "div", "pz-settimana pz-settimana-" + w.stato);
+    rigaW.setAttribute("data-settimana", String(w.numero));
+    rigaW.appendChild(n(doc, "b", "pz-settimana-n", "Settimana " + w.numero));
+    rigaW.appendChild(n(doc, "span", "pz-settimana-periodo", w.periodo));
+    rigaW.appendChild(n(doc, "span", "pz-settimana-schede", w.codici.length ? "Schede " + w.codici.join(" · ") : "nessuna scheda leggibile"));
+    rigaW.appendChild(n(doc, "span", "pz-settimana-sedute", w.sedute === 1 ? "1 seduta registrata" : w.sedute + " sedute registrate"));
+    rigaW.appendChild(n(doc, "span", "pz-settimana-stato", w.statoEtichetta));
+    c.appendChild(rigaW);
+  });
+  return c;
+}
+
+function azioneVuoto(doc, r) {
+  if (r.settimana.coperta && r.fonteScheda) return null;
+  const c = n(doc, "article", "ck-card pz-vuoto");
+  c.appendChild(n(doc, "b", "pz-vuoto-titolo", "La pianificazione non può ancora disegnare la settimana"));
+  c.appendChild(n(doc, "p", "pz-vuoto-testo",
+    (r.settimana.motivo ? "Motivo: " + r.settimana.motivo + ". " : "")
+    + (!r.fonteScheda ? "Il programma attivo non ha schede leggibili. " : "")
+    + "Controlla data d'inizio, durata e schede nel Programma attivo: appena quei dati ci sono, qui compaiono giorni, prossima scheda e settimane."));
+  const vai = n(doc, "button", "pz-vai");
+  vai.type = "button";
+  vai.appendChild(n(doc, "span", "", "Vai al Programma attivo"));
+  vai.addEventListener("click", () => {
+    const win = doc.defaultView;
+    if (win && typeof win.BDVAI === "function") win.BDVAI("programma-1");
+  });
+  c.appendChild(vai);
+  return c;
+}
+
 /* In fondo: da dove vengono le schede, da dove la durata, e cosa non dice. */
 function note(doc, r) {
   const c = n(doc, "div", "pz-note");
@@ -252,12 +308,17 @@ export function renderPianificazione(doc, contenitore, riepilogo) {
     settimana: { etichetta: "settimana non registrata", periodo: "—", periodoEtichetta: "Settimana in corso", coperta: false, motivo: "nessun programma attivo letto", lunedi: new Date(), domenica: new Date() },
     giorni: [], conto: { completata: 0, "in-programma": 0, "da-confermare": 0, fuori: 0 },
     conStato: 0, percentuali: { completata: 0, inProgramma: 0, daConfermare: 0 },
-    regola: "", fonteScheda: null
+    regola: "", fonteScheda: null, programma: "", prossima: null, settimane: []
   };
   const vista = n(doc, "div", "pz-vista");
   vista.appendChild(testa(doc, r));
+  const vuoto = azioneVuoto(doc, r);
+  if (vuoto) vista.appendChild(vuoto);
+  vista.appendChild(prossima(doc, r));
   vista.appendChild(tabella(doc, r));
   vista.appendChild(conto(doc, r));
+  const tutte = settimane(doc, r);
+  if (tutte) vista.appendChild(tutte);
   vista.appendChild(note(doc, r));
   contenitore.appendChild(vista);
   return vista;
