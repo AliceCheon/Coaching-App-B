@@ -15,14 +15,14 @@
  * numeri da comune/numeri-telefono.js (null + motivo quando il dato manca).
  */
 
-import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js";
-import { componiNumeri } from "../comune/numeri-telefono.js";
-import { storicoCheckin, validaCodiceTelefono } from "../comune/checkin-telefono.js";
-import { leggiDalTelefono } from "./checkin-telefono-pc.js";
-import { monta as montaAuto } from "./pubblica-auto.js";
+import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b1.91-pubblicazione-20261216";
+import { componiNumeri } from "../comune/numeri-telefono.js?v=b1.91-pubblicazione-20261216";
+import { storicoCheckin, validaCodiceTelefono } from "../comune/checkin-telefono.js?v=b1.91-pubblicazione-20261216";
+import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b1.91-pubblicazione-20261216";
+import { monta as montaAuto } from "./pubblica-auto.js?v=b1.91-pubblicazione-20261216";
 /* Passo 79 — la diagnostica delle schede: legge i dati già in pagina e ricorda
  * (solo in memoria) ora e campi dell'ultima pubblicazione. Non scrive niente. */
-import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js";
+import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b1.91-pubblicazione-20261216";
 
 const NOME_APP = "B";
 const TASTO_PRONTO = "Pubblica sul telefono";
@@ -91,7 +91,7 @@ export async function pubblicaSettimana(opz) {
     return { ok: false, motivo: "cloud non raggiungibile: " + testoErrore(e) };
   }
 
-  const d = o.dati;
+  const d = o.dati || {};
   const conScheda = Boolean(d.scheda) && Array.isArray(d.esercizi) && d.esercizi.length > 0;
   const doc = conScheda ? documentoPrescrizione({
     scheda: d.scheda,
@@ -306,7 +306,24 @@ export function monta(opz) {
           const codiciSchede = datiCloud.schede && typeof datiCloud.schede === "object"
             ? Object.keys(datiCloud.schede).sort().join(", ")
             : "nessuna";
-          riletto = " Nel cloud: campi " + chiavi.join(", ") + " · schede: " + codiciSchede + ".";
+          /* L'esito deve permettere la verifica vera: su quale documento
+           * (lungo o vecchio corto, senza scrivere il codice), con quale
+           * programma/scheda/settimana e con quale data. Senza queste tre
+           * cose «Pubblicata» non distingue una scrittura sul documento
+           * giusto da una sul documento sbagliato. */
+          const dest = esito.migrazione && esito.migrazione.codiceLungo ? esito.migrazione.codiceLungo : codice();
+          const qualeDoc = String(dest || "").length >= 20 ? "documento col codice lungo" : "vecchio documento col codice corto";
+          const agg = datiCloud.aggiornato;
+          const istante = agg && typeof agg.toDate === "function" ? agg.toDate()
+            : agg && typeof agg.seconds === "number" ? new Date(agg.seconds * 1000)
+            : agg ? new Date(agg) : null;
+          const quando = istante && !isNaN(istante.getTime())
+            ? istante.toLocaleDateString("it-IT") + " alle " + istante.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })
+            : "data non registrata";
+          const prog = datiCloud.programma && datiCloud.programma.nome ? datiCloud.programma.nome : "programma non registrato";
+          riletto = " Nel cloud (" + qualeDoc + ", " + quando + "): programma «" + prog + "» · scheda " +
+            (datiCloud.scheda || "—") + " · settimana " + (datiCloud.settimana || "—") +
+            " · campi " + chiavi.join(", ") + " · schede: " + codiciSchede + ".";
         } else {
           riletto = " Nel cloud non c'è il documento.";
         }
