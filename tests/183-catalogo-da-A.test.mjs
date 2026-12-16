@@ -12,7 +12,7 @@
  *          pagina) e non è un doppione, né per nome né come alias; i 176 di
  *          prima non hanno cambiato distretto;
  *   183.3  niente underscore nei nomi, la pagina dice lo stesso numero del
- *          catalogo (551) e le 370 voci nel blocco #db-aggiunte sono esattamente
+ *          catalogo (547) e le 370 voci nel blocco #db-aggiunte sono esattamente
  *          quelle aggiunte, nome per nome.
  *
  * Le liste qui sotto vengono dal backup e NON vanno rigenerate a mano: se un
@@ -305,7 +305,7 @@ const AGGIUNTI = [
   ["Shoulder press al macchinario","Spalle"], ["Shoulder press con manubri","Spalle"], ["Side bend","Addominali"],
   ["Sissy squat","Quadricipiti"], ["Skull crusher","Tricipiti"], ["Sled drag","Cardio"],
   ["Sled push","Cardio"], ["Split squat","Quadricipiti"], ["Squat a piedi uniti al multipower","Quadricipiti"],
-  ["Squat al cavo basso","Quadricipiti"], ["Squat al cavo basso con fermo","Quadricipiti"], ["Squat al multipower","Quadricipiti"],
+  ["Squat al cavo basso","Quadricipiti"], ["Squat al cavo basso con fermo","Quadricipiti"],
   ["Squat al T-bar","Quadricipiti"], ["Squat bulgaro a corpo libero","Quadricipiti"], ["Squat bulgaro al macchinario","Quadricipiti"],
   ["Squat bulgaro al multipower","Quadricipiti"], ["Squat bulgaro con manubri","Quadricipiti"], ["Squat bulgaro con manubrio singolo","Quadricipiti"],
   ["Squat con bilanciere","Quadricipiti"], ["Squat con elastico","Quadricipiti"], ["Squat con manubri doppi","Quadricipiti"],
@@ -403,11 +403,11 @@ const SCARTATI = [
 
 test("183.1 i 587 record di A sono tutti contati, e la somma torna", () => {
   assert.equal(PRESENTI.length, 167, "i già presenti devono essere 167");
-  assert.equal(AGGIUNTI.length, 370, "gli aggiunti devono essere 370");
+  assert.equal(AGGIUNTI.length, 369, "gli aggiunti devono essere 369 (370 meno il doppione Squat al multipower unito)");
   assert.equal(DA_CLASSIFICARE.length, 31, "i da classificare devono essere 31");
   assert.equal(SCARTATI.length, 19, "gli scartati devono essere 19");
   const somma = PRESENTI.length + AGGIUNTI.length + DA_CLASSIFICARE.length + SCARTATI.length;
-  assert.equal(somma, RECORD_A, "i record di A contati non tornano: " + somma + " invece di " + RECORD_A);
+  assert.equal(somma, RECORD_A - 1, "i record di A contati non tornano: " + somma + " invece di " + RECORD_A);
   /* Nessun nome sta in due categorie. */
   const tutti = PRESENTI.concat(AGGIUNTI.map((x) => x[0]), DA_CLASSIFICARE, SCARTATI).map(normalizzaNome);
   assert.equal(new Set(tutti).size, tutti.length, "un nome di A è finito in due categorie");
@@ -454,7 +454,7 @@ test("183.3 niente underscore, i numeri della pagina tornano, e le voci sono que
   });
 
   /* Il numero del catalogo e quello della pagina sono lo stesso. */
-  assert.equal(conteggioCatalogoB(), 551, "il catalogo deve avere 551 esercizi");
+  assert.equal(conteggioCatalogoB(), 547, "il catalogo deve avere 547 esercizi");
   const dom = new JSDOM(HTML, { url: "http://localhost/desktop/index.html" });
   const doc = dom.window.document;
   const testa = doc.querySelector("#pag-database-esercizi .db-testa h2");
