@@ -37,7 +37,7 @@ const NOME_APP = "B";
 
 /* L'app «B» la crea app-v31.js, che è un altro modulo e gira dopo questo: si
  * aspetta che ci sia, invece di leggere subito e dire «nessun account». */
-function attendiApp(sdk, entro) {
+export function attendiApp(sdk, entro) {
   const fine = Date.now() + (Number(entro) > 0 ? Number(entro) : 20000);
   return new Promise((risolvi) => {
     const guarda = () => {
@@ -319,7 +319,12 @@ export async function avvia(opz) {
     });
   }
 
-  /* Prima si aspetta, poi si decide. Nessuna query prima di qui. */
+  /* Prima si aspetta, poi si decide. Nessuna query prima di qui.
+   * Questo modulo parte PRIMA di app-v31.js (ordine degli script in
+   * desktop/index.html): senza aspettare che l'app "B" esista, auth è null,
+   * la card resta «in attesa della sessione» per sempre anche con Alice
+   * entrata con Google. Stessa attesa già usata da agganciaQuestionari. */
+  await attendiApp(sdk, 20000);
   const primo = await attendiSessione(
     (function () {
       const app = appDiB(sdk);

@@ -245,12 +245,19 @@ export function monta(opz) {
   dipingi({ esito: "attesa", motivo: "aspetto la scheda del programma" });
 
   /* La sessione: solo ascolto. Un utente vero fa partire la prima
-   * pubblicazione; anonimo o assente non scrivono e non protestano. */
-  const app = o.app || (o.sdk && Array.isArray(o.sdk.apps)
-    ? o.sdk.apps.filter((a) => a && a.name === "B")[0] || null
-    : null);
-  const auth = o.auth || (app && typeof app.auth === "function" ? app.auth() : null);
-  if (auth && typeof auth.onAuthStateChanged === "function") {
+   * pubblicazione; anonimo o assente non scrivono e non protestano.
+   * Questo modulo parte PRIMA di app-v31.js, che accende l'app Firebase
+   * "B": al primo giro l'app può non esistere ancora. Senza riprovare,
+   * nessuno ascoltava la sessione e la riga restava «non aggiornato:
+   * aspetto l'account del PC» anche con Alice entrata con Google. */
+  let ascoltando = false;
+  const agganciaSessione = () => {
+    if (ascoltando) return true;
+    const app = o.app || (o.sdk && Array.isArray(o.sdk.apps)
+      ? o.sdk.apps.filter((a) => a && a.name === "B")[0] || null
+      : null);
+    const auth = o.auth || (app && typeof app.auth === "function" ? app.auth() : null);
+    if (!auth || typeof auth.onAuthStateChanged !== "function") return false;
     try {
       auth.onAuthStateChanged((utente) => {
         if (utente && utente.isAnonymous !== true) {
@@ -262,7 +269,15 @@ export function monta(opz) {
           stato = utente ? "anonimo" : "assente";
         }
       });
-    } catch (e) { /* senza ascolto resta la sola riga di stato */ }
+      ascoltando = true;
+      return true;
+    } catch (e) { return false; /* senza ascolto resta la sola riga di stato */ }
+  };
+  if (!agganciaSessione()) {
+    const riprova = setInterval(() => {
+      if (agganciaSessione()) clearInterval(riprova);
+    }, 250);
+    setTimeout(() => clearInterval(riprova), 20000);
   }
 
   EVENTI.forEach((nome) => {
