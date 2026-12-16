@@ -152,8 +152,10 @@ test("202.04 senza codice non si scrive; senza scheda si pubblicano solo i numer
   assert.equal(esito.ok, true);
   assert.equal(scritture.length, 1);
   const scritto = scritture[0].dati;
-  assert.equal(scritto.esercizi, undefined, "senza scheda non si pubblica un elenco vuoto");
-  assert.equal(scritto.scheda, undefined, "senza scheda non si scrive un codice finto");
+  /* Fase 2: i campi si azzerano esplicitamente, così con merge:true una
+   * scheda vecchia non resta nel documento a farsi vedere dal telefono. */
+  assert.deepEqual(scritto.esercizi, [], "senza scheda l'elenco si azzera");
+  assert.equal(scritto.scheda, null, "senza scheda il codice si azzera, niente codice finto");
   assert.ok(scritto.numeri && typeof scritto.numeri === "object", "i numeri ci sono lo stesso");
 
   /* Il codice, invece, resta obbligatorio: niente codice, niente scrittura. */

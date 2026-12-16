@@ -76,9 +76,21 @@ export function testoOra(istante) {
 }
 
 /* La riga di stato della card, una sola forma per ogni caso. */
+const MESI_BREVI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+export function etichettaGiorno(istante, adesso) {
+  const d = new Date(istante);
+  if (isNaN(d.getTime())) return "";
+  const ora = adesso ? new Date(adesso) : new Date();
+  const stesso = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  if (stesso(d, ora)) return "oggi";
+  const ieri = new Date(ora.getFullYear(), ora.getMonth(), ora.getDate() - 1);
+  if (stesso(d, ieri)) return "ieri";
+  return d.getDate() + " " + MESI_BREVI[d.getMonth()];
+}
+
 export function rigaStato(stato) {
   const s = stato || {};
-  if (s.esito === "ok") return "aggiornato alle " + (s.ora || "--:--");
+  if (s.esito === "ok") return "aggiornato " + (s.giorno ? s.giorno + " " : "") + "alle " + (s.ora || "--:--");
   if (s.esito === "errore") return "non aggiornato: " + (s.motivo || "scrittura non riuscita") + ", riprovo da solo tra poco";
   if (s.motivo) return "non aggiornato: " + s.motivo;
   return "aspetto la scheda del programma…";
@@ -140,11 +152,13 @@ export function creaPubblicatore(opz) {
       /* 1. i numeri, senza scrivere */
       const prova = await pubblica({ codice: c, dati: d, uid: s.uid, soloNumeri: true });
       if (!prova || !prova.ok) throw new Error((prova && prova.motivo) || "numeri non calcolati");
-      const impronta = improntaNumeri(prova.numeri);
+      /* Fase 2 — l'impronta copre tutto il contenuto pubblicato
+       * (scheda, settimana, esercizi, schede e numeri), non solo i numeri. */
+      const impronta = improntaNumeri(prova.contenuto || prova.numeri);
       if (impronta && impronta === ultimaImpronta) {
         /* Stessi numeri di prima: niente scrittura, la card dice quando è
          * stata l'ultima volta. */
-        return stato({ esito: "ok", ora: testoOra(ultimaVolta || adesso()), identico: true, motivo: motivo });
+        return stato({ esito: "ok", ora: testoOra(ultimaVolta), giorno: etichettaGiorno(ultimaVolta, adesso()), identico: true, motivo: motivo });
       }
       /* 2. la scrittura vera, con i numeri già calcolati (niente seconda
        * lettura dei check-in). */
@@ -153,7 +167,7 @@ export function creaPubblicatore(opz) {
       ultimaImpronta = impronta;
       ultimaVolta = adesso();
       if (attesaRiprova != null) { annulla(attesaRiprova); attesaRiprova = null; }
-      return stato({ esito: "ok", ora: testoOra(ultimaVolta), motivo: motivo });
+      return stato({ esito: "ok", ora: testoOra(ultimaVolta), giorno: etichettaGiorno(ultimaVolta, adesso()), motivo: motivo });
     } catch (e) {
       const motivo2 = (e && (e.message || e.code)) || "scrittura non riuscita";
       const uscita = stato({ esito: "errore", motivo: motivo2 });

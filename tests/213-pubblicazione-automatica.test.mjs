@@ -100,7 +100,7 @@ test("213.1 all'avvio, con un account vero e i dati pronti, si scrive una volta"
   assert.equal(b.conto.scritture.length, 1, "una scrittura sola all'avvio");
   assert.equal(b.conto.scritture[0].codice, "ab12cd34");
   const riga = dom.window.document.querySelector("#st-prescrivi-auto");
-  assert.match(riga.textContent, /^aggiornato alle \d\d:\d\d$/, "la card dice l'ora: " + riga.textContent);
+  assert.match(riga.textContent, /^aggiornato oggi alle \d\d:\d\d$/, "la card dice l'ora: " + riga.textContent);
   assert.equal(riga.getAttribute("data-esito"), "ok");
   assert.equal(dom.window.document.querySelector("#st-prescrivi").textContent, "Ripubblica ora");
 });

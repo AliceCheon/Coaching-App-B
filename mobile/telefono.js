@@ -26,6 +26,10 @@ const DATI = {
   motivi: null,
   /* perché non ho letto i numeri: la fascia lo dice invece di zittirsi */
   motivoLettura: null,
+  /* Fase 2 — quando il PC ha pubblicato davvero, e perché le schede
+   * non sono arrivate: stati onesti invece di «Tutto aggiornato» fisso. */
+  pubblicatoIl: null,
+  motivoSchede: null,
 
   /* chi sei — Dashboard in alto e «I miei dati» */
   atleta: { nome: "Alice", sesso: "Donna", eta: 31, altezza_cm: 170, peso_kg: 63.9, obiettivo: null },
@@ -282,7 +286,9 @@ function tastiSchede() {
     /* Passo 78c — prima erano div senza aggancio: il tocco non faceva niente e
      * non lo diceva. Adesso rispondono e spiegano perché sono ferme. */
     return codici.map((c) => `<div class="off" data-scheda-tasto="${c}" data-abilitato="0" aria-disabled="true" style="opacity:.4">Scheda ${c}<i></i></div>`).join("") +
-      '<div data-scheda-avviso style="flex-basis:100%;font-size:11px;color:#ffb454;margin-top:6px">le schede del programma non sono ancora arrivate: riapri l&#39;app tra poco, o premi «Ripubblica ora» sul PC</div>';
+      '<div data-scheda-avviso style="flex-basis:100%;font-size:11px;color:#ffb454;margin-top:6px">le schede del programma non sono ancora arrivate' +
+      (DATI.motivoSchede ? ": " + DATI.motivoSchede : "") +
+      ' — torna qui tra poco per riprovare, o premi «Ripubblica ora» sul PC</div>';
   }
   const consigliata = S && typeof S.consigliata === "function" ? S.consigliata() : "";
   const ora = S && typeof S.scheda === "function" ? S.scheda() : "";
@@ -332,10 +338,16 @@ function agganciaSchede() {
   });
 }
 
-/* Una lettura sola delle schede pubblicate: serve ai tasti, non alla Live. */
-let schedeLette = false;
+/* Lettura delle schede pubblicate: serve ai tasti, non alla Live.
+ * Fase 2 — prima era una lettura sola e definitiva: se il PC non aveva
+ * ancora pubblicato (o la rete cadeva), i tasti restavano spenti per
+ * tutta la sessione anche dopo la pubblicazione. Ora si riprova a ogni
+ * ritorno su Workout finché le schede non arrivano, e il motivo vero
+ * (vuoto o errore) si mostra sotto i tasti invece di tacere. */
+let schedeArrivate = false;
+let schedeInCorso = false;
 function caricaSchede() {
-  if (schedeLette) return;
+  if (schedeArrivate || schedeInCorso) return;
   let giri = 0;
   const attesa = setInterval(() => {
     giri += 1;
@@ -343,14 +355,26 @@ function caricaSchede() {
     const S = window.BD_SESSIONE;
     if (P && typeof P.schedePubblicate === "function" && S && typeof S.imposta === "function") {
       clearInterval(attesa);
-      schedeLette = true;
+      schedeInCorso = true;
       P.schedePubblicate({ sdk: window.firebase, config: window.BD_B, finestra: window })
         .then((esito) => {
-          if (!esito || esito.stato !== "letto") return;
+          schedeInCorso = false;
+          if (!esito || esito.stato !== "letto" || !(esito.schede || []).length) {
+            DATI.motivoSchede = (esito && esito.motivo)
+              || (esito && esito.stato === "letto" ? "il PC ha pubblicato i numeri ma nessuna scheda" : "lettura non riuscita");
+            if (vista === "workout") vai("workout", false);
+            return;
+          }
+          schedeArrivate = true;
+          DATI.motivoSchede = null;
           S.imposta(esito);
           if (vista === "workout") vai("workout", false);
         })
-        .catch(() => {});
+        .catch((e) => {
+          schedeInCorso = false;
+          DATI.motivoSchede = "lettura non riuscita: " + ((e && e.message) || "riprova tra poco");
+          if (vista === "workout") vai("workout", false);
+        });
     } else if (giri > 40) clearInterval(attesa);
   }, 100);
 }
@@ -558,8 +582,8 @@ const altro = () => `
 <div class="greet"><h1 style="font-size:24px">Altro</h1></div>
 ${fascia()}
 ${strip("happy", "Qui sistemi tutto: sync, backup e check-in.")}
-<div class="card"><div class="ch"><h3>☁ Sincronizzazione con il PC</h3><span class="pill ok" data-coda-pill>Tutto aggiornato</span></div>
- <div class="sub">Allenamenti, peso, misure, alimentazione, sonno e passi, check-in e questionari arrivano sul PC. <span data-ultimo>Ultimo invio: non registrato su questa schermata</span>.</div>
+<div class="card"><div class="ch"><h3>☁ Sincronizzazione con il PC</h3><span class="pill ${DATI.esempio ? "warn" : "ok"}" data-coda-pill>${DATI.esempio ? "Non ancora collegato" : "Collegato al PC"}</span></div>
+ <div class="sub">Allenamenti, peso, misure, alimentazione, sonno e passi, check-in e questionari arrivano sul PC. <span data-ultimo>${testoUltimaPubblicazione()}</span>.</div>
  <div class="srow"><div class="t">Dati in attesa di invio<small>Restano nel telefono anche se chiudi l'app</small></div><span class="pill" data-coda-n>0</span></div>
  <div data-coda-lista></div>
  <button class="btn" data-salva="sincronizzazione">Sincronizza ora</button></div>
@@ -719,6 +743,14 @@ function fascia() {
      mandava Alice a premere un tasto già premuto. */
   const perche = DATI.motivoLettura ? " — " + DATI.motivoLettura : " — pubblica dal PC per vedere i tuoi";
   return '<div class="card" data-fascia-esempio style="border-color:#ffb45466;background:#ffb4541a"><div class="sub" style="color:#ffb454"><b>dati d’esempio</b>' + perche + "</div></div>";
+}
+function testoUltimaPubblicazione() {
+  if (DATI.esempio) return "Ultima pubblicazione dal PC: nessuna letta" + (DATI.motivoLettura ? " — " + DATI.motivoLettura : "");
+  if (!DATI.pubblicatoIl) return "Ultima pubblicazione dal PC: ora non registrata";
+  const d = new Date(DATI.pubblicatoIl);
+  if (isNaN(d.getTime())) return "Ultima pubblicazione dal PC: ora non registrata";
+  const due = (n) => (n < 10 ? "0" : "") + n;
+  return "Ultima pubblicazione dal PC: " + d.getDate() + " " + MESI_BREVI[d.getMonth()] + " alle " + due(d.getHours()) + ":" + due(d.getMinutes());
 }
 function rigaAggiornato() {
   if (DATI.esempio) return "";
@@ -970,6 +1002,7 @@ function caricaNumeri() {
              Backup anche senza abbinamento col PC. */
           const n = esito && esito.numeri ? esito.numeri
             : (esito && !esito.stato ? esito : null);
+          if (esito && esito.pubblicatoIl) DATI.pubblicatoIl = esito.pubblicatoIl;
           const letto = n && typeof n === "object" && applicaNumeri(n);
           if (!letto) {
             const stato = esito && esito.stato;
