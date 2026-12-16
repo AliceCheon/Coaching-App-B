@@ -42,6 +42,11 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Gradle 9.8.2
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.8.2'
+
       - name: Dipendenze web
         run: npm ci --ignore-scripts
 
@@ -55,7 +60,7 @@ jobs:
 
       - name: Compila APK debug
         working-directory: android
-        run: sh gradlew --no-daemon assembleDebug
+        run: gradle --no-daemon assembleDebug
 
       - name: Verifica APK
         run: |
