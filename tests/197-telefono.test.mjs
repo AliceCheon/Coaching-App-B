@@ -54,7 +54,7 @@ const TAVOLA = [
   ["limitazioni", "Limitazioni e dolori"],
   ["questionario", "Questionario settimanale"],
   ["anamnesi", "Anamnesi"],
-  ["backup", "File di backup"]
+  ["backup", "Backup non ancora attivo"]
 ];
 
 test("197.01 le cinque voci della barra sono quelle del mockup", () => {
@@ -321,4 +321,50 @@ test("197.24 le tacche del check-in restano raggruppate, non sparse su 900 px", 
   assert.match(html, /#schermo \.srow\{max-width:720px;width:100%;margin-left:auto;margin-right:auto\}/, "le righe del check-in non hanno il tetto di 720 px");
   assert.match(html, /#schermo \.srow \.sig\{[^}]*repeat\(5,minmax\(0,34px\)\);justify-content:start/, "le tacche si sparpagliano sulla riga intera");
   assert.match(html, /#schermo \.card>\.sub,#schermo \.card>\.lr,#schermo \.card>\.note,#schermo \.card \.desc p\{max-width:720px/, "i blocchi di testo non hanno il tetto");
+});
+
+test("197.25 il Backup resta bloccato finché il PC non pubblica i numeri veri", () => {
+  const dom = pagina();
+  const d = dom.window.document;
+  const api = dom.window.BD_TELEFONO;
+  /* Senza abbinamento: tassello spento in Altro e schermata bloccata. */
+  api.vai("altro", false);
+  assert.equal(d.querySelector('[data-vai="backup"]'), null, "il tassello Backup è cliccabile senza abbinamento");
+  assert.ok(testo(dom).includes("Si attiva dopo l’abbinamento col PC"));
+  api.vai("backup", false);
+  assert.ok(testo(dom).includes("Backup non ancora attivo"));
+  assert.equal(testo(dom).includes("Esporta backup"), false, "l'esportazione è visibile senza abbinamento");
+  /* Quando il PC pubblica i numeri veri (abbinamento riuscito), si sblocca. */
+  api.applicaNumeri({ aggiornato: "2026-12-16", atleta: { nome: "Alice" } });
+  api.vai("altro", false);
+  assert.ok(d.querySelector('[data-vai="backup"]'), "il tassello Backup resta spento dopo l'abbinamento");
+  api.vai("backup", false);
+  assert.ok(testo(dom).includes("File di backup"));
+  assert.ok(testo(dom).includes("Esporta backup"));
+});
+
+test("197.26 un errore o un vuoto dal PC non sblocca il Backup né spegne la fascia esempi", async () => {
+  for (const esito of [
+    { stato: "errore", motivo: "cloud non collegato" },
+    { stato: "vuoto", motivo: "il PC non ha ancora pubblicato niente con questo codice" }
+  ]) {
+    const vc = new VirtualConsole();
+    const dom = new JSDOM(html, {
+      runScripts: "outside-only",
+      url: "http://localhost/mobile/index.html",
+      virtualConsole: vc,
+      pretendToBeVisual: true
+    });
+    dom.window.BD_PRESCRIZIONE = { caricaNumeri: async () => esito };
+    dom.window.eval(codice);
+    await new Promise((r) => setTimeout(r, 350));
+    const api = dom.window.BD_TELEFONO;
+    assert.equal(api.DATI.esempio, true, "esito " + esito.stato + ": i dati devono restare d'esempio");
+    api.vai("altro", false);
+    assert.ok(dom.window.document.querySelector("[data-fascia-esempio]"), "la fascia esempi deve restare");
+    assert.equal(dom.window.document.querySelector('[data-vai="backup"]'), null, "il Backup deve restare bloccato");
+    api.vai("backup", false);
+    assert.ok(testo(dom).includes("Backup non ancora attivo"));
+    assert.equal(testo(dom).includes("Esporta backup"), false);
+  }
 });
