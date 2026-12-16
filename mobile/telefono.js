@@ -964,8 +964,12 @@ function caricaNumeri() {
       P.caricaNumeri({ sdk: window.firebase, config: window.BD_B, finestra: window })
         .then((esito) => {
           /* Forma nuova: { stato, motivo, numeri }. Forma vecchia (per non
-             rompere niente): direttamente i numeri. */
-          const n = esito && esito.numeri ? esito.numeri : esito;
+             rompere niente): direttamente i numeri, senza `stato`.
+             Un esito { stato: "errore"|"vuoto", motivo } NON sono numeri:
+             applicarlo spegneva la fascia «dati d'esempio» e sbloccava il
+             Backup anche senza abbinamento col PC. */
+          const n = esito && esito.numeri ? esito.numeri
+            : (esito && !esito.stato ? esito : null);
           const letto = n && typeof n === "object" && applicaNumeri(n);
           if (!letto) {
             const stato = esito && esito.stato;
