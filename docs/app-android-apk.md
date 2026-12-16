@@ -276,3 +276,14 @@ wrapper, Android Studio/Gradle lo rigenera.
 5. Solo dopo: firma release, privacy policy pubblica, eventuale Play interno.
 6. Notifiche/sincronizzazione automatica in background solo in una fase
    successiva, con permessi espliciti.
+
+### Correzione risorse 16 dicembre 2026
+
+La run con Gradle ufficiale ha superato il wrapper mancante e si è fermata su
+`Duplicate resources` per `color/ic_launcher_background`, definito sia in
+`values/colors.xml` sia in `values/ic_launcher_background.xml`. La correzione
+lascia una sola definizione viola in `values/ic_launcher_background.xml`,
+rende splash e icona adattiva testuali/vettoriali senza PNG binari e punta il
+foreground a `@drawable/ic_launcher_foreground`. Il push sul ramo
+`pallino/app-android-apk` fa ripartire il robot; APK e verifica cover screen
+restano da confermare solo con run verde e artifact presente.
