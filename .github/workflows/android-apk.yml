@@ -55,7 +55,7 @@ jobs:
 
       - name: Compila APK debug
         working-directory: android
-        run: ./gradlew --no-daemon assembleDebug
+        run: sh gradlew --no-daemon assembleDebug
 
       - name: Verifica APK
         run: |
