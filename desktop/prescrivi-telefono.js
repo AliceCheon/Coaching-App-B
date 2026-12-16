@@ -101,8 +101,9 @@ export async function pubblicaSettimana(opz) {
      * già composte dalla pagina Programma. Se non ci sono, il campo non
      * compare e il telefono resta come prima. */
     schede: d.schede,
+    programma: d.programma || null,
     uid: o.uid || ""
-  }) : { uid: String(o.uid || "").trim(), scheda: null, settimana: null, esercizi: [], schede: {} };
+  }) : { uid: String(o.uid || "").trim(), scheda: null, settimana: null, esercizi: [], schede: {}, programma: d.programma || null };
   /* Fase 2 — con merge:true i campi vecchi resterebbero nel documento:
    * una scheda tolta o ridotta continuerebbe a vedersi sul telefono.
    * I campi della scheda si riscrivono sempre, anche vuoti. */
@@ -146,6 +147,7 @@ export async function pubblicaSettimana(opz) {
     scheda: d.scheda,
     settimana: d.settimana,
     settimane: d.settimane,
+    programma: d.programma || null,
     ciclo: o.ciclo || d.ciclo || null,
     macro: o.macro || d.macro || null,
     alimentazione: o.alimentazione || d.alimentazione || null
@@ -163,7 +165,8 @@ export async function pubblicaSettimana(opz) {
     scheda: doc.scheda || null,
     settimana: doc.settimana || null,
     esercizi: doc.esercizi || [],
-    schede: doc.schede || {}
+    schede: doc.schede || {},
+    programma: doc.programma || null
   };
   if (o.soloNumeri) {
     return { ok: true, numeri: doc.numeri, contenuto, percorso: COLLEZIONE + "/" + destinazione, migrazione, soloNumeri: true };

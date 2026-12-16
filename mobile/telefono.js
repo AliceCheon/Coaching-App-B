@@ -30,6 +30,10 @@ const DATI = {
    * non sono arrivate: stati onesti invece di «Tutto aggiornato» fisso. */
   pubblicatoIl: null,
   motivoSchede: null,
+  /* Da quale documento abbiamo letto: "lungo" (codice nuovo) o "vecchio"
+   * (ripiego sul documento di 8 caratteri, da dichiarare, non da nascondere). */
+  fontePubblicazione: null,
+  programma: null,
 
   /* chi sei — Dashboard in alto e «I miei dati» */
   atleta: { nome: "Alice", sesso: "Donna", eta: 31, altezza_cm: 170, peso_kg: 63.9, obiettivo: null },
@@ -344,10 +348,18 @@ function agganciaSchede() {
  * tutta la sessione anche dopo la pubblicazione. Ora si riprova a ogni
  * ritorno su Workout finché le schede non arrivano, e il motivo vero
  * (vuoto o errore) si mostra sotto i tasti invece di tacere. */
-let schedeArrivate = false;
 let schedeInCorso = false;
+let ultimaLetturaSchede = 0;
 function caricaSchede() {
-  if (schedeArrivate || schedeInCorso) return;
+  /* Freno anti-giro: la rilettura ridisegna Workout, e il ridisegno non
+   * deve far partire un'altra lettura all'infinito. */
+  if (Date.now() - ultimaLetturaSchede < 10000) return;
+  ultimaLetturaSchede = Date.now();
+  /* Niente blocco permanente dopo la prima lettura: se il PC ripubblica
+   * (programma nuovo, codice lungo) mentre l'app resta aperta, al ritorno
+   * su Workout si rilegge. Prima le schede vecchie restavano per tutta la
+   * sessione anche dopo la ripubblicazione. */
+  if (schedeInCorso) return;
   let giri = 0;
   const attesa = setInterval(() => {
     giri += 1;
@@ -365,8 +377,10 @@ function caricaSchede() {
             if (vista === "workout") vai("workout", false);
             return;
           }
-          schedeArrivate = true;
           DATI.motivoSchede = null;
+          if (esito.fonte) DATI.fontePubblicazione = esito.fonte;
+          if (esito.programma && esito.programma.nome) DATI.programma = esito.programma;
+          if (esito.pubblicatoIl) DATI.pubblicatoIl = esito.pubblicatoIl;
           S.imposta(esito);
           if (vista === "workout") vai("workout", false);
         })
@@ -392,7 +406,7 @@ ${strip("idle", `Scheda ${al.scheda}, settimana ${al.settimana}: ti seguo io! �
 <div class="sub" data-scheda-avviso>${avvisoScelta()}</div>
 
 <div class="weeks" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<div class="${n == al.settimana ? "on" : ""}">S${n}</div>`).join("")}</div>
-<div class="card"><div class="ch"><b style="font-size:15px">Oggi · Scheda ${al.scheda}</b><span class="pill ok">${al.completati} / ${al.esercizi} esercizi</span></div><div class="prog"><i style="width:0"></i></div><div class="sub">Inizia: completa il primo esercizio</div><button class="btn" data-vai="live">▶ Avvia in Live · esercizio 1 / ${al.esercizi}</button></div>
+<div class="card"><div class="ch"><b style="font-size:15px">Oggi · Scheda ${al.scheda}</b>${DATI.programma && DATI.programma.nome ? `<span class="pill">${DATI.programma.nome}</span>` : ""}<span class="pill ok">${al.completati} / ${al.esercizi} esercizi</span></div><div class="prog"><i style="width:0"></i></div><div class="sub">Inizia: completa il primo esercizio</div><button class="btn" data-vai="live">▶ Avvia in Live · esercizio 1 / ${al.esercizi}</button></div>
 <div class="card"><div class="tg"><div><b style="font-size:13px">🌟 Tieni lo schermo acceso</b><div class="sub">Durante l'allenamento, mentre l'app è aperta</div></div><div class="sw" data-interruttore></div></div></div>`;
 }
 
@@ -750,7 +764,12 @@ function testoUltimaPubblicazione() {
   const d = new Date(DATI.pubblicatoIl);
   if (isNaN(d.getTime())) return "Ultima pubblicazione dal PC: ora non registrata";
   const due = (n) => (n < 10 ? "0" : "") + n;
-  return "Ultima pubblicazione dal PC: " + d.getDate() + " " + MESI_BREVI[d.getMonth()] + " alle " + due(d.getHours()) + ":" + due(d.getMinutes());
+  let testo = "Ultima pubblicazione dal PC: " + d.getDate() + " " + MESI_BREVI[d.getMonth()] + " alle " + due(d.getHours()) + ":" + due(d.getMinutes());
+  if (DATI.programma && DATI.programma.nome) testo += " · programma «" + DATI.programma.nome + "»";
+  if (DATI.fontePubblicazione === "vecchio") {
+    testo += " — attenzione: questa è la vecchia pubblicazione col codice corto. Sul PC premi «Ripubblica ora», poi torna qui: se la data non diventa di oggi, il codice lungo sul PC non è quello di questo telefono";
+  }
+  return testo;
 }
 function rigaAggiornato() {
   if (DATI.esempio) return "";
@@ -891,6 +910,7 @@ function applicaNumeri(n) {
   /* Passo 70 — la scheda e la settimana pubblicate dal PC. Se i numeri non le
      portano, DATI.allenamento resta quello del mockup: nessun valore inventato. */
   const al = n.allenamento;
+  if (al && al.programma && al.programma.nome) DATI.programma = al.programma;
   if (al) {
     if (al.scheda) DATI.allenamento.scheda = String(al.scheda);
     if (al.settimana != null && Number(al.settimana) > 0) DATI.allenamento.settimana = Number(al.settimana);
@@ -986,7 +1006,13 @@ function attendiCiclo() {
   }, 100);
 }
 
+let numeriInCorso = false;
+let ultimaLetturaNumeri = 0;
 function caricaNumeri() {
+  if (numeriInCorso) return;
+  if (Date.now() - ultimaLetturaNumeri < 10000) return;
+  ultimaLetturaNumeri = Date.now();
+  numeriInCorso = true;
   let giri = 0;
   const prova = setInterval(() => {
     giri += 1;
@@ -995,6 +1021,7 @@ function caricaNumeri() {
       clearInterval(prova);
       P.caricaNumeri({ sdk: window.firebase, config: window.BD_B, finestra: window })
         .then((esito) => {
+          numeriInCorso = false;
           /* Forma nuova: { stato, motivo, numeri }. Forma vecchia (per non
              rompere niente): direttamente i numeri, senza `stato`.
              Un esito { stato: "errore"|"vuoto", motivo } NON sono numeri:
@@ -1003,6 +1030,7 @@ function caricaNumeri() {
           const n = esito && esito.numeri ? esito.numeri
             : (esito && !esito.stato ? esito : null);
           if (esito && esito.pubblicatoIl) DATI.pubblicatoIl = esito.pubblicatoIl;
+          if (esito && esito.fonte) DATI.fontePubblicazione = esito.fonte;
           const letto = n && typeof n === "object" && applicaNumeri(n);
           if (!letto) {
             const stato = esito && esito.stato;
@@ -1013,8 +1041,8 @@ function caricaNumeri() {
             vai(vista, false);
           }
         })
-        .catch(() => { DATI.motivoLettura = "lettura non riuscita: riprova tra poco"; vai(vista, false); });
-    } else if (giri > 50) clearInterval(prova);
+        .catch(() => { numeriInCorso = false; DATI.motivoLettura = "lettura non riuscita: riprova tra poco"; vai(vista, false); });
+    } else if (giri > 50) { clearInterval(prova); numeriInCorso = false; }
   }, 100);
 }
 
@@ -1085,7 +1113,8 @@ function vai(id, conStoria = true) {
   agganciaSync();
   agganciaSchede();
   if (vista === "corpo" || vista === "circonferenze" || vista === "pliche") attendiStorico();
-  if (vista === "workout") caricaSchede();
+  if (vista === "workout") { caricaSchede(); caricaNumeri(); }
+  if (vista === "altro") caricaNumeri();
   /* La card della settimana arriva dal modulo che si carica con sync.js: se non
    * è ancora pronto si aspetta (max 4 s), invece di perdere il montaggio. */
   if (vista === "live") {

@@ -1008,6 +1008,7 @@ export async function avvia(doc, win) {
           settimane: (settimanaBlocco && settimanaBlocco.totale) || null,
           esercizi: righePerSettimana(scelta.scheda, numero),
           schede: schedeSettimana,
+          programma: { nome: rp.profilo.nome, id: rp.profilo.id },
           sedute: sedutePulite.sedute,
           motivo: scelta.motivo
         };
