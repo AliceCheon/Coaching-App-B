@@ -93,9 +93,28 @@ Prova che deve fare Alice sul suo Z Flip7 dopo installazione:
 In questo ambiente di lavoro mancavano Java/Android SDK. JDK 21, SDK 37 e
 Gradle sono stati scaricati localmente per provare, ma il daemon Gradle non
 riesce a comunicare col client in questo ambiente (`Could not dispatch a
-message to the daemon`): **l'APK non è stato compilato né verificato qui**.
+message to the daemon`, riprovato anche con `--no-daemon`, heap ridotto e
+Gradle diretto): **l'APK non è stato compilato né verificato qui**.
 Non dichiararlo pronto finché una build debug non finisce e non gira sul
 telefono.
+
+### Robot GitHub Actions (via consigliata)
+
+`.github/workflows/android-apk.yml` compila l'APK debug sui server GitHub
+(Node 22, Java 21, SDK del runner) e lo carica come artifact scaricabile
+`barbell-diva-apk-debug`, senza segreti e senza store. Parte a mano da
+GitHub → Actions → "APK debug Barbell Diva" → Run workflow, oppure a ogni
+push sul ramo `pallino/app-android-apk` che tocca app Android/mobile.
+
+Per farlo girare serve che il workflow sia su GitHub: push di questo ramo
+(con approvazione di Alice) oppure merge. Finché una run non è verde e
+l'artifact non è presente, l'APK non esiste ancora.
+
+Scaricare e installare: GitHub → Actions → run verde → Artifacts →
+`barbell-diva-apk-debug` → scarica lo zip, estrai `app-debug.apk`, copialo
+sullo Z Flip7, aprilo e consenti l'installazione da quella sorgente se
+Android la chiede. Poi verifica cover screen pieno senza banda nera,
+telefono aperto, codice lungo e Importa da Health Connect col Garmin.
 
 Su un PC con Android Studio:
 
