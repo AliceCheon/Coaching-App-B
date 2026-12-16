@@ -65,9 +65,18 @@ function cloudFinto(documenti, opz) {
         })
       }),
       doc: (id) => ({
+        collection: (sotto) => ({
+          doc: (giorno) => ({
+            set: (dati, opzioni) => {
+              if (o.erroreScrittura) return Promise.reject(new Error(o.erroreScrittura));
+              scritture.push({ collezione: nome, id: giorno, percorso: nome + "/" + id + "/" + sotto + "/" + giorno, dati, opzioni });
+              return Promise.resolve();
+            }
+          })
+        }),
         set: (dati, opzioni) => {
           if (o.erroreScrittura) return Promise.reject(new Error(o.erroreScrittura));
-          scritture.push({ collezione: nome, id, dati, opzioni });
+          scritture.push({ collezione: nome, id, percorso: nome + "/" + id, dati, opzioni });
           return Promise.resolve();
         }
       })
@@ -154,13 +163,14 @@ test("234.5 il cestino toglie il campo giusto, con merge, e lascia gli altri det
   const { db, scritture } = cloudFinto([]);
   const sdk = { firestore: { FieldValue: { delete: () => "CAMPO-CANCELLATO" } } };
   await cancellaDettaglio({ sdk, db, uid: "uid-1", giorno: "2026-10-14", campo: "circonferenze" });
-  assert.equal(scritture.length, 1);
-  assert.equal(scritture[0].id, "2026-10-14");
-  assert.deepEqual(scritture[0].dati, { "dettagli.circonferenze": "CAMPO-CANCELLATO" }, "tocca un campo solo");
+  assert.equal(scritture.length, 2, "transizione: toglie il campo da nuova e vecchia posizione");
+  assert.equal(scritture[0].percorso, "checkins/uid-1/giorni/2026-10-14");
+  assert.equal(scritture[1].percorso, "checkins/2026-10-14");
+  assert.equal(scritture[0].dati["dettagli.circonferenze"], "CAMPO-CANCELLATO", "tocca un campo solo");
   assert.deepEqual(scritture[0].opzioni, { merge: true }, "merge: gli altri dettagli del giorno restano");
 
   await cancellaDettaglio({ sdk, db, uid: "uid-1", giorno: "2026-10-14", campo: "peso" });
-  assert.deepEqual(scritture[1].dati, { "dettagli.peso": "CAMPO-CANCELLATO" });
+  assert.equal(scritture[2].dati["dettagli.peso"], "CAMPO-CANCELLATO");
 
   await assert.rejects(() => cancellaDettaglio({ sdk, db, uid: "uid-1", giorno: "2026-10-14", campo: "sonno" }), /campo non cancellabile/);
   await assert.rejects(() => cancellaDettaglio({ sdk, db, uid: "uid-1", giorno: "14-10-2026", campo: "peso" }), /giorno non valido/);

@@ -1,10 +1,11 @@
 /* Barbell Diva B — il PC legge il check-in del telefono (passo 60, rifatto al 63).
  *
  * Solo lettura, come tutto il resto del PC: nessuna scrittura, nemmeno una
- * riga su Firestore. Il codice del telefono (8 caratteri) si salva in
- * localStorage e si risolve confrontando i primi 8 caratteri degli uid che
- * arrivano da `checkins`: se due telefoni hanno lo stesso prefisso lo si dice
- * e si chiede lo uid intero, invece di scegliere a caso.
+ * riga su Firestore. Il codice lungo del telefono (uid intero) si salva in
+ * localStorage; il vecchio codice di 8 caratteri si accetta ancora in
+ * transizione e si risolve confrontando i primi 8 caratteri degli uid dello
+ * storico. I check-in si leggono dalla nuova posizione separata per telefono
+ * (`checkins/{uid}/giorni`) unita allo storico vecchio (`checkins/{giorno}`).
  *
  * PASSO 63 — qui non si tocca l'accesso, mai.
  *   - nessun `signInAnonymously`, `signInWith*`, `signOut`, `setPersistence`,
@@ -22,12 +23,13 @@
 import {
   CHIAVE_CODICE,
   COLLEZIONE,
-  codiceCorto,
   etichettaQuando,
   leggiDettagli,
   pittaRecupero,
   pittaSalute,
+  SOTTO_CHECKIN,
   uidDaCodice,
+  unisciDocumentiCheckin,
   ultimoCheckin,
   validaCodiceTelefono
 } from "../comune/checkin-telefono.js";
@@ -82,57 +84,80 @@ export async function leggiDalTelefono(opz) {
     return { stato: "errore", motivo: "cloud non raggiungibile: " + testoErrore(e) };
   }
 
-  let docs = [];
   const quanti = Number(o.limite) > 0 ? Number(o.limite) : 40;
-  const raccogli = (snap) => {
-    if (snap && Array.isArray(snap.docs)) snap.docs.forEach((d) => docs.push({ id: d.id, dato: d.data() }));
-    else if (snap && typeof snap.forEach === "function") snap.forEach((d) => docs.push({ id: d.id, dato: d.data ? d.data() : {} }));
+  const raccogliIn = (lista) => (snap) => {
+    if (snap && Array.isArray(snap.docs)) snap.docs.forEach((d) => lista.push({ id: d.id, dato: d.data() }));
+    else if (snap && typeof snap.forEach === "function") snap.forEach((d) => lista.push({ id: d.id, dato: d.data ? d.data() : {} }));
   };
+  const negato = (e) => /permission-denied|unauthorized|unauthenticated|insufficient permissions/i
+    .test(String((e && e.code) || "") + " " + String((e && (e.message || e.code)) || ""));
+
+  /* Storico vecchio: serve per risolvere il vecchio codice e per i giorni
+   * già salvati nella posizione condivisa. */
+  let vecchi = [];
+  let erroreVecchi = null;
   try {
-    raccogli(await db.collection(COLLEZIONE).orderBy("aggiornato", "desc").limit(quanti).get());
+    raccogliIn(vecchi)(await db.collection(COLLEZIONE).orderBy("aggiornato", "desc").limit(quanti).get());
   } catch (e) {
-    /* Passo 96 — `orderBy("aggiornato")` scarta in silenzio i documenti che
-     * quel campo non ce l'hanno (un dato scritto da una pagina vecchia): le
-     * pesate di quei giorni non arrivavano e sembrava perse. Se l'ordine non
-     * si può fare si riprova per data, che c'è sempre; un permesso negato
-     * invece si dice subito (una seconda query non lo cambierebbe, e la prova
-     * 201.04 vuole UNA lettura sola). */
-    const codice = String((e && e.code) || "");
-    const testo = String((e && (e.message || e.code)) || "");
-    if (/permission-denied|unauthorized|unauthenticated/i.test(codice + " " + testo)) {
-      return { stato: "errore", motivo: "lettura non riuscita: " + testoErrore(e) };
-    }
-    try {
-      raccogli(await db.collection(COLLEZIONE).orderBy("data", "desc").limit(quanti).get());
-    } catch (e2) {
+    if (negato(e)) {
+      erroreVecchi = e;
+    } else {
+      /* `orderBy("aggiornato")` scarta i documenti senza quel campo: ripiego
+       * per data, poi senza ordine, come prima. */
       try {
-        raccogli(await db.collection(COLLEZIONE).limit(quanti).get());
-      } catch (e3) {
-        return { stato: "errore", motivo: "lettura non riuscita: " + testoErrore(e3) };
+        raccogliIn(vecchi)(await db.collection(COLLEZIONE).orderBy("data", "desc").limit(quanti).get());
+      } catch (e2) {
+        try {
+          raccogliIn(vecchi)(await db.collection(COLLEZIONE).limit(quanti).get());
+        } catch (e3) {
+          erroreVecchi = e3;
+        }
       }
     }
   }
-  /* lo stesso telefono ha una riga per giorno: gli uid si contano una volta */
-  const uid = Array.from(new Set(docs.map((d) => d.dato && d.dato.uid).filter(Boolean)));
-  const scelto = uidDaCodice(uid, codice);
-  if (!scelto.uid) return { stato: "nessun-telefono", motivo: scelto.motivo, documenti: docs.length };
-  const elenco = docs.filter((d) => d.dato && d.dato.uid === scelto.uid);
+  const uidVecchi = Array.from(new Set(vecchi.map((d) => d.dato && d.dato.uid).filter(Boolean)));
+  const scelto = uidDaCodice(uidVecchi, codice);
+  if (!scelto.uid) {
+    if (erroreVecchi && negato(erroreVecchi)) {
+      return { stato: "errore", motivo: "lettura non riuscita: " + testoErrore(erroreVecchi) };
+    }
+    return { stato: "nessun-telefono", motivo: scelto.motivo, documenti: vecchi.length };
+  }
+
+  /* Nuova posizione separata per telefono. Se le regole nuove non sono
+   * ancora pubblicate in console, la lettura può essere negata: si usa lo
+   * storico vecchio e lo si dichiara, senza fingere che sia tutto a posto. */
+  let nuovi = [];
+  let avvisoRegole = null;
+  try {
+    const rif = db.collection(COLLEZIONE).doc(scelto.uid).collection(SOTTO_CHECKIN);
+    try {
+      raccogliIn(nuovi)(await rif.orderBy("data", "desc").limit(quanti).get());
+    } catch (e) {
+      if (negato(e)) throw e;
+      raccogliIn(nuovi)(await rif.limit(quanti).get());
+    }
+  } catch (e) {
+    avvisoRegole = negato(e)
+      ? "nuova posizione check-in non ancora leggibile: pubblica le regole aggiornate in console Firebase"
+      : "nuova posizione check-in non letta: " + testoErrore(e);
+  }
+  if (!nuovi.length && !vecchi.length && erroreVecchi) {
+    return { stato: "errore", motivo: "lettura non riuscita: " + testoErrore(erroreVecchi) };
+  }
+  const elenco = unisciDocumentiCheckin(nuovi, vecchi, scelto.uid);
   const ck = ultimoCheckin(elenco);
   const oggi = giornoISO(typeof o.adesso === "function" ? o.adesso() : new Date());
-  if (!ck) return { stato: "vuoto", motivo: "questo telefono non ha ancora inviato check-in", uid: scelto.uid,
-    elenco, dettagli: dettagliDi(elenco, oggi) };
-  /* Passo 76 — c'è un check-in nuovo: la pagina lo annuncia, la card decide. */
+  const extra = avvisoRegole ? { avvisoRegole } : {};
+  if (!ck) return Object.assign({ stato: "vuoto", motivo: "questo telefono non ha ancora inviato check-in", uid: scelto.uid,
+    elenco, dettagli: dettagliDi(elenco, oggi) }, extra);
   if (typeof globalThis !== "undefined" && typeof globalThis.dispatchEvent === "function" &&
       typeof globalThis.CustomEvent === "function") {
     try { globalThis.dispatchEvent(new globalThis.CustomEvent("bd-checkin", { detail: { uid: scelto.uid } })); } catch (e) { /* niente */ }
   }
-  return { stato: "letto", checkin: ck, uid: scelto.uid, documenti: docs.length,
-    /* Passo 80: i dettagli di oggi (sonno, questionario, limitazioni) arrivano
-     * già dentro il check-in letto, senza una seconda query. */
+  return Object.assign({ stato: "letto", checkin: ck, uid: scelto.uid, documenti: elenco.length,
     dettagli: dettagliDi(elenco, oggi),
-    /* Passo 70: gli stessi documenti già letti, per la storia della Diva.
-     * Nessuna query in più, nessun accesso nuovo. */
-    elenco };
+    elenco }, extra);
 }
 
 /* La data di oggi nel fuso del PC, in ISO. */
@@ -213,7 +238,9 @@ export async function avvia(opz) {
     codice = "";
   }
   campo.value = codice;
-  if (mostra) mostra.textContent = codice ? codiceCorto(codice) : "non incollato";
+  if (mostra) mostra.textContent = codice
+    ? (codice.length === 8 ? "vecchio codice salvato: incolla il codice lungo dal telefono" : "codice lungo salvato")
+    : "non incollato";
 
   /* Lo stato dell'accesso: deciso una volta sola, poi aggiornato dall'ascolto. */
   let sessioneDecisa = false;
@@ -241,7 +268,9 @@ export async function avvia(opz) {
       let p = { recupero: { readiness: "—", sonno: "—" } };
       try { p = pittaDaCheckin(doc, esito.checkin, adesso()); } catch (e) { p = { recupero: { readiness: "—", sonno: "—" } }; }
       scriviNota(doc, "Check-in letto · " + etichettaQuando(esito.checkin.quando, adesso()) +
-        " · readiness " + p.recupero.readiness + "/5 · sonno " + p.recupero.sonno + "/5", "ok");
+        " · readiness " + p.recupero.readiness + "/5 · sonno " + p.recupero.sonno + "/5" +
+        (codice.length === 8 ? " · vecchio codice: incolla il codice lungo dal telefono per completare la migrazione" : "") +
+        (esito.avvisoRegole ? " · " + esito.avvisoRegole : ""), esito.avvisoRegole ? "avviso" : "ok");
     } else if (esito.stato === "vuoto" || esito.stato === "nessun-telefono") {
       scriviNota(doc, "Nessun check-in da leggere: " + (esito.motivo || "il telefono non ha ancora inviato."), "avviso");
     } else if (esito.stato === "serve-account" || esito.stato === "attesa") {
@@ -299,7 +328,9 @@ export async function avvia(opz) {
       } catch (e) {
         scriviNota(doc, "Il codice non si salva su questo PC: " + testoErrore(e), "errore");
       }
-      if (mostra) mostra.textContent = codiceCorto(codice);
+      if (mostra) mostra.textContent = codice.length === 8
+        ? "vecchio codice salvato: incolla il codice lungo dal telefono"
+        : "codice lungo salvato";
       await leggi();
     });
   }

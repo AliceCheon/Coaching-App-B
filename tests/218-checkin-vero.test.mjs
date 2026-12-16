@@ -36,9 +36,18 @@ function firebaseFinto(opz) {
   const db = {
     collection: (nome) => ({
       doc: (id) => ({
+        collection: (sotto) => ({
+          doc: (giorno) => ({
+            set: (dati, opzioni) => {
+              if (o.errore) return Promise.reject(new Error(o.errore));
+              scritture.push({ collezione: nome, id: giorno, percorso: nome + "/" + id + "/" + sotto + "/" + giorno, dati, opzioni });
+              return Promise.resolve();
+            }
+          })
+        }),
         set: (dati, opzioni) => {
           if (o.errore) return Promise.reject(new Error(o.errore));
-          scritture.push({ collezione: nome, id, dati, opzioni });
+          scritture.push({ collezione: nome, id, percorso: nome + "/" + id, dati, opzioni });
           return Promise.resolve();
         }
       })
@@ -86,6 +95,7 @@ test("218.1 le spunte scelte finiscono in checkins/{oggi}, con uid e merge", asy
   const s = f.scritture[0];
   assert.equal(s.collezione, "checkins");
   assert.equal(s.id, "2026-12-02", "l'id è la data di oggi");
+  assert.equal(s.percorso, "checkins/ab12cd34ef5678901234/giorni/2026-12-02");
   assert.deepEqual(s.opzioni, { merge: true });
   assert.equal(s.dati.energia, 4);
   assert.equal(s.dati.uid, "ab12cd34ef5678901234");

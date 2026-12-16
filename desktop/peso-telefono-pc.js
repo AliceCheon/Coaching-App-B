@@ -9,7 +9,7 @@
  * pagine con i questionari, non da qui.
  *
  * Qui: stesso canale del check-in (i documenti `checkins/{AAAA-MM-GG}`, letti
- * con il codice di 8 caratteri che sta in localStorage), stessa funzione di
+ * con il codice lungo che sta in localStorage), stessa funzione di
  * unione — a parità di giorno vince la pesata del telefono, le pesate della
  * scheda restano — e ridisegno del Monitor peso con `BDPESO_PITTA`.
  *
@@ -72,7 +72,7 @@ export async function agganciaPesoTelefono(opz) {
   let codice = "";
   try { codice = String(win.localStorage.getItem(CHIAVE_CODICE) || ""); } catch (e) { codice = ""; }
   if (!codice) {
-    stato(doc, "nessun codice: le pesate del telefono arrivano quando incolli il codice di 8 caratteri in Impostazioni › Dati dal telefono");
+    stato(doc, "nessun codice: le pesate del telefono arrivano quando incolli il codice lungo in Impostazioni › Dati dal telefono");
     return { stato: "senza-codice" };
   }
 

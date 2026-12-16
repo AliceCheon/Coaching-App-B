@@ -24,7 +24,7 @@
  * scrittura, nessun accesso nuovo, nessuna sessione creata qui.
  */
 
-import { codiceCorto } from "../comune/checkin-telefono.js";
+import { codiceLungo } from "../comune/checkin-telefono.js";
 import { leggiDocumento } from "./prescrizione.js";
 
 export const COLLEZIONE_SEDUTE = "seduteTelefono";
@@ -513,7 +513,7 @@ export async function monta(opz) {
       const c = await S.collega(o.sdk || win.firebase, o.config || win.BD_B);
       db = c.db;
       uid = uid || c.uid;
-      codice = codice || codiceCorto(c.uid);
+      codice = codice || codiceLungo(c.uid);
     } catch (e) {
       cache.esito = { stato: "errore", motivo: (e && (e.message || e.code)) || "errore sconosciuto" };
       cache.sedute = [];
@@ -523,8 +523,8 @@ export async function monta(opz) {
     }
   }
   /* nelle prove il db arriva già pronto: il codice si ricava dallo uid */
-  if (!codice && uid) codice = codiceCorto(String(uid));
-  const esito = await leggiDocumento({ db: db, codice: codice });
+  if (!codice && uid) codice = codiceLungo(String(uid));
+  const esito = await leggiDocumento({ db: db, codice: codice, uid: uid });
   cache.esito = esito;
   cache.codice = codice;
   cache.sedute = await leggiUltime({ db: db, uid: uid });

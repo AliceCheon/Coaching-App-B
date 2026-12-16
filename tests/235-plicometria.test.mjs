@@ -67,9 +67,18 @@ function cloudFinto(documenti, opz) {
         })
       }),
       doc: (id) => ({
+        collection: (sotto) => ({
+          doc: (giorno) => ({
+            set: (dati, opzioni) => {
+              if (o.erroreScrittura) return Promise.reject(new Error(o.erroreScrittura));
+              scritture.push({ collezione: nome, id: giorno, percorso: nome + "/" + id + "/" + sotto + "/" + giorno, dati, opzioni });
+              return Promise.resolve();
+            }
+          })
+        }),
         set: (dati, opzioni) => {
           if (o.erroreScrittura) return Promise.reject(new Error(o.erroreScrittura));
-          scritture.push({ collezione: nome, id, dati, opzioni });
+          scritture.push({ collezione: nome, id, percorso: nome + "/" + id, dati, opzioni });
           return Promise.resolve();
         }
       })
@@ -206,9 +215,9 @@ test("235.4 il cestino toglie solo dettagli.pliche di quel giorno, con merge", a
   const { db, scritture } = cloudFinto([]);
   const sdk = { firestore: { FieldValue: { delete: () => "CAMPO-CANCELLATO" } } };
   await cancellaDettaglio({ sdk, db, uid: "uid-1", giorno: "2026-10-14", campo: "pliche" });
-  assert.equal(scritture.length, 1);
-  assert.equal(scritture[0].id, "2026-10-14");
-  assert.deepEqual(scritture[0].dati, { "dettagli.pliche": "CAMPO-CANCELLATO" },
+  assert.equal(scritture.length, 2, "transizione: nuova e vecchia posizione");
+  assert.equal(scritture[0].percorso, "checkins/uid-1/giorni/2026-10-14");
+  assert.equal(scritture[0].dati["dettagli.pliche"], "CAMPO-CANCELLATO",
     "la cancellazione tocca un campo solo: peso, misure e sonno restano");
   assert.deepEqual(scritture[0].opzioni, { merge: true });
 

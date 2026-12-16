@@ -53,13 +53,13 @@ test("250.3 nessuna email scritta a mano nel desktop pubblico", () => {
 
 test("250.4 sul telefono il codice resta mascherato finché non lo si chiede", () => {
   const telefono = leggi("mobile/telefono.js");
-  assert.match(telefono, /data-codice-telefono>••••••••</);
+  assert.match(telefono, /data-codice-telefono[^>]*>••••••••••••••••</);
   assert.match(telefono, /data-mostra-codice>Mostra codice</);
   const sync = leggi("mobile/sync.js");
   assert.match(sync, /data-mostra-codice/);
   assert.match(sync, /codiceVisibile/);
   /* Il codice non viene più scritto in pagina appena letto dal cloud. */
-  assert.equal(/codiceNodo\.textContent = codiceCorto/.test(sync), false);
+  assert.equal(/codiceNodo\.textContent = codice(Lungo|Corto)\(c\.uid\)/.test(sync), false);
 });
 
 test("250.5 il Backup del telefono si attiva solo dopo l'abbinamento", () => {

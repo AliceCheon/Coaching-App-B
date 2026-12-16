@@ -5,7 +5,7 @@
  * Misure & plicometria, come una sessione vera nello storico e nel grafico.
  *
  * Il canale è quello che c'è già (passo 60): i documenti `checkins/{AAAA-MM-GG}`
- * della sessione anonima del telefono, letti con il codice di 8 caratteri che
+ * della sessione anonima del telefono, letti con il codice lungo che
  * sta in localStorage (`CHIAVE_CODICE`). Nessun secondo accesso, nessuna
  * scrittura: questo modulo LEGGE e basta, come tutto il PC.
  *
@@ -167,7 +167,7 @@ export async function agganciaMisure(opz) {
   let codice = "";
   try { codice = String(win.localStorage.getItem(CHIAVE_CODICE) || ""); } catch (e) { codice = ""; }
   if (!codice) {
-    scriviStato(doc, "Nessun codice: le pliche del telefono non si leggono finché non incolli il codice di 8 caratteri in Impostazioni › Dati dal telefono.");
+    scriviStato(doc, "Nessun codice: le pliche del telefono non si leggono finché non incolli il codice lungo in Impostazioni › Dati dal telefono.");
     return { stato: "senza-codice" };
   }
 

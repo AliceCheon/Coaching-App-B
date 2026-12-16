@@ -31,7 +31,7 @@ import {
   testoCiclo,
   etichettaFase
 } from "../comune/ciclo.js";
-import { dettagliGrezzi } from "../comune/checkin-telefono.js";
+import { dettagliGrezzi, unisciDocumentiCheckin, SOTTO_CHECKIN } from "../comune/checkin-telefono.js";
 import { ruotaHtml, legendaHtml } from "../comune/ruota-ciclo.js";
 
 /* Il disegno della ruota si riusa qui e sul PC: si riesporta, così chi prende
@@ -137,18 +137,25 @@ export async function leggiDalCloud(opz) {
     if (snap && Array.isArray(snap.docs)) snap.docs.forEach((d) => elenco.push({ id: d.id, dato: d.data() }));
     return elenco;
   };
-  /* Come il lettore del PC: prima per data, e se quell'ordine non si può fare
-   * si riprova senza — un documento scritto da una pagina vecchia non ha
-   * `aggiornato` e con `orderBy` sparirebbe. */
+  /* Nuova posizione separata per telefono, unita allo storico vecchio.
+   * La vecchia lettura in elenco può essere negata dalle regole: in quel
+   * caso si usa la nuova e basta, senza perdere il ciclo già salvato lì. */
+  const limite = o.limite || LIMITE_DOCUMENTI;
+  let nuovi = [];
+  let vecchi = [];
   try {
-    return cicloDaDocumenti(raccogli(await c.db.collection("checkins").orderBy("data", "desc").limit(o.limite || LIMITE_DOCUMENTI).get()));
+    nuovi = raccogli(await c.db.collection("checkins").doc(c.uid).collection(SOTTO_CHECKIN)
+      .orderBy("data", "desc").limit(limite).get());
   } catch (e) {
     try {
-      return cicloDaDocumenti(raccogli(await c.db.collection("checkins").limit(o.limite || LIMITE_DOCUMENTI).get()));
-    } catch (e2) {
-      return null;
-    }
+      nuovi = raccogli(await c.db.collection("checkins").doc(c.uid).collection(SOTTO_CHECKIN).limit(limite).get());
+    } catch (e2) { nuovi = []; }
   }
+  try {
+    vecchi = raccogli(await c.db.collection("checkins").where("uid", "==", c.uid).limit(limite).get());
+  } catch (e) { vecchi = []; }
+  const uniti = unisciDocumentiCheckin(nuovi, vecchi, c.uid);
+  return uniti.length ? cicloDaDocumenti(uniti) : null;
 }
 
 /* La frase sotto la card quando il salvataggio è andato: dice cosa è successo

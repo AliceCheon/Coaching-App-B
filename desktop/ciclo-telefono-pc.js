@@ -3,7 +3,7 @@
  * Alice: la card «Ciclo mestruale» della Dashboard era un riquadro vuoto che
  * diceva «Fase non registrata». Il telefono ora salva la data d'inizio in
  * `checkins/{AAAA-MM-GG}.dettagli.ciclo`, e qui la si rilegge con lo STESSO
- * ponte e lo STESSO codice di 8 caratteri della plicometria, delle pesate e
+ * ponte e lo STESSO codice lungo della plicometria, delle pesate e
  * del check-in (`leggiDalTelefono`): nessun secondo accesso al cloud.
  *
  * Giorno e fase non si calcolano qui: vengono da `comune/ciclo.js`, le stesse
@@ -152,7 +152,7 @@ export async function agganciaCicloPC(opz) {
   try { codice = String(win.localStorage.getItem(CHIAVE_CODICE) || ""); } catch (e) { codice = ""; }
   if (!codice) {
     pittaCiclo(doc, null, giornoISO(o.adesso), "");
-    stato(doc, "La data del ciclo si registra dal telefono (card «Ciclo» della Dashboard). Qui serve il codice di 8 caratteri in Impostazioni › Dati dal telefono.");
+    stato(doc, "La data del ciclo si registra dal telefono (card «Ciclo» della Dashboard). Qui serve il codice lungo in Impostazioni › Dati dal telefono.");
     return { stato: "senza-codice" };
   }
 

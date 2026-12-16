@@ -198,11 +198,11 @@ export function unisciConZonaB(seduteB, telefono) {
  * vuoto · letto. Nessuno di questi stati lancia. */
 export async function leggiSeduteTelefono(opz) {
   const o = opz || {};
-  const codice = testo(o.codice).toLowerCase();
+  const codice = testo(o.codice);
   if (!o.sessioneDecisa) return { stato: "attesa" };
   if (!puoLeggere(o.utente)) return { stato: "serve-account", motivo: "serve un account vero: la sessione anonima non legge" };
   if (!codice) return { stato: "senza-codice", motivo: "incolla il codice del telefono" };
-  if (codice.length < 8) return { stato: "senza-codice", motivo: "il codice ha almeno 8 caratteri" };
+  if (codice.length < 8) return { stato: "senza-codice", motivo: "incolla il codice lungo del telefono" };
   const sdk = o.sdk;
   /* il database arriva dall'app "B" già accesa; nelle prove si passa già pronto */
   let db = o.db || null;
@@ -226,12 +226,16 @@ export async function leggiSeduteTelefono(opz) {
   } catch (e) {
     return { stato: "errore", motivo: "lettura non riuscita: " + testoErrore(e) };
   }
-  const trovato = biglietti.filter((b) => {
-    const c = testo(b.dato && b.dato.codice).toLowerCase();
-    return c && c === codiceCorto(codice);
-  })[0];
+  /* Codice lungo: è già lo uid, corrisponde al biglietto con quell'id.
+   * Vecchio codice di 8 caratteri: si risolve dal campo `codice` del
+   * biglietto, come prima. Il codice non si scrive mai nelle note. */
+  const trovato = biglietti.filter((b) => testo(b.id) === codice)[0] ||
+    biglietti.filter((b) => {
+      const c = testo(b.dato && b.dato.codice).toLowerCase();
+      return c && c === codiceCorto(codice).toLowerCase();
+    })[0];
   if (!trovato) {
-    return { stato: "nessun-telefono", motivo: "nessun telefono con il codice " + codiceCorto(codice), biglietti: biglietti.length };
+    return { stato: "nessun-telefono", motivo: "nessun telefono con questo codice: controlla il codice lungo in Impostazioni", biglietti: biglietti.length };
   }
   const uid = testo(trovato.id);
 

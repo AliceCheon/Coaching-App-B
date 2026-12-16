@@ -1,5 +1,10 @@
 # Fase 1 — Regole Firestore proposte (da applicare a mano nella console)
 
+> Aggiornamento: per codice lungo e check-in separati per telefono ci sono
+> regole aggiornate in `docs/codice-lungo-checkin.md`, da pubblicare prima
+> del merge di quella proposta. Questo documento resta come storia della
+> Fase 1 già pubblicata e verificata.
+
 > **Attenzione, leggi prima di toccare qualsiasi cosa.**
 > Le regole Firestore sono del **progetto** Firebase, non di questa repo:
 > da qui non si possono cambiare, vanno incollate nella console Firebase.
