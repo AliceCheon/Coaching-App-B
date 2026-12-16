@@ -602,10 +602,10 @@ ${strip("happy", "Qui sistemi tutto: sync, backup e check-in.")}
  <div data-coda-lista></div>
  <button class="btn" data-salva="sincronizzazione">Sincronizza ora</button></div>
 <div class="card"><div class="ch"><h3>📲 Dati sul PC</h3><span class="pill">codice</span></div><div class="sub">Codice del telefono: <b data-codice-telefono style="word-break:break-all">••••••••••••••••</b></div><div class="sub" data-codice-nota>Il codice lungo è una chiave: resta nascosto finché non lo chiedi tu. Copialo solo per incollarlo nel PC, in Impostazioni › Dati dal telefono, e non condividerlo con nessuno.</div><button class="btn sec" type="button" data-mostra-codice>Mostra codice</button> <button class="btn sec" type="button" data-copia-codice>Copia codice</button></div>
-<div class="card"><div class="ch"><h3>⌚ Salute e Garmin</h3><span class="pill">a mano, per ora</span></div><div class="sub">Questa pagina web non può leggere Health Connect da sola: ci vuole un'app Android con i permessi. Col Garmin Venu 3S fai così: abbinalo in Garmin Connect, lascia che si sincronizzi, poi copia qui i numeri del giorno. Arrivano sul PC come check-in.</div>
+<div class="card"><div class="ch"><h3>⌚ Salute e Garmin</h3><span class="pill">web a mano · app automatica</span></div><div class="sub">Sul web copia qui i numeri del Garmin. Nell'app Android premi «Importa da Health Connect»: con il tuo permesso legge passi, sonno, battito a riposo e peso del giorno e li salva come check-in per il PC.</div>
  <div class="g2"><div class="fld"><label>Data</label><input type="date" id="saluteData" class="in" aria-label="Data dei dati salute"></div><div class="fld"><label>Passi</label><input type="text" inputmode="numeric" class="in" id="salutePassi" placeholder="es. 8500" aria-label="Passi del giorno da orologio"></div><div class="fld"><label>Ore di sonno</label><input type="text" inputmode="decimal" class="in" id="saluteSonnoOre" placeholder="es. 7,5" aria-label="Ore di sonno da orologio"></div><div class="fld"><label>Battito a riposo (bpm)</label><input type="text" inputmode="numeric" class="in" id="saluteBattito" placeholder="es. 58" aria-label="Battito a riposo da orologio"></div><div class="fld"><label>Peso (kg, facoltativo)</label><input type="text" inputmode="decimal" class="in" id="salutePeso" placeholder="es. 63,5" aria-label="Peso da salute"></div></div>
- <button class="btn" data-dettagli="salute">💗 Salva dati salute</button><div class="sub" data-dettagli-stato="salute" role="status"></div>
- <div class="sub">Collegamento automatico: passo separato, richiede un'app Android o le API Garmin approvate. Niente promesse finché non c'è.</div></div>
+ <button class="btn sec" type="button" data-health-connect>⌚ Importa da Health Connect</button> <button class="btn" data-dettagli="salute">💗 Salva dati salute a mano</button><div class="sub" data-dettagli-stato="salute" role="status"></div>
+ <div class="sub">Garmin Connect deve condividere i dati con Health Connect. Se manca un dato, resta vuoto: niente numeri inventati.</div></div>
 <div class="card" data-vai="mieidati"><div class="ch"><h3>🧍 I miei dati</h3><span class="pill pink">✎ Modifica</span></div><div class="sub" style="font-size:13px;color:var(--text)">${DATI.atleta.eta} anni<br>📏 ${DATI.atleta.altezza_cm} cm · ⚖ ${DATI.peso && DATI.peso.attuale != null ? DATI.peso.attuale + " kg" : "—"}</div></div>
 <div class="card" style="flex-direction:row;justify-content:space-between;align-items:center"><b style="font-size:14px">🔔 Notifiche</b><span class="pill">Non ancora attive</span></div>
 <div class="g2">
@@ -1648,6 +1648,14 @@ function tocco(e) {
 
   /* Passo 80 — sonno, questionario e limitazioni salvano davvero: il modulo
    * legge la schermata e chiama la scrittura di sync.js. Niente salvaFinto. */
+  const healthTasto = t.closest("[data-health-connect]");
+  if (healthTasto) {
+    const H = window.BD_HEALTH_CONNECT;
+    if (H && H.importaHealthConnect) H.importaHealthConnect();
+    else toast("Import automatico solo nell'app Android");
+    return;
+  }
+
   const dettagliTasto = t.closest("[data-dettagli]");
   if (dettagliTasto) {
     const M = window.BD_CHECKIN_DETTAGLI;

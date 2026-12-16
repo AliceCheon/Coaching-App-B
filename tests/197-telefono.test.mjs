@@ -263,7 +263,7 @@ test("197.17 la splash non torna cambiando schermata", async () => {
 
 /* --- passo 58: lo schermo esterno largo, due colonne ---------------------- */
 test("197.18 lo schermo largo apre il layout a due colonne che stringono", () => {
-  assert.match(html, /@media \(min-aspect-ratio:1\/1\),\(min-width:700px\),\(max-height:480px\)/, "manca la media query dello schermo largo");
+  assert.match(html, /@media \(min-aspect-ratio:4\/5\),\(min-width:700px\),\(max-height:480px\)/, "manca la media query dello schermo largo");
   assert.match(html, /#schermo\{display:grid;grid-template-columns:minmax\(0,1\.05fr\) minmax\(0,\.95fr\);gap:12px/, "le card non passano su due colonne che stringono");
   assert.match(html, /#telefono\{max-width:none;margin:0\}/, "sullo schermo largo il tetto di 430 px resta: farebbe le bande");
   assert.match(html, /#schermo>\*\{min-width:0;max-width:100%\}/, "senza min-width:0 le card larghe sfondano la colonna");

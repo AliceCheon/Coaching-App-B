@@ -1,0 +1,35 @@
+package it.barbelldiva.coaching;
+
+import android.os.Bundle;
+import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.health.connect.client.PermissionController;
+import com.getcapacitor.BridgeActivity;
+import java.util.Collections;
+import java.util.Set;
+import java.util.function.Consumer;
+
+public class MainActivity extends BridgeActivity {
+    private ActivityResultLauncher<Set<String>> launcherPermessiSalute;
+    private Consumer<Set<String>> attesaPermessiSalute;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(HealthConnectDivaPlugin.class);
+        launcherPermessiSalute = registerForActivityResult(
+            PermissionController.createRequestPermissionResultContract(),
+            concessi -> {
+                Consumer<Set<String>> attesa = attesaPermessiSalute;
+                attesaPermessiSalute = null;
+                if (attesa != null) attesa.accept(concessi != null ? concessi : Collections.emptySet());
+            }
+        );
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+    }
+
+    public void richiediPermessiSalute(Set<String> permessi, Consumer<Set<String>> esito) {
+        attesaPermessiSalute = esito;
+        launcherPermessiSalute.launch(permessi);
+    }
+}
