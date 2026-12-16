@@ -135,8 +135,8 @@ test("171.2 la riga «Modifiche in coda» dice la verità (zero, senza coda)", a
   }, 20000, "la nota della coda non è mai stata scritta");
   assert.equal(String(doc.getElementById("st-sync-queue").textContent).trim(), "0");
   const nota = String(doc.getElementById("st-coda-nota").textContent || "");
-  assert.match(nota, /non c'è una coda da svuotare/);
-  assert.match(nota, /B/);
+  assert.match(nota, /non c'è niente in attesa/);
+  assert.match(nota, /online/);
 });
 
 test("171.3 esporta col registro vuoto: nessun file, un messaggio chiaro", async () => {
@@ -161,7 +161,7 @@ test("171.4 azzera senza resti locali: lo dice e non tocca niente", async () => 
   await attendiFinche(() => String(doc.getElementById("st-azzera-nota").textContent || "").trim().length > 0, 20000, "azzera non ha risposto");
   const nota = String(doc.getElementById("st-azzera-nota").textContent || "");
   assert.match(nota, /Non c'è niente in locale da azzerare/);
-  assert.match(nota, /i dati stanno in B/);
+  assert.match(nota, /i dati stanno online/);
   /* Due secondi dopo (se avesse un timer), la memoria è intatta. */
   await attesa(120);
   assert.equal(win.localStorage.getItem("firebase:authUser:prova:[B]"), "sessione-finta");
@@ -240,7 +240,7 @@ test("171.8 azzera con resti locali: prima elenca, poi toglie solo quelli", asyn
   clic(win, tasto);
   await attendiFinche(() => String(doc.getElementById("st-azzera-nota").textContent || "").trim().length > 0, 20000, "azzera non ha elencato niente");
   let nota = String(doc.getElementById("st-azzera-nota").textContent || "");
-  assert.match(nota, /Sto per togliere solo dal browser/);
+  assert.match(nota, /Sto per togliere solo da questo browser/);
   assert.match(nota, /2 voci/);
   assert.match(nota, /ultimo salvataggio locale/);
   assert.match(nota, /Confermi\?/);

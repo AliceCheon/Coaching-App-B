@@ -593,7 +593,7 @@ ${strip("happy", "Qui sistemi tutto: sync, backup e check-in.")}
  <div class="tg"><div style="display:flex;gap:10px;align-items:center"><div class="cb on">✓</div><div class="t" style="font-size:12.5px;font-weight:700">Sincronizza automaticamente all'apertura<div class="sub">Una volta al giorno · ultima: non registrata</div></div></div></div>
  <button class="btn" data-salva="importazione da Salute">💗 Importa ora</button></div>
 <div class="card" data-vai="mieidati"><div class="ch"><h3>🧍 I miei dati</h3><span class="pill pink">✎ Modifica</span></div><div class="sub" style="font-size:13px;color:var(--text)">${DATI.atleta.eta} anni<br>📏 ${DATI.atleta.altezza_cm} cm · ⚖ ${DATI.peso && DATI.peso.attuale != null ? DATI.peso.attuale + " kg" : "—"}</div></div>
-<div class="card" style="flex-direction:row;justify-content:space-between;align-items:center"><b style="font-size:14px">🔔 Notifiche</b><span class="pill ok">Attive ›</span></div>
+<div class="card" style="flex-direction:row;justify-content:space-between;align-items:center"><b style="font-size:14px">🔔 Notifiche</b><span class="pill">Non ancora attive</span></div>
 <div class="g2">
  <div class="card ti" data-vai="limitazioni"><div class="ic">🚫</div><b>Limitazioni e dolori</b><small>Anelli deboli per il PC</small></div>
  <div class="card ti" data-vai="questionario"><div class="ic">📋</div><b>Questionario</b><small>Affaticamento, stress, benessere</small></div>
@@ -602,7 +602,7 @@ ${strip("happy", "Qui sistemi tutto: sync, backup e check-in.")}
  ${DATI.esempio ? '<div class="card ti" aria-disabled="true" style="opacity:.55"><div class="ic">💾</div><b>Backup</b><small>Si attiva dopo l’abbinamento col PC</small></div>' : '<div class="card ti" data-vai="backup"><div class="ic">💾</div><b>Backup</b><small>Salva e ripristina</small></div>'}
  <div class="card ti" data-vai="aspetto"><div class="ic">🎨</div><b>Aspetto</b><small>Tema, lingua, integratori</small></div>
 </div>
-<div class="foot">Barbell Diva · versione telefono · ${build()} · numeri e testi sono esempi</div>`;
+<div class="foot">Barbell Diva · versione telefono · ${build()}${DATI.esempio ? " · numeri e testi sono esempi" : ""}</div>`;
 
 /* ============================================================================
    15 · I MIEI DATI
@@ -1063,7 +1063,7 @@ function build() {
 
 /* --- testata: il marchio, il cloud, la campanella, il tema --------------- */
 function testata() {
-  return `<div class="top"><div class="brand"><div class="mark">${bot("idle", { head: 1 })}</div><div><b>Barbell diva</b><small>Lift. Slay. Repeat.</small></div></div><div class="acts"><div class="rb cloud" title="Dati sincronizzati con il PC">☁</div><div class="rb">🔔</div><div class="rb" data-tema title="Passa dal tema scuro al chiaro">☾</div></div></div>`;
+  return `<div class="top"><div class="brand"><div class="mark">${bot("idle", { head: 1 })}</div><div><b>Barbell diva</b><small>Lift. Slay. Repeat.</small></div></div><div class="acts"><div class="rb cloud" title="Dati sincronizzati con il PC">☁</div><div class="rb" title="Notifiche non ancora attive" aria-label="Notifiche non ancora attive">🔔</div><div class="rb" data-tema title="Passa dal tema scuro al chiaro">☾</div></div></div>`;
 }
 
 /* --- barra di navigazione: cinque voci, quella della schermata accesa ----- */
