@@ -15,7 +15,7 @@
  * l'accesso e non crea sessioni.
  */
 
-import { codiceCorto } from "../comune/checkin-telefono.js";
+import { codiceCorto, istanteDi } from "../comune/checkin-telefono.js";
 import { COLLEZIONE, confrontoSettimana, testoPrescritto } from "../comune/prescrizione-giorno.js";
 
 const NON = "—";
@@ -271,7 +271,10 @@ export async function caricaNumeri(opz) {
   if (!n || typeof n !== "object") {
     return { stato: "vuoto", motivo: "il PC ha pubblicato la scheda ma non i numeri: ripubblica da «Pubblica sul telefono»" };
   }
-  return { stato: "letto", numeri: n, dati: esito.dati };
+  /* Fase 2 — quando il PC ha pubblicato davvero (campo aggiornato del
+   * documento), così il telefono può dirlo invece di fingere «tutto ok». */
+  const quando = istanteDi(esito.dati && esito.dati.aggiornato);
+  return { stato: "letto", numeri: n, dati: esito.dati, pubblicatoIl: quando ? quando.toISOString() : null };
 }
 
 if (typeof window !== "undefined") {

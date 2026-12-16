@@ -101,7 +101,11 @@ export async function pubblicaSettimana(opz) {
      * compare e il telefono resta come prima. */
     schede: d.schede,
     uid: o.uid || ""
-  }) : { uid: String(o.uid || "").trim() };
+  }) : { uid: String(o.uid || "").trim(), scheda: null, settimana: null, esercizi: [], schede: {} };
+  /* Fase 2 — con merge:true i campi vecchi resterebbero nel documento:
+   * una scheda tolta o ridotta continuerebbe a vedersi sul telefono.
+   * I campi della scheda si riscrivono sempre, anche vuoti. */
+  if (conScheda && !doc.schede) doc.schede = {};
   const campo = sdk && sdk.firestore && sdk.firestore.FieldValue;
   doc.aggiornato = campo && typeof campo.serverTimestamp === "function" ? campo.serverTimestamp() : new Date();
 
@@ -137,8 +141,19 @@ export async function pubblicaSettimana(opz) {
   /* Passo 76 — il pubblicatore automatico chiede prima i numeri senza
    * scrivere (`soloNumeri`) per confrontarli con quelli di prima; se sono
    * cambiati li ripassa qui (`numeriPronti`) e si scrive una volta sola. */
+  /* Fase 2 — il contenuto completo da confrontare prima di scrivere:
+   * numeri E scheda/settimana/esercizi/schede. Prima l'impronta guardava
+   * solo i numeri: una scheda cambiata con numeri uguali non partiva,
+   * e la card diceva comunque «aggiornato». */
+  const contenuto = {
+    numeri: doc.numeri,
+    scheda: doc.scheda || null,
+    settimana: doc.settimana || null,
+    esercizi: doc.esercizi || [],
+    schede: doc.schede || {}
+  };
   if (o.soloNumeri) {
-    return { ok: true, numeri: doc.numeri, percorso: COLLEZIONE + "/" + codice, soloNumeri: true };
+    return { ok: true, numeri: doc.numeri, contenuto, percorso: COLLEZIONE + "/" + codice, soloNumeri: true };
   }
 
   try {
@@ -157,7 +172,7 @@ export async function pubblicaSettimana(opz) {
   } catch (e) {
     return { ok: false, motivo: "pubblicazione non riuscita: " + testoErrore(e) };
   }
-  return { ok: true, documento: doc, numeri: doc.numeri, percorso: COLLEZIONE + "/" + codice };
+  return { ok: true, documento: doc, numeri: doc.numeri, contenuto, pubblicatoIl: adesso, percorso: COLLEZIONE + "/" + codice };
 }
 
 /* Quanti numeri sono arrivati davvero: serve alla riga sotto il tasto. */
@@ -275,7 +290,7 @@ export function monta(opz) {
       }
       scriviEsito(testata + ". Numeri arrivati: " + (r.pieni.length ? r.pieni.join(", ") : "nessuno") +
         (r.vuoti.length ? " · vuoti: " + r.vuoti.join(", ") : "") + "." + riletto, "ok");
-      if (auto && typeof auto.segnata === "function") auto.segnata(esito.numeri);
+      if (auto && typeof auto.segnata === "function") auto.segnata(esito.contenuto || esito.numeri);
       pubblicato = true;
       tasto.textContent = "Ripubblica ora";
     } else {
