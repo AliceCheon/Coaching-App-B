@@ -290,16 +290,22 @@ restano da confermare solo con run verde e artifact presente.
 
 ## Aggiornamento dentro l'app
 
-L'app Android controlla `versione-android.json` sul ramo APK. Se la build
-pubblicata è diversa da quella installata, mostra un avviso con pulsante
-"Scarica e installa aggiornamento": nessun download silenzioso, Android
-chiede conferma e permesso di installazione se necessario.
+L'app Android controlla `versione-android.json` sul ramo APK. Il banner
+"Nuova versione disponibile" appare solo se il `versionCode` pubblicato è
+strettamente maggiore di quello installato (`BD_B.versionCodeAndroid`) E
+`apkUrl` è un link HTTPS configurato a un `.apk` reale: nessun download
+silenzioso, Android chiede conferma e permesso di installazione se necessario.
+Con `apkUrl` vuoto (nessuna Release ancora) non appare nessun banner e nessun
+pulsante verso un 404. Build corrente: `b2.00-aggiornamento-20261217`,
+`versionCode 200`, `versionName 2.00`, `apkUrl` vuoto finché non esiste una
+Release con l'asset.
 
-Per pubblicare un aggiornamento: compila con il robot, crea una GitHub
-Release pubblica e carica `app-debug.apk` come asset con quel nome esatto,
-poi aggiorna `build` in `versione-android.json` alla build della nuova APK.
-Il link usato è `releases/latest/download/app-debug.apk`; gli artifact
-Actions non bastano perché richiedono login GitHub.
+Per pubblicare un aggiornamento: compila con il robot incrementando
+`versionCode`/`versionName`/`versionCodeAndroid`, crea una GitHub Release
+pubblica e carica `app-debug.apk` come asset, poi aggiorna `build`,
+`versionCode` e `apkUrl` (link diretto all'asset della Release) in
+`versione-android.json`. Gli artifact Actions non bastano perché richiedono
+login GitHub.
 
 ## Avvio bloccato su vecchia schermata (17 dicembre 2026)
 
@@ -310,7 +316,7 @@ il blocco viene dalla vecchia APK/cache WebView sul telefono. Tutte le prime
 APK avevano `versionCode 1` / `versionName 1.95`, indistinguibili per Android
 e per Alice (zip artifact con lo stesso nome in Download).
 
-Correzione build `b1.99-avvio-20261217`: `versionCode 199`,
+Correzione build `b2.00-aggiornamento-20261217`: `versionCode 199`,
 `versionName 1.99` (da incrementare a ogni APK), redirect iniziale con
 cache-busting `mobile/index.html?v=...`, meta no-cache, e al primo avvio di
 una versionCode nuova l'app svuota solo la cache pagine WebView e ricarica

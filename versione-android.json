@@ -1,1 +1,1 @@
-{"build":"b1.99-avvio-20261217","apkUrl":"https://github.com/AliceCheon/Coaching-App-B/releases/latest/download/app-debug.apk","nota":"Aggiornare build e caricare app-debug.apk nella Release GitHub a ogni nuova APK."}
+{"build":"b2.00-aggiornamento-20261217","versionCode":200,"apkUrl":"","nota":"Impostare apkUrl solo dopo aver creato la Release GitHub con app-debug.apk; vuoto = nessun banner, niente link 404."}
