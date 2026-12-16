@@ -159,12 +159,52 @@ export function leggiLimitazioni(doc) {
   return { giorno: giornoLocale(), dettagli: { limitazioni: { distretti, voci, nota } } };
 }
 
+/* Salute/Garmin: inserimento guidato dei numeri che l'orologio mostra
+ * (passi, ore di sonno, battito a riposo, peso). La pagina web NON può
+ * leggere Health Connect da sola: serve un'app Android con permessi.
+ * Qui si salvano solo i valori scritti da Alice, negli stessi dettagli
+ * del giorno che il PC già legge (oreSonno, peso) più passi/battito. */
+export function leggiSalute(doc, adesso) {
+  if (!doc || !doc.querySelector) return { errore: "Card Salute non in pagina." };
+  const giorno = dataScelta(doc, "#saluteData") || giornoLocale(adesso instanceof Date ? adesso : (adesso && adesso()) || new Date());
+  const dettagli = {};
+  const salute = { fonte: "orologio, inserito a mano" };
+  const passiGrezzi = valore(doc, "#salutePassi").replace(/[\.\s]/g, "");
+  if (passiGrezzi) {
+    const passi = Number(passiGrezzi);
+    if (!Number.isInteger(passi) || passi < 0 || passi > 200000) return { errore: "I passi non si leggono: scrivi un numero intero (es. 8500)." };
+    dettagli.passi = passi; salute.passi = passi;
+  }
+  const oreGrezze = valore(doc, "#saluteSonnoOre");
+  if (oreGrezze) {
+    const ore = numeroOre(oreGrezze);
+    if (ore == null) return { errore: "Le ore del sonno non si leggono: scrivi un numero tra 0 e 24 (es. 7,5)." };
+    dettagli.oreSonno = ore; salute.oreSonno = ore;
+  }
+  const battitoGrezzo = valore(doc, "#saluteBattito");
+  if (battitoGrezzo) {
+    const battito = Number(battitoGrezzo);
+    if (!Number.isInteger(battito) || battito < 25 || battito > 220) return { errore: "Il battito a riposo non si legge: scrivi i bpm (es. 58)." };
+    dettagli.battitoRiposo = battito; salute.battitoRiposo = battito;
+  }
+  const pesoGrezzo = valore(doc, "#salutePeso");
+  if (pesoGrezzo) {
+    const kg = Number(pesoGrezzo.replace(",", "."));
+    if (!Number.isFinite(kg) || kg < 25 || kg > 350) return { errore: "Il peso non si legge: scrivi i kg (es. 63,5)." };
+    dettagli.peso = { data: giorno, kg, nota: "da orologio/salute" }; salute.pesoKg = kg;
+  }
+  if (!Object.keys(dettagli).length) return { errore: "Niente da salvare: scrivi almeno passi, sonno, battito o peso." };
+  dettagli.salute = salute;
+  return { giorno, dettagli };
+}
+
 /* Quale comando, quale lettura. */
 export function leggiComando(tipo, doc, adesso) {
   if (tipo === "sonno") return leggiSonno(doc, adesso);
   if (tipo === "questionario") return leggiQuestionario(doc);
   if (tipo === "limitazioni") return leggiLimitazioni(doc);
   if (tipo === "nutrizione") return leggiNutrizione(doc, adesso);
+  if (tipo === "salute") return leggiSalute(doc, adesso);
   return { errore: "Comando non riconosciuto: " + String(tipo || "") };
 }
 
@@ -213,5 +253,5 @@ export function salva(tipo, opz) {
 }
 
 if (typeof globalThis !== "undefined") {
-  globalThis.BD_CHECKIN_DETTAGLI = { salva, leggiComando, leggiSonno, leggiQuestionario, leggiLimitazioni, leggiNutrizione };
+  globalThis.BD_CHECKIN_DETTAGLI = { salva, leggiComando, leggiSonno, leggiQuestionario, leggiLimitazioni, leggiNutrizione, leggiSalute };
 }
