@@ -84,10 +84,10 @@ const VOCI = [
   { n: ["Rematore dead stop"], p: ["Dorsali"], s: ["Bicipiti"], f: "Alice" },
   /* --- spalle --- */
   { n: ["Alzate laterali", "Alzate laterali cavo basso cavigliera polso", "Alzate laterali macchinario", "Alzate laterali seduta"], p: ["Spalle"], s: [], f: "Alice" },
-  { n: ["Lento avanti machine", "Lento avanti manubri", "Military al multypower panca70"], p: ["Spalle"], s: ["Tricipiti"], f: "Alice" },
+  { n: ["Lento avanti machine", "Lento avanti manubri", "Military al multipower panca 70"], p: ["Spalle"], s: ["Tricipiti"], f: "Alice" },
   { n: ["Face pull"], p: ["Spalle"], s: ["Centro schiena"], f: "Alice" },
   /* --- braccia --- */
-  { n: ["Curl cavo basso con bilancere piccolo", "Curl manubri", "Curls bilaciere z", "Curls martello panca", "Curls martello panca inlinata 45", "Curls panca 45", "Curls panca scoot"], p: ["Bicipiti"], s: [], f: "Alice" },
+  { n: ["Curl cavo basso con bilancere piccolo", "Curl manubri", "Curls bilanciere Z", "Curls martello panca", "Curls martello panca inclinata 45", "Curls panca 45", "Curls panca Scott"], p: ["Bicipiti"], s: [], f: "Alice" },
   { n: ["Tricipiti cavo alto in corda", "Tricipiti cavo basso dietro la testa", "Tricipiti manubrio dietro la testa", "French press manubri"], p: ["Tricipiti"], s: [], f: "Alice" },
   /* --- accosciate: la regola decide primario e secondario dal nome --- */
   { n: ["Affondo front squat machine", "Front squat machine", "Goblet squat", "Hack squat con elastico", "Affondo con rotazione busto triset"], p: ["Quadricipiti"], s: ["Glutei", "Addominali"], f: "Alice (regola accosciata)" },
@@ -99,19 +99,19 @@ const VOCI = [
   { n: ["Leg curls", "Leg curls seduta", "Leg curls singolo"], p: ["Femorali"], s: [], f: "App A" },
   { n: ["Stacco gambe semi tese", "Stacco mono gamba"], p: ["Femorali", "Glutei"], s: ["Centro schiena"], f: "Alice" },
   { n: ["Stacco RDL", "Stacco Rumeno con manubri", "RDL Belt machine", "RDL focus Gluteo"], p: ["Femorali", "Glutei"], s: ["Centro schiena"], f: "App A" },
-  { n: ["Pressa45 piedi alti schienale chiuso", "Pressa verticale panatta"], p: ["Quadricipiti", "Glutei"], s: [], f: "App A, corretto: femorali mai secondari in accosciata" },
+  { n: ["Pressa 45° piedi alti schienale chiuso", "Pressa verticale panatta"], p: ["Quadricipiti", "Glutei"], s: [], f: "App A, corretto: femorali mai secondari in accosciata" },
   /* --- glutei --- */
   { n: ["Hip Thrust", "Hip Thrust statico"], p: ["Glutei"], s: ["Femorali"], f: "App A" },
-  { n: ["Hip Trust mono", "Glutes machine"], p: ["Glutei"], s: ["Femorali"], f: "Alice" },
+  { n: ["Hip thrust mono", "Glutes machine"], p: ["Glutei"], s: ["Femorali"], f: "Alice" },
   { n: ["Abductor"], p: ["Glutei"], s: ["Femorali"], f: "Alice" },
   { n: ["Adductor"], p: ["Adduttori"], s: [], f: "Alice" },
   { n: ["Crab walk con elastico"], p: ["Glutei", "Adduttori"], s: [], f: "Alice" },
   { n: ["Slanci cavo basso", "Slanci laterali cavo basso", "Slancio laterale cavo basso triset"], p: ["Glutei"], s: ["Femorali"], f: "Alice" },
-  { n: ["Hyperstension con cuscinetto"], p: ["Glutei"], s: ["Centro schiena"], f: "Alice" },
+  { n: ["Hyperextension con cuscinetto"], p: ["Glutei"], s: ["Centro schiena"], f: "Alice" },
   /* --- core, polpacci, cardio --- */
   { n: ["Ab Roll", "Crunch machine", "Crunch obliqui", "Leg raise", "Rotazioni cavo medio"], p: ["Addominali"], s: [], f: "Alice" },
-  { n: ["Calf machine", "Calf al multypower"], p: ["Polpacci"], s: [], f: "Alice" },
-  { n: ["Cardio tapins + corsa"], p: ["Cardio"], s: [], f: "Alice" }
+  { n: ["Calf machine", "Calf al multipower"], p: ["Polpacci"], s: [], f: "Alice" },
+  { n: ["Cardio tapis + corsa"], p: ["Cardio"], s: [], f: "Alice" }
 ];
 
 const PER_NOME = (() => {

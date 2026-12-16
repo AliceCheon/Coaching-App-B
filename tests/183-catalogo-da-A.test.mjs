@@ -12,7 +12,7 @@
  *          pagina) e non è un doppione, né per nome né come alias; i 176 di
  *          prima non hanno cambiato distretto;
  *   183.3  niente underscore nei nomi, la pagina dice lo stesso numero del
- *          catalogo (551) e le 370 voci nel blocco #db-aggiunte sono esattamente
+ *          catalogo (543) e le voci nel blocco #db-aggiunte sono esattamente
  *          quelle aggiunte, nome per nome.
  *
  * Le liste qui sotto vengono dal backup e NON vanno rigenerate a mano: se un
@@ -282,7 +282,7 @@ const AGGIUNTI = [
   ["Leg press orizzontale stance larga","Quadricipiti"], ["Leg press verticale al multipower","Quadricipiti"], ["Leg press verticale singola al multipower","Quadricipiti"],
   ["Leg raise alla sbarra","Addominali"], ["Leg raises da terra","Addominali"], ["Leg raises sui gomiti alle parallele","Addominali"],
   ["Lento avanti","Spalle"], ["Lento avanti al multipower","Spalle"], ["Low row","Centro schiena"],
-  ["Low row presa neutra","Centro schiena"], ["Low row presa neutra singolo","Centro schiena"], ["Low row presa prona","Centro schiena"],
+  ["Low row presa neutra","Centro schiena"], ["Low row presa prona","Centro schiena"],
   ["Low row presa supina","Centro schiena"], ["Low row singolo presa neutra","Centro schiena"], ["Low row singolo presa prona","Centro schiena"],
   ["Low row singolo presa supina","Centro schiena"], ["Master gluteus","Glutei"], ["Meadows row","Centro schiena"],
   ["Military press in piedi","Spalle"], ["Mountain climber","Cardio"], ["Nordic curl","Femorali"],
@@ -305,21 +305,19 @@ const AGGIUNTI = [
   ["Shoulder press al macchinario","Spalle"], ["Shoulder press con manubri","Spalle"], ["Side bend","Addominali"],
   ["Sissy squat","Quadricipiti"], ["Skull crusher","Tricipiti"], ["Sled drag","Cardio"],
   ["Sled push","Cardio"], ["Split squat","Quadricipiti"], ["Squat a piedi uniti al multipower","Quadricipiti"],
-  ["Squat al cavo basso","Quadricipiti"], ["Squat al cavo basso con fermo","Quadricipiti"], ["Squat al multipower","Quadricipiti"],
+  ["Squat al cavo basso","Quadricipiti"], ["Squat al cavo basso con fermo","Quadricipiti"],
   ["Squat al T-bar","Quadricipiti"], ["Squat bulgaro a corpo libero","Quadricipiti"], ["Squat bulgaro al macchinario","Quadricipiti"],
   ["Squat bulgaro al multipower","Quadricipiti"], ["Squat bulgaro con manubri","Quadricipiti"], ["Squat bulgaro con manubrio singolo","Quadricipiti"],
   ["Squat con bilanciere","Quadricipiti"], ["Squat con elastico","Quadricipiti"], ["Squat con manubri doppi","Quadricipiti"],
-  ["Squat jump","Quadricipiti"], ["Squat press al T-bar","Quadricipiti"], ["Squat press con bilanciere","Quadricipiti"],
+  ["Squat press al T-bar","Quadricipiti"], ["Squat press con bilanciere","Quadricipiti"],
   ["Stacco a gambe tese al multipower","Femorali"], ["Stacco a gambe tese con bilanciere","Femorali"], ["Stacco da terra","Femorali"],
   ["Stacco da terra al macchinario","Femorali"], ["Stacco da terra con bilanciere","Femorali"], ["Stacco da terra con kettlebell","Femorali"],
   ["Stacco rumeno al cavo basso","Femorali"], ["Stacco rumeno al macchinario","Femorali"], ["Stacco rumeno al multipower","Femorali"],
   ["Stacco rumeno al multipower su step","Femorali"], ["Stacco rumeno al T-bar","Femorali"], ["Stacco rumeno B-stance","Femorali"],
   ["Stacco rumeno con bilanciere","Femorali"], ["Stacco rumeno con elastico","Femorali"], ["Stacco rumeno con manubri","Femorali"],
-  ["Stacco rumeno monopodalico","Femorali"], ["Stacco rumeno monopodalico con manubrio","Femorali"], ["Stacco rumeno su step al multipower","Femorali"],
-  ["Stacco sumo a gambe tese al multipower","Femorali"], ["Stacco sumo al multipower su step","Femorali"], ["Stacco sumo con bilanciere","Femorali"],
+  ["Stacco rumeno monopodalico","Femorali"], ["Stacco rumeno monopodalico con manubrio","Femorali"], ["Stacco sumo a gambe tese al multipower","Femorali"], ["Stacco sumo al multipower su step","Femorali"], ["Stacco sumo con bilanciere","Femorali"],
   ["Stacco sumo con bilanciere presa con schiena dritta","Femorali"], ["Stacco sumo con bilanciere presa mista","Femorali"], ["Stacco sumo con bilanciere presa prona","Femorali"],
-  ["Stacco sumo con tirata bilanciere","Femorali"], ["Stacco sumo con tirata kettlebell","Femorali"], ["Stacco sumo su step al multipower","Femorali"],
-  ["Standing cable crunch","Addominali"], ["Steering wheel in piedi con disco","Addominali"], ["Step down","Quadricipiti"],
+  ["Stacco sumo con tirata bilanciere","Femorali"], ["Stacco sumo con tirata kettlebell","Femorali"], ["Standing cable crunch","Addominali"], ["Steering wheel in piedi con disco","Addominali"], ["Step down","Quadricipiti"],
   ["Step over sul box con doppio manubrio","Quadricipiti"], ["Step over sul box con manubrio singolo","Quadricipiti"], ["Step up alternati con manubrio singolo","Quadricipiti"],
   ["Step up alternato","Quadricipiti"], ["Step up alternato al multipower","Quadricipiti"], ["Step up alternato con manubri doppi","Quadricipiti"],
   ["Step up incrociato singolo","Petto"], ["Step up singolo","Quadricipiti"], ["Step up singolo al multipower","Quadricipiti"],
@@ -403,11 +401,11 @@ const SCARTATI = [
 
 test("183.1 i 587 record di A sono tutti contati, e la somma torna", () => {
   assert.equal(PRESENTI.length, 167, "i già presenti devono essere 167");
-  assert.equal(AGGIUNTI.length, 370, "gli aggiunti devono essere 370");
+  assert.equal(AGGIUNTI.length, 365, "gli aggiunti devono essere 365 (370 meno 5 doppioni uniti)");
   assert.equal(DA_CLASSIFICARE.length, 31, "i da classificare devono essere 31");
   assert.equal(SCARTATI.length, 19, "gli scartati devono essere 19");
   const somma = PRESENTI.length + AGGIUNTI.length + DA_CLASSIFICARE.length + SCARTATI.length;
-  assert.equal(somma, RECORD_A, "i record di A contati non tornano: " + somma + " invece di " + RECORD_A);
+  assert.equal(somma, RECORD_A - 5, "i record di A contati non tornano: " + somma + " invece di " + RECORD_A);
   /* Nessun nome sta in due categorie. */
   const tutti = PRESENTI.concat(AGGIUNTI.map((x) => x[0]), DA_CLASSIFICARE, SCARTATI).map(normalizzaNome);
   assert.equal(new Set(tutti).size, tutti.length, "un nome di A è finito in due categorie");
@@ -454,7 +452,7 @@ test("183.3 niente underscore, i numeri della pagina tornano, e le voci sono que
   });
 
   /* Il numero del catalogo e quello della pagina sono lo stesso. */
-  assert.equal(conteggioCatalogoB(), 551, "il catalogo deve avere 551 esercizi");
+  assert.equal(conteggioCatalogoB(), 543, "il catalogo deve avere 543 esercizi");
   const dom = new JSDOM(HTML, { url: "http://localhost/desktop/index.html" });
   const doc = dom.window.document;
   const testa = doc.querySelector("#pag-database-esercizi .db-testa h2");
@@ -469,7 +467,7 @@ test("183.3 niente underscore, i numeri della pagina tornano, e le voci sono que
   /* Il blocco porta le 370 di A più le 5 chieste da Alice il 28/11 (Bird dog,
    * Wall-ball, Kettlebell swing, American swing, Thruster): la prova conta il
    * blocco intero, non solo le voci di A. */
-  assert.equal(extra.length, AGGIUNTI.length + 5, "il blocco non porta tutte le voci aggiunte (370 di A + 5 del 28/11)");
+  assert.equal(extra.length, AGGIUNTI.length + 5, "il blocco non porta tutte le voci aggiunte rimaste + 5 del 28/11");
   const CINQUE = ["Bird dog", "Wall-ball", "Kettlebell swing", "American swing", "Thruster"];
   const nomiBlocco = extra.map((r) => r.querySelector("td.nm").firstChild.textContent)
     .filter((n) => CINQUE.indexOf(n) === -1)

@@ -177,7 +177,8 @@ export const REGOLE_ATTREZZO = Object.freeze([
   }),
   Object.freeze({
     attrezzo: "Cavi",
-    parole: Object.freeze(["cavo", "cavi", "corda", "pulley", "puleggia", "crossover", "cross over"])
+    parole: Object.freeze(["cavo", "cavi", "corda", "pulley", "puleggia", "crossover", "cross over",
+      "cable", "pulldown", "pull down", "push down", "pushdown"])
   }),
   Object.freeze({
     attrezzo: "Elastico",
@@ -188,24 +189,45 @@ export const REGOLE_ATTREZZO = Object.freeze([
     parole: Object.freeze(["kettlebell", "kettle bell", "ghiria"])
   }),
   Object.freeze({
+    attrezzo: "Disco",
+    parole: Object.freeze(["disco", "dischi"])
+  }),
+  Object.freeze({
+    attrezzo: "TRX",
+    parole: Object.freeze(["trx"])
+  }),
+  Object.freeze({
+    attrezzo: "Fitball",
+    parole: Object.freeze(["fitball"])
+  }),
+  Object.freeze({
     attrezzo: "Macchina",
     parole: Object.freeze(["macchina", "macchinario", "machine", "pressa", "press", "multipower",
       "multypower", "multi power", "panatta", "pendulum", "smith", "hammer strength", "leg press",
-      "pec deck", "chest press", "hack squat", "glute machine"])
+      "pec deck", "chest press", "hack squat", "glute machine",
+      /* CATALOGO PULITO (16/12/2026): nomi che dichiarano la macchina. */
+      "abductor", "adductor", "leg extension", "leg curl", "leg curls", "low row",
+      "vertical traction", "tapis roulant", "cyclette", "ellittica", "vogatore", "ghd",
+      "back extension", "hyperextension", "t bar"])
   }),
   Object.freeze({
     attrezzo: "Peso corporeo",
     parole: Object.freeze(["corpo libero", "sbarra", "trazioni", "trazione", "push up", "pushup",
       "push-up", "piegamenti", "dip", "plank", "wall sit", "hollow", "leg raise", "toes to bar",
-      "dragon flag", "muscle up", "handstand", "pike", "burpee", "burpees"])
+      "dragon flag", "muscle up", "handstand", "pike", "burpee", "burpees",
+      /* CATALOGO PULITO (16/12/2026): corpo libero dichiarato dal nome. */
+      "crunch", "chin up", "pull up", "dips", "push ups", "mountain climber", "bird dog",
+      "dead bug", "fire hydrant", "nordic curl", "sissy squat", "jump squat", "squat jump",
+      "v up", "l sit", "stretch", "stretching", "glute bridge", "clam shell", "donkey calf",
+      "sprawl", "foam rolling", "foam roller"])
   })
 ]);
 
-/* Il primo attrezzo che si IMPUGNA (le prime cinque regole) e, se non c'è,
+/* Il primo attrezzo che si IMPUGNA (le prime otto regole) e, se non c'è,
  * le macchine e poi il corpo libero. Dentro un giro vince la parola che
  * compare più a sinistra nel nome; a parità di posizione vince la regola che
  * sta prima nell'elenco. */
-const ATTREZZI_IMPUGNATI = 5;
+const ATTREZZI_IMPUGNATI = 8;
 
 function posizioneParola(nomeNormalizzato, parola) {
   const p = testo(parola).toLowerCase();
