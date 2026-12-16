@@ -111,8 +111,14 @@ approvazione di Alice, ma GitHub ha rifiutato la scrittura del file workflow
 (403, permesso workflow non concesso all'integrazione). Alice lo ha creato a
 mano correttamente sul ramo; la prima run è partita ma è fallita subito.
 Capacitor 9 richiede Node 24 o superiore, quindi nel workflow
-`node-version` deve essere `'24'`, non `'22'`. Finché una run non è verde e
-l'artifact non è presente, l'APK non esiste ancora.
+`node-version` deve essere `'24'`, non `'22'`. Inoltre
+`android/gradle/wrapper/gradle-wrapper.jar` è un file binario e non è
+arrivato nella repo con la pubblicazione testuale: la run #3 è fallita con
+`Unable to access jarfile .../gradle-wrapper.jar`. Per questo il workflow
+non usa `./gradlew`: installa Gradle 9.8.2 (versione dichiarata in
+`gradle-wrapper.properties`, compatibile col progetto) con
+`gradle/actions/setup-gradle@v6` e compila con `gradle`. Finché una run
+non è verde e l'artifact non è presente, l'APK non esiste ancora.
 
 Passo manuale per Alice (2 minuti, dal PC):
 1. Apri la repo su GitHub e scegli il ramo `pallino/app-android-apk`.
@@ -166,6 +172,11 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Gradle 9.8.2
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.8.2'
+
       - name: Dipendenze web
         run: npm ci --ignore-scripts
 
@@ -179,7 +190,7 @@ jobs:
 
       - name: Compila APK debug
         working-directory: android
-        run: ./gradlew --no-daemon assembleDebug
+        run: gradle --no-daemon assembleDebug
 
       - name: Verifica APK
         run: |
