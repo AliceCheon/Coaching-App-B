@@ -106,9 +106,96 @@ telefono.
 GitHub → Actions → "APK debug Barbell Diva" → Run workflow, oppure a ogni
 push sul ramo `pallino/app-android-apk` che tocca app Android/mobile.
 
-Per farlo girare serve che il workflow sia su GitHub: push di questo ramo
-(con approvazione di Alice) oppure merge. Finché una run non è verde e
-l'artifact non è presente, l'APK non esiste ancora.
+Per farlo girare serve che il workflow sia su GitHub. Pallino ha provato a
+pubblicarlo il 16 dicembre 2026 con approvazione di Alice, ma GitHub ha
+rifiutato la scrittura del file workflow (403, permesso workflow non concesso
+all'integrazione): la guida è stata pubblicata, il file workflow no.
+Finché una run non è verde e l'artifact non è presente, l'APK non esiste
+ancora.
+
+Passo manuale per Alice (2 minuti, dal PC):
+1. Apri la repo su GitHub e scegli il ramo `pallino/app-android-apk`.
+2. Add file → Create new file, nome `.github/workflows/android-apk.yml`.
+3. Incolla il contenuto qui sotto, Commit changes sullo stesso ramo.
+4. Vai in Actions → "APK debug Barbell Diva" → Run workflow sul ramo.
+5. A run verde, scarica l'artifact `barbell-diva-apk-debug`.
+
+```yaml
+name: APK debug Barbell Diva
+
+# Compila l'APK debug sul robot GitHub e lo carica come artifact
+# scaricabile. Nessun segreto: firma debug di sviluppo, niente store.
+# Parte a mano (workflow_dispatch) o quando cambia il ramo APK.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - pallino/app-android-apk
+    paths:
+      - 'android/**'
+      - 'mobile/**'
+      - 'comune/**'
+      - 'scripts/prepara-android.mjs'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  apk-debug:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Codice
+        uses: actions/checkout@v4
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Dipendenze web
+        run: npm ci --ignore-scripts
+
+      - name: Prepara www-android e sincronizza Capacitor
+        run: |
+          node scripts/prepara-android.mjs
+          npx cap sync android
+
+      - name: Licenze SDK Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Compila APK debug
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Verifica APK
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -f "$APK"
+          ls -lh "$APK"
+          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$APK" | head -5 || \
+            find "$ANDROID_HOME/build-tools" -name aapt -exec {} dump badging "$APK" \; | head -5
+
+      - name: Carica APK scaricabile
+        uses: actions/upload-artifact@v4
+        with:
+          name: barbell-diva-apk-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+          if-no-files-found: error
+```
 
 Scaricare e installare: GitHub → Actions → run verde → Artifacts →
 `barbell-diva-apk-debug` → scarica lo zip, estrai `app-debug.apk`, copialo
