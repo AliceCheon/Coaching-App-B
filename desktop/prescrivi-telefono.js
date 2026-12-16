@@ -1,7 +1,7 @@
 /* Barbell Diva B — il PC pubblica la settimana e i numeri sul telefono (passo 64, cresciuto al 65).
  *
  * UNICO modulo del PC che scrive, e scrive in un posto solo:
- * `prescrizioniTelefono/{codice}` — un documento per accoppiamento, con dentro
+ * `prescrizioniTelefono/{uid intero}` — un documento per accoppiamento, con dentro
  * la scheda, la settimana, l'elenco degli esercizi e (passo 65) il campo
  * `numeri` con i valori veri dell'atleta. Niente zona B (resta in sola lettura
  * dal PC), niente dati dell'app A.
@@ -63,13 +63,14 @@ async function checkinDalTelefono(sdk, app, codice) {
     const auth = app && typeof app.auth === "function" ? app.auth() : null;
     const utente = auth && auth.currentUser ? auth.currentUser : null;
     const esito = await leggiDalTelefono({ sdk, utente, codice, sessioneDecisa: true });
-    if (!esito || esito.stato !== "letto") return { checkin: null, storico: [] };
+    if (!esito || (esito.stato !== "letto" && esito.stato !== "vuoto")) return { checkin: null, storico: [], uidTelefono: null };
     return {
-      checkin: esito.checkin,
-      storico: storicoCheckin(esito.elenco || [], 14)
+      checkin: esito.checkin || null,
+      storico: storicoCheckin(esito.elenco || [], 14),
+      uidTelefono: esito.uid || null
     };
   } catch (e) {
-    return { checkin: null, storico: [] };
+    return { checkin: null, storico: [], uidTelefono: null };
   }
 }
 
@@ -114,11 +115,23 @@ export async function pubblicaSettimana(opz) {
    * resta null, con il motivo. */
   let checkin = o.checkin || null;
   let storico = Array.isArray(o.storicoCheckin) ? o.storicoCheckin : [];
+  let uidTelefono = null;
   if (!o.numeriPronti && !checkin) {
     const letto = await checkinDalTelefono(sdk, app, codice);
     checkin = letto.checkin;
+    uidTelefono = letto.uidTelefono;
     if (!storico.length) storico = letto.storico;
   }
+  /* Destinazione: sempre il documento col codice lungo. Se sul PC c'è ancora
+   * il vecchio codice di 8 caratteri ma lo uid si risolve dai check-in, si
+   * pubblica già sul lungo e si dichiara la migrazione; il vecchio documento
+   * non viene più aggiornato e si cancella a mano dopo la verifica sul
+   * telefono. Se lo uid non si risolve, ripiego temporaneo sul vecchio
+   * documento, dichiarato: mai doppia pubblicazione. */
+  const destinazione = codice.length >= 20 ? codice : (uidTelefono || codice);
+  const migrazione = destinazione !== codice
+    ? { daVecchioCodice: true, codiceLungo: destinazione }
+    : (codice.length === 8 ? { daVecchioCodice: false, avviso: "vecchio codice: incolla il codice lungo dal telefono per completare la migrazione" } : null);
   const adesso = typeof o.adesso === "function" ? o.adesso() : (o.adesso || new Date());
   doc.numeri = o.numeriPronti || componiNumeri({
     oggi: adesso,
@@ -153,7 +166,7 @@ export async function pubblicaSettimana(opz) {
     schede: doc.schede || {}
   };
   if (o.soloNumeri) {
-    return { ok: true, numeri: doc.numeri, contenuto, percorso: COLLEZIONE + "/" + codice, soloNumeri: true };
+    return { ok: true, numeri: doc.numeri, contenuto, percorso: COLLEZIONE + "/" + destinazione, migrazione, soloNumeri: true };
   }
 
   try {
@@ -165,14 +178,23 @@ export async function pubblicaSettimana(opz) {
         window.dispatchEvent(new CustomEvent("bd-numeri"));
       }
     } catch (_) { /* niente: la pubblicazione non dipende dalla Diva */ }
-    await db.collection(COLLEZIONE).doc(codice).set(doc, { merge: true });
+    await db.collection(COLLEZIONE).doc(destinazione).set(doc, { merge: true });
+    /* Migrazione riuscita: il PC ricorda il codice lungo, così le prossime
+     * pubblicazioni vanno dirette lì senza risolvere di nuovo. */
+    if (migrazione && migrazione.daVecchioCodice) {
+      try {
+        if (typeof window !== "undefined" && window.localStorage) {
+          window.localStorage.setItem("bd-b.v1.codiceTelefono", destinazione);
+        }
+      } catch (e) { /* la pubblicazione è riuscita lo stesso */ }
+    }
     /* Passo 79 — cosa è appena arrivato al telefono, per il riquadro di
      * diagnostica: solo memoria, nessuna seconda scrittura. */
     try { ricordaPubblicazione(doc, adesso); } catch (e) { /* la card resta com'è */ }
   } catch (e) {
     return { ok: false, motivo: "pubblicazione non riuscita: " + testoErrore(e) };
   }
-  return { ok: true, documento: doc, numeri: doc.numeri, contenuto, pubblicatoIl: adesso, percorso: COLLEZIONE + "/" + codice };
+  return { ok: true, documento: doc, numeri: doc.numeri, contenuto, pubblicatoIl: adesso, percorso: COLLEZIONE + "/" + destinazione, migrazione };
 }
 
 /* Quanti numeri sono arrivati davvero: serve alla riga sotto il tasto. */
@@ -249,7 +271,7 @@ export function monta(opz) {
     if (!pronto.ok) return;
     tasto.setAttribute("disabled", "");
     tasto.textContent = "Pubblico…";
-    scriviEsito("Scrivo " + COLLEZIONE + "/" + codice() + "…", "attesa");
+    scriviEsito("Pubblico sul telefono…", "attesa");
     const esito = await pubblicaSettimana({
       sdk: o.sdk || win.firebase,
       codice: codice(),
@@ -274,7 +296,7 @@ export function monta(opz) {
       let riletto = "";
       try {
         const db2 = o.db || (o.sdk || win.firebase).app("B").firestore();
-        const snap = await db2.collection(COLLEZIONE).doc(codice()).get();
+        const snap = await db2.collection(COLLEZIONE).doc(esito.migrazione && esito.migrazione.codiceLungo ? esito.migrazione.codiceLungo : codice()).get();
         const datiCloud = snap && snap.data ? snap.data() : null;
         if (datiCloud) {
           const chiavi = Object.keys(datiCloud).filter((k) => k !== "aggiornato").sort();
@@ -289,7 +311,10 @@ export function monta(opz) {
         riletto = " Rilettura non riuscita: " + testoErrore(e) + ".";
       }
       scriviEsito(testata + ". Numeri arrivati: " + (r.pieni.length ? r.pieni.join(", ") : "nessuno") +
-        (r.vuoti.length ? " · vuoti: " + r.vuoti.join(", ") : "") + "." + riletto, "ok");
+        (r.vuoti.length ? " · vuoti: " + r.vuoti.join(", ") : "") + "." + riletto +
+        (esito.migrazione && esito.migrazione.daVecchioCodice
+          ? " Migrazione fatta: ora il PC usa il codice lungo. Verifica sul telefono, poi il vecchio documento si può cancellare dalla console."
+          : (esito.migrazione && esito.migrazione.avviso ? " Nota: " + esito.migrazione.avviso + "." : "")), "ok");
       if (auto && typeof auto.segnata === "function") auto.segnata(esito.contenuto || esito.numeri);
       pubblicato = true;
       tasto.textContent = "Ripubblica ora";

@@ -4,8 +4,10 @@
  * mobile/ apposta: l'app del PC è in sola lettura per scelta (comune/firebase-client.js)
  * e tests/02 lo pretende. Qui dentro:
  *   - la sessione anonima (signInAnonymously, persistenza locale: si fa una volta);
- *   - la scrittura di `checkins/{YYYY-MM-DD}` con merge, così rifare il check-in
- *     aggiorna la stessa riga invece di crearne una seconda;
+ *   - la scrittura di `checkins/{uid}/giorni/{YYYY-MM-DD}` con merge, separata
+ *     per telefono, così rifare il check-in aggiorna la stessa riga; se le
+ *     regole nuove non sono ancora pubblicate in console, ripiego controllato
+ *     sulla vecchia `checkins/{YYYY-MM-DD}` e avviso onesto, mai perdita;
  *   - la colla della schermata: il tasto spento finché i cinque segnali non ci
  *     sono, lo stato di attesa, l'esito vero e l'errore vero.
  *
@@ -13,7 +15,7 @@
  * basta per la regola «scrive solo chi è autenticato».
  */
 
-import { CAMPI, codiceCorto } from "../comune/checkin-telefono.js";
+import { CAMPI, codiceLungo, SOTTO_CHECKIN } from "../comune/checkin-telefono.js";
 /* Passo 97 — il ciclo (giorno e fase veri) si salva da qui, nello stesso
  * documento del giorno: il modulo sta in mobile/ciclo.js e si importa qui per
  * lasciare un solo ingresso di modulo nella pagina del telefono. */
@@ -33,6 +35,30 @@ export function oraBreve(d) {
   const x = d instanceof Date ? d : new Date();
   const due = (n) => (n < 10 ? "0" : "") + n;
   return due(x.getHours()) + ":" + due(x.getMinutes());
+}
+
+/* Il documento del giorno nella nuova posizione separata per telefono. */
+export function documentoGiorno(db, uid, giorno) {
+  return db.collection(COLLEZIONE).doc(String(uid)).collection(SOTTO_CHECKIN).doc(String(giorno));
+}
+function documentoVecchio(db, giorno) {
+  return db.collection(COLLEZIONE).doc(String(giorno));
+}
+function negato(e) {
+  return /permission-denied|insufficient permissions|unauthorized/i.test(String((e && (e.code || e.message)) || e || ""));
+}
+/* Scrittura con ripiego di transizione: prima la nuova posizione; se le
+ * regole in console sono ancora quelle vecchie (permesso negato), si scrive
+ * nella vecchia e lo si dichiara. Altri errori non si mascherano. */
+async function scriviGiorno(db, uid, giorno, riga) {
+  try {
+    await documentoGiorno(db, uid, giorno).set(riga, { merge: true });
+    return { percorso: "nuovo" };
+  } catch (e) {
+    if (!negato(e)) throw e;
+    await documentoVecchio(db, giorno).set(riga, { merge: true });
+    return { percorso: "vecchio", avviso: "regole nuove non ancora pubblicate: salvato nella vecchia posizione, il PC lo legge lo stesso" };
+  }
 }
 
 /* I cinque cursori accesi nella card: {energia: 4, sonno: 3, …}. Un cursore
@@ -94,7 +120,7 @@ export function dimentica() {
   inCorsoCollegamento = null;
 }
 
-/* set(..., { merge: true }) su checkins/{giorno}: cinque valori 1-5, la data,
+/* set(..., { merge: true }) su checkins/{uid}/giorni/{giorno}: cinque valori 1-5, la data,
  * l'ora del server e lo uid. Rifare il check-in aggiorna la stessa riga. */
 export async function salvaCheckin(opz) {
   const o = opz || {};
@@ -125,8 +151,8 @@ export async function salvaCheckin(opz) {
     aggiornato,
     uid: o.uid
   };
-  await o.db.collection(COLLEZIONE).doc(giorno).set(riga, { merge: true });
-  return riga;
+  const esito = await scriviGiorno(o.db, o.uid, giorno, riga);
+  return Object.assign({}, riga, esito);
 }
 
 /* Passo 80 — i dettagli del check-in (sonno, questionario, limitazioni, peso,
@@ -159,8 +185,8 @@ export async function salvaDettagli(opz) {
   const aggiornato = campo && typeof campo.serverTimestamp === "function" ? campo.serverTimestamp() : new Date();
   const riga = { data: giorno, uid: o.uid, aggiornato };
   Object.keys(campi).forEach((k) => { riga[k] = campi[k]; });
-  await o.db.collection(COLLEZIONE).doc(giorno).set(riga, { merge: true });
-  return { giorno, campi: Object.keys(campi) };
+  const esito = await scriviGiorno(o.db, o.uid, giorno, riga);
+  return Object.assign({ giorno, campi: Object.keys(campi) }, esito);
 }
 
 /* Passo 94 — il cestino dello storico toglie DAVVERO il campo dal documento
@@ -178,10 +204,18 @@ export async function cancellaDettaglio(opz) {
   if (!o.db || !o.uid) throw new Error("connessione al cloud non pronta");
   const FV = o.sdk && o.sdk.firestore && o.sdk.firestore.FieldValue;
   if (!FV || typeof FV.delete !== "function") throw new Error("il cloud non sa cancellare: riapri la pagina");
-  const riga = {};
+  const riga = { data: giorno, uid: o.uid };
   riga["dettagli." + campo] = FV.delete();
-  await o.db.collection(COLLEZIONE).doc(giorno).set(riga, { merge: true });
-  return { giorno, campo };
+  /* Transizione: il campo può stare nella nuova posizione, nella vecchia, o
+   * in entrambe. Si toglie da entrambe; basta che una riesca, ma se entrambe
+   * falliscono l'errore si dice e la riga resta. */
+  let riuscito = 0;
+  let ultimoErrore = null;
+  for (const doc of [documentoGiorno(o.db, o.uid, giorno), documentoVecchio(o.db, giorno)]) {
+    try { await doc.set(riga, { merge: true }); riuscito += 1; } catch (e) { ultimoErrore = e; }
+  }
+  if (!riuscito) throw ultimoErrore || new Error("cancellazione non riuscita");
+  return { giorno, campo, posizioni: riuscito };
 }
 
 /* La colla della schermata: un controllore per la card del check-in di oggi. */
@@ -247,7 +281,8 @@ export function creaCheckin(opz) {
       const c = await collega(sdk, config);
       stato.uid = c.uid;
       const giorno = giornoLocale(adesso());
-      await salvaCheckin({ sdk, db: c.db, uid: c.uid, valori: v, giorno, parziale: true });
+      const salvato = await salvaCheckin({ sdk, db: c.db, uid: c.uid, valori: v, giorno, parziale: true });
+      try { if (typeof localStorage !== "undefined") localStorage.removeItem("bd.checkin.inAttesa.v1"); } catch (e) { /* niente */ }
       const ora = oraBreve(adesso());
       stato.inCorso = false;
       stato.esito = "salvato";
@@ -257,7 +292,8 @@ export function creaCheckin(opz) {
         t.disabled = false;
         t.textContent = "✓ Salvato · " + ora;
       }
-      if (n) n.textContent = "Check-in di " + giorno + " salvato nel cloud · " + ora + ". Il PC lo legge appena apri la Dashboard.";
+      if (n) n.textContent = "Check-in di " + giorno + " salvato nel cloud · " + ora + ". Il PC lo legge appena apri la Dashboard." +
+        (salvato && salvato.avviso ? " Nota: " + salvato.avviso + "." : "");
       return { ok: true, giorno, uid: c.uid };
     } catch (e) {
       stato.inCorso = false;
@@ -268,14 +304,20 @@ export function creaCheckin(opz) {
         t.disabled = false;
         t.textContent = "💾 Salva le spunte di oggi";
       }
-      if (n) n.textContent = "Non salvato: " + msg;
+      /* I valori restano sullo schermo e in memoria locale: non si perdono. */
+      try {
+        if (typeof localStorage !== "undefined") {
+          localStorage.setItem("bd.checkin.inAttesa.v1", JSON.stringify({ giorno: giornoLocale(adesso()), valori: v }));
+        }
+      } catch (e2) { /* niente */ }
+      if (n) n.textContent = "Non salvato nel cloud: " + msg + ". I valori restano qui: riprova tra poco, non devi riscriverli.";
       return { ok: false, motivo: msg };
     }
   }
 
   function codice() {
-    if (collegamento && collegamento.uid) return codiceCorto(collegamento.uid);
-    return stato.uid ? codiceCorto(stato.uid) : "";
+    if (collegamento && collegamento.uid) return codiceLungo(collegamento.uid);
+    return stato.uid ? codiceLungo(stato.uid) : "";
   }
 
   return { aggiorna, invia, valori, stato, codice };
@@ -304,12 +346,13 @@ export function monta(opz) {
     /* Fase 1 (privacy e accesso): il codice di abbinamento è una chiave.
      * Non si mostra da solo all'apertura della schermata: resta mascherato
      * finché Alice non preme «Mostra codice», e si può rinascondere. */
-    codiceNodo.textContent = "••••••••";
+    codiceNodo.textContent = "••••••••••••••••";
     const tastoCodice = doc.querySelector("[data-mostra-codice]");
     let codiceVero = "";
     let codiceVisibile = false;
     const dipingiCodice = () => {
-      codiceNodo.textContent = codiceVisibile && codiceVero ? codiceVero : "••••••••";
+      codiceNodo.textContent = codiceVisibile && codiceVero ? codiceVero : "••••••••••••••••";
+      codiceNodo.setAttribute("style", "word-break:break-all");
       if (tastoCodice) tastoCodice.textContent = codiceVisibile ? "Nascondi codice" : "Mostra codice";
     };
     if (tastoCodice && tastoCodice.dataset.agganciato !== "1") {
@@ -320,14 +363,32 @@ export function monta(opz) {
         const n = doc.querySelector("[data-codice-nota]");
         if (n && codiceVisibile) {
           n.textContent = codiceVero
-            ? "Codice del telefono · incollalo nel PC, in Impostazioni › Dati dal telefono. Trattalo come una chiave: chi lo ha può leggere le schede pubblicate per questo telefono."
+            ? "Codice lungo del telefono · copialo e incollalo nel PC, in Impostazioni › Dati dal telefono. Trattalo come una chiave: chi lo ha può leggere le schede pubblicate per questo telefono."
             : "Sto leggendo il codice…";
+        }
+      });
+    }
+    const tastoCopia = doc.querySelector("[data-copia-codice]");
+    if (tastoCopia && tastoCopia.dataset.agganciato !== "1") {
+      tastoCopia.dataset.agganciato = "1";
+      tastoCopia.addEventListener("click", async () => {
+        const n = doc.querySelector("[data-codice-nota]");
+        if (!codiceVero) { if (n) n.textContent = "Sto ancora leggendo il codice: riprova tra un attimo."; return; }
+        try {
+          const nav = typeof navigator !== "undefined" ? navigator : null;
+          if (!nav || !nav.clipboard || typeof nav.clipboard.writeText !== "function") throw new Error("copia non disponibile");
+          await nav.clipboard.writeText(codiceVero);
+          if (n) n.textContent = "Codice copiato: incollalo nel PC, in Impostazioni › Dati dal telefono.";
+        } catch (e) {
+          codiceVisibile = true;
+          dipingiCodice();
+          if (n) n.textContent = "Non riesco a copiarlo da solo: te lo mostro, copialo a mano intero.";
         }
       });
     }
     collega(o.sdk, o.config)
       .then((c) => {
-        codiceVero = codiceCorto(c.uid);
+        codiceVero = codiceLungo(c.uid);
         dipingiCodice();
       })
       .catch((e) => {
@@ -349,7 +410,7 @@ export function aggiorna() {
 }
 
 if (typeof globalThis !== "undefined") {
-  globalThis.BD_SYNC = { monta, invia, aggiorna, collega, salvaCheckin, salvaDettagli, cancellaDettaglio, giornoLocale, valoriDaSchermo, completo };
+  globalThis.BD_SYNC = { monta, invia, aggiorna, collega, salvaCheckin, salvaDettagli, cancellaDettaglio, documentoGiorno, giornoLocale, valoriDaSchermo, completo };
   /* auto-aggancio: il modulo gira dopo il primo disegno della schermata,
    * quindi la card del check-in va presa qui la prima volta. */
   if (globalThis.document && globalThis.document.querySelector("[data-checkin-salva]")) {

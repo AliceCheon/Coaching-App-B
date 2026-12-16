@@ -2376,7 +2376,7 @@ document.addEventListener('DOMContentLoaded',function(){
     ]
   }
 }</b></div>
-    <div class="ms-note2"><b>Le pliche del telefono non passano di qui.</b> Il telefono le salva da s&eacute; nel documento del giorno, con i suoi nomi: <code>"pliche": { "tricipite": [8,9,8], "sottoscapolare": [12,13,12], "pettorale": [7,7,8], "ascellare": [10,10,11], "soprailiaca": [14,13,14], "addome": [19,20,19], "coscia": [18,17,18] }</code>. Il PC le legge con il codice di 8 caratteri (Impostazioni &rsaquo; Dati dal telefono) e le riconosce: <i>pettorale</i> &egrave; il petto, <i>ascellare</i> l'ascella, <i>sottoscapolare</i> il subscapolare.</div>
+    <div class="ms-note2"><b>Le pliche del telefono non passano di qui.</b> Il telefono le salva da s&eacute; nel documento del giorno, con i suoi nomi: <code>"pliche": { "tricipite": [8,9,8], "sottoscapolare": [12,13,12], "pettorale": [7,7,8], "ascellare": [10,10,11], "soprailiaca": [14,13,14], "addome": [19,20,19], "coscia": [18,17,18] }</code>. Il PC le legge con il codice lungo (Impostazioni &rsaquo; Dati dal telefono) e le riconosce: <i>pettorale</i> &egrave; il petto, <i>ascellare</i> l'ascella, <i>sottoscapolare</i> il subscapolare.</div>
     <p class="ms-note">Tre strade, la prima che colleghiamo basta: <b>postMessage</b> con l'oggetto qui sopra (l'app è in una webview o in un iframe), <b><code>window.BDM.ingest(payload)</code></b> richiamato dalla pagina, oppure la <b>colla</b> qui sotto. Le date si possono scrivere <code>2026-11-02</code> o <code>02/11/2026</code>. Pliche singole o triple: se sono tre, conta la mediana.</p>
     <div style="display:flex;gap:10px;margin-top:4px;flex-wrap:wrap;align-items:center">
      <button class="ms-btn" id="ms-import">Importa</button>
@@ -2389,7 +2389,7 @@ document.addEventListener('DOMContentLoaded',function(){
    <div class="ms-box">
     <div class="ms-boxh"><b>Cosa frena il collegamento</b><span class="ms-legend">dichiarato, non aggirato</span></div>
     <div class="ms-note2" id="ms-telefono-stato" role="status">Le pliche del telefono: sto guardando se c'&egrave; il codice.</div>
-    <p class="ms-note" style="margin:0">Le <b>pliche del telefono</b> arrivano da sole: stesso canale del check-in (Impostazioni &rsaquo; Dati dal telefono, il codice di 8 caratteri), lette dai documenti del giorno. Restano <b>su questo computer</b> l'import manuale e le sessioni che scrivi qui: sono una copia locale, non un invio. Il peso di ogni sessione &egrave; quello del telefono in quel giorno, se c'&egrave;: senza peso la massa magra non si calcola e la riga lo dice.</p>
+    <p class="ms-note" style="margin:0">Le <b>pliche del telefono</b> arrivano da sole: stesso canale del check-in (Impostazioni &rsaquo; Dati dal telefono, il codice lungo), lette dai documenti del giorno. Restano <b>su questo computer</b> l'import manuale e le sessioni che scrivi qui: sono una copia locale, non un invio. Il peso di ogni sessione &egrave; quello del telefono in quel giorno, se c'&egrave;: senza peso la massa magra non si calcola e la riga lo dice.</p>
    </div>
   </div>
  </div>
@@ -4848,7 +4848,7 @@ body[data-theme="light"] .mv-somma-parziale{color:color-mix(in srgb, var(--giall
       <p>Per collegarli, incolla qui il codice che trovi sul telefono in Altro › Dati sul PC. Trattalo come una chiave: non condividerlo. Il PC legge i dati del telefono <b>solo con il tuo account Google</b>.</p>
       <div class="st-row"><span>Account che legge</span><b id="st-telefono-account" data-esito="attesa">aspetto la sessione</b></div>
       <div class="st-row"><span>Codice del telefono</span><b id="st-telefono-codice">non incollato</b></div>
-      <input id="st-telefono-campo" type="text" autocomplete="off" spellcheck="false" placeholder="es. ab12cd34" aria-label="Codice del telefono" style="width:100%;box-sizing:border-box;margin:8px 0;padding:9px 11px;border-radius:10px;border:1px solid var(--linea);background:var(--surface2);color:var(--testo);font-family:'JetBrains Mono',monospace;font-size:12px">
+      <input id="st-telefono-campo" type="text" autocomplete="off" spellcheck="false" placeholder="incolla il codice lungo del telefono" aria-label="Codice del telefono" style="width:100%;box-sizing:border-box;margin:8px 0;padding:9px 11px;border-radius:10px;border:1px solid var(--linea);background:var(--surface2);color:var(--testo);font-family:'JetBrains Mono',monospace;font-size:12px">
       <div class="st-act"><button class="prim" id="st-telefono-salva" type="button">Salva il codice e leggi</button></div>
       <p class="st-nota" id="st-telefono-nota" role="status">Aspetto la sessione: non leggo niente finché il PC non sa con quale account è collegato.</p>
       <div class="st-act"><button id="st-telefono-esci" type="button" hidden>Esci e rientra con Google</button></div>

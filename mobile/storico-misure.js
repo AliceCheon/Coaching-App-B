@@ -29,7 +29,7 @@
  * vuoto dice che è vuoto invece di inventare righe.
  */
 
-import { dettagliGrezzi } from "../comune/checkin-telefono.js";
+import { dettagliGrezzi, unisciDocumentiCheckin, SOTTO_CHECKIN } from "../comune/checkin-telefono.js";
 
 const COLLEZIONE = "checkins";
 const CHIAVE_CACHE = "bd.storico.v1";
@@ -591,10 +591,26 @@ export async function leggiStorico(opz) {
   try {
     const c = await B.collega(o.sdk || (win && win.firebase), o.config || (win && win.BD_B));
     if (!c || !c.db || typeof c.db.collection !== "function" || !c.uid) throw new Error("cloud non collegato");
-    const snap = await c.db.collection(COLLEZIONE).where("uid", "==", c.uid).limit(LIMITE_DOCUMENTI).get();
-    const documenti = [];
-    if (snap && Array.isArray(snap.docs)) snap.docs.forEach((d) => documenti.push({ id: d.id, dato: d.data ? d.data() : {} }));
-    else if (snap && typeof snap.forEach === "function") snap.forEach((d) => documenti.push({ id: d.id, dato: d.data ? d.data() : {} }));
+    /* Nuova posizione separata per telefono + storico vecchio, uniti per
+     * giorno (il nuovo vince). Se una delle due letture è negata dalle
+     * regole si usa l'altra: lo storico non si perde per la transizione. */
+    const raccogli = (snap) => {
+      const fuori = [];
+      if (snap && Array.isArray(snap.docs)) snap.docs.forEach((d) => fuori.push({ id: d.id, dato: d.data ? d.data() : {} }));
+      else if (snap && typeof snap.forEach === "function") snap.forEach((d) => fuori.push({ id: d.id, dato: d.data ? d.data() : {} }));
+      return fuori;
+    };
+    let nuovi = [];
+    let vecchi = [];
+    let erroreLettura = null;
+    try {
+      nuovi = raccogli(await c.db.collection(COLLEZIONE).doc(c.uid).collection(SOTTO_CHECKIN).limit(LIMITE_DOCUMENTI).get());
+    } catch (e) { erroreLettura = e; }
+    try {
+      vecchi = raccogli(await c.db.collection(COLLEZIONE).where("uid", "==", c.uid).limit(LIMITE_DOCUMENTI).get());
+    } catch (e) { if (!nuovi.length) erroreLettura = erroreLettura || e; }
+    if (!nuovi.length && !vecchi.length && erroreLettura) throw erroreLettura;
+    const documenti = unisciDocumentiCheckin(nuovi, vecchi, c.uid);
 
     const cloudPeso = [];
     const cloudCirc = [];

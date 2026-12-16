@@ -1,6 +1,8 @@
 /* Barbell Diva · telefono — la scheda della settimana, prescritta dal PC (passo 64).
  *
- * Legge `prescrizioniTelefono/{codice}` con l'accoppiamento che il telefono ha
+ * Legge `prescrizioniTelefono/{uid intero}` (ripiego temporaneo sul vecchio
+ * documento di 8 caratteri finché il PC non ripubblica col codice lungo) con
+ * l'accoppiamento che il telefono ha
  * già (la sessione anonima di mobile/sync.js) e mette il PRESCRITTO accanto al
  * FATTO nella schermata Live:
  *
@@ -15,7 +17,7 @@
  * l'accesso e non crea sessioni.
  */
 
-import { codiceCorto, istanteDi } from "../comune/checkin-telefono.js";
+import { codiceCorto, codiceLungo, istanteDi } from "../comune/checkin-telefono.js";
 import { COLLEZIONE, confrontoSettimana, testoPrescritto } from "../comune/prescrizione-giorno.js";
 
 const NON = "—";
@@ -32,19 +34,13 @@ function collegaAlCloud(sdk, config, win) {
  * deve funzionare anche con il cloud che non risponde. */
 export async function leggiPrescrizione(opz) {
   const o = opz || {};
-  const db = o.db;
-  const codice = String(o.codice || "").trim();
-  if (!codice) return { stato: "vuoto", motivo: "il telefono non è ancora accoppiato: manca il codice" };
-  if (!db || typeof db.collection !== "function") return { stato: "errore", motivo: "cloud non collegato" };
-  try {
-    const snap = await db.collection(COLLEZIONE).doc(codice).get();
-    const esiste = snap && (typeof snap.exists === "boolean" ? snap.exists : true);
-    const dati = esiste && snap.data ? snap.data() : null;
-    if (!dati || !Array.isArray(dati.esercizi) || !dati.esercizi.length) return { stato: "vuoto", codice };
-    return { stato: "letto", codice, dati };
-  } catch (e) {
-    return { stato: "errore", motivo: (e && (e.message || e.code)) || "errore sconosciuto" };
+  const esito = await leggiDocumento(o);
+  if (esito.stato !== "letto") return esito;
+  const dati = esito.dati;
+  if (!dati || !Array.isArray(dati.esercizi) || !dati.esercizi.length) {
+    return { stato: "vuoto", codice: esito.codice, fonte: esito.fonte };
   }
+  return { stato: "letto", codice: esito.codice, fonte: esito.fonte, dati };
 }
 
 /* --- passo 78: le schede della settimana -------------------------------- */
@@ -166,9 +162,9 @@ export async function monta(opz) {
   let codice = "";
   try {
     const c = await collegaAlCloud(o.sdk || win.firebase, o.config || win.BD_B, win);
-    codice = codiceCorto(c.uid);
+    codice = codiceLungo(c.uid);
     piazza.innerHTML = "";
-    const esito = await leggiPrescrizione({ db: c.db, codice });
+    const esito = await leggiPrescrizione({ db: c.db, codice, uid: c.uid });
     const settimana = (win.BD_TELEFONO && win.BD_TELEFONO.DATI && win.BD_TELEFONO.DATI.allenamento)
       ? win.BD_TELEFONO.DATI.allenamento.settimana : null;
     piazza.innerHTML = htmlPrescrizione(esito, { settimana });
@@ -219,18 +215,31 @@ export async function monta(opz) {
  * Dashboard restava bloccata sui valori d'esempio per una scheda che manca. */
 export async function leggiDocumento(opz) {
   const o = opz || {};
+  const uid = codiceLungo(o.uid || (String(o.codice || "").trim().length >= 20 ? o.codice : ""));
   const codice = String(o.codice || "").trim();
-  if (!codice) return { stato: "vuoto", motivo: "il telefono non è ancora accoppiato: manca il codice" };
+  if (!uid && !codice) return { stato: "vuoto", motivo: "il telefono non è ancora accoppiato: manca il codice" };
   if (!o.db || typeof o.db.collection !== "function") return { stato: "errore", motivo: "cloud non collegato" };
-  try {
-    const snap = await o.db.collection(COLLEZIONE).doc(codice).get();
-    const esiste = snap && (typeof snap.exists === "boolean" ? snap.exists : true);
-    const dati = esiste && snap.data ? snap.data() : null;
-    if (!dati) return { stato: "vuoto", motivo: "il PC non ha ancora pubblicato niente con questo codice" };
-    return { stato: "letto", dati };
-  } catch (e) {
-    return { stato: "errore", motivo: (e && (e.message || e.code)) || "errore sconosciuto" };
+  /* Prima il documento col codice lungo; se il PC non ha ancora ripubblicato
+   * così, ripiego temporaneo sul vecchio documento di 8 caratteri. Il ripiego
+   * si dichiara in `fonte`, così gli stati restano onesti. */
+  const tentativi = [];
+  if (uid) tentativi.push({ codice: uid, fonte: "lungo" });
+  const vecchio = codiceCorto(uid || codice);
+  if (vecchio && vecchio !== uid) tentativi.push({ codice: vecchio, fonte: "vecchio" });
+  if (!uid && codice && codice !== vecchio) tentativi.push({ codice, fonte: "lungo" });
+  let ultimoErrore = null;
+  for (const t of tentativi) {
+    try {
+      const snap = await o.db.collection(COLLEZIONE).doc(t.codice).get();
+      const esiste = snap && (typeof snap.exists === "boolean" ? snap.exists : true);
+      const dati = esiste && snap.data ? snap.data() : null;
+      if (dati) return { stato: "letto", codice: t.codice, fonte: t.fonte, dati };
+    } catch (e) {
+      ultimoErrore = e;
+    }
   }
+  if (ultimoErrore) return { stato: "errore", motivo: (ultimoErrore && (ultimoErrore.message || ultimoErrore.code)) || "errore sconosciuto" };
+  return { stato: "vuoto", motivo: "il PC non ha ancora pubblicato niente per questo telefono: incolla il codice lungo in Impostazioni › Dati dal telefono e ripubblica" };
 }
 
 /* Passo 78 — legge quali schede ha pubblicato il PC. Una lettura sola, la
@@ -244,12 +253,13 @@ export async function schedePubblicate(opz) {
     try {
       const c = await collegaAlCloud(o.sdk || win.firebase, o.config || win.BD_B, win);
       db = c.db;
-      codice = codice || codiceCorto(c.uid);
+      codice = codice || codiceLungo(c.uid);
+      o.uid = o.uid || c.uid;
     } catch (e) {
       return { stato: "errore", motivo: "cloud non collegato: " + ((e && (e.message || e.code)) || "errore") };
     }
   }
-  const esito = await leggiDocumento({ db: db, codice: codice });
+  const esito = await leggiDocumento({ db: db, codice: codice, uid: o.uid });
   if (esito.stato !== "letto") return esito;
   const dati = esito.dati || {};
   return { stato: "letto", codice: codice, dati: dati, schede: schedeDi(dati), scheda: String(dati.scheda || "").toUpperCase() };
@@ -264,8 +274,8 @@ export async function caricaNumeri(opz) {
   } catch (e) {
     return { stato: "errore", motivo: "cloud non collegato: " + ((e && (e.message || e.code)) || "errore") };
   }
-  const codice = codiceCorto(c.uid);
-  const esito = await leggiDocumento({ db: c.db, codice });
+  const codice = codiceLungo(c.uid);
+  const esito = await leggiDocumento({ db: c.db, codice, uid: c.uid });
   if (esito.stato !== "letto") return { stato: esito.stato, motivo: esito.motivo };
   const n = esito.dati && esito.dati.numeri;
   if (!n || typeof n !== "object") {
@@ -274,7 +284,7 @@ export async function caricaNumeri(opz) {
   /* Fase 2 — quando il PC ha pubblicato davvero (campo aggiornato del
    * documento), così il telefono può dirlo invece di fingere «tutto ok». */
   const quando = istanteDi(esito.dati && esito.dati.aggiornato);
-  return { stato: "letto", numeri: n, dati: esito.dati, pubblicatoIl: quando ? quando.toISOString() : null };
+  return { stato: "letto", numeri: n, dati: esito.dati, fonte: esito.fonte, pubblicatoIl: quando ? quando.toISOString() : null };
 }
 
 if (typeof window !== "undefined") {

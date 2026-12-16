@@ -3,8 +3,9 @@
  * Questo modulo LEGGE e PITTA, non scrive: la scrittura vive in mobile/sync.js,
  * l'unico file del telefono che tocca il cloud (tests/02 lo sa). Qui stanno le
  * funzioni pure che servono a tre lati:
- *   - il telefono, che mostra il suo codice corto (i primi 8 caratteri dello uid);
- *   - il PC, che risolve quel codice, prende il check-in più recente e riempie
+ *   - il telefono, che mostra il suo codice lungo (lo uid intero);
+ *   - il PC, che accetta anche il vecchio codice di 8 caratteri in transizione,
+ *     prende il check-in più recente e riempie
  *     la card del recupero e la riga di Salute e recupero;
  *   - le prove, che chiamano le stesse funzioni senza browser vero.
  *
@@ -17,10 +18,57 @@ export const COLLEZIONE = "checkins";
 export const CAMPI = Object.freeze(["energia", "sonno", "doms", "stress", "fame"]);
 export const NOMI = Object.freeze({ energia: "Energia", sonno: "Sonno", doms: "DOMS", stress: "Stress", fame: "Fame" });
 
-/* I primi 8 caratteri dello uid anonimo: è il codice che si incolla sul PC. */
+/* I primi 8 caratteri dello uid anonimo: era il codice da incollare sul PC.
+ * Resta solo come ripiego di transizione (vecchio documento pubblicato e
+ * vecchio codice già salvato sul PC), non si mostra più come codice nuovo. */
 export function codiceCorto(uid) {
   const s = String(uid == null ? "" : uid).trim();
   return s.slice(0, 8);
+}
+
+/* Il codice nuovo: lo uid intero del telefono. È una chiave lunga, difficile
+ * da indovinare: il documento pubblicato dal PC si chiama così. */
+export function codiceLungo(uid) {
+  return String(uid == null ? "" : uid).trim();
+}
+
+export function eCodiceVecchio(codice) {
+  return String(codice == null ? "" : codice).trim().length === 8;
+}
+
+export function eCodiceLungo(codice) {
+  return String(codice == null ? "" : codice).trim().length >= 20;
+}
+
+/* Dove vivono i check-in: nuova posizione separata per telefono e vecchia
+ * posizione condivisa per giorno (solo storico e ripiego di transizione). */
+export const SOTTO_CHECKIN = "giorni";
+export function percorsoCheckinNuovo(uid, giorno) {
+  return COLLEZIONE + "/" + codiceLungo(uid) + "/" + SOTTO_CHECKIN + "/" + String(giorno || "");
+}
+export function percorsoCheckinVecchio(giorno) {
+  return COLLEZIONE + "/" + String(giorno || "");
+}
+
+/* Unione storico vecchio+nuovo senza perdere giorni: a parità di giorno vince
+ * il documento nuovo (separato per telefono); i vecchi si tengono solo se
+ * portano lo uid giusto, quando lo uid è noto. Ordine: dal più recente. */
+export function unisciDocumentiCheckin(nuovi, vecchi, uid) {
+  const u = codiceLungo(uid);
+  const perGiorno = {};
+  const giornoDi = (d) => String((d && d.dato && (d.dato.data || d.dato.giorno)) || (d && d.id) || "");
+  (vecchi || []).forEach((d) => {
+    if (!d || !d.dato) return;
+    if (u && String(d.dato.uid || "") !== u) return;
+    const g = giornoDi(d);
+    if (g) perGiorno[g] = d;
+  });
+  (nuovi || []).forEach((d) => {
+    if (!d || !d.dato) return;
+    const g = giornoDi(d);
+    if (g) perGiorno[g] = d;
+  });
+  return Object.values(perGiorno).sort((a, b) => giornoDi(b).localeCompare(giornoDi(a)));
 }
 
 /* Dal codice allo uid vero, confrontando i primi 8 caratteri degli uid presenti.
@@ -34,7 +82,12 @@ export function uidDaCodice(elenco, codice) {
   if (c.length < 8) return { uid: null, motivo: "il codice ha meno di 8 caratteri" };
   if (c.length > 8) {
     const esatto = uid.filter((u) => u.toLowerCase() === c)[0];
-    return esatto ? { uid: esatto, motivo: null } : { uid: null, motivo: "nessun telefono con questo identificativo" };
+    if (esatto) return { uid: esatto, motivo: null };
+    /* Codice lungo: è già lo uid intero, vale anche se il telefono non ha
+     * ancora check-in vecchi da cui risolverlo. Si restituisce com'è stato
+     * incollato (maiuscole comprese: lo uid è sensibile alle maiuscole). */
+    if (c.length >= 20) return { uid: String(codice).trim(), motivo: null };
+    return { uid: null, motivo: "nessun telefono con questo identificativo" };
   }
   const trovati = uid.filter((u) => u.toLowerCase().indexOf(c) === 0);
   if (trovati.length === 1) return { uid: trovati[0], motivo: null };
@@ -322,16 +375,18 @@ export function pittaSalute(doc, ck, adesso) {
 
 /* Fase 1 (privacy e accesso) — il codice di abbinamento è una chiave.
  * Prima di salvarlo o usarlo per pubblicare, il PC ne controlla la forma:
- * 8 caratteri (il codice corto) oppure lo uid intero del telefono, solo
- * lettere, numeri, trattino e underscore, niente spazi dentro. Un codice
- * malformato non si salva e non si usa: si dice perché, in chiaro.
- * Torna { ok, codice, motivo }: `codice` è il valore ripulito (trim). */
+ * il codice lungo nuovo (uid intero, 20+ caratteri) oppure, solo in
+ * transizione, il vecchio codice di 8 caratteri. Solo lettere, numeri,
+ * trattino e underscore, niente spazi dentro. Un codice a metà (9-19
+ * caratteri) non si salva: pubblicherebbe in un documento che il telefono
+ * non legge. Torna { ok, codice, tipo, motivo }. */
 export function validaCodiceTelefono(valore) {
   const c = String(valore == null ? "" : valore).trim();
   if (!c) return { ok: false, codice: "", motivo: "manca il codice del telefono: sul telefono apri Altro › Dati sul PC, premi «Mostra codice» e incollalo qui" };
   if (/\s/.test(c)) return { ok: false, codice: c, motivo: "il codice contiene spazi: ricopialo intero, senza spazi in mezzo" };
   if (!/^[A-Za-z0-9_-]+$/.test(c)) return { ok: false, codice: c, motivo: "il codice contiene caratteri non validi: sono ammessi solo lettere, numeri, trattino e underscore" };
-  if (c.length < 8) return { ok: false, codice: c, motivo: "il codice ha meno di 8 caratteri: servono gli 8 caratteri mostrati dal telefono" };
-  if (c.length > 64) return { ok: false, codice: c, motivo: "il codice è troppo lungo: incolla gli 8 caratteri del telefono, oppure il suo identificativo intero" };
-  return { ok: true, codice: c, motivo: null };
+  if (c.length < 8) return { ok: false, codice: c, motivo: "il codice è troppo corto: sul telefono apri Altro › Dati sul PC, premi «Mostra codice» e copia il codice lungo intero" };
+  if (c.length > 8 && c.length < 20) return { ok: false, codice: c, motivo: "il codice è incompleto: copialo intero dal telefono, senza tagliarlo" };
+  if (c.length > 64) return { ok: false, codice: c, motivo: "il codice è troppo lungo: incolla il codice lungo mostrato dal telefono, intero e senza altro testo" };
+  return { ok: true, codice: c, tipo: c.length === 8 ? "vecchio" : "lungo", motivo: null };
 }

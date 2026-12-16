@@ -355,21 +355,26 @@ test("237.14 i numeri pubblicati portano giorno e fase dalla stessa regola", () 
 function documentiCloud() {
   const riga = (id, data) => ({ id, data: () => data });
   return [
-    riga("2026-12-12", { data: "2026-12-12", dettagli: { sonno: 4 } }),
-    riga("2026-12-11", { data: "2026-12-11", dettagli: { ciclo: { inizio: "2026-12-09", durata: 28 } } })
+    riga("2026-12-12", { data: "2026-12-12", uid: "u", dettagli: { sonno: 4 } }),
+    riga("2026-12-11", { data: "2026-12-11", uid: "u", dettagli: { ciclo: { inizio: "2026-12-09", durata: 28 } } })
   ];
 }
 
 function dbFinto(opz) {
   const o = opz || {};
   return {
-    collection: () => ({
-      orderBy: () => {
-        if (o.senzaOrdine) throw new Error("orderBy non disponibile");
-        return { limit: () => ({ get: () => Promise.resolve({ docs: documentiCloud() }) }) };
-      },
-      limit: () => ({ get: () => Promise.resolve({ docs: documentiCloud() }) })
-    })
+    collection: () => {
+      const query = {
+        orderBy: () => {
+          if (o.senzaOrdine) throw new Error("orderBy non disponibile");
+          return { limit: () => ({ get: () => Promise.resolve({ docs: documentiCloud() }) }) };
+        },
+        where: () => query,
+        limit: () => ({ get: () => Promise.resolve({ docs: documentiCloud() }) }),
+        doc: () => ({ collection: () => query })
+      };
+      return query;
+    }
   };
 }
 

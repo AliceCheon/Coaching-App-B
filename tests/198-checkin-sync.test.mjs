@@ -1,7 +1,7 @@
 /* tests/198-checkin-sync.test.mjs — passo 60: il check-in del telefono arriva al PC.
  *
  * Quattro cose, con un Firestore finto (nessuna rete, nessun dato vero):
- *   1. il tasto scrive `checkins/{YYYY-MM-DD}` con data, cinque valori 1-5, uid
+ *   1. il tasto scrive `checkins/{uid}/giorni/{YYYY-MM-DD}` con data, cinque valori 1-5, uid
  *      e la sentinella dell'ora del server, con merge: true;
  *   2. rifare il check-in aggiorna LA STESSA riga, non ne crea una seconda;
  *   3. un errore di rete si vede, con il suo messaggio vero: niente finto successo;
@@ -39,9 +39,18 @@ function firebaseFinto(opz) {
   const db = {
     collection: (nome) => ({
       doc: (id) => ({
+        collection: (sotto) => ({
+          doc: (giorno) => ({
+            set: (dati, opzioni) => {
+              if (o.errore) return Promise.reject(new Error(o.errore));
+              scritture.push({ collezione: nome, id: giorno, percorso: nome + "/" + id + "/" + sotto + "/" + giorno, dati, opzioni });
+              return Promise.resolve();
+            }
+          })
+        }),
         set: (dati, opzioni) => {
           if (o.errore) return Promise.reject(new Error(o.errore));
-          scritture.push({ collezione: nome, id, dati, opzioni });
+          scritture.push({ collezione: nome, id, percorso: nome + "/" + id, dati, opzioni });
           return Promise.resolve();
         }
       })
@@ -101,6 +110,7 @@ test("198.1 il telefono scrive il documento giusto: id del giorno, cinque valori
   const s = f.scritture[0];
   assert.equal(s.collezione, "checkins");
   assert.equal(s.id, "2026-12-01");
+  assert.equal(s.percorso, "checkins/ab12cd34ef5678901234/giorni/2026-12-01", "nuova posizione separata per telefono");
   assert.deepEqual(s.opzioni, { merge: true }, "rifare il check-in deve aggiornare la stessa riga");
   assert.deepEqual(
     { data: s.dati.data, energia: s.dati.energia, sonno: s.dati.sonno, doms: s.dati.doms, stress: s.dati.stress, fame: s.dati.fame },
