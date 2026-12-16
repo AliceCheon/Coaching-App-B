@@ -262,7 +262,11 @@ export async function schedePubblicate(opz) {
   const esito = await leggiDocumento({ db: db, codice: codice, uid: o.uid });
   if (esito.stato !== "letto") return esito;
   const dati = esito.dati || {};
-  return { stato: "letto", codice: codice, dati: dati, schede: schedeDi(dati), scheda: String(dati.scheda || "").toUpperCase() };
+  const quando = istanteDi(dati.aggiornato);
+  return { stato: "letto", codice: codice, fonte: esito.fonte, dati: dati, schede: schedeDi(dati),
+    scheda: String(dati.scheda || "").toUpperCase(),
+    programma: dati.programma || null,
+    pubblicatoIl: quando ? quando.toISOString() : null };
 }
 
 export async function caricaNumeri(opz) {

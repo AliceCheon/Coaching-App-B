@@ -116,6 +116,6 @@ test("251.5 niente «Tutto aggiornato» fisso e schede rilette a ogni ritorno su
   assert.ok(codice.includes("Non ancora collegato"), "senza pubblicazione lo stato lo dice");
   assert.ok(codice.includes("testoUltimaPubblicazione"), "l'ultima pubblicazione vera si mostra");
   assert.ok(!codice.includes("let schedeLette"), "niente lettura unica definitiva delle schede");
-  assert.ok(codice.includes("schedeArrivate"), "si riprova finché le schede non arrivano");
+  assert.ok(!codice.includes("schedeArrivate"), "niente blocco alla prima lettura: si rilegge a ogni ritorno (255)");
   assert.ok(codice.includes("motivoSchede"), "il motivo vero si mostra sotto i tasti");
 });

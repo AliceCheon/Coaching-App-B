@@ -130,5 +130,11 @@ export function documentoPrescrizione(opz) {
    * resta quello di sempre: un telefono vecchio continua a leggere quello. */
   const schede = o.schede && typeof o.schede === "object" ? o.schede : null;
   if (schede && Object.keys(schede).length) doc.schede = schede;
+  /* Il programma attivo viaggia con la pubblicazione: senza nome, il telefono
+   * non può dire se le schede sono del programma nuovo o di quello vecchio.
+   * Si riscrive sempre (anche null) così un cambio programma non lascia
+   * il nome precedente nel documento unito con merge. */
+  const prog = o.programma && typeof o.programma === "object" ? o.programma : null;
+  doc.programma = prog && testo(prog.nome) ? { nome: testo(prog.nome), id: testo(prog.id) || null } : null;
   return doc;
 }

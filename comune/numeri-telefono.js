@@ -442,6 +442,8 @@ export function componiNumeri(fonti) {
       volume: volumeNoto ? Math.round(volume) : null,
       ultima: ultima ? { data: isoGiorno(ultima), breve: dataBreve(ultima) } : null,
       scheda: scheda || null,
+      programma: (o.programma && typeof o.programma === "object" && pulito(o.programma.nome))
+        ? { nome: pulito(o.programma.nome), id: pulito(o.programma.id) || null } : null,
       settimana: settimana != null && settimana > 0 ? Math.round(settimana) : null,
       settimane: settimane != null && settimane > 0 ? Math.round(settimane) : null,
       /* Passo 72 — quali settimane hanno una seduta, scheda per scheda. */
