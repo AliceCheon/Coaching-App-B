@@ -281,7 +281,7 @@ test("249.6 in pagina: filtro per gruppo, ricerca per attrezzo, ordinamento, zeb
   assert.ok(visti.length > 5, "il filtro non ha lasciato niente");
   assert.ok(visti.every((tr) => tr.getAttribute("data-g") === "Petto"), "col filtro Petto è rimasto un altro gruppo");
   assert.equal(petto.classList.contains("on"), true, "la pillola scelta non è accesa");
-  assert.match(doc.querySelector("#db-conta").textContent, /di 547 esercizi/, "il conteggio filtro non dice quanti sono");
+  assert.match(doc.querySelector("#db-conta").textContent, /di 543 esercizi/, "il conteggio filtro non dice quanti sono");
   assert.match(doc.querySelector("#db-leg").textContent, /gruppo Petto/);
 
   /* La zebra si conta sulle righe VISIBILI. */
@@ -306,7 +306,7 @@ test("249.6 in pagina: filtro per gruppo, ricerca per attrezzo, ordinamento, zeb
 
   /* «Azzera i filtri» riporta tutto. */
   doc.querySelector("#db-azzera").click();
-  assert.equal(visibili(doc).length, 547);
+  assert.equal(visibili(doc).length, 543);
   assert.equal(doc.querySelector("#db-chips .db-chip.on").getAttribute("data-gruppo"), "");
 
   /* Le frecce: ordine per nome, in su e in giù. */
@@ -337,14 +337,14 @@ test("249.6 in pagina: filtro per gruppo, ricerca per attrezzo, ordinamento, zeb
   soloSerie.checked = true;
   soloSerie.dispatchEvent(new doc.defaultView.Event("change"));
   const conSerie = visibili(doc);
-  assert.ok(conSerie.length > 0 && conSerie.length < 547, "il filtro «solo con serie» non filtra");
+  assert.ok(conSerie.length > 0 && conSerie.length < 543, "il filtro «solo con serie» non filtra");
   assert.ok(conSerie.every((tr) => tr.querySelector("td.serie").textContent !== TRATTINO));
   doc.querySelector("#db-azzera").click();
   const soloCarico = doc.querySelector("#db-filtro-carico");
   soloCarico.checked = true;
   soloCarico.dispatchEvent(new doc.defaultView.Event("change"));
   const conCarico = visibili(doc);
-  assert.ok(conCarico.length > 0 && conCarico.length < 547, "il filtro «solo con un carico» non filtra");
+  assert.ok(conCarico.length > 0 && conCarico.length < 543, "il filtro «solo con un carico» non filtra");
   assert.ok(conCarico.every((tr) => tr.querySelector("td.carico").textContent !== TRATTINO));
 });
 
@@ -392,7 +392,7 @@ test("249.7 la carta del gruppo: il nome, le sagome e il gruppo acceso", () => {
   doc.querySelector("#db-azzera").click();
   riga(doc, "croci ai cavi").click();
   assert.equal(carta.getAttribute("data-gruppo"), "Petto");
-  assert.equal(visibili(doc).length, 547, "il clic sulla riga non deve filtrare la tabella");
+  assert.equal(visibili(doc).length, 543, "il clic sulla riga non deve filtrare la tabella");
 });
 
 /* ------------------------------------------------------------------ 249.8 */

@@ -60,7 +60,7 @@ test("129.1 la mappa copre tutti gli esercizi che descrive, e chi manca è dichi
    * quelli che descrive, gli altri escono da articolazioniDi() come
    * «nonMappato», senza punti. */
   const senzaRiga = CATALOGO_ESERCIZI_B.filter((v) => !MAPPA_ARTICOLARE[v.n]);
-  assert.equal(CATALOGO_ESERCIZI_B.length, 547);
+  assert.equal(CATALOGO_ESERCIZI_B.length, 543);
   /* 372 = 375 (370 di A + 5 del 28/11) meno le tre che Alice ha confermato in
    * chat il 28/11: Hip thrust (anca; ginocchio e caviglia), Crunch inverso
    * (colonna lombare; anca) e Crab walk con elastico (anca; ginocchio). */
@@ -68,7 +68,7 @@ test("129.1 la mappa copre tutti gli esercizi che descrive, e chi manca è dichi
    * confermate in chat che hanno una voce propria nel catalogo. «Hip thrust»
    * nel catalogo si chiama «Hip Thrust» (parola sua, non una voce nuova): la
    * riga aggiornata è quella, con anca principale e ginocchio + caviglia. */
-  assert.equal(senzaRiga.length, 368, "le voci senza riga sono 368 (369 meno un doppione unito): le 373 meno le quattro confermate sulle schede vere (Affondi singoli allo squat pendulum, Leg curl singola al cavo basso, Plank, Push down con corda)");
+  assert.equal(senzaRiga.length, 364, "le voci senza riga sono 364 (369 meno cinque doppioni uniti): le 373 meno le quattro confermate sulle schede vere (Affondi singoli allo squat pendulum, Leg curl singola al cavo basso, Plank, Push down con corda)");
   senzaRiga.forEach((v) => {
     const a = articolazioniDi(v.n);
     if (a.nonMappato) {
@@ -127,7 +127,7 @@ test("129.4 il doppione conta col nome vero: l'alias resta, il doppione non è p
   assert.equal(ALIAS["Push ups"], "Push Up");
   /* Passo 23: il doppione rovinato non è più nel catalogo, ma il suo nome
    * resta come alias e conta lo stesso esercizio. */
-  assert.equal(CATALOGO_ESERCIZI_B.length, 547);
+  assert.equal(CATALOGO_ESERCIZI_B.length, 543);
   assert.equal(CATALOGO_ESERCIZI_B.some((v) => v.n === "Pressa 45Â°"), false);
   assert.ok(CATALOGO_ESERCIZI_B.some((v) => v.n === "Pressa 45°"));
 });

@@ -326,7 +326,6 @@ const VOCI = [
   { n: "Lento avanti manubri", g: "Spalle" },
   { n: "Low row", g: "Centro schiena" },
   { n: "Low row presa neutra", g: "Centro schiena" },
-  { n: "Low row presa neutra singolo", g: "Centro schiena" },
   { n: "Low row presa prona", g: "Centro schiena" },
   { n: "Low row presa supina", g: "Centro schiena" },
   { n: "Low row singolo presa neutra", g: "Centro schiena" },
@@ -456,7 +455,6 @@ const VOCI = [
   { n: "Squat con bilanciere", g: "Quadricipiti" },
   { n: "Squat con elastico", g: "Quadricipiti" },
   { n: "Squat con manubri doppi", g: "Quadricipiti" },
-  { n: "Squat jump", g: "Quadricipiti" },
   { n: "Squat press al T-bar", g: "Quadricipiti" },
   { n: "Squat press con bilanciere", g: "Quadricipiti" },
   { n: "Squez Press", g: "Petto" },
@@ -484,7 +482,6 @@ const VOCI = [
   { n: "Stacco rumeno con manubri", g: "Femorali" },
   { n: "Stacco rumeno monopodalico", g: "Femorali" },
   { n: "Stacco rumeno monopodalico con manubrio", g: "Femorali" },
-  { n: "Stacco rumeno su step al multipower", g: "Femorali" },
   { n: "Stacco Sumo", g: "Femorali" },
   { n: "Stacco sumo a gambe tese al multipower", g: "Femorali" },
   { n: "Stacco sumo al multipower su step", g: "Femorali" },
@@ -494,7 +491,6 @@ const VOCI = [
   { n: "Stacco sumo con bilanciere presa prona", g: "Femorali" },
   { n: "Stacco sumo con tirata bilanciere", g: "Femorali" },
   { n: "Stacco sumo con tirata kettlebell", g: "Femorali" },
-  { n: "Stacco sumo su step al multipower", g: "Femorali" },
   { n: "Standing cable crunch", g: "Addominali" },
   { n: "Steering wheel in piedi con disco", g: "Addominali" },
   { n: "Step down", g: "Quadricipiti" },
@@ -581,7 +577,7 @@ export const CATALOGO_ESERCIZI_B = Object.freeze(
   VOCI.map((v) => Object.freeze({ n: v.n, g: v.g }))
 );
 
-/* Quanti esercizi ha il catalogo (547: 551 fino al 16/12/2026, meno 4
+/* Quanti esercizi ha il catalogo (543: 551 fino al 16/12/2026, meno 8
  * doppioni veri uniti nel catalogo pulito). */
 export function conteggioCatalogoB() {
   return CATALOGO_ESERCIZI_B.length;

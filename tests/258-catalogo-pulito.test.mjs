@@ -1,6 +1,6 @@
 /* 258 — Catalogo esercizi pulito (16/12/2026).
  * Prima: 551 voci, 234 con attrezzo «Non indicato», refusi nei nomi.
- * Dopo: 547 voci (4 doppioni veri uniti), 130 senza attrezzo, refusi corretti
+ * Dopo: 543 voci (8 doppioni uniti), 130 senza attrezzo, refusi corretti
  * con i nomi vecchi come alias. Nessun attrezzo inventato: si deduce solo
  * quando il nome lo dichiara. */
 import test from "node:test";
@@ -10,7 +10,7 @@ import { attrezzoDaNome, SENZA_ATTREZZO } from "../comune/database-esercizi.js";
 import { normalizzaNome, risolviEsercizio, ALIAS_NOMI } from "../comune/riconoscimento-esercizio.js";
 
 test("258.1 conteggio e nessun duplicato esatto", () => {
-  assert.equal(conteggioCatalogoB(), 547);
+  assert.equal(conteggioCatalogoB(), 543);
   const visti = new Set();
   for (const v of CATALOGO_ESERCIZI_B) {
     const k = normalizzaNome(v.n);
@@ -49,7 +49,9 @@ test("258.4 refusi corretti e nomi vecchi alias risolvibili", () => {
     assert.ok(nomi.has(giusto), "manca " + giusto);
   }
   for (const vecchio of ["Affondi forntali manubri", "Burbees", "Jefferson Culs",
-    "Pendaly Row", "Tapins Roulant", "Squat al multypower"]) {
+    "Pendaly Row", "Tapins Roulant", "Squat al multypower",
+    "Squat jump", "Low row presa neutra singolo",
+    "Stacco rumeno su step al multipower", "Stacco sumo su step al multipower"]) {
     assert.ok(ALIAS_NOMI[vecchio], "alias mancante " + vecchio);
     const r = risolviEsercizio(vecchio);
     assert.ok(r.chiave, "non risolve " + vecchio);

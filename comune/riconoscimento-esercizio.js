@@ -68,6 +68,12 @@ export const ALIAS_NOMI = Object.freeze({
   "Jefferson Culs": "Jefferson curl",
   "Pendaly Row": "Pendlay row",
   "Tapins Roulant": "Tapis roulant",
+  /* Quasi-duplicati uniti su decisione di Alice (16/12/2026): stesso
+   * esercizio scritto in due modi; la scrittura rimossa resta alias. */
+  "Squat jump": "Jump squat",
+  "Low row presa neutra singolo": "Low row singolo presa neutra",
+  "Stacco rumeno su step al multipower": "Stacco rumeno al multipower su step",
+  "Stacco sumo su step al multipower": "Stacco sumo al multipower su step",
   "Alzate laterali Seduta": "Alzate laterali seduta",
   "crunch obliqui": "Crunch obliqui",
   "Rematore  Dead Stop": "Rematore dead stop",

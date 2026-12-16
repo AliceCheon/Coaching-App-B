@@ -2,7 +2,7 @@
 
 ## Numeri prima/dopo
 
-- Voci: **551 → 547** (4 doppioni veri uniti, vedi sotto).
+- Voci: **551 → 543** (8 doppioni uniti, vedi sotto).
 - Attrezzo «Non indicato»: **234 → 130**. L'attrezzo si deduce dal nome solo
   quando il nome lo dichiara (cable/pulldown/push down = Cavi; leg
   extension/leg curl/low row/abductor/adductor/GHD/tapis roulant/cyclette/
@@ -16,6 +16,10 @@
 - «Pendaly Row» → Pendlay row (già in catalogo)
 - «Tapins Roulant» → Tapis roulant (già in catalogo)
 - «Squat al multypower» → Squat al multipower (già in catalogo)
+- «Squat jump» → Jump squat (decisione di Alice: stesso esercizio)
+- «Low row presa neutra singolo» → Low row singolo presa neutra (decisione di Alice)
+- «Stacco rumeno su step al multipower» → Stacco rumeno al multipower su step (decisione di Alice)
+- «Stacco sumo su step al multipower» → Stacco sumo al multipower su step (decisione di Alice)
 
 Schede, storico e import A coi nomi vecchi risolvono via alias in
 `comune/riconoscimento-esercizio.js`.
@@ -29,15 +33,10 @@ Krock Row → Kroc row; Leg Curs Fitbal → Leg curl fitball; Peck deck →
 Pec deck; Pressa45° → Pressa 45°; multypower → multipower (4 voci);
 Cardio tapins → tapis.
 
-## Quasi-duplicati rimasti, da decidere con Alice
+## Quasi-duplicati: decisi con Alice
 
-Stesso esercizio scritto in due modi, entrambi in catalogo: unirli cambia
-conteggi e codici, quindi decide Alice.
-
-- Jump squat / Squat jump
-- Low row presa neutra singolo / Low row singolo presa neutra
-- Stacco rumeno al multipower su step / Stacco rumeno su step al multipower
-- Stacco sumo al multipower su step / Stacco sumo su step al multipower
+Alice ha confermato che le quattro coppie sopra sono lo stesso esercizio:
+sono state unite e la scrittura rimossa resta alias.
 
 ## Da rivedere con Alice: 130 voci senza attrezzo dichiarato
 
