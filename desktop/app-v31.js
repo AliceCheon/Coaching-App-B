@@ -1030,6 +1030,7 @@ export async function avvia(doc, win) {
     const piazzaP = doc.querySelector("#pianificazione-viva");
     if (piazzaP) {
       renderPianificazione(doc, piazzaP, riepilogoSettimana({
+        programma: rp.profilo && rp.profilo.presente ? rp.profilo.nome : "",
         inizio: rp.profilo && rp.profilo.inizio,
         durata: rp.profilo && rp.profilo.durata,
         giorni: rp.profilo && rp.profilo.giorni,
