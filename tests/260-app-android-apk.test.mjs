@@ -67,7 +67,7 @@ test("260.5 Z Flip7 cover screen quasi quadrato riempie tutto, niente banda nera
 
 test("260.6 avvio APK va al file mobile/index.html, non alla cartella", () => {
   const script = leggi("scripts/prepara-android.mjs");
-  assert.match(script, /url=\.\/mobile\/index\.html/);
+  assert.match(script, /content="1; url=\.\/mobile\/index\.html"/);
   assert.match(script, /location\.replace\("\.\/mobile\/index\.html"\)/);
   assert.doesNotMatch(script, /url=\.\/mobile\/"|location\.replace\("\.\/mobile\/"\)/);
 });
@@ -78,4 +78,18 @@ test("260.7 aggiornamento in-app solo se build diversa e link APK presente", () 
   assert.equal(aggiornamentoDisponibile("b1", { build: "b2" }), false);
   const v = JSON.parse(leggi("versione-android.json"));
   assert.match(v.apkUrl, /releases\/latest\/download\/app-debug\.apk$/);
+});
+
+test("260.8 intro APK BD rosa-viola come splash premium, senza bloccare avvio", () => {
+  const script = leggi("scripts/prepara-android.mjs");
+  assert.match(script, /class="monogram" aria-hidden="true">BD</);
+  assert.match(script, /linear-gradient\(135deg,#ff4fa3,#a855f7\)/);
+  assert.match(script, /BARBELL DIVA/);
+  assert.match(script, /Lift\. Slay\. Repeat\./);
+  assert.match(script, /setTimeout\(function\(\)\{location\.replace\("\.\/mobile\/index\.html"\)\},650\)/);
+  const splash = leggi("android/app/src/main/res/drawable/splash.xml");
+  assert.match(splash, /splash_bd_sfondo/);
+  assert.match(splash, /splash_bd_lettere/);
+  assert.match(leggi("android/app/src/main/res/drawable/splash_bd_sfondo.xml"), /#FF4FA3[\s\S]*#A855F7/);
+  assert.match(leggi("android/app/src/main/res/drawable/splash_bd_lettere.xml"), /#FFF7FC/);
 });

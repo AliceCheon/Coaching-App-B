@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Splash senza asset binari: fondo scuro viola, come il tema Barbell Diva. -->
+<!-- Splash nativa: intro BD rosa-viola su fondo viola scuro, tutto testuale. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#070817" />
+            <solid android:color="#120C1A" />
         </shape>
     </item>
-    <item
-        android:width="180dp"
-        android:height="180dp"
-        android:gravity="center"
-        android:drawable="@drawable/ic_launcher_foreground" />
+    <item android:width="190dp" android:height="190dp" android:gravity="center"
+        android:drawable="@drawable/splash_bd_sfondo" />
+    <item android:width="190dp" android:height="190dp" android:gravity="center"
+        android:drawable="@drawable/splash_bd_lettere" />
 </layer-list>
