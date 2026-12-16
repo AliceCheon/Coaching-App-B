@@ -101,17 +101,18 @@ telefono.
 ### Robot GitHub Actions (via consigliata)
 
 `.github/workflows/android-apk.yml` compila l'APK debug sui server GitHub
-(Node 22, Java 21, SDK del runner) e lo carica come artifact scaricabile
+(Node 24, Java 21, SDK del runner) e lo carica come artifact scaricabile
 `barbell-diva-apk-debug`, senza segreti e senza store. Parte a mano da
 GitHub → Actions → "APK debug Barbell Diva" → Run workflow, oppure a ogni
 push sul ramo `pallino/app-android-apk` che tocca app Android/mobile.
 
-Per farlo girare serve che il workflow sia su GitHub. Pallino ha provato a
-pubblicarlo il 16 dicembre 2026 con approvazione di Alice, ma GitHub ha
-rifiutato la scrittura del file workflow (403, permesso workflow non concesso
-all'integrazione): la guida è stata pubblicata, il file workflow no.
-Finché una run non è verde e l'artifact non è presente, l'APK non esiste
-ancora.
+Pallino ha provato a pubblicare il workflow il 16 dicembre 2026 con
+approvazione di Alice, ma GitHub ha rifiutato la scrittura del file workflow
+(403, permesso workflow non concesso all'integrazione). Alice lo ha creato a
+mano correttamente sul ramo; la prima run è partita ma è fallita subito.
+Capacitor 9 richiede Node 24 o superiore, quindi nel workflow
+`node-version` deve essere `'24'`, non `'22'`. Finché una run non è verde e
+l'artifact non è presente, l'APK non esiste ancora.
 
 Passo manuale per Alice (2 minuti, dal PC):
 1. Apri la repo su GitHub e scegli il ramo `pallino/app-android-apk`.
@@ -156,7 +157,7 @@ jobs:
       - name: Node
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
 
       - name: Java 21
