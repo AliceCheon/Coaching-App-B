@@ -300,3 +300,19 @@ Release pubblica e carica `app-debug.apk` come asset con quel nome esatto,
 poi aggiorna `build` in `versione-android.json` alla build della nuova APK.
 Il link usato è `releases/latest/download/app-debug.apk`; gli artifact
 Actions non bastano perché richiedono login GitHub.
+
+## Avvio bloccato su vecchia schermata (17 dicembre 2026)
+
+Alice ha installato l'APK con intro BD ma vedeva ancora la vecchia schermata
+piatta "Barbell Diva…" bloccata. Il pacchetto `www-android` generato si avvia
+correttamente in locale (intro BD, redirect a `mobile/index.html`, Dashboard):
+il blocco viene dalla vecchia APK/cache WebView sul telefono. Tutte le prime
+APK avevano `versionCode 1` / `versionName 1.95`, indistinguibili per Android
+e per Alice (zip artifact con lo stesso nome in Download).
+
+Correzione build `b1.99-avvio-20261217`: `versionCode 199`,
+`versionName 1.99` (da incrementare a ogni APK), redirect iniziale con
+cache-busting `mobile/index.html?v=...`, meta no-cache, e al primo avvio di
+una versionCode nuova l'app svuota solo la cache pagine WebView e ricarica
+(dati locali e codice di abbinamento intatti). Niente disinstallazione:
+installare sopra; in Impostazioni app la versione deve dire 1.99.

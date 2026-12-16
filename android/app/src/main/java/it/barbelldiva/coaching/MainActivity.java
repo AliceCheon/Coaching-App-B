@@ -1,6 +1,8 @@
 package it.barbelldiva.coaching;
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.health.connect.client.PermissionController;
@@ -26,6 +28,31 @@ public class MainActivity extends BridgeActivity {
         );
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        svuotaCacheSeVersioneNuova();
+    }
+
+    /* Dopo un aggiornamento APK la WebView puo' servire la vecchia pagina
+     * iniziale dalla cache (schermata piatta "Barbell Diva..." bloccata).
+     * Al primo avvio di una versionCode nuova svuotiamo solo la cache
+     * delle pagine e ricarichiamo: dati locali e codice di abbinamento
+     * (localStorage/IndexedDB) NON vengono toccati. */
+    private void svuotaCacheSeVersioneNuova() {
+        try {
+            int versione = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+            SharedPreferences prefs = getSharedPreferences("avvio", MODE_PRIVATE);
+            if (prefs.getInt("versionCodeVista", 0) != versione) {
+                prefs.edit().putInt("versionCodeVista", versione).apply();
+                if (getBridge() != null) {
+                    WebView webView = getBridge().getWebView();
+                    if (webView != null) {
+                        webView.clearCache(true);
+                        webView.reload();
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            // Se qualcosa va storto qui, l'app deve partire comunque.
+        }
     }
 
     public void richiediPermessiSalute(Set<String> permessi, Consumer<Set<String>> esito) {

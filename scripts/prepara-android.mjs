@@ -2,7 +2,7 @@
  * Copia solo la versione telefono + comune + config: niente desktop/Study.
  * La struttura resta mobile/ + comune/ così i percorsi relativi esistenti
  * continuano a funzionare identici a GitHub Pages. */
-import { cpSync, mkdirSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { cpSync, mkdirSync, rmSync, writeFileSync, existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -19,7 +19,9 @@ writeFileSync(join(out, "index.html"), `<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Barbell Diva</title>
-<meta http-equiv="refresh" content="1; url=./mobile/index.html">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="refresh" content="1; url=./mobile/index.html?v=b1.99-avvio-20261217">
 <style>
 html,body{height:100%;margin:0}
 body{display:flex;align-items:center;justify-content:center;overflow:hidden;padding:clamp(16px,4vmin,48px);box-sizing:border-box;
@@ -39,10 +41,12 @@ small{color:rgba(255,247,252,.78);display:block;margin-bottom:clamp(10px,1.6vmin
 @media (prefers-reduced-motion:reduce){.loader::after{animation:none;width:100%}}
 </style></head><body>
 <main class="card" role="status" aria-live="polite"><div class="monogram" aria-hidden="true">BD</div><h1>BARBELL DIVA</h1><p>Lift. Slay. Repeat.</p><small>Loading your empire…</small><div class="loader" aria-hidden="true"></div></main>
-<script>setTimeout(function(){location.replace("./mobile/index.html")},650)</script>
+<script>setTimeout(function(){location.replace("./mobile/index.html?v=b1.99-avvio-20261217")},650)</script>
 </body></html>
 `);
 for (const p of ["index.html", "mobile/index.html", "mobile/health-connect.js", "comune/checkin-telefono.js", "app-config-b.js"]) {
   if (!existsSync(join(out, p))) throw new Error("manca " + p + " in www-android");
 }
-console.log("www-android pronta: mobile + comune + config");
+const intro = readFileSync(join(out, "index.html"), "utf8");
+if (!intro.includes(">BD<") || !intro.includes("./mobile/index.html?v=")) throw new Error("intro BD o redirect mobile mancanti in www-android/index.html");
+console.log("www-android pronta: intro BD + mobile + comune + config");
