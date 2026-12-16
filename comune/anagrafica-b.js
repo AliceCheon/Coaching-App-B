@@ -176,7 +176,7 @@ export function mostraAnagrafica(doc, stato, account) {
 }
 
 /* ---- PASSO 19 — il banner del cognome, preso dall'account vero ----
- * Prima la pagina si scriveva «Clemente» dentro il codice e teneva il banner
+ * Prima la pagina si scriveva il cognome dentro il codice e teneva il banner
  * a schermo sempre: anche a cognome già scritto, e dopo il salvataggio restava
  * un «Cognome riportato» spento per sempre. Ora:
  *  - il banner compare SOLO se il cognome nel profilo è davvero vuoto;
@@ -186,7 +186,7 @@ export function mostraAnagrafica(doc, stato, account) {
  *  - dopo il salvataggio sparisce del tutto, non resta a dire «fatto».
  */
 
-/* «Alice Clemente» → { nome: "Alice", cognome: "Clemente" }.
+/* «Nome Cognome» → { nome: "Nome", cognome: "Cognome" }.
  * Un account col solo nome non ha un cognome da riportare: cognome vuoto. */
 export function nomeECognomeAccount(account) {
   const intero = testo(account && (account.displayName || account.nome));
@@ -197,10 +197,10 @@ export function nomeECognomeAccount(account) {
 
 /* PASSO 23 — il nome che si legge in pagina, preso dall'anagrafica.
  *
- * Prima «Alice Clemente» era scritto a mano in cinque punti del file del v31
+ * Prima nome e cognome erano scritti a mano in cinque punti del file del v31
  * (barra laterale, intestazione Dati cliente, Salute, Misure, Monitor peso).
  * Il nome viene dall'account in uso e il cognome dal registro dell'anagrafica:
- * finché il cognome non è dichiarato, si legge SOLO il nome. «Clemente» non si
+ * finché il cognome non è dichiarato, si legge SOLO il nome. Il cognome non si
  * inventa perché l'account lo porta: è proprio la domanda che il banner del
  * cognome fa, e la risposta è di Alice.
  * Senza né account né anagrafica: stringa vuota, e chi disegna dichiara che il

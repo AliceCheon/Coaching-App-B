@@ -20,7 +20,7 @@ import { righePerSettimana, scegliScheda } from "../comune/prescrizione-giorno.j
 import { nomePulito } from "../comune/nome-pulito.js";
 import { testoNastro } from "../comune/nastro-b.js";
 import { conteggioCatalogoB } from "../comune/catalogo-esercizi-b.js";
-import { entraConGoogle, ascoltaStato, esci } from "../comune/accesso.js";
+import { entraConGoogle, ascoltaStato, esci, utenteGoogleValido, motivoAccessoPc } from "../comune/accesso.js";
 import { promemoriaAccesso, ricordaAccesso, dimenticaAccesso, testoEntra, testoNota, testoSpiegazione } from "../comune/promemoria-accesso.js";
 import { programmaAttivo } from "../comune/lettura-dati.js";
 import { leggiZonaBCompleta } from "../comune/lettura-b.js";
@@ -272,8 +272,10 @@ function montaCartaAccesso(doc) {
       cambia.style.display = p ? "inline" : "none";
       nota.textContent = testoNota({ memoria: f.memoria !== false, persistenza: f.persistenza, promemoria: p });
       lento.style.display = f.lento ? "block" : "none";
-      errore.style.display = "none";
-      errore.textContent = "";
+      /* Fase 1: se la sessione c'è ma non è un account Google (es. quella
+       * anonima del telefono), la carta dice perché chiede l'accesso. */
+      errore.textContent = f.motivo ? String(f.motivo) : "";
+      errore.style.display = f.motivo ? "block" : "none";
       velo.style.display = "flex";
     },
     /* Errore di lettura: la sessione c'è, quindi il tasto d'accesso qui
@@ -1769,16 +1771,30 @@ export async function avvia(doc, win) {
   ascoltaStato(auth, (utente) => {
     primoStato = true;
     clearTimeout(svegliaAccesso);
-    if (!utente) {
+    /* Fase 1 (privacy e accesso): sul PC vale solo un account Google vero.
+     * La sessione anonima creata dalla versione telefono (stessa app
+     * Firebase, stessa origine) NON sblocca più il PC: vale come nessuna
+     * sessione e la carta chiede l'accesso Google, dicendo il perché. */
+    if (!utenteGoogleValido(utente)) {
       uidLetto = null;
       utenteCorrente = null;
       utenteInUso = null;
       anagraficaLetta = false;
       stato.impronta = null;
-      carta.mostra(fattiAccesso());
+      carta.mostra(fattiAccesso({ motivo: motivoAccessoPc(utente) }));
       return;
     }
     carta.nascondi();
+    /* L'accesso è verificato: via il velo iniziale che copriva la pagina
+     * fin dal primo disegno (niente anteprima della dashboard). */
+    const veloIniziale = doc.getElementById("veloAccessoIniziale");
+    if (veloIniziale) veloIniziale.remove();
+    /* L'email in Dati cliente viene dall'account entrato, non dal codice:
+     * nel file pubblico non c'è più nessun indirizzo scritto a mano. */
+    try {
+      const mail = doc.querySelector("[data-dc-mail]");
+      if (mail) mail.textContent = String(utente.email || "email non registrata");
+    } catch (e) { /* la pagina senza Dati cliente non è un errore */ }
     /* La sessione c'è: si ricorda l'email (solo quella) per la prossima volta
      * in cui cadrà. Sessione e promemoria vivono su due piani diversi. */
     ricordaAccesso(memoria, utente, null, prefisso);

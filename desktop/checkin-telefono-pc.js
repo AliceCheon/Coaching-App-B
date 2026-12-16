@@ -28,7 +28,8 @@ import {
   pittaRecupero,
   pittaSalute,
   uidDaCodice,
-  ultimoCheckin
+  ultimoCheckin,
+  validaCodiceTelefono
 } from "../comune/checkin-telefono.js";
 import { attendiSessione, messaggioSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 
@@ -285,12 +286,14 @@ export async function avvia(opz) {
 
   if (tasto) {
     tasto.addEventListener("click", async () => {
-      const nuovo = String(campo.value || "").trim();
-      if (nuovo.length < 8) {
-        scriviNota(doc, "Il codice ha almeno 8 caratteri: i primi 8 dello uid del telefono.", "errore");
+      /* Fase 1: il codice è una chiave, si valida la forma prima di
+       * salvarlo; se non va, si dice perché e non si salva niente. */
+      const controllo = validaCodiceTelefono(campo.value);
+      if (!controllo.ok) {
+        scriviNota(doc, "Codice non salvato: " + controllo.motivo + ".", "errore");
         return;
       }
-      codice = nuovo;
+      codice = controllo.codice;
       try {
         win.localStorage.setItem(CHIAVE_CODICE, codice);
       } catch (e) {

@@ -66,7 +66,7 @@ function creaSessioneFinta(opzioni = {}) {
       },
       signInWithPopup: async () => {
         s.accessi += 1;
-        s.utente = { uid: "alice-prova", email: EMAIL };
+        s.utente = { uid: "alice-prova", email: EMAIL, isAnonymous: false, providerData: [{ providerId: "google.com" }] };
         setTimeout(() => { if (s.callback) s.callback(s.utente); }, 5);
         return { user: s.utente };
       },

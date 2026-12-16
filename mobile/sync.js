@@ -301,14 +301,37 @@ export function monta(opz) {
     corrente = null;
   }
   if (codiceNodo) {
-    codiceNodo.textContent = "…";
+    /* Fase 1 (privacy e accesso): il codice di abbinamento è una chiave.
+     * Non si mostra da solo all'apertura della schermata: resta mascherato
+     * finché Alice non preme «Mostra codice», e si può rinascondere. */
+    codiceNodo.textContent = "••••••••";
+    const tastoCodice = doc.querySelector("[data-mostra-codice]");
+    let codiceVero = "";
+    let codiceVisibile = false;
+    const dipingiCodice = () => {
+      codiceNodo.textContent = codiceVisibile && codiceVero ? codiceVero : "••••••••";
+      if (tastoCodice) tastoCodice.textContent = codiceVisibile ? "Nascondi codice" : "Mostra codice";
+    };
+    if (tastoCodice && tastoCodice.dataset.agganciato !== "1") {
+      tastoCodice.dataset.agganciato = "1";
+      tastoCodice.addEventListener("click", () => {
+        codiceVisibile = !codiceVisibile;
+        dipingiCodice();
+        const n = doc.querySelector("[data-codice-nota]");
+        if (n && codiceVisibile) {
+          n.textContent = codiceVero
+            ? "Codice del telefono · incollalo nel PC, in Impostazioni › Dati dal telefono. Trattalo come una chiave: chi lo ha può leggere le schede pubblicate per questo telefono."
+            : "Sto leggendo il codice…";
+        }
+      });
+    }
     collega(o.sdk, o.config)
       .then((c) => {
-        codiceNodo.textContent = codiceCorto(c.uid);
-        const n = doc.querySelector("[data-codice-nota]");
-        if (n) n.textContent = "Codice del telefono · incollalo nel PC, in Impostazioni › Dati dal telefono.";
+        codiceVero = codiceCorto(c.uid);
+        dipingiCodice();
       })
       .catch((e) => {
+        codiceVero = "";
         codiceNodo.textContent = "non disponibile";
         const n = doc.querySelector("[data-codice-nota]");
         if (n) n.textContent = "Non riesco a leggere il codice: " + ((e && e.message) || e);

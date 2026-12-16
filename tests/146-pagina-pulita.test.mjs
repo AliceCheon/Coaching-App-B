@@ -35,11 +35,12 @@ test("146.1 il questionario personale e' uscito dal file", () => {
   assert.equal(schede.includes('<div class="sk-q">'), false, "è tornato il riquadro del questionario");
 });
 
-test("146.2 Cloudflare fuori: indirizzo in chiaro, nessun link protetto", () => {
+test("146.2 Cloudflare fuori e nessuna email in chiaro (Fase 1)", () => {
   for (const traccia of ["/cdn-cgi/", "__cf_email__", "email-decode", "data-cfemail"]) {
     assert.equal(sorgente.includes(traccia), false, "e' rimasto " + traccia);
   }
-  assert.match(sorgente, /<div class="dc-mail">scaniscrini@gmail\.com<\/div>/);
+  assert.match(sorgente, /<div class="dc-mail" data-dc-mail>email non registrata<\/div>/);
+  assert.equal(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(sorgente), false, "email in chiaro nella pagina pubblica");
 });
 
 test("146.3 una versione sola, uguale nei tre posti", () => {

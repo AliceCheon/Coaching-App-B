@@ -9,7 +9,7 @@
  */
 
 import { inizializzaAppB, authDi, firestoreDi, persistenzaLocale } from "../comune/firebase-client.js";
-import { entraConGoogle, esci, ascoltaStato, eMobile } from "../comune/accesso.js";
+import { entraConGoogle, esci, ascoltaStato, eMobile, utenteGoogleValido, motivoAccessoPc } from "../comune/accesso.js";
 import { leggiZonaBCompleta } from "../comune/lettura-b.js";
 import { leggiZonaB } from "../comune/scritture-b.js";
 import { programmaAttivo } from "../comune/lettura-dati.js";
@@ -35,7 +35,8 @@ let db = null;
 let ultimoTesto = "";
 
 function uidCorrente() {
-  return (auth && auth.currentUser && auth.currentUser.uid) || "";
+  const u = auth && auth.currentUser;
+  return utenteGoogleValido(u) ? u.uid : "";
 }
 
 function mostra(id, testo, classe) {
@@ -176,7 +177,10 @@ function copiaTutto() {
   ripiego();
 }
 
-function accendi(utente) {
+function accendi(utenteGrezzo) {
+  /* Fase 1: solo account Google veri; l'anonimo del telefono non accende. */
+  const utente = utenteGoogleValido(utenteGrezzo) ? utenteGrezzo : null;
+  if (!utente && utenteGrezzo) mostra("stato", motivoAccessoPc(utenteGrezzo) + ".", "errore");
   el("chi").textContent = utente ? (utente.email || utente.uid) : "non collegato";
   el("uid").textContent = utente ? utente.uid : "\u2014";
   el("corpo").hidden = !utente;

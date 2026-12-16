@@ -17,7 +17,7 @@
 
 import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js";
 import { componiNumeri } from "../comune/numeri-telefono.js";
-import { storicoCheckin } from "../comune/checkin-telefono.js";
+import { storicoCheckin, validaCodiceTelefono } from "../comune/checkin-telefono.js";
 import { leggiDalTelefono } from "./checkin-telefono-pc.js";
 import { monta as montaAuto } from "./pubblica-auto.js";
 /* Passo 79 — la diagnostica delle schede: legge i dati già in pagina e ricorda
@@ -41,7 +41,9 @@ export function testoErrore(e) {
 export function datiPronti(dati, codice) {
   const d = dati || {};
   const c = String(codice || "").trim();
-  if (!c || c.length < 8) return { ok: false, motivo: "manca il codice del telefono: incollalo qui sopra e salvalo" };
+  /* Fase 1: senza un codice valido non si pubblica niente, e si dice perché. */
+  const controllo = validaCodiceTelefono(c);
+  if (!controllo.ok) return { ok: false, motivo: controllo.motivo };
   /* Passo 65b — senza una scheda attiva si pubblicano lo stesso i NUMERI
    * (peso, check-in, sedute): la Dashboard del telefono non deve restare
    * d'esempio solo perché il programma comincia fra due settimane. */
