@@ -136,16 +136,23 @@ body[data-theme="light"] .rc-fase{text-shadow:0 0 1px rgba(36,18,56,.5)}
 /* ===== workout ===== */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips div{padding:10px 16px;border-radius:12px;background:var(--chip);border:1px solid var(--line);font-size:13px;font-weight:800;position:relative}
-.chips div.on,.chips div.sel{background:linear-gradient(90deg,#ff4fa3,#c35be0);color:#190c1c;border:0}
+.chips div{color:#8b76ad}
+.chips div.fatta{background:linear-gradient(135deg,#581c87,#7e22ce);color:#f3e8ff;border-color:#a855f7}
+.chips div.oggi{background:linear-gradient(90deg,#ff4fa3,#c026d3);color:#fff;border:0;box-shadow:0 6px 18px #ff4fa344}
+.chips div.on,.chips div.sel{outline:2px solid #f0abfc;outline-offset:2px}
+.chips div.oggi.on,.chips div.oggi.sel{background:linear-gradient(90deg,#ff4fa3,#c026d3);color:#fff}
+.pg-legenda{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--muted);font-weight:700}
+.pg-legenda span{display:inline-flex;align-items:center;gap:5px}.pg-legenda i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.pg-legenda .fatta{background:#a855f7}.pg-legenda .oggi{background:#ff4fa3}.pg-legenda .future{background:#352154;border:1px solid #4c2a72}
 .chips div i{position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--green)}
 .weeks{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
 .weeks div{text-align:center;padding:9px 0;border-radius:10px;font-size:11px;font-weight:800;background:var(--chip);border:1px solid var(--line);color:var(--muted)}
 .weeks div.on{background:linear-gradient(90deg,#ff4fa3,#c35be0);color:#190c1c;border:0}
 .pg{display:grid;grid-template-columns:18px repeat(8,1fr) 36px;gap:4px;align-items:center;font-size:9.5px;font-weight:800;color:var(--muted)}
 .pg b{width:18px;height:18px;border-radius:5px;background:#ff4fa31f;color:var(--pink2);display:grid;place-items:center;font-size:10px}
-.pg i{font-style:normal;text-align:center;padding:4px 0;border-radius:6px;background:var(--chip);border:1px solid var(--line)}
-.pg i.d{background:#ff4fa31f;color:var(--pink2);border-color:#ff4fa355}
-.pg i.n{border-color:var(--pink);color:var(--text)}
+.pg i{font-style:normal;text-align:center;padding:4px 0;border-radius:6px;background:#171126;border:1px solid #2b1d42;color:#66577d;opacity:.72}
+.pg i.d{background:linear-gradient(135deg,#7e22ce,#a855f7);color:#fff;border-color:#c084fc;opacity:1;box-shadow:0 3px 10px #7e22ce33}
+.pg i.n{background:linear-gradient(135deg,#ff4fa3,#ec4899);color:#fff;border-color:#fbcfe8;opacity:1;box-shadow:0 0 0 2px #ff4fa344,0 5px 14px #ff4fa355}
 .pg span{text-align:right;font-size:8.5px;color:var(--dim)}
 .seg{display:flex;padding:4px;background:var(--field);border:1px solid var(--line);border-radius:12px}
 .seg div{flex:1;text-align:center;padding:9px;border-radius:9px;font-size:12px;font-weight:800;color:var(--muted)}
@@ -400,8 +407,31 @@ body{min-height:0;padding:0;display:block;overflow:hidden}
 @media (min-aspect-ratio:4/5) and (max-aspect-ratio:6/5){
  #cornice{padding:0}
  #telefono{width:100%;height:100%;max-width:none;margin:0;border-radius:0}
- #schermo{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+ /* Proposta A scelta da Alice: cover quasi quadrata in UNA colonna.
+    Card piene a tutta larghezza, niente due colonne strette con vuoto a
+    destra; si scorre in verticale e la barra resta ancorata in basso. */
+ #schermo{display:flex;flex-direction:column;gap:12px;align-content:normal;
+  padding:14px 14px calc(76px + env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden}
+ #schermo>*{width:100%;max-width:100%;min-width:0;grid-column:auto;flex-shrink:0}
+ #schermo .card,#schermo .timer,#schermo .metrics,#schermo .strip,#schermo .herobox{width:100%;max-width:100%}
+ #schermo .g2,#schermo .metrics{grid-template-columns:minmax(0,1fr)}
+ #schermo .f2{flex-wrap:wrap}
+ #schermo .f2>*{min-width:0}
+ #schermo input,#schermo select,#schermo textarea{max-width:100%}
+ /* Diva Bot protagonista anche sulla cover: fumetto leggibile a sinistra,
+    lei grande a destra, senza coprire pulsanti o contenuti. */
+ #schermo .herobox{display:flex;align-items:center;gap:12px;min-height:150px}
+ #schermo .bubble{flex:1 1 auto;min-width:0;max-width:none;font-size:15px;line-height:1.35}
+ #schermo .bot{flex:0 0 clamp(112px,27vw,150px);width:clamp(112px,27vw,150px);align-self:center}
+ #schermo .strip{display:flex;align-items:center;gap:12px;overflow:visible}
+ #schermo .sb{flex:1 1 auto;min-width:0;font-size:14px;line-height:1.35}
+ #schermo .sbt{flex:0 0 clamp(76px,20vw,104px);width:clamp(76px,20vw,104px)}
+ #schermo .pg{grid-template-columns:24px repeat(8,minmax(0,1fr)) 42px;gap:5px;font-size:11px}
+ #schermo .pg i{padding:7px 0;border-radius:999px}
+ #schermo .chips div{padding:11px 15px}
  .top{padding-top:calc(6px + env(safe-area-inset-top))}
+ .nav{height:calc(62px + env(safe-area-inset-bottom));bottom:0;left:0;right:0;
+  padding:5px 10px calc(5px + env(safe-area-inset-bottom))}
 }
 /* ===== splash di avvio (passo 57): quella del PC, a tutto schermo ===== */
 /* Il marchio usa Nunito Sans come sul PC, ma il file sta nel repo: nessuna
@@ -458,8 +488,8 @@ body{min-height:0;padding:0;display:block;overflow:hidden}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="./telefono.js?v=b2.00-aggiornamento-20261217"></script>
-<script type="module" src="./sync.js?v=b2.00-aggiornamento-20261217"></script>
-<script type="module" src="./aggiornamento.js?v=b2.00-aggiornamento-20261217"></script>
+<script src="./telefono.js?v=b2.01-cover-a-20261217"></script>
+<script type="module" src="./sync.js?v=b2.01-cover-a-20261217"></script>
+<script type="module" src="./aggiornamento.js?v=b2.01-cover-a-20261217"></script>
 </body>
 </html>

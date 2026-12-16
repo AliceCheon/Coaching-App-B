@@ -296,8 +296,8 @@ strettamente maggiore di quello installato (`BD_B.versionCodeAndroid`) E
 `apkUrl` è un link HTTPS configurato a un `.apk` reale: nessun download
 silenzioso, Android chiede conferma e permesso di installazione se necessario.
 Con `apkUrl` vuoto (nessuna Release ancora) non appare nessun banner e nessun
-pulsante verso un 404. Build corrente: `b2.00-aggiornamento-20261217`,
-`versionCode 200`, `versionName 2.00`, `apkUrl` vuoto finché non esiste una
+pulsante verso un 404. Build corrente: `b2.01-cover-a-20261217`,
+`versionCode 201`, `versionName 2.01`, `apkUrl` vuoto finché non esiste una
 Release con l'asset.
 
 Per pubblicare un aggiornamento: compila con il robot incrementando
@@ -316,9 +316,25 @@ il blocco viene dalla vecchia APK/cache WebView sul telefono. Tutte le prime
 APK avevano `versionCode 1` / `versionName 1.95`, indistinguibili per Android
 e per Alice (zip artifact con lo stesso nome in Download).
 
-Correzione build `b2.00-aggiornamento-20261217`: `versionCode 199`,
+Correzione build `b1.99-avvio-20261217`: `versionCode 199`,
 `versionName 1.99` (da incrementare a ogni APK), redirect iniziale con
 cache-busting `mobile/index.html?v=...`, meta no-cache, e al primo avvio di
 una versionCode nuova l'app svuota solo la cache pagine WebView e ricarica
 (dati locali e codice di abbinamento intatti). Niente disinstallazione:
 installare sopra; in Impostazioni app la versione deve dire 1.99.
+
+
+## Cover Proposta A e progresso Workout (17 dicembre 2026)
+
+Alice ha scelto la **Proposta A · Card piene** per lo schermo esterno Z Flip7:
+una sola colonna a tutta larghezza su Dashboard, Workout, Alimentazione,
+Corpo e Altro, card piene, testi a capo, barra inferiore ancorata e cover
+sempre pieno senza banda nera. Diva Bot resta visibile e protagonista dove
+già presente, con fumetto leggibile che non copre pulsanti o contenuti.
+Telefono aperto invariato.
+
+Progresso Workout dai dati reali pubblicati dal PC: settimane fatte viola,
+scheda consigliata da fare oggi rosa acceso, future spente, con legenda
+«Fatta / Da fare oggi / Ancora da fare». Se il PC non manda le settimane
+fatte, niente conteggi d'esempio: griglia spenta e avviso di ripubblicare.
+Build `b2.01-cover-a-20261217`, `versionCode 201`, `versionName 2.01`.

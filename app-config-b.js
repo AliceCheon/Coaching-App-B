@@ -7,8 +7,8 @@
  * - Nessun dato personale in questo file: solo identificativi di progetto.
  */
 window.BD_B = {
-  build: "b2.00-aggiornamento-20261217",
-  versionCodeAndroid: 200,
+  build: "b2.01-cover-a-20261217",
+  versionCodeAndroid: 201,
   nomeAppAuth: "B",
   prefissoChiavi: "bd-b.v1.",
   // Nome IndexedDB riservato a B: NON viene aperto in fase 0 (nessuna scrittura).
