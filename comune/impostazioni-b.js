@@ -97,7 +97,7 @@ export function pacchettoEsportazione(registro, adesso) {
   if (!modifiche.length) {
     return {
       ok: false,
-      motivo: "Il registro delle modifiche è vuoto: non c'è niente da esportare. Le voci compaiono qui quando salvi qualcosa, e restano in B."
+      motivo: "Il registro delle modifiche è vuoto: non c'è niente da esportare. Le voci compaiono qui quando salvi qualcosa."
     };
   }
   const quando = adesso instanceof Date && !Number.isNaN(adesso.getTime()) ? adesso : new Date();
@@ -106,7 +106,7 @@ export function pacchettoEsportazione(registro, adesso) {
     applicazione: NOME_FILE_BASE,
     esportato: quando.toISOString(),
     totale: modifiche.length,
-    nota: "Dalla modifica più vecchia alla più recente. Voci lette dal registro della zona B.",
+    nota: "Dalla modifica più vecchia alla più recente. Voci lette dal registro online.",
     modifiche: modifiche
   }, null, 2);
   return { ok: true, nomeFile: nomeFile, contenuto: contenuto, totale: modifiche.length };
@@ -135,12 +135,12 @@ export function testoModificheInCoda(coda) {
   if (n > 0) {
     return {
       numero: String(n),
-      nota: "Resti del vecchio salvataggio locale (" + n + (n === 1 ? " voce" : " voci") + "): le modifiche nuove vanno dirette in B. Si tolgono solo con «Azzera modifiche locali»."
+      nota: "Resti del vecchio salvataggio locale (" + n + (n === 1 ? " voce" : " voci") + "): le modifiche nuove si salvano online da sole. Questi resti si tolgono solo con «Azzera modifiche locali», in Versione."
     };
   }
   return {
     numero: "0",
-    nota: "Le modifiche vanno dirette su B: non c'è una coda da svuotare."
+    nota: "Le modifiche si salvano online da sole: non c'è niente in attesa."
   };
 }
 
@@ -315,13 +315,13 @@ export function montaImpostazioni(doc, opzioni) {
       if (!elenco.length) {
         stato.confermaAzzera = false;
         azzera.textContent = testoPrima || "Azzera modifiche locali";
-        scriviNota(doc, "st-azzera-nota", "Non c'è niente in locale da azzerare: i dati stanno in B. L'accesso non si tocca: si chiude da «Esci da questo dispositivo».");
+        scriviNota(doc, "st-azzera-nota", "Non c'è niente in locale da azzerare: i dati stanno online, nel tuo account. L'accesso non si tocca: si chiude da «Esci da questo dispositivo».");
         return;
       }
       if (!stato.confermaAzzera) {
         stato.confermaAzzera = true;
         azzera.textContent = "Conferma: togli solo questi dati locali";
-        scriviNota(doc, "st-azzera-nota", "Sto per togliere solo dal browser: " + elenco.map((v) => v.etichetta).join("; ") + ". I dati in B non si toccano e l'accesso resta. Confermi?");
+        scriviNota(doc, "st-azzera-nota", "Sto per togliere solo da questo browser: " + elenco.map((v) => v.etichetta).join("; ") + ". I dati online non si toccano e l'accesso resta. Confermi?");
         return;
       }
       const esito = azzeraChiaviLocali(archivio, elenco);
@@ -330,8 +330,8 @@ export function montaImpostazioni(doc, opzioni) {
       if (!esito.ok) { scriviNota(doc, "st-azzera-nota", esito.motivo || "Non ho tolto niente."); return; }
       const tolte = esito.tolte.length;
       scriviNota(doc, "st-azzera-nota", tolte
-        ? "Fatto: ho tolto " + tolte + (tolte === 1 ? " resto locale" : " resti locali") + ". I dati in B sono intatti e l'accesso non si è chiuso."
-        : "Non ho tolto niente: l'elenco era già vuoto. I dati in B sono intatti.");
+        ? "Fatto: ho tolto " + tolte + (tolte === 1 ? " resto locale" : " resti locali") + ". I dati online sono intatti e l'accesso non si è chiuso."
+        : "Non ho tolto niente: l'elenco era già vuoto. I dati online sono intatti.");
       mostraCoda();
     });
   }

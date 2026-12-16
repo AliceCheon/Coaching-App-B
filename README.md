@@ -1,24 +1,31 @@
-# Barbell Diva B — dashboard di sola lettura (fase 1)
+# Barbell Diva B — PC e telefono sincronizzati
 
-B è l'evoluzione dell'app di Allenamento Barbell Diva (A, repo Coaching-App-):
-stesso progetto Firebase, stesso login Google, stessi dati — ma struttura nuova
-(PC + telefono) e, in fase 0, **occhi soltanto**: B legge i dati veri e non
-scrive nulla da nessuna parte.
+B è l'evoluzione dell'app di allenamento Barbell Diva (A): stesso progetto
+Firebase, ma struttura nuova. Sul **PC** crei e segui le schede; sul
+**telefono** registri in palestra. I dati si sincronizzano da soli.
 
-## Cosa c'è (fase 0 + fase 1)
+Stato al 16 dicembre 2026 (Fasi 1-3):
 
-1. Accesso con Google (popup su PC, redirect su telefono, come in A).
-2. Dashboard di lettura PC (`desktop/index.html`): card con numeri veri e
-   l'etichetta della **fonte** di ogni numero (percorso del dato in A).
-3. Dashboard di lettura telefono (`mobile/index.html`): la stessa vista in
-   colonna, nel browser del telefono. Niente APK.
-4. Doppio tema identico ad A (scuro di default; chiaro «Lavender Diva 2026»):
-   `data-theme` su `<html>` E su `<body>`, gradienti token, mai bianco di fondo.
-5. Diva Bot con verdetti di lettura («sto guardando i numeri, non tocco nulla»).
+1. **Accesso**: sul PC si entra solo con l'account Google; chi non è entrato
+   vede solo la carta di accesso. Sul telefono niente login Google: si usa il
+   codice di abbinamento, nascosto finché non premi «Mostra codice» e da
+   trattare come una chiave.
+2. **Regole del database**: pubblicate nella console Firebase. I dati di un
+   account li legge e scrive solo quell'account Google; il telefono scrive
+   solo i propri check-in e le proprie sedute e legge solo la scheda del suo
+   codice; tutto il resto è negato. Progetto condiviso con la vecchia app A:
+   prima di cambiare le regole, salvare quelle attuali e provare nel
+   simulatore (vedi `docs/regole-firestore-fase1.md`).
+3. **Sincronizzazione**: il PC pubblica scheda e numeri sul telefono e dice
+   data e ora dell'ultima pubblicazione riuscita; il telefono dice
+   «Collegato al PC» con la stessa ora, oppure «Non ancora collegato».
+   Finché il PC non pubblica, il telefono mostra dati d'esempio etichettati
+   come tali e il Backup resta bloccato.
+4. **Cosa manca ancora**: invio delle schede ai clienti (serve un server),
+   notifiche sul telefono, passi automatici da orologio, gestione
+   multi-cliente. L'app per ora è per una sola atleta.
 
-Le letture sono **una tantum** all'avvio e al pulsante «Ricarica»: nessun
-ascoltatore sui dati. Dove un dato non c'è, la card dice «non registrato»:
-nessun numero di riempimento.
+Dove un dato non c'è, le schermate lo dicono: nessun numero di riempimento.
 
 ## Prova locale (senza pubblicare niente)
 
@@ -36,14 +43,12 @@ Aprire `http://127.0.0.1:8769/desktop/` (PC) e
 `localhost`, che Firebase autorizza per lo sviluppo: il login Google si prova
 davvero, senza toccare la console.
 
-## Pubblicazione (quando vuoi)
+## Pubblicazione
 
-1. Crea su GitHub la repository **vuota** `Coaching-App-B` (pubblica, senza
-   README iniziale).
-2. Lancia `PRIMO-PUSH.bat` (ti viene consegnato accanto a questa cartella):
-   fa git init, primo commit, collega il telecomando e porta `main` su GitHub.
-3. Impostazioni → Pages → sorgente: branch `main`, cartella radice (root).
-4. Apri `https://<tuo-sito-github-io>/Coaching-App-B/desktop/` e `.../mobile/`.
+Il sito è pubblicato con GitHub Pages dal ramo `main` di questa repository
+(cartella radice). Le modifiche si preparano su un ramo separato e entrano
+nell'app solo dopo il merge approvato da Alice; GitHub Pages aggiorna il sito
+in qualche minuto.
 
 ## Cosa legge B (percorsi esatti, con il riferimento nel codice di A)
 
@@ -92,30 +97,19 @@ A ha spostato i dati fuori dal documento radice, e B segue A:
 
 Il documento radice porta lo stato dentro il campo `state` (commento a
 r.6080); per prudenza B accetta anche il formato piatto dei documenti più
-vecchi. Le regole Firestore di A (solo proprietario, sottoalbero
-`barbellDivaAccounts/{uid}/**`) restano quelle: B non le tocca.
+vecchi. Le regole Firestore sono quelle pubblicate il 16 dicembre 2026 (vedi sopra
+e `docs/regole-firestore-fase1.md`): solo proprietario Google per i dati
+dell'account, telefono limitato ai propri documenti.
 
-## Sessione di login (verifica e limite)
+## Sessione di login
 
-- A inizializza l'app Firebase con il nome **predefinito** (r.5114) e usa la
-  persistenza LOCAL (r.5128).
-- L'SDK salva la sessione con una chiave che include l'apiKey e il **nome
-  dell'app** (il noto formato `firebase:authUser:<apiKey>:<nomeApp>`; per A lo
-  slot è `[DEFAULT]`).
-- B si registra con `initializeApp(config, "B")`: chiave attesa
-  `firebase:authUser:<apiKey>:B`, quindi sessione separata da quella di A.
-- **Limite onesto**: la separazione della sessione va confermata al primo
-  accesso vero (qui non è provabile). Come la controlli: DevTools →
-  Application → IndexedDB → `firebaseLocalStorageDb` → store
-  `firebaseLocalStorage`: devono esistere DUE chiavi distinte (quella di A con
-  `[DEFAULT]`, quella di B con `B`), e uscendo da B la sessione di A in un'altra
-  scheda deve restare. Il test 05 piantona il nome «B» nel codice.
-
-## Account di prova (per le fasi con scritture)
-
-Quando B inizierà a scrivere (fase 1+): account Google di prova, usato SOLO in
-un **profilo Chrome separato** (mai nel profilo di tutti i giorni), su origine
-di prova. In fase 0 non serve: nessuna scrittura esiste.
+- A e B condividono il progetto Firebase, ma B si registra con nome app «B»:
+  la sessione è separata da quella di A.
+- Sul PC la sessione Google resta sul dispositivo finché non esci; una
+  sessione anonima (quella del telefono) non apre la Dashboard PC.
+- Il codice di abbinamento del telefono resta salvato sul PC; non va
+  condiviso, perché chi lo conosce può leggere la scheda pubblicata per quel
+  telefono.
 
 ## Versione a sorgente unico
 
@@ -145,7 +139,7 @@ di privacy (seme di dati, email, chiavi, percorsi Windows).
 | Sessione Auth separata | DevTools → Application → IndexedDB (vedi sopra) |
 | Service worker | DevTools → Application → Service Workers sulla pagina di B: B non ne registra nessuno; se comparisse quello di A, segnalalo (non deve) |
 
-## Fuori dal perimetro di fase 0
+## Fuori dal perimetro, per ora
 
-Scritture, quiz e check-in nuovi, promemoria/notifiche, allenamento live,
-pagina Alimentazione, migrazioni di dati, APK, service worker, IndexedDB.
+Invio schede ai clienti e gestione multi-cliente, notifiche, passi
+automatici da orologio/sensori, APK, service worker.

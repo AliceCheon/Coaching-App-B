@@ -1273,6 +1273,11 @@ body[data-theme="light"] .rc-fase{text-shadow:0 0 1px rgba(36,18,56,.5)}
 .voce-pag{display:none}
 .voce-pag.on{display:block}
 </style>
+<style id="fase3-diva-spazio">
+/* Fase 3: Diva Bot sta in basso a destra; le pagine lasciano spazio in fondo
+   cosi’ non copre testo e pulsanti dell’ultima card. */
+.voce-pag{padding-bottom:150px}
+</style>
 <style id="rif25-6">
 /* --- 4) sfondo di tutta l'app: gradiente firma rosa -> viola --- */
 .guscio{background:transparent}
@@ -1787,7 +1792,7 @@ document.addEventListener('DOMContentLoaded',function(){
         <button class="voce" data-vista="database-esercizi" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">📚</span><span class="tx">Database esercizi</span></button>
         <button class="voce" data-vista="scheletri" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">🦴</span><span class="tx">Scheletri</span></button>
         <button class="voce" data-vista="progressioni" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">⚗️</span><span class="tx">Progressioni</span></button>
-        <button class="voce" data-vista="programma-1" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">🗂️</span><span class="tx">Programma attivo · in corso<em id="nomeProgrammaAttivo">lettura in corso…</em></span></button>
+        <button class="voce" data-vista="programma-1" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">🗂️</span><span class="tx">Programma attivo · in corso<em id="nomeProgrammaAttivo">in attesa dei dati…</em></span></button>
         <button class="voce" data-vista="riepilogo-volume" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">📊</span><span class="tx">Riepilogo volume</span></button>
         <button class="voce" data-vista="specializzazione" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">🎯</span><span class="tx">Specializzazione</span></button>
         <button class="voce" data-vista="curve-forza" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">📈</span><span class="tx">Curve di forza</span></button>
@@ -2048,7 +2053,7 @@ document.addEventListener('DOMContentLoaded',function(){
               <header><h4>Stress allenamento</h4>
                 <p>serie equivalenti a settimana per articolazione · la tacca è la soglia di partenza</p></header>
               <div class="ck-st-cla" data-stress-righe></div>
-              <p class="ck-st-nota" data-stress-nota>Calcolo in corso…</p>
+              <p class="ck-st-nota" data-stress-nota>In attesa dei dati della scheda…</p>
             </article>
           </aside>
         </div>
@@ -4824,38 +4829,38 @@ body[data-theme="light"] .mv-somma-parziale{color:color-mix(in srgb, var(--giall
 <div id="pr-toast" role="status" aria-live="polite"><span id="pr-toast-t"></span></div>
 </div></div></section><section class="voce-pag" id="pag-impostazioni">
   <div class="pg-top"><div><h2 class="pg-tit">Impostazioni</h2>
-    <p class="pg-sub">Quello che questa app sa di sé: dove salva, cosa manca, e come si vede. Niente promesse: solo lo stato reale.</p></div></div>
+    <p class="pg-sub">Connessione, telefono, aspetto e versione, in parole semplici.</p></div></div>
   <div class="st-grid">
     <div class="st-card"><h3>Sincronizzazione</h3>
-      <p><span class="st-badge on" id="st-sync-badge">● cloud · zona B</span></p>
-      <div class="st-row"><span>Firebase</span><b id="st-sync-firebase">non collegato</b></div>
+      <p><span class="st-badge on" id="st-sync-badge">● online · account Google</span></p>
+      <div class="st-row"><span>Database online</span><b id="st-sync-firebase">non collegato</b></div>
       <div class="st-row"><span>Accesso</span><b>ricordato qui finché non esci</b></div>
       <div class="st-row"><span>Rete</span><b id="st-sync-net">—</b></div>
-      <div class="st-row"><span>Modifiche in coda</span><b id="st-sync-queue">0</b></div>
+      <div class="st-row"><span>Vecchie modifiche locali</span><b id="st-sync-queue">0</b></div>
       <p class="st-nota" id="st-coda-nota" role="status">Sto controllando la coda locale…</p>
-      <p>I dati stanno nel tuo account (zona B di Firestore): si leggono e si salvano da qui, e li ritrovi sullo stesso account anche da un altro PC. La sessione resta su questo dispositivo finché non esci.</p>
+      <p>I tuoi dati stanno nel tuo account: li ritrovi anche da un altro PC, entrando con Google. Su questo dispositivo resti collegata finché non esci.</p>
       <div class="st-act"><button class="prim" id="st-verifica" type="button">Verifica connessione</button>
         <button id="st-esporta" type="button">Esporta modifiche</button></div>
       <p class="st-nota" id="st-esporta-nota" role="status" hidden></p>
     </div>
     <div class="st-card"><h3>Dati dal telefono</h3>
-      <p><b>Cosa arriva dal telefono, oggi:</b> il check-in (i cinque segnali e le ore di sonno), il questionario settimanale, il &laquo;dopo mangiato&raquo;, il peso e le circonferenze. I passi no (nessun sensore collegato); le pliche non ancora.</p>
-      <p>Per leggerli, incolla qui il codice che leggi sul telefono, in Altro › Dati sul PC: i primi 8 caratteri dello uid anonimo. Il PC legge <b>solo con il tuo account</b>: se la sessione è anonima o assente non parte nessuna lettura, e la zona B resta quella che è.</p>
+      <p><b>Cosa arriva dal telefono:</b> check-in e ore di sonno, questionario settimanale, peso, circonferenze e pliche. I passi automatici dall'orologio non ancora.</p>
+      <p>Per collegarli, incolla qui il codice che trovi sul telefono in Altro › Dati sul PC. Trattalo come una chiave: non condividerlo. Il PC legge i dati del telefono <b>solo con il tuo account Google</b>.</p>
       <div class="st-row"><span>Account che legge</span><b id="st-telefono-account" data-esito="attesa">aspetto la sessione</b></div>
       <div class="st-row"><span>Codice del telefono</span><b id="st-telefono-codice">non incollato</b></div>
       <input id="st-telefono-campo" type="text" autocomplete="off" spellcheck="false" placeholder="es. ab12cd34" aria-label="Codice del telefono" style="width:100%;box-sizing:border-box;margin:8px 0;padding:9px 11px;border-radius:10px;border:1px solid var(--linea);background:var(--surface2);color:var(--testo);font-family:'JetBrains Mono',monospace;font-size:12px">
       <div class="st-act"><button class="prim" id="st-telefono-salva" type="button">Salva il codice e leggi</button></div>
       <p class="st-nota" id="st-telefono-nota" role="status">Aspetto la sessione: non leggo niente finché il PC non sa con quale account è collegato.</p>
       <div class="st-act"><button id="st-telefono-esci" type="button" hidden>Esci e rientra con Google</button></div>
-      <p style="margin-top:12px"><b>La settimana sul telefono.</b> Il PC pubblica la scheda che sta facendo e la settimana in corso, con serie, ripetizioni e chili. Il telefono la legge in Live e la mostra accanto a quello che segni. Si scrive <b>solo</b> in <code>prescrizioniTelefono</code>: la zona B resta in sola lettura.</p>
+      <p style="margin-top:12px"><b>La scheda sul telefono.</b> Il PC invia al telefono la scheda e la settimana in corso, con serie, ripetizioni e chili. Di solito lo fa da solo; qui sotto puoi inviarla subito.</p>
       <div class="st-act"><button class="prim" id="st-prescrivi" type="button" disabled>Pubblica sul telefono</button></div>
       <p class="st-nota" id="st-prescrivi-nota" role="status">Aspetto la scheda del programma…</p>
       <p class="st-nota" id="st-prescrivi-esito" role="status" hidden></p>
       <p class="st-nota" id="st-prescrivi-auto" role="status" data-esito="attesa">Aggiorno il telefono da solo: aspetto la sessione.</p>
-      <p>Il codice resta su questo PC (localStorage): nessuna scrittura sul cloud, il PC continua a leggere soltanto. Se la sessione su questo PC è anonima la card lo dice e non legge: il tasto qui sopra esce, e al rientro con Google la lettura riparte.</p>
+      <p>Il codice resta salvato su questo PC. Se non sei entrata con Google, questa card te lo dice e non legge niente.</p>
     </div>
     <div class="st-card"><h3>Storico da Barbell Diva A</h3>
-      <p>Gli allenamenti che hai già fatto in Barbell Diva A, portati qui come <b>sedute</b>. Il file si legge in questa pagina: non va su internet, e niente si scrive finché non premi il tasto. Si tocca solo la raccolta delle sedute: programmi, schede, check-in e prescrizioni restano come sono.</p>
+      <p>Importa gli allenamenti già fatti nella vecchia app A, da un file di backup. Prima vedi un'anteprima: niente viene salvato finché non premi Importa.</p>
       <div class="st-row"><span>Account che scrive</span><b id="st-a-account" data-esito="attesa">aspetto la sessione</b></div>
       <input id="st-a-file" type="file" accept="application/json,.json" aria-label="File di backup di Barbell Diva A" style="width:100%;box-sizing:border-box;margin:8px 0;padding:9px 11px;border-radius:10px;border:1px solid var(--linea);background:var(--surface2);color:var(--testo);font-size:12px">
       <p class="st-nota" id="st-a-nota" role="status">Scegli il file di backup di A: prima di scrivere vedi la prova a vuoto.</p>
@@ -4870,8 +4875,8 @@ body[data-theme="light"] .mv-somma-parziale{color:color-mix(in srgb, var(--giall
         <button id="st-a-esporta" type="button">Esporta le sedute attuali di B</button></div>
       <p class="st-nota" id="st-a-contatore" role="status" hidden></p>
       <p class="st-nota" id="st-a-nota-import" role="status" hidden></p>
-      <div class="st-act"><button id="st-a-annulla" type="button">Annulla import (toglie solo le sedute a-…)</button></div>
-      <p>Un doppione interno si riconosce da data e scheda e dagli stessi esercizi: resta la prima copia. Le sedute importate hanno l'id che comincia per <code>a-</code>: così si riconoscono, e «Annulla import» tocca solo quelle.</p>
+      <div class="st-act"><button id="st-a-annulla" type="button">Annulla import</button></div>
+      <p>I doppioni vengono scartati da soli. Se cambi idea, «Annulla import» toglie solo le sedute importate da qui.</p>
     </div>
     <div class="st-card"><h3>Aspetto</h3>
       <p>Scegli come ti fa stare meglio. La lampadina in alto fa la stessa cosa.</p>
@@ -4887,12 +4892,12 @@ body[data-theme="light"] .mv-somma-parziale{color:color-mix(in srgb, var(--giall
       <p class="st-nota" id="st-azzera-nota" role="status" hidden></p>
       <div class="st-act"><button id="st-azzera" type="button">Azzera modifiche locali</button></div>
     </div>
-    <div class="st-card"><h3>Cosa non funziona, e perché</h3>
-      <p>Quello che questa pagina non fa ancora, e il motivo vero.</p>
-      <div class="st-row"><span>Salvataggio su cloud</span><b>presente · zona B</b></div>
-      <div class="st-row"><span>Invio al cliente</span><b>manca il server</b></div>
-      <div class="st-row"><span>Login / account</span><b>Google · la sessione resta</b></div>
-      <p>L'invio al cliente resta fuori: non c'è un server che spedisce niente, e non è una cosa che questa pagina possa fare da sola.</p>
+    <div class="st-card"><h3>Cosa manca ancora</h3>
+      <p>Funzioni non ancora presenti, dette chiaramente.</p>
+      <div class="st-row"><span>Invio schede ai clienti</span><b>non ancora</b></div>
+      <div class="st-row"><span>Notifiche sul telefono</span><b>non ancora</b></div>
+      <div class="st-row"><span>Passi automatici da orologio</span><b>non ancora</b></div>
+      <p>Per ora l'app è per te: schede dal PC, registrazione dal telefono, dati nel tuo account.</p>
     </div>
   </div>
 </section>
