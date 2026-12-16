@@ -287,3 +287,16 @@ rende splash e icona adattiva testuali/vettoriali senza PNG binari e punta il
 foreground a `@drawable/ic_launcher_foreground`. Il push sul ramo
 `pallino/app-android-apk` fa ripartire il robot; APK e verifica cover screen
 restano da confermare solo con run verde e artifact presente.
+
+## Aggiornamento dentro l'app
+
+L'app Android controlla `versione-android.json` sul ramo APK. Se la build
+pubblicata è diversa da quella installata, mostra un avviso con pulsante
+"Scarica e installa aggiornamento": nessun download silenzioso, Android
+chiede conferma e permesso di installazione se necessario.
+
+Per pubblicare un aggiornamento: compila con il robot, crea una GitHub
+Release pubblica e carica `app-debug.apk` come asset con quel nome esatto,
+poi aggiorna `build` in `versione-android.json` alla build della nuova APK.
+Il link usato è `releases/latest/download/app-debug.apk`; gli artifact
+Actions non bastano perché richiedono login GitHub.

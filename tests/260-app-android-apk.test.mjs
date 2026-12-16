@@ -5,6 +5,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { dettagliDaHealthConnect, importaHealthConnect, pluginHealthConnect } from "../mobile/health-connect.js";
+import { aggiornamentoDisponibile } from "../mobile/aggiornamento.js";
 
 const radice = join(dirname(fileURLToPath(import.meta.url)), "..");
 const leggi = (p) => readFileSync(join(radice, p), "utf8");
@@ -69,4 +70,12 @@ test("260.6 avvio APK va al file mobile/index.html, non alla cartella", () => {
   assert.match(script, /url=\.\/mobile\/index\.html/);
   assert.match(script, /location\.replace\("\.\/mobile\/index\.html"\)/);
   assert.doesNotMatch(script, /url=\.\/mobile\/"|location\.replace\("\.\/mobile\/"\)/);
+});
+
+test("260.7 aggiornamento in-app solo se build diversa e link APK presente", () => {
+  assert.equal(aggiornamentoDisponibile("b1", { build: "b2", apkUrl: "https://example.invalid/app.apk" }), true);
+  assert.equal(aggiornamentoDisponibile("b1", { build: "b1", apkUrl: "x" }), false);
+  assert.equal(aggiornamentoDisponibile("b1", { build: "b2" }), false);
+  const v = JSON.parse(leggi("versione-android.json"));
+  assert.match(v.apkUrl, /releases\/latest\/download\/app-debug\.apk$/);
 });
