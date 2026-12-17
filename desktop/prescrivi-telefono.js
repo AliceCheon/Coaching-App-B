@@ -15,17 +15,25 @@
  * numeri da comune/numeri-telefono.js (null + motivo quando il dato manca).
  */
 
-import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.08-progresso-header-20261218";
-import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.08-progresso-header-20261218";
-import { storicoCheckin, validaCodiceTelefono } from "../comune/checkin-telefono.js?v=b2.08-progresso-header-20261218";
-import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.08-progresso-header-20261218";
-import { monta as montaAuto } from "./pubblica-auto.js?v=b2.08-progresso-header-20261218";
+import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.09-pubblicazione-20261218";
+import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.09-pubblicazione-20261218";
+import { storicoCheckin, validaCodiceTelefono } from "../comune/checkin-telefono.js?v=b2.09-pubblicazione-20261218";
+import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.09-pubblicazione-20261218";
+import { monta as montaAuto } from "./pubblica-auto.js?v=b2.09-pubblicazione-20261218";
 /* Passo 79 — la diagnostica delle schede: legge i dati già in pagina e ricorda
  * (solo in memoria) ora e campi dell'ultima pubblicazione. Non scrive niente. */
-import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.08-progresso-header-20261218";
+import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.09-pubblicazione-20261218";
 
 const NOME_APP = "B";
 const TASTO_PRONTO = "Pubblica sul telefono";
+export const TIMEOUT_PUBBLICAZIONE = 15000;
+export function conTimeout(promessa, ms, motivo) {
+  let timer;
+  return Promise.race([
+    Promise.resolve(promessa),
+    new Promise((_, rifiuta) => { timer = setTimeout(() => rifiuta(new Error(motivo || "tempo scaduto")), ms || TIMEOUT_PUBBLICAZIONE); })
+  ]).finally(() => clearTimeout(timer));
+}
 
 export function appDiB(sdk) {
   const apps = (sdk && sdk.apps) || [];
@@ -80,11 +88,14 @@ async function checkinDalTelefono(sdk, app, codice) {
 export async function pubblicaSettimana(opz) {
   const o = opz || {};
   const codice = String(o.codice || "").trim();
-  const pronto = datiPronti(o.dati, codice, o.uid || app.auth?.().currentUser?.uid);
-  if (!pronto.ok) return { ok: false, motivo: pronto.motivo };
   const sdk = o.sdk;
   const app = appDiB(sdk);
   if (!app || typeof app.firestore !== "function") return { ok: false, motivo: "l'app del PC non è ancora accesa: ricarica la pagina" };
+  let uidCorrente = String(o.uid || "").trim();
+  try { if (!uidCorrente) uidCorrente = String(app.auth().currentUser?.uid || "").trim(); } catch (e) {}
+  if (!uidCorrente) return { ok: false, motivo: "account Google del PC non ancora pronto" };
+  const pronto = datiPronti(o.dati, codice, uidCorrente);
+  if (!pronto.ok) return { ok: false, motivo: pronto.motivo };
   let db = null;
   try {
     db = o.db || app.firestore();
@@ -104,8 +115,8 @@ export async function pubblicaSettimana(opz) {
     schede: d.schede,
     programma: d.programma || null,
     messaggioAtleta: d.messaggioAtleta || "",
-    uid: o.uid || ""
-  }) : { uid: String(o.uid || "").trim(), scheda: null, settimana: null, esercizi: [], schede: {}, programma: d.programma || null, messaggioAtleta: String(d.messaggioAtleta || "").trim().slice(0, 1000) };
+    uid: uidCorrente
+  }) : { uid: uidCorrente, scheda: null, settimana: null, esercizi: [], schede: {}, programma: d.programma || null, messaggioAtleta: String(d.messaggioAtleta || "").trim().slice(0, 1000) };
   /* Fase 2 — con merge:true i campi vecchi resterebbero nel documento:
    * una scheda tolta o ridotta continuerebbe a vedersi sul telefono.
    * I campi della scheda si riscrivono sempre, anche vuoti. */
@@ -120,7 +131,7 @@ export async function pubblicaSettimana(opz) {
   let storico = Array.isArray(o.storicoCheckin) ? o.storicoCheckin : [];
   let uidTelefono = null;
   if (!o.numeriPronti && !checkin && codice) {
-    const letto = await checkinDalTelefono(sdk, app, codice);
+    const letto = await conTimeout(checkinDalTelefono(sdk, app, codice), o.timeoutMs, "lettura check-in troppo lenta").catch(() => ({ checkin: null, storico: [], uidTelefono: null }));
     checkin = letto.checkin;
     uidTelefono = letto.uidTelefono;
     if (!storico.length) storico = letto.storico;
@@ -131,7 +142,7 @@ export async function pubblicaSettimana(opz) {
    * non viene più aggiornato e si cancella a mano dopo la verifica sul
    * telefono. Se lo uid non si risolve, ripiego temporaneo sul vecchio
    * documento, dichiarato: mai doppia pubblicazione. */
-  const uidGooglePc = String(o.uid || app.auth?.().currentUser?.uid || "").trim();
+  const uidGooglePc = uidCorrente;
   const destinazione = codice.length >= 20 ? codice : (uidTelefono || uidGooglePc || codice);
   const destinazioniGoogle = [...new Set([codice.length >= 20 ? codice : uidTelefono, uidGooglePc].filter((x) => x && x.length >= 20))];
   const migrazione = destinazione !== codice
@@ -188,7 +199,7 @@ export async function pubblicaSettimana(opz) {
         window.dispatchEvent(new CustomEvent("bd-numeri"));
       }
     } catch (_) { /* niente: la pubblicazione non dipende dalla Diva */ }
-    for (const dest of destinazioniGoogle) await db.collection(COLLEZIONE).doc(dest).set(doc, { merge: true });
+    for (const dest of destinazioniGoogle) await conTimeout(db.collection(COLLEZIONE).doc(dest).set(doc, { merge: true }), o.timeoutMs, "scrittura sul cloud troppo lenta");
     /* Migrazione riuscita: il PC ricorda il codice lungo, così le prossime
      * pubblicazioni vanno dirette lì senza risolvere di nuovo. */
     if (migrazione && migrazione.daVecchioCodice) {
@@ -282,7 +293,9 @@ export function monta(opz) {
     tasto.setAttribute("disabled", "");
     tasto.textContent = "Pubblico…";
     scriviEsito("Pubblico sul telefono…", "attesa");
-    const esito = await pubblicaSettimana({
+    let esito;
+    try {
+      esito = await conTimeout(pubblicaSettimana({
       sdk: o.sdk || win.firebase,
       codice: codice(),
       dati: d,
@@ -295,7 +308,11 @@ export function monta(opz) {
       ciclo: o.ciclo,
       macro: o.macro,
       alimentazione: o.alimentazione
-    });
+      }), o.timeoutMs, "pubblicazione troppo lenta");
+    } catch (e) {
+      esito = { ok: false, motivo: testoErrore(e) };
+    }
+    try {
     if (esito.ok) {
       const r = riepilogoNumeri(esito.numeri);
       const testata = pronto.senzaScheda
@@ -306,7 +323,7 @@ export function monta(opz) {
       let riletto = "";
       try {
         const db2 = o.db || (o.sdk || win.firebase).app("B").firestore();
-        const snap = await db2.collection(COLLEZIONE).doc(esito.migrazione && esito.migrazione.codiceLungo ? esito.migrazione.codiceLungo : (codice().length >= 20 ? codice() : (o.uid || (o.sdk || win.firebase)?.app?.("B")?.auth?.().currentUser?.uid || codice()))).get();
+        const snap = await conTimeout(db2.collection(COLLEZIONE).doc(esito.migrazione && esito.migrazione.codiceLungo ? esito.migrazione.codiceLungo : (codice().length >= 20 ? codice() : (o.uid || (o.sdk || win.firebase)?.app?.("B")?.auth?.().currentUser?.uid || codice()))).get(), o.timeoutMs, "rilettura cloud troppo lenta");
         const datiCloud = snap && snap.data ? snap.data() : null;
         if (datiCloud) {
           const chiavi = Object.keys(datiCloud).filter((k) => k !== "aggiornato").sort();
@@ -349,8 +366,11 @@ export function monta(opz) {
       scriviEsito("Non pubblicata: " + esito.motivo, "errore");
       tasto.textContent = TASTO_PRONTO;
     }
-    aggiorna();
-    if (pubblicato) tasto.textContent = "Ripubblica ora";
+    } finally {
+      aggiorna();
+      tasto.removeAttribute("disabled");
+      if (pubblicato) tasto.textContent = "Ripubblica ora";
+    }
   });
 
   /* La pagina Programma aggiorna BD_SETTIMANA a ogni lettura: la card si

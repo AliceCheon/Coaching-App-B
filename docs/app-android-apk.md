@@ -411,7 +411,7 @@ le impostazioni si salvano ma i promemoria non suonano, e la schermata
 lo dichiara. Il tocco sulla notifica apre la sezione giusta sia ad app
 chiusa sia ad app già aperta.
 
-Build `b2.08-progresso-header-20261218`, versionCode 205, versionName
+Build `b2.09-pubblicazione-20261218`, versionCode 205, versionName
 2.05: installare sopra la 2.04 firmata stabile, login Google e dati
 restano, cache WebView svuotata al cambio versione. Il workflow
 esistente compila già sui rami `pallino/**` quando cambiano
@@ -422,3 +422,9 @@ cambiano solo le query di cache-busting di `app-v31.js` e
 `prescrivi-telefono.js`; in `desktop/app-v31.js` solo il passaggio di
 `messaggioAtleta` in `BD_SETTIMANA`. Non rimuovere `messaggioAtleta`
 da pubblicazione/impronta: senza, il popup torna muto.
+
+## v2.09 pubblicazione non bloccata (nota per Sparki)
+- Il tasto manuale non resta più «Pubblico…»: uid Google corrente letto prima, timeout 15s su lettura/scrittura/rilettura, pulsante sempre riabilitato.
+- L'ascolto auth PC non scade dopo 20 secondi se Firebase B parte tardi.
+- Consigliata dopo import A: A/B/C fatte nel periodo attivo => D, come progresso.
+- Grafica PC non toccata.

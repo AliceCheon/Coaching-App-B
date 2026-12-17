@@ -71,7 +71,11 @@ export function scegliScheda(schede, sedute, opzioni) {
       const suo = testo(c.programId || c.programmaId || c.phaseId);
       const quando = giorno(s);
       if (!quando || quando > oggi || !completata(s)) return false;
-      if (programmaId && suo && suo !== programmaId) return false;
+      const dentroPeriodo = Boolean(inizio && quando >= inizio && quando < fine);
+      const importataDaA = testo(c.source) === "A-import" || /^a-/.test(testo(s && s.id) || testo(c.id));
+      const fase = testo(c.phase || c.fase).toLowerCase();
+      const stessaFase = Boolean(fase && (fase === testo(o.fase || o.programmaFase).toLowerCase() || fase === testo(o.nome || o.programmaNome).toLowerCase()));
+      if (programmaId && suo && suo !== programmaId && !(dentroPeriodo && (importataDaA || stessaFase))) return false;
       if (inizio && (quando < inizio || quando >= fine)) return false;
       return Boolean(suo || inizio);
     })
