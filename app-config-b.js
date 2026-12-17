@@ -10,7 +10,7 @@ window.BD_B = {
   build: "b2.03-google-migrazione-20261217",
   versionCodeAndroid: 203,
   nomeAppAuth: "B",
-  googleWebClientId: "", // da Firebase Console > Authentication > Google > Web client ID
+  googleWebClientId: "411536425865-77roh93f79srmsi56u3d2s2dtj08furo.apps.googleusercontent.com", // pubblico OAuth Web, Firebase Console > Authentication > Google
   prefissoChiavi: "bd-b.v1.",
   // Nome IndexedDB riservato a B: NON viene aperto in fase 0 (nessuna scrittura).
   // Mai usare il nome dell'app A ("barbell-diva-workout-rescue").
