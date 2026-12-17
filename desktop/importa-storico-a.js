@@ -87,6 +87,7 @@ export function monta(opz) {
       }
       const Evento = win.CustomEvent || win.Event;
       if (Evento) win.dispatchEvent(new Evento("bd-sedute"));
+      if (typeof win.BD_RICARICA === "function") win.BD_RICARICA("import storico A");
     } catch (e) { /* l'import è riuscito: la prossima apertura riallinea */ }
   }
 
