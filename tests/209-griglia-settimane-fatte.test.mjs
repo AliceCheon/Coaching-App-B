@@ -116,15 +116,16 @@ test("209.5 dopo una seduta salvata la settimana in corso entra subito; se falli
   assert.deepEqual(T.DATI.progresso.filter((r) => r.codice === "A")[0].settimaneFatte, [1, 2, 3, 4]);
 });
 
-test("209.6 senza settimaneFatte torna il conteggio di prima e la riga d'avviso esiste", () => {
+test("209.6 senza settimaneFatte niente conteggi d'esempio e la riga d'avviso esiste", () => {
   const dom = pagina();
   const T = dom.window.BD_TELEFONO;
   T.applicaNumeri({ allenamento: { scheda: "C", settimana: 2, settimane: 8 } });
   assert.equal(T.DATI.grigliaAvviso, true);
-  /* Vecchio comportamento: «i <= numero di sedute», più il bordo sulla sola
-   * settimana in corso della scheda attiva. */
+  /* Numeri veri senza settimane fatte: nessuna cella inventata dai conteggi
+   * d'esempio; resta acceso solo il rosa della scheda da fare oggi. */
   const d = T.DATI.progresso.filter((r) => r.codice === "D")[0];
-  assert.equal(T.cellaGriglia(1, d, "C", 2), "d");
+  assert.equal(d.settimaneFatte.length, 0);
+  assert.equal(T.cellaGriglia(1, d, "C", 2), "");
   assert.equal(T.cellaGriglia(2, d, "C", 2), "");
   const c = T.DATI.progresso.filter((r) => r.codice === "C")[0];
   assert.match(T.cellaGriglia(2, c, "C", 2), /n/, "la settimana 2 porta il bordo: è quella in corso");
@@ -143,5 +144,22 @@ test("209.7 con settimaneFatte l'avviso si spegne", () => {
   assert.equal(T.DATI.grigliaAvviso, false);
   assert.equal(T.DATI.progresso.filter((r) => r.codice === "A")[0].settimaneFatte.join(","), "1");
   const b = T.DATI.progresso.filter((r) => r.codice === "B")[0];
-  assert.equal(b.settimaneFatte, null, "la scheda senza voci non eredita la storia di un'altra");
+  assert.equal(b.settimaneFatte.length, 0, "la scheda senza voci non eredita la storia di un'altra");
+});
+
+test("209.8 fatta viola, oggi rosa, future spente, con legenda", () => {
+  const dom = pagina();
+  const T = dom.window.BD_TELEFONO;
+  T.applicaNumeri(numeriCon({ A: [1] }, 1));
+  const a = T.DATI.progresso.filter((r) => r.codice === "A")[0];
+  const b = T.DATI.progresso.filter((r) => r.codice === "B")[0];
+  assert.equal(T.cellaGriglia(1, a, "B", 1), "d", "A S1 fatta resta viola");
+  assert.equal(T.cellaGriglia(1, b, "B", 1), "n", "B S1 da fare oggi è rosa acceso");
+  assert.equal(T.cellaGriglia(2, b, "B", 1), "", "le future restano spente");
+  T.vai("workout", false);
+  const legenda = dom.window.document.querySelector(".pg-legenda");
+  assert.ok(legenda, "la legenda del progresso esiste");
+  assert.match(legenda.textContent, /Fatta/);
+  assert.match(legenda.textContent, /Da fare oggi/);
+  assert.match(legenda.textContent, /Ancora da fare/);
 });

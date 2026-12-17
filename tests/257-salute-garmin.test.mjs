@@ -55,7 +55,7 @@ test("257.4 niente più mockup nella card, stato onesto in pagina", () => {
   assert.equal(tel.includes("nella copia del mockup resta qui"), false);
   assert.equal(tel.includes("7 / 8 voci attive"), false);
   assert.match(tel, /Salute e Garmin/);
-  assert.match(tel, /non può leggere Health Connect da sola/);
+  assert.match(tel, /Importa da Health Connect/);
   assert.match(tel, /data-dettagli="salute"/);
   assert.match(tel, /data-dettagli-stato="salute"/);
 });

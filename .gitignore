@@ -16,3 +16,13 @@ nul
 
 # cartelle di lavoro degli agenti: mai nel repository (29/11/2026)
 workspace/
+
+# Android/Capacitor: build e segreti mai nel repo
+www-android/
+android/local.properties
+android/app/build/
+android/build/
+android/.gradle/
+*.keystore
+*.jks
+key.properties

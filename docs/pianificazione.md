@@ -31,4 +31,4 @@ Grafica PC generale intatta. Toccati: `comune/pianificazione-settimana.js`
 (prossima + settimane), `comune/vista-pianificazione.js` (nome programma,
 prossima, settimane, stato vuoto), `desktop/app-v31.js` (passa il nome),
 placeholder in `desktop/index.html`, CSS `.pz-*` aggiuntivo.
-Build `b1.94-pianificazione-20261216`.
+Build `b1.95-app-android-20261216`.

@@ -273,9 +273,16 @@ function classeCella(i, l, attiva, settimana) {
   /* La settimana in corso è una sola, ed è quella della scheda attiva. */
   const inCorso = l.codice === attiva && i === settimana;
   if (!fatte) return ((i <= l.fatte ? "d " : "") + (inCorso ? "n" : "")).trim();
+  /* Fatta = viola, anche se è la settimana in corso: il rosa acceso resta
+   * solo per la scheda da fare oggi e non ancora registrata. */
+  if (fatte.indexOf(i) >= 0) return "d";
   if (inCorso) return "n";
-  return fatte.indexOf(i) >= 0 ? "d" : "";
+  return "";
 }
+const legendaProgresso = () => '<div class="pg-legenda" aria-label="Legenda progresso">' +
+  '<span><i class="fatta"></i>Fatta</span>' +
+  '<span><i class="oggi"></i>Da fare oggi</span>' +
+  '<span><i class="future"></i>Ancora da fare</span></div>';
 const pgRow = (l) => `<b>${l.codice}</b>${[1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<i class="${classeCella(i, l, DATI.allenamento.scheda, DATI.allenamento.settimana).trim()}" data-settimana="${i}">S${i}</i>`).join("")}<span>${l.ultima}</span>`;
 
 /* Passo 78 — i tasti delle schede. Si accendono solo per le schede che il PC
@@ -300,11 +307,15 @@ function tastiSchede() {
     const cE = presenti.indexOf(c) >= 0;
     /* Passo 79e — rosa **solo** la scheda che stai facendo; quella consigliata
      * porta solo la stellina, altrimenti sembra «bloccata» sulla A. */
-    const classi = [c === ora ? "on sel" : "", cE ? "" : "off"].filter(Boolean).join(" ");
+    const riga = DATI.progresso.filter((r) => r.codice === c)[0];
+    const fatta = !!(riga && Array.isArray(riga.settimaneFatte) &&
+      riga.settimaneFatte.indexOf(DATI.allenamento.settimana) >= 0);
+    const oggi = c === consigliata && !fatta;
+    const classi = [c === ora ? "on sel" : "", fatta ? "fatta" : "", oggi ? "oggi" : "", cE ? "" : "off"].filter(Boolean).join(" ");
     return '<div class="' + classi + '" data-scheda-tasto="' + c + '" data-abilitato="' + (cE ? "1" : "0") + '"' +
       (cE ? "" : ' aria-disabled="true" style="opacity:.35"') +
-      (c === ora ? ' data-scelta-ora="1"' : "") + '>Scheda ' + c +
-      (c === consigliata ? ' <small style="font-size:9px">★</small>' : "") + '<i></i></div>';
+      (c === ora ? ' data-scelta-ora="1"' : "") + '>' + (fatta ? "✓ " : oggi ? "● " : "") + 'Scheda ' + c +
+      (oggi ? ' <small style="font-size:10px">oggi</small>' : "") + '<i></i></div>';
   }).join("");
 }
 
@@ -401,6 +412,7 @@ ${strip("idle", `Scheda ${al.scheda}, settimana ${al.settimana}: ti seguo io! �
 <div class="greet"><h1 style="font-size:24px">Workout</h1></div>
 <div class="card"><div class="hd" style="padding:0">Progresso</div><div style="display:flex;flex-direction:column;gap:5px">
  ${DATI.progresso.map((l) => `<div class="pg">${pgRow(l)}</div>`).join("")}</div>
+ ${legendaProgresso()}
  <div class="sub" style="color:var(--green)">✓ Sei già sulla scheda/settimana consigliata (Scheda ${al.scheda} · S${al.settimana})</div></div>
 <div class="chips" data-scelta data-scelta-schede>${tastiSchede()}</div>
 <div class="sub" data-scheda-avviso>${avvisoScelta()}</div>
@@ -457,7 +469,7 @@ ${strip("happy", "Quasi fatta! Salva e dimmi com'è andata.")}
    6 · «COM'È ANDATA?» — la finestra sopra la scheda (come nella tavola)
    ============================================================================ */
 const bgDone = () => `
-<div class="tabs"><div class="on">Schede</div><div data-vai="logbook">Logbook</div></div><div class="greet"><h1 style="font-size:24px">Workout</h1></div><div class="card"><div class="hd" style="padding:0">Progresso</div>${DATI.progresso.slice(0, 3).map((l) => `<div class="pg">${pgRow(Object.assign({}, l, { fatte: l.fatte + (l.codice === "C" ? 1 : 0) }))}</div>`).join("")}${DATI.grigliaAvviso ? '<div class="sub" data-griglia-avviso style="font-size:10px;color:#ffb454;margin-top:6px">griglia non aggiornata: ripubblica dal PC</div>' : ""}</div><div class="chips" data-scelta data-scelta-schede>${tastiSchede()}</div>`;
+<div class="tabs"><div class="on">Schede</div><div data-vai="logbook">Logbook</div></div><div class="greet"><h1 style="font-size:24px">Workout</h1></div><div class="card"><div class="hd" style="padding:0">Progresso</div>${DATI.progresso.map((l) => `<div class="pg">${pgRow(l)}</div>`).join("")}${legendaProgresso()}${DATI.grigliaAvviso ? '<div class="sub" data-griglia-avviso style="font-size:10px;color:#ffb454;margin-top:6px">griglia non aggiornata: ripubblica dal PC</div>' : ""}</div><div class="chips" data-scelta data-scelta-schede>${tastiSchede()}</div>`;
 
 const feedback = () => bgDone();
 const stratiFeedback = () => `<div class="mo"><div class="modal"><h3>Com'è andata?</h3><div class="sub" style="margin-top:-8px">Feedback facoltativo · puoi saltare.</div>
@@ -602,10 +614,10 @@ ${strip("happy", "Qui sistemi tutto: sync, backup e check-in.")}
  <div data-coda-lista></div>
  <button class="btn" data-salva="sincronizzazione">Sincronizza ora</button></div>
 <div class="card"><div class="ch"><h3>📲 Dati sul PC</h3><span class="pill">codice</span></div><div class="sub">Codice del telefono: <b data-codice-telefono style="word-break:break-all">••••••••••••••••</b></div><div class="sub" data-codice-nota>Il codice lungo è una chiave: resta nascosto finché non lo chiedi tu. Copialo solo per incollarlo nel PC, in Impostazioni › Dati dal telefono, e non condividerlo con nessuno.</div><button class="btn sec" type="button" data-mostra-codice>Mostra codice</button> <button class="btn sec" type="button" data-copia-codice>Copia codice</button></div>
-<div class="card"><div class="ch"><h3>⌚ Salute e Garmin</h3><span class="pill">a mano, per ora</span></div><div class="sub">Questa pagina web non può leggere Health Connect da sola: ci vuole un'app Android con i permessi. Col Garmin Venu 3S fai così: abbinalo in Garmin Connect, lascia che si sincronizzi, poi copia qui i numeri del giorno. Arrivano sul PC come check-in.</div>
+<div class="card"><div class="ch"><h3>⌚ Salute e Garmin</h3><span class="pill">web a mano · app automatica</span></div><div class="sub">Sul web copia qui i numeri del Garmin. Nell'app Android premi «Importa da Health Connect»: con il tuo permesso legge passi, sonno, battito a riposo e peso del giorno e li salva come check-in per il PC.</div>
  <div class="g2"><div class="fld"><label>Data</label><input type="date" id="saluteData" class="in" aria-label="Data dei dati salute"></div><div class="fld"><label>Passi</label><input type="text" inputmode="numeric" class="in" id="salutePassi" placeholder="es. 8500" aria-label="Passi del giorno da orologio"></div><div class="fld"><label>Ore di sonno</label><input type="text" inputmode="decimal" class="in" id="saluteSonnoOre" placeholder="es. 7,5" aria-label="Ore di sonno da orologio"></div><div class="fld"><label>Battito a riposo (bpm)</label><input type="text" inputmode="numeric" class="in" id="saluteBattito" placeholder="es. 58" aria-label="Battito a riposo da orologio"></div><div class="fld"><label>Peso (kg, facoltativo)</label><input type="text" inputmode="decimal" class="in" id="salutePeso" placeholder="es. 63,5" aria-label="Peso da salute"></div></div>
- <button class="btn" data-dettagli="salute">💗 Salva dati salute</button><div class="sub" data-dettagli-stato="salute" role="status"></div>
- <div class="sub">Collegamento automatico: passo separato, richiede un'app Android o le API Garmin approvate. Niente promesse finché non c'è.</div></div>
+ <button class="btn sec" type="button" data-health-connect>⌚ Importa da Health Connect</button> <button class="btn" data-dettagli="salute">💗 Salva dati salute a mano</button><div class="sub" data-dettagli-stato="salute" role="status"></div>
+ <div class="sub">Garmin Connect deve condividere i dati con Health Connect. Se manca un dato, resta vuoto: niente numeri inventati.</div></div>
 <div class="card" data-vai="mieidati"><div class="ch"><h3>🧍 I miei dati</h3><span class="pill pink">✎ Modifica</span></div><div class="sub" style="font-size:13px;color:var(--text)">${DATI.atleta.eta} anni<br>📏 ${DATI.atleta.altezza_cm} cm · ⚖ ${DATI.peso && DATI.peso.attuale != null ? DATI.peso.attuale + " kg" : "—"}</div></div>
 <div class="card" style="flex-direction:row;justify-content:space-between;align-items:center"><b style="font-size:14px">🔔 Notifiche</b><span class="pill">Non ancora attive</span></div>
 <div class="g2">
@@ -926,7 +938,9 @@ function applicaNumeri(n) {
   const haSf = !!sf && Object.keys(sf).length > 0;
   DATI.grigliaAvviso = !haSf;
   DATI.progresso.forEach((r) => {
-    r.settimaneFatte = haSf && Array.isArray(sf[r.codice]) ? sf[r.codice].slice() : null;
+    /* Numeri veri pubblicati: niente conteggi d'esempio. Se il PC non manda
+     * le settimane fatte, la griglia resta spenta e l'avviso lo dichiara. */
+    r.settimaneFatte = haSf && Array.isArray(sf[r.codice]) ? sf[r.codice].slice() : [];
   });
   if (n.allenamento && Array.isArray(n.allenamento.perScheda)) {
     n.allenamento.perScheda.forEach((x) => {
@@ -1648,6 +1662,14 @@ function tocco(e) {
 
   /* Passo 80 — sonno, questionario e limitazioni salvano davvero: il modulo
    * legge la schermata e chiama la scrittura di sync.js. Niente salvaFinto. */
+  const healthTasto = t.closest("[data-health-connect]");
+  if (healthTasto) {
+    const H = window.BD_HEALTH_CONNECT;
+    if (H && H.importaHealthConnect) H.importaHealthConnect();
+    else toast("Import automatico solo nell'app Android");
+    return;
+  }
+
   const dettagliTasto = t.closest("[data-dettagli]");
   if (dettagliTasto) {
     const M = window.BD_CHECKIN_DETTAGLI;

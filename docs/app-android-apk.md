@@ -1,0 +1,349 @@
+# Barbell Diva: vera app Android APK
+
+> Nota per Alice e Sparki. Questa proposta prepara la fondazione dell'app
+> Android installabile. **Non è una pubblicazione sullo store** e non va
+> unita alla app vera senza l'ok esplicito di Alice.
+
+## Scelta tecnica
+
+Percorso scelto: **Capacitor**, cioè un guscio Android vero che impacchetta la
+versione telefono esistente (`mobile/` + `comune/`), più un piccolo plugin
+nativo Kotlin per **Health Connect**.
+
+Perché:
+
+- riusa schermate, codice lungo, Firebase e sincronizzazione già verificati;
+- la pagina web da sola non può leggere Health Connect; una PWA/TWA resta
+  troppo limitata per questo obiettivo;
+- un'app Kotlin separata duplicherebbe interfaccia e sincronizzazione;
+- grafica PC, regole Firestore e vecchia app A non vengono toccate.
+
+Identità proposta: nome **Barbell Diva**, package id
+`it.barbelldiva.coaching`. Il package id va confermato prima di una release:
+cambiarlo dopo significa un'altra app per Android/Play.
+
+## Cosa è pronto in questa proposta
+
+- `capacitor.config.json` e progetto `android/` generato da Capacitor 9.2.
+- Script `npm run android:prepara`: crea `www-android/` solo con `mobile/`,
+  `comune/` e `app-config-b.js`; niente desktop/Study dentro l'APK.
+- Pulsante **Importa da Health Connect** nella card Salute e Garmin.
+  Sul web resta il fallback onesto: copia a mano. Nell'app Android il pulsante
+  chiama il plugin nativo.
+- Plugin `HealthConnectDivaPlugin.kt`: sola lettura di passi, sonno, battito a
+  riposo e peso. Scrive negli stessi dettagli check-in già usati dalla card
+  manuale, con fonte `Health Connect (Garmin)`. Nessuna seconda fonte confusa,
+  nessun numero inventato se Health Connect è vuoto.
+- Manifest con soli permessi Health Connect di lettura, schermata italiana che
+  spiega perché servono, alias richiesto da Android 14+.
+- Icona adattiva vettoriale viola/rosa con bilanciere e tema viola/nero.
+- Test web `tests/260-app-android-apk.test.mjs`.
+
+Sonno: il plugin somma le sessioni dalla mezzanotte precedente a mezzogiorno
+del giorno scelto, così la notte appena finita entra nel giorno del risveglio.
+Va verificato con dati Garmin reali: eventuali pisolini nella stessa finestra
+potrebbero essere sommati.
+
+## Schermo esterno Z Flip7: requisito centrale
+
+Requisito di Alice: sul cover screen l'app deve stare **a schermo intero,
+senza banda nera sotto e senza restare piccola**.
+
+Verifiche fatte:
+
+- Cover screen Z Flip7: circa **948×1048 px**, rapporto larghezza/altezza
+  **0,905**, quasi quadrato.
+- Prima, la media query “schermo largo” partiva da rapporto `1/1`: a 0,905
+  rischiava di non scattare e lasciare la colonna telefono larga al massimo
+  430 px, con bande laterali.
+- Ora scatta da `4/5`; nel blocco cover `4/5–6/5` il contenitore è
+  `width:100%; height:100%; max-width:none; margin:0; border-radius:0`,
+  senza padding esterno, con safe area per barre/notch/camera e barra di
+  navigazione ancorata in fondo.
+- Manifest: `resizeableActivity=true`, supporto cambi dimensione, **nessun**
+  `minAspectRatio`/`maxAspectRatio`, nessun blocco orientamento: sono le
+  cause classiche di letterbox/bande nere Android.
+- Screenshot locali Chromium a **474×524** e **316×349** (stesso rapporto del
+  cover): contenitore esattamente 474×524 e 316×349, barra inferiore con
+  fondo a 524/349, nessuno scroll orizzontale, nessuna banda nera sotto.
+  Telefono aperto 412×915 resta a tutto schermo.
+
+Limite onesto Samsung: il guscio web non può da solo obbligare Samsung a
+mostrare un'app non ottimizzata sul cover screen, né scegliere sempre il
+rapporto pieno. Su alcuni Flip bisogna abilitarla in
+**Impostazioni → Funzioni avanzate → Labs → App consentite sulla schermata di
+copertina** (nomi esatti possono variare col software), oppure con
+**Good Lock → MultiStar → I ♡ Galaxy Foldable** e launcher cover. Samsung
+avvisa che Labs/Good Lock non sono supporto ufficiale e le app possono
+comportarsi in modo inatteso. Se compare l'icona del rapporto schermo,
+scegliere il formato più pieno/quasi quadrato, non 16:9.
+
+Prova che deve fare Alice sul suo Z Flip7 dopo installazione:
+
+1. abilita Barbell Diva sul cover screen se Samsung la chiede;
+2. chiudi il telefono e aprila dallo schermo esterno;
+3. controlla che riempia tutta larghezza e altezza, barra Dashboard/Workout/
+   Alimentazione/Corpo/Altro in fondo, nessuna banda nera sotto;
+4. controlla che fotocamere/barre non coprano pulsanti importanti, scorri e
+   tocca Altro → Salute e Garmin;
+5. apri il telefono: deve continuare senza restare piccola o tagliata.
+
+## Build e installazione: cosa manca
+
+In questo ambiente di lavoro mancavano Java/Android SDK. JDK 21, SDK 37 e
+Gradle sono stati scaricati localmente per provare, ma il daemon Gradle non
+riesce a comunicare col client in questo ambiente (`Could not dispatch a
+message to the daemon`, riprovato anche con `--no-daemon`, heap ridotto e
+Gradle diretto): **l'APK non è stato compilato né verificato qui**.
+Non dichiararlo pronto finché una build debug non finisce e non gira sul
+telefono.
+
+### Robot GitHub Actions (via consigliata)
+
+`.github/workflows/android-apk.yml` compila l'APK debug sui server GitHub
+(Node 24, Java 21, SDK del runner) e lo carica come artifact scaricabile
+`barbell-diva-apk-debug`, senza segreti e senza store. Parte a mano da
+GitHub → Actions → "APK debug Barbell Diva" → Run workflow, oppure a ogni
+push sul ramo `pallino/app-android-apk` che tocca app Android/mobile.
+
+Pallino ha provato a pubblicare il workflow il 16 dicembre 2026 con
+approvazione di Alice, ma GitHub ha rifiutato la scrittura del file workflow
+(403, permesso workflow non concesso all'integrazione). Alice lo ha creato a
+mano correttamente sul ramo; la prima run è partita ma è fallita subito.
+Capacitor 9 richiede Node 24 o superiore, quindi nel workflow
+`node-version` deve essere `'24'`, non `'22'`. Inoltre
+`android/gradle/wrapper/gradle-wrapper.jar` è un file binario e non è
+arrivato nella repo con la pubblicazione testuale: la run #3 è fallita con
+`Unable to access jarfile .../gradle-wrapper.jar`. Per questo il workflow
+non usa `./gradlew`: installa Gradle 9.8.2 (versione dichiarata in
+`gradle-wrapper.properties`, compatibile col progetto) con
+`gradle/actions/setup-gradle@v6` e compila con `gradle`. Finché una run
+non è verde e l'artifact non è presente, l'APK non esiste ancora.
+
+Passo manuale per Alice (2 minuti, dal PC):
+1. Apri la repo su GitHub e scegli il ramo `pallino/app-android-apk`.
+2. Add file → Create new file, nome `.github/workflows/android-apk.yml`.
+3. Incolla il contenuto qui sotto, Commit changes sullo stesso ramo.
+4. Vai in Actions → "APK debug Barbell Diva" → Run workflow sul ramo.
+5. A run verde, scarica l'artifact `barbell-diva-apk-debug`.
+
+```yaml
+name: APK debug Barbell Diva
+
+# Compila l'APK debug sul robot GitHub e lo carica come artifact
+# scaricabile. Nessun segreto: firma debug di sviluppo, niente store.
+# Parte a mano (workflow_dispatch) o quando cambia il ramo APK.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - pallino/app-android-apk
+    paths:
+      - 'android/**'
+      - 'mobile/**'
+      - 'comune/**'
+      - 'scripts/prepara-android.mjs'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  apk-debug:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Codice
+        uses: actions/checkout@v4
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Gradle 9.8.2
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.8.2'
+
+      - name: Dipendenze web
+        run: npm ci --ignore-scripts
+
+      - name: Prepara www-android e sincronizza Capacitor
+        run: |
+          node scripts/prepara-android.mjs
+          npx cap sync android
+
+      - name: Licenze SDK Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Compila APK debug
+        working-directory: android
+        run: gradle --no-daemon assembleDebug
+
+      - name: Verifica APK
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -f "$APK"
+          ls -lh "$APK"
+          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$APK" | head -5 || \
+            find "$ANDROID_HOME/build-tools" -name aapt -exec {} dump badging "$APK" \; | head -5
+
+      - name: Carica APK scaricabile
+        uses: actions/upload-artifact@v4
+        with:
+          name: barbell-diva-apk-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+          if-no-files-found: error
+```
+
+Scaricare e installare: GitHub → Actions → run verde → Artifacts →
+`barbell-diva-apk-debug` → scarica lo zip, estrai `app-debug.apk`, copialo
+sullo Z Flip7, aprilo e consenti l'installazione da quella sorgente se
+Android la chiede. Poi verifica cover screen pieno senza banda nera,
+telefono aperto, codice lungo e Importa da Health Connect col Garmin.
+
+Su un PC con Android Studio:
+
+```bash
+npm install
+npm run android:sync
+npx cap open android
+```
+
+In Android Studio: lascia scaricare SDK/JDK richiesti, collega lo Z Flip7 con
+debug USB oppure usa Run sul dispositivo. Da terminale, con JDK e Android SDK
+configurati:
+
+```bash
+npm run android:debug
+```
+
+APK debug atteso:
+`android/app/build/outputs/apk/debug/app-debug.apk`.
+Installazione manuale: copia l'APK sul telefono, aprilo e consenti
+l'installazione da quella sorgente se Android la chiede. La debug è firmata
+con chiave di sviluppo: va bene per provare, non per distribuire.
+
+Release: serve una chiave di firma privata custodita fuori dal repository,
+con backup sicuro; mai committare keystore o password. Per Play serve AAB,
+account sviluppatore, privacy policy pubblica, Data Safety e dichiarazione
+Health Apps con giustificazione di ogni tipo di dato salute. Health Connect
+richiede permessi minimi e spiegazione coerente con la privacy policy.
+
+Nota snapshot GitHub: file binari generati (wrapper jar, PNG, asset copiati,
+`www-android/`, build) non vanno nella proposta testuale. Dopo clone:
+`npm install`, `npm run android:prepara`, `npx cap sync android`; se manca il
+wrapper, Android Studio/Gradle lo rigenera.
+
+## Garmin e Health Connect, domani
+
+1. Carica e accoppia il Venu 3S con Garmin Connect; indossalo la notte.
+2. In Garmin Connect cerca la condivisione con Health Connect e attivala se
+   proposta; sincronizza.
+3. Apri Barbell Diva APK → Altro → Salute e Garmin → **Importa da Health
+   Connect**; concedi solo passi, sonno, battito a riposo e peso.
+4. Verifica giorno, valori e fonte; poi controlla sul PC che il check-in sia
+   arrivato. Se manca qualcosa, resta la copia manuale.
+
+## Sicurezza e privacy
+
+- Codice lungo e regole Firestore invariati.
+- Permessi salute solo lettura; nessuna scrittura in Health Connect.
+- Dati salute sensibili: salvati nel check-in Firebase già protetto dalle
+  regole; fonte marcata.
+- Prima di Play o distribuzione ad altre persone: privacy policy pubblica,
+  consenso chiaro, revoca permessi spiegata, dichiarazione Health Apps.
+
+## Roadmap
+
+1. Alice approva o corregge questa proposta; conferma package id.
+2. Build debug su PC/Android Studio; correggere eventuali errori Kotlin.
+3. Installazione Z Flip7: prova cover screen, telefono aperto, codice lungo.
+4. Prova Health Connect con Garmin reale e confronto valori.
+5. Solo dopo: firma release, privacy policy pubblica, eventuale Play interno.
+6. Notifiche/sincronizzazione automatica in background solo in una fase
+   successiva, con permessi espliciti.
+
+### Correzione risorse 16 dicembre 2026
+
+La run con Gradle ufficiale ha superato il wrapper mancante e si è fermata su
+`Duplicate resources` per `color/ic_launcher_background`, definito sia in
+`values/colors.xml` sia in `values/ic_launcher_background.xml`. La correzione
+lascia una sola definizione viola in `values/ic_launcher_background.xml`,
+rende splash e icona adattiva testuali/vettoriali senza PNG binari e punta il
+foreground a `@drawable/ic_launcher_foreground`. Il push sul ramo
+`pallino/app-android-apk` fa ripartire il robot; APK e verifica cover screen
+restano da confermare solo con run verde e artifact presente.
+
+## Aggiornamento dentro l'app
+
+L'app Android controlla `versione-android.json` sul ramo APK. Il banner
+"Nuova versione disponibile" appare solo se il `versionCode` pubblicato è
+strettamente maggiore di quello installato (`BD_B.versionCodeAndroid`) E
+`apkUrl` è un link HTTPS configurato a un `.apk` reale: nessun download
+silenzioso, Android chiede conferma e permesso di installazione se necessario.
+Con `apkUrl` vuoto (nessuna Release ancora) non appare nessun banner e nessun
+pulsante verso un 404. Build corrente: `b2.01-cover-a-20261217`,
+`versionCode 201`, `versionName 2.01`, `apkUrl` vuoto finché non esiste una
+Release con l'asset.
+
+Per pubblicare un aggiornamento: compila con il robot incrementando
+`versionCode`/`versionName`/`versionCodeAndroid`, crea una GitHub Release
+pubblica e carica `app-debug.apk` come asset, poi aggiorna `build`,
+`versionCode` e `apkUrl` (link diretto all'asset della Release) in
+`versione-android.json`. Gli artifact Actions non bastano perché richiedono
+login GitHub.
+
+## Avvio bloccato su vecchia schermata (17 dicembre 2026)
+
+Alice ha installato l'APK con intro BD ma vedeva ancora la vecchia schermata
+piatta "Barbell Diva…" bloccata. Il pacchetto `www-android` generato si avvia
+correttamente in locale (intro BD, redirect a `mobile/index.html`, Dashboard):
+il blocco viene dalla vecchia APK/cache WebView sul telefono. Tutte le prime
+APK avevano `versionCode 1` / `versionName 1.95`, indistinguibili per Android
+e per Alice (zip artifact con lo stesso nome in Download).
+
+Correzione build `b1.99-avvio-20261217`: `versionCode 199`,
+`versionName 1.99` (da incrementare a ogni APK), redirect iniziale con
+cache-busting `mobile/index.html?v=...`, meta no-cache, e al primo avvio di
+una versionCode nuova l'app svuota solo la cache pagine WebView e ricarica
+(dati locali e codice di abbinamento intatti). Niente disinstallazione:
+installare sopra; in Impostazioni app la versione deve dire 1.99.
+
+
+## Cover Proposta A e progresso Workout (17 dicembre 2026)
+
+Alice ha scelto la **Proposta A · Card piene** per lo schermo esterno Z Flip7:
+una sola colonna a tutta larghezza su Dashboard, Workout, Alimentazione,
+Corpo e Altro, card piene, testi a capo, barra inferiore ancorata e cover
+sempre pieno senza banda nera. Diva Bot resta visibile e protagonista dove
+già presente, con fumetto leggibile che non copre pulsanti o contenuti.
+Telefono aperto invariato.
+
+Progresso Workout dai dati reali pubblicati dal PC: settimane fatte viola,
+scheda consigliata da fare oggi rosa acceso, future spente, con legenda
+«Fatta / Da fare oggi / Ancora da fare». Se il PC non manda le settimane
+fatte, niente conteggi d'esempio: griglia spenta e avviso di ripubblicare.
+Build `b2.01-cover-a-20261217`, `versionCode 201`, `versionName 2.01`.
+
+## Aggiornamento 17 dicembre 2026: firma stabile e Google
+
+Vedi `docs/google-firma-stabile.md`. Causa aggiornamenti rifiutati: chiave
+debug effimera diversa a ogni run. Serve chiave personale nei GitHub Secrets,
+modifica workflow manuale di Alice e un'ultima disinstallazione. Telefono:
+pulsante Entra con Google nativo, codice lungo solo ripiego; PC pubblica anche
+sull'uid Google. Configurazione Firebase Web client ID + SHA-1 stabile da
+completare una volta prima di dichiarare Google funzionante sul telefono.
