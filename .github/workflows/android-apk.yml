@@ -9,7 +9,8 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - pallino/app-android-apk
+      - main
+      - 'pallino/**'
     paths:
       - 'android/**'
       - 'mobile/**'
@@ -22,7 +23,7 @@ on:
       - '.github/workflows/android-apk.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   apk-debug:
@@ -88,7 +89,11 @@ jobs:
           SHA256_ATTESA: '57:60:FA:24:44:B5:93:93:6F:6C:15:D9:03:C3:67:61:7D:82:48:0A:40:F3:89:23:9F:83:8D:1A:37:6A:AC:A3'
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          NOME=barbell-diva-2.03-v203.apk
+          VERSION_NAME=$(sed -n 's/.*versionName "\([^"]*\)".*/\1/p' android/app/build.gradle | head -1)
+          VERSION_CODE=$(sed -n 's/.*versionCode \([0-9]*\).*/\1/p' android/app/build.gradle | head -1)
+          NOME="barbell-diva-${VERSION_NAME}-v${VERSION_CODE}.apk"
+          echo "ARTIFACT_NOME=barbell-diva-${VERSION_NAME}-v${VERSION_CODE}" >> "$GITHUB_ENV"
+          echo "APK_NOME=$NOME" >> "$GITHUB_ENV"
           test -f "$APK"
           cp "$APK" "$NOME"
           ls -lh "$NOME"
@@ -109,7 +114,21 @@ jobs:
       - name: Carica APK scaricabile
         uses: actions/upload-artifact@v4
         with:
-          name: barbell-diva-2.03-v203
-          path: barbell-diva-2.03-v203.apk
+          name: ${{ env.ARTIFACT_NOME }}
+          path: ${{ env.APK_NOME }}
           retention-days: 30
           if-no-files-found: error
+
+      - name: Pubblica Release APK (solo main)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$(sed -n 's/.*versionName "\([^"]*\)".*/\1/p' android/app/build.gradle | head -1)"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_NOME" --clobber
+          else
+            gh release create "$TAG" "$APK_NOME" --title "Barbell Diva $TAG" --notes "APK firmato stabile Barbell Diva $TAG. Installare sopra la versione precedente senza disinstallare."
+          fi
+          echo "Release: https://github.com/AliceCheon/Coaching-App-B/releases/tag/$TAG"
+          echo "APK: https://github.com/AliceCheon/Coaching-App-B/releases/download/$TAG/$APK_NOME"
