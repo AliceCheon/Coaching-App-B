@@ -34,12 +34,49 @@ function caricoDi(esercizio, numero) {
 /* La scheda che tocca adesso: quella dopo l'ultima seduta registrata nella
  * rotazione; senza sedute, la prima della rotazione. È la stessa logica che la
  * pagina Programma mostra a schermo, non un conto nuovo. */
-export function scegliScheda(schede, sedute) {
+function corpo(s) {
+  if (!s || typeof s !== "object") return {};
+  if (s.dati && typeof s.dati === "object") return s.dati.session || s.dati;
+  return s;
+}
+function giorno(s) {
+  const c = corpo(s);
+  const grezzo = testo(c.dateInput || c.date || c.data || c.giorno || c.completedAt);
+  const iso = grezzo.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (iso) return iso[1];
+  const ita = grezzo.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  return ita ? ita[3] + "-" + ita[2].padStart(2, "0") + "-" + ita[1].padStart(2, "0") : "";
+}
+function completata(s) {
+  const c = corpo(s);
+  const stato = testo(c.status || c.stato).toLowerCase();
+  if (["completed", "complete", "done", "finita", "finito", "completata", "completato", "closed", "chiusa"].includes(stato)) return true;
+  if (["draft", "bozza", "planned", "programmata", "cancelled", "canceled", "annullata"].includes(stato)) return false;
+  return Boolean(testo(c.completedAt || c.completataIl || c.finishedAt));
+}
+
+export function scegliScheda(schede, sedute, opzioni) {
+  const o = opzioni && typeof opzioni === "object" ? opzioni : {};
   const elenco = Array.isArray(schede) ? schede.filter((s) => s && testo(s.codice)) : [];
   if (!elenco.length) return null;
   const codici = elenco.map((s) => testo(s.codice).toUpperCase());
+  const programmaId = testo(o.programmaId || o.programId);
+  const inizio = giorno({ dateInput: o.inizio });
+  const oggi = giorno({ dateInput: o.oggi instanceof Date ? o.oggi.toISOString() : o.oggi }) || new Date().toISOString().slice(0, 10);
+  const durata = Number(o.settimane) > 0 ? Math.round(Number(o.settimane)) : 8;
+  const fine = inizio ? new Date(new Date(inizio + "T00:00:00").getTime() + durata * 7 * 86400000).toISOString().slice(0, 10) : "";
   const ultime = (Array.isArray(sedute) ? sedute : [])
-    .map((s) => testo(s && (s.sessionCode || s.sc || "")).toUpperCase().replace(/^S(\d+)$/, "$1"))
+    .filter((s) => {
+      const c = corpo(s);
+      const suo = testo(c.programId || c.programmaId || c.phaseId);
+      const quando = giorno(s);
+      if (!quando || quando > oggi || !completata(s)) return false;
+      if (programmaId && suo && suo !== programmaId) return false;
+      if (inizio && (quando < inizio || quando >= fine)) return false;
+      return Boolean(suo || inizio);
+    })
+    .sort((a, b) => giorno(a).localeCompare(giorno(b)))
+    .map((s) => { const c = corpo(s); return testo(c.sessionCode || c.codice || c.sc || c.scheda).toUpperCase().replace(/^S(\d+)$/, "$1"); })
     .filter(Boolean);
   /* Il codice può arrivare come «A», «A1» o «1»: conta la lettera della scheda. */
   const lettere = new Set(codici.map((c) => c.slice(-1)));

@@ -250,7 +250,7 @@ ${rigaAggiornato()}
  <div class="sub" data-checkin-stato role="status">Tocca almeno un segnale, poi salva: il check-in arriva al PC.</div></div>
 <div class="card soft"><div class="ch"><h3>Il tuo allenamento</h3><span class="pill ok">Programma pronto</span></div>
  <div class="ch"><span class="sub">Mesociclo</span><span class="pill">Sett. ${al.settimana} / ${al.settimane}</span></div>
- <div class="dots">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<div><i class="${n == 1 ? "done" : n == al.settimana ? "now" : ""}">${n == 1 ? "✓" : n}</i>${n == al.settimana ? "SEI QUI" : "S" + n}</div>`).join("")}<div><i style="border-color:#ffb8dc">🏆</i>Picco</div></div>
+ <div class="dots">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<div><i class="${n == al.settimana ? "now" : ""}">${n}</i>${n == al.settimana ? "SEI QUI" : "S" + n}</div>`).join("")}<div><i style="border-color:#ffb8dc">🏆</i>Picco</div></div>
  <button class="btn" data-vai="live">▶ Inizia l'allenamento</button></div>
 ${cartaCiclo()}
 <div class="metrics"><div class="metric"><label>Peso attuale</label><b style="color:var(--lav)">${p.attuale == null ? "—" : p.attuale + " kg"}</b></div><div class="metric"><label>🏋 Allenamenti</label><b>0<em> / 4</em></b></div><div class="metric"><label>Kcal target</label><b>${m ? m.kcal : "—"}</b></div><div class="metric"><label>Settimana</label><b>${al.settimana} / ${al.settimane}</b></div></div>
@@ -283,6 +283,9 @@ const legendaProgresso = () => '<div class="pg-legenda" aria-label="Legenda prog
   '<span><i class="fatta"></i>Fatta</span>' +
   '<span><i class="oggi"></i>Da fare oggi</span>' +
   '<span><i class="future"></i>Ancora da fare</span></div>';
+const avvisoGriglia = () => DATI.grigliaAvviso
+  ? '<div class="sub" data-griglia-avviso style="font-size:10px;color:#ffb454;margin-top:6px">' + (DATI.grigliaAvvisoTesto || "griglia non aggiornata: ripubblica dal PC") + '</div>'
+  : "";
 const pgRow = (l) => `<b>${l.codice}</b>${[1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<i class="${classeCella(i, l, DATI.allenamento.scheda, DATI.allenamento.settimana).trim()}" data-settimana="${i}">S${i}</i>`).join("")}<span>${l.ultima}</span>`;
 
 /* Passo 78 — i tasti delle schede. Si accendono solo per le schede che il PC
@@ -412,7 +415,7 @@ ${strip("idle", `Scheda ${al.scheda}, settimana ${al.settimana}: ti seguo io! �
 <div class="greet"><h1 style="font-size:24px">Workout</h1></div>
 <div class="card"><div class="hd" style="padding:0">Progresso</div><div style="display:flex;flex-direction:column;gap:5px">
  ${DATI.progresso.map((l) => `<div class="pg">${pgRow(l)}</div>`).join("")}</div>
- ${legendaProgresso()}
+ ${legendaProgresso()}${avvisoGriglia()}
  <div class="sub" style="color:var(--green)">✓ Sei già sulla scheda/settimana consigliata (Scheda ${al.scheda} · S${al.settimana})</div></div>
 <div class="chips" data-scelta data-scelta-schede>${tastiSchede()}</div>
 <div class="sub" data-scheda-avviso>${avvisoScelta()}</div>
@@ -469,7 +472,7 @@ ${strip("happy", "Quasi fatta! Salva e dimmi com'è andata.")}
    6 · «COM'È ANDATA?» — la finestra sopra la scheda (come nella tavola)
    ============================================================================ */
 const bgDone = () => `
-<div class="tabs"><div class="on">Schede</div><div data-vai="logbook">Logbook</div></div><div class="greet"><h1 style="font-size:24px">Workout</h1></div><div class="card"><div class="hd" style="padding:0">Progresso</div>${DATI.progresso.map((l) => `<div class="pg">${pgRow(l)}</div>`).join("")}${legendaProgresso()}${DATI.grigliaAvviso ? '<div class="sub" data-griglia-avviso style="font-size:10px;color:#ffb454;margin-top:6px">griglia non aggiornata: ripubblica dal PC</div>' : ""}</div><div class="chips" data-scelta data-scelta-schede>${tastiSchede()}</div>`;
+<div class="tabs"><div class="on">Schede</div><div data-vai="logbook">Logbook</div></div><div class="greet"><h1 style="font-size:24px">Workout</h1></div><div class="card"><div class="hd" style="padding:0">Progresso</div>${DATI.progresso.map((l) => `<div class="pg">${pgRow(l)}</div>`).join("")}${legendaProgresso()}${avvisoGriglia()}</div><div class="chips" data-scelta data-scelta-schede>${tastiSchede()}</div>`;
 
 const feedback = () => bgDone();
 const stratiFeedback = () => `<div class="mo"><div class="modal"><h3>Com'è andata?</h3><div class="sub" style="margin-top:-8px">Feedback facoltativo · puoi saltare.</div>
@@ -935,12 +938,17 @@ function applicaNumeri(n) {
   /* Passo 72 — le settimane fatte, scheda per scheda. Se il PC non le manda
      (pubblicazione vecchia) la griglia torna al conteggio di prima e lo dice. */
   const sf = al && al.settimaneFatte && typeof al.settimaneFatte === "object" ? al.settimaneFatte : null;
-  const haSf = !!sf && Object.keys(sf).length > 0;
-  DATI.grigliaAvviso = !haSf;
+  const pubblicate = !!sf && (al.settimaneFattePubblicate === true || Object.keys(sf).length > 0);
+  const qualcuna = !!sf && Object.keys(sf).some((c) => Array.isArray(sf[c]) && sf[c].length > 0);
+  DATI.grigliaAvviso = !pubblicate || !qualcuna;
+  DATI.grigliaAvvisoTesto = !pubblicate
+    ? "griglia non aggiornata: ripubblica dal PC"
+    : "nessuna seduta di questo programma registrata ancora";
   DATI.progresso.forEach((r) => {
-    /* Numeri veri pubblicati: niente conteggi d'esempio. Se il PC non manda
-     * le settimane fatte, la griglia resta spenta e l'avviso lo dichiara. */
-    r.settimaneFatte = haSf && Array.isArray(sf[r.codice]) ? sf[r.codice].slice() : [];
+    /* Numeri veri pubblicati: niente conteggi d'esempio. Vuoto pubblicato =
+     * nessuna seduta reale di questo programma: tutto spento tranne oggi. */
+    r.settimaneFatte = pubblicate && Array.isArray(sf[r.codice]) ? sf[r.codice].slice() : [];
+    if (pubblicate && !r.settimaneFatte.length) r.ultima = "—";
   });
   if (n.allenamento && Array.isArray(n.allenamento.perScheda)) {
     n.allenamento.perScheda.forEach((x) => {

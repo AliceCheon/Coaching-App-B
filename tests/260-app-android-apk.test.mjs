@@ -67,25 +67,25 @@ test("260.5 Z Flip7 cover screen quasi quadrato riempie tutto, niente banda nera
 
 test("260.6 avvio APK va al file mobile/index.html, non alla cartella", () => {
   const script = leggi("scripts/prepara-android.mjs");
-  assert.match(script, /content="1; url=\.\/mobile\/index\.html\?v=b2\.03-google-migrazione-20261217"/);
-  assert.match(script, /location\.replace\("\.\/mobile\/index\.html\?v=b2\.03-google-migrazione-20261217"\)/);
+  assert.match(script, /content="1; url=\.\/mobile\/index\.html\?v=b2\.04-progresso-20261217"/);
+  assert.match(script, /location\.replace\("\.\/mobile\/index\.html\?v=b2\.04-progresso-20261217"\)/);
   assert.match(script, /Cache-Control" content="no-cache/);
   assert.doesNotMatch(script, /url=\.\/mobile\/"|location\.replace\("\.\/mobile\/"\)/);
 });
 
 test("260.7 banner solo se versionCode pubblicato maggiore e link APK valido", () => {
   const url = "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.01/app-debug.apk";
-  assert.equal(aggiornamentoDisponibile(203, { versionCode: 204, apkUrl: url }), true);
-  assert.equal(aggiornamentoDisponibile(203, { versionCode: 203, apkUrl: url }), false);
-  assert.equal(aggiornamentoDisponibile(203, { versionCode: 202, apkUrl: url }), false);
-  assert.equal(aggiornamentoDisponibile(203, { versionCode: 203, apkUrl: "" }), false);
-  assert.equal(aggiornamentoDisponibile(203, { versionCode: 203 }), false);
-  assert.equal(aggiornamentoDisponibile(undefined, { versionCode: 203, apkUrl: url }), false);
+  assert.equal(aggiornamentoDisponibile(204, { versionCode: 205, apkUrl: url }), true);
+  assert.equal(aggiornamentoDisponibile(204, { versionCode: 204, apkUrl: url }), false);
+  assert.equal(aggiornamentoDisponibile(204, { versionCode: 203, apkUrl: url }), false);
+  assert.equal(aggiornamentoDisponibile(204, { versionCode: 204, apkUrl: "" }), false);
+  assert.equal(aggiornamentoDisponibile(204, { versionCode: 204 }), false);
+  assert.equal(aggiornamentoDisponibile(undefined, { versionCode: 204, apkUrl: url }), false);
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.versionCode, 203);
-  assert.equal(v.build, "b2.03-google-migrazione-20261217");
+  assert.equal(v.versionCode, 204);
+  assert.equal(v.build, "b2\.04-progresso-20261217");
   assert.equal(v.apkUrl, "");
-  assert.equal(aggiornamentoDisponibile(203, v), false);
+  assert.equal(aggiornamentoDisponibile(204, v), false);
   assert.match(leggi("mobile/aggiornamento.js"), /BD_B\?\.versionCodeAndroid/);
 });
 
@@ -95,7 +95,7 @@ test("260.8 intro APK BD rosa-viola come splash premium, senza bloccare avvio", 
   assert.match(script, /linear-gradient\(135deg,#ff4fa3,#a855f7\)/);
   assert.match(script, /BARBELL DIVA/);
   assert.match(script, /Lift\. Slay\. Repeat\./);
-  assert.match(script, /setTimeout\(function\(\)\{location\.replace\("\.\/mobile\/index\.html\?v=b2\.03-google-migrazione-20261217"\)\},650\)/);
+  assert.match(script, /setTimeout\(function\(\)\{location\.replace\("\.\/mobile\/index\.html\?v=b2\.04-progresso-20261217"\)\},650\)/);
   const splash = leggi("android/app/src/main/res/drawable/splash.xml");
   assert.match(splash, /splash_bd_sfondo/);
   assert.match(splash, /splash_bd_lettere/);
@@ -105,9 +105,9 @@ test("260.8 intro APK BD rosa-viola come splash premium, senza bloccare avvio", 
 
 test("260.9 versione Android nuova a ogni APK e cache WebView svuotata al cambio versione", () => {
   const gradle = leggi("android/app/build.gradle");
-  assert.match(gradle, /versionCode 203/);
-  assert.match(gradle, /versionName "2\.03"/);
-  assert.match(leggi("app-config-b.js"), /build: "b2\.03-google-migrazione-20261217"/);
+  assert.match(gradle, /versionCode 204/);
+  assert.match(gradle, /versionName "2\.04"/);
+  assert.match(leggi("app-config-b.js"), /build: "b2.04-progresso-20261217"/);
   const main = leggi("android/app/src/main/java/it/barbelldiva/coaching/MainActivity.java");
   assert.match(main, /clearCache\(true\)/);
   assert.match(main, /versionCodeVista/);
@@ -123,6 +123,11 @@ test("260.10 cover Proposta A: una colonna card piene, Diva Bot protagonista", (
   assert.match(html, /Diva Bot protagonista anche sulla cover/);
   assert.match(html, /#schermo \.bot\{flex:0 0 clamp\(112px,27vw,150px\)/);
   assert.match(html, /#schermo \.sbt\{flex:0 0 clamp\(76px,20vw,104px\)/);
+  assert.match(html, /Proposta A completa sulla Dashboard cover/);
+  assert.match(html, /#schermo \.ck-oggi \.srow\{display:grid;grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(html, /#schermo \.ck-oggi \.srow \.sig\{display:grid;grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+  assert.match(html, /#schermo \.ck-oggi \.sig button\{width:100%;height:48px;min-height:48px/);
+  assert.match(html, /#schermo \.btn\{min-height:52px/);
   assert.match(html, /\.pg i\.d\{background:linear-gradient\(135deg,#7e22ce,#a855f7\)/);
   assert.match(html, /\.pg i\.n\{background:linear-gradient\(135deg,#ff4fa3,#ec4899\)/);
   const tel = leggi("mobile/telefono.js");
@@ -141,6 +146,6 @@ test("260.11 firma stabile da segreti e login Google nativo con ripiego codice",
   assert.match(accesso, /Entra con Google/);
   assert.match(accesso, /credential-already-in-use/);
   assert.match(accesso, /signInWithCredential/);
-  assert.match(leggi("mobile/sync.js"), /accesso-google\.js\?v=b2\.03-google-migrazione-20261217/);
+  assert.match(leggi("mobile/sync.js"), /accesso-google\.js\?v=b2\.04-progresso-20261217/);
   assert.match(leggi("desktop/prescrivi-telefono.js"), /destinazioniGoogle/);
 });

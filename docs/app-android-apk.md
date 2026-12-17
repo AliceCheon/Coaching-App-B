@@ -347,3 +347,31 @@ modifica workflow manuale di Alice e un'ultima disinstallazione. Telefono:
 pulsante Entra con Google nativo, codice lungo solo ripiego; PC pubblica anche
 sull'uid Google. Configurazione Firebase Web client ID + SHA-1 stabile da
 completare una volta prima di dichiarare Google funzionante sul telefono.
+
+## v2.04 progresso programma attivo e cover Dashboard completa
+
+Causa griglia A-D S1-S8 tutta viola: il PC pubblicava `settimaneFatte`
+contando tutte le sedute storiche B, senza filtrare programma attivo, periodo
+o completamento. Lo storico dei blocchi precedenti riempiva quindi ogni cella
+del programma nuovo. Ora contano solo sedute completate con `programId` del
+programma attivo, oppure senza `programId` ma con data dentro il periodo del
+programma; bozze, future e sedute prima dell'inizio sono escluse. La scheda
+consigliata usa lo stesso filtro e la seduta reale più recente. Se B non ha
+ancora sedute del programma attivo (import A non ancora fatto), il PC pubblica
+vuoto dichiarato: griglia spenta, solo oggi rosa, avviso «nessuna seduta di
+questo programma registrata ancora». Nessun completamento inventato.
+
+Cover Z Flip7: la media query quasi quadrata già scattava, ma dentro la card
+check-in restavano righe strette e pulsanti piccoli da telefono aperto. Solo
+nella cover Dashboard ora card piene in una colonna, etichetta check-in sopra e
+cinque pulsanti larghi 48px sotto, pulsanti principali minimo 52px, metriche
+2x2 grandi, Diva Bot protagonista, barra a fondo, nessuno scroll orizzontale.
+Telefono aperto invariato. Build `b2.04-progresso-20261217`, versionCode 204,
+versionName 2.04; installare sopra la 2.03 firmata stabile, login Google e
+dati restano, cache WebView svuotata al cambio versione.
+
+Nota per Sparki: non toccare grafica/layout PC; qui cambia solo la logica di
+pubblicazione progresso/consigliata e CSS cover telefono. Non reintrodurre
+conteggi storici senza filtro programma: dopo import A, le sedute importate
+devono portare `programId`, data, settimana e stato completato per colorare
+solo il programma giusto.

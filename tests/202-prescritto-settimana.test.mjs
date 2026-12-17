@@ -107,10 +107,10 @@ test("202.01 le righe prendono i numeri della settimana scelta", () => {
 });
 
 test("202.02 la scheda è quella dopo l'ultima seduta della rotazione", () => {
-  const dopoA = scegliScheda(SCHEDE, [{ sessionCode: "A" }]);
+  const dopoA = scegliScheda(SCHEDE, [{ sessionCode: "A", programId: "prova", dateInput: "2026-12-14", status: "completed" }], { programmaId: "prova", inizio: "2026-12-14", settimane: 8, oggi: "2026-12-17" });
   assert.equal(dopoA.scheda.codice, "B");
   assert.match(dopoA.motivo, /dopo la scheda A/);
-  const dopoB = scegliScheda(SCHEDE, [{ sessionCode: "B" }]);
+  const dopoB = scegliScheda(SCHEDE, [{ sessionCode: "B", programId: "prova", dateInput: "2026-12-15", status: "completed" }], { programmaId: "prova", inizio: "2026-12-14", settimane: 8, oggi: "2026-12-17" });
   assert.equal(dopoB.scheda.codice, "A", "dopo l'ultima si riparte dalla prima");
   const senzaSedute = scegliScheda(SCHEDE, []);
   assert.equal(senzaSedute.scheda.codice, "A");
