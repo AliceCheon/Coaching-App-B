@@ -1,7 +1,8 @@
 name: APK debug Barbell Diva
 
-# Compila l'APK debug sul robot GitHub e lo carica come artifact
-# scaricabile. Nessun segreto: firma debug di sviluppo, niente store.
+# Compila l'APK Barbell Diva sul robot GitHub, firmato con la chiave
+# personale stabile di Alice salvata nei GitHub Secrets. In questo modo
+# gli aggiornamenti futuri si installano sopra senza disinstallare.
 # Parte a mano (workflow_dispatch) o quando cambia il ramo APK.
 
 on:
@@ -15,6 +16,7 @@ on:
       - 'comune/**'
       - 'scripts/prepara-android.mjs'
       - 'capacitor.config.json'
+      - 'app-config-b.js'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/android-apk.yml'
@@ -58,22 +60,56 @@ jobs:
       - name: Licenze SDK Android
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
+      - name: Firma stabile da segreti
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "::error::Manca ANDROID_KEYSTORE_BASE64"; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "::error::Manca ANDROID_KEYSTORE_PASSWORD"; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "::error::Manca ANDROID_KEY_ALIAS"; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "::error::Manca ANDROID_KEY_PASSWORD"; exit 1; }
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$RUNNER_TEMP/barbell-diva.jks"
+          chmod 600 "$RUNNER_TEMP/barbell-diva.jks"
+
       - name: Compila APK debug
         working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/barbell-diva.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: gradle --no-daemon assembleDebug
 
-      - name: Verifica APK
+      - name: Verifica APK e firma stabile
+        env:
+          SHA256_ATTESA: '57:60:FA:24:44:B5:93:93:6F:6C:15:D9:03:C3:67:61:7D:82:48:0A:40:F3:89:23:9F:83:8D:1A:37:6A:AC:A3'
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk
+          NOME=barbell-diva-2.03-v203.apk
           test -f "$APK"
-          ls -lh "$APK"
-          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$APK" | head -5 || \
-            find "$ANDROID_HOME/build-tools" -name aapt -exec {} dump badging "$APK" \; | head -5
+          cp "$APK" "$NOME"
+          ls -lh "$NOME"
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -1)
+          "$AAPT" dump badging "$NOME" | head -5
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          CERTIFICATO=$("$APKSIGNER" verify --print-certs "$NOME")
+          echo "$CERTIFICATO" | grep -i "SHA-256"
+          SHA256_TROVATA=$(echo "$CERTIFICATO" | grep -i "SHA-256 digest" | head -1 | sed 's/.*: //' | tr -d ':[:space:]' | tr '[:lower:]' '[:upper:]')
+          SHA256_ATTESA_NORM=$(echo "$SHA256_ATTESA" | tr -d ':[:space:]' | tr '[:lower:]' '[:upper:]')
+          if [ "$SHA256_TROVATA" != "$SHA256_ATTESA_NORM" ]; then
+            echo "::error::Firma APK diversa dalla chiave personale attesa"
+            echo "Attesa: $SHA256_ATTESA"
+            exit 1
+          fi
+          echo "Firma stabile verificata: $SHA256_ATTESA"
 
       - name: Carica APK scaricabile
         uses: actions/upload-artifact@v4
         with:
-          name: barbell-diva-apk-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: barbell-diva-2.03-v203
+          path: barbell-diva-2.03-v203.apk
           retention-days: 30
           if-no-files-found: error
