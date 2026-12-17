@@ -446,10 +446,35 @@ body{min-height:0;padding:0;display:block;overflow:hidden}
  #schermo .weeks div,#schermo .chips div{min-height:48px;display:flex;align-items:center;justify-content:center}
  #schermo .herobox{min-height:138px}
  #schermo .bot{flex-basis:clamp(104px,25vw,132px);width:clamp(104px,25vw,132px)}
+ .mo-messaggio{padding:16px}
+ .messaggio-atleta{max-width:min(780px,100%);width:100%;padding:26px 24px 22px;border-radius:26px}
+ .messaggio-bot{flex-basis:clamp(120px,30vw,160px);width:clamp(120px,30vw,160px)}
+ .messaggio-fumetto{font-size:16px}
+ .messaggio-testo{font-size:21px}
+ .messaggio-inizia{min-height:60px;font-size:18px}
+ .notifica-ora{flex-basis:118px;width:118px;height:50px;font-size:16px}
  .top{padding-top:calc(6px + env(safe-area-inset-top))}
  .nav{height:calc(62px + env(safe-area-inset-bottom));bottom:0;left:0;right:0;
   padding:5px 10px calc(5px + env(safe-area-inset-bottom))}
 }
+
+/* ===== v2.05 popup messaggio atleta + promemoria ===== */
+/* Il popup sta in #strati (position absolute su tutto il telefono):
+   riempie cover e aperto senza banda sotto, carta centrata e scorrevole
+   se il messaggio è lungo. Diva protagonista, messaggio protagonista. */
+.mo-messaggio{align-items:center;justify-content:center;padding:clamp(14px,4vw,28px);z-index:9}
+.messaggio-atleta{position:relative;max-width:min(520px,100%);max-height:100%;overflow-y:auto;gap:12px;padding:20px 18px 18px}
+.messaggio-x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--round);color:var(--roundtxt);font-size:16px;font-weight:900;cursor:pointer;z-index:2}
+.messaggio-testa{display:flex;align-items:center;gap:10px;padding-right:36px}
+.messaggio-bot{flex:0 0 clamp(96px,26vw,132px);width:clamp(96px,26vw,132px);margin:0}
+.messaggio-fumetto{flex:1 1 auto;min-width:0;max-width:none;align-self:center;font-size:14px;line-height:1.4}
+.messaggio-testo{font-size:clamp(17px,4.6vw,20px);font-weight:800;line-height:1.45;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+.messaggio-inizia{min-height:54px;font-size:16px;border-radius:16px}
+.notifica-riga{align-items:center}
+.notifica-riga .t{flex:1 1 150px}
+.notifica-ora{flex:0 0 104px;width:104px;height:44px;text-align:center;font-family:inherit;color:var(--text)}
+[data-notifica-acceso]{cursor:pointer}
+
 /* ===== splash di avvio (passo 57): quella del PC, a tutto schermo ===== */
 /* Il marchio usa Nunito Sans come sul PC, ma il file sta nel repo: nessuna
    richiesta di rete (la pagina vive da sola, anche senza campo). */
@@ -496,7 +521,7 @@ body{min-height:0;padding:0;display:block;overflow:hidden}
 <!-- Splash di avvio (passo 57): la stessa del PC, qui a tutto schermo
      (barra in basso compresa). Sparisce da sola quando la schermata è pronta. -->
 <div id="premiumSplash" role="status" aria-live="polite"><div class="premium-splash-card"><div class="premium-monogram" aria-hidden="true">BD</div><h2>BARBELL DIVA</h2><p>Lift. Slay. Repeat.</p><small>Loading your empire…</small><div class="premium-loader" aria-hidden="true"></div></div></div>
-<script src="../app-config-b.js?v=b2.04-progresso-20261217"></script>
+<script src="../app-config-b.js?v=b2.05-popup-notifiche-20261217"></script>
 <!-- Passo 60: l'SDK compat che il PC usa già. La sessione è anonima e resta
      sul telefono (setPersistence local): niente OAuth Google nella WebView. -->
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -505,8 +530,8 @@ body{min-height:0;padding:0;display:block;overflow:hidden}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="./telefono.js?v=b2.04-progresso-20261217"></script>
-<script type="module" src="./sync.js?v=b2.04-progresso-20261217"></script>
-<script type="module" src="./aggiornamento.js?v=b2.04-progresso-20261217"></script>
+<script src="./telefono.js?v=b2.05-popup-notifiche-20261217"></script>
+<script type="module" src="./sync.js?v=b2.05-popup-notifiche-20261217"></script>
+<script type="module" src="./aggiornamento.js?v=b2.05-popup-notifiche-20261217"></script>
 </body>
 </html>

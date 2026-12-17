@@ -1,5 +1,6 @@
 package it.barbelldiva.coaching;
 
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.webkit.WebSettings;
@@ -20,6 +21,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(HealthConnectDivaPlugin.class);
         registerPlugin(GoogleAccessoDivaPlugin.class);
+        registerPlugin(NotificheDivaPlugin.class);
         launcherPermessiSalute = registerForActivityResult(
             PermissionController.createRequestPermissionResultContract(),
             concessi -> {
@@ -29,6 +31,10 @@ public class MainActivity extends BridgeActivity {
             }
         );
         super.onCreate(savedInstanceState);
+        ricordaSezioneNotifica(getIntent());
+        // Promemoria v2.05: a ogni avvio gli allarmi si riallineano alle
+        // impostazioni salvate (copre anche aggiornamento app e permessi nuovi).
+        try { PromemoriaDiva.INSTANCE.pianificaTutti(this); } catch (Exception ignored) {}
         EdgeToEdge.enable(this);
         try { if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE); } catch (Exception ignored) {}
         svuotaCacheSeVersioneNuova();
@@ -57,6 +63,36 @@ public class MainActivity extends BridgeActivity {
         } catch (Exception ignored) {
             // Se qualcosa va storto qui, l'app deve partire comunque.
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        ricordaSezioneNotifica(intent);
+        // App gia' aperta dietro la notifica: si chiede alla pagina di
+        // consumare la sezione in attesa senza aspettare il prossimo avvio.
+        try {
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                getBridge().getWebView().evaluateJavascript(
+                    "window.BD_NOTIFICHE && window.BD_NOTIFICHE.apriSezioneInAttesa && window.BD_NOTIFICHE.apriSezioneInAttesa()",
+                    null);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    /* Tocco su un promemoria: la sezione da aprire si parcheggia nelle
+     * preferenze; la pagina la consuma una volta (plugin NotificheDiva),
+     * cosi' funziona sia ad app chiusa sia ad app gia' aperta. */
+    private void ricordaSezioneNotifica(Intent intent) {
+        try {
+            if (intent == null) return;
+            String sezione = intent.getStringExtra(PromemoriaDiva.EXTRA_SEZIONE);
+            if (sezione != null && !sezione.trim().isEmpty()) {
+                getSharedPreferences(PromemoriaDiva.PREFS, MODE_PRIVATE)
+                    .edit().putString(PromemoriaDiva.CHIAVE_SEZIONE, sezione.trim()).apply();
+            }
+        } catch (Exception ignored) {}
     }
 
     public void richiediPermessiSalute(Set<String> permessi, Consumer<Set<String>> esito) {

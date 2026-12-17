@@ -17,8 +17,8 @@
  * l'accesso e non crea sessioni.
  */
 
-import { codiceCorto, codiceLungo, istanteDi } from "../comune/checkin-telefono.js?v=b2.04-progresso-20261217";
-import { COLLEZIONE, confrontoSettimana, testoPrescritto } from "../comune/prescrizione-giorno.js?v=b2.04-progresso-20261217";
+import { codiceCorto, codiceLungo, istanteDi } from "../comune/checkin-telefono.js?v=b2.05-popup-notifiche-20261217";
+import { COLLEZIONE, confrontoSettimana, testoPrescritto } from "../comune/prescrizione-giorno.js?v=b2.05-popup-notifiche-20261217";
 
 const NON = "—";
 
@@ -266,6 +266,7 @@ export async function schedePubblicate(opz) {
   return { stato: "letto", codice: codice, fonte: esito.fonte, dati: dati, schede: schedeDi(dati),
     scheda: String(dati.scheda || "").toUpperCase(),
     programma: dati.programma || null,
+    messaggioAtleta: String(dati.messaggioAtleta || dati.messaggio || "").trim(),
     pubblicatoIl: quando ? quando.toISOString() : null };
 }
 
@@ -288,7 +289,9 @@ export async function caricaNumeri(opz) {
   /* Fase 2 — quando il PC ha pubblicato davvero (campo aggiornato del
    * documento), così il telefono può dirlo invece di fingere «tutto ok». */
   const quando = istanteDi(esito.dati && esito.dati.aggiornato);
-  return { stato: "letto", numeri: n, dati: esito.dati, fonte: esito.fonte, pubblicatoIl: quando ? quando.toISOString() : null };
+  return { stato: "letto", numeri: n, dati: esito.dati, fonte: esito.fonte,
+    messaggioAtleta: String((esito.dati && (esito.dati.messaggioAtleta || esito.dati.messaggio)) || "").trim(),
+    pubblicatoIl: quando ? quando.toISOString() : null };
 }
 
 if (typeof window !== "undefined") {

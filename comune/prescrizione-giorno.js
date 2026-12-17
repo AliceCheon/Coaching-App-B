@@ -173,5 +173,11 @@ export function documentoPrescrizione(opz) {
    * il nome precedente nel documento unito con merge. */
   const prog = o.programma && typeof o.programma === "object" ? o.programma : null;
   doc.programma = prog && testo(prog.nome) ? { nome: testo(prog.nome), id: testo(prog.id) || null } : null;
+  /* v2.05 — il «Messaggio per l'atleta (all'apertura)» del PC
+   * (profilo.messaggio del programma) viaggia col documento: prima restava
+   * solo sul PC e il telefono non poteva mostrarlo. Si riscrive sempre,
+   * anche vuoto, così cancellarlo sul PC lo toglie anche dal telefono
+   * (scrittura con merge: un campo assente lascerebbe il vecchio). */
+  doc.messaggioAtleta = testo(o.messaggioAtleta != null ? o.messaggioAtleta : o.messaggio).slice(0, 1000);
   return doc;
 }

@@ -22,8 +22,9 @@ Stato al 16 dicembre 2026 (Fasi 1-3):
    Finché il PC non pubblica, il telefono mostra dati d'esempio etichettati
    come tali e il Backup resta bloccato.
 4. **Cosa manca ancora**: invio delle schede ai clienti (serve un server),
-   notifiche sul telefono, passi automatici da orologio, gestione
-   multi-cliente. L'app per ora è per una sola atleta.
+   passi automatici da orologio, gestione multi-cliente. I promemoria
+   locali Android ci sono dalla v2.05 (Altro › Promemoria della Diva).
+   L'app per ora è per una sola atleta.
 
 Dove un dato non c'è, le schermate lo dicono: nessun numero di riempimento.
 
@@ -141,5 +142,6 @@ di privacy (seme di dati, email, chiavi, percorsi Windows).
 
 ## Fuori dal perimetro, per ora
 
-Invio schede ai clienti e gestione multi-cliente, notifiche, passi
-automatici da orologio/sensori, APK, service worker.
+Invio schede ai clienti e gestione multi-cliente, passi
+automatici da orologio/sensori, service worker. (APK Android e
+promemoria locali esistono dalla v2.05: vedi docs/app-android-apk.md.)

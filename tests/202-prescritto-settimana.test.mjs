@@ -218,5 +218,5 @@ test("202.07 sorgenti: si scrive solo nel posto dichiarato, e non si tocca l'acc
   }
   /* il documento scritto ha la forma concordata */
   const forma = documentoPrescrizione({ scheda: "A", settimana: 2, esercizi: [], uid: "u" });
-  assert.deepEqual(Object.keys(forma).sort(), ["esercizi", "scheda", "settimana", "uid"]);
+  assert.deepEqual(Object.keys(forma).sort(), ["esercizi", "messaggioAtleta", "programma", "scheda", "settimana", "uid"]);
 });

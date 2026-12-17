@@ -15,14 +15,14 @@
  * numeri da comune/numeri-telefono.js (null + motivo quando il dato manca).
  */
 
-import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.04-progresso-20261217";
-import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.04-progresso-20261217";
-import { storicoCheckin, validaCodiceTelefono } from "../comune/checkin-telefono.js?v=b2.04-progresso-20261217";
-import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.04-progresso-20261217";
-import { monta as montaAuto } from "./pubblica-auto.js?v=b2.04-progresso-20261217";
+import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.05-popup-notifiche-20261217";
+import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.05-popup-notifiche-20261217";
+import { storicoCheckin, validaCodiceTelefono } from "../comune/checkin-telefono.js?v=b2.05-popup-notifiche-20261217";
+import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.05-popup-notifiche-20261217";
+import { monta as montaAuto } from "./pubblica-auto.js?v=b2.05-popup-notifiche-20261217";
 /* Passo 79 — la diagnostica delle schede: legge i dati già in pagina e ricorda
  * (solo in memoria) ora e campi dell'ultima pubblicazione. Non scrive niente. */
-import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.04-progresso-20261217";
+import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.05-popup-notifiche-20261217";
 
 const NOME_APP = "B";
 const TASTO_PRONTO = "Pubblica sul telefono";
@@ -102,8 +102,9 @@ export async function pubblicaSettimana(opz) {
      * compare e il telefono resta come prima. */
     schede: d.schede,
     programma: d.programma || null,
+    messaggioAtleta: d.messaggioAtleta || "",
     uid: o.uid || ""
-  }) : { uid: String(o.uid || "").trim(), scheda: null, settimana: null, esercizi: [], schede: {}, programma: d.programma || null };
+  }) : { uid: String(o.uid || "").trim(), scheda: null, settimana: null, esercizi: [], schede: {}, programma: d.programma || null, messaggioAtleta: String(d.messaggioAtleta || "").trim().slice(0, 1000) };
   /* Fase 2 — con merge:true i campi vecchi resterebbero nel documento:
    * una scheda tolta o ridotta continuerebbe a vedersi sul telefono.
    * I campi della scheda si riscrivono sempre, anche vuoti. */
@@ -168,7 +169,10 @@ export async function pubblicaSettimana(opz) {
     settimana: doc.settimana || null,
     esercizi: doc.esercizi || [],
     schede: doc.schede || {},
-    programma: doc.programma || null
+    programma: doc.programma || null,
+    /* Anche il messaggio entra nell'impronta: cambiarlo sul PC deve
+     * far partire la pubblicazione automatica da solo. */
+    messaggioAtleta: doc.messaggioAtleta || ""
   };
   if (o.soloNumeri) {
     return { ok: true, numeri: doc.numeri, contenuto, percorso: COLLEZIONE + "/" + destinazione, destinazioniGoogle, migrazione, soloNumeri: true };

@@ -375,3 +375,50 @@ pubblicazione progresso/consigliata e CSS cover telefono. Non reintrodurre
 conteggi storici senza filtro programma: dopo import A, le sedute importate
 devono portare `programId`, data, settimana e stato completato per colorare
 solo il programma giusto.
+
+## v2.05 popup messaggio atleta e promemoria locali
+
+Popup Workout: causa assenza, il campo PC «Messaggio per l'atleta
+(all'apertura)» (`profilo.messaggio`, campo vivo
+`data-pr-c="programma-messaggio"`; `#pr-msg` è la copia statica nascosta
+negli strumenti) non entrava in `BD_SETTIMANA` né in
+`documentoPrescrizione`, quindi non veniva mai pubblicato. Ora viaggia
+come `messaggioAtleta` in `prescrizioniTelefono/{uid}` (anche vuoto, così
+cancellarlo sul PC lo toglie dal telefono), entra nell'impronta della
+pubblicazione automatica e il telefono lo legge con le schede. Alla prima
+entrata in Workout del giorno per quella scheda/settimana, Diva Bot lo
+presenta in un popup (frase breve a rotazione + espressione esistente,
+messaggio protagonista, X resta in Workout, «Inizia» va in Live). Una
+volta per giorno+programma+scheda+settimana+testo: rientrare non lo
+rimostra, un messaggio nuovo della coach si rivede una volta. Vuoto:
+nessun popup. Cover e aperto pieni, niente banda sotto.
+
+Promemoria locali Android veri, generati dal telefono (nessun server):
+check-in ogni giorno 11:00 → Dashboard, dopo pranzo 14:30 →
+Alimentazione, questionario lunedì 12:00, peso lunedì 11:00 → Corpo,
+pliche/circonferenze 1° del mese 11:00 → Corpo › Pliche. Orari
+Europe/Rome, voci accendibili/spegnibili e orari modificabili in
+Altro › Promemoria della Diva (campanella in testata). Lato nativo
+Kotlin (`PromemoriaDiva`, `NotificheDivaPlugin`, ricevitori allarme e
+avvio): impostazioni in SharedPreferences, riprogrammazione a ogni
+avvio app, dopo riavvio telefono, aggiornamento app e cambio ora/fuso.
+Permesso notifiche chiesto una volta al primo avvio v2.05 e poi dal
+tasto in impostazioni. Precisione onesta: allarme esatto solo se Android
+consente «allarmi precisi» per l'app (tasto dedicato in impostazioni,
+consenso di Alice in Android); altrimenti allarme inesatto che può
+slittare di qualche minuto. Niente permesso sveglia riservato. Sul web
+le impostazioni si salvano ma i promemoria non suonano, e la schermata
+lo dichiara. Il tocco sulla notifica apre la sezione giusta sia ad app
+chiusa sia ad app già aperta.
+
+Build `b2.05-popup-notifiche-20261217`, versionCode 205, versionName
+2.05: installare sopra la 2.04 firmata stabile, login Google e dati
+restano, cache WebView svuotata al cambio versione. Il workflow
+esistente compila già sui rami `pallino/**` quando cambiano
+android/mobile/comune: nessuna modifica workflow necessaria.
+
+Nota per Sparki: grafica/layout PC non toccati. In `desktop/index.html`
+cambiano solo le query di cache-busting di `app-v31.js` e
+`prescrivi-telefono.js`; in `desktop/app-v31.js` solo il passaggio di
+`messaggioAtleta` in `BD_SETTIMANA`. Non rimuovere `messaggioAtleta`
+da pubblicazione/impronta: senza, il popup torna muto.
