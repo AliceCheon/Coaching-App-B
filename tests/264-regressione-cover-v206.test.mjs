@@ -1,0 +1,4 @@
+import test from "node:test";import assert from "node:assert/strict";import fs from "node:fs";
+const leggi=f=>fs.readFileSync(new URL("../"+f,import.meta.url),"utf8");
+test("264.1 cover classe reale, pieno, nav cliccabile",()=>{const h=leggi("mobile/index.html"),j=leggi("mobile/telefono.js");assert.match(j,/schermo-cover/);assert.match(h,/html\.schermo-cover #telefono\{width:100vw!important;height:100dvh!important;max-width:none!important/);assert.match(h,/html\.schermo-cover \.nav\{[^}]*bottom:0!important[^}]*z-index:30!important;pointer-events:auto!important/);assert.doesNotMatch(h,/#telefono\{[^}]*max-width:430px/);});
+test("264.2 progresso niente esempio/futuro/implausibile",()=>{const j=leggi("mobile/telefono.js");assert.match(j,/mai conteggi d'esempio/);assert.match(j,/Number\(w\) <= DATI\.allenamento\.settimana/);assert.match(j,/grigliaImplausibile/);});

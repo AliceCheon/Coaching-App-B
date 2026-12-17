@@ -100,7 +100,7 @@ test("213.1 all'avvio, con un account vero e i dati pronti, si scrive una volta"
   assert.equal(b.conto.scritture.length, 1, "una scrittura sola all'avvio");
   assert.equal(b.conto.scritture[0].codice, "ab12cd34");
   const riga = dom.window.document.querySelector("#st-prescrivi-auto");
-  assert.match(riga.textContent, /^aggiornato oggi alle \d\d:\d\d$/, "la card dice l'ora: " + riga.textContent);
+  assert.match(riga.textContent, /^✓ Sincronizzato col telefono · oggi alle \d\d:\d\d$/, "la card dice l'ora: " + riga.textContent);
   assert.equal(riga.getAttribute("data-esito"), "ok");
   assert.equal(dom.window.document.querySelector("#st-prescrivi").textContent, "Ripubblica ora");
 });
@@ -148,7 +148,7 @@ test("213.2 senza codice del telefono non si scrive: solo la riga di stato", asy
   assert.equal(b.conto.scritture.length, 0, "senza codice non si scrive");
   assert.equal(b.conto.sonde, 0, "e non si legge nemmeno");
   const riga = dom.window.document.querySelector("#st-prescrivi-auto");
-  assert.match(riga.textContent, /^non aggiornato: manca il codice del telefono/);
+  assert.match(riga.textContent, /^In attesa di sincronizzazione: manca il codice del telefono/);
   assert.equal(riga.getAttribute("data-esito"), "avviso");
 });
 
@@ -163,7 +163,7 @@ test("213.3 con i numeri identici non si riscrive (impronta, non orologio)", asy
     pronto: () => ({ ok: true }),
     dati: dati,
     codice: () => "ab12cd34",
-    sessione: () => ({ stato: "utente", uid: "uid-1" }),
+    sessione: () => ({ stato: "utente", uid: "uid-google-lungo-123456789" }),
     adesso: () => ora,
     pianifica: t.pianifica,
     annulla: t.annulla
@@ -171,7 +171,7 @@ test("213.3 con i numeri identici non si riscrive (impronta, non orologio)", asy
   await p.chiedi("avvio");
   assert.equal(b.conto.scritture.length, 1);
   ora += OGNI_SCRITTURA + 1000;
-  await p.chiedi("bd-settimana");
+  p.chiedi("bd-settimana"); t.coda[t.coda.length-1].fn(); await gira();
   assert.equal(b.conto.scritture.length, 1, "stessi numeri: nessuna seconda scrittura");
   assert.equal(b.conto.sonde, 2, "la seconda volta si sono solo riletti");
   assert.equal(p.stato().esito, "ok");
@@ -193,7 +193,7 @@ test("213.4 un cambio di settimana fa scattare una scrittura nuova", async () =>
     pronto: () => ({ ok: true }),
     dati: dati,
     codice: () => "ab12cd34",
-    sessione: () => ({ stato: "utente", uid: "uid-1" }),
+    sessione: () => ({ stato: "utente", uid: "uid-google-lungo-123456789" }),
     adesso: () => ora,
     pianifica: t.pianifica,
     annulla: t.annulla
@@ -201,14 +201,14 @@ test("213.4 un cambio di settimana fa scattare una scrittura nuova", async () =>
   await p.chiedi("avvio");
   b.numeri({ oggi: { iso: "2026-12-01" }, allenamento: { settimana: 2, scheda: "S1" } });
   ora += OGNI_SCRITTURA + 1000;
-  await p.chiedi("bd-settimana");
+  p.chiedi("bd-settimana"); t.coda[t.coda.length-1].fn(); await gira();
   assert.equal(b.conto.scritture.length, 2, "la settimana nuova si scrive");
   assert.equal(b.conto.scritture[1].numeri.allenamento.settimana, 2);
 });
 
 /* --- 5. debounce ------------------------------------------------------- */
 
-test("213.5 due eventi ravvicinati producono una sola scrittura (60 s)", async () => {
+test("213.5 due eventi ravvicinati producono una sola scrittura (2,5 s)", async () => {
   let ora = 1_000_000;
   const b = banco();
   const t = timer();
@@ -217,7 +217,7 @@ test("213.5 due eventi ravvicinati producono una sola scrittura (60 s)", async (
     pronto: () => ({ ok: true }),
     dati: dati,
     codice: () => "ab12cd34",
-    sessione: () => ({ stato: "utente", uid: "uid-1" }),
+    sessione: () => ({ stato: "utente", uid: "uid-google-lungo-123456789" }),
     adesso: () => ora,
     pianifica: t.pianifica,
     annulla: t.annulla
@@ -227,11 +227,11 @@ test("213.5 due eventi ravvicinati producono una sola scrittura (60 s)", async (
   p.chiedi("bd-checkin");
   ora += 500;
   p.chiedi("bd-sedute");
-  assert.equal(b.conto.scritture.length, 1, "dentro i 60 secondi non si scrive");
-  assert.equal(t.coda.length, 1, "una sola richiesta in coda");
-  assert.equal(t.coda[0].ms, OGNI_SCRITTURA - 1000);
+  assert.equal(b.conto.scritture.length, 1, "durante il debounce non si scrive");
+  assert.equal(t.coda.filter(x=>!x.morto).length, 1, "una sola richiesta in coda");
+  assert.equal(t.coda[t.coda.length-1].ms, OGNI_SCRITTURA);
   ora += OGNI_SCRITTURA;
-  t.coda[0].fn();
+  t.coda[t.coda.length-1].fn();
   await gira();
   assert.equal(b.conto.scritture.length, 1, "e alla fine i numeri erano gli stessi");
 });
@@ -247,21 +247,21 @@ test("213.6 una scrittura fallita non ferma l'avvio e si riprova dopo", async ()
     pronto: () => ({ ok: true }),
     dati: dati,
     codice: () => "ab12cd34",
-    sessione: () => ({ stato: "utente", uid: "uid-1" }),
+    sessione: () => ({ stato: "utente", uid: "uid-google-lungo-123456789" }),
     adesso: () => ora,
     pianifica: t.pianifica,
     annulla: t.annulla
   });
   const primo = await p.chiedi("avvio");
   assert.equal(primo.esito, "errore");
-  assert.match(rigaStato(primo), /^non aggiornato: cloud non raggiungibile, riprovo da solo tra poco$/);
+  assert.match(rigaStato(primo), /^⚠ Non sincronizzato: cloud non raggiungibile · riprovo da solo tra poco$/);
   assert.equal(t.coda.length, 1, "un solo ritentativo in coda");
   assert.equal(t.coda[0].ms, RIPROVA_DOPO);
   /* la pagina è viva: il cambio successivo riprova davvero */
   b.guasto(false);
   ora += OGNI_SCRITTURA + 1000;
-  const dopo = await p.chiedi("bd-settimana");
-  assert.equal(dopo.esito, "ok");
+  p.chiedi("bd-settimana"); t.coda[t.coda.length-1].fn(); await gira();
+  assert.equal(p.stato().esito, "ok");
   assert.equal(b.conto.scritture.length, 1, "ora la scrittura è passata");
 });
 
@@ -282,12 +282,12 @@ test("213.7 «Ripubblica ora» continua a scrivere, dal tasto della card", async
     apps: [{ name: "B", firestore: () => db, auth: () => ({ currentUser: null, onAuthStateChanged: (cb) => { cb(null); return () => {}; } }) }],
     firestore: { FieldValue: { serverTimestamp: () => "SENTINELLA" } }
   };
-  montaCard({ documento: dom.window.document, finestra: dom.window, sdk, uid: "uid-1" });
+  montaCard({ documento: dom.window.document, finestra: dom.window, sdk, uid: "uid-google-lungo-123456789" });
   dom.window.document.querySelector("#st-prescrivi").click();
   await gira(10);
   assert.equal(scritte.length, 1, "il tasto scrive una volta");
   assert.equal(scritte[0].c, "prescrizioniTelefono");
-  assert.equal(scritte[0].id, "ab12cd34");
+  assert.equal(scritte[0].id, "uid-google-lungo-123456789");
   assert.ok(scritte[0].doc.numeri, "con i numeri dentro");
   assert.equal(dom.window.document.querySelector("#st-prescrivi").textContent, "Ripubblica ora");
 });
@@ -295,8 +295,8 @@ test("213.7 «Ripubblica ora» continua a scrivere, dal tasto della card", async
 /* --- 8. la riga di stato --------------------------------------------- */
 
 test("213.8 la riga di stato dice una cosa sola per ogni caso", () => {
-  assert.equal(rigaStato({ esito: "ok", ora: "07:05" }), "aggiornato alle 07:05");
-  assert.equal(rigaStato({ esito: "errore", motivo: "rete giù" }), "non aggiornato: rete giù, riprovo da solo tra poco");
-  assert.equal(rigaStato({ esito: "attesa", motivo: "aspetto l'account del PC" }), "non aggiornato: aspetto l'account del PC");
+  assert.equal(rigaStato({ esito: "ok", ora: "07:05" }), "✓ Sincronizzato col telefono · alle 07:05");
+  assert.equal(rigaStato({ esito: "errore", motivo: "rete giù" }), "⚠ Non sincronizzato: rete giù · riprovo da solo tra poco");
+  assert.equal(rigaStato({ esito: "attesa", motivo: "aspetto l'account del PC" }), "In attesa di sincronizzazione: aspetto l'account del PC");
   assert.equal(rigaStato({}), "aspetto la scheda del programma…");
 });

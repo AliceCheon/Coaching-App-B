@@ -15,14 +15,14 @@
  * numeri da comune/numeri-telefono.js (null + motivo quando il dato manca).
  */
 
-import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.05-popup-notifiche-20261217";
-import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.05-popup-notifiche-20261217";
-import { storicoCheckin, validaCodiceTelefono } from "../comune/checkin-telefono.js?v=b2.05-popup-notifiche-20261217";
-import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.05-popup-notifiche-20261217";
-import { monta as montaAuto } from "./pubblica-auto.js?v=b2.05-popup-notifiche-20261217";
+import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.06-autopubblicazione-20261217";
+import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.06-autopubblicazione-20261217";
+import { storicoCheckin, validaCodiceTelefono } from "../comune/checkin-telefono.js?v=b2.06-autopubblicazione-20261217";
+import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.06-autopubblicazione-20261217";
+import { monta as montaAuto } from "./pubblica-auto.js?v=b2.06-autopubblicazione-20261217";
 /* Passo 79 — la diagnostica delle schede: legge i dati già in pagina e ricorda
  * (solo in memoria) ora e campi dell'ultima pubblicazione. Non scrive niente. */
-import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.05-popup-notifiche-20261217";
+import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.06-autopubblicazione-20261217";
 
 const NOME_APP = "B";
 const TASTO_PRONTO = "Pubblica sul telefono";
@@ -38,12 +38,13 @@ export function testoErrore(e) {
 
 /* Cosa serve per pubblicare, letto dalla pagina: { scheda, settimana, esercizi }.
  * Se manca qualcosa si dice quale, invece di scrivere un documento vuoto. */
-export function datiPronti(dati, codice) {
+export function datiPronti(dati, codice, uidGoogle) {
   const d = dati || {};
   const c = String(codice || "").trim();
   /* Fase 1: senza un codice valido non si pubblica niente, e si dice perché. */
   const controllo = validaCodiceTelefono(c);
-  if (!controllo.ok) return { ok: false, motivo: controllo.motivo };
+  const google = String(uidGoogle || "").trim();
+  if (!controllo.ok && google.length < 20) return { ok: false, motivo: controllo.motivo };
   /* Passo 65b — senza una scheda attiva si pubblicano lo stesso i NUMERI
    * (peso, check-in, sedute): la Dashboard del telefono non deve restare
    * d'esempio solo perché il programma comincia fra due settimane. */
@@ -79,7 +80,7 @@ async function checkinDalTelefono(sdk, app, codice) {
 export async function pubblicaSettimana(opz) {
   const o = opz || {};
   const codice = String(o.codice || "").trim();
-  const pronto = datiPronti(o.dati, codice);
+  const pronto = datiPronti(o.dati, codice, o.uid || app.auth?.().currentUser?.uid);
   if (!pronto.ok) return { ok: false, motivo: pronto.motivo };
   const sdk = o.sdk;
   const app = appDiB(sdk);
@@ -118,7 +119,7 @@ export async function pubblicaSettimana(opz) {
   let checkin = o.checkin || null;
   let storico = Array.isArray(o.storicoCheckin) ? o.storicoCheckin : [];
   let uidTelefono = null;
-  if (!o.numeriPronti && !checkin) {
+  if (!o.numeriPronti && !checkin && codice) {
     const letto = await checkinDalTelefono(sdk, app, codice);
     checkin = letto.checkin;
     uidTelefono = letto.uidTelefono;
@@ -130,9 +131,9 @@ export async function pubblicaSettimana(opz) {
    * non viene più aggiornato e si cancella a mano dopo la verifica sul
    * telefono. Se lo uid non si risolve, ripiego temporaneo sul vecchio
    * documento, dichiarato: mai doppia pubblicazione. */
-  const destinazione = codice.length >= 20 ? codice : (uidTelefono || codice);
   const uidGooglePc = String(o.uid || app.auth?.().currentUser?.uid || "").trim();
-  const destinazioniGoogle = [...new Set([destinazione, uidGooglePc].filter((x) => x && x.length >= 20))];
+  const destinazione = codice.length >= 20 ? codice : (uidTelefono || uidGooglePc || codice);
+  const destinazioniGoogle = [...new Set([codice.length >= 20 ? codice : uidTelefono, uidGooglePc].filter((x) => x && x.length >= 20))];
   const migrazione = destinazione !== codice
     ? { daVecchioCodice: true, codiceLungo: destinazione }
     : (codice.length === 8 ? { daVecchioCodice: false, avviso: "vecchio codice: incolla il codice lungo dal telefono per completare la migrazione" } : null);
@@ -251,7 +252,7 @@ export function monta(opz) {
 
   function aggiorna() {
     const d = dati();
-    const pronto = datiPronti(d, codice());
+    const pronto = datiPronti(d, codice(), o.uid || (o.sdk || win.firebase)?.app?.("B")?.auth?.().currentUser?.uid);
     if (!pronto.ok) {
       tasto.setAttribute("disabled", "");
       tasto.textContent = TASTO_PRONTO;
@@ -305,7 +306,7 @@ export function monta(opz) {
       let riletto = "";
       try {
         const db2 = o.db || (o.sdk || win.firebase).app("B").firestore();
-        const snap = await db2.collection(COLLEZIONE).doc(esito.migrazione && esito.migrazione.codiceLungo ? esito.migrazione.codiceLungo : codice()).get();
+        const snap = await db2.collection(COLLEZIONE).doc(esito.migrazione && esito.migrazione.codiceLungo ? esito.migrazione.codiceLungo : (codice().length >= 20 ? codice() : (o.uid || (o.sdk || win.firebase)?.app?.("B")?.auth?.().currentUser?.uid || codice()))).get();
         const datiCloud = snap && snap.data ? snap.data() : null;
         if (datiCloud) {
           const chiavi = Object.keys(datiCloud).filter((k) => k !== "aggiornato").sort();
@@ -317,7 +318,7 @@ export function monta(opz) {
            * programma/scheda/settimana e con quale data. Senza queste tre
            * cose «Pubblicata» non distingue una scrittura sul documento
            * giusto da una sul documento sbagliato. */
-          const dest = esito.migrazione && esito.migrazione.codiceLungo ? esito.migrazione.codiceLungo : codice();
+          const dest = esito.migrazione && esito.migrazione.codiceLungo ? esito.migrazione.codiceLungo : (codice().length >= 20 ? codice() : (o.uid || (o.sdk || win.firebase)?.app?.("B")?.auth?.().currentUser?.uid || codice()));
           const qualeDoc = String(dest || "").length >= 20 ? "documento col codice lungo" : "vecchio documento col codice corto";
           const agg = datiCloud.aggiornato;
           const istante = agg && typeof agg.toDate === "function" ? agg.toDate()
@@ -362,7 +363,7 @@ export function monta(opz) {
       finestra: win,
       sdk: o.sdk || win.firebase,
       pubblica: pubblicaSettimana,
-      pronto: datiPronti,
+      pronto: (d, c) => datiPronti(d, c, o.uid || (o.sdk || win.firebase)?.app?.("B")?.auth?.().currentUser?.uid),
       dati: dati,
       codice: codice,
       tasto: tasto

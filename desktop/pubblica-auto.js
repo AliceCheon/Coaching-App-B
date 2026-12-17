@@ -26,11 +26,12 @@
  * Nessun accesso: si ascolta `onAuthStateChanged` dell'app già accesa.
  */
 
-export const OGNI_SCRITTURA = 60000;
-export const RIPROVA_DOPO = 5 * 60 * 1000;
+export const OGNI_SCRITTURA = 2500;
+export const RIPROVA_DOPO = 15000;
+export const CHIAVE_STATO = "bd-b.v1.autopubblicazione";
 
 /* Gli eventi della pagina che contano come «è cambiato qualcosa». */
-export const EVENTI = ["bd-settimana", "bd-sedute", "bd-checkin", "bd-pesata"];
+export const EVENTI = ["bd-settimana", "bd-sedute", "bd-checkin", "bd-pesata", "bd-programma", "bd-messaggio-atleta", "bd-numeri-pc"];
 
 /* I campi che cambiano a ogni scrittura e non dicono niente sul contenuto:
  * se entrassero nell'impronta, ogni pubblicazione sembrerebbe una novità. */
@@ -90,9 +91,10 @@ export function etichettaGiorno(istante, adesso) {
 
 export function rigaStato(stato) {
   const s = stato || {};
-  if (s.esito === "ok") return "aggiornato " + (s.giorno ? s.giorno + " " : "") + "alle " + (s.ora || "--:--");
-  if (s.esito === "errore") return "non aggiornato: " + (s.motivo || "scrittura non riuscita") + ", riprovo da solo tra poco";
-  if (s.motivo) return "non aggiornato: " + s.motivo;
+  if (s.esito === "ok") return "✓ Sincronizzato col telefono · " + (s.giorno ? s.giorno + " " : "") + "alle " + (s.ora || "--:--");
+  if (s.esito === "sincronizzazione") return "… Sincronizzazione col telefono in corso";
+  if (s.esito === "errore") return "⚠ Non sincronizzato: " + (s.motivo || "scrittura non riuscita") + " · riprovo da solo tra poco";
+  if (s.motivo) return "In attesa di sincronizzazione: " + s.motivo;
   return "aspetto la scheda del programma…";
 }
 
@@ -117,6 +119,14 @@ export function creaPubblicatore(opz) {
   let coda = null;
   let attesaRiprova = null;
   let ultimoStato = { esito: "attesa", motivo: "aspetto la scheda del programma" };
+  let tentativiFalliti = 0;
+  let richiestaInAttesa = null;
+  const memoria = o.memoria || null;
+  try {
+    const salvato = memoria && JSON.parse(memoria.getItem(CHIAVE_STATO) || "null");
+    if (salvato && salvato.impronta) { ultimaImpronta = salvato.impronta; ultimaVolta = Number(salvato.ultimaVolta) || 0; }
+  } catch (e) {}
+  function ricorda() { try { if (memoria) memoria.setItem(CHIAVE_STATO, JSON.stringify({ impronta: ultimaImpronta, ultimaVolta })); } catch (e) {} }
 
   function stato(nuovo) {
     ultimoStato = nuovo;
@@ -131,11 +141,11 @@ export function creaPubblicatore(opz) {
     attesaRiprova = pianifica(() => {
       attesaRiprova = null;
       lavora("riprova");
-    }, RIPROVA_DOPO);
+    }, Math.min(RIPROVA_DOPO * Math.pow(2, Math.min(tentativiFalliti - 1, 4)), 5 * 60 * 1000));
   }
 
   async function lavora(motivo) {
-    if (inCorso) return { ok: false, motivo: "in corso" };
+    if (inCorso) { richiestaInAttesa = motivo || "modifica"; return { ok: false, motivo: "in corso" }; }
     const c = String(codice() || "").trim();
     const d = dati();
     const p = pronto(d, c);
@@ -148,6 +158,7 @@ export function creaPubblicatore(opz) {
     }
     inCorso = true;
     ultimoTentativo = adesso();
+    stato({ esito: "sincronizzazione", motivo: motivo });
     try {
       /* 1. i numeri, senza scrivere */
       const prova = await pubblica({ codice: c, dati: d, uid: s.uid, soloNumeri: true });
@@ -166,29 +177,31 @@ export function creaPubblicatore(opz) {
       if (!esito || !esito.ok) throw new Error((esito && esito.motivo) || "scrittura non riuscita");
       ultimaImpronta = impronta;
       ultimaVolta = adesso();
+      tentativiFalliti = 0;
+      ricorda();
       if (attesaRiprova != null) { annulla(attesaRiprova); attesaRiprova = null; }
       return stato({ esito: "ok", ora: testoOra(ultimaVolta), giorno: etichettaGiorno(ultimaVolta, adesso()), motivo: motivo });
     } catch (e) {
+      tentativiFalliti += 1;
       const motivo2 = (e && (e.message || e.code)) || "scrittura non riuscita";
       const uscita = stato({ esito: "errore", motivo: motivo2 });
       programmaRiprova();
       return uscita;
     } finally {
       inCorso = false;
+      if (richiestaInAttesa) { const m = richiestaInAttesa; richiestaInAttesa = null; chiedi(m); }
     }
   }
 
   /* Una richiesta di pubblicazione, con il freno dei 60 secondi: se siamo
    * dentro la finestra, si mette in coda una sola volta invece di scrivere. */
   function chiedi(motivo) {
-    if (coda != null) return undefined;
-    const ora = adesso();
-    if (ultimoTentativo != null && ora - ultimoTentativo < OGNI_SCRITTURA) {
-      const resta = OGNI_SCRITTURA - (ora - ultimoTentativo);
-      coda = pianifica(() => { coda = null; lavora(motivo || "in coda"); }, resta);
-      return undefined;
-    }
-    return lavora(motivo);
+    if (inCorso) { richiestaInAttesa = motivo || "modifica"; return undefined; }
+    if (ultimoTentativo == null) return lavora(motivo);
+    if (coda != null) annulla(coda);
+    stato({ esito: "sincronizzazione", motivo: motivo });
+    coda = pianifica(() => { coda = null; lavora(motivo || "modifica"); }, OGNI_SCRITTURA);
+    return undefined;
   }
 
   /* Il tasto «Ripubblica ora» scrive lui: qui si prende buona la sua
@@ -197,6 +210,8 @@ export function creaPubblicatore(opz) {
     const i = improntaNumeri(numeri);
     if (i) ultimaImpronta = i;
     ultimaVolta = adesso();
+    tentativiFalliti = 0;
+    ricorda();
     if (attesaRiprova != null) { annulla(attesaRiprova); attesaRiprova = null; }
   }
 
@@ -239,7 +254,8 @@ export function monta(opz) {
     adesso: o.adesso,
     pianifica: o.pianifica,
     annulla: o.annulla,
-    avvisa: dipingi
+    avvisa: dipingi,
+    memoria: o.memoria || (() => { try { return win.localStorage; } catch (e) { return null; } })()
   });
 
   dipingi({ esito: "attesa", motivo: "aspetto la scheda del programma" });
