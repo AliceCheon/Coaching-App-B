@@ -234,8 +234,14 @@ export function settimanePerScheda(elenco, massimo, opzioni) {
     const suoProgramma = pulito(corpo.programId || corpo.programmaId || corpo.phaseId);
     if (!codice || settimana == null || settimana > durata || !giorno || giorno > oggi) return;
     if (!sedutaCompletata(s)) return;
-    if (programmaId && suoProgramma && suoProgramma !== programmaId) return;
-    if (inizio && (giorno < inizio || giorno >= fine)) return;
+    const dentroPeriodo = Boolean(inizio && giorno >= inizio && giorno < fine);
+    const importataDaA = pulito(corpo.source) === "A-import" || /^a-/.test(pulito(s && s.id) || pulito(corpo.id));
+    const fase = pulito(corpo.phase || corpo.fase).toLowerCase();
+    const faseAttiva = pulito(o.fase || o.programmaFase).toLowerCase();
+    const nomeAttivo = pulito(o.nome || o.programmaNome).toLowerCase();
+    const stessaFase = Boolean(fase && (fase === faseAttiva || fase === nomeAttivo));
+    if (programmaId && suoProgramma && suoProgramma !== programmaId && !(dentroPeriodo && (importataDaA || stessaFase))) return;
+    if (inizio && !dentroPeriodo) return;
     if (!suoProgramma && !inizio) return;
     if (!(codice in per)) {
       per[codice] = [];
@@ -485,6 +491,8 @@ export function componiNumeri(fonti) {
       /* Passo 72 — quali settimane hanno una seduta, scheda per scheda. */
       settimaneFatte: settimanePerScheda(o.sedute, settimane, {
         programmaId: o.programma && o.programma.id,
+        nome: o.programma && o.programma.nome,
+        fase: o.programma && o.programma.fase,
         inizio: o.programma && o.programma.inizio,
         settimane: settimane,
         oggi: adesso

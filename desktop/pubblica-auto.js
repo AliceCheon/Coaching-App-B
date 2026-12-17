@@ -28,7 +28,7 @@
 
 export const OGNI_SCRITTURA = 2500;
 export const RIPROVA_DOPO = 15000;
-export const CHIAVE_STATO = "bd-b.v1.autopubblicazione";
+export const CHIAVE_STATO = "bd-b.v1.autopubblicazione.b2.08";
 
 /* Gli eventi della pagina che contano come «è cambiato qualcosa». */
 export const EVENTI = ["bd-settimana", "bd-sedute", "bd-checkin", "bd-pesata", "bd-programma", "bd-messaggio-atleta", "bd-numeri-pc"];
