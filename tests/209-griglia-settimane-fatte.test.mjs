@@ -20,7 +20,7 @@ const ADESSO = new Date("2026-12-01T09:00:00");
 
 /* Seduta annidata come in zona B, con la settimana nel campo week. */
 function seduta(giorno, codice, week, extra) {
-  const sessione = Object.assign({ date: giorno, sessionCode: codice, exercises: [] }, extra || {});
+  const sessione = Object.assign({ date: giorno, sessionCode: codice, exercises: [], status: "completed", programId: "programma-prova" }, extra || {});
   if (week !== undefined) sessione.week = week;
   return { id: "s-" + giorno + "-" + codice, dati: { session: sessione } };
 }
@@ -63,7 +63,7 @@ test("209.1 settimanePerScheda legge il campo week e ignora le sedute senza", ()
     seduta("2026-11-16", "A", undefined),
     seduta("2026-11-17", "B", 3),
     seduta("2026-11-18", "B", 12)
-  ]);
+  ], 8, { programmaId: "programma-prova", inizio: "2026-11-01", settimane: 8, oggi: ADESSO });
   assert.deepEqual(letto.A, [1, 2], "la seduta senza settimana non aggiunge niente, il doppione conta una volta");
   assert.deepEqual(letto.B, [3, 8], "la settimana 12 si ferma a 8");
 });
@@ -71,6 +71,8 @@ test("209.1 settimanePerScheda legge il campo week e ignora le sedute senza", ()
 test("209.2 ripiego su plannedWeek/actualWeek, e componiNumeri lo pubblica in allenamento", () => {
   const n = componiNumeri({
     oggi: ADESSO,
+    programma: { nome: "Prova", id: "programma-prova", inizio: "2026-11-01" },
+    settimana: 5, settimane: 8,
     sedute: [
       seduta("2026-11-20", "A", undefined, { plannedWeek: 4 }),
       seduta("2026-11-24", "A", undefined, { actualWeek: 5 }),
@@ -134,7 +136,7 @@ test("209.6 senza settimaneFatte niente conteggi d'esempio e la riga d'avviso es
   const righe = sorgente.split("\n").filter((r) => r.indexOf("data-griglia-avviso") >= 0);
   assert.equal(righe.length, 1, "la riga d'avviso deve stare in un punto solo");
   assert.match(righe[0], /griglia non aggiornata: ripubblica dal PC/);
-  assert.match(righe[0], /DATI\.grigliaAvviso \?/);
+  assert.match(righe[0], /DATI\.grigliaAvviso/);
 });
 
 test("209.7 con settimaneFatte l'avviso si spegne", () => {

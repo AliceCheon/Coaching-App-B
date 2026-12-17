@@ -187,20 +187,51 @@ export const SETTIMANE_MASSIME = 8;
 
 export function settimanaSeduta(s) {
   const c = corpoSeduta(s);
-  const n = numero(c.week != null ? c.week : (c.plannedWeek != null ? c.plannedWeek : c.actualWeek));
+  const grezzo = c.week != null ? c.week : (c.plannedWeek != null ? c.plannedWeek : c.actualWeek);
+  const trovato = String(grezzo == null ? "" : grezzo).match(/(\d+)/);
+  const n = trovato ? numero(trovato[1]) : null;
   if (n == null || n < 1) return null;
   return Math.min(SETTIMANE_MASSIME, Math.round(n));
 }
 
-export function settimanePerScheda(elenco, massimo) {
+function giornoSeduta(s) {
+  const quando = quandoSeduta(s);
+  return quando ? isoGiorno(quando) : "";
+}
+
+function sedutaCompletata(s) {
+  const c = corpoSeduta(s);
+  const stato = pulito(c.status || c.stato).toLowerCase();
+  if (["completed", "complete", "done", "finita", "finito", "completata", "completato", "closed", "chiusa"].indexOf(stato) >= 0) return true;
+  if (["draft", "bozza", "planned", "programmata", "cancelled", "canceled", "annullata"].indexOf(stato) >= 0) return false;
+  return Boolean(istante(c.completedAt || c.completataIl || c.finishedAt));
+}
+
+/* Solo sedute completate del programma attivo. Un programId diverso esclude
+ * sempre la seduta; senza programId serve la data dentro il periodo del
+ * programma. Così lo storico dei blocchi precedenti non colora S1-S8 del
+ * programma nuovo e, finché B non ha sedute sue, la griglia resta onesta. */
+export function settimanePerScheda(elenco, massimo, opzioni) {
+  const o = opzioni && typeof opzioni === "object" ? opzioni : {};
   const max = Number(massimo) > 0 ? Math.round(Number(massimo)) : SETTIMANE_MASSIME;
+  const programmaId = pulito(o.programmaId || o.programId);
+  const inizio = o.inizio ? isoGiorno(o.inizio) : "";
+  const durata = numero(o.settimane) > 0 ? Math.round(numero(o.settimane)) : max;
+  const oggi = isoGiorno(o.oggi || new Date());
+  const fine = inizio ? isoGiorno(new Date(istante(inizio).getTime() + durata * 7 * 86400000)) : "";
   const per = Object.create(null);
   const codici = [];
   (Array.isArray(elenco) ? elenco : []).forEach((s) => {
     const corpo = corpoSeduta(s);
-    const codice = codiceSeduta(corpo);
+    const codice = (codiceSeduta(corpo).match(/^[A-Z]/) || [""])[0];
     const settimana = settimanaSeduta(s);
-    if (!codice || settimana == null) return;
+    const giorno = giornoSeduta(s);
+    const suoProgramma = pulito(corpo.programId || corpo.programmaId || corpo.phaseId);
+    if (!codice || settimana == null || settimana > durata || !giorno || giorno > oggi) return;
+    if (!sedutaCompletata(s)) return;
+    if (programmaId && suoProgramma && suoProgramma !== programmaId) return;
+    if (inizio && (giorno < inizio || giorno >= fine)) return;
+    if (!suoProgramma && !inizio) return;
     if (!(codice in per)) {
       per[codice] = [];
       codici.push(codice);
@@ -443,11 +474,17 @@ export function componiNumeri(fonti) {
       ultima: ultima ? { data: isoGiorno(ultima), breve: dataBreve(ultima) } : null,
       scheda: scheda || null,
       programma: (o.programma && typeof o.programma === "object" && pulito(o.programma.nome))
-        ? { nome: pulito(o.programma.nome), id: pulito(o.programma.id) || null } : null,
+        ? { nome: pulito(o.programma.nome), id: pulito(o.programma.id) || null, inizio: pulito(o.programma.inizio) || null } : null,
       settimana: settimana != null && settimana > 0 ? Math.round(settimana) : null,
       settimane: settimane != null && settimane > 0 ? Math.round(settimane) : null,
       /* Passo 72 — quali settimane hanno una seduta, scheda per scheda. */
-      settimaneFatte: settimanePerScheda(o.sedute),
+      settimaneFatte: settimanePerScheda(o.sedute, settimane, {
+        programmaId: o.programma && o.programma.id,
+        inizio: o.programma && o.programma.inizio,
+        settimane: settimane,
+        oggi: adesso
+      }),
+      settimaneFattePubblicate: true,
       perScheda: codici.map((c) => ({ codice: c, sedute: perScheda[c].sedute, volume: perScheda[c].volume || null }))
     };
     if (sedute.length) delete motivi.sedute;

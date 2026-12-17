@@ -429,6 +429,23 @@ body{min-height:0;padding:0;display:block;overflow:hidden}
  #schermo .pg{grid-template-columns:24px repeat(8,minmax(0,1fr)) 42px;gap:5px;font-size:11px}
  #schermo .pg i{padding:7px 0;border-radius:999px}
  #schermo .chips div{padding:11px 15px}
+ /* Proposta A completa sulla Dashboard cover: card piene in una colonna e
+    controlli grandi ordinati. In particolare il check-in non resta una riga
+    stretta da telefono aperto: etichetta sopra, cinque pulsanti larghi sotto. */
+ #schermo{gap:10px;padding:12px 12px calc(78px + env(safe-area-inset-bottom))}
+ #schermo .card{padding:16px;border-radius:22px;gap:10px}
+ #schermo .greet h1{font-size:29px;line-height:1.08}
+ #schermo .btn{min-height:52px;padding:13px 16px;font-size:16px;border-radius:16px}
+ #schermo .ck-oggi .srow{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;max-width:none;padding:7px 0}
+ #schermo .ck-oggi .srow .t{font-size:15px;line-height:1.25}
+ #schermo .ck-oggi .srow .t small{font-size:12px}
+ #schermo .ck-oggi .srow .sig{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;width:100%}
+ #schermo .ck-oggi .sig button{width:100%;height:48px;min-height:48px;border-radius:14px;font-size:16px}
+ #schermo .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #schermo .metric{min-height:82px;padding:14px;border-radius:20px}
+ #schermo .weeks div,#schermo .chips div{min-height:48px;display:flex;align-items:center;justify-content:center}
+ #schermo .herobox{min-height:138px}
+ #schermo .bot{flex-basis:clamp(104px,25vw,132px);width:clamp(104px,25vw,132px)}
  .top{padding-top:calc(6px + env(safe-area-inset-top))}
  .nav{height:calc(62px + env(safe-area-inset-bottom));bottom:0;left:0;right:0;
   padding:5px 10px calc(5px + env(safe-area-inset-bottom))}
@@ -479,7 +496,7 @@ body{min-height:0;padding:0;display:block;overflow:hidden}
 <!-- Splash di avvio (passo 57): la stessa del PC, qui a tutto schermo
      (barra in basso compresa). Sparisce da sola quando la schermata è pronta. -->
 <div id="premiumSplash" role="status" aria-live="polite"><div class="premium-splash-card"><div class="premium-monogram" aria-hidden="true">BD</div><h2>BARBELL DIVA</h2><p>Lift. Slay. Repeat.</p><small>Loading your empire…</small><div class="premium-loader" aria-hidden="true"></div></div></div>
-<script src="../app-config-b.js?v=b2.03-google-migrazione-20261217"></script>
+<script src="../app-config-b.js?v=b2.04-progresso-20261217"></script>
 <!-- Passo 60: l'SDK compat che il PC usa già. La sessione è anonima e resta
      sul telefono (setPersistence local): niente OAuth Google nella WebView. -->
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -488,8 +505,8 @@ body{min-height:0;padding:0;display:block;overflow:hidden}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="./telefono.js?v=b2.03-google-migrazione-20261217"></script>
-<script type="module" src="./sync.js?v=b2.03-google-migrazione-20261217"></script>
-<script type="module" src="./aggiornamento.js?v=b2.03-google-migrazione-20261217"></script>
+<script src="./telefono.js?v=b2.04-progresso-20261217"></script>
+<script type="module" src="./sync.js?v=b2.04-progresso-20261217"></script>
+<script type="module" src="./aggiornamento.js?v=b2.04-progresso-20261217"></script>
 </body>
 </html>

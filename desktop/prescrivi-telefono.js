@@ -15,14 +15,14 @@
  * numeri da comune/numeri-telefono.js (null + motivo quando il dato manca).
  */
 
-import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.03-google-migrazione-20261217";
-import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.03-google-migrazione-20261217";
-import { storicoCheckin, validaCodiceTelefono } from "../comune/checkin-telefono.js?v=b2.03-google-migrazione-20261217";
-import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.03-google-migrazione-20261217";
-import { monta as montaAuto } from "./pubblica-auto.js?v=b2.03-google-migrazione-20261217";
+import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.04-progresso-20261217";
+import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.04-progresso-20261217";
+import { storicoCheckin, validaCodiceTelefono } from "../comune/checkin-telefono.js?v=b2.04-progresso-20261217";
+import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.04-progresso-20261217";
+import { monta as montaAuto } from "./pubblica-auto.js?v=b2.04-progresso-20261217";
 /* Passo 79 — la diagnostica delle schede: legge i dati già in pagina e ricorda
  * (solo in memoria) ora e campi dell'ultima pubblicazione. Non scrive niente. */
-import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.03-google-migrazione-20261217";
+import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.04-progresso-20261217";
 
 const NOME_APP = "B";
 const TASTO_PRONTO = "Pubblica sul telefono";

@@ -985,7 +985,12 @@ export async function avvia(doc, win) {
      * scrittura non avviene qui: la fa desktop/prescrivi-telefono.js, e solo
      * in `prescrizioniTelefono/{codice}`. */
     try {
-      const scelta = scegliScheda(rp.schede, sedutePulite.sedute);
+      const scelta = scegliScheda(rp.schede, sedutePulite.sedute, {
+        programmaId: rp.profilo.id,
+        inizio: rp.profilo.inizio,
+        settimane: (settimanaBlocco && settimanaBlocco.totale) || rp.profilo.durata,
+        oggi: new Date()
+      });
       const numero = (settimanaBlocco && settimanaBlocco.numero) || 1;
       /* Passo 79 — la diagnostica delle schede legge da qui, in sola lettura:
        * sono gli stessi dati già calcolati per questa card, niente letture
@@ -1008,7 +1013,7 @@ export async function avvia(doc, win) {
           settimane: (settimanaBlocco && settimanaBlocco.totale) || null,
           esercizi: righePerSettimana(scelta.scheda, numero),
           schede: schedeSettimana,
-          programma: { nome: rp.profilo.nome, id: rp.profilo.id },
+          programma: { nome: rp.profilo.nome, id: rp.profilo.id, inizio: rp.profilo.inizio || null },
           sedute: sedutePulite.sedute,
           motivo: scelta.motivo
         };
