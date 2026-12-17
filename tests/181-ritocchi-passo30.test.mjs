@@ -287,7 +287,7 @@ test("181.3 Study time: la figura cresce in altezza senza deformarsi e le carte 
   });
   assert.ok(m, "nella pagina non c'è la carta «Muscoli adduttori»");
 
-  /* Prima del passo 30: 173 px di figura su 424 (41%), larga 205 su 435. */
+  /* Prima del passo 30: 173 px di figura su 424 (41%), larga 206 su 435. */
   assert.ok(m.riempimento >= 0.78,
     "la figura non è cresciuta in altezza: riempie il " + Math.round(m.riempimento * 100) + "% del riquadro (prima 41%)");
   assert.ok(m.riempimentoLarghezza >= 0.95,
@@ -295,7 +295,7 @@ test("181.3 Study time: la figura cresce in altezza senza deformarsi e le carte 
   assert.equal(m.oggetto, "contain", "l'immagine non è dichiarata `contain`: può deformarsi");
   assert.ok(m.dentro, "l'immagine esce dal suo riquadro: " + JSON.stringify(m.disegnata) + " in " + JSON.stringify(m.figura));
   assert.ok(m.disegnata.larghezza >= 350,
-    "la figura è ancora piccola: " + m.disegnata.larghezza + " px di larghezza (prima 205)");
+    "la figura è ancora piccola: " + m.disegnata.larghezza + " px di larghezza (prima 206)");
   /* Le carte affiancate restano di pari altezza (la riga della griglia). */
   assert.ok(m.riga.length >= 2, "la carta non ha una vicina di riga: " + JSON.stringify(m.riga));
   assert.ok(Math.max(...m.riga) - Math.min(...m.riga) <= 1,

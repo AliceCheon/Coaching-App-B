@@ -14,11 +14,11 @@
  * Google nativo via Credential Manager; anonimo solo ripiego finché Alice non entra.
  */
 
-import { CAMPI, codiceLungo, SOTTO_CHECKIN } from "../comune/checkin-telefono.js?v=b2.05-popup-notifiche-20261217";
+import { CAMPI, codiceLungo, SOTTO_CHECKIN } from "../comune/checkin-telefono.js?v=b2.06-autopubblicazione-20261217";
 /* Passo 97 — il ciclo (giorno e fase veri) si salva da qui, nello stesso
  * documento del giorno: il modulo sta in mobile/ciclo.js e si importa qui per
  * lasciare un solo ingresso di modulo nella pagina del telefono. */
-import "./ciclo.js?v=b2.05-popup-notifiche-20261217";
+import "./ciclo.js?v=b2.06-autopubblicazione-20261217";
 
 export const NOME_APP = "B";
 export const COLLEZIONE = "checkins";
@@ -420,34 +420,34 @@ if (typeof globalThis !== "undefined") {
 
 /* Passo 64 — la scheda della settimana sul telefono. Il modulo si carica da qui
  * perché la pagina ha un solo <script type="module">: quello di sync.js. */
-import "./prescrizione.js?v=b2.05-popup-notifiche-20261217";
+import "./prescrizione.js?v=b2.06-autopubblicazione-20261217";
 
 /* Passo 80 — sonno, questionario e limitazioni: leggono la schermata e
  * chiamano salvaDettagli (qui sopra); nessuna scrittura nel modulo. */
-import "./checkin-dettagli.js?v=b2.05-popup-notifiche-20261217";
+import "./checkin-dettagli.js?v=b2.06-autopubblicazione-20261217";
 
 /* Passo 91 — la pesata: stesso documento del giorno (`dettagli.peso`), stessa
  * sessione; il conto del delta e la memoria locale stanno nel modulo. */
-import "./peso.js?v=b2.05-popup-notifiche-20261217";
+import "./peso.js?v=b2.06-autopubblicazione-20261217";
 
 /* Passo 94 — lo storico di peso e circonferenze: legge i documenti del giorno
  * (una sessione sola, quella di questo modulo), salva le circonferenze e
  * cancella davvero il campo scelto. */
-import "./storico-misure.js?v=b2.05-popup-notifiche-20261217";
+import "./storico-misure.js?v=b2.06-autopubblicazione-20261217";
 
 /* Passo 73 — la seduta salvata dal telefono (seduteTelefono/{uid}/sedute): stesso
  * modulo, stessa sessione, nessun secondo accesso. */
-import "./sedute.js?v=b2.05-popup-notifiche-20261217";
+import "./sedute.js?v=b2.06-autopubblicazione-20261217";
 
 /* Passo 75 — la Live legge la scheda vera, esercizio per esercizio: stesso
  * modulo, stessa sessione, nessun secondo accesso. */
-import "./live-scheda.js?v=b2.05-popup-notifiche-20261217";
+import "./live-scheda.js?v=b2.06-autopubblicazione-20261217";
 /* Passo 77 — la sessione: serie scritte, recupero, prossimo esercizio. */
-import "./sessione.js?v=b2.05-popup-notifiche-20261217";
+import "./sessione.js?v=b2.06-autopubblicazione-20261217";
 
-import "./health-connect.js?v=b2.05-popup-notifiche-20261217";
-import { montaAccessoGoogle } from "./accesso-google.js?v=b2.05-popup-notifiche-20261217";
+import "./health-connect.js?v=b2.06-autopubblicazione-20261217";
+import { montaAccessoGoogle } from "./accesso-google.js?v=b2.06-autopubblicazione-20261217";
 /* v2.05 — popup col messaggio della coach in Workout e promemoria locali
  * Android (impostazioni in Altro › Promemoria, allarmi nativi). */
-import "./messaggio-atleta.js?v=b2.05-popup-notifiche-20261217";
-import "./notifiche.js?v=b2.05-popup-notifiche-20261217";
+import "./messaggio-atleta.js?v=b2.06-autopubblicazione-20261217";
+import "./notifiche.js?v=b2.06-autopubblicazione-20261217";

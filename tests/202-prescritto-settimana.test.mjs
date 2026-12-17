@@ -164,7 +164,7 @@ test("202.04 senza codice non si scrive; senza scheda si pubblicano solo i numer
   assert.equal(scritture.length, 1);
 });
 
-test("202.05 il telefono mostra prescritto e fatto, e la settimana diversa", async () => {
+test("202.06 il telefono mostra prescritto e fatto, e la settimana diversa", async () => {
   const dati = { scheda: "A", settimana: 3, esercizi: righePerSettimana(SCHEDE[0], 1) };
   const { db } = firebaseFinto({ documento: dati });
   const letto = await leggiPrescrizione({ db, codice: "ab12cd34" });

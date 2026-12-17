@@ -1,4 +1,4 @@
-/* tests/205-diva-flottante.test.mjs — passo 67.
+/* tests/206-diva-flottante.test.mjs — passo 67.
  *
  * Le sette facce sulla robottina flottante (#bd-diva), non sulla carta della
  * Dashboard. Qui si controlla il meccanismo, non l'estetica: le <g> ci sono
@@ -60,7 +60,7 @@ function accese(css, attributo) {
   return nomi;
 }
 
-test("205.1 le sette <g> stanno dentro #bd-diva e sono le sette espressioni", () => {
+test("206.1 le sette <g> stanno dentro #bd-diva e sono le sette espressioni", () => {
   const win = conDiva();
   const diva = win.document.getElementById("bd-diva");
   assert.equal(iniettaFacce(diva), true);
@@ -71,7 +71,7 @@ test("205.1 le sette <g> stanno dentro #bd-diva e sono le sette espressioni", ()
   assert.equal(diva.querySelector('.diva-bot-face > g[data-espressione="assonnata"]') !== null, true);
 });
 
-test("205.2 faccia() disegna tutte e sette, e rifiuta un nome inventato", () => {
+test("206.2 faccia() disegna tutte e sette, e rifiuta un nome inventato", () => {
   ESPRESSIONI_DIVA.forEach((n) => {
     const svg = faccia(n);
     assert.match(svg, new RegExp('data-espressione="' + n + '"'));
@@ -81,7 +81,7 @@ test("205.2 faccia() disegna tutte e sette, e rifiuta un nome inventato", () => 
   ESPRESSIONI_DIVA.forEach((n) => assert.ok(gruppi.indexOf("diva-bot-face-" + n) >= 0));
 });
 
-test("205.3 data-faccia=\"assonnata\" accende una faccia sola (e così per tutte)", () => {
+test("206.3 data-faccia=\"assonnata\" accende una faccia sola (e così per tutte)", () => {
   const css = cssFacce();
   assert.match(css, /#bd-diva \.diva-bot-face > g\{display:none\}/);
   ESPRESSIONI_DIVA.forEach((n) => {
@@ -91,14 +91,14 @@ test("205.3 data-faccia=\"assonnata\" accende una faccia sola (e così per tutte
   assert.deepEqual(accese(css, "euforica"), []);
 });
 
-test("205.4 nessun selettore .coach-avatar e nessun vecchio data-s nell'HTML", () => {
+test("206.4 nessun selettore .coach-avatar e nessun vecchio data-s nell'HTML", () => {
   assert.equal(HTML.indexOf("coach-avatar"), -1);
   assert.equal(/\[data-s="/.test(HTML), false);
   assert.equal(HTML.indexOf("data-coach-state"), -1);
   assert.equal(HTML.indexOf("diva-bot-face-idle"), -1);
 });
 
-test("205.5 il consiglio finisce in #dv-testo, la pagina in #dv-where", () => {
+test("206.5 il consiglio finisce in #dv-testo, la pagina in #dv-where", () => {
   const win = conDiva('<section class="voce-pag on" id="pag-pianificazione"></section>');
   const res = monta({
     finestra: win,
@@ -113,7 +113,7 @@ test("205.5 il consiglio finisce in #dv-testo, la pagina in #dv-where", () => {
   assert.equal(etichettaPagina("pag-curve-forza"), "Curve di forza");
 });
 
-test("205.6 senza gesto nessun suono: il suonatore risponde false", () => {
+test("206.6 senza gesto nessun suono: il suonatore risponde false", () => {
   const win = conDiva();
   const s = creaSuonatore(win);
   assert.equal(s.suona("felice"), false);
@@ -121,7 +121,7 @@ test("205.6 senza gesto nessun suono: il suonatore risponde false", () => {
   assert.equal(HTML.indexOf("new AudioContext("), -1);
 });
 
-test("205.7 iniettare le facce due volte non le raddoppia", () => {
+test("206.7 iniettare le facce due volte non le raddoppia", () => {
   const win = conDiva();
   const diva = win.document.getElementById("bd-diva");
   iniettaFacce(diva);
@@ -129,7 +129,7 @@ test("205.7 iniettare le facce due volte non le raddoppia", () => {
   assert.equal(diva.querySelectorAll(".diva-bot-face > g").length, 7);
 });
 
-test("205.8 il foglio delle facce non usa !important, e le animazioni si spengono", () => {
+test("206.8 il foglio delle facce non usa !important, e le animazioni si spengono", () => {
   const css = cssFacce();
   assert.equal(css.indexOf("!important"), -1);
   ["felice", "carica", "assonnata", "arrabbiata", "studiosa", "concentrata", "triste"].forEach((n) => {

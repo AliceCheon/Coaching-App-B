@@ -1,4 +1,4 @@
-/* tests/262 — v2.05: popup messaggio atleta + promemoria locali Android.
+/* tests/262 — v2.06: popup messaggio atleta + promemoria locali Android.
  * Causa popup assente: il campo PC «Messaggio per l'atleta (all'apertura)»
  * (profilo.messaggio) non entrava in BD_SETTIMANA né in
  * documentoPrescrizione, quindi non arrivava mai sul telefono. */
@@ -223,10 +223,10 @@ test("262.11 schermata impostazioni e cover popup senza banda", () => {
   assert.match(html, /#cornice\{position:fixed;inset:0/, "guscio pieno invariato, niente banda");
 });
 
-test("262.12 versione 2.05 ovunque", () => {
-  assert.match(leggi("android/app/build.gradle"), /versionCode 205/);
-  assert.match(leggi("android/app/build.gradle"), /versionName "2\.05"/);
-  assert.match(leggi("app-config-b.js"), /build: "b2\.05-popup-notifiche-20261217"/);
+test("262.12 versione 2.06 ovunque", () => {
+  assert.match(leggi("android/app/build.gradle"), /versionCode 206/);
+  assert.match(leggi("android/app/build.gradle"), /versionName "2\.06"/);
+  assert.match(leggi("app-config-b.js"), /build: "b2\.06-autopubblicazione-20261217"/);
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.versionCode, 205);
+  assert.equal(v.versionCode, 206);
 });

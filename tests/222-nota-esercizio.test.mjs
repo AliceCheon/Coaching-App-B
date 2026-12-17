@@ -50,7 +50,7 @@ test("222.04 cambiare esercizio non porta la nota di uno sull'altro", () => {
   assert.equal(S.notaDi(2), "", "l'altro esercizio non eredita la nota");
 });
 
-test("222.05 lo snapshot porta anche RPE e RIR delle serie", () => {
+test("222.06 lo snapshot porta anche RPE e RIR delle serie", () => {
   S.azzera();
   S.imposta(esito);
   S.scrivi(1, 1, "rpe", "9");

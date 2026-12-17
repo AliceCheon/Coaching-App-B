@@ -275,7 +275,7 @@ function classeCella(i, l, attiva, settimana) {
   const fatte = Array.isArray(l.settimaneFatte) ? l.settimaneFatte : null;
   /* La settimana in corso è una sola, ed è quella della scheda attiva. */
   const inCorso = l.codice === attiva && i === settimana;
-  if (!fatte) return ((i <= l.fatte ? "d " : "") + (inCorso ? "n" : "")).trim();
+  if (!fatte) return inCorso ? "n" : ""; /* mai conteggi d'esempio */
   /* Fatta = viola, anche se è la settimana in corso: il rosa acceso resta
    * solo per la scheda da fare oggi e non ancora registrata. */
   if (fatte.indexOf(i) >= 0) return "d";
@@ -395,6 +395,7 @@ function caricaSchede() {
             return;
           }
           DATI.motivoSchede = null;
+          DATI.sincronizzato = true;
           if (esito.fonte) DATI.fontePubblicazione = esito.fonte;
           if (esito.programma && esito.programma.nome) DATI.programma = esito.programma;
           if (typeof esito.messaggioAtleta === "string") DATI.messaggioAtleta = esito.messaggioAtleta;
@@ -972,10 +973,13 @@ function applicaNumeri(n) {
   DATI.grigliaAvvisoTesto = !pubblicate
     ? "griglia non aggiornata: ripubblica dal PC"
     : "nessuna seduta di questo programma registrata ancora";
+  const celleFatte = pubblicate ? Object.values(sf).flat().filter((w) => Number(w) <= DATI.allenamento.settimana).length : 0;
+  const grigliaImplausibile = celleFatte > DATI.allenamento.settimana * 4;
+  if (grigliaImplausibile) { DATI.grigliaAvviso = true; DATI.grigliaAvvisoTesto = "progresso non sincronizzato: attendo pubblicazione PC aggiornata"; }
   DATI.progresso.forEach((r) => {
     /* Numeri veri pubblicati: niente conteggi d'esempio. Vuoto pubblicato =
      * nessuna seduta reale di questo programma: tutto spento tranne oggi. */
-    r.settimaneFatte = pubblicate && Array.isArray(sf[r.codice]) ? sf[r.codice].slice() : [];
+    r.settimaneFatte = !grigliaImplausibile && pubblicate && Array.isArray(sf[r.codice]) ? sf[r.codice].filter((w) => Number(w) >= 1 && Number(w) <= DATI.allenamento.settimana) : [];
     if (pubblicate && !r.settimaneFatte.length) r.ultima = "—";
   });
   if (n.allenamento && Array.isArray(n.allenamento.perScheda)) {
@@ -1087,10 +1091,8 @@ function caricaNumeri() {
             const stato = esito && esito.stato;
             DATI.motivoLettura = (esito && esito.motivo)
               || (stato === "vuoto" ? "il PC non ha ancora pubblicato" : "non leggo dal PC");
-            vai(vista, false);
-          } else {
-            vai(vista, false);
           }
+          if (!["live", "salva", "feedback"].includes(vista)) vai(vista, false);
         })
         .catch(() => { numeriInCorso = false; DATI.motivoLettura = "lettura non riuscita: riprova tra poco"; vai(vista, false); });
     } else if (giri > 50) { clearInterval(prova); numeriInCorso = false; }
@@ -1112,6 +1114,17 @@ function dataVera() {
   } catch (e) { /* resta quella che c'è */ }
 }
 dataVera();
+function aggiornaTipoSchermo() {
+  const w = window.innerWidth || document.documentElement.clientWidth || 0;
+  const h = window.innerHeight || document.documentElement.clientHeight || 0;
+  const rapporto = h ? w / h : 0;
+  const cover = (rapporto >= 0.72 && rapporto <= 1.35) || (w >= 340 && h > 0 && h <= 700);
+  document.documentElement.classList.toggle("schermo-cover", cover);
+  document.documentElement.dataset.viewport = w + "x" + h;
+}
+aggiornaTipoSchermo();
+window.addEventListener("resize", aggiornaTipoSchermo);
+if (window.visualViewport) window.visualViewport.addEventListener("resize", aggiornaTipoSchermo);
 
 let vista = "casa";
 
@@ -1174,7 +1187,8 @@ function vai(id, conStoria = true) {
   agganciaSync();
   agganciaSchede();
   if (vista === "corpo" || vista === "circonferenze" || vista === "pliche") attendiStorico();
-  if (vista === "workout") { caricaSchede(); caricaNumeri(); provaMessaggioAtleta(); }
+  if (vista === "workout") { caricaSchede(); caricaNumeri();
+ provaMessaggioAtleta(); }
   if (vista === "notifiche") {
     let giriN = 0;
     const attendiN = setInterval(() => {
@@ -1843,6 +1857,22 @@ function segnaSedutaSalvata(esito) {
   return true;
 }
 
+/* Pubblicazione PC in tempo reale: aggiorna dati/schede/messaggio senza
+ * chiedere ad Alice di riaprire Workout. In Live non ridisegna sotto le dita. */
+(function ascoltaPc() {
+  let giri = 0;
+  const attesa = setInterval(() => {
+    giri += 1;
+    const P = window.BD_PRESCRIZIONE;
+    if (P && typeof P.ascoltaDocumento === "function") {
+      clearInterval(attesa);
+      P.ascoltaDocumento({ sdk: window.firebase, config: window.BD_B, finestra: window,
+        suDati: () => { ultimaLetturaNumeri = 0; ultimaLetturaSchede = 0; caricaNumeri(); caricaSchede(); },
+        suErrore: () => { DATI.motivoLettura = "sincronizzazione in pausa: riprovo da sola"; }
+      }).catch(() => {});
+    } else if (giri > 50) clearInterval(attesa);
+  }, 100);
+})();
 window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, segnaSedutaSalvata, cellaGriglia: classeCella, schermate: Object.keys(SCHERME), vista: () => vista,
   botDiva: bot,
   splash: () => document.getElementById("premiumSplash"), chiudiSplash };

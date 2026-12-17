@@ -44,7 +44,7 @@ test("253.04 caricamenti onesti: niente «Calcolo in corso» fisso", () => {
   assert.match(html, /In attesa dei dati della scheda…/);
 });
 
-test("253.05 telefono: promemoria veri ma dichiarati onesti (v2.05)", () => {
+test("253.05 telefono: promemoria veri ma dichiarati onesti (v2.06)", () => {
   const js = leggi("mobile/telefono.js");
   assert.doesNotMatch(js, /Notifiche<\/b><span class="pill ok">Attive/);
   assert.match(js, /Promemoria della Diva/);
