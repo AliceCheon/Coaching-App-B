@@ -2,6 +2,7 @@ package it.barbelldiva.coaching;
 
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
@@ -29,6 +30,7 @@ public class MainActivity extends BridgeActivity {
         );
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        try { if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE); } catch (Exception ignored) {}
         svuotaCacheSeVersioneNuova();
     }
 
@@ -46,6 +48,7 @@ public class MainActivity extends BridgeActivity {
                 if (getBridge() != null) {
                     WebView webView = getBridge().getWebView();
                     if (webView != null) {
+                        webView.getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
                         webView.clearCache(true);
                         webView.reload();
                     }

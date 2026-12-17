@@ -12,13 +12,13 @@ const leggi = (p) => readFileSync(join(radice, p), "utf8");
 
 test("260.1 Health Connect diventa gli stessi dettagli check-in, con fonte", () => {
   const letto = dettagliDaHealthConnect(
-    { passi: 8500, oreSonno: 7.456, battitoRiposo: 58.4, pesoKg: 63.54 }, "2026-12-17");
+    { passi: 8500, oreSonno: 7.456, battitoRiposo: 58.4, pesoKg: 63.54 }, "2036-12-17");
   assert.equal(letto.dettagli.passi, 8500);
   assert.equal(letto.dettagli.oreSonno, 7.46);
   assert.equal(letto.dettagli.battitoRiposo, 58);
-  assert.deepEqual(letto.dettagli.peso, { data: "2026-12-17", kg: 63.5, nota: "da Health Connect/Garmin" });
+  assert.deepEqual(letto.dettagli.peso, { data: "2036-12-17", kg: 63.5, nota: "da Health Connect/Garmin" });
   assert.equal(letto.dettagli.salute.fonte, "Health Connect (Garmin)");
-  assert.match(dettagliDaHealthConnect({}, "2026-12-17").errore, /non ha dati/);
+  assert.match(dettagliDaHealthConnect({}, "2036-12-17").errore, /non ha dati/);
 });
 
 test("260.2 sul web fallback onesto, nessun plugin finto", async () => {
@@ -67,25 +67,25 @@ test("260.5 Z Flip7 cover screen quasi quadrato riempie tutto, niente banda nera
 
 test("260.6 avvio APK va al file mobile/index.html, non alla cartella", () => {
   const script = leggi("scripts/prepara-android.mjs");
-  assert.match(script, /content="1; url=\.\/mobile\/index\.html\?v=b2\.02-google-firma-20261217"/);
-  assert.match(script, /location\.replace\("\.\/mobile\/index\.html\?v=b2\.02-google-firma-20261217"\)/);
+  assert.match(script, /content="1; url=\.\/mobile\/index\.html\?v=b2\.03-google-migrazione-20261217"/);
+  assert.match(script, /location\.replace\("\.\/mobile\/index\.html\?v=b2\.03-google-migrazione-20261217"\)/);
   assert.match(script, /Cache-Control" content="no-cache/);
   assert.doesNotMatch(script, /url=\.\/mobile\/"|location\.replace\("\.\/mobile\/"\)/);
 });
 
 test("260.7 banner solo se versionCode pubblicato maggiore e link APK valido", () => {
   const url = "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.01/app-debug.apk";
-  assert.equal(aggiornamentoDisponibile(201, { versionCode: 203, apkUrl: url }), true);
-  assert.equal(aggiornamentoDisponibile(202, { versionCode: 202, apkUrl: url }), false);
-  assert.equal(aggiornamentoDisponibile(202, { versionCode: 201, apkUrl: url }), false);
-  assert.equal(aggiornamentoDisponibile(202, { versionCode: 203, apkUrl: "" }), false);
-  assert.equal(aggiornamentoDisponibile(202, { versionCode: 203 }), false);
+  assert.equal(aggiornamentoDisponibile(203, { versionCode: 204, apkUrl: url }), true);
+  assert.equal(aggiornamentoDisponibile(203, { versionCode: 203, apkUrl: url }), false);
+  assert.equal(aggiornamentoDisponibile(203, { versionCode: 202, apkUrl: url }), false);
+  assert.equal(aggiornamentoDisponibile(203, { versionCode: 203, apkUrl: "" }), false);
+  assert.equal(aggiornamentoDisponibile(203, { versionCode: 203 }), false);
   assert.equal(aggiornamentoDisponibile(undefined, { versionCode: 203, apkUrl: url }), false);
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.versionCode, 202);
-  assert.equal(v.build, "b2.02-google-firma-20261217");
+  assert.equal(v.versionCode, 203);
+  assert.equal(v.build, "b2.03-google-migrazione-20261217");
   assert.equal(v.apkUrl, "");
-  assert.equal(aggiornamentoDisponibile(202, v), false);
+  assert.equal(aggiornamentoDisponibile(203, v), false);
   assert.match(leggi("mobile/aggiornamento.js"), /BD_B\?\.versionCodeAndroid/);
 });
 
@@ -95,7 +95,7 @@ test("260.8 intro APK BD rosa-viola come splash premium, senza bloccare avvio", 
   assert.match(script, /linear-gradient\(135deg,#ff4fa3,#a855f7\)/);
   assert.match(script, /BARBELL DIVA/);
   assert.match(script, /Lift\. Slay\. Repeat\./);
-  assert.match(script, /setTimeout\(function\(\)\{location\.replace\("\.\/mobile\/index\.html\?v=b2\.02-google-firma-20261217"\)\},650\)/);
+  assert.match(script, /setTimeout\(function\(\)\{location\.replace\("\.\/mobile\/index\.html\?v=b2\.03-google-migrazione-20261217"\)\},650\)/);
   const splash = leggi("android/app/src/main/res/drawable/splash.xml");
   assert.match(splash, /splash_bd_sfondo/);
   assert.match(splash, /splash_bd_lettere/);
@@ -105,9 +105,9 @@ test("260.8 intro APK BD rosa-viola come splash premium, senza bloccare avvio", 
 
 test("260.9 versione Android nuova a ogni APK e cache WebView svuotata al cambio versione", () => {
   const gradle = leggi("android/app/build.gradle");
-  assert.match(gradle, /versionCode 202/);
-  assert.match(gradle, /versionName "2\.02"/);
-  assert.match(leggi("app-config-b.js"), /build: "b2\.02-google-firma-20261217"/);
+  assert.match(gradle, /versionCode 203/);
+  assert.match(gradle, /versionName "2\.03"/);
+  assert.match(leggi("app-config-b.js"), /build: "b2\.03-google-migrazione-20261217"/);
   const main = leggi("android/app/src/main/java/it/barbelldiva/coaching/MainActivity.java");
   assert.match(main, /clearCache\(true\)/);
   assert.match(main, /versionCodeVista/);
@@ -141,6 +141,6 @@ test("260.11 firma stabile da segreti e login Google nativo con ripiego codice",
   assert.match(accesso, /Entra con Google/);
   assert.match(accesso, /credential-already-in-use/);
   assert.match(accesso, /signInWithCredential/);
-  assert.match(leggi("mobile/sync.js"), /accesso-google\.js\?v=b2\.02-google-firma-20261217/);
+  assert.match(leggi("mobile/sync.js"), /accesso-google\.js\?v=b2\.03-google-migrazione-20261217/);
   assert.match(leggi("desktop/prescrivi-telefono.js"), /destinazioniGoogle/);
 });

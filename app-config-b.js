@@ -7,8 +7,8 @@
  * - Nessun dato personale in questo file: solo identificativi di progetto.
  */
 window.BD_B = {
-  build: "b2.02-google-firma-20261217",
-  versionCodeAndroid: 202,
+  build: "b2.03-google-migrazione-20261217",
+  versionCodeAndroid: 203,
   nomeAppAuth: "B",
   googleWebClientId: "", // da Firebase Console > Authentication > Google > Web client ID
   prefissoChiavi: "bd-b.v1.",

@@ -28,6 +28,26 @@ export async function entraConCredenzialeGoogle(auth, sdk, idToken) {
   return { utente: esito.user, collegatoUidPrecedente: false };
 }
 
+export async function migraDatiTelefono(db, uidVecchio, uidNuovo) {
+  if (!db || !uidVecchio || !uidNuovo || uidVecchio === uidNuovo) return { copiati: 0 };
+  let copiati = 0;
+  const copia = async (origine, destinazione, trasforma) => {
+    const snap = await origine.get();
+    for (const doc of snap.docs || []) {
+      const dest = destinazione.doc(doc.id);
+      const esistente = await dest.get();
+      if (!esistente.exists) { await dest.set(trasforma(doc.data() || {}), { merge: true }); copiati++; }
+    }
+  };
+  await copia(db.collection("checkins").doc(uidVecchio).collection("giorni"),
+    db.collection("checkins").doc(uidNuovo).collection("giorni"),
+    (d) => ({ ...d, uid: uidNuovo, migratoDaTelefonoAnonimo: true }));
+  await copia(db.collection("seduteTelefono").doc(uidVecchio).collection("sedute"),
+    db.collection("seduteTelefono").doc(uidNuovo).collection("sedute"),
+    (d) => ({ ...d, uid: uidNuovo, migratoDaTelefonoAnonimo: true }));
+  return { copiati };
+}
+
 async function idTokenNativo(finestra, config) {
   const plugin = finestra.Capacitor?.Plugins?.GoogleAccessoDiva;
   if (!plugin?.entra) throw new Error("plugin Google non disponibile in questa versione");
@@ -95,6 +115,7 @@ export function montaAccessoGoogle(opz = {}) {
           throw e;
         }
       }
+      if (vecchioUid && esito.utente?.uid) await migraDatiTelefono(c.db, vecchioUid, esito.utente.uid);
       stato.textContent = `Collegata come ${esito.utente?.email || "account Google"}. Ricarico i dati…`;
       win.setTimeout(() => win.location.reload(), 500);
     } catch (e) {
