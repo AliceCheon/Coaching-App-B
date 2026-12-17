@@ -85,7 +85,7 @@ test("255.5 il telefono dichiara il ripiego e rilegge a ogni ritorno", () => {
   assert.match(tel, /vecchia pubblicazione col codice corto/);
   assert.doesNotMatch(tel, /schedeArrivate/, "niente blocco permanente alla prima lettura schede");
   assert.match(tel, /vista === "altro"\) caricaNumeri\(\)/, "Altro rilegge i numeri");
-  assert.match(tel, /vista === "workout"\) \{ caricaSchede\(\); caricaNumeri\(\); \}/);
+  assert.match(tel, /vista === "workout"\) \{ caricaSchede\(\); caricaNumeri\(\); provaMessaggioAtleta\(\); \}/);
   const app = readFileSync(join(radice, "desktop/app-v31.js"), "utf8");
   assert.match(app, /programma: \{ nome: rp\.profilo\.nome, id: rp\.profilo\.id \}/,
     "BD_SETTIMANA porta il programma attivo");
