@@ -18,6 +18,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(HealthConnectDivaPlugin.class);
+        registerPlugin(GoogleAccessoDivaPlugin.class);
         launcherPermessiSalute = registerForActivityResult(
             PermissionController.createRequestPermissionResultContract(),
             concessi -> {

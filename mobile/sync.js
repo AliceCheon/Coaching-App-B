@@ -11,15 +11,14 @@
  *   - la colla della schermata: il tasto spento finché i cinque segnali non ci
  *     sono, lo stato di attesa, l'esito vero e l'errore vero.
  *
- * Niente OAuth: Google blocca l'accesso dentro la WebView, e un account anonimo
- * basta per la regola «scrive solo chi è autenticato».
+ * Google nativo via Credential Manager; anonimo solo ripiego finché Alice non entra.
  */
 
-import { CAMPI, codiceLungo, SOTTO_CHECKIN } from "../comune/checkin-telefono.js?v=b1.95-app-android-20261216";
+import { CAMPI, codiceLungo, SOTTO_CHECKIN } from "../comune/checkin-telefono.js?v=b2.02-google-firma-20261217";
 /* Passo 97 — il ciclo (giorno e fase veri) si salva da qui, nello stesso
  * documento del giorno: il modulo sta in mobile/ciclo.js e si importa qui per
  * lasciare un solo ingresso di modulo nella pagina del telefono. */
-import "./ciclo.js?v=b1.95-app-android-20261216";
+import "./ciclo.js?v=b2.02-google-firma-20261217";
 
 export const NOME_APP = "B";
 export const COLLEZIONE = "checkins";
@@ -104,7 +103,7 @@ export function collega(sdk, config) {
     .then(() => (auth.currentUser ? auth.currentUser : auth.signInAnonymously().then((r) => (r && r.user) || auth.currentUser)))
     .then((u) => {
       if (!u || !u.uid) throw new Error("la sessione anonima non si è aperta");
-      collegamento = { app, auth, db, uid: u.uid };
+      collegamento = { app, auth, db, uid: u.uid, utente: u };
       return collegamento;
     })
     .catch((e) => {
@@ -343,6 +342,7 @@ export function monta(opz) {
     corrente = null;
   }
   if (codiceNodo) {
+    try { montaAccessoGoogle({ documento: doc, finestra: globalThis, collega: () => collega(o.sdk, o.config) }); } catch (e) {}
     /* Fase 1 (privacy e accesso): il codice di abbinamento è una chiave.
      * Non si mostra da solo all'apertura della schermata: resta mascherato
      * finché Alice non preme «Mostra codice», e si può rinascondere. */
@@ -420,29 +420,30 @@ if (typeof globalThis !== "undefined") {
 
 /* Passo 64 — la scheda della settimana sul telefono. Il modulo si carica da qui
  * perché la pagina ha un solo <script type="module">: quello di sync.js. */
-import "./prescrizione.js?v=b1.95-app-android-20261216";
+import "./prescrizione.js?v=b2.02-google-firma-20261217";
 
 /* Passo 80 — sonno, questionario e limitazioni: leggono la schermata e
  * chiamano salvaDettagli (qui sopra); nessuna scrittura nel modulo. */
-import "./checkin-dettagli.js?v=b1.95-app-android-20261216";
+import "./checkin-dettagli.js?v=b2.02-google-firma-20261217";
 
 /* Passo 91 — la pesata: stesso documento del giorno (`dettagli.peso`), stessa
  * sessione; il conto del delta e la memoria locale stanno nel modulo. */
-import "./peso.js?v=b1.95-app-android-20261216";
+import "./peso.js?v=b2.02-google-firma-20261217";
 
 /* Passo 94 — lo storico di peso e circonferenze: legge i documenti del giorno
  * (una sessione sola, quella di questo modulo), salva le circonferenze e
  * cancella davvero il campo scelto. */
-import "./storico-misure.js?v=b1.95-app-android-20261216";
+import "./storico-misure.js?v=b2.02-google-firma-20261217";
 
 /* Passo 73 — la seduta salvata dal telefono (seduteTelefono/{uid}/sedute): stesso
  * modulo, stessa sessione, nessun secondo accesso. */
-import "./sedute.js?v=b1.95-app-android-20261216";
+import "./sedute.js?v=b2.02-google-firma-20261217";
 
 /* Passo 75 — la Live legge la scheda vera, esercizio per esercizio: stesso
  * modulo, stessa sessione, nessun secondo accesso. */
-import "./live-scheda.js?v=b1.95-app-android-20261216";
+import "./live-scheda.js?v=b2.02-google-firma-20261217";
 /* Passo 77 — la sessione: serie scritte, recupero, prossimo esercizio. */
-import "./sessione.js?v=b1.95-app-android-20261216";
+import "./sessione.js?v=b2.02-google-firma-20261217";
 
-import "./health-connect.js?v=b1.95-app-android-20261216";
+import "./health-connect.js?v=b2.02-google-firma-20261217";
+import { montaAccessoGoogle } from "./accesso-google.js?v=b2.02-google-firma-20261217";

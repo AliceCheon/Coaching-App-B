@@ -2,7 +2,7 @@
  * Copia solo la versione telefono + comune + config: niente desktop/Study.
  * La struttura resta mobile/ + comune/ così i percorsi relativi esistenti
  * continuano a funzionare identici a GitHub Pages. */
-import { cpSync, mkdirSync, rmSync, writeFileSync, existsSync, readFileSync } from "node:fs";
+import { cpSync, mkdirSync, rmSync, writeFileSync, existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -13,6 +13,22 @@ mkdirSync(out, { recursive: true });
 cpSync(join(radice, "mobile"), join(out, "mobile"), { recursive: true });
 cpSync(join(radice, "comune"), join(out, "comune"), { recursive: true });
 cpSync(join(radice, "app-config-b.js"), join(out, "app-config-b.js"));
+/* Cache-busting totale: ogni import/query nel pacchetto APK porta la build
+ * corrente, mai una vecchia stringa rimasta in un modulo. */
+const buildCorrente = (readFileSync(join(radice, "app-config-b.js"), "utf8").match(/build:\s*"([^"]+)"/) || [])[1];
+if (!buildCorrente) throw new Error("build mancante in app-config-b.js");
+const riscrivi = (dir) => {
+  for (const nome of readdirSync(dir)) {
+    const percorso = join(dir, nome);
+    if (statSync(percorso).isDirectory()) riscrivi(percorso);
+    else if (/\.(js|html|css)$/.test(nome)) {
+      const prima = readFileSync(percorso, "utf8");
+      const dopo = prima.replace(/\?v=b[0-9][^"' )]+/g, "?v=" + buildCorrente);
+      if (dopo !== prima) writeFileSync(percorso, dopo);
+    }
+  }
+};
+riscrivi(out);
 /* Intro APK: la stessa splash premium del PC/telefono (BD rosa-viola),
  * mostrata un attimo prima di entrare, senza bloccare l'avvio. */
 writeFileSync(join(out, "index.html"), `<!DOCTYPE html>
@@ -21,7 +37,7 @@ writeFileSync(join(out, "index.html"), `<!DOCTYPE html>
 <title>Barbell Diva</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="refresh" content="1; url=./mobile/index.html?v=b2.01-cover-a-20261217">
+<meta http-equiv="refresh" content="1; url=./mobile/index.html?v=b2.02-google-firma-20261217">
 <style>
 html,body{height:100%;margin:0}
 body{display:flex;align-items:center;justify-content:center;overflow:hidden;padding:clamp(16px,4vmin,48px);box-sizing:border-box;
@@ -41,10 +57,10 @@ small{color:rgba(255,247,252,.78);display:block;margin-bottom:clamp(10px,1.6vmin
 @media (prefers-reduced-motion:reduce){.loader::after{animation:none;width:100%}}
 </style></head><body>
 <main class="card" role="status" aria-live="polite"><div class="monogram" aria-hidden="true">BD</div><h1>BARBELL DIVA</h1><p>Lift. Slay. Repeat.</p><small>Loading your empire…</small><div class="loader" aria-hidden="true"></div></main>
-<script>setTimeout(function(){location.replace("./mobile/index.html?v=b2.01-cover-a-20261217")},650)</script>
+<script>setTimeout(function(){location.replace("./mobile/index.html?v=b2.02-google-firma-20261217")},650)</script>
 </body></html>
 `);
-for (const p of ["index.html", "mobile/index.html", "mobile/health-connect.js", "comune/checkin-telefono.js", "app-config-b.js"]) {
+for (const p of ["index.html", "mobile/index.html", "mobile/health-connect.js", "mobile/accesso-google.js", "comune/checkin-telefono.js", "app-config-b.js"]) {
   if (!existsSync(join(out, p))) throw new Error("manca " + p + " in www-android");
 }
 const intro = readFileSync(join(out, "index.html"), "utf8");

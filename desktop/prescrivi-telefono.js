@@ -15,14 +15,14 @@
  * numeri da comune/numeri-telefono.js (null + motivo quando il dato manca).
  */
 
-import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b1.95-app-android-20261216";
-import { componiNumeri } from "../comune/numeri-telefono.js?v=b1.95-app-android-20261216";
-import { storicoCheckin, validaCodiceTelefono } from "../comune/checkin-telefono.js?v=b1.95-app-android-20261216";
-import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b1.95-app-android-20261216";
-import { monta as montaAuto } from "./pubblica-auto.js?v=b1.95-app-android-20261216";
+import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.02-google-firma-20261217";
+import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.02-google-firma-20261217";
+import { storicoCheckin, validaCodiceTelefono } from "../comune/checkin-telefono.js?v=b2.02-google-firma-20261217";
+import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.02-google-firma-20261217";
+import { monta as montaAuto } from "./pubblica-auto.js?v=b2.02-google-firma-20261217";
 /* Passo 79 — la diagnostica delle schede: legge i dati già in pagina e ricorda
  * (solo in memoria) ora e campi dell'ultima pubblicazione. Non scrive niente. */
-import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b1.95-app-android-20261216";
+import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.02-google-firma-20261217";
 
 const NOME_APP = "B";
 const TASTO_PRONTO = "Pubblica sul telefono";
@@ -130,6 +130,8 @@ export async function pubblicaSettimana(opz) {
    * telefono. Se lo uid non si risolve, ripiego temporaneo sul vecchio
    * documento, dichiarato: mai doppia pubblicazione. */
   const destinazione = codice.length >= 20 ? codice : (uidTelefono || codice);
+  const uidGooglePc = String(o.uid || app.auth?.().currentUser?.uid || "").trim();
+  const destinazioniGoogle = [...new Set([destinazione, uidGooglePc].filter((x) => x && x.length >= 20))];
   const migrazione = destinazione !== codice
     ? { daVecchioCodice: true, codiceLungo: destinazione }
     : (codice.length === 8 ? { daVecchioCodice: false, avviso: "vecchio codice: incolla il codice lungo dal telefono per completare la migrazione" } : null);
@@ -169,7 +171,7 @@ export async function pubblicaSettimana(opz) {
     programma: doc.programma || null
   };
   if (o.soloNumeri) {
-    return { ok: true, numeri: doc.numeri, contenuto, percorso: COLLEZIONE + "/" + destinazione, migrazione, soloNumeri: true };
+    return { ok: true, numeri: doc.numeri, contenuto, percorso: COLLEZIONE + "/" + destinazione, destinazioniGoogle, migrazione, soloNumeri: true };
   }
 
   try {
@@ -181,7 +183,7 @@ export async function pubblicaSettimana(opz) {
         window.dispatchEvent(new CustomEvent("bd-numeri"));
       }
     } catch (_) { /* niente: la pubblicazione non dipende dalla Diva */ }
-    await db.collection(COLLEZIONE).doc(destinazione).set(doc, { merge: true });
+    for (const dest of destinazioniGoogle) await db.collection(COLLEZIONE).doc(dest).set(doc, { merge: true });
     /* Migrazione riuscita: il PC ricorda il codice lungo, così le prossime
      * pubblicazioni vanno dirette lì senza risolvere di nuovo. */
     if (migrazione && migrazione.daVecchioCodice) {
@@ -197,7 +199,7 @@ export async function pubblicaSettimana(opz) {
   } catch (e) {
     return { ok: false, motivo: "pubblicazione non riuscita: " + testoErrore(e) };
   }
-  return { ok: true, documento: doc, numeri: doc.numeri, contenuto, pubblicatoIl: adesso, percorso: COLLEZIONE + "/" + destinazione, migrazione };
+  return { ok: true, documento: doc, numeri: doc.numeri, contenuto, pubblicatoIl: adesso, percorso: COLLEZIONE + "/" + destinazione, destinazioniGoogle, migrazione };
 }
 
 /* Quanti numeri sono arrivati davvero: serve alla riga sotto il tasto. */

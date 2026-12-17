@@ -338,3 +338,12 @@ scheda consigliata da fare oggi rosa acceso, future spente, con legenda
 «Fatta / Da fare oggi / Ancora da fare». Se il PC non manda le settimane
 fatte, niente conteggi d'esempio: griglia spenta e avviso di ripubblicare.
 Build `b2.01-cover-a-20261217`, `versionCode 201`, `versionName 2.01`.
+
+## Aggiornamento 17 dicembre 2026: firma stabile e Google
+
+Vedi `docs/google-firma-stabile.md`. Causa aggiornamenti rifiutati: chiave
+debug effimera diversa a ogni run. Serve chiave personale nei GitHub Secrets,
+modifica workflow manuale di Alice e un'ultima disinstallazione. Telefono:
+pulsante Entra con Google nativo, codice lungo solo ripiego; PC pubblica anche
+sull'uid Google. Configurazione Firebase Web client ID + SHA-1 stabile da
+completare una volta prima di dichiarare Google funzionante sul telefono.

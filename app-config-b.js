@@ -7,9 +7,10 @@
  * - Nessun dato personale in questo file: solo identificativi di progetto.
  */
 window.BD_B = {
-  build: "b2.01-cover-a-20261217",
-  versionCodeAndroid: 201,
+  build: "b2.02-google-firma-20261217",
+  versionCodeAndroid: 202,
   nomeAppAuth: "B",
+  googleWebClientId: "", // da Firebase Console > Authentication > Google > Web client ID
   prefissoChiavi: "bd-b.v1.",
   // Nome IndexedDB riservato a B: NON viene aperto in fase 0 (nessuna scrittura).
   // Mai usare il nome dell'app A ("barbell-diva-workout-rescue").
