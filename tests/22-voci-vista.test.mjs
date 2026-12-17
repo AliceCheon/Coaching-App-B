@@ -70,7 +70,7 @@ test("22.04 il titolo si legge dall'h2 della carta", () => {
   assert.equal(titoloSezione(null), "");
 });
 
-test("22.05 la carta più visibile detta la frase", () => {
+test("22.06 la carta più visibile detta la frase", () => {
   const a = ambiente(["Sedute registrate", "Peso corrente"]);
   const collegamento = collegaVociDiVista(a.doc, a.win, a.bot, "neutro");
   assert.ok(collegamento, "il collegamento non è nato");

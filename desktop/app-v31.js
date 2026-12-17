@@ -1013,12 +1013,22 @@ export async function avvia(doc, win) {
           settimane: (settimanaBlocco && settimanaBlocco.totale) || null,
           esercizi: righePerSettimana(scelta.scheda, numero),
           schede: schedeSettimana,
+          /* v2.05 — il messaggio per l'atleta del programma: senza questo
+           * passaggio non arrivava mai nel documento pubblicato. */
+          messaggioAtleta: rp.profilo.messaggio || "",
           programma: { nome: rp.profilo.nome, id: rp.profilo.id, inizio: rp.profilo.inizio || null },
           sedute: sedutePulite.sedute,
           motivo: scelta.motivo
         };
       } else {
-        win.BD_SETTIMANA = null;
+        /* Senza scheda attiva si pubblicano numeri e messaggio: il popup
+         * Workout resta vuoto finché non c'è una scheda, ma il messaggio
+         * cancellato sul PC non resta fantasma sul telefono. */
+        win.BD_SETTIMANA = {
+          messaggioAtleta: rp.profilo.messaggio || "",
+          programma: { nome: rp.profilo.nome, id: rp.profilo.id, inizio: rp.profilo.inizio || null },
+          sedute: sedutePulite.sedute
+        };
       }
       try { win.dispatchEvent(new win.Event("bd-settimana")); } catch (e) { /* senza Event la card si riallinea da sola */ }
     } catch (e) {

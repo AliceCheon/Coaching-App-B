@@ -34,6 +34,9 @@ const DATI = {
    * (ripiego sul documento di 8 caratteri, da dichiarare, non da nascondere). */
   fontePubblicazione: null,
   programma: null,
+  /* v2.05 — «Messaggio per l'atleta (all'apertura)» pubblicato dal PC:
+   * vuoto finché il PC non lo pubblica; il popup Workout lo usa così. */
+  messaggioAtleta: "",
 
   /* chi sei — Dashboard in alto e «I miei dati» */
   atleta: { nome: "Alice", sesso: "Donna", eta: 31, altezza_cm: 170, peso_kg: 63.9, obiettivo: null },
@@ -272,7 +275,7 @@ function classeCella(i, l, attiva, settimana) {
   const fatte = Array.isArray(l.settimaneFatte) ? l.settimaneFatte : null;
   /* La settimana in corso è una sola, ed è quella della scheda attiva. */
   const inCorso = l.codice === attiva && i === settimana;
-  if (!fatte) return ((i <= l.fatte ? "d " : "") + (inCorso ? "n" : "")).trim();
+  if (!fatte) return inCorso ? "n" : ""; /* mai conteggi d'esempio */
   /* Fatta = viola, anche se è la settimana in corso: il rosa acceso resta
    * solo per la scheda da fare oggi e non ancora registrata. */
   if (fatte.indexOf(i) >= 0) return "d";
@@ -392,11 +395,13 @@ function caricaSchede() {
             return;
           }
           DATI.motivoSchede = null;
+          DATI.sincronizzato = true;
           if (esito.fonte) DATI.fontePubblicazione = esito.fonte;
           if (esito.programma && esito.programma.nome) DATI.programma = esito.programma;
+          if (typeof esito.messaggioAtleta === "string") DATI.messaggioAtleta = esito.messaggioAtleta;
           if (esito.pubblicatoIl) DATI.pubblicatoIl = esito.pubblicatoIl;
           S.imposta(esito);
-          if (vista === "workout") vai("workout", false);
+          if (vista === "workout") { vai("workout", false); provaMessaggioAtleta(); }
         })
         .catch((e) => {
           schedeInCorso = false;
@@ -622,7 +627,7 @@ ${strip("happy", "Qui sistemi tutto: sync, backup e check-in.")}
  <button class="btn sec" type="button" data-health-connect>⌚ Importa da Health Connect</button> <button class="btn" data-dettagli="salute">💗 Salva dati salute a mano</button><div class="sub" data-dettagli-stato="salute" role="status"></div>
  <div class="sub">Garmin Connect deve condividere i dati con Health Connect. Se manca un dato, resta vuoto: niente numeri inventati.</div></div>
 <div class="card" data-vai="mieidati"><div class="ch"><h3>🧍 I miei dati</h3><span class="pill pink">✎ Modifica</span></div><div class="sub" style="font-size:13px;color:var(--text)">${DATI.atleta.eta} anni<br>📏 ${DATI.atleta.altezza_cm} cm · ⚖ ${DATI.peso && DATI.peso.attuale != null ? DATI.peso.attuale + " kg" : "—"}</div></div>
-<div class="card" style="flex-direction:row;justify-content:space-between;align-items:center"><b style="font-size:14px">🔔 Notifiche</b><span class="pill">Non ancora attive</span></div>
+<div class="card" data-vai="notifiche" style="flex-direction:row;justify-content:space-between;align-items:center"><div><b style="font-size:14px">🔔 Promemoria della Diva</b><div class="sub">Check-in, dopo pranzo, questionario, peso, misure</div></div><span class="pill pink">Orari ›</span></div>
 <div class="g2">
  <div class="card ti" data-vai="limitazioni"><div class="ic">🚫</div><b>Limitazioni e dolori</b><small>Anelli deboli per il PC</small></div>
  <div class="card ti" data-vai="questionario"><div class="ic">📋</div><b>Questionario</b><small>Affaticamento, stress, benessere</small></div>
@@ -727,6 +732,29 @@ const aspetto = () => `
 <div class="xs">${ESPRESSIONI.map(([x, t, b]) => `<div class="ex"><div class="bubble">${b}</div><div class="bot">${bot(x)}</div>${t}</div>`).join("")}</div>
 <div class="foot">Le espressioni della Diva sono disegnate qui, come nella tavola.</div>`;
 
+/* v2.05 — Altro › Promemoria: cinque voci con interruttore e orario.
+ * I valori veri li mette mobile/notifiche.js (impostazioni salvate +
+ * stato del permesso Android); qui c'è solo la forma, con gli orari di
+ * partenza chiesti da Alice. Sul web la riga di stato dichiara che i
+ * promemoria suonano solo nell'app Android. */
+const VOCI_NOTIFICHE = [
+  ["checkin", "💜 Check-in giornaliero", "Ogni giorno · i 5 segnali in Dashboard", "11:00"],
+  ["dopoPranzo", "🍽 Dopo pranzo", "Ogni giorno · come ti senti dopo mangiato", "14:30"],
+  ["questionario", "📋 Questionario settimanale", "Ogni lunedì", "12:00"],
+  ["peso", "⚖️ Peso del lunedì", "Ogni lunedì · la pesata in Corpo", "11:00"],
+  ["misure", "📐 Pliche e circonferenze", "Il 1° del mese · in Corpo › Pliche", "11:00"]
+];
+const notifiche = () => `
+<div class="greet"><div><div class="eyebrow">Altro</div><h1 style="font-size:22px">🔔 Promemoria della Diva</h1></div></div>
+${strip("happy", "Ti chiamo io, all'ora che scegli tu. Niente spam, promesso 💜")}
+<div class="card" data-notifiche>
+ <div class="sub" data-notifiche-stato role="status">Controllo il permesso di Android…</div>
+ <button class="btn" type="button" data-notifiche-permesso hidden>Consenti le notifiche</button>
+ <button class="btn sec" type="button" data-notifiche-precisi hidden>Consenti orari precisi in Android</button>
+ ${VOCI_NOTIFICHE.map((v) => `<div class="srow notifica-riga"><div class="t">${v[1]}<small>${v[2]}</small><small data-notifica-prossima="${v[0]}"></small></div><input type="time" class="in notifica-ora" data-notifica-ora="${v[0]}" value="${v[3]}" aria-label="Orario ${v[1]}"><div class="sw on" data-notifica-acceso="${v[0]}" role="switch" aria-checked="true" aria-label="Accendi o spegni ${v[1]}"></div></div>`).join("")}
+ <div class="sub">Orari Europe/Rome. Toccare un promemoria apre subito la sezione giusta. I promemoria sono generati dal telefono: funzionano anche senza rete e dopo il riavvio.</div>
+</div>`;
+
 /* ============================================================================
    Il giro delle schermate: una sola alla volta.
    ============================================================================ */
@@ -749,7 +777,8 @@ const SCHERME = {
   questionario: { nav: "Altro", html: questionario },
   anamnesi: { nav: "Altro", html: anamnesi },
   backup: { nav: "Altro", html: backup },
-  aspetto: { nav: "Altro", html: aspetto }
+  aspetto: { nav: "Altro", html: aspetto },
+  notifiche: { nav: "Altro", html: notifiche }
 };
 
 /* ============================================================================
@@ -944,10 +973,13 @@ function applicaNumeri(n) {
   DATI.grigliaAvvisoTesto = !pubblicate
     ? "griglia non aggiornata: ripubblica dal PC"
     : "nessuna seduta di questo programma registrata ancora";
+  const celleFatte = pubblicate ? Object.values(sf).flat().filter((w) => Number(w) <= DATI.allenamento.settimana).length : 0;
+  const grigliaImplausibile = celleFatte > DATI.allenamento.settimana * 4;
+  if (grigliaImplausibile) { DATI.grigliaAvviso = true; DATI.grigliaAvvisoTesto = "progresso non sincronizzato: attendo pubblicazione PC aggiornata"; }
   DATI.progresso.forEach((r) => {
     /* Numeri veri pubblicati: niente conteggi d'esempio. Vuoto pubblicato =
      * nessuna seduta reale di questo programma: tutto spento tranne oggi. */
-    r.settimaneFatte = pubblicate && Array.isArray(sf[r.codice]) ? sf[r.codice].slice() : [];
+    r.settimaneFatte = !grigliaImplausibile && pubblicate && Array.isArray(sf[r.codice]) ? sf[r.codice].filter((w) => Number(w) >= 1 && Number(w) <= DATI.allenamento.settimana) : [];
     if (pubblicate && !r.settimaneFatte.length) r.ultima = "—";
   });
   if (n.allenamento && Array.isArray(n.allenamento.perScheda)) {
@@ -1053,15 +1085,14 @@ function caricaNumeri() {
             : (esito && !esito.stato ? esito : null);
           if (esito && esito.pubblicatoIl) DATI.pubblicatoIl = esito.pubblicatoIl;
           if (esito && esito.fonte) DATI.fontePubblicazione = esito.fonte;
+          if (esito && typeof esito.messaggioAtleta === "string") DATI.messaggioAtleta = esito.messaggioAtleta;
           const letto = n && typeof n === "object" && applicaNumeri(n);
           if (!letto) {
             const stato = esito && esito.stato;
             DATI.motivoLettura = (esito && esito.motivo)
               || (stato === "vuoto" ? "il PC non ha ancora pubblicato" : "non leggo dal PC");
-            vai(vista, false);
-          } else {
-            vai(vista, false);
           }
+          if (!["live", "salva", "feedback"].includes(vista)) vai(vista, false);
         })
         .catch(() => { numeriInCorso = false; DATI.motivoLettura = "lettura non riuscita: riprova tra poco"; vai(vista, false); });
     } else if (giri > 50) { clearInterval(prova); numeriInCorso = false; }
@@ -1083,6 +1114,17 @@ function dataVera() {
   } catch (e) { /* resta quella che c'è */ }
 }
 dataVera();
+function aggiornaTipoSchermo() {
+  const w = window.innerWidth || document.documentElement.clientWidth || 0;
+  const h = window.innerHeight || document.documentElement.clientHeight || 0;
+  const rapporto = h ? w / h : 0;
+  const cover = (rapporto >= 0.72 && rapporto <= 1.35) || (w >= 340 && h > 0 && h <= 700);
+  document.documentElement.classList.toggle("schermo-cover", cover);
+  document.documentElement.dataset.viewport = w + "x" + h;
+}
+aggiornaTipoSchermo();
+window.addEventListener("resize", aggiornaTipoSchermo);
+if (window.visualViewport) window.visualViewport.addEventListener("resize", aggiornaTipoSchermo);
 
 let vista = "casa";
 
@@ -1113,12 +1155,22 @@ function build() {
 
 /* --- testata: il marchio, il cloud, la campanella, il tema --------------- */
 function testata() {
-  return `<div class="top"><div class="brand"><div class="mark">${bot("idle", { head: 1 })}</div><div><b>Barbell diva</b><small>Lift. Slay. Repeat.</small></div></div><div class="acts"><div class="rb cloud" title="Dati sincronizzati con il PC">☁</div><div class="rb" title="Notifiche non ancora attive" aria-label="Notifiche non ancora attive">🔔</div><div class="rb" data-tema title="Passa dal tema scuro al chiaro">☾</div></div></div>`;
+  return `<div class="top"><div class="brand"><div class="mark">${bot("idle", { head: 1 })}</div><div><b>Barbell diva</b><small>Lift. Slay. Repeat.</small></div></div><div class="acts"><div class="rb cloud" title="Dati sincronizzati con il PC">☁</div><div class="rb" data-vai="notifiche" title="Promemoria della Diva" aria-label="Promemoria della Diva">🔔</div><div class="rb" data-tema title="Passa dal tema scuro al chiaro">☾</div></div></div>`;
 }
 
 /* --- barra di navigazione: cinque voci, quella della schermata accesa ----- */
 function barra(on) {
   return VOCI.map(([n, i]) => `<div class="${n === on ? "on" : ""}" data-nav="${n}">${sv(I[i])}${n}</div>`).join("");
+}
+
+/* v2.05 — il popup col messaggio della coach: il modulo arriva con
+ * sync.js, quindi si prova e basta; se non c'è ancora, riproverà lui
+ * all'arrivo o alla prossima entrata in Workout. */
+function provaMessaggioAtleta() {
+  const M = window.BD_MESSAGGIO_ATLETA;
+  if (M && typeof M.provaPopup === "function") {
+    try { M.provaPopup({}); } catch (e) { /* Workout vive lo stesso */ }
+  }
 }
 
 function vai(id, conStoria = true) {
@@ -1135,7 +1187,18 @@ function vai(id, conStoria = true) {
   agganciaSync();
   agganciaSchede();
   if (vista === "corpo" || vista === "circonferenze" || vista === "pliche") attendiStorico();
-  if (vista === "workout") { caricaSchede(); caricaNumeri(); }
+  if (vista === "workout") { caricaSchede(); caricaNumeri();
+ provaMessaggioAtleta(); }
+  if (vista === "notifiche") {
+    let giriN = 0;
+    const attendiN = setInterval(() => {
+      giriN += 1;
+      if (window.BD_NOTIFICHE && typeof window.BD_NOTIFICHE.montaNotifiche === "function") {
+        clearInterval(attendiN);
+        try { window.BD_NOTIFICHE.montaNotifiche({ documento: document, finestra: window }); } catch (e) { /* la schermata resta leggibile */ }
+      } else if (giriN > 40) clearInterval(attendiN);
+    }, 100);
+  }
   if (vista === "altro") caricaNumeri();
   /* La card della settimana arriva dal modulo che si carica con sync.js: se non
    * è ancora pronto si aspetta (max 4 s), invece di perdere il montaggio. */
@@ -1794,5 +1857,22 @@ function segnaSedutaSalvata(esito) {
   return true;
 }
 
+/* Pubblicazione PC in tempo reale: aggiorna dati/schede/messaggio senza
+ * chiedere ad Alice di riaprire Workout. In Live non ridisegna sotto le dita. */
+(function ascoltaPc() {
+  let giri = 0;
+  const attesa = setInterval(() => {
+    giri += 1;
+    const P = window.BD_PRESCRIZIONE;
+    if (P && typeof P.ascoltaDocumento === "function") {
+      clearInterval(attesa);
+      P.ascoltaDocumento({ sdk: window.firebase, config: window.BD_B, finestra: window,
+        suDati: () => { ultimaLetturaNumeri = 0; ultimaLetturaSchede = 0; caricaNumeri(); caricaSchede(); },
+        suErrore: () => { DATI.motivoLettura = "sincronizzazione in pausa: riprovo da sola"; }
+      }).catch(() => {});
+    } else if (giri > 50) clearInterval(attesa);
+  }, 100);
+})();
 window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, segnaSedutaSalvata, cellaGriglia: classeCella, schermate: Object.keys(SCHERME), vista: () => vista,
+  botDiva: bot,
   splash: () => document.getElementById("premiumSplash"), chiudiSplash };

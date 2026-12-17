@@ -140,7 +140,7 @@ test("212.04 TUT, REC e PREP ci sono solo se la scheda li porta", async () => {
   conDom.window.close();
 });
 
-test("212.05 la descrizione compare solo se c'è un dato vero", async () => {
+test("212.06 la descrizione compare solo se c'è un dato vero", async () => {
   const senza = await montata({ prescritto: { esercizi: [{ nome: "Rematore", serie: "3", ripetizioni: "8" }] } });
   assert.equal(senza.window.document.querySelectorAll("[data-live-descrizione]").length, 0);
   senza.window.close();

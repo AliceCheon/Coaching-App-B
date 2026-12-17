@@ -17,8 +17,8 @@
  * l'accesso e non crea sessioni.
  */
 
-import { codiceCorto, codiceLungo, istanteDi } from "../comune/checkin-telefono.js?v=b2.04-progresso-20261217";
-import { COLLEZIONE, confrontoSettimana, testoPrescritto } from "../comune/prescrizione-giorno.js?v=b2.04-progresso-20261217";
+import { codiceCorto, codiceLungo, istanteDi } from "../comune/checkin-telefono.js?v=b2.06-autopubblicazione-20261217";
+import { COLLEZIONE, confrontoSettimana, testoPrescritto } from "../comune/prescrizione-giorno.js?v=b2.06-autopubblicazione-20261217";
 
 const NON = "—";
 
@@ -266,6 +266,7 @@ export async function schedePubblicate(opz) {
   return { stato: "letto", codice: codice, fonte: esito.fonte, dati: dati, schede: schedeDi(dati),
     scheda: String(dati.scheda || "").toUpperCase(),
     programma: dati.programma || null,
+    messaggioAtleta: String(dati.messaggioAtleta || dati.messaggio || "").trim(),
     pubblicatoIl: quando ? quando.toISOString() : null };
 }
 
@@ -288,9 +289,25 @@ export async function caricaNumeri(opz) {
   /* Fase 2 — quando il PC ha pubblicato davvero (campo aggiornato del
    * documento), così il telefono può dirlo invece di fingere «tutto ok». */
   const quando = istanteDi(esito.dati && esito.dati.aggiornato);
-  return { stato: "letto", numeri: n, dati: esito.dati, fonte: esito.fonte, pubblicatoIl: quando ? quando.toISOString() : null };
+  return { stato: "letto", numeri: n, dati: esito.dati, fonte: esito.fonte,
+    messaggioAtleta: String((esito.dati && (esito.dati.messaggioAtleta || esito.dati.messaggio)) || "").trim(),
+    pubblicatoIl: quando ? quando.toISOString() : null };
+}
+
+/* Ascolto in tempo reale: quando il PC pubblica, il telefono riceve senza
+ * riaprire la schermata. Solo documento Google/lungo; niente scritture. */
+export async function ascoltaDocumento(opz) {
+  const o = opz || {}; const win = o.finestra || window;
+  const c = await collegaAlCloud(o.sdk || win.firebase, o.config || win.BD_B, win);
+  const uid = codiceLungo(c.uid); if (!uid) return () => {};
+  const ref = c.db.collection(COLLEZIONE).doc(uid);
+  if (!ref || typeof ref.onSnapshot !== "function") return () => {};
+  return ref.onSnapshot((snap) => {
+    const dati = snap && snap.exists && snap.data ? snap.data() : null;
+    if (dati && typeof o.suDati === "function") o.suDati(dati);
+  }, (e) => { if (typeof o.suErrore === "function") o.suErrore(e); });
 }
 
 if (typeof window !== "undefined") {
-  window.BD_PRESCRIZIONE = { monta, leggiPrescrizione, leggiDocumento, htmlPrescrizione, testoFatto, fattoDaSchermo, caricaNumeri, schedePubblicate, schedeDi, esitoPerScheda };
+  window.BD_PRESCRIZIONE = { monta, leggiPrescrizione, leggiDocumento, htmlPrescrizione, testoFatto, fattoDaSchermo, caricaNumeri, schedePubblicate, schedeDi, esitoPerScheda, ascoltaDocumento };
 }

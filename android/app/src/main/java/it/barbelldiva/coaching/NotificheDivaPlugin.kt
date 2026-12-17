@@ -1,0 +1,96 @@
+package it.barbelldiva.coaching
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import com.getcapacitor.JSObject
+import com.getcapacitor.Plugin
+import com.getcapacitor.PluginCall
+import com.getcapacitor.PluginMethod
+import com.getcapacitor.annotation.CapacitorPlugin
+import com.getcapacitor.annotation.Permission
+import com.getcapacitor.annotation.PermissionCallback
+
+/* Ponte JS <-> promemoria nativi (v2.05). La logica vera sta in
+ * PromemoriaDiva; qui solo stato, salvataggio impostazioni, permesso
+ * notifiche, scorciatoia alle impostazioni «allarmi precisi» e la
+ * sezione da aprire quando si arriva dal tocco su una notifica. */
+@CapacitorPlugin(
+    name = "NotificheDiva",
+    permissions = [Permission(strings = [Manifest.permission.POST_NOTIFICATIONS], alias = "notifiche")]
+)
+class NotificheDivaPlugin : Plugin() {
+
+    private fun statoJson(): JSObject {
+        val out = JSObject()
+        out.put("permesso", PromemoriaDiva.permessoConcesso(context))
+        out.put("orariPrecisi", PromemoriaDiva.orariPrecisiConsentiti(context))
+        return out
+    }
+
+    @PluginMethod
+    fun stato(call: PluginCall) {
+        call.resolve(statoJson())
+    }
+
+    @PluginMethod
+    fun salvaImpostazioni(call: PluginCall) {
+        val impostazioni = call.getObject("impostazioni")
+        if (impostazioni == null) {
+            call.reject("Impostazioni promemoria mancanti.")
+            return
+        }
+        PromemoriaDiva.salvaImpostazioni(context, impostazioni.toString())
+        call.resolve(statoJson())
+    }
+
+    @PluginMethod
+    fun richiediPermesso(call: PluginCall) {
+        if (Build.VERSION.SDK_INT < 33 || PromemoriaDiva.permessoConcesso(context)) {
+            PromemoriaDiva.pianificaTutti(context)
+            call.resolve(statoJson())
+            return
+        }
+        requestPermissionForAlias("notifiche", call, "permessoRisposto")
+    }
+
+    @PermissionCallback
+    fun permessoRisposto(call: PluginCall) {
+        PromemoriaDiva.pianificaTutti(context)
+        call.resolve(statoJson())
+    }
+
+    /* Apre la schermata Android «Allarmi e promemoria» per questa app:
+     * il consenso agli orari precisi lo dà Alice, l'app non può darlo da sé. */
+    @PluginMethod
+    fun apriImpostazioniPrecisi(call: PluginCall) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val intento = Intent(
+                    Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                    Uri.parse("package:" + context.packageName)
+                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(intento)
+            }
+            call.resolve(statoJson())
+        } catch (e: Exception) {
+            call.reject("Impostazioni Android non apribili da qui: cercale in Impostazioni > App > Barbell Diva.", e)
+        }
+    }
+
+    /* Sezione lasciata dal tocco su una notifica: si consuma una volta. */
+    @PluginMethod
+    fun sezioneInAttesa(call: PluginCall) {
+        val prefs = context.getSharedPreferences(PromemoriaDiva.PREFS, Context.MODE_PRIVATE)
+        val sezione = prefs.getString(PromemoriaDiva.CHIAVE_SEZIONE, null)
+        if (!sezione.isNullOrBlank()) {
+            prefs.edit().remove(PromemoriaDiva.CHIAVE_SEZIONE).apply()
+        }
+        val out = JSObject()
+        out.put("sezione", sezione ?: "")
+        call.resolve(out)
+    }
+}

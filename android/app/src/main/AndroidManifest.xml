@@ -3,6 +3,12 @@
 
     <!-- Solo lettura salute, minimo necessario. Nessuna scrittura Health Connect. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Promemoria locali v2.05: permesso notifiche (chiesto in app),
+         riavvio per riprogrammare gli allarmi, allarmi precisi solo se
+         Alice li consente nelle impostazioni Android. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.health.READ_STEPS" />
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
     <uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE" />
@@ -61,6 +67,23 @@
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity-alias>
+
+        <!-- Allarme promemoria scattato (solo intent interni dell'app). -->
+        <receiver
+            android:name=".RicevitorePromemoria"
+            android:exported="false" />
+
+        <!-- Riavvio, aggiornamento app, cambio ora/fuso: riprogramma. -->
+        <receiver
+            android:name=".RicevitoreAvvioPromemoria"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"
