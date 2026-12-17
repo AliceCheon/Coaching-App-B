@@ -28,7 +28,7 @@
 
 export const OGNI_SCRITTURA = 2500;
 export const RIPROVA_DOPO = 15000;
-export const CHIAVE_STATO = "bd-b.v1.autopubblicazione.b2.08";
+export const CHIAVE_STATO = "bd-b.v1.autopubblicazione.b2.09";
 
 /* Gli eventi della pagina che contano come «è cambiato qualcosa». */
 export const EVENTI = ["bd-settimana", "bd-sedute", "bd-checkin", "bd-pesata", "bd-programma", "bd-messaggio-atleta", "bd-numeri-pc"];
@@ -290,10 +290,10 @@ export function monta(opz) {
     } catch (e) { return false; /* senza ascolto resta la sola riga di stato */ }
   };
   if (!agganciaSessione()) {
+    dipingi({ esito: "attesa", motivo: "aspetto che l'app del PC si accenda" });
     const riprova = setInterval(() => {
       if (agganciaSessione()) clearInterval(riprova);
     }, 250);
-    setTimeout(() => clearInterval(riprova), 20000);
   }
 
   EVENTI.forEach((nome) => {

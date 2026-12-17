@@ -986,7 +986,7 @@ export async function avvia(doc, win) {
      * in `prescrizioniTelefono/{codice}`. */
     try {
       const scelta = scegliScheda(rp.schede, sedutePulite.sedute, {
-        programmaId: rp.profilo.id,
+        programmaId: rp.profilo.id, nome: rp.profilo.nome, fase: rp.profilo.fase,
         inizio: rp.profilo.inizio,
         settimane: (settimanaBlocco && settimanaBlocco.totale) || rp.profilo.durata,
         oggi: new Date()
