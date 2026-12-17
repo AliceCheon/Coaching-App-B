@@ -83,7 +83,7 @@ test("260.7 banner solo se versionCode pubblicato maggiore e link APK valido", (
   assert.equal(aggiornamentoDisponibile(undefined, { versionCode: 204, apkUrl: url }), false);
   const v = JSON.parse(leggi("versione-android.json"));
   assert.equal(v.versionCode, 206);
-  assert.equal(v.build, "b2.06-autopubblicazione-20261217");
+  assert.equal(v.build, "b2.07-import-progresso-20261218");
   assert.equal(v.apkUrl, "");
   assert.equal(aggiornamentoDisponibile(206, v), false);
   assert.match(leggi("mobile/aggiornamento.js"), /BD_B\?\.versionCodeAndroid/);
@@ -107,7 +107,7 @@ test("260.9 versione Android nuova a ogni APK e cache WebView svuotata al cambio
   const gradle = leggi("android/app/build.gradle");
   assert.match(gradle, /versionCode 206/);
   assert.match(gradle, /versionName "2\.06"/);
-  assert.match(leggi("app-config-b.js"), /build: "b2.06-autopubblicazione-20261217"/);
+  assert.match(leggi("app-config-b.js"), /build: "b2.07-import-progresso-20261218"/);
   const main = leggi("android/app/src/main/java/it/barbelldiva/coaching/MainActivity.java");
   assert.match(main, /clearCache\(true\)/);
   assert.match(main, /versionCodeVista/);

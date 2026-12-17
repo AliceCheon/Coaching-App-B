@@ -61,6 +61,11 @@ export function istante(v) {
     if (typeof v.seconds === "number") return new Date(v.seconds * 1000);
     if (typeof v._seconds === "number") return new Date(v._seconds * 1000);
   }
+  const italiano = String(v).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (italiano) {
+    const d = new Date(Number(italiano[3]), Number(italiano[2]) - 1, Number(italiano[1]));
+    return d.getDate() === Number(italiano[1]) && d.getMonth() === Number(italiano[2]) - 1 ? d : null;
+  }
   const d = new Date(v);
   return isNaN(d.getTime()) ? null : d;
 }

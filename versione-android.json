@@ -1,1 +1,1 @@
-{"build": "b2.06-autopubblicazione-20261217", "versionCode": 206, "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.06/barbell-diva-2.06-v206.apk", "nota": "Release v2.06 firmata stabile: banner aggiornamento in-app attivo da v2.04. Installare sopra senza disinstallare."}
+{"build":"b2.07-import-progresso-20261218","versionCode":207,"apkUrl":"","nota":"Impostare apkUrl solo dopo aver creato la Release GitHub con app-debug.apk; vuoto = nessun banner, niente link 404."}

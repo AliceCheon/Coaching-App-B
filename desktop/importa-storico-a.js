@@ -74,6 +74,22 @@ export function monta(opz) {
 
   const stato = { prova: null, file: null, seduteB: null, sessione: null, confermaImporta: false, confermaAnnulla: false };
 
+  /* Dopo import/annulla le sedute in cloud sono cambiate: aggiorna la
+   * memoria usata dalla pubblicazione e avvisa l'autopubblicatore, così il
+   * progresso arriva al telefono senza ricaricare il PC né Ripubblica ora. */
+  function segnalaSeduteCambiate(sedute) {
+    try {
+      if (win.BD_SETTIMANA && Array.isArray(sedute)) {
+        win.BD_SETTIMANA.sedute = sedute.map((voce) => {
+          const dati = voce && voce.dati && typeof voce.dati === "object" ? voce.dati : voce;
+          return dati && dati.session && typeof dati.session === "object" ? dati.session : dati;
+        }).filter(Boolean);
+      }
+      const Evento = win.CustomEvent || win.Event;
+      if (Evento) win.dispatchEvent(new Evento("bd-sedute"));
+    } catch (e) { /* l'import è riuscito: la prossima apertura riallinea */ }
+  }
+
   function scrivi(el, valore) {
     if (el) el.textContent = valore == null ? "" : String(valore);
   }
@@ -268,6 +284,7 @@ export function monta(opz) {
       }
       nota2("Fatto: " + esito.scritte + " sedute scritte come «a-…». Rifaccio la prova a vuoto per vedere quante restano.", "ok");
       const riletto = await seduteDiB();
+      if (riletto.ok) segnalaSeduteCambiate(riletto.sedute);
       if (riletto.ok) {
         stato.seduteB = riletto.sedute;
         if (stato.file) disegna(provaAVuoto(stato.file, riletto.sedute, { importedAt: new Date().toISOString() }));
@@ -300,6 +317,7 @@ export function monta(opz) {
         onProgresso: (n, totale) => { if (contatore) { contatore.hidden = false; contatore.textContent = "tolte " + n + " di " + totale; } }
       });
       const dopo = await seduteDiB();
+      if (dopo.ok) segnalaSeduteCambiate(dopo.sedute);
       const restano = dopo.ok ? idImportati(dopo.sedute).length : null;
       if (esito.ok) {
         nota2("Tolte " + esito.eliminate + " di " + esito.trovate + " sedute «a-…». Ne restano " + (restano == null ? "non lette" : restano) + " di importate; le sedute nate in B sono intatte.", "ok");

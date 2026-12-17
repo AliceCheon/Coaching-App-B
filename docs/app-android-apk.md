@@ -411,7 +411,7 @@ le impostazioni si salvano ma i promemoria non suonano, e la schermata
 lo dichiara. Il tocco sulla notifica apre la sezione giusta sia ad app
 chiusa sia ad app già aperta.
 
-Build `b2.06-autopubblicazione-20261217`, versionCode 205, versionName
+Build `b2.07-import-progresso-20261218`, versionCode 205, versionName
 2.05: installare sopra la 2.04 firmata stabile, login Google e dati
 restano, cache WebView svuotata al cambio versione. Il workflow
 esistente compila già sui rami `pallino/**` quando cambiano
