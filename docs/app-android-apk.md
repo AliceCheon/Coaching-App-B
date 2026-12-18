@@ -459,7 +459,7 @@ da pubblicazione/impronta: senza, il popup torna muto.
 - Causa: Logbook telefono restava mockup 31/29/27 ottobre: `applicaNumeri` non sostituiva `DATI.sedute`; PC pubblicava solo `seduteRecenti` max 20 e telefono le ignorava.
 - PC pubblica `numeri.logbookTelefono`: tutte sedute completate/importate in riassunto (data ISO, scheda, settimana, esercizi, durata, volume, fonte), deduplicate, ordinate più recente prima, cap dichiarato 240 con totale/troncato/ultima. Dati reali backup 18/12: 119/119, ultima 17/12 C S1, payload ~19 KB.
 - Telefono sostituisce sempre mockup quando legge pubblicazione, mostra tutte con scroll e conteggio; fallback `seduteRecenti` per pubblicazioni vecchie. Niente cestino finto su importate: correzioni dal PC. Diagnostica Altro dichiara sedute Logbook pubblicate/ultima.
-- Build b2.18-garmin-20261218, versionCode 214, apkUrl vuoto finché Release firmata verificata. Grafica/layout PC Sparki intatti.
+- Build b2.19-garmin-auto-20261218, versionCode 214, apkUrl vuoto finché Release firmata verificata. Grafica/layout PC Sparki intatti.
 
 - v2.14 uscita Live: indietro/cambio sezione con serie o note apre popup Diva Bot (Resta / Salva bozza sul telefono ed esci / Esci senza salvare). Bozza locale per giorno+scheda+settimana, ripristinata rientrando in Live; non cloud, così non sembra seduta completata. Annulla svuota sessione e quaderno; salvataggio finale cancella bozza.
 
@@ -489,3 +489,25 @@ Import riempie i campi e dichiara valori/mancanti. Plugin legge anche
 ExerciseSession + calorie attive + battito medio/max, aggancia alla seduta
 del giorno (campo `garmin`) e il Logbook mostra durata/kcal/bpm. Body
 Battery resta solo Garmin Connect (non passa da Health Connect).
+
+## v2.19 import Garmin/Health Connect automatico (proposta, nota per Sparki)
+
+L'import non aspetta più il pulsante: parte da solo all'apertura dell'app
+(ritardato ~3 s, dopo splash/login), entrando in Altro e a fine workout
+appena la seduta è salvata (aggancio Garmin immediato nel Logbook).
+Anti-ripetizione: un import alla volta; apertura max ogni 15 minuti, Altro
+ogni 2 minuti, fine workout sempre. Idempotenza: stesso documento del
+giorno con merge, aggancio sulla stessa seduta, impronta dei valori in
+`bd-b.v1.healthAuto` — valori identici non si riscrivono, nessun duplicato.
+Stato onesto persistito e mostrato nella card Altro › Salute e Garmin e
+nella schermata fine workout. Automatico silenzioso: senza permessi Health
+Connect NON compare il popup permessi; lo stato lo dice e il pulsante
+«Importa da Health Connect» resta per concederli/forzare (plugin nativo:
+parametro `silenzioso`). Sul web niente automatico, inserimento a mano.
+Build `b2.19-garmin-auto-20261218`, versionCode 219, versionName 2.19,
+`apkUrl` vuoto finché Release firmata verificata.
+Nota per Sparki: grafica/layout PC intatti (solo stringa build aggiornata
+nei riferimenti anti-cache). Cover Z Flip7 full-screen senza banda, Diva
+Bot, login Google e installazione sopra senza disinstallare non toccati.
+Non rimuovere throttle/impronta/silenzioso: senza, ogni apertura riscrive
+e il popup permessi spunta a sorpresa.
