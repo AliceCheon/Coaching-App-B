@@ -445,7 +445,7 @@ ${strip("focus", "La scheda dice cosa fare: tu segni quello che fai")}
 <div data-live-scheda><div class="card"><div class="ch"><b style="font-size:15px">🏋️ esercizio</b><span class="pill">…</span></div><div class="sub">leggo la scheda del PC…</div></div><div class="card"><b style="font-size:16px">Segna quello che fai</b><div class="sub">le serie arrivano dalla scheda…</div></div></div>
 <button class="btn" data-vai="recupero">✓ Completa esercizio</button>
 <div class="row"><button class="btn" style="background:linear-gradient(90deg,#ff4fa3,#c35be0)" data-salva="metronomo">▶ Metronomo TUT</button><button class="btn sec" data-vai="recupero">⏱ Timer recupero</button></div>
-<button class="btn sec" data-salva="storico esercizio">📈 Storico esercizio</button>
+<button class="btn sec" data-storico-esercizio>📈 Storico esercizio</button>
 <button class="btn out" style="border-color:#ffb454;color:#ffb454" data-salva="condividi allenamento">📷 Condividi allenamento</button>`;
 }
 
@@ -471,7 +471,7 @@ ${strip("focus", "Respira: il timer dice quando si riparte.")}
 const salva = () => `
 ${strip("happy", "Quasi fatta! Salva e dimmi com'è andata.")}
 <div class="row"><button class="btn" style="background:linear-gradient(90deg,#ff4fa3,#c35be0)" data-salva="metronomo">▶ Metronomo TUT</button><button class="btn sec" data-salva="timer recupero">⏱ Timer recupero</button></div>
-<button class="btn sec" data-salva="storico esercizio">📈 Storico esercizio</button>
+<button class="btn sec" data-storico-esercizio>📈 Storico esercizio</button>
 <div class="hd"><span>In coda (1 esercizio)</span></div>
 <div class="card" style="flex-direction:row;align-items:center;gap:10px;padding:12px"><span class="pill pink" style="padding:4px 8px">${DATI.allenamento.scheda}</span><b style="font-size:13px;flex:1">${DATI.allenamento.esercizio}</b><span style="color:#ff6b8a;font-weight:800">✕</span></div>
 <div class="card"><b style="font-size:13px">📅 Quando hai fatto questo allenamento?</b><input type="datetime-local" class="in" id="allQuando" aria-label="Data e ora dell'allenamento"><div class="sub">Se lo stai compilando in ritardo, correggi data e ora reali dell'allenamento.</div></div>
@@ -488,9 +488,9 @@ const bgDone = () => `
 const feedback = () => bgDone();
 const stratiFeedback = () => `<div class="mo"><div class="modal"><h3>Com'è andata?</h3><div class="sub" style="margin-top:-8px">Feedback facoltativo · puoi saltare.</div>
 ${[["pump", "💪 Pump", "congestione muscolare", 5], ["fatica", "😮‍💨 Fatica", "sforzo percepito", 5], ["dolore", "🦴 Dolore articolare", "1 = nessuno · 5 = forte", 5], ["energia", "⚡ Energia", "1 = svuotata · 5 = carica", 5], ["rpe", "🏋️ RPE della seduta", "1 = leggerissimo · 10 = al limite", 10]].map((r) => `<div><b style="font-size:12px">${r[1]}</b> <span class="sub">· ${r[2]}</span></div><div class="rate" data-rate="${r[0]}" data-scelta>${Array.from({ length: r[3] }, (_, i) => `<div>${i + 1}</div>`).join("")}</div>`).join("")}
-<div><b style="font-size:12px">⏱ Durata della seduta</b> <span class="sub">· inizio e fine, la durata la calcolo io</span></div><div class="row" style="gap:8px"><button class="btn sec" style="flex:1" data-salva="orario di inizio">▶ Inizio</button><button class="btn sec" style="flex:1" data-salva="orario di fine">■ Fine</button></div>
+<div><b style="font-size:12px">⏱ Durata della seduta</b> <span class="sub">· inizio e fine, la durata la calcolo io</span></div><div class="row" style="gap:8px"><button class="btn sec" style="flex:1" data-orario-seduta="inizio">▶ Inizio</button><button class="btn sec" style="flex:1" data-orario-seduta="fine">■ Fine</button></div>
 <div><b style="font-size:12px">📝 Serie non completate / note</b> <span class="sub">· opzionale</span></div><textarea class="ta" id="fbNota" placeholder="Es: Panca — saltata ultima serie per stanchezza"></textarea>
-<div class="row"><button class="btn sec" data-vai="fine">Salta</button><button class="btn" style="flex:1.6" data-vai="fine">Invia feedback</button></div></div></div>`;
+<div class="sub" data-feedback-stato role="status"></div><div class="row"><button class="btn sec" data-feedback-salta>Salta</button><button class="btn" style="flex:1.6" data-feedback-invia>Invia feedback</button></div></div></div>`;
 
 /* ============================================================================
    7 · FINE ALLENAMENTO
@@ -1072,6 +1072,7 @@ function applicaNumeri(n) {
       tags
     };
   });
+  DATI.storicoEsercizi = n.storicoEserciziTelefono && typeof n.storicoEserciziTelefono === "object" ? n.storicoEserciziTelefono : {};
   DATI.logbookMeta = lb ? { totale: Number(lb.totale) || DATI.sedute.length, pubblicate: DATI.sedute.length, troncato: lb.troncato === true, ultima: lb.ultima || (ordinate[0] && ordinate[0].giorno) || null }
     : { totale: DATI.sedute.length, pubblicate: DATI.sedute.length, troncato: false, ultima: ordinate[0] && ordinate[0].giorno || null, ripiegoRecenti: true };
   return true;
@@ -1721,6 +1722,60 @@ function salvaPlicheVera(tasto) {
   });
 }
 
+
+/* v2.15 — storico esercizio vero + feedback/durata veri. */
+const escHtml=(v)=>String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const chiaveStorico=(nome)=>String(nome||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\b\d+\s*[x×]\s*\d*\b/g," ").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();
+function nomeEsercizioCorrente(){
+  const S=window.BD_SESSIONE; try{const snap=S&&S.snapshot&&S.snapshot();const e=snap&&snap.esercizi&&snap.esercizi.find(x=>x.indice===snap.corrente);if(e&&e.nome&&chiaveStorico(e.nome)!=="esercizio libero")return e.nome;}catch(e){}
+  const bl=document.querySelector(".setblk"); const nomeBl=bl?(bl.dataset.esercizio||((bl.querySelector("h4")||{}).textContent||"").trim()):""; if(nomeBl&&chiaveStorico(nomeBl)!=="esercizio libero")return nomeBl;
+  return DATI.allenamento.esercizio||"Esercizio";
+}
+function mostraStoricoEsercizio(){
+  document.querySelector("[data-storico-esercizio-modal]")?.remove();
+  const nome=nomeEsercizioCorrente(); const chiave=chiaveStorico(nome);
+  const alias={"pendulum glutei":"pendulum focus glutei","pendulum focus gluteo":"pendulum focus glutei","squat jump":"jump squat","pendaly row":"pendlay row","tapins roulant":"tapis roulant"};
+  const voce=(DATI.storicoEsercizi||{})[alias[chiave]||chiave];
+  const occ=voce&&Array.isArray(voce.occorrenze)?voce.occorrenze:[];
+  const righe=occ.length?occ.map(o=>{
+    const serie=(o.serie||[]).map(x=>[x.kg!=null?String(x.kg).replace(".",",")+" kg":null,x.reps!=null?x.reps+" rep":null,x.rpe!=null?"RPE "+x.rpe:null,x.rir!=null?"RIR "+x.rir:null].filter(Boolean).join(" · ")).join("<br>");
+    return `<div class="card" style="margin:8px 0"><div class="ch"><b>${escHtml(breve(o.giorno))} ${escHtml(String(o.giorno||"").slice(0,4))}</b><span class="pill">Scheda ${escHtml(o.codice||"—")}${o.settimana?" · S"+escHtml(o.settimana):""}</span>${o.fonte?'<span class="pill">importata</span>':""}</div><div class="sub">${serie}</div>${o.nota?`<div class="sub">📝 ${escHtml(o.nota)}</div>`:""}</div>`;
+  }).join(""):'<div class="card"><div class="sub">Nessuna occorrenza pubblicata dal PC per questo esercizio. Appena il PC sincronizza il Logbook, compare qui.</div></div>';
+  const velo=document.createElement("div");velo.className="mo mo-messaggio";velo.setAttribute("data-storico-esercizio-modal","1");velo.setAttribute("role","dialog");velo.setAttribute("aria-modal","true");
+  velo.innerHTML=`<div class="modal messaggio-atleta" style="max-height:88dvh;overflow:auto"><div class="messaggio-testa"><div class="bubble messaggio-fumetto">Ecco le ultime volte, diva 💜</div><div class="bot messaggio-bot">${bot("focus")}</div></div><div class="eyebrow">Storico esercizio</div><h3 style="font-size:20px">${escHtml(voce?voce.nome:nome)}</h3><div class="sub">${occ.length?occ.length+" occorrenze recenti"+(voce.totale>occ.length?" su "+voce.totale:""):""}</div>${righe}<button type="button" class="btn" data-storico-chiudi>Chiudi</button></div>`;
+  (document.getElementById("strati")||document.body).appendChild(velo);
+  velo.querySelector("[data-storico-chiudi]").addEventListener("click",()=>velo.remove());
+  velo.addEventListener("click",e=>{if(e.target===velo)velo.remove();});
+  return true;
+}
+let orariSeduta={inizio:null,fine:null};
+function segnaOrarioSeduta(tipo,tasto){
+  const ora=new Date(); orariSeduta[tipo]=ora.toISOString();
+  if(tasto)tasto.textContent=(tipo==="inizio"?"▶ Inizio ":"■ Fine ")+String(ora.getHours()).padStart(2,"0")+":"+String(ora.getMinutes()).padStart(2,"0");
+  const stato=document.querySelector("[data-feedback-stato]");
+  if(stato){const d=durataSedutaMinuti();stato.textContent=d?"Durata calcolata: "+d+" min":"Orario "+tipo+" segnato.";}
+  return orariSeduta[tipo];
+}
+function durataSedutaMinuti(){
+  if(!orariSeduta.inizio||!orariSeduta.fine)return null;
+  const ms=new Date(orariSeduta.fine)-new Date(orariSeduta.inizio);
+  return ms>0?Math.max(1,Math.round(ms/60000)):null;
+}
+async function inviaFeedbackSeduta(salta){
+  const stato=document.querySelector("[data-feedback-stato]");
+  if(salta){vai("fine");return true;}
+  const M=window.BD_SEDUTE;
+  if(!M||typeof M.salvaFeedback!=="function"){if(stato)stato.textContent="Feedback non collegato: riapri l'app e riprova, la seduta resta salvata.";return false;}
+  const valori={};
+  document.querySelectorAll("[data-rate]").forEach(r=>{const on=r.querySelector(".on");if(on)valori[r.dataset.rate]=Number(on.textContent)||null;});
+  const nota=(document.querySelector("#fbNota")||{}).value||"";
+  if(stato)stato.textContent="Salvo feedback e durata…";
+  const esito=await M.salvaFeedback({feedback:valori,nota:nota.trim()||null,inizio:orariSeduta.inizio,fine:orariSeduta.fine,durataMinuti:durataSedutaMinuti()});
+  if(esito&&esito.ok){toast("💜 Feedback e durata salvati");vai("fine");return true;}
+  if(stato)stato.textContent="Non salvato: "+((esito&&esito.motivo)||"riprova")+". La seduta resta salvata.";
+  return false;
+}
+
 /* --- passo 73: la seduta si salva davvero. Il modulo delle sedute scrive nel
  * cloud con la sessione di sync.js; se non c'è (le prove del solo mockup), il
  * tasto resta quello di prima. Dopo un esito ok si va dove portava il tasto. */
@@ -1838,6 +1893,10 @@ function tocco(e) {
     return;
   }
 
+  if (t.closest("[data-storico-esercizio]")) { mostraStoricoEsercizio(); return; }
+  const orarioTasto=t.closest("[data-orario-seduta]"); if(orarioTasto){segnaOrarioSeduta(orarioTasto.dataset.orarioSeduta,orarioTasto);return;}
+  if(t.closest("[data-feedback-invia]")){inviaFeedbackSeduta(false);return;}
+  if(t.closest("[data-feedback-salta]")){inviaFeedbackSeduta(true);return;}
   const sdVera = t.closest("[data-seduta-salva]");
   if (sdVera) { salvaSedutaVera(sdVera); return; }
 
@@ -1983,6 +2042,7 @@ function chiudiConfermaUscitaLive() {
   return !!n;
 }
 function mostraConfermaUscitaLive(destinazione) {
+  if (document.querySelector("[data-storico-esercizio-modal]")) { document.querySelector("[data-storico-esercizio-modal]").remove(); return true; }
   if (document.querySelector("[data-conferma-uscita-live]")) return true;
   const c = contenutoLive();
   if (!c.haContenuto) return false;
@@ -2031,6 +2091,7 @@ window.BD_INDIETRO = function () {
     else document.querySelector("[data-messaggio-atleta]").remove();
     return true;
   }
+  if (document.querySelector("[data-storico-esercizio-modal]")) { document.querySelector("[data-storico-esercizio-modal]").remove(); return true; }
   if (document.querySelector("[data-conferma-uscita-live]")) { chiudiConfermaUscitaLive(); return true; }
   if (vista === "feedback" || vista === "fine") { vai("workout"); return true; }
   if (["live", "recupero", "salva"].indexOf(vista) >= 0) {
@@ -2092,6 +2153,16 @@ function segnaSedutaSalvata(esito) {
   if (!riga) return false;
   if (!Array.isArray(riga.settimaneFatte)) riga.settimaneFatte = [];
   if (riga.settimaneFatte.indexOf(settimana) < 0) riga.settimaneFatte.push(settimana);
+  /* Comparsa immediata Logbook: stessa chiave giorno+scheda, niente doppioni
+   * quando poi arriva la ripubblicazione PC. */
+  if (e.data) {
+    const parti=String(e.data).split("-");
+    const titolo="Scheda "+codice+" · S"+settimana;
+    DATI.sedute=(DATI.sedute||[]).filter(x=>!(x.anno===parti[0]&&x.mese===MESI_BREVI[Number(parti[1])-1]&&x.giorno===String(Number(parti[2]))&&x.titolo===titolo));
+    DATI.sedute.unshift({giorno:String(Number(parti[2])),mese:MESI_BREVI[Number(parti[1])-1],anno:parti[0],titolo,esercizi:(e.esercizi||0)+" esercizi",durata:"—",tags:[(e.esercizi||0)+" esercizi","appena salvata"]});
+    if(DATI.logbookMeta){DATI.logbookMeta.pubblicate=DATI.sedute.length;DATI.logbookMeta.totale=Math.max(DATI.logbookMeta.totale||0,DATI.sedute.length);DATI.logbookMeta.ultima=e.data;}
+    DATI.esempio=false;
+  }
   if (vista === "workout" || vista === "logbook") vai(vista, false);
   return true;
 }
@@ -2112,6 +2183,6 @@ function segnaSedutaSalvata(esito) {
     } else if (giri > 50) clearInterval(attesa);
   }, 100);
 })();
-window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, contenutoLive, mostraConfermaUscitaLive, salvaBozzaLive, ripristinaBozzaLive, annullaLive, sincronizzaOra, caricaNumeri, caricaSchede, segnaSedutaSalvata, cellaGriglia: classeCella, schermate: Object.keys(SCHERME), vista: () => vista,
+window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, contenutoLive, mostraConfermaUscitaLive, mostraStoricoEsercizio, segnaOrarioSeduta, durataSedutaMinuti, inviaFeedbackSeduta, salvaBozzaLive, ripristinaBozzaLive, annullaLive, sincronizzaOra, caricaNumeri, caricaSchede, segnaSedutaSalvata, cellaGriglia: classeCella, schermate: Object.keys(SCHERME), vista: () => vista,
   botDiva: bot,
   splash: () => document.getElementById("premiumSplash"), chiudiSplash };
