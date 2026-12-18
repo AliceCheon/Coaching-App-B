@@ -432,7 +432,7 @@ ${strip("idle", `Scheda ${al.scheda}, settimana ${al.settimana}: ti seguo io! �
 <div class="sub" data-scheda-avviso>${avvisoScelta()}</div>
 
 <div class="weeks" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<div class="${n == al.settimana ? "on" : ""}">S${n}</div>`).join("")}</div>
-${(() => { try { const b = bozzaLiveSalvata(); return b && b.giorno === oggiISO() && b.snapshot && (b.snapshot.esercizi||[]).some(e => String(e.nota||"").trim() || (e.righe||[]).some(r => [r.kg,r.rip,r.rpe,r.rir].some(v=>String(v==null?"":v).trim()))) ? `<div class="card" style="border-color:#ffb45488"><b>💜 Bozza ritrovata</b><div class="sub">Serie e note di oggi sono salvate sul telefono, anche se hai chiuso o aperto il Flip.</div><button class="btn" data-vai="live">Riprendi il workout</button></div>` : ""; } catch(e){ return ""; } })()}
+${(() => { try { const b = bozzaLiveSalvata(); return b && b.giorno === oggiISO() && b.snapshot && (b.snapshot.esercizi||[]).some(e => String(e.nota||"").trim() || (e.righe||[]).some(r => r.fatto || [r.kg,r.rip,r.rpe,r.rir].some(v=>String(v==null?"":v).trim()))) ? `<div class="card" style="border-color:#ffb45488"><b>💜 Bozza ritrovata</b><div class="sub">Serie e note di oggi sono salvate sul telefono, anche se hai chiuso o aperto il Flip.</div><button class="btn" data-vai="live">Riprendi il workout</button></div>` : ""; } catch(e){ return ""; } })()}
 <div class="card" data-anteprima-oggi role="button" tabindex="0" aria-label="Anteprima esercizi scheda di oggi" style="cursor:pointer"><div class="ch"><b style="font-size:15px">Oggi · Scheda ${al.scheda} ›</b>${DATI.programma && DATI.programma.nome ? `<span class="pill">${DATI.programma.nome}</span>` : ""}<span class="pill ok">${al.completati} / ${al.esercizi} esercizi</span></div><div class="prog"><i style="width:0"></i></div><div class="sub">Tocca la card per vedere gli esercizi di oggi 👀 · Inizia: completa il primo esercizio</div><button class="btn" data-vai="live" data-avvia-workout="1">▶ Avvia workout · esercizio 1 / ${al.esercizi}</button></div>
 <div class="card"><div class="tg"><div><b style="font-size:13px">🌟 Tieni lo schermo acceso</b><div class="sub">Durante l'allenamento, mentre l'app è aperta</div></div><div class="sw" data-interruttore></div></div></div>`;
 }
@@ -1382,6 +1382,8 @@ function vai(id, conStoria = true) {
   } else if (window.BD_SESSIONE && window.BD_SESSIONE.fermaTimer) {
     window.BD_SESSIONE.fermaTimer();
   }
+  /* v2.20 — Diva Bot viva solo in Live/recupero/salva; fuori si smonta. */
+  if (window.BD_WORKOUT_VIVO && window.BD_WORKOUT_VIVO.suVista) { try { window.BD_WORKOUT_VIVO.suVista(vista); } catch (e) {} }
   if (conStoria && location.hash !== "#" + vista) {
     try { history.pushState(null, "", "#" + vista); } catch (e) { /* niente storia: la pagina vive lo stesso */ }
   }
@@ -2080,7 +2082,9 @@ function snapshotLiveCorrente() {
     const e = snap.esercizi.find(x => String(x.nome).toLowerCase() === nome.toLowerCase()) || snap.esercizi.find(x => x.indice === snap.corrente);
     if (!e) return;
     bl.querySelectorAll(".sr").forEach((riga,i) => {
-      while (e.righe.length <= i) e.righe.push({kg:"",rip:"",rpe:"",rir:""});
+      while (e.righe.length <= i) e.righe.push({kg:"",rip:"",rpe:"",rir:"",fatto:false});
+      const spuntaDom = riga.querySelector("[data-fatto-serie]");
+      if (spuntaDom) e.righe[i].fatto = spuntaDom.getAttribute("aria-pressed") === "true";
       ["kg","rip","rpe","rir"].forEach(campo => {
         const input = riga.querySelector('[data-ls="' + campo + '"]');
         if (input && String(input.value || "").trim()) e.righe[i][campo] = String(input.value).trim();
@@ -2094,7 +2098,7 @@ function contenutoLive() {
   let serie = 0, note = 0;
   (snap.esercizi || []).forEach(e => {
     if (String(e.nota || "").trim()) note++;
-    (e.righe || []).forEach(r => { if ([r.kg,r.rip,r.rpe,r.rir].some(v => String(v == null ? "" : v).trim())) serie++; });
+    (e.righe || []).forEach(r => { if (r.fatto || [r.kg,r.rip,r.rpe,r.rir].some(v => String(v == null ? "" : v).trim())) serie++; });
   });
   /* Quaderno sedute: valori scritti prima di cambiare schermata. */
   if (!serie && window.BD_SEDUTE && typeof window.BD_SEDUTE.leggi === "function") {
@@ -2203,6 +2207,10 @@ function proteggiUscitaLive(destinazione) {
  * app riaperta su #live dopo un riavvio — l'app deve comunque tornare a casa
  * invece di chiudersi. Il guscio Android chiama questa funzione. */
 window.BD_INDIETRO = function () {
+  /* v2.20 — indietro chiude prima tastiera in-app e popup PR, poi il resto. */
+  const WV = window.BD_WORKOUT_VIVO;
+  if (WV && WV.tastieraAperta && WV.tastieraAperta()) { WV.chiudiTastiera(); return true; }
+  if (WV && WV.chiudiPr && document.querySelector("[data-pr-popup]")) { WV.chiudiPr(); return true; }
   const M = window.BD_MESSAGGIO_ATLETA;
   if (document.querySelector("[data-messaggio-atleta]")) {
     if (M && typeof M.chiudiPopup === "function") M.chiudiPopup(document);
