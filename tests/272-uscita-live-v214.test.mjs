@@ -53,7 +53,7 @@ test("272.2 salva bozza locale, esce e ripristina serie/rep/note", () => {
   assert.equal(snap.esercizi[0].nota, "fermo in alto");
 });
 
-test("272.3 esci senza salvare annulla valori e bozza; Live vuota esce diretta", () => {
+test("272.3 esci senza salvare annulla valori e bozza; Live vuota ma iniziata chiede conferma", () => {
   const { dom, snap, T } = pagina();
   T.salvaBozzaLive();
   dom.window.BD_INDIETRO();
@@ -62,7 +62,10 @@ test("272.3 esci senza salvare annulla valori e bozza; Live vuota esce diretta",
   assert.equal(dom.window.localStorage.getItem("bd-b.v1.bozzaLive"), null);
   assert.equal(snap.esercizi[0].righe[0].kg, ""); assert.equal(snap.esercizi[0].nota, "");
   T.vai("live"); assert.equal(dom.window.BD_INDIETRO(), true);
-  assert.equal(dom.window.document.querySelector("[data-conferma-uscita-live]"), null);
+  assert.ok(dom.window.document.querySelector("[data-conferma-uscita-live]"));
+  assert.match(dom.window.document.querySelector("[data-conferma-uscita-live]").textContent,/workout iniziato/);
+  assert.equal(T.vista(), "live");
+  dom.window.document.querySelector('[data-uscita-live="annulla"]').click();
   assert.equal(T.vista(), "workout");
 });
 

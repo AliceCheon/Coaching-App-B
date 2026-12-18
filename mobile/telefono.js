@@ -432,7 +432,7 @@ ${strip("idle", `Scheda ${al.scheda}, settimana ${al.settimana}: ti seguo io! �
 <div class="sub" data-scheda-avviso>${avvisoScelta()}</div>
 
 <div class="weeks" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<div class="${n == al.settimana ? "on" : ""}">S${n}</div>`).join("")}</div>
-<div class="card"><div class="ch"><b style="font-size:15px">Oggi · Scheda ${al.scheda}</b>${DATI.programma && DATI.programma.nome ? `<span class="pill">${DATI.programma.nome}</span>` : ""}<span class="pill ok">${al.completati} / ${al.esercizi} esercizi</span></div><div class="prog"><i style="width:0"></i></div><div class="sub">Inizia: completa il primo esercizio</div><button class="btn" data-vai="live" data-avvia-workout="1">▶ Avvia workout · esercizio 1 / ${al.esercizi}</button></div>
+<div class="card" data-anteprima-oggi role="button" tabindex="0" aria-label="Anteprima esercizi scheda di oggi" style="cursor:pointer"><div class="ch"><b style="font-size:15px">Oggi · Scheda ${al.scheda} ›</b>${DATI.programma && DATI.programma.nome ? `<span class="pill">${DATI.programma.nome}</span>` : ""}<span class="pill ok">${al.completati} / ${al.esercizi} esercizi</span></div><div class="prog"><i style="width:0"></i></div><div class="sub">Tocca la card per vedere gli esercizi di oggi 👀 · Inizia: completa il primo esercizio</div><button class="btn" data-vai="live" data-avvia-workout="1">▶ Avvia workout · esercizio 1 / ${al.esercizi}</button></div>
 <div class="card"><div class="tg"><div><b style="font-size:13px">🌟 Tieni lo schermo acceso</b><div class="sub">Durante l'allenamento, mentre l'app è aperta</div></div><div class="sw" data-interruttore></div></div></div>`;
 }
 
@@ -528,14 +528,14 @@ const logbook = () => {
     : DATI.sedute.length
       ? totale + (totale === 1 ? " seduta" : " sedute") + ", dalla più recente" + (meta.troncato ? " · mostro le ultime " + DATI.sedute.length : "") + "."
       : "Nessuna seduta pubblicata dal PC ancora.";
-  const righe = DATI.sedute.length ? DATI.sedute.map((s) => `<div class="lg"><div class="dt"><b>${s.giorno}</b><small>${s.mese}${s.anno ? " " + s.anno : ""}</small></div><div class="mid"><b>${s.titolo}</b><div class="tags">${(s.tags || [s.esercizi, "⏱ " + s.durata]).filter(Boolean).map((t) => `<span>${t}</span>`).join("")}</div></div></div>`).join("")
+  const righe = DATI.sedute.length ? DATI.sedute.map((s, i) => `<div class="lg"><div class="dt"><b>${s.giorno}</b><small>${s.mese}${s.anno ? " " + s.anno : ""}</small></div><div class="mid"><b>${s.titolo}</b><div class="sub" style="font-size:11px;color:var(--pink,#ff8fc0)">📋 ${String(s.programmaNome || "Programma non registrato").replace(/</g,"&lt;")}</div><div class="tags">${(s.tags || [s.esercizi, "⏱ " + s.durata]).filter(Boolean).map((t) => `<span>${t}</span>`).join("")}</div></div>${DATI.esempio ? "" : `<button type="button" class="trash" style="width:44px;height:44px;flex:none" data-cancella-seduta="${i}" aria-label="Cancella seduta ${s.titolo}" title="Cancella seduta">${sv(I.trash)}</button>`}</div>`).join("")
     : `<div class="card"><div class="sub">Quando il PC pubblica le sedute completate e importate, compaiono qui in ordine di data.</div></div>`;
   return `
 <div class="tabs"><div data-vai="workout">Schede</div><div class="on">Logbook</div></div>
 ${fascia()}
 ${strip("idle", sottotitolo)}
 <div class="greet"><div><div class="eyebrow">${DATI.esempio ? "Esempio" : totale + " sedute"}</div><h1 style="font-size:24px">Logbook</h1></div></div>
-<div class="note">${sottotitolo} Le sedute importate si correggono dal PC, qui non si cancellano per sbaglio.</div>
+<div class="note">${sottotitolo} Ogni riga dice da quale programma arriva. Cestino = cancella con conferma Diva Bot e Annulla.</div>${DATI.ultimaCancellata ? `<div class="card" style="flex-direction:row;align-items:center;gap:10px"><div class="sub" style="flex:1">Seduta cancellata. Pentita?</div><button type="button" class="btn sec" style="width:auto" data-annulla-cancellazione>↩ Annulla cancellazione</button></div>` : ""}
 ${righe}
 <div class="foot">Dettagli esercizi e analisi complete stanno sul PC.</div>`;
 };
@@ -1063,6 +1063,8 @@ function applicaNumeri(n) {
     if (Number(x.volume) > 0) tags.push(Math.round(Number(x.volume)).toLocaleString("it-IT") + " kg volume");
     if (x.fonte === "importata") tags.push("importata");
     return {
+      id: x.id || null, giornoISO: x.giorno, codice, settimana,
+      programmaNome: x.programmaNome || "Programma non registrato", programmaId: x.programmaId || null, fase: x.fase || null, schedaNome: x.schedaNome || null, fonte: x.fonte || null,
       giorno: parti[2] ? String(Number(parti[2])) : "—",
       mese: parti[1] ? MESI_BREVI[Number(parti[1]) - 1] : "",
       anno: parti[0] || "",
@@ -1253,7 +1255,7 @@ function riempiDate() {
   const quando = document.getElementById("allQuando");
   if (quando) quando.value = adessoLoc();
 }
-const stato = { esercizio: 1 };
+const stato = { esercizio: 1, workoutIniziato: false };
 
 function build() {
   return (window.BD_B && window.BD_B.build) || "versione telefono";
@@ -1281,6 +1283,8 @@ function provaMessaggioAtletaDaAvvia() {
 }
 
 function vai(id, conStoria = true) {
+  if (["live","recupero","salva"].indexOf(id) >= 0) stato.workoutIniziato = true;
+  if (id === "fine") stato.workoutIniziato = false;
   const s = SCHERME[id] || SCHERME.casa;
   vista = SCHERME[id] ? id : "casa";
   dataVera();
@@ -1748,6 +1752,56 @@ function mostraStoricoEsercizio(){
   velo.addEventListener("click",e=>{if(e.target===velo)velo.remove();});
   return true;
 }
+
+/* v2.16 — anteprima scheda oggi + cestino Logbook. */
+function mostraAnteprimaOggi(){
+  document.querySelector("[data-anteprima-oggi-modal]")?.remove();
+  const al=DATI.allenamento; const S=window.BD_SESSIONE;
+  let esercizi=[];
+  try{const snap=S&&S.snapshot&&S.snapshot(); if(snap&&!snap.libero)esercizi=snap.esercizi||[];}catch(e){}
+  const righe=esercizi.length?esercizi.map((e,i)=>{
+    const r=e.riga||{}; const serie=r.serie||(e.righe?e.righe.length:"—"); const rip=r.ripetizioni||r.rip||"—";
+    const kg=r.kg?" · "+String(r.kg).replace(".",",")+" kg":""; const nota=r.note||r.nota||e.nota||"";
+    return `<div class="card" style="margin:8px 0"><div class="ch"><b>${i+1}. ${escHtml(e.nome||"Esercizio")}</b><span class="pill">${escHtml(serie)}×${escHtml(rip)}${escHtml(kg)}</span></div>${r.distretto?`<div class="sub">${escHtml(r.distretto)}</div>`:""}${nota?`<div class="sub">📝 ${escHtml(nota)}</div>`:""}</div>`;
+  }).join(""):'<div class="card"><div class="sub">Gli esercizi non sono ancora arrivati dal PC: sincronizza e riprova, non invento la scheda.</div></div>';
+  const velo=document.createElement("div");velo.className="mo mo-messaggio";velo.setAttribute("data-anteprima-oggi-modal","1");velo.setAttribute("role","dialog");velo.setAttribute("aria-modal","true");
+  velo.innerHTML=`<div class="modal messaggio-atleta" style="max-height:88dvh;overflow:auto"><div class="messaggio-testa"><div class="bubble messaggio-fumetto">Ecco chi vuole ucciderti la giornata, diva 😈💜</div><div class="bot messaggio-bot">${bot("focus")}</div></div><div class="eyebrow">Anteprima di oggi</div><h3 style="font-size:20px">Scheda ${escHtml(al.scheda)} · S${escHtml(al.settimana)}</h3><div class="sub">${escHtml((DATI.programma&&DATI.programma.nome)||"Programma non registrato")} · ${esercizi.length} esercizi</div>${righe}<button type="button" class="btn" data-anteprima-avvia>▶ Avvia workout</button><button type="button" class="btn sec" data-anteprima-chiudi>Chiudi</button></div>`;
+  (document.getElementById("strati")||document.body).appendChild(velo);
+  velo.querySelector("[data-anteprima-chiudi]").addEventListener("click",()=>velo.remove());
+  velo.querySelector("[data-anteprima-avvia]").addEventListener("click",()=>{velo.remove(); if(!provaMessaggioAtletaDaAvvia())vai("live");});
+  velo.addEventListener("click",e=>{if(e.target===velo)velo.remove();});
+  return true;
+}
+function mostraConfermaCancellaSeduta(indice){
+  const seduta=(DATI.sedute||[])[Number(indice)]; if(!seduta)return false;
+  document.querySelector("[data-conferma-cancella-seduta]")?.remove();
+  const velo=document.createElement("div");velo.className="mo mo-messaggio";velo.setAttribute("data-conferma-cancella-seduta","1");velo.setAttribute("role","dialog");velo.setAttribute("aria-modal","true");
+  velo.innerHTML=`<div class="modal messaggio-atleta"><div class="messaggio-testa"><div class="bubble messaggio-fumetto">Sicura diva? La faccio sparire dal Logbook 🗑️</div><div class="bot messaggio-bot" data-espressione="worried">${bot("worried")}</div></div><div class="eyebrow">Cancella seduta</div><h3 style="font-size:20px">${escHtml(seduta.titolo)} · ${escHtml(seduta.giorno)} ${escHtml(seduta.mese)} ${escHtml(seduta.anno||"")}</h3><p class="messaggio-testo">Programma: <b>${escHtml(seduta.programmaNome||"Programma non registrato")}</b>. Sparisce da telefono, PC, progresso e storico; non torna con le sincronizzazioni. Subito dopo puoi annullare.</p><button type="button" class="btn sec" data-cancella-seduta-no>No, tienila</button><button type="button" class="btn out" style="border-color:#ff6b8a;color:#ff6b8a" data-cancella-seduta-si>Sì, cancella</button><div class="sub" data-cancella-seduta-stato role="status"></div></div>`;
+  (document.getElementById("strati")||document.body).appendChild(velo);
+  velo.querySelector("[data-cancella-seduta-no]").addEventListener("click",()=>velo.remove());
+  velo.querySelector("[data-cancella-seduta-si]").addEventListener("click",async(ev)=>{
+    const btn=ev.currentTarget;btn.disabled=true;btn.textContent="Cancello…";
+    const M=window.BD_SEDUTE;
+    const esito=M&&M.cancellaLogbook?await M.cancellaLogbook(seduta):{ok:false,motivo:"modulo sedute non collegato"};
+    if(!esito.ok){btn.disabled=false;btn.textContent="Sì, cancella";velo.querySelector("[data-cancella-seduta-stato]").textContent="Non cancellata: "+(esito.motivo||"riprova");return;}
+    DATI.ultimaCancellata={seduta,indice:Number(indice)};
+    DATI.sedute=DATI.sedute.filter(x=>x!==seduta);
+    if(DATI.logbookMeta){DATI.logbookMeta.pubblicate=DATI.sedute.length;DATI.logbookMeta.totale=Math.max(0,(DATI.logbookMeta.totale||1)-1);DATI.logbookMeta.ultima=DATI.sedute[0]&&DATI.sedute[0].giornoISO||null;}
+    const riga=DATI.progresso.find(r=>r.codice===seduta.codice);
+    if(riga&&seduta.settimana&&!DATI.sedute.some(x=>x.codice===seduta.codice&&Number(x.settimana)===Number(seduta.settimana)))riga.settimaneFatte=(riga.settimaneFatte||[]).filter(w=>Number(w)!==Number(seduta.settimana));
+    velo.remove();toast("🗑️ Seduta cancellata · Annulla nel Logbook se cambi idea");vai("logbook",false);
+  });
+  return true;
+}
+async function annullaCancellazioneSeduta(){
+  const ultima=DATI.ultimaCancellata; if(!ultima)return false;
+  const M=window.BD_SEDUTE;
+  const esito=M&&M.ripristinaLogbook?await M.ripristinaLogbook(ultima.seduta):{ok:false,motivo:"modulo sedute non collegato"};
+  if(!esito.ok){toast("Non ripristinata: "+(esito.motivo||"riprova"));return false;}
+  DATI.sedute.splice(Math.min(ultima.indice,DATI.sedute.length),0,ultima.seduta);
+  if(DATI.logbookMeta){DATI.logbookMeta.pubblicate=DATI.sedute.length;DATI.logbookMeta.totale=(DATI.logbookMeta.totale||0)+1;}
+  DATI.ultimaCancellata=null;toast("↩ Seduta ripristinata, diva 💜");vai("logbook",false);return true;
+}
 let orariSeduta={inizio:null,fine:null};
 function segnaOrarioSeduta(tipo,tasto){
   const ora=new Date(); orariSeduta[tipo]=ora.toISOString();
@@ -1845,6 +1899,10 @@ function tocco(e) {
   const nav = t.closest("[data-nav]");
   if (nav) { const dove = PAGINA[nav.dataset.nav]; if (proteggiUscitaLive(dove)) return; vai(dove); return; }
 
+  const cestinoSeduta=t.closest("[data-cancella-seduta]"); if(cestinoSeduta){mostraConfermaCancellaSeduta(cestinoSeduta.dataset.cancellaSeduta);return;}
+  if(t.closest("[data-annulla-cancellazione]")){annullaCancellazioneSeduta();return;}
+  const anteprima=t.closest("[data-anteprima-oggi]");
+  if(anteprima && !t.closest("[data-vai]")){mostraAnteprimaOggi();return;}
   const dest = t.closest("[data-vai]");
   if (dest) {
     if (dest.dataset.vai === "live" && dest.hasAttribute("data-avvia-workout") && provaMessaggioAtletaDaAvvia()) return;
@@ -2013,7 +2071,8 @@ function bozzaLiveSalvata() {
 }
 function salvaBozzaLive() {
   const c = contenutoLive();
-  if (!c.haContenuto) return false;
+  const iniziato = stato.workoutIniziato || ["live","recupero","salva"].indexOf(vista) >= 0;
+  if (!c.haContenuto && !iniziato) return false;
   const bozza = { giorno: oggiISO(), scheda: DATI.allenamento.scheda, settimana: DATI.allenamento.settimana, salvataIl: new Date().toISOString(), snapshot: c.snap };
   try { localStorage.setItem(CHIAVE_BOZZA_LIVE, JSON.stringify(bozza)); return true; } catch (e) { return false; }
 }
@@ -2043,19 +2102,22 @@ function chiudiConfermaUscitaLive() {
 }
 function mostraConfermaUscitaLive(destinazione) {
   if (document.querySelector("[data-storico-esercizio-modal]")) { document.querySelector("[data-storico-esercizio-modal]").remove(); return true; }
+  if (document.querySelector("[data-anteprima-oggi-modal]")) { document.querySelector("[data-anteprima-oggi-modal]").remove(); return true; }
+  if (document.querySelector("[data-conferma-cancella-seduta]")) { document.querySelector("[data-conferma-cancella-seduta]").remove(); return true; }
   if (document.querySelector("[data-conferma-uscita-live]")) return true;
   const c = contenutoLive();
-  if (!c.haContenuto) return false;
+  const iniziato = stato.workoutIniziato || ["live","recupero","salva"].indexOf(vista) >= 0;
+  if (!c.haContenuto && !iniziato) return false;
   const velo = document.createElement("div");
   velo.className = "mo mo-messaggio";
   velo.setAttribute("data-conferma-uscita-live", destinazione || "workout");
   velo.setAttribute("role", "dialog"); velo.setAttribute("aria-modal", "true");
   velo.setAttribute("aria-label", "Conferma uscita dall'allenamento");
   const carta = document.createElement("div"); carta.className = "modal messaggio-atleta";
-  carta.innerHTML = `<div class="messaggio-testa"><div class="bubble messaggio-fumetto">Aspetta diva: hai serie scritte. Le proteggo io 💜</div><div class="bot messaggio-bot" data-espressione="worried">${bot("worried")}</div></div>
+  carta.innerHTML = `<div class="messaggio-testa"><div class="bubble messaggio-fumetto">${c.haContenuto ? "Aspetta diva: hai serie scritte. Le proteggo io 💜" : "Aspetta diva: workout iniziato, sicuro di uscire? 💜"}</div><div class="bot messaggio-bot" data-espressione="worried">${bot("worried")}</div></div>
     <div class="eyebrow">Allenamento in corso</div>
     <h3 style="font-size:20px">Vuoi uscire dalla Live?</h3>
-    <p class="messaggio-testo">Hai ${c.serie} ${c.serie === 1 ? "serie scritta" : "serie scritte"}${c.note ? " e " + c.note + (c.note === 1 ? " nota" : " note") : ""}. Puoi restare, salvare una bozza su questo telefono oppure annullare tutto.</p>
+    <p class="messaggio-testo">${c.haContenuto ? "Hai " + c.serie + " " + (c.serie === 1 ? "serie scritta" : "serie scritte") + (c.note ? " e " + c.note + (c.note === 1 ? " nota" : " note") : "") + ". Puoi restare, salvare una bozza su questo telefono oppure annullare tutto." : "Non hai ancora scritto serie: puoi restare, uscire salvando la bozza oppure annullare il workout."}</p>
     <button type="button" class="btn" data-uscita-live="resta">Resta qui</button>
     <button type="button" class="btn sec" data-uscita-live="bozza">Salva bozza sul telefono ed esci</button>
     <button type="button" class="btn out" style="border-color:#ffb454;color:#ffb454" data-uscita-live="annulla">Esci senza salvare</button>
@@ -2067,9 +2129,9 @@ function mostraConfermaUscitaLive(destinazione) {
     if (scelta === "resta") { chiudiConfermaUscitaLive(); return; }
     if (scelta === "bozza") {
       if (!salvaBozzaLive()) { carta.querySelector("[data-uscita-live-stato]").textContent = "Bozza non salvata: memoria del telefono non disponibile. Resta qui o annulla consapevolmente."; return; }
-      chiudiConfermaUscitaLive(); toast("💜 Bozza salvata sul telefono"); vai(destinazione || "workout"); return;
+      stato.workoutIniziato=false; chiudiConfermaUscitaLive(); toast("💜 Bozza salvata sul telefono"); vai(destinazione || "workout"); return;
     }
-    annullaLive(); chiudiConfermaUscitaLive(); toast("Allenamento annullato: serie e note cancellate"); vai(destinazione || "workout");
+    annullaLive(); stato.workoutIniziato=false; chiudiConfermaUscitaLive(); toast("Allenamento annullato: serie e note cancellate"); vai(destinazione || "workout");
   }));
   try { carta.querySelector('[data-uscita-live="resta"]').focus(); } catch (e) {}
   return true;
@@ -2092,6 +2154,8 @@ window.BD_INDIETRO = function () {
     return true;
   }
   if (document.querySelector("[data-storico-esercizio-modal]")) { document.querySelector("[data-storico-esercizio-modal]").remove(); return true; }
+  if (document.querySelector("[data-anteprima-oggi-modal]")) { document.querySelector("[data-anteprima-oggi-modal]").remove(); return true; }
+  if (document.querySelector("[data-conferma-cancella-seduta]")) { document.querySelector("[data-conferma-cancella-seduta]").remove(); return true; }
   if (document.querySelector("[data-conferma-uscita-live]")) { chiudiConfermaUscitaLive(); return true; }
   if (vista === "feedback" || vista === "fine") { vai("workout"); return true; }
   if (["live", "recupero", "salva"].indexOf(vista) >= 0) {
@@ -2159,7 +2223,7 @@ function segnaSedutaSalvata(esito) {
     const parti=String(e.data).split("-");
     const titolo="Scheda "+codice+" · S"+settimana;
     DATI.sedute=(DATI.sedute||[]).filter(x=>!(x.anno===parti[0]&&x.mese===MESI_BREVI[Number(parti[1])-1]&&x.giorno===String(Number(parti[2]))&&x.titolo===titolo));
-    DATI.sedute.unshift({giorno:String(Number(parti[2])),mese:MESI_BREVI[Number(parti[1])-1],anno:parti[0],titolo,esercizi:(e.esercizi||0)+" esercizi",durata:"—",tags:[(e.esercizi||0)+" esercizi","appena salvata"]});
+    DATI.sedute.unshift({id:e.id||(e.data+"-"+codice),giornoISO:e.data,codice,settimana,programmaNome:(DATI.programma&&DATI.programma.nome)||"Programma non registrato",fonte:"app",giorno:String(Number(parti[2])),mese:MESI_BREVI[Number(parti[1])-1],anno:parti[0],titolo,esercizi:(e.esercizi||0)+" esercizi",durata:"—",tags:[(e.esercizi||0)+" esercizi","appena salvata"]});
     if(DATI.logbookMeta){DATI.logbookMeta.pubblicate=DATI.sedute.length;DATI.logbookMeta.totale=Math.max(DATI.logbookMeta.totale||0,DATI.sedute.length);DATI.logbookMeta.ultima=e.data;}
     DATI.esempio=false;
   }
@@ -2183,6 +2247,6 @@ function segnaSedutaSalvata(esito) {
     } else if (giri > 50) clearInterval(attesa);
   }, 100);
 })();
-window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, contenutoLive, mostraConfermaUscitaLive, mostraStoricoEsercizio, segnaOrarioSeduta, durataSedutaMinuti, inviaFeedbackSeduta, salvaBozzaLive, ripristinaBozzaLive, annullaLive, sincronizzaOra, caricaNumeri, caricaSchede, segnaSedutaSalvata, cellaGriglia: classeCella, schermate: Object.keys(SCHERME), vista: () => vista,
+window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, contenutoLive, mostraConfermaUscitaLive, mostraStoricoEsercizio, mostraAnteprimaOggi, mostraConfermaCancellaSeduta, annullaCancellazioneSeduta, segnaOrarioSeduta, durataSedutaMinuti, inviaFeedbackSeduta, salvaBozzaLive, ripristinaBozzaLive, annullaLive, sincronizzaOra, caricaNumeri, caricaSchede, segnaSedutaSalvata, cellaGriglia: classeCella, schermate: Object.keys(SCHERME), vista: () => vista,
   botDiva: bot,
   splash: () => document.getElementById("premiumSplash"), chiudiSplash };
