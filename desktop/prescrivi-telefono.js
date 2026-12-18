@@ -15,14 +15,14 @@
  * numeri da comune/numeri-telefono.js (null + motivo quando il dato manca).
  */
 
-import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.12-sync-cloud-20261218";
-import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.12-sync-cloud-20261218";
-import { storicoCheckin, validaCodiceTelefono } from "../comune/checkin-telefono.js?v=b2.12-sync-cloud-20261218";
-import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.12-sync-cloud-20261218";
-import { monta as montaAuto } from "./pubblica-auto.js?v=b2.12-sync-cloud-20261218";
+import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.13-sync-stato-20261218";
+import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.13-sync-stato-20261218";
+import { storicoCheckin, validaCodiceTelefono } from "../comune/checkin-telefono.js?v=b2.13-sync-stato-20261218";
+import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.13-sync-stato-20261218";
+import { monta as montaAuto } from "./pubblica-auto.js?v=b2.13-sync-stato-20261218";
 /* Passo 79 — la diagnostica delle schede: legge i dati già in pagina e ricorda
  * (solo in memoria) ora e campi dell'ultima pubblicazione. Non scrive niente. */
-import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.12-sync-cloud-20261218";
+import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.13-sync-stato-20261218";
 
 const NOME_APP = "B";
 const TASTO_PRONTO = "Pubblica sul telefono";
@@ -36,11 +36,19 @@ export function conTimeout(promessa, ms, motivo) {
 }
 
 export function canonicoSettimaneFatte(v) {
-  const o = v && typeof v === "object" ? v : {};
+  const o = v && typeof v === "object" && !Array.isArray(v) ? v : {};
   const out = {};
-  Object.keys(o).sort().forEach((k) => {
-    const settimane = Array.isArray(o[k]) ? o[k].map(Number).filter((n) => Number.isFinite(n)).sort((a,b)=>a-b) : [];
-    if (settimane.length) out[String(k).toUpperCase()] = [...new Set(settimane)];
+  const numeri = (x) => {
+    if (Array.isArray(x)) return x.flatMap(numeri);
+    if (x && typeof x === "object") return Object.keys(x).sort((a,b)=>Number(a)-Number(b)).flatMap((k)=>numeri(x[k]));
+    if (typeof x === "string") return x.split(/[^0-9]+/).filter(Boolean).map(Number);
+    return [Number(x)];
+  };
+  Object.keys(o).sort((a,b)=>String(a).trim().toUpperCase().localeCompare(String(b).trim().toUpperCase())).forEach((k) => {
+    const codice = String(k).trim().toUpperCase();
+    if (!/^[A-D]$/.test(codice)) return;
+    const settimane = numeri(o[k]).filter((n) => Number.isInteger(n) && n >= 1 && n <= 52).sort((a,b)=>a-b);
+    if (settimane.length) out[codice] = [...new Set([...(out[codice] || []), ...settimane])].sort((a,b)=>a-b);
   });
   return out;
 }
@@ -104,8 +112,8 @@ async function checkinDalTelefono(sdk, app, codice) {
   }
 }
 
-/* La scrittura. `set(..., {merge: true})` sullo stesso documento: ripubblicare
- * la stessa settimana la corregge, non ne crea una seconda. */
+/* La scrittura. `set(doc)` completo sullo stesso documento: ripubblicare
+ * corregge e purga campi annidati vecchi, non ne crea una seconda. */
 export async function pubblicaSettimana(opz) {
   const o = opz || {};
   const codice = String(o.codice || "").trim();
@@ -191,7 +199,7 @@ export async function pubblicaSettimana(opz) {
 
   const tipiDestinazioni = destinazioniGoogle.map((dest) => dest === uidGooglePc ? "google" : "codice");
   doc.diagnostica = {
-    schema: 212,
+    schema: 213,
     buildPc: String(o.build || (typeof window !== "undefined" && window.BD_B && window.BD_B.build) || globalThis.BD_B?.build || "build-pc-non-dichiarata"),
     pubblicatoIlClient: adesso instanceof Date ? adesso.toISOString() : new Date(adesso).toISOString(),
     scheda: doc.scheda || null,
@@ -246,7 +254,11 @@ export async function pubblicaSettimana(opz) {
       const tipo = dest === uidGooglePc ? "google" : "codice";
       try {
         const rif = db.collection(COLLEZIONE).doc(dest);
-        await conTimeout(rif.set(doc, { merge: true }), o.timeoutMs, "scrittura sul cloud troppo lenta");
+        /* v2.13: sovrascrittura completa, niente merge. Con merge:true Firestore
+           conserva chiavi annidate vecchie (settimaneFatte storiche): la
+           verifica leggeva progresso diverso e il telefono celle implausibili,
+           anche se diagnostica A/B/C era giusta. Il documento è solo del PC. */
+        await conTimeout(rif.set(doc), o.timeoutMs, "scrittura sul cloud troppo lenta");
         let verifica = { ok: true };
         if (rif && typeof rif.get === "function") {
           let snap;

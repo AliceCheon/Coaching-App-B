@@ -12,7 +12,7 @@
  * Object.create(null) e array con indexOf.
  */
 
-import { statoCiclo } from "./ciclo.js?v=b2.12-sync-cloud-20261218";
+import { statoCiclo } from "./ciclo.js?v=b2.13-sync-stato-20261218";
 
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
 const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];

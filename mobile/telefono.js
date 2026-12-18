@@ -992,7 +992,20 @@ function applicaNumeri(n) {
   DATI.progresso.forEach((l) => { l.corrente = DATI.allenamento.settimana; });
   /* Passo 72 — le settimane fatte, scheda per scheda. Se il PC non le manda
      (pubblicazione vecchia) la griglia torna al conteggio di prima e lo dice. */
-  const sf = al && al.settimaneFatte && typeof al.settimaneFatte === "object" ? al.settimaneFatte : null;
+  const sfGrezze = al && al.settimaneFatte && typeof al.settimaneFatte === "object" && !Array.isArray(al.settimaneFatte) ? al.settimaneFatte : null;
+  const numeriSettimane = (x) => {
+    if (Array.isArray(x)) return x.flatMap(numeriSettimane);
+    if (x && typeof x === "object") return Object.keys(x).sort((a,b)=>Number(a)-Number(b)).flatMap((k)=>numeriSettimane(x[k]));
+    if (typeof x === "string") return x.split(/[^0-9]+/).filter(Boolean).map(Number);
+    return [Number(x)];
+  };
+  const sf = sfGrezze ? {} : null;
+  if (sfGrezze) Object.keys(sfGrezze).forEach((k) => {
+    const codice = String(k).trim().toUpperCase();
+    if (!/^[A-D]$/.test(codice)) return;
+    const settimane = [...new Set(numeriSettimane(sfGrezze[k]).filter((n)=>Number.isInteger(n)&&n>=1&&n<=52))].sort((a,b)=>a-b);
+    if (settimane.length) sf[codice] = [...new Set([...(sf[codice]||[]),...settimane])].sort((a,b)=>a-b);
+  });
   const pubblicate = !!sf && (al.settimaneFattePubblicate === true || Object.keys(sf).length > 0);
   const qualcuna = !!sf && Object.keys(sf).some((c) => Array.isArray(sf[c]) && sf[c].length > 0);
   DATI.grigliaAvviso = !pubblicate || !qualcuna;

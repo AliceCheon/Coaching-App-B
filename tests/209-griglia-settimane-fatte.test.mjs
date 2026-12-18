@@ -113,9 +113,9 @@ test("209.5 dopo una seduta salvata la settimana in corso entra subito; se falli
   const T = dom.window.BD_TELEFONO;
   T.applicaNumeri(numeriCon({ A: [1, 2, 3] }, 4));
   assert.equal(T.segnaSedutaSalvata({ ok: false, codice: "A", settimana: 4 }), false, "salvataggio fallito: niente");
-  assert.deepEqual(T.DATI.progresso.filter((r) => r.codice === "A")[0].settimaneFatte, [1, 2, 3]);
+  assert.equal(T.DATI.progresso.filter((r) => r.codice === "A")[0].settimaneFatte.join(","), "1,2,3");
   assert.equal(T.segnaSedutaSalvata({ ok: true, codice: "A", settimana: 4 }), true);
-  assert.deepEqual(T.DATI.progresso.filter((r) => r.codice === "A")[0].settimaneFatte, [1, 2, 3, 4]);
+  assert.equal(T.DATI.progresso.filter((r) => r.codice === "A")[0].settimaneFatte.join(","), "1,2,3,4");
 });
 
 test("209.6 senza settimaneFatte niente conteggi d'esempio e la riga d'avviso esiste", () => {
