@@ -55,6 +55,11 @@ function programIdVoce(dati) {
 /* Tra due copie dello stesso programma tiene la piu' aggiornata (updatedAt,
  * poi id): stessa scelta di lettura-dati.js, cosi' il risultato non dipende
  * dall'ordine in cui Firestore restituisce i documenti. */
+function unisciNonVuoti(base, sopra) {
+  const out=Object.assign({},base||{});
+  Object.keys(sopra||{}).forEach((k)=>{ const v=sopra[k]; if(v!==undefined&&v!==null&&v!=="") out[k]=v; });
+  return out;
+}
 function programmaPiuRecente(a, b) {
   const dataA = testo(a && a.updatedAt);
   const dataB = testo(b && b.updatedAt);
@@ -105,13 +110,13 @@ export function programmiDaDocumenti(documenti) {
       if (!pid) { scartati += 1; return; }
       if (Object.prototype.hasOwnProperty.call(metaPerId, pid)) {
         v2Doppioni += 1;
-        const candidato = Object.assign({}, dati, dati.programMeta, { id: pid }); delete candidato.programMeta;
+        const candidato = unisciNonVuoti(dati, dati.programMeta); candidato.id=pid; delete candidato.programMeta;
         const tenuto = programmaPiuRecente(metaPerId[pid], candidato);
         if (tenuto === candidato) docPerId[pid] = testo(d.id);
-        metaPerId[pid] = tenuto;
+        metaPerId[pid] = unisciNonVuoti(tenuto===candidato?metaPerId[pid]:candidato, tenuto);
         return;
       }
-      metaPerId[pid] = Object.assign({}, dati, dati.programMeta, { id: pid }); delete metaPerId[pid].programMeta;
+      metaPerId[pid] = unisciNonVuoti(dati, dati.programMeta); metaPerId[pid].id=pid; delete metaPerId[pid].programMeta;
       docPerId[pid] = testo(d.id);
       ordineMeta.push(pid);
       return;

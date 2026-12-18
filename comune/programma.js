@@ -58,7 +58,24 @@ function primoCampo(oggetto, nomi) {
 
 function testo(valore) {
   if (valore == null) return "";
+  if (valore instanceof Date) return isNaN(valore.getTime()) ? "" : valore.toISOString().slice(0,10);
+  if (typeof valore === "object") {
+    try {
+      const d = typeof valore.toDate === "function" ? valore.toDate()
+        : typeof valore.seconds === "number" ? new Date(valore.seconds*1000)
+        : typeof valore._seconds === "number" ? new Date(valore._seconds*1000) : null;
+      if (d && !isNaN(d.getTime())) return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    } catch(e) {}
+    return "";
+  }
   return String(valore).trim();
+}
+function dataISO(valore) {
+  const t=testo(valore); if(!t) return "";
+  const ita=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if(ita) return ita[3]+"-"+ita[2].padStart(2,"0")+"-"+ita[1].padStart(2,"0");
+  const iso=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  return iso ? iso[1]+"-"+iso[2].padStart(2,"0")+"-"+iso[3].padStart(2,"0") : "";
 }
 
 function numeroOppureNull(valore) {
@@ -194,11 +211,11 @@ export function profiloProgramma(programma) {
   /* B.21 PASSO 2c \u2014 \u00abbozza\u00bb e' `status: "draft"` e basta: \u00abdisponibile\u00bb
    * (`available`) resta un altro stato e non si chiama bozza. */
   const bozzaVera = testo(primoCampo(programma, CAMPI_PROGRAMMA.stato)).toLowerCase() === "draft";
-  const inizioGrezzo = testo(primoCampo(programma, CAMPI_PROGRAMMA.inizio));
+  const inizioGrezzo = dataISO(primoCampo(programma, CAMPI_PROGRAMMA.inizio));
   return {
     presente: true,
     id: testo(programma.id) || testo(programma.docId).replace(/^program-v2-meta-/, ""),
-    aliasId: [programma.importedFromB && programma.importedFromB.programId, programma.programId, programma.docId]
+    aliasId: [programma.importedFromB && programma.importedFromB.programId, programma.originalProgramId, programma.sourceProgramId, programma.importedProgramId, programma.programId, programma.docId, testo(programma.docId).replace(/^program-v2-meta-/,"")]
       .map(testo).filter((x, i, a) => x && a.indexOf(x) === i),
     nome: testo(primoCampo(programma, CAMPI_PROGRAMMA.nome)) || NON,
     stato: stato.parola,

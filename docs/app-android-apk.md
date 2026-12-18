@@ -442,3 +442,13 @@ da pubblicazione/impronta: senza, il popup torna muto.
 - Causa: sedute reali A/B/C source App con programId copia A diverso da programma B e fase diversa; meta B poteva perdere id/startDate top-level. Ora id canonico/campi documento conservati, alias riconosciuti, sedute completate coerenti con periodo+settimana del programma attivo colorano A/B/C S1, storico fuori periodo escluso, consigliata D.
 - Telefono: «Sincronizza ora» non è più salva finto: invia coda, forza rilettura numeri+schede bypassando freno 10s, toast/stato onesti se progresso incompleto.
 - Build b2.11-sync-progresso-20261218, versionCode 211, apkUrl vuoto finché Release firmata verificata. Grafica PC Sparki intatta. Nota Sparki: non reintrodurre data-salva sincronizzazione; identità programma deve restare canonica con alias.
+
+## v2.12 sync cloud: causa radice e diagnostica (nota per Sparki)
+- Causa principale screenshot PC: autopubblicazione chiamava il pubblicatore senza sdk/finestra/build, quindi diceva «app PC non accesa» anche con Google valido. Ora sdk/finestra/build sono iniettati e risolti dinamicamente.
+- Pubblicazione manuale: prima scriveva/verificava il vecchio codice e, se la verifica falliva, non raggiungeva mai il documento Google letto dal telefono. Ora Google prima, tutte le destinazioni tentate, esiti per tipo (google/codice, mai valori), successo se Google o almeno una destinazione verifica.
+- Verifica cloud canonica: ordine chiavi mappa Firestore e ordine settimane non sono mismatch; motivo specifico (scheda/progresso/build).
+- Programma: meta vuoti non cancellano startDate/fase top-level, Timestamp/{seconds} e date italiane normalizzati ISO, inizio invalido non diventa oggi, alias programma ampliati. Diagnostica progresso con motivo.
+- Telefono: attende primo stato auth prima di anonimo, identità cambiata aggiorna collegamento/listener; lettura sceglie pubblicazione più nuova/completa tra lungo/corto.
+- Diagnostica visibile PC e telefono Altro: build PC/telefono, scheda/settimana, progresso A/B/C, motivo, destinazione letta/verificata per tipo. Nessun uid/codice mostrato.
+- Stati coerenti: «Dati pronti» non implica cloud; successo autopubblicazione sostituisce vecchio errore manuale.
+- Build b2.12-sync-cloud-20261218, versionCode 212, versionName 2.12, apkUrl vuoto finché Release firmata verificata. Grafica/layout PC Sparki intatti; non toccare iniettori sdk/destinazioni/verifica canonica.

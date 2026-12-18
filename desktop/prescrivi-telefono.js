@@ -15,14 +15,14 @@
  * numeri da comune/numeri-telefono.js (null + motivo quando il dato manca).
  */
 
-import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.11-sync-progresso-20261218";
-import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.11-sync-progresso-20261218";
-import { storicoCheckin, validaCodiceTelefono } from "../comune/checkin-telefono.js?v=b2.11-sync-progresso-20261218";
-import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.11-sync-progresso-20261218";
-import { monta as montaAuto } from "./pubblica-auto.js?v=b2.11-sync-progresso-20261218";
+import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.12-sync-cloud-20261218";
+import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.12-sync-cloud-20261218";
+import { storicoCheckin, validaCodiceTelefono } from "../comune/checkin-telefono.js?v=b2.12-sync-cloud-20261218";
+import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.12-sync-cloud-20261218";
+import { monta as montaAuto } from "./pubblica-auto.js?v=b2.12-sync-cloud-20261218";
 /* Passo 79 — la diagnostica delle schede: legge i dati già in pagina e ricorda
  * (solo in memoria) ora e campi dell'ultima pubblicazione. Non scrive niente. */
-import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.11-sync-progresso-20261218";
+import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.12-sync-cloud-20261218";
 
 const NOME_APP = "B";
 const TASTO_PRONTO = "Pubblica sul telefono";
@@ -33,6 +33,27 @@ export function conTimeout(promessa, ms, motivo) {
     Promise.resolve(promessa),
     new Promise((_, rifiuta) => { timer = setTimeout(() => rifiuta(new Error(motivo || "tempo scaduto")), ms || TIMEOUT_PUBBLICAZIONE); })
   ]).finally(() => clearTimeout(timer));
+}
+
+export function canonicoSettimaneFatte(v) {
+  const o = v && typeof v === "object" ? v : {};
+  const out = {};
+  Object.keys(o).sort().forEach((k) => {
+    const settimane = Array.isArray(o[k]) ? o[k].map(Number).filter((n) => Number.isFinite(n)).sort((a,b)=>a-b) : [];
+    if (settimane.length) out[String(k).toUpperCase()] = [...new Set(settimane)];
+  });
+  return out;
+}
+export function verificaDocumentoCloud(cloud, doc) {
+  if (!cloud) return { ok: false, motivo: "documento assente nella verifica cloud" };
+  if ((cloud.scheda || null) !== (doc.scheda || null)) return { ok: false, motivo: "scheda cloud diversa" };
+  const a = canonicoSettimaneFatte(cloud.numeri && cloud.numeri.allenamento && cloud.numeri.allenamento.settimaneFatte);
+  const b = canonicoSettimaneFatte(doc.numeri && doc.numeri.allenamento && doc.numeri.allenamento.settimaneFatte);
+  if (JSON.stringify(a) !== JSON.stringify(b)) return { ok: false, motivo: "progresso cloud diverso", cloud: a, atteso: b };
+  const buildCloud = cloud.diagnostica && cloud.diagnostica.buildPc;
+  const buildDoc = doc.diagnostica && doc.diagnostica.buildPc;
+  if (buildDoc && buildCloud !== buildDoc) return { ok: false, motivo: "build PC cloud diversa" };
+  return { ok: true, settimaneFatte: a };
 }
 
 export function appDiB(sdk) {
@@ -88,7 +109,7 @@ async function checkinDalTelefono(sdk, app, codice) {
 export async function pubblicaSettimana(opz) {
   const o = opz || {};
   const codice = String(o.codice || "").trim();
-  const sdk = o.sdk;
+  const sdk = o.sdk || (o.finestra && o.finestra.firebase) || (typeof window !== "undefined" ? window.firebase : null) || globalThis.firebase;
   const app = appDiB(sdk);
   if (!app || typeof app.firestore !== "function") return { ok: false, motivo: "l'app del PC non è ancora accesa: ricarica la pagina" };
   let uidCorrente = String(o.uid || "").trim();
@@ -168,6 +189,18 @@ export async function pubblicaSettimana(opz) {
     alimentazione: o.alimentazione || d.alimentazione || null
   });
 
+  const tipiDestinazioni = destinazioniGoogle.map((dest) => dest === uidGooglePc ? "google" : "codice");
+  doc.diagnostica = {
+    schema: 212,
+    buildPc: String(o.build || (typeof window !== "undefined" && window.BD_B && window.BD_B.build) || globalThis.BD_B?.build || "build-pc-non-dichiarata"),
+    pubblicatoIlClient: adesso instanceof Date ? adesso.toISOString() : new Date(adesso).toISOString(),
+    scheda: doc.scheda || null,
+    settimana: doc.settimana || null,
+    programma: doc.programma && doc.programma.nome ? doc.programma.nome : null,
+    settimaneFatte: canonicoSettimaneFatte(doc.numeri && doc.numeri.allenamento && doc.numeri.allenamento.settimaneFatte),
+    diagnosticaProgresso: doc.numeri && doc.numeri.allenamento ? doc.numeri.allenamento.diagnosticaProgresso || null : null,
+    destinazioni: tipiDestinazioni.length ? tipiDestinazioni : ["codice"]
+  };
   /* Passo 76 — il pubblicatore automatico chiede prima i numeri senza
    * scrivere (`soloNumeri`) per confrontarli con quelli di prima; se sono
    * cambiati li ripassa qui (`numeriPronti`) e si scrive una volta sola. */
@@ -184,7 +217,8 @@ export async function pubblicaSettimana(opz) {
     programma: doc.programma || null,
     /* Anche il messaggio entra nell'impronta: cambiarlo sul PC deve
      * far partire la pubblicazione automatica da solo. */
-    messaggioAtleta: doc.messaggioAtleta || ""
+    messaggioAtleta: doc.messaggioAtleta || "",
+    diagnostica: { schema: doc.diagnostica.schema, buildPc: doc.diagnostica.buildPc, destinazioni: doc.diagnostica.destinazioni }
   };
   if (o.soloNumeri) {
     return { ok: true, numeri: doc.numeri, contenuto, percorso: COLLEZIONE + "/" + destinazione, destinazioniGoogle, migrazione, soloNumeri: true };
@@ -201,21 +235,38 @@ export async function pubblicaSettimana(opz) {
     } catch (_) { /* niente: la pubblicazione non dipende dalla Diva */ }
     const destinazioniScrittura = destinazioniGoogle.length ? destinazioniGoogle : [destinazione].filter(Boolean);
     if (!destinazioniScrittura.length) throw new Error("nessuna destinazione telefono/Google");
-    for (const dest of destinazioniScrittura) {
-      const rif = db.collection(COLLEZIONE).doc(dest);
-      await conTimeout(rif.set(doc, { merge: true }), o.timeoutMs, "scrittura sul cloud troppo lenta");
-      if (rif && typeof rif.get === "function") {
-        let snap;
-        try { snap = await conTimeout(rif.get({ source: "server" }), o.timeoutMs, "verifica cloud troppo lenta"); }
-        catch (e) { snap = await conTimeout(rif.get(), o.timeoutMs, "verifica cloud troppo lenta"); }
-        const cloud = snap && typeof snap.data === "function" ? snap.data() : null;
-        const fatteCloud = cloud && cloud.numeri && cloud.numeri.allenamento ? cloud.numeri.allenamento.settimaneFatte : null;
-        const fatteDoc = doc.numeri && doc.numeri.allenamento ? doc.numeri.allenamento.settimaneFatte : null;
-        if (!cloud || (cloud.scheda || null) !== (doc.scheda || null) || JSON.stringify(fatteCloud || {}) !== JSON.stringify(fatteDoc || {})) {
-          throw new Error("verifica cloud non allineata: riprovo da solo");
+    /* v2.12: Google prima e TUTTE le destinazioni tentate. Prima il vecchio
+       codice veniva scritto/verificato per primo: un mismatch lì lanciava
+       l'errore e il documento Google, quello letto dal telefono, non veniva
+       mai raggiunto. La verifica è canonica: Firestore non garantisce
+       l'ordine delle chiavi di una mappa. */
+    const ordinate = destinazioniScrittura.slice().sort((a,b) => (a === uidGooglePc ? -1 : 0) - (b === uidGooglePc ? -1 : 0));
+    const esitiDestinazioni = [];
+    for (const dest of ordinate) {
+      const tipo = dest === uidGooglePc ? "google" : "codice";
+      try {
+        const rif = db.collection(COLLEZIONE).doc(dest);
+        await conTimeout(rif.set(doc, { merge: true }), o.timeoutMs, "scrittura sul cloud troppo lenta");
+        let verifica = { ok: true };
+        if (rif && typeof rif.get === "function") {
+          let snap;
+          try { snap = await conTimeout(rif.get({ source: "server" }), o.timeoutMs, "verifica cloud troppo lenta"); }
+          catch (e) { snap = await conTimeout(rif.get(), o.timeoutMs, "verifica cloud troppo lenta"); }
+          verifica = verificaDocumentoCloud(snap && typeof snap.data === "function" ? snap.data() : null, doc);
         }
+        esitiDestinazioni.push({ tipo, ok: verifica.ok, motivo: verifica.ok ? "" : verifica.motivo });
+      } catch (e) {
+        esitiDestinazioni.push({ tipo, ok: false, motivo: testoErrore(e) });
       }
     }
+    const googleOk = esitiDestinazioni.some((x) => x.tipo === "google" && x.ok);
+    const qualcunaOk = esitiDestinazioni.some((x) => x.ok);
+    if (!googleOk && !qualcunaOk) {
+      throw new Error("verifica cloud non allineata (" + esitiDestinazioni.map((x)=>x.tipo+": "+x.motivo).join("; ") + "): riprovo da solo");
+    }
+    doc.diagnostica.destinazioniVerificate = esitiDestinazioni.filter((x)=>x.ok).map((x)=>x.tipo);
+    doc.diagnostica.destinazioniNonVerificate = esitiDestinazioni.filter((x)=>!x.ok).map((x)=>x.tipo+": "+x.motivo);
+    o._esitiDestinazioni = esitiDestinazioni;
     /* Migrazione riuscita: il PC ricorda il codice lungo, così le prossime
      * pubblicazioni vanno dirette lì senza risolvere di nuovo. */
     if (migrazione && migrazione.daVecchioCodice) {
@@ -227,11 +278,11 @@ export async function pubblicaSettimana(opz) {
     }
     /* Passo 79 — cosa è appena arrivato al telefono, per il riquadro di
      * diagnostica: solo memoria, nessuna seconda scrittura. */
-    try { ricordaPubblicazione(doc, adesso); } catch (e) { /* la card resta com'è */ }
+    try { ricordaPubblicazione(doc, adesso, o._esitiDestinazioni || []); } catch (e) { /* la card resta com'è */ }
   } catch (e) {
     return { ok: false, motivo: "pubblicazione non riuscita: " + testoErrore(e) };
   }
-  return { ok: true, documento: doc, numeri: doc.numeri, contenuto, pubblicatoIl: adesso, percorso: COLLEZIONE + "/" + destinazione, destinazioniGoogle, migrazione };
+  return { ok: true, documento: doc, numeri: doc.numeri, contenuto, pubblicatoIl: adesso, percorso: COLLEZIONE + "/" + destinazione, destinazioniGoogle, esitiDestinazioni: o._esitiDestinazioni || [], diagnostica: doc.diagnostica, migrazione };
 }
 
 /* Quanti numeri sono arrivati davvero: serve alla riga sotto il tasto. */
@@ -293,7 +344,7 @@ export function monta(opz) {
     if (pronto.senzaScheda) {
       scriviNota("Pronto: nessuna scheda attiva, pubblico solo i numeri (check-in, peso, sedute).", "avviso");
     } else {
-      scriviNota("Pronto: scheda " + d.scheda + " · settimana " + d.settimana + " · " + d.esercizi.length + " esercizi.", "ok");
+      scriviNota("Dati pronti: scheda " + d.scheda + " · settimana " + d.settimana + " · " + d.esercizi.length + " esercizi.", "ok");
     }
     return pronto;
   }
@@ -323,7 +374,9 @@ export function monta(opz) {
       passi: o.passi,
       ciclo: o.ciclo,
       macro: o.macro,
-      alimentazione: o.alimentazione
+      alimentazione: o.alimentazione,
+      finestra: win,
+      build: win.BD_B && win.BD_B.build
       }), o.timeoutMs, "pubblicazione troppo lenta");
     } catch (e) {
       esito = { ok: false, motivo: testoErrore(e) };
@@ -398,14 +451,20 @@ export function monta(opz) {
       documento: doc,
       finestra: win,
       sdk: o.sdk || win.firebase,
-      pubblica: pubblicaSettimana,
+      pubblica: (opzioni) => pubblicaSettimana(Object.assign({}, opzioni, { sdk: o.sdk || win.firebase, finestra: win, db: o.db, build: win.BD_B && win.BD_B.build })),
       pronto: (d, c, uid) => {
         if (!d || !d.programma || !Array.isArray(d.sedute)) return { ok: false, motivo: "aspetto programma e sedute dal cloud" };
         return datiPronti(d, c, uid || o.uid);
       },
       dati: dati,
       codice: codice,
-      tasto: tasto
+      tasto: tasto,
+      onStato: (s) => {
+        if (s && s.esito === "ok" && esitoRiga && /^Non pubblicata:/.test(esitoRiga.textContent || "")) {
+          scriviEsito("Pubblicazione automatica verificata: il vecchio errore manuale non vale più.", "ok");
+          pubblicato = true;
+        }
+      }
     });
   } catch (e) { auto = null; }
 
