@@ -106,7 +106,7 @@ export function creaQuaderno(doc) {
     doc.addEventListener("input", metti, true);
     doc.addEventListener("change", metti, true);
   }
-  return { valori, metti, spegni };
+  return { valori, metti, spegni, svuota: () => valori.clear() };
 }
 
 const primo = (a, b) => {
@@ -359,7 +359,7 @@ export function creaSalvataggio(o) {
     }
   }
 
-  return { salva: salva, quaderno: quaderno, stato: stato, leggi: () => leggiSeduta(doc, quaderno), quando: quando };
+  return { salva: salva, quaderno: quaderno, stato: stato, leggi: () => leggiSeduta(doc, quaderno), quando: quando, svuotaQuaderno: () => quaderno.svuota() };
 }
 
 /* --- presa unica per la pagina del telefono ------------------------------- */
@@ -380,7 +380,7 @@ export function salva() {
 }
 
 if (typeof globalThis !== "undefined") {
-  globalThis.BD_SEDUTE = { monta, salva, scriviBiglietto, firmaTelefono, leggiSeduta, nomeBlocco, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, stato: () => (corrente ? corrente.stato : null) };
+  globalThis.BD_SEDUTE = { monta, salva, leggi: () => corrente ? corrente.leggi() : null, svuotaQuaderno: () => corrente && corrente.svuotaQuaderno(), scriviBiglietto, firmaTelefono, leggiSeduta, nomeBlocco, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, stato: () => (corrente ? corrente.stato : null) };
   /* il quaderno deve ascoltare da subito: le serie si scrivono nella Live,
    * il salvataggio arriva dopo, su un'altra schermata. */
   if (globalThis.document && globalThis.document.addEventListener && globalThis.BD_TELEFONO) {

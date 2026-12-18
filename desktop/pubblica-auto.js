@@ -28,7 +28,7 @@
 
 export const OGNI_SCRITTURA = 2500;
 export const RIPROVA_DOPO = 15000;
-export const CHIAVE_STATO = "bd-b.v1.autopubblicazione.b2.13";
+export const CHIAVE_STATO = "bd-b.v1.autopubblicazione.b2.14";
 export const CONTROLLO_PERIODICO = 30000;
 
 /* Gli eventi della pagina che contano come «è cambiato qualcosa». */

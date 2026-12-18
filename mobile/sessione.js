@@ -252,6 +252,31 @@ export function snapshot() {
   };
 }
 
+/* v2.14 — bozza/annulla Live: ripristina serie/rep/RPE/RIR/note/sostituzioni
+ * da snapshot locale; svuota solo valori scritti, scheda resta pronta. */
+export function ripristinaValori(snap) {
+  const esercizi = snap && Array.isArray(snap.esercizi) ? snap.esercizi : [];
+  let applicati = 0;
+  esercizi.forEach((voce) => {
+    const e = esercizio(voce && voce.indice) || stato.esercizi.find(x => t(x.nome).toLowerCase() === t(voce && voce.nome).toLowerCase());
+    if (!e) return;
+    if (voce.nome && t(voce.nome) !== t(e.nome)) { e.nome = t(voce.nome); e.sostituito = !!voce.sostituito; }
+    e.nota = t(voce.nota);
+    (Array.isArray(voce.righe) ? voce.righe : []).forEach((r,i) => {
+      while (e.righe.length <= i) e.righe.push({kg:"",rip:"",rpe:"",rir:""});
+      e.righe[i] = {kg:t(r&&r.kg),rip:t(r&&r.rip),rpe:t(r&&r.rpe),rir:t(r&&r.rir)};
+      if (e.righe[i].kg || e.righe[i].rip || e.righe[i].rpe || e.righe[i].rir) applicati++;
+    });
+  });
+  if (snap && snap.corrente) vai(snap.corrente);
+  return applicati;
+}
+export function svuotaValori() {
+  stato.esercizi.forEach(e => { e.nota=""; e.nome=e.originale||e.nome; e.sostituito=false; e.righe=e.righe.map(()=>({kg:"",rip:"",rpe:"",rir:""})); });
+  fermaTimer();
+  return true;
+}
+
 /* --- il tempo del recupero ------------------------------------------------- */
 
 /* I secondi del REC come li scrive la scheda: «2′», «2'30″», «2:00», «90″»,
@@ -545,6 +570,8 @@ if (typeof globalThis !== "undefined") {
     sostituisci: sostituisci,
     prossimo: prossimo,
     snapshot: snapshot,
+    ripristinaValori: ripristinaValori,
+    svuotaValori: svuotaValori,
     secondiRecupero: secondiRecupero,
     testoSecondi: testoSecondi,
     creaTimer: creaTimer,

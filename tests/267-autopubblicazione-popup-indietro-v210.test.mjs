@@ -32,7 +32,7 @@ test("267.4 popup solo Avvia, indietro chiude",()=>{
  assert.equal(chiudiPopup(win.document),true);
  assert.equal(provaPopup({daAvvia:true,finestra:win,documento:win.document,memoria:mem,adesso:new Date("2026-12-18T10:00:00")}),false);
  const tel=leggi("mobile/telefono.js");assert.match(tel,/data-avvia-workout="1">▶ Avvia workout/);assert.doesNotMatch(tel,/provaMessaggioAtleta\(\)/);
- assert.match(tel,/\["live", "recupero", "salva", "logbook"\][\s\S]{0,80}vai\("workout"\)/);
+ assert.match(tel,/\["live", "recupero", "salva"\][\s\S]{0,120}mostraConfermaUscitaLive\("workout"\)/);assert.match(tel,/vista === "logbook"[\s\S]{0,40}vai\("workout"\)/);
 });
 test("267.5 back nativo",()=>{const m=leggi("android/app/src/main/java/it/barbelldiva/coaching/MainActivity.java");assert.match(m,/OnBackPressedCallback/);assert.match(m,/window\.BD_INDIETRO/);assert.match(m,/moveTaskToBack\(true\)/);});
 test("267.6 guard PC e verifica cloud",()=>{const i=leggi("desktop/index.html");assert.match(i,/controllo-versione-pc/);assert.match(i,/cache: "no-store"/);assert.match(i,/location\.replace/);const p=leggi("desktop/prescrivi-telefono.js");assert.match(p,/source: "server"/);assert.match(p,/verifica cloud non allineata/);assert.match(p,/aspetto programma e sedute dal cloud/);});

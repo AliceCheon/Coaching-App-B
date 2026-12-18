@@ -15,14 +15,14 @@
  * numeri da comune/numeri-telefono.js (null + motivo quando il dato manca).
  */
 
-import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.13-sync-stato-20261218";
-import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.13-sync-stato-20261218";
-import { storicoCheckin, validaCodiceTelefono } from "../comune/checkin-telefono.js?v=b2.13-sync-stato-20261218";
-import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.13-sync-stato-20261218";
-import { monta as montaAuto } from "./pubblica-auto.js?v=b2.13-sync-stato-20261218";
+import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.14-logbook-20261218";
+import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.14-logbook-20261218";
+import { storicoCheckin, validaCodiceTelefono } from "../comune/checkin-telefono.js?v=b2.14-logbook-20261218";
+import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.14-logbook-20261218";
+import { monta as montaAuto } from "./pubblica-auto.js?v=b2.14-logbook-20261218";
 /* Passo 79 — la diagnostica delle schede: legge i dati già in pagina e ricorda
  * (solo in memoria) ora e campi dell'ultima pubblicazione. Non scrive niente. */
-import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.13-sync-stato-20261218";
+import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.14-logbook-20261218";
 
 const NOME_APP = "B";
 const TASTO_PRONTO = "Pubblica sul telefono";
@@ -199,7 +199,7 @@ export async function pubblicaSettimana(opz) {
 
   const tipiDestinazioni = destinazioniGoogle.map((dest) => dest === uidGooglePc ? "google" : "codice");
   doc.diagnostica = {
-    schema: 213,
+    schema: 214,
     buildPc: String(o.build || (typeof window !== "undefined" && window.BD_B && window.BD_B.build) || globalThis.BD_B?.build || "build-pc-non-dichiarata"),
     pubblicatoIlClient: adesso instanceof Date ? adesso.toISOString() : new Date(adesso).toISOString(),
     scheda: doc.scheda || null,

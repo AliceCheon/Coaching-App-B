@@ -44,7 +44,7 @@ const TAVOLA = [
   ["salva", "In coda (1 esercizio)"],
   ["feedback", "Com'è andata?"],
   ["fine", "Hai terminato l'allenamento!"],
-  ["logbook", "Solo le ultime 5"],
+  ["logbook", "Dati d'esempio"],
   ["alimentazione", "Calorie di oggi"],
   ["corpo", "Trend delle pesate"],
   ["circonferenze", "Circonferenze"],

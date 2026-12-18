@@ -12,7 +12,7 @@
  * Object.create(null) e array con indexOf.
  */
 
-import { statoCiclo } from "./ciclo.js?v=b2.13-sync-stato-20261218";
+import { statoCiclo } from "./ciclo.js?v=b2.14-logbook-20261218";
 
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
 const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
@@ -23,6 +23,10 @@ export const GIORNI_SEDUTE = 28;
 /* Passo 70 — la storia che il PC manda alla Diva: 14 check-in e 20 sedute. */
 export const STORICO_CHECKIN = 14;
 export const SEDUTE_RECENTI = 20;
+/* v2.14 — Logbook telefono: tutte le sedute importate/recenti in forma
+ * riassuntiva. 240 righe coprono le 119 attuali con margine e restano
+ * lontane dal limite documento Firestore; totale/troncato dichiarati. */
+export const LOGBOOK_TELEFONO = 240;
 
 export const MOTIVO = Object.freeze({
   atleta: "anagrafica non registrata sul PC",
@@ -126,14 +130,14 @@ export function trendDaPunti(punti, adesso) {
 
 /* --- sedute: numero, volume, ultima, per scheda -------------------------- */
 export function volumeSeduta(s) {
-  const esercizi = (s && (s.esercizi || s.exercises)) || [];
+  const esercizi = (s && (s.esercizi || s.exercises || s.ex)) || [];
   let totale = 0;
   let trovato = false;
   (Array.isArray(esercizi) ? esercizi : []).forEach((e) => {
-    const serie = (e && (e.serie || e.sets)) || [];
+    const serie = (e && (e.serie || e.sets || e.completedSets || e.cs)) || [];
     (Array.isArray(serie) ? serie : []).forEach((x) => {
-      const kg = numero(x && (x.kg != null ? x.kg : (x.peso != null ? x.peso : x.carico)));
-      const rip = numero(x && (x.rip != null ? x.rip : (x.reps != null ? x.reps : x.ripetizioni)));
+      const kg = numero(Array.isArray(x) ? x[0] : x && (x.kg != null ? x.kg : (x.peso != null ? x.peso : x.carico)));
+      const rip = numero(Array.isArray(x) ? x[1] : x && (x.rip != null ? x.rip : (x.reps != null ? x.reps : x.ripetizioni)));
       if (kg != null && kg > 0 && rip != null && rip > 0) {
         totale += kg * rip;
         trovato = true;
@@ -184,6 +188,58 @@ export function seduteRecentiDa(elenco, limite) {
     .filter(Boolean)
     .sort((a, b) => String(b.giorno).localeCompare(String(a.giorno)))
     .slice(0, max);
+}
+
+function eserciziSeduta(c) {
+  const e = c && (c.exercises || c.esercizi || c.ex);
+  return Array.isArray(e) ? e : [];
+}
+function durataMinutiSeduta(c) {
+  const sec = numero(c && (c.totalDurationSeconds != null ? c.totalDurationSeconds : c.total));
+  if (sec != null && sec > 0) return Math.max(1, Math.round(sec / 60));
+  const min = numero(c && (c.durataMinuti != null ? c.durataMinuti : (c.durata != null ? c.durata : c.durationMinutes)));
+  return min != null && min > 0 ? Math.round(min) : null;
+}
+/* Tutte le sedute completate/importate, più recente prima. Deduplica per id
+ * (o giorno+scheda+settimana+esercizi), scarta cancellate/bozze/future.
+ * Niente esercizi interi nel documento telefono: solo il riassunto Logbook. */
+export function logbookTelefonoDa(elenco, limite, adesso) {
+  const max = Number(limite) > 0 ? Math.round(Number(limite)) : LOGBOOK_TELEFONO;
+  const oggi = isoGiorno(adesso || new Date());
+  const viste = Object.create(null);
+  const righe = [];
+  (Array.isArray(elenco) ? elenco : []).forEach((s) => {
+    const c = corpoSeduta(s);
+    if (!c || c.deletedAt || c.cancellataIl) return;
+    const stato = pulito(c.status || c.stato).toLowerCase();
+    if (["draft","bozza","planned","programmata","cancelled","canceled","annullata"].indexOf(stato) >= 0) return;
+    if (!sedutaCompletata(s) && stato) return;
+    const quando = quandoSeduta(s);
+    if (!quando) return;
+    const giorno = isoGiorno(quando);
+    if (giorno > oggi) return;
+    const codice = codiceSeduta(c) || "—";
+    const settimana = settimanaSeduta(s);
+    const esercizi = eserciziSeduta(c).length;
+    const id = pulito((s && s.id) || c.id);
+    const chiave = id || [giorno,codice,settimana || "",esercizi].join("|");
+    if (viste[chiave]) return;
+    viste[chiave] = true;
+    const fonteGrezza = pulito(c.source || c.fonte).toLowerCase();
+    righe.push({
+      id: id || chiave,
+      giorno,
+      codice,
+      settimana,
+      esercizi,
+      durataMinuti: durataMinutiSeduta(c),
+      volume: volumeSeduta(c),
+      fonte: fonteGrezza === "a-import" || /^a-/.test(id) ? "importata" : fonteGrezza === "telefono" || fonteGrezza === "app" ? "app" : fonteGrezza || null,
+      completataIl: istante(c.completedAt || c.completataIl || c.finishedAt) ? istante(c.completedAt || c.completataIl || c.finishedAt).toISOString() : null
+    });
+  });
+  righe.sort((a,b) => String(b.giorno).localeCompare(String(a.giorno)) || String(b.completataIl || "").localeCompare(String(a.completataIl || "")) || String(b.id).localeCompare(String(a.id)));
+  return { sedute: righe.slice(0,max), totale: righe.length, pubblicate: Math.min(righe.length,max), troncato: righe.length > max, ultima: righe.length ? righe[0].giorno : null };
 }
 
 /* Passo 72 — le settimane DAVVERO fatte, per scheda. Una seduta senza
@@ -303,12 +359,12 @@ export function progressoEsercizi(sedute, adesso) {
     const quando = istante(s && (s.data || s.date || s.dateInput || s.inizio));
     const g = giorniFa(quando, adesso);
     if (g == null || g < 0 || g > GIORNI_SEDUTE) return;
-    const esercizi = (s && (s.esercizi || s.exercises)) || [];
+    const esercizi = (s && (s.esercizi || s.exercises || s.ex)) || [];
     (Array.isArray(esercizi) ? esercizi : []).forEach((e) => {
       const nome = pulito(e && (e.nome || e.name));
       if (!nome) return;
       let top = null;
-      const serie = (e && (e.serie || e.sets)) || [];
+      const serie = (e && (e.serie || e.sets || e.completedSets || e.cs)) || [];
       (Array.isArray(serie) ? serie : []).forEach((x) => {
         const kg = numero(x && (x.kg != null ? x.kg : (x.peso != null ? x.peso : x.carico)));
         if (kg != null && kg > 0 && (top == null || kg > top)) top = kg;
@@ -537,6 +593,9 @@ export function componiNumeri(fonti) {
     Array.isArray(o.seduteRecenti) ? o.seduteRecenti : o.sedute,
     SEDUTE_RECENTI
   );
+  /* v2.14 — il Logbook telefono non è più il mockup ottobre: PC pubblica
+   * tutte le sedute completate/importate (riassunto), telefono le ordina. */
+  numeri.logbookTelefono = logbookTelefonoDa(o.sedute, LOGBOOK_TELEFONO, adesso);
 
   /* progresso: almeno 2 sedute per esercizio */
   const progresso = progressoEsercizi(o.sedute, adesso);

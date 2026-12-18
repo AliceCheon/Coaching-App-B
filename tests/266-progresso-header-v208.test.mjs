@@ -9,5 +9,5 @@ test("266.2 altro programma non importato resta escluso",()=>{
  const s=[{date:"15/12/2026",sessionCode:"B",week:1,programId:"altro",status:"completed"}];
  assert.deepEqual({...settimanePerScheda(s,8,{programmaId:"B",inizio:"2026-12-14",settimane:8,oggi:new Date("2026-12-18")})},{});
 });
-test("266.3 import ricarica logbook e autopubblica",()=>{const s=leggi("desktop/importa-storico-a.js");assert.match(s,/BD_RICARICA\("import storico A"\)/);assert.match(leggi("desktop/index.html"),/importa-storico-a\.js\?v=b2\.13/);assert.match(leggi("desktop/pubblica-auto.js"),/autopubblicazione\.b2\.13/);});
+test("266.3 import ricarica logbook e autopubblica",()=>{const s=leggi("desktop/importa-storico-a.js");assert.match(s,/BD_RICARICA\("import storico A"\)/);assert.match(leggi("desktop/index.html"),/importa-storico-a\.js\?v=b2\.14/);assert.match(leggi("desktop/pubblica-auto.js"),/autopubblicazione\.b2\.14/);});
 test("266.4 header sotto status bar cover e aperto",()=>{const s=leggi("mobile/index.html");assert.match(s,/max\(env\(safe-area-inset-top\),28px\)/);assert.match(s,/#testata \.brand\{min-width:0/);});
