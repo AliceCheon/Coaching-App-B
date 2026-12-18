@@ -511,3 +511,27 @@ nei riferimenti anti-cache). Cover Z Flip7 full-screen senza banda, Diva
 Bot, login Google e installazione sopra senza disinstallare non toccati.
 Non rimuovere throttle/impronta/silenzioso: senza, ogni apertura riscrive
 e il popup permessi spunta a sorpresa.
+
+## v2.20 workout vivo (proposta, nota per Sparki)
+
+Dopo la prova in palestra, solo mobile/ + test + versioni (grafica PC tua
+intatta, solo stringa build anti-cache): nuovo `mobile/workout-vivo.js`
+(importato da `mobile/sync.js`) con spunta «fatto» per serie (persistita in
+sessione/bozza/seduta `fatto:true`), timer recupero automatico alla spunta
+(REC scheda o default dichiarato 1:30, +30s/annulla, bip+vibrazione; timer
+generale a «Completa esercizio» resta con +30s/annulla), metronomo TUT vero
+(fasi eccentrica/pausa/concentrica dal TUT scheda, default dichiarato 2-0-2,
+start/stop, bip cambio fase), tastiera numerica in-app per kg/reps/RPE/RIR
+(campi `readonly inputmode="none"`, niente tastiera telefono; nota con
+tastiera lettere compatta + anteprima leggibile e layout spostato; back
+chiude tastiera/popup PR prima di uscire), «Condividi allenamento» vero
+(Web Share → copia appunti → motivo onesto), colori workout/live più
+luminosi rosa/viola gradiente (solo sezione workout, cover Proposta A
+intatta), Diva Bot attiva con frasi contestuali e drag touch/mouse
+(posizione ricordata `bd-b.v1.divaPos`, mai sopra la nav), popup PR con
+fuochi CSS contro lo storico pubblicato dal PC (una volta per
+esercizio/seduta, flag in bozza). Build `b2.20-workout-20261219`,
+versionCode 220, versionName 2.20, `apkUrl` vuoto finché Release firmata
+verificata. Screenshot anteprima in `v220-screenshot/` (2 varianti colori:
+A applicata, B pastello solo mockup). Non rimuovere readonly/inputmode
+none né il flag PR: tornano tastiera telefono e fuochi a ripetizione.

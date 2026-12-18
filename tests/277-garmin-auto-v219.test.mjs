@@ -63,7 +63,7 @@ test("277.4 web: automatico saltato senza errori inventati",async()=>{
  assert.equal(r.ok,false); assert.equal(r.saltato,true); assert.match(r.motivo,/solo nell'app Android/);
 });
 
-test("277.5 trigger nei tre momenti + plugin silenzioso + build v2.19",()=>{
+test("277.5 trigger nei tre momenti + plugin silenzioso + build v2.20",()=>{
  const tel=leggi("mobile/telefono.js");
  assert.match(tel,/provaImportGarminAutomatico\("altro"\)/);
  assert.match(tel,/provaImportGarminAutomatico\("fine-workout", esito\.data\)/);
@@ -74,10 +74,10 @@ test("277.5 trigger nei tre momenti + plugin silenzioso + build v2.19",()=>{
  const kt=leggi("android/app/src/main/java/it/barbelldiva/coaching/HealthConnectDivaPlugin.kt");
  assert.match(kt,/getBoolean\("silenzioso"/);
  const v=JSON.parse(leggi("versione-android.json"));
- assert.equal(v.build,"b2.19-garmin-auto-20261218"); assert.equal(v.versionCode,219); assert.equal(v.apkUrl,"");
- assert.match(leggi("android/app/build.gradle"),/versionCode 219/);
- assert.match(leggi("android/app/build.gradle"),/versionName "2\.19"/);
- assert.match(leggi("app-config-b.js"),/b2\.19-garmin-auto-20261218/);
+ assert.equal(v.build,"b2.20-workout-20261219"); assert.equal(v.versionCode,220); assert.equal(v.apkUrl,"");
+ assert.match(leggi("android/app/build.gradle"),/versionCode 220/);
+ assert.match(leggi("android/app/build.gradle"),/versionName "2\.20"/);
+ assert.match(leggi("app-config-b.js"),/b2\.20-workout-20261219/);
  /* cover full-screen e Diva Bot intatti */
  assert.match(leggi("mobile/index.html"),/html\.schermo-cover #telefono\{width:100vw!important;height:100dvh!important/);
 });
