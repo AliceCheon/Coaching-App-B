@@ -997,8 +997,9 @@ function applicaNumeri(n) {
   if (al && al.diagnosticaProgresso && !DATI.diagnosticaPubblicazione) DATI.diagnosticaPubblicazione = { settimaneFatte: al.settimaneFatte || {}, diagnosticaProgresso: al.diagnosticaProgresso };
   if (al && al.programma && al.programma.nome) DATI.programma = al.programma;
   if (al) {
-    if (al.scheda) DATI.allenamento.scheda = String(al.scheda);
-    if (al.settimana != null && Number(al.settimana) > 0) DATI.allenamento.settimana = Number(al.settimana);
+    /* v2.17: pubblicazione PC non cambia scheda/settimana sotto un workout iniziato. */
+    if (al.scheda && !stato.workoutIniziato) DATI.allenamento.scheda = String(al.scheda);
+    if (al.settimana != null && Number(al.settimana) > 0 && !stato.workoutIniziato) DATI.allenamento.settimana = Number(al.settimana);
     if (al.settimane != null && Number(al.settimane) > 0) DATI.allenamento.settimane = Number(al.settimane);
   }
   /* Passo 71b — la griglia «Progresso» e i tasti delle schede seguono i numeri
@@ -2111,7 +2112,10 @@ window.addEventListener("resize", flushBozzaLive);
 function ripristinaBozzaLive() {
   if (vista !== "live" || contenutoLive().haContenuto) return false;
   const b = bozzaLiveSalvata();
-  if (!b || b.giorno !== oggiISO() || String(b.scheda) !== String(DATI.allenamento.scheda) || Number(b.settimana) !== Number(DATI.allenamento.settimana)) return false;
+  if (!b || b.giorno !== oggiISO()) return false;
+  /* Identità bozza autorevole: niente rifiuto per default C S2 prima dei numeri PC. */
+  if (b.scheda) DATI.allenamento.scheda = String(b.scheda);
+  if (Number(b.settimana) > 0) DATI.allenamento.settimana = Number(b.settimana);
   const S = window.BD_SESSIONE;
   if (!S || typeof S.ripristinaValori !== "function") return false;
   const applicati = S.ripristinaValori(b.snapshot);
