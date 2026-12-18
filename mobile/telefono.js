@@ -367,16 +367,15 @@ function agganciaSchede() {
  * (vuoto o errore) si mostra sotto i tasti invece di tacere. */
 let schedeInCorso = false;
 let ultimaLetturaSchede = 0;
-function caricaSchede() {
-  /* Freno anti-giro: la rilettura ridisegna Workout, e il ridisegno non
-   * deve far partire un'altra lettura all'infinito. */
-  if (Date.now() - ultimaLetturaSchede < 10000) return;
+function caricaSchede(forza) {
+  if (!forza && Date.now() - ultimaLetturaSchede < 10000) return Promise.resolve({ stato: "freno" });
   ultimaLetturaSchede = Date.now();
   /* Niente blocco permanente dopo la prima lettura: se il PC ripubblica
    * (programma nuovo, codice lungo) mentre l'app resta aperta, al ritorno
    * su Workout si rilegge. Prima le schede vecchie restavano per tutta la
    * sessione anche dopo la ripubblicazione. */
-  if (schedeInCorso) return;
+  if (schedeInCorso) return Promise.resolve({ stato: "in-corso" });
+  return new Promise((risolvi) => {
   let giri = 0;
   const attesa = setInterval(() => {
     giri += 1;
@@ -392,6 +391,7 @@ function caricaSchede() {
             DATI.motivoSchede = (esito && esito.motivo)
               || (esito && esito.stato === "letto" ? "il PC ha pubblicato i numeri ma nessuna scheda" : "lettura non riuscita");
             if (vista === "workout") vai("workout", false);
+            risolvi(esito || { stato: "errore" });
             return;
           }
           DATI.motivoSchede = null;
@@ -402,14 +402,17 @@ function caricaSchede() {
           if (esito.pubblicatoIl) DATI.pubblicatoIl = esito.pubblicatoIl;
           S.imposta(esito);
           if (vista === "workout") vai("workout", false);
+          risolvi(esito);
         })
         .catch((e) => {
           schedeInCorso = false;
           DATI.motivoSchede = "lettura non riuscita: " + ((e && e.message) || "riprova tra poco");
           if (vista === "workout") vai("workout", false);
+          risolvi({ stato: "errore", motivo: DATI.motivoSchede });
         });
-    } else if (giri > 40) clearInterval(attesa);
+    } else if (giri > 40) { clearInterval(attesa); risolvi({ stato: "errore", motivo: "modulo schede non pronto" }); }
   }, 100);
+  });
 }
 
 function workout() {
@@ -616,11 +619,11 @@ const altro = () => `
 <div class="greet"><h1 style="font-size:24px">Altro</h1></div>
 ${fascia()}
 ${strip("happy", "Qui sistemi tutto: sync, backup e check-in.")}
-<div class="card"><div class="ch"><h3>☁ Sincronizzazione con il PC</h3><span class="pill ${DATI.esempio ? "warn" : "ok"}" data-coda-pill>${DATI.esempio ? "Non ancora collegato" : "Collegato al PC"}</span></div>
+<div class="card"><div class="ch"><h3>☁ Sincronizzazione con il PC</h3><span class="pill ${DATI.esempio || DATI.grigliaAvviso ? "warn" : "ok"}" data-coda-pill>${DATI.esempio ? "Non ancora collegato" : DATI.grigliaAvviso ? "Collegato · progresso da aggiornare" : "Collegato al PC"}</span></div>
  <div class="sub">Allenamenti, peso, misure, alimentazione, sonno e passi, check-in e questionari arrivano sul PC. <span data-ultimo>${testoUltimaPubblicazione()}</span>.</div>
  <div class="srow"><div class="t">Dati in attesa di invio<small>Restano nel telefono anche se chiudi l'app</small></div><span class="pill" data-coda-n>0</span></div>
  <div data-coda-lista></div>
- <button class="btn" data-salva="sincronizzazione">Sincronizza ora</button></div>
+ <button class="btn" type="button" data-sincronizza-ora>Sincronizza ora</button><div class="sub" data-sync-stato role="status">${testoStatoSync()}</div></div>
 <div class="card"><div class="ch"><h3>📲 Dati sul PC</h3><span class="pill">codice</span></div><div class="sub">Codice del telefono: <b data-codice-telefono style="word-break:break-all">••••••••••••••••</b></div><div class="sub" data-codice-nota>Il codice lungo è una chiave: resta nascosto finché non lo chiedi tu. Copialo solo per incollarlo nel PC, in Impostazioni › Dati dal telefono, e non condividerlo con nessuno.</div><button class="btn sec" type="button" data-mostra-codice>Mostra codice</button> <button class="btn sec" type="button" data-copia-codice>Copia codice</button></div>
 <div class="card"><div class="ch"><h3>⌚ Salute e Garmin</h3><span class="pill">web a mano · app automatica</span></div><div class="sub">Sul web copia qui i numeri del Garmin. Nell'app Android premi «Importa da Health Connect»: con il tuo permesso legge passi, sonno, battito a riposo e peso del giorno e li salva come check-in per il PC.</div>
  <div class="g2"><div class="fld"><label>Data</label><input type="date" id="saluteData" class="in" aria-label="Data dei dati salute"></div><div class="fld"><label>Passi</label><input type="text" inputmode="numeric" class="in" id="salutePassi" placeholder="es. 8500" aria-label="Passi del giorno da orologio"></div><div class="fld"><label>Ore di sonno</label><input type="text" inputmode="decimal" class="in" id="saluteSonnoOre" placeholder="es. 7,5" aria-label="Ore di sonno da orologio"></div><div class="fld"><label>Battito a riposo (bpm)</label><input type="text" inputmode="numeric" class="in" id="saluteBattito" placeholder="es. 58" aria-label="Battito a riposo da orologio"></div><div class="fld"><label>Peso (kg, facoltativo)</label><input type="text" inputmode="decimal" class="in" id="salutePeso" placeholder="es. 63,5" aria-label="Peso da salute"></div></div>
@@ -802,6 +805,11 @@ function fascia() {
   const perche = DATI.motivoLettura ? " — " + DATI.motivoLettura : " — pubblica dal PC per vedere i tuoi";
   return '<div class="card" data-fascia-esempio style="border-color:#ffb45466;background:#ffb4541a"><div class="sub" style="color:#ffb454"><b>dati d’esempio</b>' + perche + "</div></div>";
 }
+function testoStatoSync() {
+  if (DATI.esempio) return "Non ho ancora letto una pubblicazione dal PC.";
+  if (DATI.grigliaAvviso) return "Pubblicazione PC letta, ma il progresso non è ancora completo: " + (DATI.grigliaAvvisoTesto || "attendo aggiornamento") + ".";
+  return "Schede e progresso letti dall'ultima pubblicazione del PC.";
+}
 function testoUltimaPubblicazione() {
   if (DATI.esempio) return "Ultima pubblicazione dal PC: nessuna letta" + (DATI.motivoLettura ? " — " + DATI.motivoLettura : "");
   if (!DATI.pubblicatoIl) return "Ultima pubblicazione dal PC: ora non registrata";
@@ -981,6 +989,7 @@ function applicaNumeri(n) {
   }
   const grigliaImplausibile = celleFatte > DATI.allenamento.settimana * 4;
   if (grigliaImplausibile) { DATI.grigliaAvviso = true; DATI.grigliaAvvisoTesto = "progresso non sincronizzato: attendo pubblicazione PC aggiornata"; }
+  DATI.progressoSincronizzato = !DATI.grigliaAvviso;
   DATI.progresso.forEach((r) => {
     /* Numeri veri pubblicati: niente conteggi d'esempio. Vuoto pubblicato =
      * nessuna seduta reale di questo programma: tutto spento tranne oggi. */
@@ -1067,11 +1076,12 @@ function attendiCiclo() {
 
 let numeriInCorso = false;
 let ultimaLetturaNumeri = 0;
-function caricaNumeri() {
-  if (numeriInCorso) return;
-  if (Date.now() - ultimaLetturaNumeri < 10000) return;
+function caricaNumeri(forza) {
+  if (numeriInCorso) return Promise.resolve({ stato: "in-corso" });
+  if (!forza && Date.now() - ultimaLetturaNumeri < 10000) return Promise.resolve({ stato: "freno" });
   ultimaLetturaNumeri = Date.now();
   numeriInCorso = true;
+  return new Promise((risolvi) => {
   let giri = 0;
   const prova = setInterval(() => {
     giri += 1;
@@ -1098,10 +1108,27 @@ function caricaNumeri() {
               || (stato === "vuoto" ? "il PC non ha ancora pubblicato" : "non leggo dal PC");
           }
           if (!["live", "salva", "feedback"].includes(vista)) vai(vista, false);
+          risolvi(esito || { stato: "errore" });
         })
-        .catch(() => { numeriInCorso = false; DATI.motivoLettura = "lettura non riuscita: riprova tra poco"; vai(vista, false); });
-    } else if (giri > 50) { clearInterval(prova); numeriInCorso = false; }
+        .catch(() => { numeriInCorso = false; DATI.motivoLettura = "lettura non riuscita: riprova tra poco"; vai(vista, false); risolvi({ stato: "errore", motivo: DATI.motivoLettura }); });
+    } else if (giri > 50) { clearInterval(prova); numeriInCorso = false; risolvi({ stato: "errore", motivo: "modulo sincronizzazione non pronto" }); }
   }, 100);
+  });
+}
+async function sincronizzaOra(tasto) {
+  if (tasto) { tasto.disabled = true; tasto.textContent = "Sincronizzo…"; }
+  try {
+    if (window.BD_SYNC && window.BD_SYNC.invia) window.BD_SYNC.invia();
+    const esiti = await Promise.all([caricaNumeri(true), caricaSchede(true)]);
+    const letto = esiti.some((e) => e && (e.stato === "letto" || e.numeri));
+    vai(vista, false);
+    if (!letto) toast("Sincronizzazione non riuscita: " + (DATI.motivoLettura || DATI.motivoSchede || "riprova tra poco"));
+    else if (DATI.grigliaAvviso) toast("Letta l'ultima pubblicazione PC, ma il progresso non è ancora completo");
+    else toast("✓ Sincronizzato: " + testoUltimaPubblicazione().replace("Ultima pubblicazione dal PC: ", ""));
+  } finally {
+    const nuovo = document.querySelector("[data-sincronizza-ora]");
+    if (nuovo) { nuovo.disabled = false; nuovo.textContent = "Sincronizza ora"; }
+  }
 }
 
 /* La data in alto è sempre quella vera del telefono: il «31 ott» del mockup
@@ -1788,6 +1815,8 @@ function tocco(e) {
   if (t.closest("[data-ciclo-oggi]")) { salvaCicloVera(true); return; }
   if (t.closest("[data-ciclo-salva]")) { salvaCicloVera(false); return; }
 
+  const syncTasto = t.closest("[data-sincronizza-ora]");
+  if (syncTasto) { sincronizzaOra(syncTasto); return; }
   const salva = t.closest("[data-salva]");
   if (salva) { salvaFinto(salva.dataset.salva); return; }
 }
@@ -1889,6 +1918,6 @@ function segnaSedutaSalvata(esito) {
     } else if (giri > 50) clearInterval(attesa);
   }, 100);
 })();
-window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, segnaSedutaSalvata, cellaGriglia: classeCella, schermate: Object.keys(SCHERME), vista: () => vista,
+window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, sincronizzaOra, caricaNumeri, caricaSchede, segnaSedutaSalvata, cellaGriglia: classeCella, schermate: Object.keys(SCHERME), vista: () => vista,
   botDiva: bot,
   splash: () => document.getElementById("premiumSplash"), chiudiSplash };

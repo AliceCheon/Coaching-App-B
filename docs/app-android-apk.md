@@ -437,3 +437,8 @@ da pubblicazione/impronta: senza, il popup torna muto.
 - Popup solo Avvia workout/Inizia allenamento, mai apertura/Workout. X/indietro chiudono e segnano visto; Inizia va Live.
 - Back Samsung: OnBackPressedCallback chiama BD_INDIETRO: popup, workout, sottopagine, sezioni, Dashboard background.
 - Build b2.10, versionCode 210, apkUrl vuoto finché Release firmata verificata. Grafica PC Sparki intatta.
+
+## v2.11 sync vero e progresso A/B/C
+- Causa: sedute reali A/B/C source App con programId copia A diverso da programma B e fase diversa; meta B poteva perdere id/startDate top-level. Ora id canonico/campi documento conservati, alias riconosciuti, sedute completate coerenti con periodo+settimana del programma attivo colorano A/B/C S1, storico fuori periodo escluso, consigliata D.
+- Telefono: «Sincronizza ora» non è più salva finto: invia coda, forza rilettura numeri+schede bypassando freno 10s, toast/stato onesti se progresso incompleto.
+- Build b2.11-sync-progresso-20261218, versionCode 211, apkUrl vuoto finché Release firmata verificata. Grafica PC Sparki intatta. Nota Sparki: non reintrodurre data-salva sincronizzazione; identità programma deve restare canonica con alias.

@@ -187,7 +187,7 @@ export function profiloProgramma(programma) {
   if (!programma || typeof programma !== "object") {
     return {
       presente: false, nome: NON, stato: statoInChiaro(""), segno: "vuoto", bozza: false, fase: "", inizio: "", durata: null,
-      giorni: null, descrizione: "", messaggio: "", aggiornato: "", id: "", archiviato: false
+      giorni: null, descrizione: "", messaggio: "", aggiornato: "", id: "", aliasId: [], archiviato: false
     };
   }
   const stato = statoInChiaro(primoCampo(programma, CAMPI_PROGRAMMA.stato));
@@ -197,12 +197,14 @@ export function profiloProgramma(programma) {
   const inizioGrezzo = testo(primoCampo(programma, CAMPI_PROGRAMMA.inizio));
   return {
     presente: true,
-    id: testo(programma.id),
+    id: testo(programma.id) || testo(programma.docId).replace(/^program-v2-meta-/, ""),
+    aliasId: [programma.importedFromB && programma.importedFromB.programId, programma.programId, programma.docId]
+      .map(testo).filter((x, i, a) => x && a.indexOf(x) === i),
     nome: testo(primoCampo(programma, CAMPI_PROGRAMMA.nome)) || NON,
     stato: stato.parola,
     segno: stato.segno,
     bozza: bozzaVera,
-    fase: testo(primoCampo(programma, CAMPI_PROGRAMMA.fase)),
+    fase: testo(primoCampo(programma, CAMPI_PROGRAMMA.fase)) || testo(programma.periodization && programma.periodization.phase),
     inizio: inizioGrezzo,
     durata: numeroOppureNull(primoCampo(programma, CAMPI_PROGRAMMA.durata)),
     giorni: numeroOppureNull(primoCampo(programma, CAMPI_PROGRAMMA.giorni)),

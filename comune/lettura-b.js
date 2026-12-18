@@ -105,12 +105,13 @@ export function programmiDaDocumenti(documenti) {
       if (!pid) { scartati += 1; return; }
       if (Object.prototype.hasOwnProperty.call(metaPerId, pid)) {
         v2Doppioni += 1;
-        const tenuto = programmaPiuRecente(metaPerId[pid], dati.programMeta);
-        if (tenuto === dati.programMeta) docPerId[pid] = testo(d.id);
+        const candidato = Object.assign({}, dati, dati.programMeta, { id: pid }); delete candidato.programMeta;
+        const tenuto = programmaPiuRecente(metaPerId[pid], candidato);
+        if (tenuto === candidato) docPerId[pid] = testo(d.id);
         metaPerId[pid] = tenuto;
         return;
       }
-      metaPerId[pid] = dati.programMeta;
+      metaPerId[pid] = Object.assign({}, dati, dati.programMeta, { id: pid }); delete metaPerId[pid].programMeta;
       docPerId[pid] = testo(d.id);
       ordineMeta.push(pid);
       return;
@@ -138,13 +139,13 @@ export function programmiDaDocumenti(documenti) {
   ordineMeta.forEach((chiave) => {
     giaPresenti[chiave] = true;
     if (!vivi(chiave)) return;
-    finali.push({ chiave, programma: Object.assign({}, metaPerId[chiave], { docId: docPerId[chiave] }) });
+    finali.push({ chiave, programma: Object.assign({}, metaPerId[chiave], { id: chiave, docId: docPerId[chiave] }) });
   });
   ordineV1.forEach((chiave) => {
     if (giaPresenti[chiave]) { v1Doppioni += 1; return; }
     giaPresenti[chiave] = true;
     if (!vivi(chiave)) return;
-    finali.push({ chiave, programma: Object.assign({}, v1PerId[chiave], { docId: v1DocPerId[chiave] || "" }) });
+    finali.push({ chiave, programma: Object.assign({}, v1PerId[chiave], { id: chiave, docId: v1DocPerId[chiave] || "" }) });
   });
   finali.sort((a, b) => confrontaTesto(a.chiave, b.chiave)
     || confrontaTesto(testo(a.programma && a.programma.id), testo(b.programma && b.programma.id)));

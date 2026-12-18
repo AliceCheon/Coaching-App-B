@@ -1,0 +1,13 @@
+import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs";
+import { settimanePerScheda, componiNumeri } from "../comune/numeri-telefono.js";
+import { scegliScheda } from "../comune/prescrizione-giorno.js";
+import { programmiDaDocumenti } from "../comune/lettura-b.js";
+import { profiloProgramma } from "../comune/programma.js";
+const sedute=[["A","2026-12-14"],["B","2026-12-15"],["C","2026-12-17"]].map(([c,d])=>({id:"app-"+c,source:"App",dateInput:d,phase:"volume",week:1,programId:"program-A-copy",sessionCode:c,status:"completed"}));
+const storico=[...sedute,{id:"old",source:"App",dateInput:"2026-11-01",phase:"volume",week:8,programId:"old",sessionCode:"A",status:"completed"}];
+const prog={id:"prg-B",nome:"Blocco volume dicembre-febbraio",fase:"Bulk",inizio:"2026-12-14",aliasId:[]};
+test("268.1 sedute App reali nel periodo colorano A/B/C, storico escluso",()=>assert.deepEqual({...settimanePerScheda(storico,8,{programmaId:prog.id,nome:prog.nome,fase:prog.fase,inizio:prog.inizio,settimane:8,oggi:"2026-12-18"})},{A:[1],B:[1],C:[1]}));
+test("268.2 consigliata D",()=>assert.equal(scegliScheda([{codice:"A"},{codice:"B"},{codice:"C"},{codice:"D"}],storico,{programmaId:prog.id,nome:prog.nome,fase:prog.fase,inizio:prog.inizio,settimane:8,oggi:"2026-12-18"}).scheda.codice,"D"));
+test("268.3 meta B senza id/start conserva campi documento e id canonico",()=>{const r=programmiDaDocumenti([{id:"program-v2-meta-prg-B",dati:{programId:"prg-B",startDate:"2026-12-14",phase:"Bulk",programMeta:{name:prog.nome,status:"active"}}}]).programmi[0];const p=profiloProgramma(r);assert.equal(p.id,"prg-B");assert.equal(p.inizio,"2026-12-14");assert.equal(p.fase,"Bulk");});
+test("268.4 pubblicazione numeri porta settimaneFatte reali",()=>{const n=componiNumeri({oggi:"2026-12-18",sedute:storico,programma:prog,scheda:"D",settimana:1,settimane:8});assert.deepEqual({...n.allenamento.settimaneFatte},{A:[1],B:[1],C:[1]});});
+test("268.5 Sincronizza ora vero, niente salva finto",()=>{const s=fs.readFileSync("mobile/telefono.js","utf8");assert.match(s,/data-sincronizza-ora/);assert.doesNotMatch(s,/data-salva="sincronizzazione"/);assert.match(s,/Promise\.all\(\[caricaNumeri\(true\), caricaSchede\(true\)\]\)/);assert.match(s,/progresso non è ancora completo/);});
