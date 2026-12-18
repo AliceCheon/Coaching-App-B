@@ -12,7 +12,8 @@
  * Object.create(null) e array con indexOf.
  */
 
-import { statoCiclo } from "./ciclo.js?v=b2.14-logbook-20261218";
+import { statoCiclo } from "./ciclo.js?v=b2.15-storico-feedback-20261218";
+import { nomeCanonico, normalizzaNome } from "./riconoscimento-esercizio.js?v=b2.15-storico-feedback-20261218";
 
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
 const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
@@ -27,6 +28,7 @@ export const SEDUTE_RECENTI = 20;
  * riassuntiva. 240 righe coprono le 119 attuali con margine e restano
  * lontane dal limite documento Firestore; totale/troncato dichiarati. */
 export const LOGBOOK_TELEFONO = 240;
+export const STORICO_ESERCIZIO_OCCORRENZE = 12;
 
 export const MOTIVO = Object.freeze({
   atleta: "anagrafica non registrata sul PC",
@@ -240,6 +242,44 @@ export function logbookTelefonoDa(elenco, limite, adesso) {
   });
   righe.sort((a,b) => String(b.giorno).localeCompare(String(a.giorno)) || String(b.completataIl || "").localeCompare(String(a.completataIl || "")) || String(b.id).localeCompare(String(a.id)));
   return { sedute: righe.slice(0,max), totale: righe.length, pubblicate: Math.min(righe.length,max), troncato: righe.length > max, ultima: righe.length ? righe[0].giorno : null };
+}
+
+
+function serieStorico(e) {
+  let grezze = e && (e.completedSets || e.serie || e.sets || e.cs);
+  if (!Array.isArray(grezze)) {
+    const valori = e && Array.isArray(e.setValues) ? e.setValues : [];
+    grezze = valori.map((kg) => ({ kg }));
+  }
+  return grezze.map((x,i) => {
+    const o = Array.isArray(x) ? {kg:x[0],reps:x[1],rpe:x[2],rir:x[3]} : (x||{});
+    const voce={set:i+1,kg:numero(o.kg!=null?o.kg:(o.peso!=null?o.peso:o.carico)),reps:numero(o.reps!=null?o.reps:(o.rip!=null?o.rip:o.ripetizioni)),rpe:numero(o.rpe),rir:numero(o.rir)};
+    return voce.kg!=null||voce.reps!=null||voce.rpe!=null||voce.rir!=null?voce:null;
+  }).filter(Boolean);
+}
+/* v2.15 — storico esercizio vero per Live: ultime occorrenze dal Logbook
+ * completo (importate incluse), alias catalogo risolti, serie reali. */
+export function storicoEserciziTelefonoDa(elenco, limite, adesso) {
+  const max=Number(limite)>0?Math.round(Number(limite)):STORICO_ESERCIZIO_OCCORRENZE;
+  const oggi=isoGiorno(adesso||new Date()); const per=Object.create(null); const viste=Object.create(null);
+  (Array.isArray(elenco)?elenco:[]).forEach((s)=>{
+    const c=corpoSeduta(s); if(!c||c.deletedAt||c.cancellataIl)return;
+    const stato=pulito(c.status||c.stato).toLowerCase();
+    if(["draft","bozza","planned","programmata","cancelled","canceled","annullata"].indexOf(stato)>=0)return;
+    if(!sedutaCompletata(s)&&stato)return;
+    const quando=quandoSeduta(s); if(!quando)return; const giorno=isoGiorno(quando); if(giorno>oggi)return;
+    const id=pulito((s&&s.id)||c.id)||[giorno,codiceSeduta(c),settimanaSeduta(s)||""].join("|");
+    eserciziSeduta(c).forEach((e)=>{
+      const nomeGrezzo=pulito(e&&(e.name||e.nome||e.esercizio)); if(!nomeGrezzo)return;
+      const nome=nomeCanonico(nomeGrezzo); const chiave=normalizzaNome(nome); if(!chiave)return;
+      const serie=serieStorico(e); if(!serie.length)return;
+      const chiaveOcc=[id,chiave].join("|"); if(viste[chiaveOcc])return; viste[chiaveOcc]=true;
+      if(!per[chiave])per[chiave]={nome,occorrenze:[]};
+      per[chiave].occorrenze.push({giorno,codice:codiceSeduta(c)||"—",settimana:settimanaSeduta(s),serie,nota:pulito(e.userNote||e.nota||e.note)||null,fonte:/^a-/.test(id)||pulito(c.source||c.fonte).toLowerCase()==="a-import"?"importata":null});
+    });
+  });
+  Object.keys(per).forEach((k)=>{per[k].occorrenze.sort((a,b)=>String(b.giorno).localeCompare(String(a.giorno)));per[k].totale=per[k].occorrenze.length;per[k].occorrenze=per[k].occorrenze.slice(0,max);});
+  return per;
 }
 
 /* Passo 72 — le settimane DAVVERO fatte, per scheda. Una seduta senza
@@ -596,6 +636,7 @@ export function componiNumeri(fonti) {
   /* v2.14 — il Logbook telefono non è più il mockup ottobre: PC pubblica
    * tutte le sedute completate/importate (riassunto), telefono le ordina. */
   numeri.logbookTelefono = logbookTelefonoDa(o.sedute, LOGBOOK_TELEFONO, adesso);
+  numeri.storicoEserciziTelefono = storicoEserciziTelefonoDa(o.sedute, STORICO_ESERCIZIO_OCCORRENZE, adesso);
 
   /* progresso: almeno 2 sedute per esercizio */
   const progresso = progressoEsercizi(o.sedute, adesso);

@@ -459,6 +459,8 @@ da pubblicazione/impronta: senza, il popup torna muto.
 - Causa: Logbook telefono restava mockup 31/29/27 ottobre: `applicaNumeri` non sostituiva `DATI.sedute`; PC pubblicava solo `seduteRecenti` max 20 e telefono le ignorava.
 - PC pubblica `numeri.logbookTelefono`: tutte sedute completate/importate in riassunto (data ISO, scheda, settimana, esercizi, durata, volume, fonte), deduplicate, ordinate più recente prima, cap dichiarato 240 con totale/troncato/ultima. Dati reali backup 18/12: 119/119, ultima 17/12 C S1, payload ~19 KB.
 - Telefono sostituisce sempre mockup quando legge pubblicazione, mostra tutte con scroll e conteggio; fallback `seduteRecenti` per pubblicazioni vecchie. Niente cestino finto su importate: correzioni dal PC. Diagnostica Altro dichiara sedute Logbook pubblicate/ultima.
-- Build b2.14-logbook-20261218, versionCode 214, apkUrl vuoto finché Release firmata verificata. Grafica/layout PC Sparki intatti.
+- Build b2.15-storico-feedback-20261218, versionCode 214, apkUrl vuoto finché Release firmata verificata. Grafica/layout PC Sparki intatti.
 
 - v2.14 uscita Live: indietro/cambio sezione con serie o note apre popup Diva Bot (Resta / Salva bozza sul telefono ed esci / Esci senza salvare). Bozza locale per giorno+scheda+settimana, ripristinata rientrando in Live; non cloud, così non sembra seduta completata. Annulla svuota sessione e quaderno; salvataggio finale cancella bozza.
+
+Nota Sparki v2.15: storico esercizio Live vero da `storicoEserciziTelefono` pubblicato dal PC (alias catalogo, ultime 12 occorrenze, serie kg/reps/RPE/RIR/note); feedback fine e orari inizio/fine salvano nello stesso documento seduta telefono; PC legge sedute telefono sia da vecchio codice sia da account Google e le unisce senza doppioni a Logbook/storico pubblicato. Grafica/layout PC non toccati.

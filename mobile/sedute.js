@@ -200,6 +200,9 @@ export function documentoSeduta(o) {
     sessionCode: scheda,
     week: Number.isInteger(n) && n >= 1 ? n : null,
     fonte: "telefono",
+    source: "telefono",
+    status: "completed",
+    completedAt: new Date().toISOString(),
     ora: x.ora || null,
     exercises: lettura.exercises,
     serie: lettura.serie || 0,
@@ -359,7 +362,19 @@ export function creaSalvataggio(o) {
     }
   }
 
-  return { salva: salva, quaderno: quaderno, stato: stato, leggi: () => leggiSeduta(doc, quaderno), quando: quando, svuotaQuaderno: () => quaderno.svuota() };
+  async function salvaFeedback(o) {
+    const x=o||{}; const ultimo=stato.ultimo;
+    if(!ultimo||!ultimo.id)return {ok:false,motivo:"seduta non ancora salvata"};
+    try{
+      const S=W&&W.BD_SYNC; if(!S||typeof S.collega!=="function")throw new Error("modulo di sincronizzazione non caricato");
+      const c=await S.collega(x.sdk||W.firebase,x.config||W.BD_B);
+      const FV=(x.sdk||W.firebase)&& (x.sdk||W.firebase).firestore && (x.sdk||W.firebase).firestore.FieldValue;
+      const patch={feedback:x.feedback||{},notaSeduta:x.nota||null,inizio:x.inizio||null,fine:x.fine||null,durataMinuti:Number(x.durataMinuti)>0?Math.round(Number(x.durataMinuti)):null,totalDurationSeconds:Number(x.durataMinuti)>0?Math.round(Number(x.durataMinuti)*60):null,aggiornato:FV&&FV.serverTimestamp?FV.serverTimestamp():new Date()};
+      await c.db.collection(COLLEZIONE).doc(String(c.uid)).collection(SOTTO).doc(ultimo.id).set(patch,{merge:true});
+      stato.feedback=patch; return {ok:true,id:ultimo.id,durataMinuti:patch.durataMinuti};
+    }catch(e){return {ok:false,motivo:(e&&(e.message||e.code))||"errore sconosciuto"};}
+  }
+  return { salva: salva, salvaFeedback: salvaFeedback, quaderno: quaderno, stato: stato, leggi: () => leggiSeduta(doc, quaderno), quando: quando, svuotaQuaderno: () => quaderno.svuota() };
 }
 
 /* --- presa unica per la pagina del telefono ------------------------------- */
@@ -374,13 +389,14 @@ export function monta(o) {
   return corrente;
 }
 
+export function salvaFeedback(o) { if(!corrente)monta({}); return corrente?corrente.salvaFeedback(o):Promise.resolve({ok:false,motivo:"nessuna seduta"}); }
 export function salva() {
   if (!corrente) monta({});
   return corrente ? corrente.salva() : Promise.resolve({ ok: false, motivo: "nessuna seduta in questa schermata" });
 }
 
 if (typeof globalThis !== "undefined") {
-  globalThis.BD_SEDUTE = { monta, salva, leggi: () => corrente ? corrente.leggi() : null, svuotaQuaderno: () => corrente && corrente.svuotaQuaderno(), scriviBiglietto, firmaTelefono, leggiSeduta, nomeBlocco, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, stato: () => (corrente ? corrente.stato : null) };
+  globalThis.BD_SEDUTE = { monta, salva, salvaFeedback, leggi: () => corrente ? corrente.leggi() : null, svuotaQuaderno: () => corrente && corrente.svuotaQuaderno(), scriviBiglietto, firmaTelefono, leggiSeduta, nomeBlocco, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, stato: () => (corrente ? corrente.stato : null) };
   /* il quaderno deve ascoltare da subito: le serie si scrivono nella Live,
    * il salvataggio arriva dopo, su un'altra schermata. */
   if (globalThis.document && globalThis.document.addEventListener && globalThis.BD_TELEFONO) {

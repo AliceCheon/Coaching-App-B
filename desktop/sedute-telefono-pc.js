@@ -94,6 +94,7 @@ export function normalizzaSeduta(dato, id) {
     .filter((e) => e && typeof e === "object" && testo(e.name))
     .map((e) => ({
       name: testo(e.name),
+      nota: testo(e.nota || e.userNote || e.note) || null,
       block: testo(e.block) || null,
       sets: (Array.isArray(e.sets) ? e.sets : [])
         .map((s, i) => {
@@ -101,7 +102,7 @@ export function normalizzaSeduta(dato, id) {
           const kg = numeroFinito(s.kg);
           const reps = numeroFinito(s.reps);
           if (kg == null && reps == null) return null;
-          return { set: Number(s.set) > 0 ? Number(s.set) : i + 1, kg: kg, reps: reps };
+          return { set: Number(s.set) > 0 ? Number(s.set) : i + 1, kg: kg, reps: reps, rpe: numeroFinito(s.rpe), rir: numeroFinito(s.rir) };
         })
         .filter(Boolean)
     }))
@@ -114,6 +115,15 @@ export function normalizzaSeduta(dato, id) {
     week: Number.isInteger(settimana) && settimana >= 1 ? settimana : null,
     exercises: exercises,
     fonte: "telefono",
+    source: "telefono",
+    status: "completed",
+    completedAt: testo(dato.completedAt) || null,
+    feedback: dato.feedback && typeof dato.feedback === "object" ? dato.feedback : null,
+    notaSeduta: testo(dato.notaSeduta) || null,
+    inizio: testo(dato.inizio) || null,
+    fine: testo(dato.fine) || null,
+    durataMinuti: numeroFinito(dato.durataMinuti),
+    totalDurationSeconds: numeroFinito(dato.totalDurationSeconds),
     uid: testo(dato.uid) || null,
     serie: serie
   };
@@ -128,7 +138,7 @@ export function voceLogbook(s) {
   const ex = (s.exercises || []).map((e) => ({
     n: e.name,
     np: nomePulito(e.name),
-    cs: (e.sets || []).map((x) => [x.kg == null ? null : x.kg, x.reps == null ? null : x.reps, null, null])
+    cs: (e.sets || []).map((x) => [x.kg == null ? null : x.kg, x.reps == null ? null : x.reps, x.rpe == null ? null : x.rpe, x.rir == null ? null : x.rir]), nota: e.nota || null
   }));
   return {
     id: "tel-" + s.data + "-" + s.sessionCode,
@@ -138,7 +148,7 @@ export function voceLogbook(s) {
     nm: "",
     w: s.week || "",
     st: "completed",
-    dur: null,
+    dur: s.durataMinuti || null, feedback: s.feedback || null, notaSeduta: s.notaSeduta || null, inizio: s.inizio || null, fine: s.fine || null,
     jr: null,
     pg: null,
     ex: ex,
@@ -202,7 +212,7 @@ export async function leggiSeduteTelefono(opz) {
   if (!o.sessioneDecisa) return { stato: "attesa" };
   if (!puoLeggere(o.utente)) return { stato: "serve-account", motivo: "serve un account vero: la sessione anonima non legge" };
   if (!codice) return { stato: "senza-codice", motivo: "incolla il codice del telefono" };
-  if (codice.length < 8) return { stato: "senza-codice", motivo: "incolla il codice lungo del telefono" };
+  if (codice && codice.length < 8 && !(o.utente && o.utente.uid)) return { stato: "senza-codice", motivo: "incolla il codice lungo del telefono" };
   const sdk = o.sdk;
   /* il database arriva dall'app "B" già accesa; nelle prove si passa già pronto */
   let db = o.db || null;
@@ -229,31 +239,33 @@ export async function leggiSeduteTelefono(opz) {
   /* Codice lungo: è già lo uid, corrisponde al biglietto con quell'id.
    * Vecchio codice di 8 caratteri: si risolve dal campo `codice` del
    * biglietto, come prima. Il codice non si scrive mai nelle note. */
-  const trovato = biglietti.filter((b) => testo(b.id) === codice)[0] ||
-    biglietti.filter((b) => {
-      const c = testo(b.dato && b.dato.codice).toLowerCase();
-      return c && c === codiceCorto(codice).toLowerCase();
-    })[0];
-  if (!trovato) {
+  const uidGoogle = testo(o.utente && o.utente.uid);
+  const trovati = biglietti.filter((b) => testo(b.id) === codice || (uidGoogle && testo(b.id) === uidGoogle) ||
+    (codice && testo(b.dato && b.dato.codice).toLowerCase() === codiceCorto(codice).toLowerCase()));
+  const uidSet = [];
+  trovati.forEach((b)=>{const u=testo(b.id); if(u&&uidSet.indexOf(u)<0)uidSet.push(u);});
+  if (!uidSet.length) {
     return { stato: "nessun-telefono", motivo: "nessun telefono con questo codice: controlla il codice lungo in Impostazioni", biglietti: biglietti.length };
   }
-  const uid = testo(trovato.id);
-
-  /* 2. le sue sedute */
+  const uid = uidSet[0];
   let documenti = [];
-  try {
-    const snap = await db.collection(COLLEZIONE).doc(uid).collection(SOTTO).get();
-    if (snap && Array.isArray(snap.docs)) snap.docs.forEach((d) => documenti.push({ id: d.id, dato: d.data() }));
-    else if (snap && typeof snap.forEach === "function") snap.forEach((d) => documenti.push({ id: d.id, dato: d.data ? d.data() : {} }));
-  } catch (e) {
-    return { stato: "errore", motivo: "lettura non riuscita: " + testoErrore(e), uid: uid };
+  for (const u of uidSet) {
+    try {
+      const snap = await db.collection(COLLEZIONE).doc(u).collection(SOTTO).get();
+      if (snap && Array.isArray(snap.docs)) snap.docs.forEach((d) => documenti.push({ id: d.id, dato: d.data() }));
+      else if (snap && typeof snap.forEach === "function") snap.forEach((d) => documenti.push({ id: d.id, dato: d.data ? d.data() : {} }));
+    } catch (e) {
+      if (uidSet.length === 1) return { stato: "errore", motivo: "lettura non riuscita: " + testoErrore(e), uid: u };
+    }
   }
-
   const sedute = [];
   documenti.forEach((d) => {
     const n = normalizzaSeduta(d.dato, d.id);
     if (n) sedute.push(n);
   });
+  const dedupe = Object.create(null);
+  sedute.forEach((x)=>{const k=x.data+"-"+x.sessionCode; const old=dedupe[k]; if(!old||String(x.completedAt||"")>=String(old.completedAt||""))dedupe[k]=x;});
+  sedute.length=0; Object.keys(dedupe).forEach((k)=>sedute.push(dedupe[k]));
   sedute.sort((a, b) => String(b.data).localeCompare(String(a.data)));
   if (!sedute.length) {
     return { stato: "vuoto", uid: uid, sedute: [], trovati: 0, ultima: null, motivo: "questo telefono non ha ancora salvato sedute" };
@@ -407,7 +419,6 @@ export async function avviaSeduteTelefono(opz) {
   } catch (e) {
     codice = "";
   }
-  if (!codice) return null;
 
   const chiave = codice.toLowerCase() + "|" + String(o.utente && o.utente.uid);
   if (letturaFatta === chiave) return ultimoEsito;

@@ -16,20 +16,20 @@
  */
 
 import { inizializzaAppB, authDi, firestoreDi, persistenzaLocale } from "../comune/firebase-client.js";
-import { righePerSettimana, scegliScheda } from "../comune/prescrizione-giorno.js?v=b2.14-logbook-20261218";
+import { righePerSettimana, scegliScheda } from "../comune/prescrizione-giorno.js?v=b2.15-storico-feedback-20261218";
 import { nomePulito } from "../comune/nome-pulito.js";
 import { testoNastro } from "../comune/nastro-b.js";
 import { conteggioCatalogoB } from "../comune/catalogo-esercizi-b.js";
 import { entraConGoogle, ascoltaStato, esci, utenteGoogleValido, motivoAccessoPc } from "../comune/accesso.js";
 import { promemoriaAccesso, ricordaAccesso, dimenticaAccesso, testoEntra, testoNota, testoSpiegazione } from "../comune/promemoria-accesso.js";
 import { programmaAttivo } from "../comune/lettura-dati.js";
-import { leggiZonaBCompleta } from "../comune/lettura-b.js?v=b2.14-logbook-20261218";
+import { leggiZonaBCompleta } from "../comune/lettura-b.js?v=b2.15-storico-feedback-20261218";
 import { leggiZonaB, leggiFotografia, scriviVoceRegistro, senzaUndefined, leggiScheletriB, leggiScheletroB, salvaScheletroConVersione, eliminaScheletroB } from "../comune/scritture-b.js";
 import { creaEditorSchede } from "../comune/editor-schede-b.js";
 import { elencoVecchie, unisciSenzaDoppioni } from "../comune/progressioni-libreria-b.js";
 import { ultimaAnnullabile } from "../comune/modifiche-b.js";
-import { riepilogoProgramma, schedePerProgramma, profiloProgramma } from "../comune/programma.js?v=b2.14-logbook-20261218";
-import { schedePerPubblicazione } from "../comune/prescrizione-giorno.js?v=b2.14-logbook-20261218";
+import { riepilogoProgramma, schedePerProgramma, profiloProgramma } from "../comune/programma.js?v=b2.15-storico-feedback-20261218";
+import { schedePerPubblicazione } from "../comune/prescrizione-giorno.js?v=b2.15-storico-feedback-20261218";
 import { riepilogoSettimana } from "../comune/pianificazione-settimana.js";
 import { renderPianificazione } from "../comune/vista-pianificazione.js";
 import { elencoScheletri, salvaScheletroCostruito } from "../comune/scheletri.js";
@@ -51,7 +51,7 @@ import { esportaProgramma } from "../comune/esporta-esercizi-b.js";
 import { apriConsultabile } from "../comune/vista-programma-consultabile.js";
 import { pianoCopiaProgramma, scriviProgrammaCopiato } from "../comune/salva-come-programma.js";
 import { seduteLogbook } from "../comune/logbook.js";
-import { avviaSeduteTelefono, conTelefono, pittaPillole as pilloleTelefono, ripetiConTelefono } from "./sedute-telefono-pc.js";
+import { avviaSeduteTelefono, conTelefono, leSedute as seduteTelefonoLette, pittaPillole as pilloleTelefono, ripetiConTelefono } from "./sedute-telefono-pc.js";
 import { renderCurvaForza } from "../comune/vista-curva-forza.js";
 import { risolutoreDistretti } from "../comune/curve-forza-dati.js";
 import { collegaMonitorPeso } from "../comune/vista-monitor-peso.js";
@@ -71,6 +71,16 @@ import { montaAnagrafica, mostraAnagrafica, anagraficaDalRegistro, versioneDi, v
 import { montaImpostazioni, mostraVersione } from "../comune/impostazioni-b.js";
 import { montaQuaderno, mostraQuaderno, quadernoDalRegistro, voceQuaderno, CAMPI_QUADERNO } from "../comune/quaderno-b.js";
 import { pitturaCiambella } from "../comune/ciambella-volume.js";
+
+/* v2.15 — sedute telefono (Google+vecchio codice) entrano anche nella
+ * pubblicazione Logbook/storico, dedupe giorno+scheda. */
+function unisciSedutePubblicazione(base) {
+  const out=Array.isArray(base)?base.slice():[]; const viste=Object.create(null);
+  const chiave=(x)=>{const c=x&&x.dati?(x.dati.session||x.dati):x;const d=String((c&&(c.data||c.date||c.dateInput))||"");const iso=/^(\d{4})-(\d{2})-(\d{2})/.exec(d);const it=/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(d);const g=iso?iso[1]+"-"+iso[2]+"-"+iso[3]:(it?it[3]+"-"+String(it[2]).padStart(2,"0")+"-"+String(it[1]).padStart(2,"0"):"");return g+"|"+String((c&&(c.sessionCode||c.codice))||"").toUpperCase();};
+  out.forEach(x=>{viste[chiave(x)]=true;});
+  try{(seduteTelefonoLette()||[]).forEach(x=>{const k=chiave(x);if(!viste[k]){viste[k]=true;out.push(x);}});}catch(e){}
+  return out;
+}
 
 /* PASSO 14d — l'esito della dichiarazione sopravvive ai ridisegni: se no,
  * «Salvato alle 15:04» sparirebbe al primo giro di pagina. */
@@ -1027,7 +1037,7 @@ export async function avvia(doc, win) {
            * passaggio non arrivava mai nel documento pubblicato. */
           messaggioAtleta: rp.profilo.messaggio || "",
           programma: { nome: rp.profilo.nome, id: rp.profilo.id, aliasId: rp.profilo.aliasId || [], fase: rp.profilo.fase || "", inizio: rp.profilo.inizio || null },
-          sedute: sedutePulite.sedute,
+          sedute: unisciSedutePubblicazione(sedutePulite.sedute),
           motivo: scelta.motivo
         };
       } else {
@@ -1037,7 +1047,7 @@ export async function avvia(doc, win) {
         win.BD_SETTIMANA = {
           messaggioAtleta: rp.profilo.messaggio || "",
           programma: { nome: rp.profilo.nome, id: rp.profilo.id, aliasId: rp.profilo.aliasId || [], fase: rp.profilo.fase || "", inizio: rp.profilo.inizio || null },
-          sedute: sedutePulite.sedute
+          sedute: unisciSedutePubblicazione(sedutePulite.sedute)
         };
       }
       try { win.dispatchEvent(new win.Event("bd-settimana")); } catch (e) { /* senza Event la card si riallinea da sola */ }
@@ -1481,6 +1491,7 @@ export async function avvia(doc, win) {
         sdk: win.firebase,
         utente: utente,
         suLettura: () => {
+          if (win.BD_SETTIMANA) { win.BD_SETTIMANA.sedute = unisciSedutePubblicazione(win.BD_SETTIMANA.sedute); try{win.dispatchEvent(new win.Event("bd-sedute"));}catch(e){} }
           const conTel = ripetiConTelefono();
           if (!conTel || !win.BD_LB) return;
           win.BD_LB_SEED = { fonte: lb.fonte, sedute: conTel.sedute };
