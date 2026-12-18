@@ -432,6 +432,7 @@ ${strip("idle", `Scheda ${al.scheda}, settimana ${al.settimana}: ti seguo io! �
 <div class="sub" data-scheda-avviso>${avvisoScelta()}</div>
 
 <div class="weeks" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<div class="${n == al.settimana ? "on" : ""}">S${n}</div>`).join("")}</div>
+${(() => { try { const b = bozzaLiveSalvata(); return b && b.giorno === oggiISO() && b.snapshot && (b.snapshot.esercizi||[]).some(e => String(e.nota||"").trim() || (e.righe||[]).some(r => [r.kg,r.rip,r.rpe,r.rir].some(v=>String(v==null?"":v).trim()))) ? `<div class="card" style="border-color:#ffb45488"><b>💜 Bozza ritrovata</b><div class="sub">Serie e note di oggi sono salvate sul telefono, anche se hai chiuso o aperto il Flip.</div><button class="btn" data-vai="live">Riprendi il workout</button></div>` : ""; } catch(e){ return ""; } })()}
 <div class="card" data-anteprima-oggi role="button" tabindex="0" aria-label="Anteprima esercizi scheda di oggi" style="cursor:pointer"><div class="ch"><b style="font-size:15px">Oggi · Scheda ${al.scheda} ›</b>${DATI.programma && DATI.programma.nome ? `<span class="pill">${DATI.programma.nome}</span>` : ""}<span class="pill ok">${al.completati} / ${al.esercizi} esercizi</span></div><div class="prog"><i style="width:0"></i></div><div class="sub">Tocca la card per vedere gli esercizi di oggi 👀 · Inizia: completa il primo esercizio</div><button class="btn" data-vai="live" data-avvia-workout="1">▶ Avvia workout · esercizio 1 / ${al.esercizi}</button></div>
 <div class="card"><div class="tg"><div><b style="font-size:13px">🌟 Tieni lo schermo acceso</b><div class="sub">Durante l'allenamento, mentre l'app è aperta</div></div><div class="sw" data-interruttore></div></div></div>`;
 }
@@ -1074,6 +1075,19 @@ function applicaNumeri(n) {
       tags
     };
   });
+  /* v2.17 anti-perdita UI: una seduta appena salvata sul telefono non viene
+   * rimpiazzata da una pubblicazione PC più povera/vecchia (prova 4 esercizi
+   * che copriva la vera completa). Resta la riga più ricca stesso giorno+scheda. */
+  if (DATI.sedutaLocaleRecente) {
+    const loc = DATI.sedutaLocaleRecente;
+    const i = DATI.sedute.findIndex(x => x.giornoISO === loc.giornoISO && x.codice === loc.codice);
+    const eserciziPub = i >= 0 ? (parseInt(DATI.sedute[i].esercizi,10) || 0) : 0;
+    const eserciziLoc = parseInt(loc.esercizi,10) || 0;
+    if (i < 0) DATI.sedute.unshift(loc);
+    else if (eserciziLoc > eserciziPub) DATI.sedute[i] = loc;
+    DATI.sedute.sort((a,b)=>String(b.giornoISO||"").localeCompare(String(a.giornoISO||"")));
+  }
+  if (DATI.ultimaCancellata && DATI.sedute.some(x => x.id && DATI.ultimaCancellata.seduta && x.id === DATI.ultimaCancellata.seduta.id)) DATI.ultimaCancellata = null;
   DATI.storicoEsercizi = n.storicoEserciziTelefono && typeof n.storicoEserciziTelefono === "object" ? n.storicoEserciziTelefono : {};
   DATI.logbookMeta = lb ? { totale: Number(lb.totale) || DATI.sedute.length, pubblicate: DATI.sedute.length, troncato: lb.troncato === true, ultima: lb.ultima || (ordinate[0] && ordinate[0].giorno) || null }
     : { totale: DATI.sedute.length, pubblicate: DATI.sedute.length, troncato: false, ultima: ordinate[0] && ordinate[0].giorno || null, ripiegoRecenti: true };
@@ -2077,6 +2091,23 @@ function salvaBozzaLive() {
   try { localStorage.setItem(CHIAVE_BOZZA_LIVE, JSON.stringify(bozza)); return true; } catch (e) { return false; }
 }
 function cancellaBozzaLive() { try { localStorage.removeItem(CHIAVE_BOZZA_LIVE); } catch (e) {} }
+/* v2.17 anti-perdita cover->aperto: bozza automatica a ogni scrittura e a
+ * ogni cambio di visibilità/resize. Prima esisteva solo se Alice usciva e
+ * sceglieva "Salva bozza": se Samsung ricreava WebView all'unfold, tutto
+ * lo stato in memoria spariva. Ora localStorage tiene serie/note sempre. */
+let timerBozzaLive = null;
+function autosalvaBozzaLive() {
+  if (["live","recupero","salva"].indexOf(vista) < 0) return;
+  if (timerBozzaLive) clearTimeout(timerBozzaLive);
+  timerBozzaLive = setTimeout(() => { timerBozzaLive = null; salvaBozzaLive(); }, 120);
+}
+function flushBozzaLive() { if (timerBozzaLive) { clearTimeout(timerBozzaLive); timerBozzaLive = null; } if (["live","recupero","salva"].indexOf(vista) >= 0) salvaBozzaLive(); }
+document.addEventListener("input", autosalvaBozzaLive, true);
+document.addEventListener("change", autosalvaBozzaLive, true);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushBozzaLive(); });
+window.addEventListener("pagehide", flushBozzaLive);
+window.addEventListener("blur", flushBozzaLive);
+window.addEventListener("resize", flushBozzaLive);
 function ripristinaBozzaLive() {
   if (vista !== "live" || contenutoLive().haContenuto) return false;
   const b = bozzaLiveSalvata();
@@ -2226,6 +2257,7 @@ function segnaSedutaSalvata(esito) {
     DATI.sedute.unshift({id:e.id||(e.data+"-"+codice),giornoISO:e.data,codice,settimana,programmaNome:(DATI.programma&&DATI.programma.nome)||"Programma non registrato",fonte:"app",giorno:String(Number(parti[2])),mese:MESI_BREVI[Number(parti[1])-1],anno:parti[0],titolo,esercizi:(e.esercizi||0)+" esercizi",durata:"—",tags:[(e.esercizi||0)+" esercizi","appena salvata"]});
     if(DATI.logbookMeta){DATI.logbookMeta.pubblicate=DATI.sedute.length;DATI.logbookMeta.totale=Math.max(DATI.logbookMeta.totale||0,DATI.sedute.length);DATI.logbookMeta.ultima=e.data;}
     DATI.esempio=false;
+    DATI.sedutaLocaleRecente = DATI.sedute[0] || null;
   }
   if (vista === "workout" || vista === "logbook") vai(vista, false);
   return true;

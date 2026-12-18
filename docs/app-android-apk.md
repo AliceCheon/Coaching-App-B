@@ -459,7 +459,7 @@ da pubblicazione/impronta: senza, il popup torna muto.
 - Causa: Logbook telefono restava mockup 31/29/27 ottobre: `applicaNumeri` non sostituiva `DATI.sedute`; PC pubblicava solo `seduteRecenti` max 20 e telefono le ignorava.
 - PC pubblica `numeri.logbookTelefono`: tutte sedute completate/importate in riassunto (data ISO, scheda, settimana, esercizi, durata, volume, fonte), deduplicate, ordinate più recente prima, cap dichiarato 240 con totale/troncato/ultima. Dati reali backup 18/12: 119/119, ultima 17/12 C S1, payload ~19 KB.
 - Telefono sostituisce sempre mockup quando legge pubblicazione, mostra tutte con scroll e conteggio; fallback `seduteRecenti` per pubblicazioni vecchie. Niente cestino finto su importate: correzioni dal PC. Diagnostica Altro dichiara sedute Logbook pubblicate/ultima.
-- Build b2.16-logbook-cestino-20261218, versionCode 214, apkUrl vuoto finché Release firmata verificata. Grafica/layout PC Sparki intatti.
+- Build b2.17-recupero-seduta-20261218, versionCode 214, apkUrl vuoto finché Release firmata verificata. Grafica/layout PC Sparki intatti.
 
 - v2.14 uscita Live: indietro/cambio sezione con serie o note apre popup Diva Bot (Resta / Salva bozza sul telefono ed esci / Esci senza salvare). Bozza locale per giorno+scheda+settimana, ripristinata rientrando in Live; non cloud, così non sembra seduta completata. Annulla svuota sessione e quaderno; salvataggio finale cancella bozza.
 
@@ -470,3 +470,16 @@ Nota Sparki v2.15: storico esercizio Live vero da `storicoEserciziTelefono` pubb
 - Ogni seduta Logbook mostra programma di origine (programId/alias/fase risolti sul PC); cestino con conferma Diva Bot, tombstone esclusione bdB + deletedAt copia B/telefono, Annulla ripristina; non torna da sync/import.
 - Card Oggi tappabile: anteprima esercizi serie×reps/kg/note, Diva Bot ironica.
 - Indietro/freccia Live chiede conferma sempre a workout iniziato, anche senza serie; resta/bozza/esci. Grafica PC Sparki intatta.
+
+## v2.17 recupero seduta / anti-perdita (proposta, non unita)
+
+Caso 18/12 scheda D: prova cancellata e seduta vera condividono id
+`giorno-scheda`; `merge:true` conservava `deletedAt`, il PC scartava la
+completa e una copia prova da altra identità ricompariva. Ora: nuovo
+salvataggio azzera `deletedAt`, archivia `versionePrecedente` nello stesso
+documento, PC/logbook riconoscono `completedAt > deletedAt` e deduplicano
+giorno+scheda tenendo la più completa. Bozza Live automatica a ogni
+scrittura/visibilità/resize, banner "Bozza ritrovata". Non cancellare
+documenti cloud per recuperare: usare `recuperaSedutaPiuCompleta`.
+Nota per Sparki: non reintrodurre merge senza azzerare deletedAt sulle
+sedute telefono, né dedupe per solo id nel Logbook.

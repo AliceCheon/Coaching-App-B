@@ -83,8 +83,15 @@ function numeroFinito(v) {
  * porta resta null, mai zero. Null se non ha né data né scheda: una riga senza
  * data e scheda non si può mettere in nessun giorno. */
 export function normalizzaSeduta(dato, id) {
-  if (!dato || typeof dato !== "object" || dato.deletedAt || dato.cancellataIl) return null;
-  if (["cancelled","canceled","annullata","deleted"].indexOf(testo(dato.status || dato.stato).toLowerCase()) >= 0) return null;
+  if (!dato || typeof dato !== "object") return null;
+  /* v2.17 recupero: prova cancellata (deletedAt) poi seduta vera risalvata
+   * sullo stesso giorno+scheda con merge: deletedAt restava e il PC scartava
+   * la seduta completa. Se completedAt è DOPO deletedAt, è viva. */
+  const cancellata = testo(dato.deletedAt || dato.cancellataIl);
+  const completata = testo(dato.completedAt);
+  const risalvataDopoCancellazione = !!(cancellata && completata && completata > cancellata);
+  if (cancellata && !risalvataDopoCancellazione) return null;
+  if (!risalvataDopoCancellazione && ["cancelled","canceled","annullata","deleted"].indexOf(testo(dato.status || dato.stato).toLowerCase()) >= 0) return null;
   const data = testo(dato.data) || (/(\d{4}-\d{2}-\d{2})/.exec(testo(id)) || [])[1] || "";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return null;
   const sessionCode = testo(dato.sessionCode).toUpperCase();
@@ -126,6 +133,9 @@ export function normalizzaSeduta(dato, id) {
     durataMinuti: numeroFinito(dato.durataMinuti),
     totalDurationSeconds: numeroFinito(dato.totalDurationSeconds),
     uid: testo(dato.uid) || null,
+    programmaNome: testo(dato.programmaNome || dato.programName || dato.programma) || null,
+    programmaId: testo(dato.programmaId || dato.programId) || null,
+    fase: testo(dato.fase || dato.phase) || null,
     serie: serie
   };
 }
@@ -144,7 +154,8 @@ export function voceLogbook(s) {
   return {
     id: "tel-" + s.data + "-" + s.sessionCode,
     d: dataItaliana(s.data),
-    pn: "",
+    pn: s.programmaNome || "",
+    programmaNome: s.programmaNome || null, programmaId: s.programmaId || null, fase: s.fase || null,
     sc: s.sessionCode,
     nm: "",
     w: s.week || "",
@@ -183,20 +194,27 @@ const chiaveOrdine = (voce) => {
 export function unisciConZonaB(seduteB, telefono) {
   const base = Array.isArray(seduteB) ? seduteB.slice() : [];
   const chiaviB = Object.create(null);
-  base.forEach((s) => {
+  const ricchezzaVoce=(v)=>{const ex=(v&&v.ex)||[];let serie=0,note=0;ex.forEach(e=>{if(e.nota)note++;serie+=(e.cs||[]).length;});return [ex.length,serie,note];};
+  base.forEach((s,i) => {
     const k = chiaveSeduta(s);
-    if (k) chiaviB[k] = true;
+    if (k) chiaviB[k] = i;
   });
   const pronte = vociLogbook(telefono);
   const aggiunte = [];
   let doppioni = 0;
   pronte.voci.forEach((v) => {
     const k = chiaveSeduta(v);
-    if (k && chiaviB[k]) {
+    if (k && chiaviB[k] != null) {
+      /* v2.17: se il telefono ha la versione più completa dello stesso
+       * giorno+scheda (prova in B, vera sul telefono), vince la completa. */
+      const iB = chiaviB[k]; const rT = ricchezzaVoce(v), rB = ricchezzaVoce(base[iB]);
+      let telefonoMigliore = false;
+      for (let i=0;i<rT.length;i++){ if(rT[i]!==rB[i]){ telefonoMigliore=rT[i]>rB[i]; break; } }
+      if (telefonoMigliore) base[iB] = v;
       doppioni += 1;
       return;
     }
-    if (k) chiaviB[k] = true;
+    if (k) chiaviB[k] = base.length + aggiunte.length;
     aggiunte.push(v);
   });
   const fuori = base.concat(aggiunte);
@@ -265,7 +283,9 @@ export async function leggiSeduteTelefono(opz) {
     if (n) sedute.push(n);
   });
   const dedupe = Object.create(null);
-  sedute.forEach((x)=>{const k=x.data+"-"+x.sessionCode; const old=dedupe[k]; if(!old||String(x.completedAt||"")>=String(old.completedAt||""))dedupe[k]=x;});
+  const ricchezza=(x)=>{let serie=0,note=0,vol=0;(x.exercises||[]).forEach(e=>{if(e.nota)note++;(e.sets||[]).forEach(st=>{serie++;if(st.kg>0&&st.reps>0)vol+=st.kg*st.reps;});});return [(x.exercises||[]).length,serie,note,Math.round(vol)];};
+  const migliore=(a,b)=>{const ra=ricchezza(a),rb=ricchezza(b);for(let i=0;i<ra.length;i++){if(ra[i]!==rb[i])return ra[i]>rb[i];}return String(a.completedAt||"")>=String(b.completedAt||"");};
+  sedute.forEach((x)=>{const k=x.data+"-"+x.sessionCode; const old=dedupe[k]; if(!old||migliore(x,old))dedupe[k]=x;});
   sedute.length=0; Object.keys(dedupe).forEach((k)=>sedute.push(dedupe[k]));
   sedute.sort((a, b) => String(b.data).localeCompare(String(a.data)));
   if (!sedute.length) {

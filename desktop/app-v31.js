@@ -16,20 +16,20 @@
  */
 
 import { inizializzaAppB, authDi, firestoreDi, persistenzaLocale } from "../comune/firebase-client.js";
-import { righePerSettimana, scegliScheda } from "../comune/prescrizione-giorno.js?v=b2.16-logbook-cestino-20261218";
+import { righePerSettimana, scegliScheda } from "../comune/prescrizione-giorno.js?v=b2.17-recupero-seduta-20261218";
 import { nomePulito } from "../comune/nome-pulito.js";
 import { testoNastro } from "../comune/nastro-b.js";
 import { conteggioCatalogoB } from "../comune/catalogo-esercizi-b.js";
 import { entraConGoogle, ascoltaStato, esci, utenteGoogleValido, motivoAccessoPc } from "../comune/accesso.js";
 import { promemoriaAccesso, ricordaAccesso, dimenticaAccesso, testoEntra, testoNota, testoSpiegazione } from "../comune/promemoria-accesso.js";
 import { programmaAttivo } from "../comune/lettura-dati.js";
-import { leggiZonaBCompleta } from "../comune/lettura-b.js?v=b2.16-logbook-cestino-20261218";
+import { leggiZonaBCompleta } from "../comune/lettura-b.js?v=b2.17-recupero-seduta-20261218";
 import { leggiZonaB, leggiFotografia, scriviVoceRegistro, senzaUndefined, leggiScheletriB, leggiScheletroB, salvaScheletroConVersione, eliminaScheletroB } from "../comune/scritture-b.js";
 import { creaEditorSchede } from "../comune/editor-schede-b.js";
 import { elencoVecchie, unisciSenzaDoppioni } from "../comune/progressioni-libreria-b.js";
 import { ultimaAnnullabile } from "../comune/modifiche-b.js";
-import { riepilogoProgramma, schedePerProgramma, profiloProgramma } from "../comune/programma.js?v=b2.16-logbook-cestino-20261218";
-import { schedePerPubblicazione } from "../comune/prescrizione-giorno.js?v=b2.16-logbook-cestino-20261218";
+import { riepilogoProgramma, schedePerProgramma, profiloProgramma } from "../comune/programma.js?v=b2.17-recupero-seduta-20261218";
+import { schedePerPubblicazione } from "../comune/prescrizione-giorno.js?v=b2.17-recupero-seduta-20261218";
 import { riepilogoSettimana } from "../comune/pianificazione-settimana.js";
 import { renderPianificazione } from "../comune/vista-pianificazione.js";
 import { elencoScheletri, salvaScheletroCostruito } from "../comune/scheletri.js";
@@ -76,9 +76,10 @@ import { pitturaCiambella } from "../comune/ciambella-volume.js";
  * pubblicazione Logbook/storico, dedupe giorno+scheda. */
 function unisciSedutePubblicazione(base) {
   const out=Array.isArray(base)?base.slice():[]; const viste=Object.create(null);
-  const chiave=(x)=>{const c=x&&x.dati?(x.dati.session||x.dati):x;const d=String((c&&(c.data||c.date||c.dateInput))||"");const iso=/^(\d{4})-(\d{2})-(\d{2})/.exec(d);const it=/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(d);const g=iso?iso[1]+"-"+iso[2]+"-"+iso[3]:(it?it[3]+"-"+String(it[2]).padStart(2,"0")+"-"+String(it[1]).padStart(2,"0"):"");return g+"|"+String((c&&(c.sessionCode||c.codice))||"").toUpperCase();};
-  out.forEach(x=>{viste[chiave(x)]=true;});
-  try{(seduteTelefonoLette()||[]).forEach(x=>{const k=chiave(x);if(!viste[k]){viste[k]=true;out.push(x);}});}catch(e){}
+  const chiave=(x)=>{const c=x&&x.dati?(x.dati.session||x.dati):x;const d=String((c&&(c.data||c.date||c.dateInput||c.d||c.giorno))||"");const iso=/^(\d{4})-(\d{2})-(\d{2})/.exec(d);const it=/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(d);const g=iso?iso[1]+"-"+iso[2]+"-"+iso[3]:(it?it[3]+"-"+String(it[2]).padStart(2,"0")+"-"+String(it[1]).padStart(2,"0"):"");const codice=String((c&&(c.sessionCode||c.codice||c.sc||c.scheda))||"").replace(/^scheda\s+/i,"").toUpperCase();return g&&codice?g+"|"+codice:"";};
+  const ricchezza=(x)=>{const c=x&&x.dati?(x.dati.session||x.dati):x;const ex=(c&&(c.exercises||c.esercizi||c.ex))||[];let serie=0,note=0;ex.forEach(e=>{if(e&&(e.nota||e.note))note++;serie+=((e&&(e.sets||e.serie||e.cs))||[]).length;});return [ex.length,serie,note];};
+  out.forEach((x,i)=>{const k=chiave(x);if(k&&viste[k]==null)viste[k]=i;});
+  try{(seduteTelefonoLette()||[]).forEach(x=>{const k=chiave(x);if(!k){out.push(x);return;}if(viste[k]==null){viste[k]=out.length;out.push(x);return;}const i=viste[k],rt=ricchezza(x),rb=ricchezza(out[i]);let migliore=false;for(let j=0;j<rt.length;j++){if(rt[j]!==rb[j]){migliore=rt[j]>rb[j];break;}}if(migliore)out[i]=x;});}catch(e){}
   return out;
 }
 

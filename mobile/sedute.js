@@ -202,6 +202,14 @@ export function documentoSeduta(o) {
     fonte: "telefono",
     source: "telefono",
     status: "completed",
+    /* v2.17 anti-perdita: un nuovo salvataggio dello stesso giorno+scheda
+     * deve resuscitare il documento anche se la prova precedente era stata
+     * cancellata (merge:true conservava deletedAt e il PC scartava tutto). */
+    deletedAt: null,
+    cancellataIl: null,
+    programmaNome: x.programmaNome || null,
+    programmaId: x.programmaId || null,
+    fase: x.fase || null,
     completedAt: new Date().toISOString(),
     ora: x.ora || null,
     exercises: lettura.exercises,
@@ -219,8 +227,30 @@ export async function salvaSeduta(o) {
   const id = idSeduta(riga.data, riga.sessionCode);
   const FV = x.sdk && x.sdk.firestore && x.sdk.firestore.FieldValue;
   const aggiornato = FV && typeof FV.serverTimestamp === "function" ? FV.serverTimestamp() : new Date();
+  const rif = x.db.collection(COLLEZIONE).doc(String(x.uid)).collection(SOTTO).doc(id);
+  /* Anti-perdita: prima di sovrascrivere lo stesso giorno+scheda, la versione
+   * precedente resta nel documento come versionePrecedente (recuperabile).
+   * Niente viene cancellato: al massimo si scambia quale versione è attiva. */
+  let versionePrecedente = null;
+  try {
+    const snap = await rif.get();
+    const prima = snap && snap.exists && snap.data ? snap.data() : null;
+    if (prima && Array.isArray(prima.exercises) && prima.exercises.length &&
+        JSON.stringify(prima.exercises) !== JSON.stringify(riga.exercises)) {
+      versionePrecedente = {
+        data: prima.data || riga.data, sessionCode: prima.sessionCode || riga.sessionCode,
+        week: prima.week || null, exercises: prima.exercises, serie: prima.serie || 0,
+        status: prima.status || null, deletedAt: prima.deletedAt || null,
+        completedAt: prima.completedAt || null, ora: prima.ora || null,
+        programmaNome: prima.programmaNome || null, feedback: prima.feedback || null,
+        notaSeduta: prima.notaSeduta || null, inizio: prima.inizio || null, fine: prima.fine || null,
+        durataMinuti: prima.durataMinuti || null, archiviataIl: new Date().toISOString()
+      };
+    }
+  } catch (e) { /* se la lettura fallisce si salva comunque: mai perdere la nuova */ }
   const scritto = Object.assign({}, riga, { aggiornato: aggiornato });
-  await x.db.collection(COLLEZIONE).doc(String(x.uid)).collection(SOTTO).doc(id).set(scritto, { merge: true });
+  if (versionePrecedente) scritto.versionePrecedente = versionePrecedente;
+  await rif.set(scritto, { merge: true });
   return { id: id, riga: scritto, percorso: percorsoSeduta(x.uid, riga.data, riga.sessionCode).join("/") };
 }
 
@@ -304,6 +334,54 @@ export async function ripristinaSedutaLogbook(o) {
     telefono = await smarcaDeletedAt(x.db.collection(COLLEZIONE).doc(String(x.uid)).collection(SOTTO).doc(idSeduta(giorno, codice)));
   }
   return { ok: true, id, copiaB, telefono };
+}
+
+/* v2.17 — recupero seduta: guarda il documento giorno+scheda e la sua
+ * versionePrecedente, sceglie la più completa e la rende attiva senza
+ * cancellare l'altra (scambio). Serve per il caso prova cancellata ->
+ * seduta vera salvata sullo stesso id con deletedAt rimasto addosso. */
+export function ricchezzaSeduta(d) {
+  const ex = d && Array.isArray(d.exercises) ? d.exercises : [];
+  let serie = 0, note = 0, volume = 0;
+  ex.forEach((e) => {
+    if (e && String(e.nota || "").trim()) note++;
+    (Array.isArray(e && e.sets) ? e.sets : []).forEach((x) => {
+      serie++;
+      const kg = Number(x && x.kg), rip = Number(x && x.reps);
+      if (kg > 0 && rip > 0) volume += kg * rip;
+    });
+  });
+  return { esercizi: ex.length, serie, note, volume: Math.round(volume) };
+}
+export async function recuperaSedutaPiuCompleta(o) {
+  const x = o || {};
+  if (!x.db || !x.uid) throw new Error("connessione al cloud non pronta");
+  const id = idSeduta(String(x.giorno || ""), String(x.scheda || ""));
+  const rif = x.db.collection(COLLEZIONE).doc(String(x.uid)).collection(SOTTO).doc(id);
+  const snap = await rif.get();
+  if (!snap || !snap.exists) return { ok: false, motivo: "nessuna seduta cloud per " + id, id };
+  const dati = (snap.data && snap.data()) || {};
+  const attuale = ricchezzaSeduta(dati);
+  const precedente = dati.versionePrecedente && typeof dati.versionePrecedente === "object" ? dati.versionePrecedente : null;
+  const ricPrec = precedente ? ricchezzaSeduta(precedente) : null;
+  const precMigliore = !!(ricPrec && (ricPrec.esercizi > attuale.esercizi ||
+    (ricPrec.esercizi === attuale.esercizi && ricPrec.serie > attuale.serie) ||
+    (ricPrec.esercizi === attuale.esercizi && ricPrec.serie === attuale.serie && ricPrec.note > attuale.note)));
+  if (precMigliore) {
+    const scambio = Object.assign({}, dati, precedente, {
+      status: "completed", deletedAt: null, cancellataIl: null,
+      versionePrecedente: Object.assign({}, dati, { versionePrecedente: null, archiviataIl: new Date().toISOString() }),
+      aggiornato: new Date().toISOString()
+    });
+    delete scambio.versionePrecedente.versionePrecedente;
+    await rif.set(scambio, { merge: true });
+    return { ok: true, id, fonte: "versionePrecedente", attuale, precedente: ricPrec };
+  }
+  if (dati.deletedAt || dati.cancellataIl || String(dati.status || "").toLowerCase() === "cancelled") {
+    await rif.set({ deletedAt: null, cancellataIl: null, status: "completed", aggiornato: new Date().toISOString() }, { merge: true });
+    return { ok: true, id, fonte: "attuale-riattivata", attuale, precedente: ricPrec };
+  }
+  return { ok: true, id, fonte: "attuale", attuale, precedente: ricPrec };
 }
 
 /* Passo 74 — il biglietto sulla porta: `seduteTelefono/{uid}` = { codice,
@@ -400,7 +478,10 @@ export function creaSalvataggio(o) {
         giorno: giorno,
         ora: ora,
         scheda: al.scheda,
-        settimana: al.settimana
+        settimana: al.settimana,
+        programmaNome: (dati().programma && dati().programma.nome) || null,
+        programmaId: (dati().programma && (dati().programma.id || dati().programma.programmaId)) || null,
+        fase: (dati().programma && dati().programma.fase) || null
       });
       /* Passo 74 — il biglietto: il PC cerca questo telefono dal suo codice.
        * Se non riesce, la seduta è salvata lo stesso: il biglietto serve solo
@@ -490,7 +571,7 @@ export function salva() {
 }
 
 if (typeof globalThis !== "undefined") {
-  globalThis.BD_SEDUTE = { monta, salva, salvaFeedback, cancellaLogbook, ripristinaLogbook, cancellaSedutaLogbook, ripristinaSedutaLogbook, idEsclusioneSeduta, leggi: () => corrente ? corrente.leggi() : null, svuotaQuaderno: () => corrente && corrente.svuotaQuaderno(), scriviBiglietto, firmaTelefono, leggiSeduta, nomeBlocco, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, stato: () => (corrente ? corrente.stato : null) };
+  globalThis.BD_SEDUTE = { monta, salva, salvaFeedback, cancellaLogbook, ripristinaLogbook, cancellaSedutaLogbook, ripristinaSedutaLogbook, recuperaSedutaPiuCompleta, ricchezzaSeduta, idEsclusioneSeduta, leggi: () => corrente ? corrente.leggi() : null, svuotaQuaderno: () => corrente && corrente.svuotaQuaderno(), scriviBiglietto, firmaTelefono, leggiSeduta, nomeBlocco, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, stato: () => (corrente ? corrente.stato : null) };
   /* il quaderno deve ascoltare da subito: le serie si scrivono nella Live,
    * il salvataggio arriva dopo, su un'altra schermata. */
   if (globalThis.document && globalThis.document.addEventListener && globalThis.BD_TELEFONO) {

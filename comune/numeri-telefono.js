@@ -12,8 +12,8 @@
  * Object.create(null) e array con indexOf.
  */
 
-import { statoCiclo } from "./ciclo.js?v=b2.16-logbook-cestino-20261218";
-import { nomeCanonico, normalizzaNome } from "./riconoscimento-esercizio.js?v=b2.16-logbook-cestino-20261218";
+import { statoCiclo } from "./ciclo.js?v=b2.17-recupero-seduta-20261218";
+import { nomeCanonico, normalizzaNome } from "./riconoscimento-esercizio.js?v=b2.17-recupero-seduta-20261218";
 
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
 const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
@@ -228,9 +228,13 @@ export function logbookTelefonoDa(elenco, limite, adesso, programmi) {
   const righe = [];
   (Array.isArray(elenco) ? elenco : []).forEach((s) => {
     const c = corpoSeduta(s);
-    if (!c || c.deletedAt || c.cancellataIl) return;
+    if (!c) return;
+    const cancellata = pulito(c.deletedAt || c.cancellataIl);
+    const completata = pulito(c.completedAt || c.completataIl);
+    const risalvata = !!(cancellata && completata && completata > cancellata);
+    if (cancellata && !risalvata) return;
     const stato = pulito(c.status || c.stato).toLowerCase();
-    if (["draft","bozza","planned","programmata","cancelled","canceled","annullata"].indexOf(stato) >= 0) return;
+    if (!risalvata && ["draft","bozza","planned","programmata","cancelled","canceled","annullata"].indexOf(stato) >= 0) return;
     if (!sedutaCompletata(s) && stato) return;
     const quando = quandoSeduta(s);
     if (!quando) return;
@@ -240,9 +244,9 @@ export function logbookTelefonoDa(elenco, limite, adesso, programmi) {
     const settimana = settimanaSeduta(s);
     const esercizi = eserciziSeduta(c).length;
     const id = pulito((s && s.id) || c.id);
-    const chiave = id || [giorno,codice,settimana || "",esercizi].join("|");
-    if (viste[chiave]) return;
-    viste[chiave] = true;
+    /* v2.17: stessa data+scheda da fonti diverse (importata/telefono/prova)
+     * è UNA riga: resta la più completa, non la prima incontrata. */
+    const chiave = [giorno,codice].join("|");
     const fonteGrezza = pulito(c.source || c.fonte).toLowerCase();
     righe.push({
       id: id || chiave,
@@ -257,8 +261,22 @@ export function logbookTelefonoDa(elenco, limite, adesso, programmi) {
       completataIl: istante(c.completedAt || c.completataIl || c.finishedAt) ? istante(c.completedAt || c.completataIl || c.finishedAt).toISOString() : null
     });
   });
-  righe.sort((a,b) => String(b.giorno).localeCompare(String(a.giorno)) || String(b.completataIl || "").localeCompare(String(a.completataIl || "")) || String(b.id).localeCompare(String(a.id)));
-  return { sedute: righe.slice(0,max), totale: righe.length, pubblicate: Math.min(righe.length,max), troncato: righe.length > max, ultima: righe.length ? righe[0].giorno : null };
+  const perChiave = Object.create(null);
+  righe.forEach((r) => {
+    /* Due importate distinte stesso giorno+scheda restano due sedute vere. */
+    const k = r.fonte === "importata" && r.id ? "id|" + r.id : r.giorno + "|" + r.codice + "|" + (r.settimana || "");
+    const old = perChiave[k];
+    const punteggio = (x) => [x.esercizi || 0, x.volume || 0, x.durataMinuti || 0];
+    if (!old) { perChiave[k] = r; return; }
+    const pr = punteggio(r), po = punteggio(old);
+    let migliore = false;
+    for (let i=0;i<pr.length;i++){ if(pr[i]!==po[i]){ migliore=pr[i]>po[i]; break; } }
+    if (!migliore && pr.join()===po.join() && String(r.completataIl||"") > String(old.completataIl||"")) migliore = true;
+    if (migliore) perChiave[k] = r;
+  });
+  const uniche = Object.keys(perChiave).map((k) => perChiave[k]);
+  uniche.sort((a,b) => String(b.giorno).localeCompare(String(a.giorno)) || String(b.completataIl || "").localeCompare(String(a.completataIl || "")) || String(b.id).localeCompare(String(a.id)));
+  return { sedute: uniche.slice(0,max), totale: uniche.length, pubblicate: Math.min(uniche.length,max), troncato: uniche.length > max, ultima: uniche.length ? uniche[0].giorno : null };
 }
 
 
