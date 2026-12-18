@@ -57,27 +57,27 @@ test("269.1 verifica canonica: ordine chiavi Firestore non è mismatch", () => {
 
 test("269.2 Google scritto anche se vecchio codice non verifica", async () => {
   const db = fakeDb({ mismatchCodice: true });
-  const esito = await pubblicaSettimana({ sdk: fakeSdk(db), db, codice: CODICE, uid: GOOGLE, dati, build: "b2.16-logbook-cestino-20261218", adesso: new Date("2026-12-18T13:01:00Z") });
+  const esito = await pubblicaSettimana({ sdk: fakeSdk(db), db, codice: CODICE, uid: GOOGLE, dati, build: "b2.17-recupero-seduta-20261218", adesso: new Date("2026-12-18T13:01:00Z") });
   assert.equal(esito.ok, true);
   assert.deepEqual(db.writes, [GOOGLE, CODICE]);
   assert.deepEqual(esito.esitiDestinazioni.map(x=>[x.tipo,x.ok]), [["google",true],["codice",false]]);
   assert.deepEqual(esito.diagnostica.settimaneFatte, { A:[1], B:[1], C:[1] });
-  assert.equal(db.docs.get(GOOGLE).diagnostica.buildPc, "b2.16-logbook-cestino-20261218");
+  assert.equal(db.docs.get(GOOGLE).diagnostica.buildPc, "b2.17-recupero-seduta-20261218");
 });
 
 test("269.3 autopubblicazione passa sdk/finestra/build alla scrittura", async () => {
   let viste = [];
   const sdk = { apps: [] };
   const pubb = creaPubblicatore({
-    sdk, finestra: { firebase: sdk, BD_B: { build: "b2.16-logbook-cestino-20261218" } },
+    sdk, finestra: { firebase: sdk, BD_B: { build: "b2.17-recupero-seduta-20261218" } },
     codice: () => CODICE, dati: () => dati, sessione: () => ({ stato: "utente", uid: GOOGLE }),
     controlloPeriodico: 0, memoria: null,
-    pubblica: async (o) => { viste.push(o); return o.soloNumeri ? { ok:true, numeri:{}, contenuto:{scheda:"D"} } : { ok:true, esitiDestinazioni:[{tipo:"google",ok:true}], diagnostica:{buildPc:"b2.16-logbook-cestino-20261218", settimaneFatte:{A:[1],B:[1],C:[1]}} }; }
+    pubblica: async (o) => { viste.push(o); return o.soloNumeri ? { ok:true, numeri:{}, contenuto:{scheda:"D"} } : { ok:true, esitiDestinazioni:[{tipo:"google",ok:true}], diagnostica:{buildPc:"b2.17-recupero-seduta-20261218", settimaneFatte:{A:[1],B:[1],C:[1]}} }; }
   });
   const stato = await pubb.lavora("test");
   assert.equal(stato.esito, "ok");
   assert.equal(viste.length, 2);
-  assert.ok(viste.every(o => o.sdk === sdk && o.build === "b2.16-logbook-cestino-20261218"));
+  assert.ok(viste.every(o => o.sdk === sdk && o.build === "b2.17-recupero-seduta-20261218"));
   assert.match(stato.dettagli, /verificato: google/);
   assert.match(stato.dettagli, /A S1 · B S1 · C S1/);
   pubb.spegni();
@@ -112,9 +112,9 @@ test("269.7 diagnostica visibile e build v214 senza apkUrl inventato", () => {
   assert.match(leggi("mobile/telefono.js"), /data-diagnostica-sync/);
   assert.match(leggi("mobile/telefono.js"), /Build telefono/);
   assert.match(leggi("desktop/diagnostica-schede.js"), /Destinazioni verificate/);
-  assert.match(leggi("app-config-b.js"), /b2\.16-logbook-cestino-20261218/);
+  assert.match(leggi("app-config-b.js"), /b2\.17-recupero-seduta-20261218/);
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.versionCode, 216);
+  assert.equal(v.versionCode, 217);
   assert.equal(v.apkUrl, "");
   assert.match(leggi("mobile/sync.js"), /primoStatoAuth/);
   assert.match(leggi("desktop/prescrivi-telefono.js"), /pubblica: \(opzioni\) => pubblicaSettimana/);

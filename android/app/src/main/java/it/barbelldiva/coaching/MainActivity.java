@@ -52,7 +52,7 @@ public class MainActivity extends BridgeActivity {
             int versione = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
             SharedPreferences prefs = getSharedPreferences("avvio", MODE_PRIVATE);
             if (prefs.getInt("versionCodeVista", 0) != versione) {
-                prefs.edit().putInt("versionCodeVista", versione).apply();
+                prefs.edit().putInt("versionCodeVista", versione).commit();
                 if (getBridge() != null) {
                     WebView webView = getBridge().getWebView();
                     if (webView != null) {
