@@ -451,6 +451,14 @@ da pubblicazione/impronta: senza, il popup torna muto.
 - Telefono: attende primo stato auth prima di anonimo, identità cambiata aggiorna collegamento/listener; lettura sceglie pubblicazione più nuova/completa tra lungo/corto.
 - Diagnostica visibile PC e telefono Altro: build PC/telefono, scheda/settimana, progresso A/B/C, motivo, destinazione letta/verificata per tipo. Nessun uid/codice mostrato.
 - Stati coerenti: «Dati pronti» non implica cloud; successo autopubblicazione sostituisce vecchio errore manuale.
-- Build b2.13-sync-stato-20261218, versionCode 212, versionName 2.12, apkUrl vuoto finché Release firmata verificata. Grafica/layout PC Sparki intatti; non toccare iniettori sdk/destinazioni/verifica canonica.
+- Build b2.12-sync-cloud-20261218, versionCode 212, versionName 2.12, apkUrl vuoto finché Release firmata verificata. Grafica/layout PC Sparki intatti; non toccare iniettori sdk/destinazioni/verifica canonica.
 
 - v2.13: pubblicazione PC sovrascrive documento completo (niente merge che conserva settimaneFatte storiche annidate); canonico tipi misti/lowercase; telefono normalizza A-D e spegne avviso se progresso coerente. Non reintrodurre merge:true su prescrizioniTelefono.
+
+## v2.14 Logbook telefono completo (nota per Sparki)
+- Causa: Logbook telefono restava mockup 31/29/27 ottobre: `applicaNumeri` non sostituiva `DATI.sedute`; PC pubblicava solo `seduteRecenti` max 20 e telefono le ignorava.
+- PC pubblica `numeri.logbookTelefono`: tutte sedute completate/importate in riassunto (data ISO, scheda, settimana, esercizi, durata, volume, fonte), deduplicate, ordinate più recente prima, cap dichiarato 240 con totale/troncato/ultima. Dati reali backup 18/12: 119/119, ultima 17/12 C S1, payload ~19 KB.
+- Telefono sostituisce sempre mockup quando legge pubblicazione, mostra tutte con scroll e conteggio; fallback `seduteRecenti` per pubblicazioni vecchie. Niente cestino finto su importate: correzioni dal PC. Diagnostica Altro dichiara sedute Logbook pubblicate/ultima.
+- Build b2.14-logbook-20261218, versionCode 214, apkUrl vuoto finché Release firmata verificata. Grafica/layout PC Sparki intatti.
+
+- v2.14 uscita Live: indietro/cambio sezione con serie o note apre popup Diva Bot (Resta / Salva bozza sul telefono ed esci / Esci senza salvare). Bozza locale per giorno+scheda+settimana, ripristinata rientrando in Live; non cloud, così non sembra seduta completata. Annulla svuota sessione e quaderno; salvataggio finale cancella bozza.
