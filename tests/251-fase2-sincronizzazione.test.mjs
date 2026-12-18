@@ -49,7 +49,7 @@ test("251.1 scheda cambiata con numeri uguali: la pubblicazione automatica scriv
   const esito = await pubb.lavora("bd-settimana");
   assert.deepEqual(scritture, ["A", "B"], "scheda cambiata: deve riscrivere anche con numeri uguali");
   assert.equal(esito.esito, "ok");
-  assert.match(rigaStato(esito), /^aggiornato oggi alle \d\d:\d\d$/);
+  assert.match(rigaStato(esito), /^✓ Sincronizzato col telefono · oggi alle \d\d:\d\d$/);
 });
 
 test("251.2 senza scheda attiva i campi vecchi si azzerano nel documento pubblicato", async () => {

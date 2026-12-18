@@ -88,7 +88,10 @@ function memoria(win) {
 
 export function chiudiPopup(doc) {
   const nodo = doc && doc.querySelector ? doc.querySelector("[data-messaggio-atleta]") : null;
-  if (nodo && nodo.parentNode) nodo.parentNode.removeChild(nodo);
+  if (!nodo) return false;
+  if (typeof nodo.__bdSegnaVista === "function") nodo.__bdSegnaVista();
+  if (nodo.parentNode) nodo.parentNode.removeChild(nodo);
+  return true;
 }
 
 /* Prova a mostrare il popup se siamo in Workout e c'è un messaggio nuovo.
@@ -97,10 +100,11 @@ export function provaPopup(opz) {
   const o = opz || {};
   const win = o.finestra || (typeof window !== "undefined" ? window : null);
   const doc = o.documento || (win && win.document) || (typeof document !== "undefined" ? document : null);
+  if (!o.daAvvia) return false;
   if (!win || !doc || !doc.body) return false;
   const T = win.BD_TELEFONO;
   if (!T || !T.DATI) return false;
-  if (typeof T.vista === "function" && T.vista() !== "workout") return false;
+  if (typeof T.vista === "function" && ["casa", "workout"].indexOf(T.vista()) < 0) return false;
   if (doc.querySelector("[data-messaggio-atleta]")) return false;
 
   const dati = T.DATI;
@@ -131,6 +135,7 @@ export function provaPopup(opz) {
   velo.setAttribute("role", "dialog");
   velo.setAttribute("aria-modal", "true");
   velo.setAttribute("aria-label", "Messaggio per te dalla coach");
+  velo.__bdSegnaVista = segnaVista;
 
   const carta = doc.createElement("div");
   carta.className = "modal messaggio-atleta";
@@ -194,6 +199,5 @@ export function provaPopup(opz) {
 
 if (typeof window !== "undefined") {
   window.BD_MESSAGGIO_ATLETA = { provaPopup, chiudiPopup, chiaveVista, fraseDiva, deveMostrare };
-  /* Se l'app si apre già su Workout e il messaggio è già arrivato. */
-  setTimeout(() => { try { provaPopup({}); } catch (e) { /* Workout vive lo stesso */ } }, 600);
+  /* Nessun popup all'apertura: lo chiede solo il tasto Avvia workout. */
 }

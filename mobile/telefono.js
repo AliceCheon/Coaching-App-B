@@ -254,7 +254,7 @@ ${rigaAggiornato()}
 <div class="card soft"><div class="ch"><h3>Il tuo allenamento</h3><span class="pill ok">Programma pronto</span></div>
  <div class="ch"><span class="sub">Mesociclo</span><span class="pill">Sett. ${al.settimana} / ${al.settimane}</span></div>
  <div class="dots">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<div><i class="${n == al.settimana ? "now" : ""}">${n}</i>${n == al.settimana ? "SEI QUI" : "S" + n}</div>`).join("")}<div><i style="border-color:#ffb8dc">🏆</i>Picco</div></div>
- <button class="btn" data-vai="live">▶ Inizia l'allenamento</button></div>
+ <button class="btn" data-vai="live" data-avvia-workout="1">▶ Inizia l'allenamento</button></div>
 ${cartaCiclo()}
 <div class="metrics"><div class="metric"><label>Peso attuale</label><b style="color:var(--lav)">${p.attuale == null ? "—" : p.attuale + " kg"}</b></div><div class="metric"><label>🏋 Allenamenti</label><b>0<em> / 4</em></b></div><div class="metric"><label>Kcal target</label><b>${m ? m.kcal : "—"}</b></div><div class="metric"><label>Settimana</label><b>${al.settimana} / ${al.settimane}</b></div></div>
 ${cartaTrend()}
@@ -401,7 +401,7 @@ function caricaSchede() {
           if (typeof esito.messaggioAtleta === "string") DATI.messaggioAtleta = esito.messaggioAtleta;
           if (esito.pubblicatoIl) DATI.pubblicatoIl = esito.pubblicatoIl;
           S.imposta(esito);
-          if (vista === "workout") { vai("workout", false); provaMessaggioAtleta(); }
+          if (vista === "workout") vai("workout", false);
         })
         .catch((e) => {
           schedeInCorso = false;
@@ -426,7 +426,7 @@ ${strip("idle", `Scheda ${al.scheda}, settimana ${al.settimana}: ti seguo io! �
 <div class="sub" data-scheda-avviso>${avvisoScelta()}</div>
 
 <div class="weeks" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<div class="${n == al.settimana ? "on" : ""}">S${n}</div>`).join("")}</div>
-<div class="card"><div class="ch"><b style="font-size:15px">Oggi · Scheda ${al.scheda}</b>${DATI.programma && DATI.programma.nome ? `<span class="pill">${DATI.programma.nome}</span>` : ""}<span class="pill ok">${al.completati} / ${al.esercizi} esercizi</span></div><div class="prog"><i style="width:0"></i></div><div class="sub">Inizia: completa il primo esercizio</div><button class="btn" data-vai="live">▶ Avvia in Live · esercizio 1 / ${al.esercizi}</button></div>
+<div class="card"><div class="ch"><b style="font-size:15px">Oggi · Scheda ${al.scheda}</b>${DATI.programma && DATI.programma.nome ? `<span class="pill">${DATI.programma.nome}</span>` : ""}<span class="pill ok">${al.completati} / ${al.esercizi} esercizi</span></div><div class="prog"><i style="width:0"></i></div><div class="sub">Inizia: completa il primo esercizio</div><button class="btn" data-vai="live" data-avvia-workout="1">▶ Avvia workout · esercizio 1 / ${al.esercizi}</button></div>
 <div class="card"><div class="tg"><div><b style="font-size:13px">🌟 Tieni lo schermo acceso</b><div class="sub">Durante l'allenamento, mentre l'app è aperta</div></div><div class="sw" data-interruttore></div></div></div>`;
 }
 
@@ -974,6 +974,11 @@ function applicaNumeri(n) {
     ? "griglia non aggiornata: ripubblica dal PC"
     : "nessuna seduta di questo programma registrata ancora";
   const celleFatte = pubblicate ? Object.values(sf).flat().filter((w) => Number(w) <= DATI.allenamento.settimana).length : 0;
+  const consigliataD = String(DATI.allenamento.scheda || "").toUpperCase() === "D" && DATI.allenamento.settimana === 1;
+  if (consigliataD && pubblicate && celleFatte === 0) {
+    DATI.grigliaAvviso = true;
+    DATI.grigliaAvvisoTesto = "progresso non sincronizzato: A/B/C fatte nel logbook, attendo i colori reali dal PC";
+  }
   const grigliaImplausibile = celleFatte > DATI.allenamento.settimana * 4;
   if (grigliaImplausibile) { DATI.grigliaAvviso = true; DATI.grigliaAvvisoTesto = "progresso non sincronizzato: attendo pubblicazione PC aggiornata"; }
   DATI.progresso.forEach((r) => {
@@ -1166,11 +1171,12 @@ function barra(on) {
 /* v2.05 — il popup col messaggio della coach: il modulo arriva con
  * sync.js, quindi si prova e basta; se non c'è ancora, riproverà lui
  * all'arrivo o alla prossima entrata in Workout. */
-function provaMessaggioAtleta() {
+function provaMessaggioAtletaDaAvvia() {
   const M = window.BD_MESSAGGIO_ATLETA;
   if (M && typeof M.provaPopup === "function") {
-    try { M.provaPopup({}); } catch (e) { /* Workout vive lo stesso */ }
+    try { return M.provaPopup({ daAvvia: true }) === true; } catch (e) { return false; }
   }
+  return false;
 }
 
 function vai(id, conStoria = true) {
@@ -1187,8 +1193,7 @@ function vai(id, conStoria = true) {
   agganciaSync();
   agganciaSchede();
   if (vista === "corpo" || vista === "circonferenze" || vista === "pliche") attendiStorico();
-  if (vista === "workout") { caricaSchede(); caricaNumeri();
- provaMessaggioAtleta(); }
+  if (vista === "workout") { caricaSchede(); caricaNumeri(); }
   if (vista === "notifiche") {
     let giriN = 0;
     const attendiN = setInterval(() => {
@@ -1686,7 +1691,11 @@ function tocco(e) {
   if (nav) { vai(PAGINA[nav.dataset.nav]); return; }
 
   const dest = t.closest("[data-vai]");
-  if (dest) { vai(dest.dataset.vai); return; }
+  if (dest) {
+    if (dest.dataset.vai === "live" && dest.hasAttribute("data-avvia-workout") && provaMessaggioAtletaDaAvvia()) return;
+    vai(dest.dataset.vai);
+    return;
+  }
 
   const scarica = t.closest("[data-esercizio]");
   if (scarica) {
@@ -1798,10 +1807,17 @@ window.addEventListener("popstate", daHash);
  * app riaperta su #live dopo un riavvio — l'app deve comunque tornare a casa
  * invece di chiudersi. Il guscio Android chiama questa funzione. */
 window.BD_INDIETRO = function () {
-  if (vista && vista !== "casa") {
-    vai("casa");
+  const M = window.BD_MESSAGGIO_ATLETA;
+  if (document.querySelector("[data-messaggio-atleta]")) {
+    if (M && typeof M.chiudiPopup === "function") M.chiudiPopup(document);
+    else document.querySelector("[data-messaggio-atleta]").remove();
     return true;
   }
+  if (vista === "feedback" || vista === "fine") { vai("workout"); return true; }
+  if (["live", "recupero", "salva", "logbook"].indexOf(vista) >= 0) { vai("workout"); return true; }
+  if (["circonferenze", "pliche"].indexOf(vista) >= 0) { vai("corpo"); return true; }
+  if (["mieidati", "limitazioni", "questionario", "anamnesi", "backup", "aspetto", "notifiche"].indexOf(vista) >= 0) { vai("altro"); return true; }
+  if (vista && vista !== "casa") { vai("casa"); return true; }
   return false;
 };
 daHash();

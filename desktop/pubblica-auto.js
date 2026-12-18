@@ -28,7 +28,8 @@
 
 export const OGNI_SCRITTURA = 2500;
 export const RIPROVA_DOPO = 15000;
-export const CHIAVE_STATO = "bd-b.v1.autopubblicazione.b2.09";
+export const CHIAVE_STATO = "bd-b.v1.autopubblicazione.b2.10";
+export const CONTROLLO_PERIODICO = 30000;
 
 /* Gli eventi della pagina che contano come «è cambiato qualcosa». */
 export const EVENTI = ["bd-settimana", "bd-sedute", "bd-checkin", "bd-pesata", "bd-programma", "bd-messaggio-atleta", "bd-numeri-pc"];
@@ -108,7 +109,9 @@ export function creaPubblicatore(opz) {
   const codice = o.codice || (() => "");
   const sessione = o.sessione || (() => ({ stato: "utente", uid: o.uid || "" }));
   const adesso = o.adesso || (() => Date.now());
-  const pianifica = o.pianifica || ((fn, ms) => setTimeout(fn, ms));
+  const pianificaGrezza = o.pianifica || ((fn, ms) => setTimeout(fn, ms));
+  const pianifica = (fn, ms) => { const h = pianificaGrezza(fn, ms); if (h && typeof h.unref === "function") h.unref(); return h; };
+  const controlloPeriodico = o.controlloPeriodico === 0 ? 0 : (Number(o.controlloPeriodico) > 0 ? Number(o.controlloPeriodico) : CONTROLLO_PERIODICO);
   const annulla = o.annulla || ((h) => clearTimeout(h));
   const avvisa = o.avvisa || (() => {});
 
@@ -121,6 +124,8 @@ export function creaPubblicatore(opz) {
   let ultimoStato = { esito: "attesa", motivo: "aspetto la scheda del programma" };
   let tentativiFalliti = 0;
   let richiestaInAttesa = null;
+  let controllo = null;
+  let spento = false;
   const memoria = o.memoria || null;
   try {
     const salvato = memoria && JSON.parse(memoria.getItem(CHIAVE_STATO) || "null");
@@ -137,7 +142,7 @@ export function creaPubblicatore(opz) {
   /* Dopo un tentativo fallito: un altro giro fra cinque minuti, uno solo per
    * volta, e smette appena una scrittura riesce. */
   function programmaRiprova() {
-    if (attesaRiprova != null) return;
+    if (spento || attesaRiprova != null) return;
     attesaRiprova = pianifica(() => {
       attesaRiprova = null;
       lavora("riprova");
@@ -145,27 +150,32 @@ export function creaPubblicatore(opz) {
   }
 
   async function lavora(motivo) {
+    if (spento) return { ok: false, motivo: "spento" };
     if (inCorso) { richiestaInAttesa = motivo || "modifica"; return { ok: false, motivo: "in corso" }; }
-    const c = String(codice() || "").trim();
-    const d = dati();
-    const p = pronto(d, c);
-    if (!p || !p.ok) {
-      return stato({ esito: "attesa", motivo: (p && p.motivo) || "manca il codice del telefono" });
-    }
-    const s = sessione() || {};
-    if (s.stato !== "utente" || !s.uid) {
-      return stato({ esito: "attesa", motivo: "aspetto l'account del PC" });
-    }
     inCorso = true;
-    ultimoTentativo = adesso();
-    stato({ esito: "sincronizzazione", motivo: motivo });
     try {
+      const c = String(codice() || "").trim();
+      const d = dati();
+      const s = sessione() || {};
+      if (s.stato !== "utente" || !s.uid) {
+        const uscita = stato({ esito: "attesa", motivo: "aspetto l'account del PC" });
+        programmaRiprova();
+        return uscita;
+      }
+      const p = pronto(d, c, s.uid);
+      if (!p || !p.ok) {
+        const uscita = stato({ esito: "attesa", motivo: (p && p.motivo) || "aspetto i dati del programma" });
+        programmaRiprova();
+        return uscita;
+      }
+      ultimoTentativo = adesso();
+      stato({ esito: "sincronizzazione", motivo: motivo });
       /* 1. i numeri, senza scrivere */
       const prova = await pubblica({ codice: c, dati: d, uid: s.uid, soloNumeri: true });
       if (!prova || !prova.ok) throw new Error((prova && prova.motivo) || "numeri non calcolati");
       /* Fase 2 — l'impronta copre tutto il contenuto pubblicato
        * (scheda, settimana, esercizi, schede e numeri), non solo i numeri. */
-      const impronta = improntaNumeri(prova.contenuto || prova.numeri);
+      const impronta = improntaNumeri({ contenuto: prova.contenuto || prova.numeri, destinazioni: [c, s.uid].filter(Boolean).sort() });
       if (impronta && impronta === ultimaImpronta) {
         /* Stessi numeri di prima: niente scrittura, la card dice quando è
          * stata l'ultima volta. */
@@ -196,6 +206,8 @@ export function creaPubblicatore(opz) {
   /* Una richiesta di pubblicazione, con il freno dei 60 secondi: se siamo
    * dentro la finestra, si mette in coda una sola volta invece di scrivere. */
   function chiedi(motivo) {
+    if (spento) return undefined;
+    if (attesaRiprova != null) { annulla(attesaRiprova); attesaRiprova = null; }
     if (inCorso) { richiestaInAttesa = motivo || "modifica"; return undefined; }
     if (ultimoTentativo == null) return lavora(motivo);
     if (coda != null) annulla(coda);
@@ -206,8 +218,8 @@ export function creaPubblicatore(opz) {
 
   /* Il tasto «Ripubblica ora» scrive lui: qui si prende buona la sua
    * impronta, così l'evento successivo non riscrive gli stessi numeri. */
-  function segnata(numeri) {
-    const i = improntaNumeri(numeri);
+  function segnata(numeri, destinazioni) {
+    const i = improntaNumeri(destinazioni && destinazioni.length ? { contenuto: numeri, destinazioni: destinazioni.filter(Boolean).sort() } : numeri);
     if (i) ultimaImpronta = i;
     ultimaVolta = adesso();
     tentativiFalliti = 0;
@@ -216,8 +228,14 @@ export function creaPubblicatore(opz) {
   }
 
   function spegni() {
+    spento = true;
     if (coda != null) { annulla(coda); coda = null; }
     if (attesaRiprova != null) { annulla(attesaRiprova); attesaRiprova = null; }
+    if (controllo != null) { annulla(controllo); controllo = null; }
+  }
+  if (controlloPeriodico > 0) {
+    const giro = () => { if (spento) return; chiedi("controllo periodico"); controllo = pianifica(giro, controlloPeriodico); };
+    controllo = pianifica(giro, controlloPeriodico);
   }
 
   return { chiedi: chiedi, lavora: lavora, segnata: segnata, spegni: spegni, stato: () => ultimoStato };
@@ -254,6 +272,7 @@ export function monta(opz) {
     adesso: o.adesso,
     pianifica: o.pianifica,
     annulla: o.annulla,
+    controlloPeriodico: o.controlloPeriodico,
     avvisa: dipingi,
     memoria: o.memoria || (() => { try { return win.localStorage; } catch (e) { return null; } })()
   });
@@ -286,6 +305,9 @@ export function monta(opz) {
         }
       });
       ascoltando = true;
+      if (auth.currentUser && auth.currentUser.isAnonymous !== true && auth.currentUser.uid) {
+        uid = String(auth.currentUser.uid); stato = "utente"; pubb.chiedi("avvio");
+      }
       return true;
     } catch (e) { return false; /* senza ascolto resta la sola riga di stato */ }
   };
@@ -299,6 +321,9 @@ export function monta(opz) {
   EVENTI.forEach((nome) => {
     try { win.addEventListener(nome, () => pubb.chiedi(nome)); } catch (e) { /* niente */ }
   });
+  try { win.addEventListener("focus", () => pubb.chiedi("focus")); } catch (e) {}
+  try { win.addEventListener("online", () => pubb.chiedi("online")); } catch (e) {}
+  try { doc.addEventListener("visibilitychange", () => { if (!doc.hidden) pubb.chiedi("visibile"); }); } catch (e) {}
 
   return pubb;
 }

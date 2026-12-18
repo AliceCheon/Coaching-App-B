@@ -15,14 +15,14 @@
  * numeri da comune/numeri-telefono.js (null + motivo quando il dato manca).
  */
 
-import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.09-pubblicazione-20261218";
-import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.09-pubblicazione-20261218";
-import { storicoCheckin, validaCodiceTelefono } from "../comune/checkin-telefono.js?v=b2.09-pubblicazione-20261218";
-import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.09-pubblicazione-20261218";
-import { monta as montaAuto } from "./pubblica-auto.js?v=b2.09-pubblicazione-20261218";
+import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.10-autopubblicazione-20261218";
+import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.10-autopubblicazione-20261218";
+import { storicoCheckin, validaCodiceTelefono } from "../comune/checkin-telefono.js?v=b2.10-autopubblicazione-20261218";
+import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.10-autopubblicazione-20261218";
+import { monta as montaAuto } from "./pubblica-auto.js?v=b2.10-autopubblicazione-20261218";
 /* Passo 79 — la diagnostica delle schede: legge i dati già in pagina e ricorda
  * (solo in memoria) ora e campi dell'ultima pubblicazione. Non scrive niente. */
-import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.09-pubblicazione-20261218";
+import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.10-autopubblicazione-20261218";
 
 const NOME_APP = "B";
 const TASTO_PRONTO = "Pubblica sul telefono";
@@ -199,7 +199,23 @@ export async function pubblicaSettimana(opz) {
         window.dispatchEvent(new CustomEvent("bd-numeri"));
       }
     } catch (_) { /* niente: la pubblicazione non dipende dalla Diva */ }
-    for (const dest of destinazioniGoogle) await conTimeout(db.collection(COLLEZIONE).doc(dest).set(doc, { merge: true }), o.timeoutMs, "scrittura sul cloud troppo lenta");
+    const destinazioniScrittura = destinazioniGoogle.length ? destinazioniGoogle : [destinazione].filter(Boolean);
+    if (!destinazioniScrittura.length) throw new Error("nessuna destinazione telefono/Google");
+    for (const dest of destinazioniScrittura) {
+      const rif = db.collection(COLLEZIONE).doc(dest);
+      await conTimeout(rif.set(doc, { merge: true }), o.timeoutMs, "scrittura sul cloud troppo lenta");
+      if (rif && typeof rif.get === "function") {
+        let snap;
+        try { snap = await conTimeout(rif.get({ source: "server" }), o.timeoutMs, "verifica cloud troppo lenta"); }
+        catch (e) { snap = await conTimeout(rif.get(), o.timeoutMs, "verifica cloud troppo lenta"); }
+        const cloud = snap && typeof snap.data === "function" ? snap.data() : null;
+        const fatteCloud = cloud && cloud.numeri && cloud.numeri.allenamento ? cloud.numeri.allenamento.settimaneFatte : null;
+        const fatteDoc = doc.numeri && doc.numeri.allenamento ? doc.numeri.allenamento.settimaneFatte : null;
+        if (!cloud || (cloud.scheda || null) !== (doc.scheda || null) || JSON.stringify(fatteCloud || {}) !== JSON.stringify(fatteDoc || {})) {
+          throw new Error("verifica cloud non allineata: riprovo da solo");
+        }
+      }
+    }
     /* Migrazione riuscita: il PC ricorda il codice lungo, così le prossime
      * pubblicazioni vanno dirette lì senza risolvere di nuovo. */
     if (migrazione && migrazione.daVecchioCodice) {
@@ -359,7 +375,7 @@ export function monta(opz) {
         (esito.migrazione && esito.migrazione.daVecchioCodice
           ? " Migrazione fatta: ora il PC usa il codice lungo. Verifica sul telefono, poi il vecchio documento si può cancellare dalla console."
           : (esito.migrazione && esito.migrazione.avviso ? " Nota: " + esito.migrazione.avviso + "." : "")), "ok");
-      if (auto && typeof auto.segnata === "function") auto.segnata(esito.contenuto || esito.numeri);
+      if (auto && typeof auto.segnata === "function") auto.segnata(esito.contenuto || esito.numeri, [codice(), o.uid || (o.sdk || win.firebase)?.app?.("B")?.auth?.().currentUser?.uid].filter(Boolean));
       pubblicato = true;
       tasto.textContent = "Ripubblica ora";
     } else {
@@ -383,7 +399,10 @@ export function monta(opz) {
       finestra: win,
       sdk: o.sdk || win.firebase,
       pubblica: pubblicaSettimana,
-      pronto: (d, c) => datiPronti(d, c, o.uid || (o.sdk || win.firebase)?.app?.("B")?.auth?.().currentUser?.uid),
+      pronto: (d, c, uid) => {
+        if (!d || !d.programma || !Array.isArray(d.sedute)) return { ok: false, motivo: "aspetto programma e sedute dal cloud" };
+        return datiPronti(d, c, uid || o.uid);
+      },
       dati: dati,
       codice: codice,
       tasto: tasto

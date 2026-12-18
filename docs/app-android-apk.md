@@ -411,7 +411,7 @@ le impostazioni si salvano ma i promemoria non suonano, e la schermata
 lo dichiara. Il tocco sulla notifica apre la sezione giusta sia ad app
 chiusa sia ad app già aperta.
 
-Build `b2.09-pubblicazione-20261218`, versionCode 205, versionName
+Build `b2.05-popup-notifiche-20261217`, versionCode 205, versionName
 2.05: installare sopra la 2.04 firmata stabile, login Google e dati
 restano, cache WebView svuotata al cambio versione. Il workflow
 esistente compila già sui rami `pallino/**` quando cambiano
@@ -428,3 +428,12 @@ da pubblicazione/impronta: senza, il popup torna muto.
 - L'ascolto auth PC non scade dopo 20 secondi se Firebase B parte tardi.
 - Consigliata dopo import A: A/B/C fatte nel periodo attivo => D, come progresso.
 - Grafica PC non toccata.
+
+## v2.10 autopubblicazione robusta, popup solo Avvia, gesto indietro
+
+- PC controllo versione no-store 60s/focus/online/visibilità, ricarica sola se build cambia (rimanda se Alice scrive, anti-loop). Niente Ctrl+F5 routine dopo pagina v2.10 caricata; pagina pre-v2.10 in cache non può ricevere guard finché non scade/riapre.
+- Watchdog 30s, retry auth/dati, niente pubblicazione vuota prima programma+sedute, impronta destinazioni, verifica server scheda/settimaneFatte. Ripubblica ora solo emergenza.
+- Colori reali A/B/C S1 viola, D S1 rosa, future spente; D con settimaneFatte vuoto dichiarato non sincronizzato, viola non inventati sul telefono.
+- Popup solo Avvia workout/Inizia allenamento, mai apertura/Workout. X/indietro chiudono e segnano visto; Inizia va Live.
+- Back Samsung: OnBackPressedCallback chiama BD_INDIETRO: popup, workout, sottopagine, sezioni, Dashboard background.
+- Build b2.10, versionCode 210, apkUrl vuoto finché Release firmata verificata. Grafica PC Sparki intatta.
