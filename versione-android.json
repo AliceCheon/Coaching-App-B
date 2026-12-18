@@ -1,1 +1,1 @@
-{"build": "b2.19-garmin-auto-20261218", "versionCode": 219, "apkUrl": "", "nota": "Proposta v2.19 import Garmin/Health Connect automatico: apkUrl vuoto finche Release firmata verificata (niente banner verso 404). Installare sopra senza disinstallare."}
+{"build": "b2.19-garmin-auto-20261218", "versionCode": 219, "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.19/barbell-diva-2.19-v219.apk", "nota": "Release v2.19 firmata stabile: banner aggiornamento in-app attivo. Installare sopra senza disinstallare."}
