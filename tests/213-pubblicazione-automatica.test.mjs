@@ -228,7 +228,7 @@ test("213.5 due eventi ravvicinati producono una sola scrittura (2,5 s)", async 
   ora += 500;
   p.chiedi("bd-sedute");
   assert.equal(b.conto.scritture.length, 1, "durante il debounce non si scrive");
-  assert.equal(t.coda.filter(x=>!x.morto).length, 1, "una sola richiesta in coda");
+  assert.equal(t.coda.filter(x=>!x.morto && x.ms===OGNI_SCRITTURA).length, 1, "una sola richiesta in coda (watchdog a parte)");
   assert.equal(t.coda[t.coda.length-1].ms, OGNI_SCRITTURA);
   ora += OGNI_SCRITTURA;
   t.coda[t.coda.length-1].fn();
@@ -255,8 +255,7 @@ test("213.6 una scrittura fallita non ferma l'avvio e si riprova dopo", async ()
   const primo = await p.chiedi("avvio");
   assert.equal(primo.esito, "errore");
   assert.match(rigaStato(primo), /^⚠ Non sincronizzato: cloud non raggiungibile · riprovo da solo tra poco$/);
-  assert.equal(t.coda.length, 1, "un solo ritentativo in coda");
-  assert.equal(t.coda[0].ms, RIPROVA_DOPO);
+  assert.equal(t.coda.filter(x=>x.ms===RIPROVA_DOPO).length, 1, "un solo ritentativo in coda (watchdog a parte)");
   /* la pagina è viva: il cambio successivo riprova davvero */
   b.guasto(false);
   ora += OGNI_SCRITTURA + 1000;

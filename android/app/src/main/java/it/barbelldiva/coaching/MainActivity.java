@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.health.connect.client.PermissionController;
 import com.getcapacitor.BridgeActivity;
@@ -36,6 +37,7 @@ public class MainActivity extends BridgeActivity {
         // impostazioni salvate (copre anche aggiornamento app e permessi nuovi).
         try { PromemoriaDiva.INSTANCE.pianificaTutti(this); } catch (Exception ignored) {}
         EdgeToEdge.enable(this);
+        registraGestoIndietro();
         try { if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE); } catch (Exception ignored) {}
         svuotaCacheSeVersioneNuova();
     }
@@ -63,6 +65,19 @@ public class MainActivity extends BridgeActivity {
         } catch (Exception ignored) {
             // Se qualcosa va storto qui, l'app deve partire comunque.
         }
+    }
+
+    private void registraGestoIndietro() {
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                try {
+                    if (getBridge() == null || getBridge().getWebView() == null) { moveTaskToBack(true); return; }
+                    getBridge().getWebView().evaluateJavascript(
+                        "(function(){try{return window.BD_INDIETRO && window.BD_INDIETRO()===true ? 'gestito' : 'libero';}catch(e){return 'libero';}})()",
+                        valore -> { if (valore == null || !valore.contains("gestito")) moveTaskToBack(true); });
+                } catch (Exception ignored) { moveTaskToBack(true); }
+            }
+        });
     }
 
     @Override

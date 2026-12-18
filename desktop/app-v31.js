@@ -677,6 +677,12 @@ export async function avvia(doc, win) {
   let rinvioAutomatico = false;
   let utenteCorrente = null;
   let sincronizzaEsterno = null;
+  let ricaricaInAttesa = null;
+  globalThis.BD_RICARICA = (motivo) => {
+    if (typeof sincronizzaEsterno === "function" && utenteCorrente) return sincronizzaEsterno(utenteCorrente, { forza: true, motivo: String(motivo || "richiesta") });
+    ricaricaInAttesa = String(motivo || "richiesta");
+    return Promise.resolve({ rimandato: true });
+  };
   let editorCorrente = null;
   /* Passo 31 — la migrazione delle progressioni custom si fa una volta per
    * sessione: dopo, la libreria e' la sola fonte. */
@@ -801,7 +807,10 @@ export async function avvia(doc, win) {
     /* Niente da ridisegnare: si esce con l'esito della lettura, senza toccare
      * la pagina. (`esito` qui non esiste: prima questa riga lanciava
      * «esito is not defined» a ogni giro in cui i dati erano già a schermo.) */
-    if (o.forza !== true && impronta === improntaPrima) return { ridisegnato: false };
+    if (o.forza !== true && impronta === improntaPrima && win.BD_SETTIMANA && win.BD_SETTIMANA.programma && Array.isArray(win.BD_SETTIMANA.sedute)) {
+      try { win.dispatchEvent(new (win.CustomEvent || win.Event)("bd-settimana")); } catch (e) {}
+      return { ridisegnato: false };
+    }
     /* l'impronta si aggiorna quando il disegno parte davvero: un secondo giro
      * che arriva mentre il primo disegna non puo' ridisegnare lo stesso stato. */
     /* Passo 46 — esercizi custom e categorie cambiate, nella pagina Database. */
@@ -922,6 +931,7 @@ export async function avvia(doc, win) {
       return sincronizzazione;
     };
     sincronizzaEsterno = sincronizza;
+    if (ricaricaInAttesa) { const m = ricaricaInAttesa; ricaricaInAttesa = null; sincronizza(utenteCorrente || utente, { forza: true, motivo: m }); }
     /* Niente letture mentre si scrive: si rimanda, non si insiste. Le
      * funzioni sono dichiarate qui sopra, quindi si possono usare. */
     if (modificheInVolo > 0 || cellaInModifica()) { rimanda(); return { ridisegnato: false, rimandato: true }; }

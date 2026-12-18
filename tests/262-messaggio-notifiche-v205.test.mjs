@@ -118,7 +118,7 @@ test("262.6 popup a schermo: messaggio protagonista, X chiude, Inizia va in Live
     getItem(k) { return this.dati[k] || null; },
     setItem(k, v) { this.dati[k] = v; }
   };
-  const opz = { finestra: win, documento: win.document, memoria: memoriaFinta, adesso: new Date("2026-12-18T10:00:00") };
+  const opz = { daAvvia: true, finestra: win, documento: win.document, memoria: memoriaFinta, adesso: new Date("2026-12-18T10:00:00") };
   assert.equal(provaPopup(opz), true);
   const popup = win.document.querySelector("[data-messaggio-atleta]");
   assert.ok(popup, "popup presente");
@@ -133,7 +133,7 @@ test("262.6 popup a schermo: messaggio protagonista, X chiude, Inizia va in Live
   assert.deepEqual(viste, [], "X resta in Workout");
 
   const due = finestraWorkout("Vai forte.");
-  const opz2 = { finestra: due.win, documento: due.win.document, memoria: memoriaFinta, adesso: new Date("2026-12-18T10:00:00") };
+  const opz2 = { daAvvia: true, finestra: due.win, documento: due.win.document, memoria: memoriaFinta, adesso: new Date("2026-12-18T10:00:00") };
   /* chiave diversa (testo diverso) ma stessa memoria: si mostra */
   assert.equal(provaPopup(opz2), true);
   due.win.document.querySelector(".messaggio-inizia").click();
@@ -143,7 +143,7 @@ test("262.6 popup a schermo: messaggio protagonista, X chiude, Inizia va in Live
 
 test("262.7 messaggio vuoto: nessun popup e nessun blocco", () => {
   const { win } = finestraWorkout("");
-  assert.equal(provaPopup({ finestra: win, documento: win.document, adesso: new Date() }), false);
+  assert.equal(provaPopup({ daAvvia: true, finestra: win, documento: win.document, adesso: new Date() }), false);
   assert.equal(win.document.querySelector("[data-messaggio-atleta]"), null);
 });
 
@@ -223,10 +223,10 @@ test("262.11 schermata impostazioni e cover popup senza banda", () => {
   assert.match(html, /#cornice\{position:fixed;inset:0/, "guscio pieno invariato, niente banda");
 });
 
-test("262.12 versione 2.06 ovunque", () => {
-  assert.match(leggi("android/app/build.gradle"), /versionCode 206/);
-  assert.match(leggi("android/app/build.gradle"), /versionName "2\.06"/);
-  assert.match(leggi("app-config-b.js"), /build: "b2\.06-autopubblicazione-20261217"/);
+test("262.12 versione corrente ovunque", () => {
+  assert.match(leggi("android/app/build.gradle"), /versionCode 210/);
+  assert.match(leggi("android/app/build.gradle"), /versionName "2\.10"/);
+  assert.match(leggi("app-config-b.js"), /build: "b2.10-autopubblicazione-20261218"/);
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.versionCode, 206);
+  assert.equal(v.versionCode, 210);
 });
