@@ -240,7 +240,11 @@ export function settimanePerScheda(elenco, massimo, opzioni) {
     const faseAttiva = pulito(o.fase || o.programmaFase).toLowerCase();
     const nomeAttivo = pulito(o.nome || o.programmaNome).toLowerCase();
     const stessaFase = Boolean(fase && (fase === faseAttiva || fase === nomeAttivo));
-    if (programmaId && suoProgramma && suoProgramma !== programmaId && !(dentroPeriodo && (importataDaA || stessaFase))) return;
+    const alias = Array.isArray(o.aliasId) ? o.aliasId.map(pulito) : [];
+    const stessoProgramma = !suoProgramma || suoProgramma === programmaId || alias.indexOf(suoProgramma) >= 0;
+    const settimanaCalendario = inizio ? Math.floor((istante(giorno) - istante(inizio)) / 604800000) + 1 : null;
+    const coerentePeriodo = dentroPeriodo && settimana === settimanaCalendario;
+    if (programmaId && !stessoProgramma && !(coerentePeriodo && (importataDaA || stessaFase || pulito(corpo.source) === "App"))) return;
     if (inizio && !dentroPeriodo) return;
     if (!suoProgramma && !inizio) return;
     if (!(codice in per)) {
@@ -494,6 +498,7 @@ export function componiNumeri(fonti) {
         nome: o.programma && o.programma.nome,
         fase: o.programma && o.programma.fase,
         inizio: o.programma && o.programma.inizio,
+        aliasId: o.programma && o.programma.aliasId,
         settimane: settimane,
         oggi: adesso
       }),

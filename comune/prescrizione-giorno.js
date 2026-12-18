@@ -75,7 +75,11 @@ export function scegliScheda(schede, sedute, opzioni) {
       const importataDaA = testo(c.source) === "A-import" || /^a-/.test(testo(s && s.id) || testo(c.id));
       const fase = testo(c.phase || c.fase).toLowerCase();
       const stessaFase = Boolean(fase && (fase === testo(o.fase || o.programmaFase).toLowerCase() || fase === testo(o.nome || o.programmaNome).toLowerCase()));
-      if (programmaId && suo && suo !== programmaId && !(dentroPeriodo && (importataDaA || stessaFase))) return false;
+      const alias = Array.isArray(o.aliasId) ? o.aliasId.map(testo) : [];
+      const settimana = Number(c.week || c.settimana || c.actualWeek || c.plannedWeek);
+      const settimanaCalendario = inizio ? Math.floor((new Date(quando) - new Date(inizio)) / 604800000) + 1 : null;
+      const coerentePeriodo = dentroPeriodo && settimana === settimanaCalendario;
+      if (programmaId && suo && suo !== programmaId && alias.indexOf(suo) < 0 && !(coerentePeriodo && (importataDaA || stessaFase || testo(c.source) === "App"))) return false;
       if (inizio && (quando < inizio || quando >= fine)) return false;
       return Boolean(suo || inizio);
     })

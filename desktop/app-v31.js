@@ -996,7 +996,7 @@ export async function avvia(doc, win) {
      * in `prescrizioniTelefono/{codice}`. */
     try {
       const scelta = scegliScheda(rp.schede, sedutePulite.sedute, {
-        programmaId: rp.profilo.id, nome: rp.profilo.nome, fase: rp.profilo.fase,
+        programmaId: rp.profilo.id, aliasId: rp.profilo.aliasId, nome: rp.profilo.nome, fase: rp.profilo.fase,
         inizio: rp.profilo.inizio,
         settimane: (settimanaBlocco && settimanaBlocco.totale) || rp.profilo.durata,
         oggi: new Date()
@@ -1026,7 +1026,7 @@ export async function avvia(doc, win) {
           /* v2.05 — il messaggio per l'atleta del programma: senza questo
            * passaggio non arrivava mai nel documento pubblicato. */
           messaggioAtleta: rp.profilo.messaggio || "",
-          programma: { nome: rp.profilo.nome, id: rp.profilo.id, fase: rp.profilo.fase || "", inizio: rp.profilo.inizio || null },
+          programma: { nome: rp.profilo.nome, id: rp.profilo.id, aliasId: rp.profilo.aliasId || [], fase: rp.profilo.fase || "", inizio: rp.profilo.inizio || null },
           sedute: sedutePulite.sedute,
           motivo: scelta.motivo
         };
@@ -1036,7 +1036,7 @@ export async function avvia(doc, win) {
          * cancellato sul PC non resta fantasma sul telefono. */
         win.BD_SETTIMANA = {
           messaggioAtleta: rp.profilo.messaggio || "",
-          programma: { nome: rp.profilo.nome, id: rp.profilo.id, fase: rp.profilo.fase || "", inizio: rp.profilo.inizio || null },
+          programma: { nome: rp.profilo.nome, id: rp.profilo.id, aliasId: rp.profilo.aliasId || [], fase: rp.profilo.fase || "", inizio: rp.profilo.inizio || null },
           sedute: sedutePulite.sedute
         };
       }
