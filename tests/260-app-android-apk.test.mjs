@@ -82,8 +82,8 @@ test("260.7 banner solo se versionCode pubblicato maggiore e link APK valido", (
   assert.equal(aggiornamentoDisponibile(204, { versionCode: 204 }), false);
   assert.equal(aggiornamentoDisponibile(undefined, { versionCode: 204, apkUrl: url }), false);
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.versionCode, 217);
-  assert.equal(v.build, "b2.17-recupero-seduta-20261218");
+  assert.equal(v.versionCode, 218);
+  assert.equal(v.build, "b2.18-garmin-20261218");
   assert.equal(v.apkUrl, "");
   assert.equal(aggiornamentoDisponibile(214, v), false);
   assert.match(leggi("mobile/aggiornamento.js"), /BD_B\?\.versionCodeAndroid/);
@@ -105,9 +105,9 @@ test("260.8 intro APK BD rosa-viola come splash premium, senza bloccare avvio", 
 
 test("260.9 versione Android nuova a ogni APK e cache WebView svuotata al cambio versione", () => {
   const gradle = leggi("android/app/build.gradle");
-  assert.match(gradle, /versionCode 217/);
+  assert.match(gradle, /versionCode 218/);
   assert.match(gradle, /versionName "2\.17"/);
-  assert.match(leggi("app-config-b.js"), /build: "b2.17-recupero-seduta-20261218"/);
+  assert.match(leggi("app-config-b.js"), /build: "b2.18-garmin-20261218"/);
   const main = leggi("android/app/src/main/java/it/barbelldiva/coaching/MainActivity.java");
   assert.match(main, /clearCache\(true\)/);
   assert.match(main, /versionCodeVista/);

@@ -12,8 +12,8 @@
  * Object.create(null) e array con indexOf.
  */
 
-import { statoCiclo } from "./ciclo.js?v=b2.17-recupero-seduta-20261218";
-import { nomeCanonico, normalizzaNome } from "./riconoscimento-esercizio.js?v=b2.17-recupero-seduta-20261218";
+import { statoCiclo } from "./ciclo.js?v=b2.18-garmin-20261218";
+import { nomeCanonico, normalizzaNome } from "./riconoscimento-esercizio.js?v=b2.18-garmin-20261218";
 
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
 const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
@@ -199,7 +199,7 @@ function eserciziSeduta(c) {
 function durataMinutiSeduta(c) {
   const sec = numero(c && (c.totalDurationSeconds != null ? c.totalDurationSeconds : c.total));
   if (sec != null && sec > 0) return Math.max(1, Math.round(sec / 60));
-  const min = numero(c && (c.durataMinuti != null ? c.durataMinuti : (c.durata != null ? c.durata : c.durationMinutes)));
+  const min = numero(c && (c.durataMinuti != null ? c.durataMinuti : (c.durata != null ? c.durata : c.durationMinutes))); if (min == null && c && c.garmin) return numero(c.garmin.durataMinuti) > 0 ? Math.round(numero(c.garmin.durataMinuti)) : null;
   return min != null && min > 0 ? Math.round(min) : null;
 }
 /* Tutte le sedute completate/importate, più recente prima. Deduplica per id
@@ -258,6 +258,10 @@ export function logbookTelefonoDa(elenco, limite, adesso, programmi) {
       volume: volumeSeduta(c),
       fonte: fonteGrezza === "a-import" || /^a-/.test(id) ? "importata" : fonteGrezza === "telefono" || fonteGrezza === "app" ? "app" : fonteGrezza || null,
       programmaNome: nomeProgrammaSeduta(c, programmi),
+      garmin: (c.garmin && typeof c.garmin === "object") ? {
+        durataMinuti: numero(c.garmin.durataMinuti), calorieAttive: numero(c.garmin.calorieAttive),
+        battitoMedio: numero(c.garmin.battitoMedio), battitoMax: numero(c.garmin.battitoMax)
+      } : null,
       completataIl: istante(c.completedAt || c.completataIl || c.finishedAt) ? istante(c.completedAt || c.completataIl || c.finishedAt).toISOString() : null
     });
   });

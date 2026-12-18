@@ -3,6 +3,9 @@ package it.barbelldiva.coaching
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
@@ -27,7 +30,10 @@ class HealthConnectDivaPlugin : Plugin() {
         HealthPermission.getReadPermission(StepsRecord::class),
         HealthPermission.getReadPermission(SleepSessionRecord::class),
         HealthPermission.getReadPermission(RestingHeartRateRecord::class),
-        HealthPermission.getReadPermission(WeightRecord::class)
+        HealthPermission.getReadPermission(WeightRecord::class),
+        HealthPermission.getReadPermission(ExerciseSessionRecord::class),
+        HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class),
+        HealthPermission.getReadPermission(HeartRateRecord::class)
     )
 
     @PluginMethod
@@ -95,7 +101,41 @@ class HealthConnectDivaPlugin : Plugin() {
                     )
                 ).records
 
+                // Esercizio fisico del giorno (Garmin scrive la sessione in
+                // Health Connect): durata + calorie attive + battito medio/max
+                // aggregati sull'intervallo della sessione più lunga.
+                val sessioni = client.readRecords(
+                    ReadRecordsRequest(
+                        recordType = ExerciseSessionRecord::class,
+                        timeRangeFilter = TimeRangeFilter.between(inizio, fine),
+                        ascendingOrder = true
+                    )
+                ).records
                 val out = JSObject()
+                val migliore = sessioni.maxByOrNull { it.endTime.epochSecond - it.startTime.epochSecond }
+                if (migliore != null) {
+                    val agg = client.aggregate(
+                        AggregateRequest(
+                            metrics = setOf(
+                                ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL,
+                                HeartRateRecord.BPM_AVG,
+                                HeartRateRecord.BPM_MAX
+                            ),
+                            timeRangeFilter = TimeRangeFilter.between(migliore.startTime, migliore.endTime)
+                        )
+                    )
+                    val garmin = JSObject()
+                    garmin.put("inizio", migliore.startTime.toString())
+                    garmin.put("fine", migliore.endTime.toString())
+                    garmin.put("durataMinuti", ((migliore.endTime.epochSecond - migliore.startTime.epochSecond) / 60.0))
+                    garmin.put("tipo", migliore.exerciseType)
+                    migliore.title?.let { garmin.put("titolo", it) }
+                    agg[ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL]?.let { garmin.put("calorieAttive", it.inKilocalories) }
+                    agg[HeartRateRecord.BPM_AVG]?.let { garmin.put("battitoMedio", it) }
+                    agg[HeartRateRecord.BPM_MAX]?.let { garmin.put("battitoMax", it) }
+                    out.put("allenamentoGarmin", garmin)
+                    out.put("sessioniGarmin", sessioni.size)
+                }
                 aggregati[StepsRecord.COUNT_TOTAL]?.let { out.put("passi", it) }
                 sonno[SleepSessionRecord.SLEEP_DURATION_TOTAL]?.let {
                     out.put("oreSonno", it.toMinutes() / 60.0)
