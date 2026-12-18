@@ -224,9 +224,9 @@ test("262.11 schermata impostazioni e cover popup senza banda", () => {
 });
 
 test("262.12 versione corrente ovunque", () => {
-  assert.match(leggi("android/app/build.gradle"), /versionCode 218/);
-  assert.match(leggi("android/app/build.gradle"), /versionName "2\.16"/);
-  assert.match(leggi("app-config-b.js"), /build: "b2.18-garmin-20261218"/);
+  assert.match(leggi("android/app/build.gradle"), /versionCode 219/);
+  assert.match(leggi("android/app/build.gradle"), /versionName "2\.19"/);
+  assert.match(leggi("app-config-b.js"), /build: "b2.19-garmin-auto-20261218"/);
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.versionCode, 218);
+  assert.equal(v.versionCode, 219);
 });

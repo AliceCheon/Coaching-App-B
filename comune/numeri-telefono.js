@@ -12,8 +12,8 @@
  * Object.create(null) e array con indexOf.
  */
 
-import { statoCiclo } from "./ciclo.js?v=b2.18-garmin-20261218";
-import { nomeCanonico, normalizzaNome } from "./riconoscimento-esercizio.js?v=b2.18-garmin-20261218";
+import { statoCiclo } from "./ciclo.js?v=b2.19-garmin-auto-20261218";
+import { nomeCanonico, normalizzaNome } from "./riconoscimento-esercizio.js?v=b2.19-garmin-auto-20261218";
 
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
 const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];

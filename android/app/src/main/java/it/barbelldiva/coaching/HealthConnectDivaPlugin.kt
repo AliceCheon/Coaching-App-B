@@ -54,6 +54,13 @@ class HealthConnectDivaPlugin : Plugin() {
             try {
                 val concessi = client.permissionController.getGrantedPermissions()
                 if (!concessi.containsAll(permessi)) {
+                    // v2.19 import automatico silenzioso: niente popup permessi
+                    // a sorpresa all'apertura/in Altro/a fine workout. Il
+                    // pulsante manuale (silenzioso=false) li chiede una volta.
+                    if (call.getBoolean("silenzioso", false) == true) {
+                        call.reject("Permessi Health Connect non ancora concessi.")
+                        return@launch
+                    }
                     val activity = activity as? MainActivity
                     if (activity == null) {
                         call.reject("Permessi Health Connect non concessi."); return@launch
