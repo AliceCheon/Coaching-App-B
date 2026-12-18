@@ -7,8 +7,8 @@
  * - Nessun dato personale in questo file: solo identificativi di progetto.
  */
 window.BD_B = {
-  build: "b2.15-storico-feedback-20261218",
-  versionCodeAndroid: 215,
+  build: "b2.16-logbook-cestino-20261218",
+  versionCodeAndroid: 216,
   nomeAppAuth: "B",
   googleWebClientId: "411536425865-77roh93f79srmsi56u3d2s2dtj08furo.apps.googleusercontent.com", // pubblico OAuth Web, Firebase Console > Authentication > Google
   prefissoChiavi: "bd-b.v1.",

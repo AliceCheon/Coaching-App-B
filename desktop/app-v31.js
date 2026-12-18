@@ -16,20 +16,20 @@
  */
 
 import { inizializzaAppB, authDi, firestoreDi, persistenzaLocale } from "../comune/firebase-client.js";
-import { righePerSettimana, scegliScheda } from "../comune/prescrizione-giorno.js?v=b2.15-storico-feedback-20261218";
+import { righePerSettimana, scegliScheda } from "../comune/prescrizione-giorno.js?v=b2.16-logbook-cestino-20261218";
 import { nomePulito } from "../comune/nome-pulito.js";
 import { testoNastro } from "../comune/nastro-b.js";
 import { conteggioCatalogoB } from "../comune/catalogo-esercizi-b.js";
 import { entraConGoogle, ascoltaStato, esci, utenteGoogleValido, motivoAccessoPc } from "../comune/accesso.js";
 import { promemoriaAccesso, ricordaAccesso, dimenticaAccesso, testoEntra, testoNota, testoSpiegazione } from "../comune/promemoria-accesso.js";
 import { programmaAttivo } from "../comune/lettura-dati.js";
-import { leggiZonaBCompleta } from "../comune/lettura-b.js?v=b2.15-storico-feedback-20261218";
+import { leggiZonaBCompleta } from "../comune/lettura-b.js?v=b2.16-logbook-cestino-20261218";
 import { leggiZonaB, leggiFotografia, scriviVoceRegistro, senzaUndefined, leggiScheletriB, leggiScheletroB, salvaScheletroConVersione, eliminaScheletroB } from "../comune/scritture-b.js";
 import { creaEditorSchede } from "../comune/editor-schede-b.js";
 import { elencoVecchie, unisciSenzaDoppioni } from "../comune/progressioni-libreria-b.js";
 import { ultimaAnnullabile } from "../comune/modifiche-b.js";
-import { riepilogoProgramma, schedePerProgramma, profiloProgramma } from "../comune/programma.js?v=b2.15-storico-feedback-20261218";
-import { schedePerPubblicazione } from "../comune/prescrizione-giorno.js?v=b2.15-storico-feedback-20261218";
+import { riepilogoProgramma, schedePerProgramma, profiloProgramma } from "../comune/programma.js?v=b2.16-logbook-cestino-20261218";
+import { schedePerPubblicazione } from "../comune/prescrizione-giorno.js?v=b2.16-logbook-cestino-20261218";
 import { riepilogoSettimana } from "../comune/pianificazione-settimana.js";
 import { renderPianificazione } from "../comune/vista-pianificazione.js";
 import { elencoScheletri, salvaScheletroCostruito } from "../comune/scheletri.js";
@@ -1037,6 +1037,7 @@ export async function avvia(doc, win) {
            * passaggio non arrivava mai nel documento pubblicato. */
           messaggioAtleta: rp.profilo.messaggio || "",
           programma: { nome: rp.profilo.nome, id: rp.profilo.id, aliasId: rp.profilo.aliasId || [], fase: rp.profilo.fase || "", inizio: rp.profilo.inizio || null },
+          programmi: (programmi.programmi || []).map((p) => { const pr = profiloProgramma(p); return { id: pr.id, nome: pr.nome, aliasId: pr.aliasId || [], fase: pr.fase || "" }; }),
           sedute: unisciSedutePubblicazione(sedutePulite.sedute),
           motivo: scelta.motivo
         };
@@ -1047,6 +1048,7 @@ export async function avvia(doc, win) {
         win.BD_SETTIMANA = {
           messaggioAtleta: rp.profilo.messaggio || "",
           programma: { nome: rp.profilo.nome, id: rp.profilo.id, aliasId: rp.profilo.aliasId || [], fase: rp.profilo.fase || "", inizio: rp.profilo.inizio || null },
+          programmi: (programmi.programmi || []).map((p) => { const pr = profiloProgramma(p); return { id: pr.id, nome: pr.nome, aliasId: pr.aliasId || [], fase: pr.fase || "" }; }),
           sedute: unisciSedutePubblicazione(sedutePulite.sedute)
         };
       }

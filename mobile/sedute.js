@@ -224,6 +224,88 @@ export async function salvaSeduta(o) {
   return { id: id, riga: scritto, percorso: percorsoSeduta(x.uid, riga.data, riga.sessionCode).join("/") };
 }
 
+
+/* v2.16 — cestino Logbook: tombstone, non sparizione fragile.
+ * Scrive esclusione in bdB_atleti/{uid}/esclusioni (PC la applica prima di
+ * Logbook/progresso/storico e import futuri non la fanno tornare), marca
+ * deletedAt sulla copia B se esiste e sulla seduta telefono stesso giorno+
+ * scheda. Annulla rimuove esclusione e azzera deletedAt: ripristino vero. */
+export function idEsclusioneSeduta(seduta) {
+  const x = seduta || {};
+  const grezzo = String(x.id || ((x.giornoISO || x.giorno || "") + "-" + (x.codice || ""))).trim();
+  return grezzo.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "seduta-senza-id";
+}
+async function marcaDeletedAt(rif, quando) {
+  try {
+    const snap = await rif.get();
+    if (!snap || !snap.exists) return false;
+    const dati = (snap.data && snap.data()) || {};
+    const copia = Object.assign({}, dati);
+    if (copia.session && typeof copia.session === "object") copia.session = Object.assign({}, copia.session, { deletedAt: quando });
+    else if (copia.dati && typeof copia.dati === "object") {
+      copia.dati = Object.assign({}, copia.dati);
+      if (copia.dati.session && typeof copia.dati.session === "object") copia.dati.session = Object.assign({}, copia.dati.session, { deletedAt: quando });
+      else copia.dati.deletedAt = quando;
+    } else copia.deletedAt = quando;
+    await rif.set(copia);
+    return true;
+  } catch (e) { return false; }
+}
+async function smarcaDeletedAt(rif) {
+  try {
+    const snap = await rif.get();
+    if (!snap || !snap.exists) return false;
+    const dati = (snap.data && snap.data()) || {};
+    const copia = Object.assign({}, dati);
+    if (copia.session && typeof copia.session === "object") copia.session = Object.assign({}, copia.session, { deletedAt: null, status: "completed" });
+    else if (copia.dati && typeof copia.dati === "object") {
+      copia.dati = Object.assign({}, copia.dati);
+      if (copia.dati.session && typeof copia.dati.session === "object") copia.dati.session = Object.assign({}, copia.dati.session, { deletedAt: null, status: "completed" });
+      else { copia.dati.deletedAt = null; copia.dati.status = "completed"; }
+    } else { copia.deletedAt = null; copia.status = "completed"; }
+    await rif.set(copia);
+    return true;
+  } catch (e) { return false; }
+}
+export async function cancellaSedutaLogbook(o) {
+  const x = o || {}; const seduta = x.seduta || {};
+  if (!x.db || !x.uid) throw new Error("connessione al cloud non pronta");
+  const id = idEsclusioneSeduta(seduta);
+  const quando = new Date().toISOString();
+  const giorno = String(seduta.giornoISO || seduta.giorno || "");
+  const codice = String(seduta.codice || "").toUpperCase();
+  await x.db.collection("bdB_atleti").doc(String(x.uid)).collection("esclusioni").doc(id).set({
+    idSeduta: id, data: giorno || null, scheda: codice || null,
+    settimana: Number(seduta.settimana) > 0 ? Number(seduta.settimana) : null,
+    programmaNome: seduta.programmaNome || null, motivo: "cancellata da Alice dal Logbook telefono",
+    quando, origine: "logbook-telefono-v216"
+  });
+  const copiaB = await marcaDeletedAt(x.db.collection("bdB_atleti").doc(String(x.uid)).collection("sedute").doc(id), quando);
+  let telefono = false;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(giorno) && /^[A-Z]$/.test(codice)) {
+    try {
+      await x.db.collection(COLLEZIONE).doc(String(x.uid)).collection(SOTTO).doc(idSeduta(giorno, codice))
+        .set({ deletedAt: quando, status: "cancelled", aggiornato: quando }, { merge: true });
+      telefono = true;
+    } catch (e) {}
+  }
+  return { ok: true, id, quando, copiaB, telefono };
+}
+export async function ripristinaSedutaLogbook(o) {
+  const x = o || {}; const seduta = x.seduta || {};
+  if (!x.db || !x.uid) throw new Error("connessione al cloud non pronta");
+  const id = idEsclusioneSeduta(seduta);
+  await x.db.collection("bdB_atleti").doc(String(x.uid)).collection("esclusioni").doc(id).delete();
+  const copiaB = await smarcaDeletedAt(x.db.collection("bdB_atleti").doc(String(x.uid)).collection("sedute").doc(id));
+  const giorno = String(seduta.giornoISO || seduta.giorno || "");
+  const codice = String(seduta.codice || "").toUpperCase();
+  let telefono = false;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(giorno) && /^[A-Z]$/.test(codice)) {
+    telefono = await smarcaDeletedAt(x.db.collection(COLLEZIONE).doc(String(x.uid)).collection(SOTTO).doc(idSeduta(giorno, codice)));
+  }
+  return { ok: true, id, copiaB, telefono };
+}
+
 /* Passo 74 — il biglietto sulla porta: `seduteTelefono/{uid}` = { codice,
  * aggiornato, uid }. Serve solo a farsi trovare: il PC conosce il codice di 8
  * caratteri, non lo uid, e senza questo documento non saprebbe dove guardare.
@@ -374,7 +456,17 @@ export function creaSalvataggio(o) {
       stato.feedback=patch; return {ok:true,id:ultimo.id,durataMinuti:patch.durataMinuti};
     }catch(e){return {ok:false,motivo:(e&&(e.message||e.code))||"errore sconosciuto"};}
   }
-  return { salva: salva, salvaFeedback: salvaFeedback, quaderno: quaderno, stato: stato, leggi: () => leggiSeduta(doc, quaderno), quando: quando, svuotaQuaderno: () => quaderno.svuota() };
+  async function cancellaLogbook(seduta) {
+    const S = W && W.BD_SYNC; if (!S || typeof S.collega !== "function") return { ok:false, motivo:"sincronizzazione non collegata" };
+    try { const c = await S.collega(x.sdk || W.firebase, x.config || W.BD_B); return await cancellaSedutaLogbook({ db:c.db, uid:c.uid, seduta }); }
+    catch(e){ return { ok:false, motivo:(e&&(e.message||e.code))||"errore sconosciuto" }; }
+  }
+  async function ripristinaLogbook(seduta) {
+    const S = W && W.BD_SYNC; if (!S || typeof S.collega !== "function") return { ok:false, motivo:"sincronizzazione non collegata" };
+    try { const c = await S.collega(x.sdk || W.firebase, x.config || W.BD_B); return await ripristinaSedutaLogbook({ db:c.db, uid:c.uid, seduta }); }
+    catch(e){ return { ok:false, motivo:(e&&(e.message||e.code))||"errore sconosciuto" }; }
+  }
+  return { salva: salva, salvaFeedback: salvaFeedback, cancellaLogbook, ripristinaLogbook, quaderno: quaderno, stato: stato, leggi: () => leggiSeduta(doc, quaderno), quando: quando, svuotaQuaderno: () => quaderno.svuota() };
 }
 
 /* --- presa unica per la pagina del telefono ------------------------------- */
@@ -389,6 +481,8 @@ export function monta(o) {
   return corrente;
 }
 
+export function cancellaLogbook(seduta) { if(!corrente)monta({}); return corrente?corrente.cancellaLogbook(seduta):Promise.resolve({ok:false,motivo:"modulo sedute non pronto"}); }
+export function ripristinaLogbook(seduta) { if(!corrente)monta({}); return corrente?corrente.ripristinaLogbook(seduta):Promise.resolve({ok:false,motivo:"modulo sedute non pronto"}); }
 export function salvaFeedback(o) { if(!corrente)monta({}); return corrente?corrente.salvaFeedback(o):Promise.resolve({ok:false,motivo:"nessuna seduta"}); }
 export function salva() {
   if (!corrente) monta({});
@@ -396,7 +490,7 @@ export function salva() {
 }
 
 if (typeof globalThis !== "undefined") {
-  globalThis.BD_SEDUTE = { monta, salva, salvaFeedback, leggi: () => corrente ? corrente.leggi() : null, svuotaQuaderno: () => corrente && corrente.svuotaQuaderno(), scriviBiglietto, firmaTelefono, leggiSeduta, nomeBlocco, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, stato: () => (corrente ? corrente.stato : null) };
+  globalThis.BD_SEDUTE = { monta, salva, salvaFeedback, cancellaLogbook, ripristinaLogbook, cancellaSedutaLogbook, ripristinaSedutaLogbook, idEsclusioneSeduta, leggi: () => corrente ? corrente.leggi() : null, svuotaQuaderno: () => corrente && corrente.svuotaQuaderno(), scriviBiglietto, firmaTelefono, leggiSeduta, nomeBlocco, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, stato: () => (corrente ? corrente.stato : null) };
   /* il quaderno deve ascoltare da subito: le serie si scrivono nella Live,
    * il salvataggio arriva dopo, su un'altra schermata. */
   if (globalThis.document && globalThis.document.addEventListener && globalThis.BD_TELEFONO) {

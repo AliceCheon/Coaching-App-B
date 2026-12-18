@@ -12,8 +12,8 @@
  * Object.create(null) e array con indexOf.
  */
 
-import { statoCiclo } from "./ciclo.js?v=b2.15-storico-feedback-20261218";
-import { nomeCanonico, normalizzaNome } from "./riconoscimento-esercizio.js?v=b2.15-storico-feedback-20261218";
+import { statoCiclo } from "./ciclo.js?v=b2.16-logbook-cestino-20261218";
+import { nomeCanonico, normalizzaNome } from "./riconoscimento-esercizio.js?v=b2.16-logbook-cestino-20261218";
 
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
 const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
@@ -205,7 +205,23 @@ function durataMinutiSeduta(c) {
 /* Tutte le sedute completate/importate, più recente prima. Deduplica per id
  * (o giorno+scheda+settimana+esercizi), scarta cancellate/bozze/future.
  * Niente esercizi interi nel documento telefono: solo il riassunto Logbook. */
-export function logbookTelefonoDa(elenco, limite, adesso) {
+function nomeProgrammaSeduta(c, programmi) {
+  const diretto = pulito(c.programmaNome || c.programName || c.programma || c.programTitle);
+  if (diretto) return diretto;
+  const id = pulito(c.programId || c.programmaId || c.phaseId);
+  const fase = pulito(c.phase || c.fase);
+  const lista = Array.isArray(programmi) ? programmi : [];
+  for (const p of lista) {
+    if (!p || typeof p !== "object") continue;
+    const nome = pulito(p.nome || p.name || p.title);
+    const ids = [p.id, p.docId, p.programId, p.originalProgramId, p.sourceProgramId, p.importedProgramId].concat(Array.isArray(p.aliasId) ? p.aliasId : []).map(pulito).filter(Boolean);
+    if (id && ids.indexOf(id) >= 0 && nome) return nome;
+    if (fase && nome && fase.toLowerCase() === nome.toLowerCase()) return nome;
+  }
+  if (fase && ["volume","intensita","intensità"].indexOf(fase.toLowerCase()) < 0) return fase;
+  return fase ? fase.charAt(0).toUpperCase() + fase.slice(1) : "Programma non registrato";
+}
+export function logbookTelefonoDa(elenco, limite, adesso, programmi) {
   const max = Number(limite) > 0 ? Math.round(Number(limite)) : LOGBOOK_TELEFONO;
   const oggi = isoGiorno(adesso || new Date());
   const viste = Object.create(null);
@@ -237,6 +253,7 @@ export function logbookTelefonoDa(elenco, limite, adesso) {
       durataMinuti: durataMinutiSeduta(c),
       volume: volumeSeduta(c),
       fonte: fonteGrezza === "a-import" || /^a-/.test(id) ? "importata" : fonteGrezza === "telefono" || fonteGrezza === "app" ? "app" : fonteGrezza || null,
+      programmaNome: nomeProgrammaSeduta(c, programmi),
       completataIl: istante(c.completedAt || c.completataIl || c.finishedAt) ? istante(c.completedAt || c.completataIl || c.finishedAt).toISOString() : null
     });
   });
@@ -635,7 +652,7 @@ export function componiNumeri(fonti) {
   );
   /* v2.14 — il Logbook telefono non è più il mockup ottobre: PC pubblica
    * tutte le sedute completate/importate (riassunto), telefono le ordina. */
-  numeri.logbookTelefono = logbookTelefonoDa(o.sedute, LOGBOOK_TELEFONO, adesso);
+  numeri.logbookTelefono = logbookTelefonoDa(o.sedute, LOGBOOK_TELEFONO, adesso, o.programmi || (o.programma ? [o.programma] : []));
   numeri.storicoEserciziTelefono = storicoEserciziTelefonoDa(o.sedute, STORICO_ESERCIZIO_OCCORRENZE, adesso);
 
   /* progresso: almeno 2 sedute per esercizio */

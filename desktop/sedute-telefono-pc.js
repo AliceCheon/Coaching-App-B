@@ -83,7 +83,8 @@ function numeroFinito(v) {
  * porta resta null, mai zero. Null se non ha né data né scheda: una riga senza
  * data e scheda non si può mettere in nessun giorno. */
 export function normalizzaSeduta(dato, id) {
-  if (!dato || typeof dato !== "object") return null;
+  if (!dato || typeof dato !== "object" || dato.deletedAt || dato.cancellataIl) return null;
+  if (["cancelled","canceled","annullata","deleted"].indexOf(testo(dato.status || dato.stato).toLowerCase()) >= 0) return null;
   const data = testo(dato.data) || (/(\d{4}-\d{2}-\d{2})/.exec(testo(id)) || [])[1] || "";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return null;
   const sessionCode = testo(dato.sessionCode).toUpperCase();
