@@ -116,21 +116,17 @@ const DATI = {
   /* macro e calorie del giorno */
   macro: { carbo: 260, proteine: 130, grassi: 60, kcal: 2100 },
   alimentazione: { mangiate: 1480, restano: 620, carbo: 172, proteine: 96, grassi: 41, tdee: 2350, obiettivo: "−250 kcal al giorno (definizione leggera)" },
-  pasti: [
-    { icona: "🥣", nome: "Colazione", dettaglio: "Yogurt, avena, frutta", kcal: "420" },
-    { icona: "🍝", nome: "Pranzo", dettaglio: "Pasta, pollo, olio", kcal: "780" },
-    { icona: "🍎", nome: "Spuntino", dettaglio: "Mela e mandorle", kcal: "280" },
-    { icona: "🍽", nome: "Cena", dettaglio: "Ancora da inserire", kcal: null }
-  ],
+  pasti: [],
 
-  /* integratori: l'elenco d'esempio della tavola */
-  integratori: [
-    { nome: "Creatina", dose: "5 g", orario: "mattina", periodo: "tutto l'anno", scorta: "", note: "" },
-    { nome: "Omega 3", dose: "2 capsule", orario: "a pranzo", periodo: "tutto l'anno", scorta: "", note: "" },
-    { nome: "Vitamina D", dose: "1 al giorno", orario: "mattina", periodo: "autunno-inverno", scorta: "", note: "" },
-    { nome: "Proteine in polvere", dose: "1 misurino", orario: "dopo l'allenamento", periodo: "", scorta: "", note: "" },
-    { nome: "Magnesio", dose: "", orario: "sera", periodo: "", scorta: "", note: "" }
-  ],
+  /* v2.21 — integratori veri: elenco salvato dal telefono e ripubblicato
+   * dal PC (o cache locale). Vuoto = nessun elenco, mai esempi suoi. */
+  integratori: [],
+  integratoriSpunte: null,
+  profilo: null,
+  anamnesiTelefono: null,
+  limitazioniTelefono: null,
+  questionarioUltimo: null,
+  salute: null,
 
   /* passi della settimana (migliaia) */
   passi: { media: "7.0K/gg", giorni: [["ven", 4.2], ["sab", 9.1], ["dom", 12.8], ["lun", 6.5], ["mar", 7.9], ["mer", 5.3], ["gio", 3.1]] },
@@ -232,8 +228,11 @@ function mostraPuntoPeso(g) {
 
 function graficoPassi() {
   const d = DATI.passi.giorni;
-  return `<div style="display:flex;align-items:flex-end;gap:8px;height:96px">${d.map(([n, v]) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end;height:100%"><span style="font-size:9px;color:var(--muted)">${v}K</span><div style="width:100%;height:${v / 12.8 * 58}px;border-radius:6px;background:linear-gradient(180deg,#FF4FA3,#A855F7)"></div><span style="font-size:9px;color:var(--muted);font-weight:700">${n}</span></div>`).join("")}</div>`;
+  const max = Math.max.apply(null, d.map((x) => x[1]).concat([1]));
+  return `<div style="display:flex;align-items:flex-end;gap:8px;height:96px">${d.map(([n, v]) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end;height:100%"><span style="font-size:9px;color:var(--muted)">${String(v).replace(".", ",")}K</span><div style="width:100%;height:${Math.max(4, v / max * 58)}px;border-radius:6px;background:linear-gradient(180deg,#FF4FA3,#A855F7)"></div><span style="font-size:9px;color:var(--muted);font-weight:700">${n}</span></div>`).join("")}</div>`;
 }
+const escAttr = (v) => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+const escTesto = (v) => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 const strip = (x, txt) => `<div class="strip"><div class="sb">${txt}</div><div class="sbt">${bot(x)}</div></div>`;
 
@@ -249,7 +248,7 @@ ${rigaAggiornato()}
 <div class="card hero" style="background:linear-gradient(145deg,var(--cardA),var(--cardB))"><div class="herobox"><div class="bubble">Oggi tocca a <b>Scheda ${al.scheda}</b>, settimana ${al.settimana}. Ti aspetto in palestra! 💪<small>Dormito bene: carica al massimo</small></div><div class="bot">${bot("happy")}</div></div></div>
 <div class="card readiness" style="background:linear-gradient(130deg,var(--raised),var(--cardB));border-color:#775091"><div class="ring"><span>${r.punteggio}</span></div><div><b style="font-size:14px">Il tuo recupero</b><div class="sub">${r.sottotitolo}</div></div></div>
 <div class="card ck-oggi"><div class="ch"><div><h2>Check-in di oggi</h2><div class="sub">Facoltativo · anche un segnale solo va bene</div></div><span class="pill">5 segnali</span></div><div class="prog"><i data-checkin-barra style="width:0%"></i></div>
- ${DATI.checkin.map((s) => `<div class="srow"><div class="t">${s.nome}<small>${s.scala}</small></div><div class="sig" data-sig="${s.chiave}" data-scelta>${[1, 2, 3, 4, 5].map((n) => `<button type="button">${n}</button>`).join("")}</div></div>`).join("")}
+ ${DATI.checkin.map((s) => `<div class="srow"><div class="t">${s.nome}<small>${s.scala}</small></div><div class="sig" data-sig="${s.chiave}" data-scelta>${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="${s.valore === n ? "on" : ""}">${n}</button>`).join("")}</div></div>`).join("")}
  <div class="lr" data-vai="alimentazione"><div><b>Calorie e proteine</b><small>Inserimento manuale, se vuoi</small></div><span class="ar">›</span></div>
  <button class="btn" data-checkin-salva disabled aria-disabled="true">💾 Salva le spunte di oggi</button>
  <div class="sub" data-checkin-stato role="status">Tocca almeno un segnale, poi salva: il check-in arriva al PC.</div></div>
@@ -261,8 +260,8 @@ ${cartaCiclo()}
 <div class="metrics"><div class="metric"><label>Peso attuale</label><b style="color:var(--lav)">${p.attuale == null ? "—" : p.attuale + " kg"}</b></div><div class="metric"><label>🏋 Allenamenti</label><b>0<em> / 4</em></b></div><div class="metric"><label>Kcal target</label><b>${m ? m.kcal : "—"}</b></div><div class="metric"><label>Settimana</label><b>${al.settimana} / ${al.settimane}</b></div></div>
 ${cartaTrend()}
 ${cartaMacro()}
-<div class="card"><div class="ch"><h3>🚶 Passi giornalieri</h3><span class="pill">${DATI.passi && DATI.passi.reale ? "Media " + DATI.passi.media : "—"}</span></div><div class="f2"><input type="date" id="passiData" class="in" style="flex:2" aria-label="Data dei passi"><input type="text" inputmode="numeric" class="in" id="passiVal" style="flex:1.2" placeholder="Passi" aria-label="Passi del giorno"><button type="button" class="in" style="flex:0 0 44px;background:linear-gradient(135deg,#FF4FA3,#A855F7);color:#190c1c;justify-content:center;cursor:pointer;font-family:inherit" data-salva="passi" aria-label="Salva passi di oggi">💾</button></div>${DATI.passi && DATI.passi.reale ? graficoPassi() : VUOTO((DATI.motivi || {}).passi)}</div>
-<div class="card"><h3 style="font-size:16px">😴 Sonno &amp; Recupero</h3><div class="sub">Tutto facoltativo: le ore del Garmin le copi in Altro › Salute e Garmin.</div><div class="f2"><div><div class="sub" style="margin-bottom:4px;font-weight:700">Data</div><input type="date" id="sonnoData" class="in" aria-label="Data del sonno"></div><div><div class="sub" style="margin-bottom:4px;font-weight:700">Ore sonno</div><input type="text" inputmode="decimal" class="in" id="sonnoOre" placeholder="es. 7,5" aria-label="Ore di sonno di oggi"></div></div><div class="q5" id="sonnoVolti" data-scelta><div data-sonno="1"><span>😫</span>Pessima</div><div data-sonno="2"><span>😔</span>Scarsa</div><div data-sonno="3"><span>😐</span>OK</div><div data-sonno="4"><span>😊</span>Buona</div><div data-sonno="5"><span>😴</span>Ottima</div></div><button class="btn" data-dettagli="sonno">💾 Salva</button><div class="sub" data-dettagli-stato="sonno" role="status"></div></div>
+<div class="card"><div class="ch"><h3>🚶 Passi giornalieri</h3><span class="pill">${DATI.passi && DATI.passi.reale ? "Media " + DATI.passi.media : "—"}</span></div><div class="f2"><input type="date" id="passiData" class="in" style="flex:2" aria-label="Data dei passi"><input type="text" inputmode="numeric" class="in" id="passiVal" style="flex:1.2" placeholder="Passi" aria-label="Passi del giorno" value="${DATI.passi && DATI.passi.oggi != null ? DATI.passi.oggi : ""}"><button type="button" class="in" style="flex:0 0 44px;background:linear-gradient(135deg,#FF4FA3,#A855F7);color:#190c1c;justify-content:center;cursor:pointer;font-family:inherit" data-dettagli="passi" aria-label="Salva passi">💾</button></div><div class="sub" data-dettagli-stato="passi" role="status">${DATI.passi && DATI.passi.reale ? "Ultimo: " + DATI.passi.ultimoTesto + " · dal telefono o Garmin, arriva al PC." : "Scrivi i passi o lascia fare al Garmin (Altro › Salute): si salvano e arrivano al PC."}</div>${DATI.passi && DATI.passi.reale ? graficoPassi() : VUOTO((DATI.motivi || {}).passi)}</div>
+<div class="card"><h3 style="font-size:16px">😴 Sonno &amp; Recupero</h3><div class="sub">Tutto facoltativo: le ore del Garmin arrivano da sole (Altro › Salute e Garmin), qui le correggi o le scrivi a mano.${DATI.salute && DATI.salute.oreSonno != null ? " Ultimo sonno: " + String(DATI.salute.oreSonno).replace(".", ",") + " h" + (DATI.salute.sonnoData ? " · " + breve(DATI.salute.sonnoData) : "") + "." : ""}${DATI.salute && DATI.salute.battitoRiposo != null ? " Battito a riposo: " + DATI.salute.battitoRiposo + " bpm." : ""}</div><div class="f2"><div><div class="sub" style="margin-bottom:4px;font-weight:700">Data</div><input type="date" id="sonnoData" class="in" aria-label="Data del sonno"></div><div><div class="sub" style="margin-bottom:4px;font-weight:700">Ore sonno</div><input type="text" inputmode="decimal" class="in" id="sonnoOre" placeholder="es. 7,5" aria-label="Ore di sonno di oggi" value="${DATI.salute && DATI.salute.oreSonno != null ? String(DATI.salute.oreSonno).replace(".", ",") : ""}"></div></div><div class="q5" id="sonnoVolti" data-scelta>${[[1, "😫", "Pessima"], [2, "😔", "Scarsa"], [3, "😐", "OK"], [4, "😊", "Buona"], [5, "😴", "Ottima"]].map((v) => `<div data-sonno="${v[0]}" class="${DATI.salute && DATI.salute.qualitaSonno === v[0] ? "on" : ""}"><span>${v[1]}</span>${v[2]}</div>`).join("")}</div><button class="btn" data-dettagli="sonno">💾 Salva sonno e recupero</button><div class="sub" data-dettagli-stato="sonno" role="status"></div></div>
 <div class="foot">I dati non compilati restano «non registrati».</div>`;
 }
 
@@ -431,10 +430,10 @@ ${strip("idle", `Scheda ${al.scheda}, settimana ${al.settimana}: ti seguo io! �
 <div class="chips" data-scelta data-scelta-schede>${tastiSchede()}</div>
 <div class="sub" data-scheda-avviso>${avvisoScelta()}</div>
 
-<div class="weeks" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<div class="${n == al.settimana ? "on" : ""}">S${n}</div>`).join("")}</div>
+<div class="weeks" aria-label="Settimana del programma">${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<div class="${n == al.settimana ? "on" : ""}">S${n}</div>`).join("")}</div>
 ${(() => { try { const b = bozzaLiveSalvata(); return b && b.giorno === oggiISO() && b.snapshot && (b.snapshot.esercizi||[]).some(e => String(e.nota||"").trim() || (e.righe||[]).some(r => r.fatto || [r.kg,r.rip,r.rpe,r.rir].some(v=>String(v==null?"":v).trim()))) ? `<div class="card" style="border-color:#ffb45488"><b>💜 Bozza ritrovata</b><div class="sub">Serie e note di oggi sono salvate sul telefono, anche se hai chiuso o aperto il Flip.</div><button class="btn" data-vai="live">Riprendi il workout</button></div>` : ""; } catch(e){ return ""; } })()}
 <div class="card" data-anteprima-oggi role="button" tabindex="0" aria-label="Anteprima esercizi scheda di oggi" style="cursor:pointer"><div class="ch"><b style="font-size:15px">Oggi · Scheda ${al.scheda} ›</b>${DATI.programma && DATI.programma.nome ? `<span class="pill">${DATI.programma.nome}</span>` : ""}<span class="pill ok">${al.completati} / ${al.esercizi} esercizi</span></div><div class="prog"><i style="width:0"></i></div><div class="sub">Tocca la card per vedere gli esercizi di oggi 👀 · Inizia: completa il primo esercizio</div><button class="btn" data-vai="live" data-avvia-workout="1">▶ Avvia workout · esercizio 1 / ${al.esercizi}</button></div>
-<div class="card"><div class="tg"><div><b style="font-size:13px">🌟 Tieni lo schermo acceso</b><div class="sub">Durante l'allenamento, mentre l'app è aperta</div></div><div class="sw" data-interruttore></div></div></div>`;
+<div class="card"><div class="tg"><div><b style="font-size:13px">🌟 Tieni lo schermo acceso</b><div class="sub" data-schermo-acceso-stato>Durante l'allenamento, mentre l'app è aperta</div></div><div class="sw" data-schermo-acceso role="switch" aria-checked="false" aria-label="Tieni lo schermo acceso"></div></div></div>`;
 }
 
 /* ============================================================================
@@ -563,31 +562,56 @@ const dopoMangiatoCard = () => `
  <button class="btn" data-dettagli="nutrizione">💾 Salva come ti sei sentita</button>
  <div class="sub" data-dettagli-stato="nutrizione" role="status"></div></div>`;
 
+/* v2.21 — Alimentazione collegata: kcal/macro mangiate, pasti e target si
+ * scrivono qui e si salvano davvero (dettagli.alimentazione, stesso giorno
+ * con merge); il PC li mostra e li ripubblica. Integratori: elenco e
+ * spunte veri, niente esempi. */
+const PASTI_NOMI = [["Colazione", "🥣"], ["Pranzo", "🍝"], ["Spuntino", "🍎"], ["Cena", "🍽"]];
+function rigaIntegratoreSpunta(x, i) {
+  const spunte = DATI.integratoriSpunte && Array.isArray(DATI.integratoriSpunte.voci) ? DATI.integratoriSpunte.voci : [];
+  const oggi = DATI.integratoriSpunte && DATI.integratoriSpunte.data === oggiISO();
+  const voce = oggi ? spunte.filter((v) => v.nome === x.nome)[0] : null;
+  const preso = !!(voce && voce.preso);
+  return `<div class="sup" data-spunta="${i}" data-int-nome="${escAttr(x.nome)}"><div class="cb ${preso ? "on" : ""}">${preso ? "✓" : ""}</div><div style="flex:1"><b>${escTesto(x.nome)}</b><small>${escTesto([x.dose, x.orario, x.scorta ? "scorta fino al " + x.scorta : ""].filter(Boolean).join(" · "))}</small></div></div>`;
+}
+function rigaIntegratoreConf(x) {
+  return `<div class="srow" data-int-nome="${escAttr(x.nome)}" data-int-dose="${escAttr(x.dose || "")}" data-int-orario="${escAttr(x.orario || "")}" data-int-periodo="${escAttr(x.periodo || "")}" data-int-scorta="${escAttr(x.scorta || "")}" data-int-note="${escAttr(x.note || "")}"><div class="t">${escTesto(x.nome)}<small>${escTesto([x.dose, x.orario, x.periodo].filter(Boolean).join(" · ") + (x.note ? " · " + x.note : ""))}</small></div><button type="button" class="pill pink" data-int-rimuovi aria-label="Togli ${escAttr(x.nome)} dalla lista">✕</button></div>`;
+}
 const alimentazione = () => {
-  const a = DATI.alimentazione, m = DATI.macro, q = (v, t) => Math.round(v / t * 100);
-  if (!m || !a) return `<div class="greet"><div><div class="eyebrow">Oggi</div><h1 style="font-size:24px">Alimentazione</h1></div></div>${strip("idle", "Il cibo lo registri tu: qui contano solo i numeri veri.")}${manca((DATI.motivi || {}).macro)}${manca((DATI.motivi || {}).alimentazione)}${dopoMangiatoCard()}`;
+  const a = DATI.alimentazione, m = DATI.macro;
+  const q = (v, t) => (v == null || !t ? 0 : Math.min(100, Math.round(v / t * 100)));
+  const val = (v) => (v == null ? "" : String(v).replace(".", ","));
+  const pastiSalvati = {};
+  ((a && a.pasti) || DATI.pasti || []).forEach((x) => { if (x && x.nome) pastiSalvati[x.nome] = x; });
+  const barra = (nome, mangiato, target, unita) => `
+ <div class="mac"><div class="l"><b>${nome}</b><span>${mangiato == null ? "—" : mangiato} / ${target == null ? "—" : target} ${unita}</span></div><div class="prog"><i style="width:${q(mangiato, target)}%"></i></div></div>`;
   return `
 <div class="greet"><div><div class="eyebrow">Oggi</div><h1 style="font-size:24px">Alimentazione</h1></div>${SYNC}</div>
 ${fascia()}
 ${strip("happy", "Calorie, macro, integratori: tutto il cibo sta qui 🍽")}
-<div class="card"><div class="ch"><h3>Calorie di oggi</h3><span class="pill">Target ${m.kcal} kcal</span></div>
- <div style="display:flex;align-items:flex-end;gap:8px"><span class="big">${a.mangiate}</span><span class="sub" style="margin-bottom:5px">kcal mangiate · ne restano ${a.restano}</span></div>
- <div class="prog"><i style="width:${q(a.mangiate, m.kcal)}%"></i></div>
- <div class="mac"><div class="l"><b>Carbo</b><span>${a.carbo} / ${m.carbo} g</span></div><div class="prog"><i style="width:${q(a.carbo, m.carbo)}%"></i></div></div>
- <div class="mac"><div class="l"><b>Proteine</b><span>${a.proteine} / ${m.proteine} g</span></div><div class="prog"><i style="width:${q(a.proteine, m.proteine)}%"></i></div></div>
- <div class="mac"><div class="l"><b>Grassi</b><span>${a.grassi} / ${m.grassi} g</span></div><div class="prog"><i style="width:${q(a.grassi, m.grassi)}%"></i></div></div>
- <div class="note">TDEE stimato ${a.tdee} kcal · obiettivo ${a.obiettivo}</div></div>
-<div class="card"><div class="ch"><h3>Pasti</h3><span class="sub">Inserimento manuale</span></div>
- ${DATI.pasti.map((p) => `<div class="meal"><div class="e">${p.icona}</div><div><b>${p.nome}</b><small>${p.dettaglio}</small></div>${p.kcal ? `<span class="k">${p.kcal}</span>` : '<span class="plus">+</span>'}</div>`).join("")}</div>
-<div class="card"><div class="ch"><h3>💊 Integratori</h3><span class="pill ok" data-intpill>0 / ${DATI.integratori.length} presi</span></div>
- <div id="intLista">${DATI.integratori.map((s, i) => `<div class="sup" data-spunta="${i}"><div class="cb"></div><div><b>${s.nome}</b><small>${[s.dose, s.orario, s.scorta ? "scorta fino al " + s.scorta : ""].filter(Boolean).join(" · ")}</small></div><div class="trash" style="width:28px;height:28px" data-cestino>${sv(I.trash)}</div></div>`).join("")}</div>
- <button class="btn sec" data-salva="spunte di oggi">💾 Salva le spunte di oggi</button>
- <div class="sub">Tocca una riga per segnare preso / non preso. L'elenco lo configuri qui sotto: il PC mostra l'ultimo elenco salvato e lo storico delle spunte.</div></div>
+<div class="card"><div class="ch"><h3>Calorie di oggi</h3><span class="pill">${m && m.kcal != null ? "Target " + m.kcal + " kcal" : "Target da dichiarare"}</span></div>
+ ${a && a.mangiate != null ? `<div style="display:flex;align-items:flex-end;gap:8px"><span class="big">${Math.round(a.mangiate)}</span><span class="sub" style="margin-bottom:5px">kcal mangiate${a.restano != null ? " · ne restano " + a.restano : ""}${a.data ? " · " + breve(a.data) : ""}</span></div>
+ <div class="prog"><i style="width:${q(a.mangiate, m && m.kcal)}%"></i></div>
+ ${barra("Carbo", a.carbo, m && m.carbo, "g")}${barra("Proteine", a.proteine, m && m.proteine, "g")}${barra("Grassi", a.grassi, m && m.grassi, "g")}`
+ : `<div class="sub">Nessuna kcal registrata${a && a.data ? " per il " + breve(a.data) : ""}: scrivile qui sotto, si salvano e arrivano al PC. Niente numeri inventati.</div>`}
+ <div class="fld"><label>Data</label><input type="date" id="alimData" class="in" aria-label="Data alimentazione"></div>
+ <div class="g2"><div class="fld"><label>Kcal mangiate</label><input type="text" inputmode="decimal" class="in" id="alimKcal" placeholder="es. 1950" value="${val(a && a.mangiate)}"></div><div class="fld"><label>Proteine (g)</label><input type="text" inputmode="decimal" class="in" id="alimProteine" placeholder="es. 130" value="${val(a && a.proteine)}"></div><div class="fld"><label>Carbo (g)</label><input type="text" inputmode="decimal" class="in" id="alimCarbo" placeholder="es. 220" value="${val(a && a.carbo)}"></div><div class="fld"><label>Grassi (g)</label><input type="text" inputmode="decimal" class="in" id="alimGrassi" placeholder="es. 55" value="${val(a && a.grassi)}"></div></div>
+ <div class="hd" style="padding:0">Pasti (facoltativo)</div>
+ ${PASTI_NOMI.map(([nome, icona]) => { const x = pastiSalvati[nome] || {}; return `<div class="meal" data-pasto="${nome}"><div class="e">${icona}</div><div style="flex:1"><b>${nome}</b><input type="text" class="in" data-pasto-desc placeholder="cosa hai mangiato" value="${escAttr(x.dettaglio || "")}" aria-label="${nome}: cosa hai mangiato"></div><input type="text" inputmode="decimal" class="in" data-pasto-kcal placeholder="kcal" style="width:76px;flex:none" value="${val(x.kcal)}" aria-label="${nome}: kcal"></div>`; }).join("")}
+ <div class="hd" style="padding:0">Target giornaliero (se lo dichiari tu)</div>
+ <div class="g2"><div class="fld"><label>Target kcal</label><input type="text" inputmode="decimal" class="in" id="targetKcal" placeholder="es. 1950" value="${val(m && m.kcal)}"></div><div class="fld"><label>Target proteine (g)</label><input type="text" inputmode="decimal" class="in" id="targetProteine" placeholder="es. 140" value="${val(m && m.proteine)}"></div><div class="fld"><label>Target carbo (g)</label><input type="text" inputmode="decimal" class="in" id="targetCarbo" placeholder="es. 220" value="${val(m && m.carbo)}"></div><div class="fld"><label>Target grassi (g)</label><input type="text" inputmode="decimal" class="in" id="targetGrassi" placeholder="es. 55" value="${val(m && m.grassi)}"></div></div>
+ <button class="btn" data-dettagli="alimentazione">💾 Salva alimentazione e macro</button>
+ <div class="sub" data-dettagli-stato="alimentazione" role="status">Stesso giorno = voce aggiornata, mai doppioni. Il PC mostra kcal e macro in Dashboard e Salute.</div></div>
+<div class="card"><div class="ch"><h3>💊 Integratori</h3><span class="pill ok" data-intpill>${DATI.integratoriSpunte && DATI.integratoriSpunte.data === oggiISO() ? DATI.integratoriSpunte.voci.filter((v) => v.preso).length : 0} / ${DATI.integratori.length} presi</span></div>
+ <div id="intLista">${DATI.integratori.length ? DATI.integratori.map(rigaIntegratoreSpunta).join("") : '<div class="sub">Nessun integratore in lista: aggiungilo qui sotto e salva l\'elenco.</div>'}</div>
+ <button class="btn sec" data-dettagli="integratori-spunte">💾 Salva le spunte di oggi</button>
+ <div class="sub" data-dettagli-stato="integratori-spunte" role="status">Tocca una riga per segnare preso / non preso, poi salva: le spunte arrivano al PC.</div></div>
 <div class="card"><h3>⚙ Elenco integratori</h3><div class="g2"><div class="fld"><label>Nome</label><input class="in" id="intNome" placeholder="Creatina"></div><div class="fld"><label>Dose</label><input class="in" id="intDose" placeholder="5 g"></div></div>
  <div class="g2"><div class="fld"><label>Orario</label><input class="in" id="intOrario" placeholder="mattina"></div><div class="fld"><label>Periodo</label><input class="in" id="intPeriodo" placeholder="tutto l'anno"></div></div>
  <div class="g2"><div class="fld"><label>Fine scorta</label><input class="in" id="intScorta" placeholder="2026-11-15"></div><div class="fld"><label>Note e tolleranza</label><input class="in" id="intNote" placeholder="nessun problema"></div></div>
- <button class="btn" data-salva="integratore in lista">➕ Aggiungi integratore</button><div class="hd" style="padding:0">La tua lista</div><div id="intConf">${DATI.integratori.map((s) => `<div class="srow"><div class="t">${s.nome}<small>${[s.dose, s.orario, s.periodo].filter(Boolean).join(" · ")}${s.note ? " · " + s.note : ""}</small></div><span class="pill pink">✕</span></div>`).join("")}</div>
- <button class="btn" data-salva="elenco integratori">💾 Salva l'elenco</button></div>
+ <button class="btn" data-int-aggiungi>➕ Aggiungi integratore</button><div class="hd" style="padding:0">La tua lista</div><div id="intConf">${DATI.integratori.length ? DATI.integratori.map(rigaIntegratoreConf).join("") : '<div class="sub" data-int-vuota>Lista vuota.</div>'}</div>
+ <button class="btn" data-dettagli="integratori-elenco">💾 Salva l'elenco</button>
+ <div class="sub" data-dettagli-stato="integratori-elenco" role="status">Aggiungere o togliere cambia la lista qui: diventa vera sul PC quando salvi l'elenco.</div></div>
 ${dopoMangiatoCard()}
 <div class="foot">I dati non compilati restano «non registrati».</div>`;
 };
@@ -660,17 +684,23 @@ ${strip("happy", "Qui sistemi tutto: sync, backup e check-in.")}
 /* ============================================================================
    15 · I MIEI DATI
    ============================================================================ */
-const mieidati = () => `
+const mieidati = () => {
+  const pr = DATI.profilo || {};
+  const v = (x) => escAttr(x == null ? "" : x);
+  const scelto = (gruppo, valore) => gruppo.map((x) => `<button type="button" class="${valore === x ? "on" : ""}">${x}</button>`).join("");
+  return `
 <div class="greet"><div><div class="eyebrow">Altro</div><h1 style="font-size:22px">🧍 I miei dati</h1></div>${SYNC}</div>
 ${strip("idle", "Il PC legge qui il tuo profilo: nome, obiettivo, livello.")}
-<div class="note">Il PC compila «Dati cliente» con questi campi: vince l'ultimo valore salvato.</div>
-<div class="card"><h3>👤 Chi sei</h3><div class="g2"><div class="fld"><label>Nome</label><input class="in" id="mdNome" placeholder="${DATI.atleta.nome}"></div><div class="fld"><label>Cognome</label><input class="in" id="mdCognome" placeholder="Cognome"></div><div class="fld"><label>Data di nascita</label><input class="in" id="mdNascita" placeholder="AAAA-MM-GG"></div><div class="fld"><label>Età</label><input class="in" id="mdEta" placeholder="${DATI.atleta.eta}"></div></div>
- <div class="hd" style="padding:0">Sesso</div><div class="sig fless" data-sesso data-scelta>${["Donna", "Uomo"].map((s) => `<button type="button">${s}</button>`).join("")}</div>
- <div class="hd" style="padding:0">Obiettivo</div><div class="sig fless" data-obb data-scelta>${["Dimagrimento", "Mantenimento", "Aumento massa"].map((s) => `<button type="button">${s}</button>`).join("")}</div>
- <div class="hd" style="padding:0">Livello</div><div class="sig fless" data-liv data-scelta>${["Principiante", "Intermedio", "Avanzato"].map((s) => `<button type="button">${s}</button>`).join("")}</div></div>
-<div class="card"><h3>⚖️ Misure di partenza</h3><div class="g2"><div class="fld"><label>Altezza (cm)</label><input class="in" id="mdAltezza" placeholder="${DATI.atleta.altezza_cm}"></div><div class="fld"><label>Peso (kg)</label><input class="in" id="mdPeso" placeholder="${DATI.peso && DATI.peso.attuale != null ? DATI.peso.attuale : "—"}"></div></div></div>
-<div class="card"><h3>🏋️ Profilo atleta</h3><div class="g2"><div class="fld"><label>Anni di allenamento</label><input class="in" id="mdAnni" placeholder="5"></div><div class="fld"><label>Sedute a settimana</label><input class="in" id="mdSedute" placeholder="4"></div></div><div class="fld"><label>Attrezzatura disponibile</label><textarea class="ta2" id="mdAtt" placeholder="Palestra completa, elastici, step…"></textarea></div></div>
-<button class="btn" data-salva="i miei dati">💾 Salva i miei dati</button>`;
+<div class="note">Il PC compila «Dati cliente» con questi campi: vince l'ultimo valore salvato.${pr.data ? " Ultimo salvataggio: " + breve(pr.data) + "." : ""}</div>
+<div class="card"><h3>👤 Chi sei</h3><div class="g2"><div class="fld"><label>Nome</label><input class="in" id="mdNome" placeholder="${escAttr(DATI.atleta.nome)}" value="${v(pr.nome)}"></div><div class="fld"><label>Cognome</label><input class="in" id="mdCognome" placeholder="Cognome" value="${v(pr.cognome)}"></div><div class="fld"><label>Data di nascita</label><input class="in" id="mdNascita" placeholder="AAAA-MM-GG" value="${v(pr.nascita)}"></div><div class="fld"><label>Età</label><input class="in" id="mdEta" placeholder="${escAttr(DATI.atleta.eta)}" value="${v(pr.eta)}"></div></div>
+ <div class="hd" style="padding:0">Sesso</div><div class="sig fless" data-sesso data-scelta>${scelto(["Donna", "Uomo"], pr.sesso || DATI.atleta.sesso)}</div>
+ <div class="hd" style="padding:0">Obiettivo</div><div class="sig fless" data-obb data-scelta>${scelto(["Dimagrimento", "Mantenimento", "Aumento massa"], pr.obiettivo)}</div>
+ <div class="hd" style="padding:0">Livello</div><div class="sig fless" data-liv data-scelta>${scelto(["Principiante", "Intermedio", "Avanzato"], pr.livello)}</div></div>
+<div class="card"><h3>⚖️ Misure di partenza</h3><div class="g2"><div class="fld"><label>Altezza (cm)</label><input class="in" id="mdAltezza" placeholder="${escAttr(DATI.atleta.altezza_cm)}" value="${v(pr.altezza_cm)}"></div><div class="fld"><label>Peso (kg)</label><input class="in" id="mdPeso" placeholder="${DATI.peso && DATI.peso.attuale != null ? DATI.peso.attuale : "—"}" value="${v(pr.peso_kg)}"></div></div><div class="sub">La pesata vera si registra in Corpo: qui è solo il peso di partenza dichiarato.</div></div>
+<div class="card"><h3>🏋️ Profilo atleta</h3><div class="g2"><div class="fld"><label>Anni di allenamento</label><input class="in" id="mdAnni" placeholder="5" value="${v(pr.anniAllenamento)}"></div><div class="fld"><label>Sedute a settimana</label><input class="in" id="mdSedute" placeholder="4" value="${v(pr.seduteSettimana)}"></div></div><div class="fld"><label>Attrezzatura disponibile</label><textarea class="ta2" id="mdAtt" placeholder="Palestra completa, elastici, step…">${escTesto(pr.attrezzatura || "")}</textarea></div></div>
+<button class="btn" data-dettagli="profilo">💾 Salva i miei dati</button>
+<div class="sub" data-dettagli-stato="profilo" role="status" style="text-align:center">Si salva nel cloud e arriva al PC: niente toast finto.</div>`;
+};
 
 /* ============================================================================
    16 · LIMITAZIONI E DOLORI
@@ -680,7 +710,7 @@ const limitazioni = () => `
 ${strip("worried", "Dimmi cosa va risparmiato: ne tengo conto nelle schede.")}
 <div class="note">Anelli deboli, dolori, movimenti da evitare: il PC li mostra in «Dati cliente · Anelli deboli / controllo motorio».</div>
 <div class="card"><h3>➕ Aggiungi</h3><div class="fld"><label>Cosa va risparmiato o controllato</label><textarea class="ta2" id="limTesto" placeholder="Es: ginocchio destro — niente deep squat"></textarea></div><button class="btn" data-add-lim>➕ Aggiungi alla lista</button>
- <div class="hd" style="padding:0">La tua lista</div><div id="limLista"><div class="sub">Nessuna limitazione dichiarata: ottima notizia 💜</div></div>
+ <div class="hd" style="padding:0">La tua lista</div><div id="limLista">${DATI.limitazioniTelefono && DATI.limitazioniTelefono.voci && DATI.limitazioniTelefono.voci.length ? DATI.limitazioniTelefono.voci.map((x) => `<div class="srow"><div class="t">${escTesto(x)}</div><div class="trash" style="width:32px;height:32px" data-cestino>${sv(I.trash)}</div></div>`).join("") : '<div class="sub">Nessuna limitazione dichiarata: ottima notizia 💜</div>'}</div>
  <button class="btn" data-dettagli="limitazioni">💾 Salva e invia al PC</button><div class="sub" data-dettagli-stato="limitazioni" role="status"></div></div>`;
 
 /* ============================================================================
@@ -688,7 +718,7 @@ ${strip("worried", "Dimmi cosa va risparmiato: ne tengo conto nelle schede.")}
    ============================================================================ */
 const questionario = () => `
 <div class="greet"><div><div class="eyebrow">Altro</div><h1 style="font-size:22px">Questionario settimanale</h1></div></div>
-<div class="warnb"><span>⚠️</span><div>È ora di compilare il questionario!<div class="sub" style="margin-top:2px">Ultimo compilato: 2026-05-25</div></div></div>
+<div class="warnb"><span>⚠️</span><div>Questionario settimanale<div class="sub" style="margin-top:2px">${DATI.questionarioUltimo && DATI.questionarioUltimo.data ? "Ultimo compilato: " + breve(DATI.questionarioUltimo.data) + " · arriva al PC in Salute e recupero." : "Nessun questionario salvato ancora: questo sarà il primo."}</div></div></div>
 <div class="fld"><label>Data</label><input type="date" id="qsData" class="in" aria-label="Data del questionario"></div>
 <div class="card"><h3>Domande aperte</h3>${["Q1. Muscoli più affaticati", "Q2. Muscoli recuperati meglio", "Q3. Esercizi con migliori progressioni", "Q4. Esercizi con peggiori progressioni", "Q5. Seduta più pesante"].map((q, i) => `<div class="fld"><label>${q}</label><textarea class="ta2" id="qsAperta${i + 1}" placeholder="Scrivi qui…"></textarea></div>`).join("")}</div>
 <div class="card" data-qs="affaticamento_stress"><div class="ch"><h3>Affaticamento &amp; Stress</h3><span class="pill warn" id="media-affaticamento_stress">Media: —</span></div>${[["q9", "Q9. Affaticamento dal programma (1-10)"], ["q10", "Q10. Affaticamento vita generale (1-10)"], ["q11", "Q11. Livello stress oggi (1-10)"], ["q12", "Q12. Stress medio ultime 4-6 sett. (1-10)"]].map(([k, t]) => `<div class="srow"><div class="t">${t}</div><div class="sig fless" data-q="${k}" data-scelta>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button type="button">${n}</button>`).join("")}</div></div>`).join("")}</div>
@@ -701,7 +731,7 @@ const questionario = () => `
 <div class="card"><div class="fld"><label>Q17. Note aggiuntive</label><textarea class="ta2" id="qsNota" placeholder="Qualsiasi cosa vuoi aggiungere…"></textarea></div></div>
 <button class="btn" data-dettagli="questionario">Invia questionario</button><div class="sub" data-dettagli-stato="questionario" role="status"></div><div style="text-align:center">${SYNC}</div>
 <div class="hd">Questionari precedenti</div>
-<div class="card"><div class="hist"><div>2026-05-25<small>Gambe</small></div><div style="display:flex;gap:10px;align-items:center"><span class="sub">Stress: 9 · Sonno: 7</span><div class="trash" style="width:32px;height:32px">${sv(I.trash)}</div></div></div></div>`;
+<div class="card">${DATI.questionarioUltimo && DATI.questionarioUltimo.data ? `<div class="hist"><div>${breve(DATI.questionarioUltimo.data)}<small>ultimo salvato dal telefono</small></div><span class="sub">${DATI.questionarioUltimo.voti && DATI.questionarioUltimo.voti.q11 != null ? "Stress: " + DATI.questionarioUltimo.voti.q11 + " · " : ""}${DATI.questionarioUltimo.voti && DATI.questionarioUltimo.voti.q13 != null ? "Sonno: " + DATI.questionarioUltimo.voti.q13 : ""}</span></div><div class="sub">Lo storico completo sta sul PC, in Salute e recupero.</div>` : '<div class="sub">Nessun questionario precedente registrato.</div>'}</div>`;
 
 /* ============================================================================
    19 · ANAMNESI
@@ -710,11 +740,11 @@ const anamnesi = () => `
 <div class="greet"><div><div class="eyebrow">Altro</div><h1 style="font-size:22px">📋 Anamnesi</h1></div>${SYNC}</div>
 <div class="note">La tua scheda iniziale: compila quello che vuoi, anche una risposta sola. Una copia arriva sul PC quando sincronizzi.</div>
 <div class="card"><div class="sub" style="color:var(--text)">👤 Età, peso, altezza e obiettivo ora vivono in «I miei dati»: arrivano al PC da lì, senza scriverli due volte.</div></div>
-<div class="card"><h3>🏃 Stile di vita</h3>${[["giornata", "Com'è strutturata la giornata"], ["sonno_vita", "Come dormi e quante ore"], ["disponibilita", "Quando e quanto puoi allenarti"], ["alimenti_preferiti", "Alimenti che ti piace mangiare"], ["macro_preferite", "Macro che ti piacciono di più (carbo, proteine, grassi…)"], ["piano_alimentare", "Piano alimentare attuale"], ["descriviti", "Descriviti come persona"]].map((f) => `<div class="fld"><label>${f[1]}</label><textarea class="ta2" data-anam="${f[0]}"></textarea></div>`).join("")}</div>
-<div class="card"><h3>🩺 Salute</h3>${[["patologie", "Patologie o infortuni"], ["intolleranze", "Intolleranze / allergie"], ["farmaci", "Assunzione di farmaci"], ["rapporto_cibo", "Rapporto con il cibo"], ["accumulo_grasso", "Punto dove accumuli grasso più facilmente"]].map((f) => `<div class="fld"><label>${f[1]}</label><textarea class="ta2" data-anam="${f[0]}"></textarea></div>`).join("")}</div>
-<div class="card"><h3>💊 Integratori</h3><div class="fld"><label>Integratori attuali e dosi (l'elenco configurabile vive in Alimentazione)</label><textarea class="ta2" data-anam="integratori_attuali"></textarea></div></div>
-<div class="card"><h3>🏋 Allenamento</h3>${[["esercizi_no", "Esercizi che non ti piace fare"], ["esercizi_amati", "Esercizi che ami fare"], ["esercizi_difficili", "Esercizio in cui trovi più difficoltà"], ["esercizi_check", "Esercizi «visti al check»: cosa noto guardandoti"]].map((f) => `<div class="fld"><label>${f[1]}</label><textarea class="ta2" data-anam="${f[0]}"></textarea></div>`).join("")}</div>
-<button class="btn" data-salva="anamnesi">✓ Salva l'anamnesi</button><div class="sub" style="text-align:center">Resta sempre modificabile. Stesso giorno = voce aggiornata, mai doppioni.</div>`;
+<div class="card"><h3>🏃 Stile di vita</h3>${[["giornata", "Com'è strutturata la giornata"], ["sonno_vita", "Come dormi e quante ore"], ["disponibilita", "Quando e quanto puoi allenarti"], ["alimenti_preferiti", "Alimenti che ti piace mangiare"], ["macro_preferite", "Macro che ti piacciono di più (carbo, proteine, grassi…)"], ["piano_alimentare", "Piano alimentare attuale"], ["descriviti", "Descriviti come persona"]].map((f) => `<div class="fld"><label>${f[1]}</label><textarea class="ta2" data-anam="${f[0]}">${escTesto((DATI.anamnesiTelefono && DATI.anamnesiTelefono.risposte && DATI.anamnesiTelefono.risposte[f[0]]) || "")}</textarea></div>`).join("")}</div>
+<div class="card"><h3>🩺 Salute</h3>${[["patologie", "Patologie o infortuni"], ["intolleranze", "Intolleranze / allergie"], ["farmaci", "Assunzione di farmaci"], ["rapporto_cibo", "Rapporto con il cibo"], ["accumulo_grasso", "Punto dove accumuli grasso più facilmente"]].map((f) => `<div class="fld"><label>${f[1]}</label><textarea class="ta2" data-anam="${f[0]}">${escTesto((DATI.anamnesiTelefono && DATI.anamnesiTelefono.risposte && DATI.anamnesiTelefono.risposte[f[0]]) || "")}</textarea></div>`).join("")}</div>
+<div class="card"><h3>💊 Integratori</h3><div class="fld"><label>Integratori attuali e dosi (l'elenco configurabile vive in Alimentazione)</label><textarea class="ta2" data-anam="integratori_attuali">${escTesto((DATI.anamnesiTelefono && DATI.anamnesiTelefono.risposte && DATI.anamnesiTelefono.risposte.integratori_attuali) || "")}</textarea></div></div>
+<div class="card"><h3>🏋 Allenamento</h3>${[["esercizi_no", "Esercizi che non ti piace fare"], ["esercizi_amati", "Esercizi che ami fare"], ["esercizi_difficili", "Esercizio in cui trovi più difficoltà"], ["esercizi_check", "Esercizi «visti al check»: cosa noto guardandoti"]].map((f) => `<div class="fld"><label>${f[1]}</label><textarea class="ta2" data-anam="${f[0]}">${escTesto((DATI.anamnesiTelefono && DATI.anamnesiTelefono.risposte && DATI.anamnesiTelefono.risposte[f[0]]) || "")}</textarea></div>`).join("")}</div>
+<button class="btn" data-dettagli="anamnesi">✓ Salva l'anamnesi</button><div class="sub" data-dettagli-stato="anamnesi" role="status" style="text-align:center">Resta sempre modificabile. Stesso giorno = voce aggiornata, mai doppioni. Arriva al PC in Dati cliente › Anamnesi.</div>`;
 
 /* ============================================================================
    20 · BACKUP
@@ -724,13 +754,12 @@ const backup = () => DATI.esempio ? `
 ${fascia()}
 <div class="card"><h3>Backup non ancora attivo</h3><div class="sub">Prima abbina il telefono col PC (Altro › Dati sul PC: mostra il codice e incollalo nel PC, in Impostazioni › Dati dal telefono) e aspetta che il PC pubblichi i tuoi dati veri. Finché vedi i dati d'esempio, qui non c'è nessun backup da salvare o ripristinare.</div></div>` : `
 <div class="greet"><div><div class="eyebrow">Altro</div><h1 style="font-size:22px">💾 Backup</h1></div></div>
-<div class="card"><div class="ch"><h3>Stato</h3><span class="pill">da verificare</span></div>
- <div class="srow"><div class="t">Ultimo backup nel cloud<small>non registrato su questa schermata</small></div><span class="sync">—</span></div>
- <div class="srow"><div class="t">Ultima copia sul PC<small>non registrata su questa schermata</small></div><span class="sync">—</span></div>
- <div class="tg" style="padding-top:6px"><div class="t" style="font-size:12.5px;font-weight:700">Backup automatico<div class="sub">Ogni volta che salvi qualcosa</div></div><div class="sw on" data-interruttore></div></div></div>
-<div class="card"><h3>File di backup</h3><div class="sub">Salva tutti i tuoi dati in un file, o ripristinali da uno che hai già.</div><button class="btn" data-salva="esporta backup">⬇ Esporta backup</button><button class="btn sec" data-salva="importa backup">⬆ Importa backup</button></div>
-<div class="card"><h3>Cosa finisce sul PC</h3>${["Allenamenti e logbook", "Peso, circonferenze e pliche", "Alimentazione, integratori e quiz", "Sonno, passi e dati Salute", "Check-in e questionari", "Anamnesi e i miei dati"].map((t) => `<div class="sup"><div class="cb on">✓</div><div><b>${t}</b></div></div>`).join("")}</div>
-<div class="card" style="border-color:#ff6b8a55"><h3 style="color:#ff6b8a">Zona delicata</h3><div class="sub">Cancella solo i dati salvati nel telefono: quelli sul PC restano.</div><button class="btn out" style="border-color:#ff6b8a;color:#ff6b8a" data-salva="cancellazione dati del telefono">Cancella dati del telefono</button></div>`;
+<div class="card"><div class="ch"><h3>Stato</h3><span class="pill ok">cloud attivo</span></div>
+ <div class="srow"><div class="t">Dati nel cloud<small>check-in, peso, misure, alimentazione, integratori, profilo e anamnesi si salvano da soli a ogni «Salva»</small></div><span class="sync">☁ Va sul PC</span></div>
+ <div class="srow"><div class="t">Ultimo file esportato da questo telefono<small data-backup-ultimo>${ultimoBackupTesto()}</small></div><span class="sync">file</span></div></div>
+<div class="card"><h3>File di backup</h3><div class="sub">Esporta le impostazioni e le copie locali di questo telefono (bozza workout, storico peso locale, schermate collegate, promemoria) in un file JSON. I dati nel cloud restano dove sono: il file serve a ripristinare questo telefono.</div><button class="btn" data-backup-esporta>⬇ Esporta backup</button><button class="btn sec" data-backup-importa>⬆ Importa backup</button><input type="file" accept="application/json,.json" data-backup-file hidden><div class="sub" data-backup-stato role="status"></div></div>
+<div class="card"><h3>Cosa finisce sul PC</h3>${["Allenamenti e logbook", "Peso, circonferenze e pliche", "Alimentazione, macro, integratori e spunte", "Sonno, passi e dati Salute/Garmin", "Check-in e questionari", "Anamnesi, limitazioni e i miei dati"].map((t) => `<div class="sup"><div class="cb on">✓</div><div><b>${t}</b></div></div>`).join("")}</div>
+<div class="card" style="border-color:#ff6b8a55"><h3 style="color:#ff6b8a">Zona delicata</h3><div class="sub">Cancella solo le copie locali di questo telefono (bozza, cache schermate, promemoria): i dati nel cloud e sul PC restano, e al prossimo accesso Google tornano.</div><button class="btn out" style="border-color:#ff6b8a;color:#ff6b8a" data-backup-cancella-locale>Cancella dati locali del telefono</button><div class="sub" data-backup-cancella-stato role="status"></div></div>`;
 
 /* ============================================================================
    ASPETTO — il tema (lo stesso interruttore della testata) e le espressioni
@@ -974,20 +1003,42 @@ function applicaNumeri(n) {
       giorni: p.giorni.map((x) => ({ data: String(x.data), kg: x.kg })),
       storico: p.giorni.slice(-5).reverse().map((x) => ({ data: breve(x.data), iso: String(x.data), nota: "", kg: x.kg }))
     };
-  } else {
+  } else if (!(DATI.peso && DATI.peso.reale && Array.isArray(DATI.peso.giorni) && DATI.peso.giorni.length && !DATI.esempio)) {
+    /* PC vecchio che ripubblica senza pesate: non cancellare il trend vero
+     * già sul telefono (cache locale / storico cloud). */
     DATI.peso = { reale: false, attuale: at && at.peso_kg != null ? at.peso_kg : null, media7: "—", trend: [], giorni: [], storico: [] };
   }
   if (n.passi && Array.isArray(n.passi.giorni) && n.passi.giorni.length) {
+    const giorniPassi = n.passi.giorni.slice().sort((a, b) => String(a.data).localeCompare(String(b.data)));
+    const ultimoPassi = giorniPassi[giorniPassi.length - 1];
     DATI.passi = {
       reale: true,
       media: Math.round(n.passi.media / 100) / 10 + "K/gg",
-      giorni: n.passi.giorni.slice(-7).map((x) => [breve(x.data).split(" ")[0], Math.round(x.passi / 100) / 10])
+      giorni: giorniPassi.slice(-7).map((x) => [breve(x.data).split(" ")[0], Math.round(x.passi / 100) / 10]),
+      giorniVeri: giorniPassi,
+      oggi: ultimoPassi && ultimoPassi.data === oggiISO() ? ultimoPassi.passi : null,
+      ultimoTesto: ultimoPassi ? ultimoPassi.passi.toLocaleString("it-IT") + " passi · " + breve(ultimoPassi.data) : ""
     };
-  } else {
+  } else if (!(DATI.passi && DATI.passi.reale && DATI.passi.locale)) {
     DATI.passi = { reale: false, media: "—", giorni: [] };
   }
-  DATI.macro = n.macro || null;
-  DATI.alimentazione = n.alimentazione || null;
+  /* v2.21 — schermate collegate ripubblicate dal PC. Se il PC è vecchio e
+   * non le manda, la copia locale appena salvata non viene cancellata. */
+  if (n.macro) DATI.macro = n.macro;
+  else if (!DATI.macroLocale) DATI.macro = null;
+  if (n.alimentazione) { DATI.alimentazione = n.alimentazione; DATI.pasti = n.alimentazione.pasti || []; }
+  else if (!DATI.alimentazioneLocale) DATI.alimentazione = null;
+  if (Array.isArray(n.integratori)) DATI.integratori = n.integratori;
+  if (n.integratoriSpunte) DATI.integratoriSpunte = n.integratoriSpunte;
+  if (n.profiloTelefono) DATI.profilo = n.profiloTelefono;
+  if (n.anamnesiTelefono) DATI.anamnesiTelefono = n.anamnesiTelefono;
+  if (n.limitazioniTelefono) DATI.limitazioniTelefono = n.limitazioniTelefono;
+  if (n.questionarioUltimo) DATI.questionarioUltimo = n.questionarioUltimo;
+  if (n.salute) DATI.salute = Object.assign({}, DATI.salute || {}, n.salute);
+  if (n.recupero && n.recupero.oreSonno != null) {
+    DATI.salute = Object.assign({}, DATI.salute || {}, { oreSonno: n.recupero.oreSonno });
+    if (DATI.recupero) DATI.recupero.oreSonno = String(n.recupero.oreSonno).replace(".", ",");
+  }
   /* Passo 97 — il ciclo: comanda la data salvata sul telefono (è lì che si
    * scrive); i numeri del PC valgono solo se il telefono non ha niente. */
   DATI.ciclo = componiCiclo(n);
@@ -1444,9 +1495,241 @@ function agganciaSync() {
   B.monta({ documento: document, sdk: window.firebase, config: window.BD_B, adesso: () => new Date() });
 }
 
-/* --- i tasti «Salva»: i dati veri arrivano col passo dei dati ------------- */
+/* --- v2.21: nessun tasto Salva finto -------------------------------------
+ * Ogni data-salva/data-dettagli ha un salvataggio vero. `salvaFinto` resta
+ * solo come rete di sicurezza per un tasto futuro non ancora agganciato:
+ * lo dice onestamente invece di fingere un salvataggio. */
 function salvaFinto(cosa) {
   toast("💾 " + cosa + ": non ancora collegato, non ho salvato niente.");
+}
+
+/* Copia locale delle schermate collegate: dopo un salvataggio vero la
+ * schermata si aggiorna subito e alla riapertura non torna vuota in attesa
+ * della ripubblicazione PC. La fonte vera resta il cloud (stesso giorno,
+ * merge): la cache non crea doppioni e non cancella niente. */
+const CHIAVE_SCHERMATE = "bd-b.v1.schermateCollegate";
+function leggiCacheSchermate() {
+  try {
+    const grezzo = window.localStorage && window.localStorage.getItem(CHIAVE_SCHERMATE);
+    const letto = grezzo ? JSON.parse(grezzo) : null;
+    return letto && typeof letto === "object" ? letto : {};
+  } catch (e) { return {}; }
+}
+function scriviCacheSchermate(patch) {
+  try {
+    if (window.localStorage) window.localStorage.setItem(CHIAVE_SCHERMATE, JSON.stringify(Object.assign(leggiCacheSchermate(), patch)));
+  } catch (e) { /* cloud resta la fonte vera */ }
+}
+function applicaCacheSchermate() {
+  const c = leggiCacheSchermate();
+  if (Array.isArray(c.passiGiorni) && c.passiGiorni.length) applicaPassiLocali(c.passiGiorni);
+  if (c.alimentazione) { DATI.alimentazione = c.alimentazione; DATI.alimentazioneLocale = true; DATI.pasti = c.alimentazione.pasti || []; }
+  if (c.macro) { DATI.macro = c.macro; DATI.macroLocale = true; }
+  if (Array.isArray(c.integratori)) DATI.integratori = c.integratori;
+  if (c.integratoriSpunte) DATI.integratoriSpunte = c.integratoriSpunte;
+  if (c.profilo) DATI.profilo = c.profilo;
+  if (c.anamnesiTelefono) DATI.anamnesiTelefono = c.anamnesiTelefono;
+  if (c.limitazioniTelefono) DATI.limitazioniTelefono = c.limitazioniTelefono;
+  if (c.questionarioUltimo) DATI.questionarioUltimo = c.questionarioUltimo;
+  if (c.salute) DATI.salute = Object.assign({}, DATI.salute || {}, c.salute);
+}
+function applicaPassiLocali(giorniVeri) {
+  const giorni = (giorniVeri || []).slice().sort((a, b) => String(a.data).localeCompare(String(b.data)));
+  if (!giorni.length) return;
+  const ultimo = giorni[giorni.length - 1];
+  const sette = giorni.slice(-7);
+  DATI.passi = {
+    reale: true, locale: true,
+    media: Math.round((sette.reduce((a, x) => a + x.passi, 0) / sette.length) / 100) / 10 + "K/gg",
+    giorni: sette.map((x) => [breve(x.data).split(" ")[0], Math.round(x.passi / 100) / 10]),
+    giorniVeri: giorni,
+    oggi: ultimo.data === oggiISO() ? ultimo.passi : null,
+    ultimoTesto: ultimo.passi.toLocaleString("it-IT") + " passi · " + breve(ultimo.data)
+  };
+}
+/* Dopo un salvataggio vero: DATI + cache si aggiornano subito, la
+ * schermata ridisegna i valori e lo stato resta scritto sotto il tasto. */
+function applicaDettaglioSalvato(tipo, esito) {
+  if (!esito || !esito.ok || !esito.dettagli) return false;
+  const d = esito.dettagli;
+  if (tipo === "passi" && d.passi != null) {
+    const prima = (DATI.passi && DATI.passi.giorniVeri) || leggiCacheSchermate().passiGiorni || [];
+    const perData = {};
+    prima.forEach((x) => { perData[x.data] = x; });
+    perData[esito.giorno] = { data: esito.giorno, passi: d.passi };
+    const giorni = Object.keys(perData).sort().map((k) => perData[k]);
+    applicaPassiLocali(giorni);
+    scriviCacheSchermate({ passiGiorni: giorni });
+  }
+  if (tipo === "sonno") {
+    DATI.salute = Object.assign({}, DATI.salute || {}, {
+      oreSonno: d.oreSonno != null ? d.oreSonno : (DATI.salute || {}).oreSonno,
+      qualitaSonno: d.sonno != null ? d.sonno : (DATI.salute || {}).qualitaSonno,
+      sonnoData: esito.giorno
+    });
+    scriviCacheSchermate({ salute: DATI.salute });
+  }
+  if (tipo === "salute") {
+    DATI.salute = Object.assign({}, DATI.salute || {}, {
+      oreSonno: d.oreSonno != null ? d.oreSonno : (DATI.salute || {}).oreSonno,
+      battitoRiposo: d.battitoRiposo != null ? d.battitoRiposo : (DATI.salute || {}).battitoRiposo,
+      sonnoData: esito.giorno
+    });
+    if (d.passi != null) applicaDettaglioSalvato("passi", { ok: true, giorno: esito.giorno, dettagli: { passi: d.passi } });
+    scriviCacheSchermate({ salute: DATI.salute });
+  }
+  if (tipo === "alimentazione" && d.alimentazione) {
+    DATI.alimentazione = Object.assign({}, d.alimentazione, {
+      restano: d.alimentazione.target && d.alimentazione.target.kcal != null && d.alimentazione.mangiate != null
+        ? Math.round(d.alimentazione.target.kcal - d.alimentazione.mangiate) : null
+    });
+    DATI.alimentazioneLocale = true;
+    DATI.pasti = d.alimentazione.pasti || [];
+    if (d.alimentazione.target) { DATI.macro = d.alimentazione.target; DATI.macroLocale = true; }
+    scriviCacheSchermate({ alimentazione: DATI.alimentazione, macro: DATI.macro });
+  }
+  if (tipo === "integratori-elenco" && d.integratoriElenco) {
+    DATI.integratori = d.integratoriElenco.voci || [];
+    scriviCacheSchermate({ integratori: DATI.integratori });
+  }
+  if (tipo === "integratori-spunte" && d.integratoriSpunte) {
+    DATI.integratoriSpunte = d.integratoriSpunte;
+    scriviCacheSchermate({ integratoriSpunte: DATI.integratoriSpunte });
+  }
+  if (tipo === "profilo" && d.profilo) {
+    DATI.profilo = d.profilo;
+    if (d.profilo.nome) DATI.atleta.nome = d.profilo.nome;
+    if (d.profilo.eta != null) DATI.atleta.eta = d.profilo.eta;
+    if (d.profilo.altezza_cm != null) DATI.atleta.altezza_cm = d.profilo.altezza_cm;
+    if (d.profilo.obiettivo) DATI.atleta.obiettivo = d.profilo.obiettivo;
+    scriviCacheSchermate({ profilo: DATI.profilo });
+  }
+  if (tipo === "anamnesi" && d.anamnesiTelefono) {
+    DATI.anamnesiTelefono = d.anamnesiTelefono;
+    scriviCacheSchermate({ anamnesiTelefono: DATI.anamnesiTelefono });
+  }
+  if (tipo === "limitazioni" && d.limitazioni) {
+    DATI.limitazioniTelefono = Object.assign({ data: esito.giorno }, d.limitazioni);
+    scriviCacheSchermate({ limitazioniTelefono: DATI.limitazioniTelefono });
+  }
+  if (tipo === "questionario" && d.questionario) {
+    DATI.questionarioUltimo = d.questionario;
+    scriviCacheSchermate({ questionarioUltimo: DATI.questionarioUltimo });
+  }
+  if (tipo === "nutrizione") { /* dopo mangiato: già salvato, PC lo mostra */ }
+  return true;
+}
+
+/* Backup locale vero: esporta/importa le copie di questo telefono. */
+function chiaviLocaliTelefono() {
+  const chiavi = [];
+  try {
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const k = window.localStorage.key(i);
+      if (k && (k.indexOf("bd-b.v1.") === 0 || k.indexOf("bd.") === 0)) chiavi.push(k);
+    }
+  } catch (e) { /* niente memoria locale */ }
+  return chiavi.sort();
+}
+function ultimoBackupTesto() {
+  try {
+    const v = window.localStorage && window.localStorage.getItem("bd-b.v1.ultimoBackupFile");
+    return v ? "ultimo file: " + v : "nessun file esportato ancora da questo telefono";
+  } catch (e) { return "nessun file esportato ancora da questo telefono"; }
+}
+function esportaBackupLocale() {
+  const stato = document.querySelector("[data-backup-stato]");
+  try {
+    const dati = {};
+    chiaviLocaliTelefono().forEach((k) => { dati[k] = window.localStorage.getItem(k); });
+    const contenuto = JSON.stringify({ app: "Barbell Diva B", tipo: "backup-telefono-locale", esportatoIl: new Date().toISOString(), build: build(), dati }, null, 2);
+    const blob = new Blob([contenuto], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "barbell-diva-telefono-" + oggiISO() + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    try { window.localStorage.setItem("bd-b.v1.ultimoBackupFile", oggiISO()); } catch (e) {}
+    if (stato) stato.textContent = "✓ Backup esportato: " + Object.keys(dati).length + " voci locali di questo telefono. I dati nel cloud non sono stati toccati.";
+    const ultimo = document.querySelector("[data-backup-ultimo]");
+    if (ultimo) ultimo.textContent = ultimoBackupTesto();
+    return true;
+  } catch (e) {
+    if (stato) stato.textContent = "Non esportato: " + ((e && e.message) || "errore sconosciuto");
+    return false;
+  }
+}
+function importaBackupLocale(file) {
+  const stato = document.querySelector("[data-backup-stato]");
+  if (!file) return;
+  const lettore = new FileReader();
+  lettore.onload = () => {
+    try {
+      const letto = JSON.parse(String(lettore.result || ""));
+      const dati = letto && letto.dati && typeof letto.dati === "object" ? letto.dati : null;
+      if (!dati) throw new Error("il file non è un backup del telefono Barbell Diva");
+      let quante = 0;
+      Object.keys(dati).forEach((k) => {
+        if ((k.indexOf("bd-b.v1.") === 0 || k.indexOf("bd.") === 0) && typeof dati[k] === "string") {
+          window.localStorage.setItem(k, dati[k]);
+          quante += 1;
+        }
+      });
+      applicaCacheSchermate();
+      if (stato) stato.textContent = "✓ Backup importato: " + quante + " voci locali ripristinate. I dati nel cloud non sono stati cancellati né duplicati.";
+      toast("💾 Backup importato sul telefono");
+    } catch (e) {
+      if (stato) stato.textContent = "Non importato: " + ((e && e.message) || "file non leggibile");
+    }
+  };
+  lettore.readAsText(file);
+}
+function cancellaLocaleTelefono() {
+  const stato = document.querySelector("[data-backup-cancella-stato]");
+  const chiavi = chiaviLocaliTelefono();
+  if (!window.confirm("Cancello " + chiavi.length + " copie locali di questo telefono? I dati nel cloud e sul PC restano.")) {
+    if (stato) stato.textContent = "Niente cancellato.";
+    return false;
+  }
+  chiavi.forEach((k) => { try { window.localStorage.removeItem(k); } catch (e) {} });
+  if (stato) stato.textContent = "✓ Copie locali cancellate (" + chiavi.length + "). Cloud e PC intatti: rientra con Google e i dati tornano.";
+  toast("🗑️ Dati locali del telefono cancellati · cloud intatto");
+  return true;
+}
+
+/* Schermo acceso vero (Wake Lock), con stato onesto se non supportato. */
+let wakeLockAttivo = null;
+async function alternaSchermoAcceso(tasto) {
+  const stato = document.querySelector("[data-schermo-acceso-stato]");
+  if (wakeLockAttivo) {
+    try { await wakeLockAttivo.release(); } catch (e) {}
+    wakeLockAttivo = null;
+    tasto.classList.remove("on"); tasto.setAttribute("aria-checked", "false");
+    if (stato) stato.textContent = "Schermo libero: si spegne come al solito.";
+    return false;
+  }
+  if (!navigator.wakeLock || typeof navigator.wakeLock.request !== "function") {
+    if (stato) stato.textContent = "Questo browser non sa tenere lo schermo acceso: nell'app Android riprova da qui.";
+    toast("Schermo acceso non supportato qui");
+    return false;
+  }
+  try {
+    wakeLockAttivo = await navigator.wakeLock.request("screen");
+    wakeLockAttivo.addEventListener && wakeLockAttivo.addEventListener("release", () => {
+      wakeLockAttivo = null;
+      const t = document.querySelector("[data-schermo-acceso]");
+      if (t) { t.classList.remove("on"); t.setAttribute("aria-checked", "false"); }
+    });
+    tasto.classList.add("on"); tasto.setAttribute("aria-checked", "true");
+    if (stato) stato.textContent = "✓ Schermo acceso finché l'app resta aperta.";
+    return true;
+  } catch (e) {
+    if (stato) stato.textContent = "Non riesco a tenere lo schermo acceso: " + ((e && e.message) || "permesso negato");
+    return false;
+  }
 }
 
 /* Passo 91 — la pesata: salvataggio vero e conto rispetto alla precedente.
@@ -1973,7 +2256,7 @@ function tocco(e) {
     if (cb) { cb.classList.toggle("on"); cb.textContent = cb.classList.contains("on") ? "✓" : ""; }
     const pill = document.querySelector("[data-intpill]");
     const lista = document.getElementById("intLista");
-    if (pill && lista) pill.textContent = lista.querySelectorAll(".cb.on").length + " / " + DATI.integratori.length + " presi";
+    if (pill && lista) pill.textContent = lista.querySelectorAll(".cb.on").length + " / " + lista.querySelectorAll("[data-spunta]").length + " presi · poi salva le spunte";
     return;
   }
 
@@ -2008,11 +2291,72 @@ function tocco(e) {
 
   const dettagliTasto = t.closest("[data-dettagli]");
   if (dettagliTasto) {
+    const tipo = dettagliTasto.dataset.dettagli;
     const M = window.BD_CHECKIN_DETTAGLI;
-    if (M && M.salva) M.salva(dettagliTasto.dataset.dettagli);
-    else toast("Dettagli non collegati: riapri la pagina");
+    if (!M || !M.salva) { toast("Dettagli non collegati: riapri la pagina"); return; }
+    dettagliTasto.disabled = true;
+    Promise.resolve(M.salva(tipo)).then((esito) => {
+      if (esito && esito.ok) {
+        applicaDettaglioSalvato(tipo, esito);
+        const vistaOra = vista;
+        vai(vistaOra, false);
+        const nodo = document.querySelector('[data-dettagli-stato="' + tipo + '"]');
+        if (nodo) nodo.textContent = "✓ salvato · " + breve(esito.giorno) + " · arriva al PC";
+        toast("✓ Salvato · arriva al PC");
+      }
+    }).catch(() => {}).finally(() => {
+      const nuovo = document.querySelector('[data-dettagli="' + tipo + '"]');
+      if (nuovo) nuovo.disabled = false;
+    });
     return;
   }
+
+  /* v2.21 — integratori: aggiungi/togli cambiano la lista a schermo;
+   * diventa vera sul PC con «Salva l'elenco» (stato onesto). */
+  if (t.closest("[data-int-aggiungi]")) {
+    const leggi = (id) => String((document.getElementById(id) || {}).value || "").trim();
+    const nome = leggi("intNome");
+    if (!nome) { toast("Scrivi il nome dell'integratore prima di aggiungerlo"); return; }
+    const voce = { nome, dose: leggi("intDose"), orario: leggi("intOrario"), periodo: leggi("intPeriodo"), scorta: leggi("intScorta"), note: leggi("intNote") };
+    const conf = document.getElementById("intConf");
+    const lista = document.getElementById("intLista");
+    if (conf) {
+      const vuota = conf.querySelector("[data-int-vuota]");
+      if (vuota) vuota.remove();
+      conf.insertAdjacentHTML("beforeend", rigaIntegratoreConf(voce));
+    }
+    if (lista) {
+      if (!lista.querySelector("[data-spunta]")) lista.innerHTML = "";
+      lista.insertAdjacentHTML("beforeend", rigaIntegratoreSpunta(voce, lista.querySelectorAll("[data-spunta]").length));
+    }
+    ["intNome", "intDose", "intOrario", "intPeriodo", "intScorta", "intNote"].forEach((id) => { const n = document.getElementById(id); if (n) n.value = ""; });
+    const pill = document.querySelector("[data-intpill]");
+    if (pill && lista) pill.textContent = lista.querySelectorAll(".cb.on").length + " / " + lista.querySelectorAll("[data-spunta]").length + " presi";
+    toast("➕ " + nome + " in lista: poi «Salva l'elenco» per il PC");
+    return;
+  }
+  const intRimuovi = t.closest("[data-int-rimuovi]");
+  if (intRimuovi) {
+    const riga = intRimuovi.closest("[data-int-nome]");
+    const nome = riga ? riga.getAttribute("data-int-nome") : "";
+    if (riga) riga.remove();
+    document.querySelectorAll("#intLista [data-int-nome]").forEach((x) => { if (x.getAttribute("data-int-nome") === nome) x.remove(); });
+    const conf = document.getElementById("intConf");
+    if (conf && !conf.querySelector("[data-int-nome]")) conf.innerHTML = '<div class="sub" data-int-vuota>Lista vuota.</div>';
+    const lista = document.getElementById("intLista");
+    if (lista && !lista.querySelector("[data-spunta]")) lista.innerHTML = '<div class="sub">Nessun integratore in lista: aggiungilo qui sotto e salva l\'elenco.</div>';
+    toast("🗑️ " + nome + " tolto dalla lista: poi «Salva l'elenco» per il PC");
+    return;
+  }
+  if (t.closest("[data-backup-esporta]")) { esportaBackupLocale(); return; }
+  if (t.closest("[data-backup-importa]")) {
+    const file = document.querySelector("[data-backup-file]");
+    if (file) file.click();
+    return;
+  }
+  if (t.closest("[data-backup-cancella-locale]")) { cancellaLocaleTelefono(); return; }
+  const schermoAcceso = t.closest("[data-schermo-acceso]");
+  if (schermoAcceso) { alternaSchermoAcceso(schermoAcceso); return; }
 
   const pesoTasto = t.closest("[data-peso-salva]");
   if (pesoTasto) { salvaPesoVera(pesoTasto); return; }
@@ -2057,6 +2401,10 @@ function tocco(e) {
 /* --- avvio --------------------------------------------------------------- */
 document.getElementById("testata").innerHTML = testata();
 document.addEventListener("click", tocco);
+document.addEventListener("change", (e) => {
+  const file = e.target && e.target.closest ? e.target.closest("[data-backup-file]") : null;
+  if (file && file.files && file.files[0]) importaBackupLocale(file.files[0]);
+});
 window.addEventListener("hashchange", daHash);
 window.addEventListener("popstate", daHash);
 
@@ -2232,6 +2580,7 @@ window.BD_INDIETRO = function () {
   if (vista && vista !== "casa") { vai("casa"); return true; }
   return false;
 };
+applicaCacheSchermate();
 daHash();
 aggiornaTema();
 setTimeout(agganciaSync, 0);
@@ -2242,6 +2591,21 @@ attendiCiclo();
  * (oggi ancora il mockup, domani il modulo delle sedute) non deve sapere niente
  * né ridisegnare niente. */
 window.addEventListener("bd-seduta-salvata", (e) => { segnaSedutaSalvata(e && e.detail); });
+/* v2.21 — import Garmin/Health Connect riuscito: passi/sonno/battito/peso
+ * compaiono subito in Dashboard e Corpo, cache locale inclusa. */
+window.addEventListener("bd-salute-importata", (e) => {
+  const det = e && e.detail;
+  if (!det || !det.dettagli) return;
+  applicaDettaglioSalvato("salute", { ok: true, giorno: det.giorno, dettagli: det.dettagli });
+  if (det.dettagli.peso && det.dettagli.peso.kg != null) {
+    applicaPesoSalvato({ ok: true, giorno: det.giorno, kg: det.dettagli.peso.kg });
+  }
+  /* Niente ridisegno in Altro (i campi salute li riempie health-connect)
+   * né mentre Alice sta scrivendo: l'import non deve mangiarle l'input. */
+  const attivo = document.activeElement;
+  const staScrivendo = attivo && /^(INPUT|TEXTAREA|SELECT)$/.test(attivo.tagName || "");
+  if (["casa", "corpo"].indexOf(vista) >= 0 && !staScrivendo) vai(vista, false);
+});
 caricaNumeri();
 
 /* La presa per chi deve controllare o pilotare la pagina (le guardie, e il
@@ -2312,6 +2676,6 @@ function segnaSedutaSalvata(esito) {
     } else if (giri > 50) clearInterval(attesa);
   }, 100);
 })();
-window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, contenutoLive, mostraConfermaUscitaLive, mostraStoricoEsercizio, mostraAnteprimaOggi, mostraConfermaCancellaSeduta, annullaCancellazioneSeduta, segnaOrarioSeduta, durataSedutaMinuti, inviaFeedbackSeduta, salvaBozzaLive, ripristinaBozzaLive, annullaLive, sincronizzaOra, caricaNumeri, caricaSchede, segnaSedutaSalvata, cellaGriglia: classeCella, schermate: Object.keys(SCHERME), vista: () => vista,
+window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, applicaDettaglioSalvato, applicaCacheSchermate, esportaBackupLocale, contenutoLive, mostraConfermaUscitaLive, mostraStoricoEsercizio, mostraAnteprimaOggi, mostraConfermaCancellaSeduta, annullaCancellazioneSeduta, segnaOrarioSeduta, durataSedutaMinuti, inviaFeedbackSeduta, salvaBozzaLive, ripristinaBozzaLive, annullaLive, sincronizzaOra, caricaNumeri, caricaSchede, segnaSedutaSalvata, cellaGriglia: classeCella, schermate: Object.keys(SCHERME), vista: () => vista,
   botDiva: bot,
   splash: () => document.getElementById("premiumSplash"), chiudiSplash };

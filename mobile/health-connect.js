@@ -192,10 +192,25 @@ async function eseguiImport(o, automatico, motivo) {
       if (automatico) scriviStatoAuto(archivio, { ultimoTesto: testo, ultimaOra: oraTesto(adesso), ultimoEsito: "errore" });
       return { ok: false, motivo: testo };
     }
+    const c = await B.collega(win.firebase, win.BD_B);
+    /* v2.21 — la pesata manuale di Corpo non si sovrascrive col peso
+     * Garmin/Health Connect dello stesso giorno: se nel documento c'è già
+     * una pesata non-Garmin, l'import tiene passi/sonno/battito e lascia
+     * stare il peso. Niente cancellazioni, niente doppioni. */
+    if (letto.dettagli.peso && B.documentoGiorno) {
+      try {
+        const snapPeso = await B.documentoGiorno(c.db, c.uid, letto.giorno).get();
+        const datoPeso = snapPeso && typeof snapPeso.data === "function" ? snapPeso.data() : null;
+        const pesoGia = datoPeso && (datoPeso["dettagli.peso"] || (datoPeso.dettagli && datoPeso.dettagli.peso));
+        if (pesoGia && !/health connect|garmin/i.test(String(pesoGia.nota || ""))) {
+          delete letto.dettagli.peso;
+          if (letto.dettagli.salute) delete letto.dettagli.salute.pesoKg;
+        }
+      } catch (e) { /* lettura non riuscita: import come prima */ }
+    }
     const impronta = improntaDi(letto);
     const prima = leggiStatoAuto(archivio);
     const giaSalvato = automatico && prima.impronta === impronta && prima.ultimoEsito === "ok";
-    const c = await B.collega(win.firebase, win.BD_B);
     if (!giaSalvato) {
       await B.salvaDettagli({ sdk: win.firebase, db: c.db, uid: c.uid, giorno: letto.giorno, dettagli: letto.dettagli });
     }
@@ -243,6 +258,13 @@ async function eseguiImport(o, automatico, motivo) {
       : "✓ Importato e salvato: " + (parti.join(" · ") || "dati del giorno") + " · arriva al PC";
     if (letto.mancanti && letto.mancanti.length) testo += ". Manca: " + letto.mancanti.join(", ") + " (Garmin non l'ha ancora scritto in Health Connect: sincronizza e riprova).";
     stato(doc, testo);
+    /* v2.21 — Dashboard/Corpo si aggiornano subito, senza aspettare che il
+     * PC ripubblichi: passi, sonno, battito e peso appena salvati. */
+    try {
+      if (win && typeof win.dispatchEvent === "function" && typeof win.CustomEvent === "function") {
+        win.dispatchEvent(new win.CustomEvent("bd-salute-importata", { detail: { giorno: letto.giorno, dettagli: letto.dettagli } }));
+      }
+    } catch (e) { /* la schermata si aggiorna alla prossima lettura PC */ }
     scriviStatoAuto(archivio, {
       impronta, ultimoTesto: testo, ultimaOra: oraTesto(adesso),
       ultimoEsito: "ok", garminAgganciato: letto.garmin ? agganciato : false
