@@ -33,6 +33,7 @@ const DATI = {
   /* Da quale documento abbiamo letto: "lungo" (codice nuovo) o "vecchio"
    * (ripiego sul documento di 8 caratteri, da dichiarare, non da nascondere). */
   fontePubblicazione: null,
+  diagnosticaPubblicazione: null,
   programma: null,
   /* v2.05 — «Messaggio per l'atleta (all'apertura)» pubblicato dal PC:
    * vuoto finché il PC non lo pubblica; il popup Workout lo usa così. */
@@ -400,6 +401,7 @@ function caricaSchede(forza) {
           if (esito.programma && esito.programma.nome) DATI.programma = esito.programma;
           if (typeof esito.messaggioAtleta === "string") DATI.messaggioAtleta = esito.messaggioAtleta;
           if (esito.pubblicatoIl) DATI.pubblicatoIl = esito.pubblicatoIl;
+          if (esito.diagnostica) DATI.diagnosticaPubblicazione = esito.diagnostica;
           S.imposta(esito);
           if (vista === "workout") vai("workout", false);
           risolvi(esito);
@@ -623,7 +625,7 @@ ${strip("happy", "Qui sistemi tutto: sync, backup e check-in.")}
  <div class="sub">Allenamenti, peso, misure, alimentazione, sonno e passi, check-in e questionari arrivano sul PC. <span data-ultimo>${testoUltimaPubblicazione()}</span>.</div>
  <div class="srow"><div class="t">Dati in attesa di invio<small>Restano nel telefono anche se chiudi l'app</small></div><span class="pill" data-coda-n>0</span></div>
  <div data-coda-lista></div>
- <button class="btn" type="button" data-sincronizza-ora>Sincronizza ora</button><div class="sub" data-sync-stato role="status">${testoStatoSync()}</div></div>
+ <button class="btn" type="button" data-sincronizza-ora>Sincronizza ora</button><div class="sub" data-sync-stato role="status">${testoStatoSync()}</div><div class="sub" data-diagnostica-sync style="margin-top:8px;line-height:1.55">${testoDiagnosticaSync()}</div></div>
 <div class="card"><div class="ch"><h3>📲 Dati sul PC</h3><span class="pill">codice</span></div><div class="sub">Codice del telefono: <b data-codice-telefono style="word-break:break-all">••••••••••••••••</b></div><div class="sub" data-codice-nota>Il codice lungo è una chiave: resta nascosto finché non lo chiedi tu. Copialo solo per incollarlo nel PC, in Impostazioni › Dati dal telefono, e non condividerlo con nessuno.</div><button class="btn sec" type="button" data-mostra-codice>Mostra codice</button> <button class="btn sec" type="button" data-copia-codice>Copia codice</button></div>
 <div class="card"><div class="ch"><h3>⌚ Salute e Garmin</h3><span class="pill">web a mano · app automatica</span></div><div class="sub">Sul web copia qui i numeri del Garmin. Nell'app Android premi «Importa da Health Connect»: con il tuo permesso legge passi, sonno, battito a riposo e peso del giorno e li salva come check-in per il PC.</div>
  <div class="g2"><div class="fld"><label>Data</label><input type="date" id="saluteData" class="in" aria-label="Data dei dati salute"></div><div class="fld"><label>Passi</label><input type="text" inputmode="numeric" class="in" id="salutePassi" placeholder="es. 8500" aria-label="Passi del giorno da orologio"></div><div class="fld"><label>Ore di sonno</label><input type="text" inputmode="decimal" class="in" id="saluteSonnoOre" placeholder="es. 7,5" aria-label="Ore di sonno da orologio"></div><div class="fld"><label>Battito a riposo (bpm)</label><input type="text" inputmode="numeric" class="in" id="saluteBattito" placeholder="es. 58" aria-label="Battito a riposo da orologio"></div><div class="fld"><label>Peso (kg, facoltativo)</label><input type="text" inputmode="decimal" class="in" id="salutePeso" placeholder="es. 63,5" aria-label="Peso da salute"></div></div>
@@ -805,6 +807,21 @@ function fascia() {
   const perche = DATI.motivoLettura ? " — " + DATI.motivoLettura : " — pubblica dal PC per vedere i tuoi";
   return '<div class="card" data-fascia-esempio style="border-color:#ffb45466;background:#ffb4541a"><div class="sub" style="color:#ffb454"><b>dati d’esempio</b>' + perche + "</div></div>";
 }
+function testoDiagnosticaSync() {
+  const d = DATI.diagnosticaPubblicazione || {};
+  const fatte = d.settimaneFatte && typeof d.settimaneFatte === "object"
+    ? Object.keys(d.settimaneFatte).sort().map((k)=>k+" S"+(d.settimaneFatte[k]||[]).join("/S")).join(" · ") : "";
+  const righe = [
+    "Build telefono: " + build(),
+    "Build PC: " + (d.buildPc || "non dichiarata (pubblicazione precedente a v2.12)"),
+    "Documento letto: " + (DATI.fontePubblicazione === "vecchio" ? "vecchio codice corto" : DATI.fontePubblicazione ? "Google/codice lungo" : "nessuno"),
+    "Scheda pubblicata: " + ((d.scheda || DATI.allenamento.scheda || "—") + " · S" + (d.settimana || DATI.allenamento.settimana || "—")),
+    "Progresso pubblicato: " + (fatte || "vuoto"),
+    d.diagnosticaProgresso && d.diagnosticaProgresso.motivo ? "Motivo progresso: " + d.diagnosticaProgresso.motivo : "",
+    Array.isArray(d.destinazioniVerificate) && d.destinazioniVerificate.length ? "Destinazioni verificate dal PC: " + d.destinazioniVerificate.join(" + ") : DATI.fontePubblicazione ? "Destinazione verificata dal telefono: " + (DATI.fontePubblicazione === "vecchio" ? "vecchio codice corto" : "Google/codice lungo") : ""
+  ].filter(Boolean);
+  return righe.map((r)=>String(r).replace(/</g,"&lt;")).join("<br>");
+}
 function testoStatoSync() {
   if (DATI.esempio) return "Non ho ancora letto una pubblicazione dal PC.";
   if (DATI.grigliaAvviso) return "Pubblicazione PC letta, ma il progresso non è ancora completo: " + (DATI.grigliaAvvisoTesto || "attendo aggiornamento") + ".";
@@ -962,6 +979,7 @@ function applicaNumeri(n) {
   /* Passo 70 — la scheda e la settimana pubblicate dal PC. Se i numeri non le
      portano, DATI.allenamento resta quello del mockup: nessun valore inventato. */
   const al = n.allenamento;
+  if (al && al.diagnosticaProgresso && !DATI.diagnosticaPubblicazione) DATI.diagnosticaPubblicazione = { settimaneFatte: al.settimaneFatte || {}, diagnosticaProgresso: al.diagnosticaProgresso };
   if (al && al.programma && al.programma.nome) DATI.programma = al.programma;
   if (al) {
     if (al.scheda) DATI.allenamento.scheda = String(al.scheda);
@@ -1099,6 +1117,7 @@ function caricaNumeri(forza) {
           const n = esito && esito.numeri ? esito.numeri
             : (esito && !esito.stato ? esito : null);
           if (esito && esito.pubblicatoIl) DATI.pubblicatoIl = esito.pubblicatoIl;
+          if (esito && esito.diagnostica) DATI.diagnosticaPubblicazione = esito.diagnostica;
           if (esito && esito.fonte) DATI.fontePubblicazione = esito.fonte;
           if (esito && typeof esito.messaggioAtleta === "string") DATI.messaggioAtleta = esito.messaggioAtleta;
           const letto = n && typeof n === "object" && applicaNumeri(n);

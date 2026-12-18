@@ -17,8 +17,8 @@
  * l'accesso e non crea sessioni.
  */
 
-import { codiceCorto, codiceLungo, istanteDi } from "../comune/checkin-telefono.js?v=b2.11-sync-progresso-20261218";
-import { COLLEZIONE, confrontoSettimana, testoPrescritto } from "../comune/prescrizione-giorno.js?v=b2.11-sync-progresso-20261218";
+import { codiceCorto, codiceLungo, istanteDi } from "../comune/checkin-telefono.js?v=b2.12-sync-cloud-20261218";
+import { COLLEZIONE, confrontoSettimana, testoPrescritto } from "../comune/prescrizione-giorno.js?v=b2.12-sync-cloud-20261218";
 
 const NON = "—";
 
@@ -228,15 +228,23 @@ export async function leggiDocumento(opz) {
   if (vecchio && vecchio !== uid) tentativi.push({ codice: vecchio, fonte: "vecchio" });
   if (!uid && codice && codice !== vecchio) tentativi.push({ codice, fonte: "lungo" });
   let ultimoErrore = null;
+  const trovati = [];
   for (const t of tentativi) {
     try {
       const snap = await o.db.collection(COLLEZIONE).doc(t.codice).get();
       const esiste = snap && (typeof snap.exists === "boolean" ? snap.exists : true);
       const dati = esiste && snap.data ? snap.data() : null;
-      if (dati) return { stato: "letto", codice: t.codice, fonte: t.fonte, dati };
-    } catch (e) {
-      ultimoErrore = e;
-    }
+      if (dati) trovati.push({ stato: "letto", codice: t.codice, fonte: t.fonte, dati });
+    } catch (e) { ultimoErrore = e; }
+  }
+  if (trovati.length) {
+    const punteggio = (x) => {
+      const d=x.dati||{}; const quando=istanteDi(d.aggiornato); const fatte=d.numeri&&d.numeri.allenamento&&d.numeri.allenamento.settimaneFatte;
+      const celle=fatte?Object.values(fatte).flat().length:0;
+      return { tempo: quando?quando.getTime():0, celle, lungo: x.fonte==="lungo"?1:0 };
+    };
+    trovati.sort((a,b)=>{const pa=punteggio(a),pb=punteggio(b);return pb.tempo-pa.tempo||pb.celle-pa.celle||pb.lungo-pa.lungo;});
+    return trovati[0];
   }
   if (ultimoErrore) return { stato: "errore", motivo: (ultimoErrore && (ultimoErrore.message || ultimoErrore.code)) || "errore sconosciuto" };
   return { stato: "vuoto", motivo: "il PC non ha ancora pubblicato niente per questo telefono: incolla il codice lungo in Impostazioni › Dati dal telefono e ripubblica" };
@@ -267,7 +275,7 @@ export async function schedePubblicate(opz) {
     scheda: String(dati.scheda || "").toUpperCase(),
     programma: dati.programma || null,
     messaggioAtleta: String(dati.messaggioAtleta || dati.messaggio || "").trim(),
-    pubblicatoIl: quando ? quando.toISOString() : null };
+    pubblicatoIl: quando ? quando.toISOString() : null, diagnostica: dati.diagnostica || null };
 }
 
 export async function caricaNumeri(opz) {
@@ -289,7 +297,7 @@ export async function caricaNumeri(opz) {
   /* Fase 2 — quando il PC ha pubblicato davvero (campo aggiornato del
    * documento), così il telefono può dirlo invece di fingere «tutto ok». */
   const quando = istanteDi(esito.dati && esito.dati.aggiornato);
-  return { stato: "letto", numeri: n, dati: esito.dati, fonte: esito.fonte,
+  return { stato: "letto", numeri: n, dati: esito.dati, fonte: esito.fonte, diagnostica: esito.dati.diagnostica || null,
     messaggioAtleta: String((esito.dati && (esito.dati.messaggioAtleta || esito.dati.messaggio)) || "").trim(),
     pubblicatoIl: quando ? quando.toISOString() : null };
 }
@@ -298,14 +306,23 @@ export async function caricaNumeri(opz) {
  * riaprire la schermata. Solo documento Google/lungo; niente scritture. */
 export async function ascoltaDocumento(opz) {
   const o = opz || {}; const win = o.finestra || window;
-  const c = await collegaAlCloud(o.sdk || win.firebase, o.config || win.BD_B, win);
-  const uid = codiceLungo(c.uid); if (!uid) return () => {};
-  const ref = c.db.collection(COLLEZIONE).doc(uid);
-  if (!ref || typeof ref.onSnapshot !== "function") return () => {};
-  return ref.onSnapshot((snap) => {
-    const dati = snap && snap.exists && snap.data ? snap.data() : null;
-    if (dati && typeof o.suDati === "function") o.suDati(dati);
-  }, (e) => { if (typeof o.suErrore === "function") o.suErrore(e); });
+  let stop = null; let uidAscoltato = "";
+  const aggancia = async () => {
+    const c = await collegaAlCloud(o.sdk || win.firebase, o.config || win.BD_B, win);
+    const uid = codiceLungo(c.uid); if (!uid || uid === uidAscoltato) return;
+    if (typeof stop === "function") stop();
+    uidAscoltato = uid;
+    const ref = c.db.collection(COLLEZIONE).doc(uid);
+    if (!ref || typeof ref.onSnapshot !== "function") return;
+    stop = ref.onSnapshot((snap) => {
+      const dati = snap && snap.exists && snap.data ? snap.data() : null;
+      if (dati && typeof o.suDati === "function") o.suDati(dati);
+    }, (e) => { if (typeof o.suErrore === "function") o.suErrore(e); });
+  };
+  await aggancia();
+  const suIdentita = () => { aggancia().catch((e)=>{ if(typeof o.suErrore==="function") o.suErrore(e); }); };
+  try { win.addEventListener("bd-identita-telefono", suIdentita); } catch(e) {}
+  return () => { if (typeof stop === "function") stop(); try { win.removeEventListener("bd-identita-telefono", suIdentita); } catch(e) {} };
 }
 
 if (typeof window !== "undefined") {

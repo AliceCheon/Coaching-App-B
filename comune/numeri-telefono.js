@@ -12,7 +12,7 @@
  * Object.create(null) e array con indexOf.
  */
 
-import { statoCiclo } from "./ciclo.js";
+import { statoCiclo } from "./ciclo.js?v=b2.12-sync-cloud-20261218";
 
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
 const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
@@ -209,6 +209,7 @@ function sedutaCompletata(s) {
   const stato = pulito(c.status || c.stato).toLowerCase();
   if (["completed", "complete", "done", "finita", "finito", "completata", "completato", "closed", "chiusa"].indexOf(stato) >= 0) return true;
   if (["draft", "bozza", "planned", "programmata", "cancelled", "canceled", "annullata"].indexOf(stato) >= 0) return false;
+  if (c.done === true || c.completed === true || c.completata === true) return true;
   return Boolean(istante(c.completedAt || c.completataIl || c.finishedAt));
 }
 
@@ -220,7 +221,8 @@ export function settimanePerScheda(elenco, massimo, opzioni) {
   const o = opzioni && typeof opzioni === "object" ? opzioni : {};
   const max = Number(massimo) > 0 ? Math.round(Number(massimo)) : SETTIMANE_MASSIME;
   const programmaId = pulito(o.programmaId || o.programId);
-  const inizio = o.inizio ? isoGiorno(o.inizio) : "";
+  const inizioIstante = o.inizio ? istante(o.inizio) : null;
+  const inizio = inizioIstante ? isoGiorno(inizioIstante) : "";
   const durata = numero(o.settimane) > 0 ? Math.round(numero(o.settimane)) : max;
   const oggi = isoGiorno(o.oggi || new Date());
   const fine = inizio ? isoGiorno(new Date(istante(inizio).getTime() + durata * 7 * 86400000)) : "";
@@ -235,7 +237,7 @@ export function settimanePerScheda(elenco, massimo, opzioni) {
     if (!codice || settimana == null || settimana > durata || !giorno || giorno > oggi) return;
     if (!sedutaCompletata(s)) return;
     const dentroPeriodo = Boolean(inizio && giorno >= inizio && giorno < fine);
-    const importataDaA = pulito(corpo.source) === "A-import" || /^a-/.test(pulito(s && s.id) || pulito(corpo.id));
+    const importataDaA = pulito(corpo.source).toLowerCase() === "a-import" || /^a-/.test(pulito(s && s.id) || pulito(corpo.id));
     const fase = pulito(corpo.phase || corpo.fase).toLowerCase();
     const faseAttiva = pulito(o.fase || o.programmaFase).toLowerCase();
     const nomeAttivo = pulito(o.nome || o.programmaNome).toLowerCase();
@@ -244,7 +246,7 @@ export function settimanePerScheda(elenco, massimo, opzioni) {
     const stessoProgramma = !suoProgramma || suoProgramma === programmaId || alias.indexOf(suoProgramma) >= 0;
     const settimanaCalendario = inizio ? Math.floor((istante(giorno) - istante(inizio)) / 604800000) + 1 : null;
     const coerentePeriodo = dentroPeriodo && settimana === settimanaCalendario;
-    if (programmaId && !stessoProgramma && !(coerentePeriodo && (importataDaA || stessaFase || pulito(corpo.source) === "App"))) return;
+    if (programmaId && !stessoProgramma && !(coerentePeriodo && (importataDaA || stessaFase || pulito(corpo.source).toLowerCase() === "app"))) return;
     if (inizio && !dentroPeriodo) return;
     if (!suoProgramma && !inizio) return;
     if (!(codice in per)) {
@@ -254,7 +256,7 @@ export function settimanePerScheda(elenco, massimo, opzioni) {
     if (per[codice].indexOf(settimana) < 0 && per[codice].length < max) per[codice].push(settimana);
   });
   const out = Object.create(null);
-  codici.forEach((c) => { out[c] = per[c].sort((a, b) => a - b); });
+  codici.sort().forEach((c) => { out[c] = per[c].sort((a, b) => a - b); });
   return out;
 }
 
@@ -369,6 +371,24 @@ export function recuperoDaCheckin(ck, adesso) {
   };
 }
 
+export function diagnosticaProgresso(elenco, opzioni) {
+  const o=opzioni||{}; const sedute=Array.isArray(elenco)?elenco:[];
+  const fatte=settimanePerScheda(sedute,o.settimane,o);
+  let completate=0, riconosciute=0;
+  sedute.forEach((s)=>{ if(sedutaCompletata(s)) completate++; });
+  Object.keys(fatte).forEach((k)=>{ riconosciute += fatte[k].length; });
+  const inizioOk=Boolean(o.inizio && istante(o.inizio));
+  return {
+    seduteTotali: sedute.length,
+    seduteCompletate: completate,
+    celleRiconosciute: riconosciute,
+    settimaneFatte: fatte,
+    programmaIdPresente: Boolean(pulito(o.programmaId || o.programId)),
+    inizioProgramma: inizioOk ? isoGiorno(o.inizio) : null,
+    faseProgramma: pulito(o.fase) || null,
+    motivo: riconosciute ? "progresso riconosciuto" : (!sedute.length ? "nessuna seduta passata alla pubblicazione" : !inizioOk ? "inizio programma mancante o non leggibile" : "sedute completate non coerenti con programma/periodo")
+  };
+}
 /* --- il tutto ----------------------------------------------------------- */
 export function componiNumeri(fonti) {
   const o = fonti || {};
@@ -503,6 +523,7 @@ export function componiNumeri(fonti) {
         oggi: adesso
       }),
       settimaneFattePubblicate: true,
+      diagnosticaProgresso: diagnosticaProgresso(o.sedute, { programmaId:o.programma&&o.programma.id, nome:o.programma&&o.programma.nome, fase:o.programma&&o.programma.fase, inizio:o.programma&&o.programma.inizio, aliasId:o.programma&&o.programma.aliasId, settimane, oggi:adesso }),
       perScheda: codici.map((c) => ({ codice: c, sedute: perScheda[c].sedute, volume: perScheda[c].volume || null }))
     };
     if (sedute.length) delete motivi.sedute;

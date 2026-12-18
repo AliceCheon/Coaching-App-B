@@ -28,7 +28,7 @@
 
 export const OGNI_SCRITTURA = 2500;
 export const RIPROVA_DOPO = 15000;
-export const CHIAVE_STATO = "bd-b.v1.autopubblicazione.b2.11";
+export const CHIAVE_STATO = "bd-b.v1.autopubblicazione.b2.12";
 export const CONTROLLO_PERIODICO = 30000;
 
 /* Gli eventi della pagina che contano come «è cambiato qualcosa». */
@@ -36,7 +36,7 @@ export const EVENTI = ["bd-settimana", "bd-sedute", "bd-checkin", "bd-pesata", "
 
 /* I campi che cambiano a ogni scrittura e non dicono niente sul contenuto:
  * se entrassero nell'impronta, ogni pubblicazione sembrerebbe una novità. */
-const VOLATILI = ["aggiornato", "adesso"];
+const VOLATILI = ["aggiornato", "adesso", "pubblicatoIlClient"];
 
 /* JSON con le chiavi in ordine: due numeri uguali danno la stessa stringa
  * anche se gli oggetti sono stati costruiti in ordine diverso. */
@@ -92,7 +92,7 @@ export function etichettaGiorno(istante, adesso) {
 
 export function rigaStato(stato) {
   const s = stato || {};
-  if (s.esito === "ok") return "✓ Sincronizzato col telefono · " + (s.giorno ? s.giorno + " " : "") + "alle " + (s.ora || "--:--");
+  if (s.esito === "ok") return "✓ Sincronizzato col telefono · " + (s.giorno ? s.giorno + " " : "") + "alle " + (s.ora || "--:--") + (s.dettagli ? " · " + s.dettagli : "");
   if (s.esito === "sincronizzazione") return "… Sincronizzazione col telefono in corso";
   if (s.esito === "errore") return "⚠ Non sincronizzato: " + (s.motivo || "scrittura non riuscita") + " · riprovo da solo tra poco";
   if (s.motivo) return "In attesa di sincronizzazione: " + s.motivo;
@@ -171,7 +171,7 @@ export function creaPubblicatore(opz) {
       ultimoTentativo = adesso();
       stato({ esito: "sincronizzazione", motivo: motivo });
       /* 1. i numeri, senza scrivere */
-      const prova = await pubblica({ codice: c, dati: d, uid: s.uid, soloNumeri: true });
+      const prova = await pubblica({ codice: c, dati: d, uid: s.uid, sdk: o.sdk || (o.finestra && o.finestra.firebase), finestra: o.finestra, build: o.build || (o.finestra && o.finestra.BD_B && o.finestra.BD_B.build), soloNumeri: true });
       if (!prova || !prova.ok) throw new Error((prova && prova.motivo) || "numeri non calcolati");
       /* Fase 2 — l'impronta copre tutto il contenuto pubblicato
        * (scheda, settimana, esercizi, schede e numeri), non solo i numeri. */
@@ -183,14 +183,17 @@ export function creaPubblicatore(opz) {
       }
       /* 2. la scrittura vera, con i numeri già calcolati (niente seconda
        * lettura dei check-in). */
-      const esito = await pubblica({ codice: c, dati: d, uid: s.uid, numeriPronti: prova.numeri });
+      const esito = await pubblica({ codice: c, dati: d, uid: s.uid, sdk: o.sdk || (o.finestra && o.finestra.firebase), finestra: o.finestra, build: o.build || (o.finestra && o.finestra.BD_B && o.finestra.BD_B.build), numeriPronti: prova.numeri });
       if (!esito || !esito.ok) throw new Error((esito && esito.motivo) || "scrittura non riuscita");
       ultimaImpronta = impronta;
       ultimaVolta = adesso();
       tentativiFalliti = 0;
       ricorda();
       if (attesaRiprova != null) { annulla(attesaRiprova); attesaRiprova = null; }
-      return stato({ esito: "ok", ora: testoOra(ultimaVolta), giorno: etichettaGiorno(ultimaVolta, adesso()), motivo: motivo });
+      const verificate = (esito.esitiDestinazioni || []).filter((x)=>x.ok).map((x)=>x.tipo);
+      const fatte = esito.diagnostica && esito.diagnostica.settimaneFatte ? Object.keys(esito.diagnostica.settimaneFatte).sort().map((k)=>k+" S"+esito.diagnostica.settimaneFatte[k].join("/S")).join(" · ") : "";
+      return stato({ esito: "ok", ora: testoOra(ultimaVolta), giorno: etichettaGiorno(ultimaVolta, adesso()), motivo: motivo,
+        dettagli: [verificate.length ? "verificato: "+verificate.join("+") : "", fatte ? "fatte "+fatte : "progresso vuoto", esito.diagnostica && esito.diagnostica.buildPc ? "build PC "+esito.diagnostica.buildPc : ""].filter(Boolean).join(" · ") });
     } catch (e) {
       tentativiFalliti += 1;
       const motivo2 = (e && (e.message || e.code)) || "scrittura non riuscita";
@@ -261,9 +264,13 @@ export function monta(opz) {
       riga.setAttribute("data-esito", s.esito === "ok" ? "ok" : s.esito === "errore" ? "errore" : "avviso");
     }
     if (tasto && s.esito === "ok") tasto.textContent = "Ripubblica ora";
+    try { if (typeof o.onStato === "function") o.onStato(s); } catch (e) {}
   }
 
   const pubb = creaPubblicatore({
+    sdk: o.sdk,
+    finestra: win,
+    build: o.build,
     pubblica: o.pubblica,
     pronto: o.pronto,
     dati: o.dati || (() => win.BD_SETTIMANA),
@@ -288,8 +295,9 @@ export function monta(opz) {
   let ascoltando = false;
   const agganciaSessione = () => {
     if (ascoltando) return true;
-    const app = o.app || (o.sdk && Array.isArray(o.sdk.apps)
-      ? o.sdk.apps.filter((a) => a && a.name === "B")[0] || null
+    const sdkOra = o.sdk || win.firebase;
+    const app = o.app || (sdkOra && Array.isArray(sdkOra.apps)
+      ? sdkOra.apps.filter((a) => a && a.name === "B")[0] || null
       : null);
     const auth = o.auth || (app && typeof app.auth === "function" ? app.auth() : null);
     if (!auth || typeof auth.onAuthStateChanged !== "function") return false;

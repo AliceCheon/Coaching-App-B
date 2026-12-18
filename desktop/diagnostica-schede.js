@@ -19,12 +19,12 @@
  * browser non lo permette resta il riquadro selezionabile.
  */
 
-import { schedePerPubblicazione, righePerSettimana } from "../comune/prescrizione-giorno.js";
+import { schedePerPubblicazione, righePerSettimana } from "../comune/prescrizione-giorno.js?v=b2.12-sync-cloud-20261218";
 
 const VUOTO = "—";
 /* L'ordine con cui si leggono i campi scritti: prima quelli che dicono cosa è
  * arrivato al telefono, poi il resto (uid, aggiornato). */
-const ORDINE = ["scheda", "settimana", "esercizi", "schede", "numeri", "uid", "aggiornato"];
+const ORDINE = ["scheda", "settimana", "esercizi", "schede", "numeri", "diagnostica", "uid", "aggiornato"];
 
 function testo(v) {
   return v == null ? "" : String(v).trim();
@@ -38,7 +38,7 @@ let ultima = null;
 
 /* Chiamata da prescrivi-telefono.js subito dopo la scrittura buona: registra
  * l'ora e l'elenco dei campi del documento. Non tocca il documento. */
-export function ricordaPubblicazione(documento, istante) {
+export function ricordaPubblicazione(documento, istante, esitiDestinazioni) {
   const d = documento || {};
   const campi = Object.keys(d).filter((k) => d[k] !== undefined);
   campi.sort((a, b) => {
@@ -50,7 +50,13 @@ export function ricordaPubblicazione(documento, istante) {
     return ia - ib;
   });
   const quando = istante instanceof Date && !isNaN(istante.getTime()) ? istante : new Date();
-  ultima = { ora: due(quando.getHours()) + ":" + due(quando.getMinutes()), campi: campi };
+  const diag = d.diagnostica || {};
+  const fatte = diag.settimaneFatte ? Object.keys(diag.settimaneFatte).sort().map((k)=>k+" S"+diag.settimaneFatte[k].join("/S")).join(" · ") : "";
+  ultima = { ora: due(quando.getHours()) + ":" + due(quando.getMinutes()), campi: campi,
+    buildPc: diag.buildPc || "", scheda: diag.scheda || d.scheda || "", settimana: diag.settimana || d.settimana || "",
+    settimaneFatte: fatte || "vuoto",
+    destinazioni: (esitiDestinazioni || []).map((x)=>x.tipo+(x.ok?" ✓":" ✗ "+x.motivo)).join(" · "),
+    motivoProgresso: diag.diagnosticaProgresso && diag.diagnosticaProgresso.motivo || "" };
   return ultima;
 }
 
@@ -116,6 +122,13 @@ export function testoDiagnostica(r) {
   righe.push("Ultima pubblicazione: " + (x.ultima
     ? x.ultima.ora + " · campi scritti: " + x.ultima.campi.join(", ")
     : "nessuna in questa sessione"));
+  if (x.ultima) {
+    righe.push("Build PC: " + (x.ultima.buildPc || "non dichiarata"));
+    righe.push("Scheda pubblicata: " + (x.ultima.scheda || VUOTO) + " · S" + (x.ultima.settimana || VUOTO));
+    righe.push("Progresso pubblicato: " + (x.ultima.settimaneFatte || "vuoto"));
+    righe.push("Destinazioni verificate: " + (x.ultima.destinazioni || "non registrate"));
+    if (x.ultima.motivoProgresso) righe.push("Motivo progresso: " + x.ultima.motivoProgresso);
+  }
   return righe.join("\n");
 }
 
@@ -161,6 +174,9 @@ function costruisci(doc) {
   p.appendChild(rigaFatta(doc, "Schede archiviate", "archiviate"));
   p.appendChild(rigaFatta(doc, "Nel documento", "pubblicabili"));
   p.appendChild(rigaFatta(doc, "Ultima pubblicazione", "ultima"));
+  p.appendChild(rigaFatta(doc, "Build PC", "buildPc"));
+  p.appendChild(rigaFatta(doc, "Progresso pubblicato", "progressoPubblicato"));
+  p.appendChild(rigaFatta(doc, "Destinazioni verificate", "destinazioni"));
 
   const area = doc.createElement("textarea");
   area.id = "st-diagnostica-testo";
@@ -244,6 +260,9 @@ export function montaDiagnostica(opz) {
     scriviRiga("archiviate", rigaSchede(r.archiviate));
     scriviRiga("pubblicabili", r.pubblicabili.length ? r.pubblicabili.join(", ") : "nessuna");
     scriviRiga("ultima", r.ultima ? r.ultima.ora + " · campi scritti: " + r.ultima.campi.join(", ") : "nessuna in questa sessione");
+    scriviRiga("buildPc", r.ultima && r.ultima.buildPc);
+    scriviRiga("progressoPubblicato", r.ultima && r.ultima.settimaneFatte);
+    scriviRiga("destinazioni", r.ultima && r.ultima.destinazioni);
     const area = doc.querySelector("#st-diagnostica-testo");
     if (area) area.value = testoDiagnostica(r);
     return r;
