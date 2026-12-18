@@ -451,4 +451,6 @@ da pubblicazione/impronta: senza, il popup torna muto.
 - Telefono: attende primo stato auth prima di anonimo, identità cambiata aggiorna collegamento/listener; lettura sceglie pubblicazione più nuova/completa tra lungo/corto.
 - Diagnostica visibile PC e telefono Altro: build PC/telefono, scheda/settimana, progresso A/B/C, motivo, destinazione letta/verificata per tipo. Nessun uid/codice mostrato.
 - Stati coerenti: «Dati pronti» non implica cloud; successo autopubblicazione sostituisce vecchio errore manuale.
-- Build b2.12-sync-cloud-20261218, versionCode 212, versionName 2.12, apkUrl vuoto finché Release firmata verificata. Grafica/layout PC Sparki intatti; non toccare iniettori sdk/destinazioni/verifica canonica.
+- Build b2.13-sync-stato-20261218, versionCode 212, versionName 2.12, apkUrl vuoto finché Release firmata verificata. Grafica/layout PC Sparki intatti; non toccare iniettori sdk/destinazioni/verifica canonica.
+
+- v2.13: pubblicazione PC sovrascrive documento completo (niente merge che conserva settimaneFatte storiche annidate); canonico tipi misti/lowercase; telefono normalizza A-D e spegne avviso se progresso coerente. Non reintrodurre merge:true su prescrizioniTelefono.
