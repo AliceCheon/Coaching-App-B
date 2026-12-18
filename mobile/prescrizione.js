@@ -17,8 +17,8 @@
  * l'accesso e non crea sessioni.
  */
 
-import { codiceCorto, codiceLungo, istanteDi } from "../comune/checkin-telefono.js?v=b2.17-recupero-seduta-20261218";
-import { COLLEZIONE, confrontoSettimana, testoPrescritto } from "../comune/prescrizione-giorno.js?v=b2.17-recupero-seduta-20261218";
+import { codiceCorto, codiceLungo, istanteDi } from "../comune/checkin-telefono.js?v=b2.18-garmin-20261218";
+import { COLLEZIONE, confrontoSettimana, testoPrescritto } from "../comune/prescrizione-giorno.js?v=b2.18-garmin-20261218";
 
 const NON = "—";
 

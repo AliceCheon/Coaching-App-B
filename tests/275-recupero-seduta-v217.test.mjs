@@ -41,9 +41,9 @@ test("275.4 dedupe stesso giorno+scheda resta la più completa",()=>{
   const unione=unisciConZonaB([{id:"b",d:"18/12/2026",sc:"D",ex:lettura(4).exercises.map(e=>({n:e.name,cs:[[50,8]]}))}],[vera]);
   assert.equal(unione.sedute.length,1);assert.equal(unione.sedute[0].ex.length,8);
 });
-test("275.5 bozza automatica cover/unfold e build v217",()=>{
+test("275.5 bozza automatica cover/unfold e build v218",()=>{
   const tel=readFileSync(new URL("../mobile/telefono.js",import.meta.url),"utf8");
   assert.match(tel,/autosalvaBozzaLive/);assert.match(tel,/pagehide/);assert.match(tel,/visibilitychange/);assert.match(tel,/Bozza ritrovata/);
   const v=JSON.parse(readFileSync(new URL("../versione-android.json",import.meta.url),"utf8"));
-  assert.equal(v.build,"b2.17-recupero-seduta-20261218");assert.equal(v.versionCode,217);assert.equal(v.apkUrl,"");
+  assert.equal(v.build,"b2.18-garmin-20261218");assert.equal(v.versionCode,218);assert.equal(v.apkUrl,"");
 });

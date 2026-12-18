@@ -641,7 +641,7 @@ ${strip("happy", "Qui sistemi tutto: sync, backup e check-in.")}
  <div data-coda-lista></div>
  <button class="btn" type="button" data-sincronizza-ora>Sincronizza ora</button><div class="sub" data-sync-stato role="status">${testoStatoSync()}</div><div class="sub" data-diagnostica-sync style="margin-top:8px;line-height:1.55">${testoDiagnosticaSync()}</div></div>
 <div class="card"><div class="ch"><h3>📲 Dati sul PC</h3><span class="pill">codice</span></div><div class="sub">Codice del telefono: <b data-codice-telefono style="word-break:break-all">••••••••••••••••</b></div><div class="sub" data-codice-nota>Il codice lungo è una chiave: resta nascosto finché non lo chiedi tu. Copialo solo per incollarlo nel PC, in Impostazioni › Dati dal telefono, e non condividerlo con nessuno.</div><button class="btn sec" type="button" data-mostra-codice>Mostra codice</button> <button class="btn sec" type="button" data-copia-codice>Copia codice</button></div>
-<div class="card"><div class="ch"><h3>⌚ Salute e Garmin</h3><span class="pill">web a mano · app automatica</span></div><div class="sub">Sul web copia qui i numeri del Garmin. Nell'app Android premi «Importa da Health Connect»: con il tuo permesso legge passi, sonno, battito a riposo e peso del giorno e li salva come check-in per il PC.</div>
+<div class="card"><div class="ch"><h3>⌚ Salute e Garmin</h3><span class="pill">web a mano · app automatica</span></div><div class="sub">Sul web copia qui i numeri del Garmin. Nell'app Android premi «Importa da Health Connect»: con il tuo permesso legge passi, sonno, battito a riposo, peso e allenamento Garmin (durata, calorie, battito medio/max) e li salva per il PC e nel Logbook.</div>
  <div class="g2"><div class="fld"><label>Data</label><input type="date" id="saluteData" class="in" aria-label="Data dei dati salute"></div><div class="fld"><label>Passi</label><input type="text" inputmode="numeric" class="in" id="salutePassi" placeholder="es. 8500" aria-label="Passi del giorno da orologio"></div><div class="fld"><label>Ore di sonno</label><input type="text" inputmode="decimal" class="in" id="saluteSonnoOre" placeholder="es. 7,5" aria-label="Ore di sonno da orologio"></div><div class="fld"><label>Battito a riposo (bpm)</label><input type="text" inputmode="numeric" class="in" id="saluteBattito" placeholder="es. 58" aria-label="Battito a riposo da orologio"></div><div class="fld"><label>Peso (kg, facoltativo)</label><input type="text" inputmode="decimal" class="in" id="salutePeso" placeholder="es. 63,5" aria-label="Peso da salute"></div></div>
  <button class="btn sec" type="button" data-health-connect>⌚ Importa da Health Connect</button> <button class="btn" data-dettagli="salute">💗 Salva dati salute a mano</button><div class="sub" data-dettagli-stato="salute" role="status"></div>
  <div class="sub">Garmin Connect deve condividere i dati con Health Connect. Se manca un dato, resta vuoto: niente numeri inventati.</div></div>
@@ -1063,6 +1063,10 @@ function applicaNumeri(n) {
     if (Number(x.esercizi) > 0) tags.push(Number(x.esercizi) + (Number(x.esercizi) === 1 ? " esercizio" : " esercizi"));
     if (Number(x.durataMinuti) > 0) tags.push("⏱ " + Number(x.durataMinuti) + " min");
     if (Number(x.volume) > 0) tags.push(Math.round(Number(x.volume)).toLocaleString("it-IT") + " kg volume");
+    if (x.garmin) {
+      if (Number(x.garmin.calorieAttive) >= 0 && x.garmin.calorieAttive != null) tags.push("⌚ " + Math.round(Number(x.garmin.calorieAttive)) + " kcal");
+      if (Number(x.garmin.battitoMedio) > 0) tags.push("♥ " + Math.round(Number(x.garmin.battitoMedio)) + (Number(x.garmin.battitoMax) > 0 ? "/" + Math.round(Number(x.garmin.battitoMax)) : "") + " bpm");
+    }
     if (x.fonte === "importata") tags.push("importata");
     return {
       id: x.id || null, giornoISO: x.giorno, codice, settimana,
