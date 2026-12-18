@@ -198,6 +198,169 @@ export function leggiSalute(doc, adesso) {
   return { giorno, dettagli };
 }
 
+/* --- v2.21: le schermate che erano toast finti ---------------------------
+ * Passi (Dashboard), alimentazione/macro e integratori (Alimentazione),
+ * «I miei dati» e Anamnesi (Altro): stessa scrittura degli altri dettagli,
+ * stesso documento del giorno con merge. Rifare lo stesso giorno aggiorna
+ * la stessa voce: niente doppioni, niente cancellazioni degli altri campi. */
+
+function numeroIntero(v, min, max) {
+  const grezzo = String(v == null ? "" : v).trim().replace(/[\.\s]/g, "");
+  if (!grezzo) return null;
+  const n = Number(grezzo);
+  return Number.isInteger(n) && n >= min && n <= max ? n : NaN;
+}
+function numeroDecimale(v, min, max) {
+  const grezzo = String(v == null ? "" : v).trim().replace(",", ".");
+  if (!grezzo) return null;
+  const n = Number(grezzo);
+  return Number.isFinite(n) && n >= min && n <= max ? Math.round(n * 10) / 10 : NaN;
+}
+function scelto(doc, selettore) {
+  const gruppo = doc && doc.querySelector ? doc.querySelector(selettore) : null;
+  const acceso = gruppo && gruppo.querySelector ? gruppo.querySelector(".on") : null;
+  return acceso ? String(acceso.textContent || "").trim() : "";
+}
+
+/* Passi giornalieri dalla Dashboard: data + numero. Il Garmin automatico
+ * scrive lo stesso campo `dettagli.passi`: vince l'ultimo salvataggio. */
+export function leggiPassi(doc, adesso) {
+  const giorno = dataScelta(doc, "#passiData") || giornoLocale(adesso instanceof Date ? adesso : (adesso && adesso()) || new Date());
+  const passi = numeroIntero(valore(doc, "#passiVal"), 0, 200000);
+  if (passi == null) return { errore: "Niente da salvare: scrivi i passi del giorno." };
+  if (Number.isNaN(passi)) return { errore: "I passi non si leggono: scrivi un numero intero (es. 8500)." };
+  return { giorno, dettagli: { passi } };
+}
+
+/* Alimentazione e macro: cosa ha mangiato (kcal/carbo/proteine/grassi),
+ * i pasti con kcal, e il target giornaliero se lo dichiara lei. Solo i
+ * campi scritti: un campo vuoto resta fuori, non diventa 0. */
+export function leggiAlimentazione(doc, adesso) {
+  if (!doc || !doc.querySelector) return { errore: "Alimentazione non in pagina." };
+  const giorno = dataScelta(doc, "#alimData") || giornoLocale(adesso instanceof Date ? adesso : (adesso && adesso()) || new Date());
+  const campi = [
+    ["mangiate", "#alimKcal", 0, 10000, "le kcal mangiate"],
+    ["carbo", "#alimCarbo", 0, 2000, "i carboidrati (g)"],
+    ["proteine", "#alimProteine", 0, 1000, "le proteine (g)"],
+    ["grassi", "#alimGrassi", 0, 1000, "i grassi (g)"]
+  ];
+  const alimentazione = { data: giorno, fonte: "telefono, inserito a mano" };
+  for (const [chiave, sel, min, max, nome] of campi) {
+    const n = numeroDecimale(valore(doc, sel), min, max);
+    if (Number.isNaN(n)) return { errore: "Non leggo " + nome + ": scrivi un numero (es. 1950)." };
+    if (n != null) alimentazione[chiave] = n;
+  }
+  const pasti = [];
+  Array.from(doc.querySelectorAll("[data-pasto]")).forEach((riga) => {
+    const nome = String(riga.getAttribute("data-pasto") || "").trim();
+    const desc = String(((riga.querySelector("[data-pasto-desc]") || {}).value) || "").trim();
+    const kcal = numeroDecimale(String(((riga.querySelector("[data-pasto-kcal]") || {}).value) || ""), 0, 5000);
+    if (nome && (desc || (kcal != null && !Number.isNaN(kcal)))) {
+      pasti.push({ nome, dettaglio: desc, kcal: kcal != null && !Number.isNaN(kcal) ? kcal : null });
+    }
+  });
+  if (pasti.length) alimentazione.pasti = pasti;
+  const target = {};
+  for (const [chiave, sel, nome] of [
+    ["kcal", "#targetKcal", "il target kcal"], ["carbo", "#targetCarbo", "il target carbo (g)"],
+    ["proteine", "#targetProteine", "il target proteine (g)"], ["grassi", "#targetGrassi", "il target grassi (g)"]
+  ]) {
+    const n = numeroDecimale(valore(doc, sel), 0, 10000);
+    if (Number.isNaN(n)) return { errore: "Non leggo " + nome + ": scrivi un numero." };
+    if (n != null) target[chiave] = n;
+  }
+  if (Object.keys(target).length) alimentazione.target = target;
+  if (alimentazione.mangiate == null && alimentazione.carbo == null &&
+      alimentazione.proteine == null && alimentazione.grassi == null && !pasti.length && !Object.keys(target).length) {
+    return { errore: "Niente da salvare: scrivi kcal o macro di oggi, un pasto, o il target." };
+  }
+  return { giorno, dettagli: { alimentazione } };
+}
+
+/* Integratori: l'elenco configurato (righe della lista) e le spunte di
+ * oggi sono due voci distinte dello stesso giorno. Le righe portano i dati
+ * in attributi data-int-* così la lettura non dipende dal testo a schermo. */
+function vociIntegratori(doc) {
+  const voci = [];
+  Array.from(doc.querySelectorAll("#intConf [data-int-nome]")).forEach((riga) => {
+    const nome = String(riga.getAttribute("data-int-nome") || "").trim();
+    if (!nome) return;
+    voci.push({
+      nome,
+      dose: String(riga.getAttribute("data-int-dose") || ""),
+      orario: String(riga.getAttribute("data-int-orario") || ""),
+      periodo: String(riga.getAttribute("data-int-periodo") || ""),
+      scorta: String(riga.getAttribute("data-int-scorta") || ""),
+      note: String(riga.getAttribute("data-int-note") || "")
+    });
+  });
+  return voci;
+}
+export function leggiIntegratoriElenco(doc, adesso) {
+  if (!doc || !doc.querySelector) return { errore: "Elenco integratori non in pagina." };
+  const giorno = giornoLocale(adesso instanceof Date ? adesso : (adesso && adesso()) || new Date());
+  const voci = vociIntegratori(doc);
+  /* Elenco vuoto = scelta dichiarata (li ha tolti tutti): si salva vuoto,
+   * così il PC non rimostra il vecchio elenco. */
+  return { giorno, dettagli: { integratoriElenco: { data: giorno, voci } } };
+}
+export function leggiIntegratoriSpunte(doc, adesso) {
+  if (!doc || !doc.querySelector) return { errore: "Integratori non in pagina." };
+  const giorno = giornoLocale(adesso instanceof Date ? adesso : (adesso && adesso()) || new Date());
+  const voci = [];
+  Array.from(doc.querySelectorAll("#intLista [data-spunta]")).forEach((riga) => {
+    const nome = String(riga.getAttribute("data-int-nome") || "").trim();
+    if (!nome) return;
+    const cb = riga.querySelector(".cb");
+    voci.push({ nome, preso: !!(cb && cb.classList && cb.classList.contains("on")) });
+  });
+  if (!voci.length) return { errore: "Nessun integratore in lista: aggiungilo qui sotto e salva l'elenco prima delle spunte." };
+  return { giorno, dettagli: { integratoriSpunte: { data: giorno, voci } } };
+}
+
+/* «I miei dati»: il profilo che il PC mostra in Dati cliente. Solo i campi
+ * scritti o scelti; il peso qui è quello di partenza dichiarato, la pesata
+ * vera resta in Corpo (dettagli.peso) e non viene toccata. */
+export function leggiProfilo(doc, adesso) {
+  if (!doc || !doc.querySelector) return { errore: "I miei dati non in pagina." };
+  const giorno = giornoLocale(adesso instanceof Date ? adesso : (adesso && adesso()) || new Date());
+  const profilo = { data: giorno };
+  const testi = [["nome", "#mdNome"], ["cognome", "#mdCognome"], ["nascita", "#mdNascita"], ["attrezzatura", "#mdAtt"]];
+  testi.forEach(([k, sel]) => { const v = valore(doc, sel); if (v) profilo[k] = v; });
+  if (profilo.nascita && !/^\d{4}-\d{2}-\d{2}$/.test(profilo.nascita)) {
+    return { errore: "La data di nascita non si legge: scrivila come AAAA-MM-GG." };
+  }
+  for (const [k, sel, min, max, nome] of [
+    ["eta", "#mdEta", 5, 110, "l'età"], ["altezza_cm", "#mdAltezza", 80, 250, "l'altezza (cm)"],
+    ["peso_kg", "#mdPeso", 25, 350, "il peso (kg)"], ["anniAllenamento", "#mdAnni", 0, 80, "gli anni di allenamento"],
+    ["seduteSettimana", "#mdSedute", 0, 14, "le sedute a settimana"]
+  ]) {
+    const n = numeroDecimale(valore(doc, sel), min, max);
+    if (Number.isNaN(n)) return { errore: "Non leggo " + nome + ": scrivi un numero." };
+    if (n != null) profilo[k] = n;
+  }
+  const sesso = scelto(doc, "[data-sesso]"); if (sesso) profilo.sesso = sesso;
+  const obiettivo = scelto(doc, "[data-obb]"); if (obiettivo) profilo.obiettivo = obiettivo;
+  const livello = scelto(doc, "[data-liv]"); if (livello) profilo.livello = livello;
+  if (Object.keys(profilo).length <= 1) return { errore: "Niente da salvare: scrivi o scegli almeno un dato." };
+  return { giorno, dettagli: { profilo } };
+}
+
+/* Anamnesi dal telefono: le risposte così come sono, una voce per giorno
+ * (l'ultima vince sul PC). Vuota non si salva: non cancella la precedente. */
+export function leggiAnamnesi(doc, adesso) {
+  if (!doc || !doc.querySelector) return { errore: "Anamnesi non in pagina." };
+  const giorno = giornoLocale(adesso instanceof Date ? adesso : (adesso && adesso()) || new Date());
+  const risposte = {};
+  Array.from(doc.querySelectorAll("[data-anam]")).forEach((campo) => {
+    const chiave = String(campo.getAttribute("data-anam") || "").trim();
+    const v = String(campo.value || "").trim();
+    if (chiave && v) risposte[chiave] = v;
+  });
+  if (!Object.keys(risposte).length) return { errore: "Anamnesi vuota: scrivi almeno una risposta, poi salva." };
+  return { giorno, dettagli: { anamnesiTelefono: { data: giorno, risposte } } };
+}
+
 /* Quale comando, quale lettura. */
 export function leggiComando(tipo, doc, adesso) {
   if (tipo === "sonno") return leggiSonno(doc, adesso);
@@ -205,6 +368,12 @@ export function leggiComando(tipo, doc, adesso) {
   if (tipo === "limitazioni") return leggiLimitazioni(doc);
   if (tipo === "nutrizione") return leggiNutrizione(doc, adesso);
   if (tipo === "salute") return leggiSalute(doc, adesso);
+  if (tipo === "passi") return leggiPassi(doc, adesso);
+  if (tipo === "alimentazione") return leggiAlimentazione(doc, adesso);
+  if (tipo === "integratori-elenco") return leggiIntegratoriElenco(doc, adesso);
+  if (tipo === "integratori-spunte") return leggiIntegratoriSpunte(doc, adesso);
+  if (tipo === "profilo") return leggiProfilo(doc, adesso);
+  if (tipo === "anamnesi") return leggiAnamnesi(doc, adesso);
   return { errore: "Comando non riconosciuto: " + String(tipo || "") };
 }
 
@@ -242,8 +411,8 @@ export function salva(tipo, opz) {
       const ora = oraBreve(adesso());
       /* «Arriva al PC» si scrive SOLO quando il salvataggio è andato: prima era
        * una promessa statica nella schermata del telefono. */
-      scriviStato(doc, tipo, "✓ salvato · " + ora + (tipo === "nutrizione" ? " · arriva al PC" : ""));
-      return { ok: true, giorno: letto.giorno, campi: (esito && esito.campi) || [] };
+      scriviStato(doc, tipo, "✓ salvato · " + ora + " · arriva al PC");
+      return { ok: true, giorno: letto.giorno, dettagli: letto.dettagli, campi: (esito && esito.campi) || [] };
     })
     .catch((e) => {
       const msg = (e && (e.message || e.code)) || "errore sconosciuto";
@@ -253,5 +422,5 @@ export function salva(tipo, opz) {
 }
 
 if (typeof globalThis !== "undefined") {
-  globalThis.BD_CHECKIN_DETTAGLI = { salva, leggiComando, leggiSonno, leggiQuestionario, leggiLimitazioni, leggiNutrizione, leggiSalute };
+  globalThis.BD_CHECKIN_DETTAGLI = { salva, leggiComando, leggiSonno, leggiQuestionario, leggiLimitazioni, leggiNutrizione, leggiSalute, leggiPassi, leggiAlimentazione, leggiIntegratoriElenco, leggiIntegratoriSpunte, leggiProfilo, leggiAnamnesi };
 }

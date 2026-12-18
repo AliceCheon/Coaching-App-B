@@ -134,10 +134,10 @@ test("278.8 colori workout + versioni v2.20 + cover intatta", () => {
   assert.match(html, /html\.schermo-cover #telefono\{width:100vw!important;height:100dvh!important/, "regola d'oro cover");
   assert.match(html, /\.spunta-serie\{width:38px;height:38px/);
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build, "b2.20-workout-20261219"); assert.equal(v.versionCode, 220); assert.equal(v.apkUrl, "");
-  assert.match(leggi("android/app/build.gradle"), /versionCode 220/);
-  assert.match(leggi("android/app/build.gradle"), /versionName "2\.20"/);
-  assert.match(leggi("app-config-b.js"), /build: "b2\.20-workout-20261219"/);
-  assert.match(leggi("mobile/sync.js"), /workout-vivo\.js\?v=b2\.20-workout-20261219/);
+  assert.equal(v.build, "b2.21-schermate-collegate-20261219"); assert.equal(v.versionCode, 221); assert.equal(v.apkUrl, "");
+  assert.match(leggi("android/app/build.gradle"), /versionCode 221/);
+  assert.match(leggi("android/app/build.gradle"), /versionName "2\.21"/);
+  assert.match(leggi("app-config-b.js"), /build: "b2\.21-schermate-collegate-20261219"/);
+  assert.match(leggi("mobile/sync.js"), /workout-vivo\.js\?v=b2\.21-schermate-collegate-20261219/);
   assert.match(leggi("mobile/telefono.js"), /BD_WORKOUT_VIVO\.suVista/);
 });

@@ -12,8 +12,8 @@
  * Object.create(null) e array con indexOf.
  */
 
-import { statoCiclo } from "./ciclo.js?v=b2.20-workout-20261219";
-import { nomeCanonico, normalizzaNome } from "./riconoscimento-esercizio.js?v=b2.20-workout-20261219";
+import { statoCiclo } from "./ciclo.js?v=b2.21-schermate-collegate-20261219";
+import { nomeCanonico, normalizzaNome } from "./riconoscimento-esercizio.js?v=b2.21-schermate-collegate-20261219";
 
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
 const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
@@ -544,11 +544,22 @@ export function componiNumeri(fonti) {
     ciclo: null,
     macro: null,
     alimentazione: null,
+    /* v2.21 — schermate collegate: quello che il telefono ha salvato torna
+     * indietro nei numeri, così Dashboard/Alimentazione/Corpo/Altro lo
+     * rimostrano dopo la ripubblicazione invece di tornare vuote. */
+    integratori: null,
+    integratoriSpunte: null,
+    profiloTelefono: null,
+    anamnesiTelefono: null,
+    limitazioniTelefono: null,
+    questionarioUltimo: null,
+    salute: null,
     motivi: motivi
   };
+  const sch = o.schermate && typeof o.schermate === "object" ? o.schermate : {};
 
-  /* atleta: solo i campi scritti davvero */
-  const a = o.atleta || null;
+  /* atleta: solo i campi scritti davvero (profilo dal telefono incluso) */
+  const a = o.atleta || sch.profilo || null;
   if (a) {
     const eta = numero(a.eta);
     const altezza = numero(a.altezza_cm != null ? a.altezza_cm : a.altezza);
@@ -575,29 +586,40 @@ export function componiNumeri(fonti) {
   numeri.checkin = ck.checkin;
   if (ck.checkin) delete motivi.checkin;
 
-  /* peso: punti degli ultimi 30 giorni */
-  const peso = trendDaPunti(o.pesate, adesso);
-  if (peso.giorni.length) {
+  /* peso: TUTTE le pesate vere (scheda PC + telefono), una per data:
+   * il trend in Corpo/Dashboard non deve perdere i mesi vecchi. Il delta
+   * resta quello degli ultimi 30 giorni quando ci sono almeno due punti. */
+  const pesateTutte = [];
+  const pesataPerData = Object.create(null);
+  (Array.isArray(o.pesate) ? o.pesate : []).concat(Array.isArray(sch.pesate) ? sch.pesate : []).forEach((x) => {
+    const kg = numero(x && x.kg);
+    const quando = istante(x && (x.data || x.giorno));
+    if (kg == null || !quando) return;
+    pesataPerData[isoGiorno(quando)] = { data: isoGiorno(quando), kg: Math.round(kg * 10) / 10 };
+  });
+  Object.keys(pesataPerData).sort().forEach((k) => pesateTutte.push(pesataPerData[k]));
+  const peso = trendDaPunti(pesateTutte, adesso);
+  if (pesateTutte.length) {
     numeri.peso = {
-      giorni: peso.giorni,
+      giorni: pesateTutte,
       trend: peso.trend,
       delta: peso.delta == null ? null : peso.delta,
       da: peso.da,
       a: peso.a,
-      ultimo: peso.giorni[peso.giorni.length - 1]
+      ultimo: pesateTutte[pesateTutte.length - 1]
     };
     delete motivi.peso;
     if (numeri.atleta && numeri.atleta.peso_kg == null) numeri.atleta.peso_kg = numeri.peso.ultimo.kg;
   }
 
   /* passi: solo se registrati */
-  const passi = (Array.isArray(o.passi) ? o.passi : [])
-    .map((p) => {
-      const n = numero(p && (p.passi != null ? p.passi : p.valore));
-      const quando = istante(p && (p.data || p.giorno));
-      return n == null || !quando ? null : { data: isoGiorno(quando), passi: Math.round(n) };
-    })
-    .filter(Boolean);
+  const passiPerData = Object.create(null);
+  (Array.isArray(o.passi) ? o.passi : []).concat(Array.isArray(sch.passi) ? sch.passi : []).forEach((p) => {
+    const n = numero(p && (p.passi != null ? p.passi : p.valore));
+    const quando = istante(p && (p.data || p.giorno));
+    if (n != null && quando) passiPerData[isoGiorno(quando)] = { data: isoGiorno(quando), passi: Math.round(n) };
+  });
+  const passi = Object.keys(passiPerData).sort().map((k) => passiPerData[k]);
   if (passi.length) {
     let somma = 0;
     passi.forEach((p) => { somma += p.passi; });
@@ -687,7 +709,7 @@ export function componiNumeri(fonti) {
   /* ciclo: solo se registrato. Giorno e fase vengono dalla regola dichiarata
    * (comune/ciclo.js), la stessa che usa il telefono per la sua card: due
    * pagine, un conto solo. Oltre la durata dichiarata la fase resta null. */
-  const c = o.ciclo || null;
+  const c = o.ciclo || sch.ciclo || null;
   const st = statoCiclo({
     inizio: c && (c.inizio || c.ultima || c.data),
     durata: c && c.durata,
@@ -705,24 +727,47 @@ export function componiNumeri(fonti) {
     delete motivi.ciclo;
   }
 
-  /* macro e alimentazione: passano solo se hanno un numero vero dentro */
-  const m = o.macro || null;
+  /* macro e alimentazione: passano solo se hanno un numero vero dentro.
+   * v2.21: se la pagina PC non li ha, valgono quelli salvati dal telefono
+   * (target dichiarato + mangiate/macro/pasti dell'ultimo giorno). */
+  const m = o.macro || sch.macro || null;
   if (m && (numero(m.kcal) != null || numero(m.carbo) != null || numero(m.proteine) != null || numero(m.grassi) != null)) {
     numeri.macro = { carbo: numero(m.carbo), proteine: numero(m.proteine), grassi: numero(m.grassi), kcal: numero(m.kcal) };
     delete motivi.macro;
   }
-  const al = o.alimentazione || null;
-  if (al && (numero(al.mangiate) != null || numero(al.kcal) != null)) {
+  const al = o.alimentazione || sch.alimentazione || null;
+  if (al && (numero(al.mangiate) != null || numero(al.kcal) != null || numero(al.proteine) != null || numero(al.carbo) != null || numero(al.grassi) != null || (Array.isArray(al.pasti) && al.pasti.length))) {
+    const targetKcal = numeri.macro ? numero(numeri.macro.kcal) : null;
     numeri.alimentazione = {
-      mangiate: numero(al.mangiate),
+      data: pulito(al.data) || null,
+      mangiate: numero(al.mangiate != null ? al.mangiate : al.kcal),
+      restano: targetKcal != null && numero(al.mangiate) != null ? Math.round(targetKcal - numero(al.mangiate)) : numero(al.restano),
       carbo: numero(al.carbo),
       proteine: numero(al.proteine),
       grassi: numero(al.grassi),
+      pasti: Array.isArray(al.pasti) ? al.pasti : [],
       tdee: numero(al.tdee),
       obiettivo: pulito(al.obiettivo) || null
     };
     delete motivi.alimentazione;
   }
+
+  /* v2.21 — integratori, profilo, anamnesi, limitazioni, questionario e
+   * salute (sonno/battito Garmin o a mano): tornano al telefono così le
+   * schermate si ripopolano e non sembrano «non collegate». */
+  if (Array.isArray(sch.integratori)) numeri.integratori = sch.integratori;
+  if (sch.integratoriSpunte && Array.isArray(sch.integratoriSpunte.voci)) numeri.integratoriSpunte = sch.integratoriSpunte;
+  if (sch.profilo && typeof sch.profilo === "object") numeri.profiloTelefono = sch.profilo;
+  if (sch.anamnesiTelefono && typeof sch.anamnesiTelefono === "object") numeri.anamnesiTelefono = sch.anamnesiTelefono;
+  if (sch.limitazioni && typeof sch.limitazioni === "object") numeri.limitazioniTelefono = sch.limitazioni;
+  if (sch.questionario && typeof sch.questionario === "object") numeri.questionarioUltimo = sch.questionario;
+  const salute = {};
+  if (sch.sonno) { salute.sonnoData = sch.sonno.data; salute.oreSonno = numero(sch.sonno.oreSonno); salute.qualitaSonno = numero(sch.sonno.qualita); }
+  if (sch.battitoRiposo) { salute.battitoRiposo = numero(sch.battitoRiposo.bpm); salute.battitoData = sch.battitoRiposo.data; }
+  if (sch.salute && sch.salute.fonte) salute.fonte = pulito(sch.salute.fonte);
+  if (sch.garminAllenamento) salute.garminAllenamento = sch.garminAllenamento;
+  if (Object.keys(salute).length) numeri.salute = salute;
+  if (numeri.recupero && salute.oreSonno != null) numeri.recupero.oreSonno = salute.oreSonno;
 
   return numeri;
 }

@@ -183,7 +183,69 @@ export function leggiDettagli(dato) {
     ciclo: oggetto(d.ciclo),
     circonferenze: oggetto(d.circonferenze),
     pliche: oggetto(d.pliche),
-    nutrizione: oggetto(d.nutrizione)
+    nutrizione: oggetto(d.nutrizione),
+    /* v2.21 — le schermate collegate: stessi dettagli del giorno, nessuna
+     * raccolta nuova. Passi/sonno/battito (a mano o Garmin Health Connect),
+     * alimentazione e macro, integratori (elenco e spunte), profilo e
+     * anamnesi dal telefono. Valori illeggibili restano null, mai 0. */
+    passi: Number.isInteger(Number(d.passi)) && Number(d.passi) >= 0 && Number(d.passi) <= 200000 && d.passi != null ? Number(d.passi) : null,
+    battitoRiposo: Number.isFinite(Number(d.battitoRiposo)) && Number(d.battitoRiposo) >= 25 && Number(d.battitoRiposo) <= 220 && d.battitoRiposo != null ? Math.round(Number(d.battitoRiposo)) : null,
+    salute: oggetto(d.salute),
+    garminAllenamento: oggetto(d.garminAllenamento),
+    alimentazione: oggetto(d.alimentazione),
+    integratoriElenco: oggetto(d.integratoriElenco),
+    integratoriSpunte: oggetto(d.integratoriSpunte),
+    profilo: oggetto(d.profilo),
+    anamnesiTelefono: oggetto(d.anamnesiTelefono)
+  };
+}
+
+/* v2.21 — da tutti i documenti del telefono, l'ultimo valore vero di ogni
+ * schermata collegata. Un giorno = una voce (il documento del giorno si
+ * aggiorna con merge, mai doppioni); a parità di campo vince il giorno più
+ * recente che lo porta. Serve al PC per mostrare i dati e per ripubblicarli
+ * al telefono dentro `numeri` (prima passi/peso/macro salvati dal telefono
+ * sparivano alla ripubblicazione perché nessuno li rimetteva nei numeri). */
+export function schermateDaDocumenti(elenco) {
+  const giorni = (elenco || [])
+    .map((d) => {
+      const dato = (d && d.dato) || d || {};
+      const giorno = String(dato.data || dato.giorno || (d && d.id) || "");
+      return /^\d{4}-\d{2}-\d{2}$/.test(giorno) ? { giorno, dato, det: leggiDettagli(dato) } : null;
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.giorno.localeCompare(b.giorno));
+  const ultimo = (estrai) => {
+    let trovato = null;
+    giorni.forEach((g) => { const v = estrai(g); if (v != null) trovato = v; });
+    return trovato;
+  };
+  const passi = giorni.filter((g) => g.det.passi != null).map((g) => ({ data: g.giorno, passi: g.det.passi }));
+  const pesate = giorni.filter((g) => g.det.peso).map((g) => ({ data: g.det.peso.data || g.giorno, kg: g.det.peso.kg, nota: g.det.peso.nota || "" }));
+  const alimentazione = ultimo((g) => g.det.alimentazione ? Object.assign({ data: g.det.alimentazione.data || g.giorno }, g.det.alimentazione) : null);
+  const integratoriElenco = ultimo((g) => g.det.integratoriElenco && Array.isArray(g.det.integratoriElenco.voci)
+    ? { data: g.det.integratoriElenco.data || g.giorno, voci: g.det.integratoriElenco.voci } : null);
+  const integratoriSpunte = ultimo((g) => g.det.integratoriSpunte && Array.isArray(g.det.integratoriSpunte.voci)
+    ? { data: g.det.integratoriSpunte.data || g.giorno, voci: g.det.integratoriSpunte.voci } : null);
+  return {
+    passi,
+    pesate,
+    sonno: ultimo((g) => (g.det.oreSonno != null || g.det.sonno != null)
+      ? { data: g.giorno, oreSonno: g.det.oreSonno, qualita: g.det.sonno } : null),
+    battitoRiposo: ultimo((g) => g.det.battitoRiposo != null ? { data: g.giorno, bpm: g.det.battitoRiposo } : null),
+    salute: ultimo((g) => g.det.salute ? Object.assign({ data: g.giorno }, g.det.salute) : null),
+    garminAllenamento: ultimo((g) => g.det.garminAllenamento ? Object.assign({ data: g.giorno }, g.det.garminAllenamento) : null),
+    alimentazione,
+    macro: alimentazione && alimentazione.target && typeof alimentazione.target === "object" ? alimentazione.target : null,
+    integratori: integratoriElenco ? integratoriElenco.voci : null,
+    integratoriElenco,
+    integratoriSpunte,
+    profilo: ultimo((g) => g.det.profilo ? Object.assign({ data: g.det.profilo.data || g.giorno }, g.det.profilo) : null),
+    anamnesiTelefono: ultimo((g) => g.det.anamnesiTelefono ? Object.assign({ data: g.det.anamnesiTelefono.data || g.giorno }, g.det.anamnesiTelefono) : null),
+    limitazioni: ultimo((g) => g.det.limitazioni && ((g.det.limitazioni.voci||[]).length || (g.det.limitazioni.distretti||[]).length || g.det.limitazioni.nota)
+      ? Object.assign({ data: g.giorno }, g.det.limitazioni) : null),
+    questionario: ultimo((g) => g.det.questionario ? Object.assign({ data: g.det.questionario.data || g.giorno }, g.det.questionario) : null),
+    ciclo: ultimo((g) => g.det.ciclo ? Object.assign({}, g.det.ciclo) : null)
   };
 }
 
