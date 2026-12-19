@@ -1,1 +1,7 @@
-{"build": "b2.19-garmin-auto-20261218", "versionCode": 219, "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.19/barbell-diva-2.19-v219.apk", "nota": "Release v2.19 firmata stabile: banner aggiornamento in-app attivo. Installare sopra senza disinstallare."}
+{
+  "build": "b2.23-fix-tasti-20261219",
+  "versionCode": 223,
+  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.23/barbell-diva-2.23-v223.apk",
+  "nota": "Release v2.23 firmata stabile: ultimo APK da installare sopra, poi aggiornamenti web automatici in app (OTA). Non disinstallare.",
+  "versionCodeNativoRichiesto": 223
+}
