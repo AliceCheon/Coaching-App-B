@@ -16,20 +16,20 @@
  */
 
 import { inizializzaAppB, authDi, firestoreDi, persistenzaLocale } from "../comune/firebase-client.js";
-import { righePerSettimana, scegliScheda } from "../comune/prescrizione-giorno.js?v=b2.28-fitdays-20261219";
+import { righePerSettimana, scegliScheda } from "../comune/prescrizione-giorno.js?v=b2.30-pc-strumenti-fitdays-20261219";
 import { nomePulito } from "../comune/nome-pulito.js";
 import { testoNastro } from "../comune/nastro-b.js";
 import { conteggioCatalogoB } from "../comune/catalogo-esercizi-b.js";
 import { entraConGoogle, ascoltaStato, esci, utenteGoogleValido, motivoAccessoPc } from "../comune/accesso.js";
 import { promemoriaAccesso, ricordaAccesso, dimenticaAccesso, testoEntra, testoNota, testoSpiegazione } from "../comune/promemoria-accesso.js";
 import { programmaAttivo } from "../comune/lettura-dati.js";
-import { leggiZonaBCompleta } from "../comune/lettura-b.js?v=b2.28-fitdays-20261219";
+import { leggiZonaBCompleta } from "../comune/lettura-b.js?v=b2.30-pc-strumenti-fitdays-20261219";
 import { leggiZonaB, leggiFotografia, scriviVoceRegistro, senzaUndefined, leggiScheletriB, leggiScheletroB, salvaScheletroConVersione, eliminaScheletroB } from "../comune/scritture-b.js";
 import { creaEditorSchede } from "../comune/editor-schede-b.js";
 import { elencoVecchie, unisciSenzaDoppioni } from "../comune/progressioni-libreria-b.js";
 import { ultimaAnnullabile } from "../comune/modifiche-b.js";
-import { riepilogoProgramma, schedePerProgramma, profiloProgramma } from "../comune/programma.js?v=b2.28-fitdays-20261219";
-import { schedePerPubblicazione } from "../comune/prescrizione-giorno.js?v=b2.28-fitdays-20261219";
+import { riepilogoProgramma, schedePerProgramma, profiloProgramma } from "../comune/programma.js?v=b2.30-pc-strumenti-fitdays-20261219";
+import { schedePerPubblicazione } from "../comune/prescrizione-giorno.js?v=b2.30-pc-strumenti-fitdays-20261219";
 import { riepilogoSettimana } from "../comune/pianificazione-settimana.js";
 import { renderPianificazione } from "../comune/vista-pianificazione.js";
 import { elencoScheletri, salvaScheletroCostruito } from "../comune/scheletri.js";
@@ -1470,7 +1470,7 @@ export async function avvia(doc, win) {
     });
 
     if (nomeVoce) nomeVoce.textContent = attivo ? nomePulito(rp.profilo.nome) : "nessun programma letto";
-    if (strumenti) strumenti.hidden = true;
+    /* v2.30: #programma-strumenti rimosso in v2.27; niente riferimento residuo. */
     /* Il Logbook (passo 3c): le sedute vere dentro la carta del v31, nella
      * stessa forma del seme tolto; niente scritture, controlli spenti. */
     const lb = seduteLogbook(sedutePulite.sedute, { programmi: programmi.programmi || [], schedeV2, oggi: new Date(), escluse: sedutePulite.escluse, infoSedute: { documenti: sedute.documenti, senzaId: sedute.senzaId, duplicati: sedute.duplicati } });
