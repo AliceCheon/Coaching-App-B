@@ -1,7 +1,7 @@
 {
-  "build": "b2.28-fitdays-20261219",
+  "build": "b2.29-fitdays-dashboard-20261219",
   "versionCode": 228,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.28/barbell-diva-2.28-v228.apk",
-  "nota": "Release v2.28 firmata stabile Fitdays: installare sopra v2.23 senza disinstallare (permessi Health Connect nuovi sola lettura, login/dati intatti); poi OTA web come sempre.",
+  "nota": "OTA v2.29 sopra APK v2.28: Dashboard peso/composizione Fitdays visibili e storico pesate caricato in home; nessun nuovo APK, login/dati intatti.",
   "versionCodeNativoRichiesto": 228
 }

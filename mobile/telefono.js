@@ -267,6 +267,7 @@ function testoSonnoDashboard() {
 }
 function casa() {
   const r = DATI.recupero || {}, m = DATI.macro, a = DATI.alimentazione, p = DATI.peso || {}, c = DATI.ciclo || {}, al = DATI.allenamento;
+  const pesoDashboard = p.attuale != null ? p.attuale : (DATI.salute && DATI.salute.pesoKg != null ? DATI.salute.pesoKg : null);
   const allenamenti = allenamentiSettimana();
   return `
 <div class="greet"><div><div class="eyebrow">Il tuo spazio</div><h1>Ciao, ${DATI.atleta.nome} ✨</h1></div><div class="d">OGGI<br><b>${DATI.oggi.riga}</b></div></div>
@@ -284,7 +285,8 @@ ${rigaAggiornato()}
  <div class="dots">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<div><i class="${n == al.settimana ? "now" : ""}">${n}</i>${n == al.settimana ? "SEI QUI" : "S" + n}</div>`).join("")}<div><i style="border-color:#ffb8dc">🏆</i>Picco</div></div>
  <button class="btn" data-vai="live" data-avvia-workout="1">▶ Inizia l'allenamento</button></div>
 ${cartaCiclo()}
-<div class="metrics"><div class="metric"><label>Peso attuale</label><b style="color:var(--lav)">${p.attuale == null ? "—" : p.attuale + " kg"}</b></div><div class="metric"><label>🏋 Allenamenti</label><b data-dashboard-allenamenti>${allenamenti.fatte == null ? "—" : allenamenti.fatte}<em> / ${allenamenti.totale}</em></b></div><div class="metric"><label>Kcal target</label><b>${m ? m.kcal : "—"}</b></div><div class="metric"><label>Settimana</label><b>${al.settimana} / ${al.settimane}</b></div></div>
+<div class="metrics"><div class="metric"><label>Peso attuale</label><b data-dashboard-peso style="color:var(--lav)">${pesoDashboard == null ? "—" : String(pesoDashboard).replace(".", ",") + " kg"}</b></div><div class="metric"><label>🏋 Allenamenti</label><b data-dashboard-allenamenti>${allenamenti.fatte == null ? "—" : allenamenti.fatte}<em> / ${allenamenti.totale}</em></b></div><div class="metric"><label>Kcal target</label><b>${m ? m.kcal : "—"}</b></div><div class="metric"><label>Settimana</label><b>${al.settimana} / ${al.settimane}</b></div></div>
+${composizioneCard()}
 ${cartaTrend()}
 ${cartaMacro()}
 <div class="card"><div class="ch"><h3>🚶 Passi giornalieri</h3><span class="pill">${DATI.passi && DATI.passi.reale ? "Media " + DATI.passi.media : "—"}</span></div><div class="f2"><input type="date" id="passiData" class="in" style="flex:2" aria-label="Data dei passi"><input type="text" inputmode="numeric" class="in" id="passiVal" style="flex:1.2" placeholder="Passi" aria-label="Passi del giorno" value="${DATI.passi && DATI.passi.oggi != null ? DATI.passi.oggi : ""}"><button type="button" class="in" style="flex:0 0 44px;background:linear-gradient(135deg,#FF4FA3,#A855F7);color:#190c1c;justify-content:center;cursor:pointer;font-family:inherit" data-dettagli="passi" aria-label="Salva passi">💾</button></div><div class="sub" data-dettagli-stato="passi" role="status">${DATI.passi && DATI.passi.reale ? "Ultimo: " + DATI.passi.ultimoTesto + " · dal telefono o Garmin, arriva al PC." : "Scrivi i passi o lascia fare al Garmin (Altro › Salute): si salvano e arrivano al PC."}</div>${DATI.passi && DATI.passi.reale ? graficoPassi() : VUOTO((DATI.motivi || {}).passi)}</div>
@@ -665,8 +667,8 @@ const corpoTab = (a) => `<div class="tabs"><div class="${a == 0 ? "on" : ""}" da
 const composizioneCard = () => {
   const c = DATI.salute && DATI.salute.composizione;
   const n = (v, u) => v != null ? String(v).replace(".", ",") + u : "—";
-  if (!c) return `<div class="card"><div class="ch"><h3>⚖️ Composizione corporea Fitdays</h3><span class="pill">Health Connect</span></div><div class="sub">Grasso %, massa magra, acqua, massa ossea e BMR arrivano da soli dalla bilancia Fitdays quando in Health Connect › Autorizzazioni app › Fitdays è attiva la scrittura di Peso e Grasso corporeo e ti pesi dopo l'attivazione. Qui comparirà l'ultima composizione vera, niente numeri inventati.</div></div>`;
-  return `<div class="card"><div class="ch"><h3>⚖️ Composizione corporea Fitdays</h3><span class="pill ok">${c.data ? breve(c.data) : "ultima"}</span></div><div class="g2"><div class="fld"><label>Grasso corporeo</label><b>${n(c.grassoPercentuale, "%")}</b></div><div class="fld"><label>Massa magra</label><b>${n(c.massaMagraKg, " kg")}</b></div><div class="fld"><label>Acqua</label><b>${n(c.acquaKg, " kg")}</b></div><div class="fld"><label>Massa ossea</label><b>${n(c.massaOsseaKg, " kg")}</b></div><div class="fld"><label>BMR</label><b>${n(c.bmrKcal, " kcal")}</b></div><div class="fld"><label>Fonte</label><b>${c.fonte || "Health Connect"}</b></div></div><div class="sub">Dalla bilancia Fitdays via Health Connect, salvata anche sul PC.</div></div>`;
+  if (!c) return `<div class="card" data-fitdays-composizione><div class="ch"><h3>⚖️ Composizione corporea Fitdays</h3><span class="pill">da collegare</span></div><div class="sub" data-fitdays-stato>${(window.BD_HEALTH_CONNECT && window.BD_HEALTH_CONNECT.statoImportAutomatico) ? window.BD_HEALTH_CONNECT.statoImportAutomatico() : "Composizione non ancora arrivata."}</div><div class="sub">Per farla arrivare: 1) installa v2.28 dal banner se non l'hai fatto; 2) Health Connect › Autorizzazioni app › Fitdays attiva scrittura Peso e Grasso corporeo; 3) pesati di nuovo con Fitdays aperta; 4) in Altro › Se qualcosa non va premi una volta Importa da Health Connect e concedi grasso/massa. Poi qui compaiono grasso %, massa magra, acqua, osso e BMR veri.</div></div>`;
+  return `<div class="card" data-fitdays-composizione><div class="ch"><h3>⚖️ Composizione corporea Fitdays</h3><span class="pill ok">${c.data ? breve(c.data) : "ultima"}</span></div><div class="g2" style="grid-template-columns:1fr 1fr"><div class="fld"><label>Grasso corporeo</label><b>${n(c.grassoPercentuale, "%")}</b></div><div class="fld"><label>Massa magra</label><b>${n(c.massaMagraKg, " kg")}</b></div><div class="fld"><label>Acqua</label><b>${n(c.acquaKg, " kg")}</b></div><div class="fld"><label>Massa ossea</label><b>${n(c.massaOsseaKg, " kg")}</b></div><div class="fld"><label>BMR</label><b>${n(c.bmrKcal, " kcal")}</b></div><div class="fld"><label>Fonte</label><b>${c.fonte || "Health Connect"}</b></div></div><div class="sub">Dalla bilancia Fitdays via Health Connect, salvata anche sul PC.</div></div>`;
 };
 const corpo = () => `
 ${corpoTab(0)}
@@ -1434,7 +1436,7 @@ function vai(id, conStoria = true) {
   riempiDate();
   agganciaSync();
   agganciaSchede();
-  if (vista === "corpo" || vista === "circonferenze" || vista === "pliche") attendiStorico();
+  if (vista === "casa" || vista === "corpo" || vista === "circonferenze" || vista === "pliche") attendiStorico();
   if (vista === "workout") { caricaSchede(); caricaNumeri(); }
   if (vista === "notifiche") {
     let giriN = 0;
@@ -1625,6 +1627,9 @@ function applicaDettaglioSalvato(tipo, esito) {
       oreSonno: d.oreSonno != null ? d.oreSonno : (DATI.salute || {}).oreSonno,
       battitoRiposo: d.battitoRiposo != null ? d.battitoRiposo : (DATI.salute || {}).battitoRiposo,
       composizione: d.composizione || (DATI.salute || {}).composizione || null,
+      pesoKg: d.peso && d.peso.kg != null ? d.peso.kg : (DATI.salute || {}).pesoKg,
+      pesoData: d.peso && d.peso.kg != null ? esito.giorno : (DATI.salute || {}).pesoData,
+      pesoFonte: d.salute && d.salute.pesoFonte ? d.salute.pesoFonte : (DATI.salute || {}).pesoFonte,
       sonnoData: esito.giorno
     });
     if (d.passi != null) applicaDettaglioSalvato("passi", { ok: true, giorno: esito.giorno, dettagli: { passi: d.passi } });
@@ -1896,7 +1901,7 @@ function caricaStorico(forza) {
     const dopo = firmaPeso(trendDaElenco(ora.peso));
     if (prima !== dopo) {
       applicaStoricoPeso(ora.peso);
-      if (vista === "corpo" || vista === "circonferenze" || vista === "pliche") vai(vista, false);
+      if (vista === "casa" || vista === "corpo" || vista === "circonferenze" || vista === "pliche") vai(vista, false);
       return;
     }
     disegnaStorico();

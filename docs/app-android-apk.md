@@ -557,8 +557,13 @@ Proposta OTA sopra APK v2.23, build `b2.27-audit-decisioni-20261219`, **non unir
 
 Blocco nascosto gigante `#programma-strumenti` e modale `#pg-lib` rimossi da `desktop/index.html` su decisione Alice; preservato `#pr-mspiega` per Spiegazioni viva. Grafica/layout PC non ridisegnati. Cover Z Flip7 piena senza banda nera, Diva Bot protagonista, popup solo Avvia workout, back chiude popup/workout, niente disinstallazioni/codici/download routine.
 
-## v2.28 Fitdays (proposta, non unire senza ok Alice dopo anteprima)
-Build `b2.28-fitdays-20261219`, versionCode 228, `apkUrl` vuoto finché Release firmata verificata.
+## v2.28 Fitdays
+Build `b2.28-fitdays-20261219`, versionCode 228, Release firmata pubblicata.
 Diagnosi peso Fitdays assente (19/12): Barbell Diva aveva già READ_WEIGHT (l'import Garmin riusciva, e il plugin richiedeva tutti i permessi base); Fitdays "Connessione sanitaria SU" non basta se in Health Connect manca la scrittura Peso/Grasso per Fitdays o se la pesata è precedente all'attivazione: serve pesata nuova dopo i permessi.
 Novità: plugin legge anche BodyFat/LeanBodyMass/BodyWaterMass/BoneMass/BasalMetabolicRate (permessi opzionali: negarne uno non rompe Garmin), peso con fonte; web salva `dettagli.composizione`, Corpo mostra card Fitdays, PC la mostra e la ripubblica nei numeri; stato import dichiara peso/composizione mancanti con guida permessi. Circonferenze metro Fitdays: Health Connect non ha un tipo circonferenze, non possono passare da lì; campi Corpo › Misure già pronti per copia da Fitdays, nota onesta in pagina.
 Serve un APK v2.28 sopra v2.23 (permessi nativi nuovi, sola lettura, firma stabile, login/dati intatti); poi OTA web come sempre. Nota Sparki: grafica PC non ridisegnata, solo riga composizione nei dati telefono.
+
+
+## v2.29 Fitdays Dashboard (proposta OTA, non unire senza ok Alice dopo anteprima)
+Build `b2.29-fitdays-dashboard-20261219`, nativo minimo 228, nessun nuovo APK.
+Diagnosi 19/12: composizione v2.28 era solo in Corpo; Dashboard peso leggeva solo numeri ripubblicati PC e storico pesate partiva solo entrando in Corpo, quindi pesata salvata/importata poteva restare trattino in home. Fix: storico caricato anche in Dashboard e ridisegno home al cambio, peso salute/cache come fallback immediato, card Composizione Fitdays visibile sotto metriche Dashboard e in Corpo, stato import/guida permessi esatta se manca. Nota Sparki: grafica PC non toccata; non rimuovere card/stato, Alice deve vedere dove arrivano i dati.
