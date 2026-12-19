@@ -187,6 +187,7 @@ export function righePerSchermo(riga, scritte, quante) {
       rip: t(v.rip),
       rpe: t(v.rpe),
       rir: t(v.rir),
+      fatto: !!(v && v.fatto),
       kgSegnaposto: riga ? segnapostoKg(riga) : "kg",
       ripSegnaposto: riga ? segnapostoRipetizioni(riga, i + 1, dallaScheda) : "reps"
     });
@@ -198,21 +199,26 @@ export function righePerSchermo(riga, scritte, quante) {
  * `ultima` toglie il tasto «copia»: l'ultima serie non ha una successiva. */
 export function rigaSerieHtml(n, riga, ultima) {
   const x = riga || {};
-  const copia = ultima ? "" :
+  const copia = ultima ? "<span aria-hidden=\"true\"></span>" :
     '<button type="button" class="cps" data-copia="' + n + '"' +
     ' aria-label="Copia la serie ' + n + ' nella successiva" title="Copia nella serie successiva">⧉</button>';
-  return '<div class="sr" data-serie="' + n + '">' +
+  /* v2.20 — campi readonly + inputmode none: la tastiera del telefono NON si
+   * apre, scrive la tastiera numerica in-app (mobile/workout-vivo.js).
+   * In fondo il cerchietto «fatto» di ogni serie, come nell'app A. */
+  const campo = (tipo, valore, segnaposto, etichetta, classe) =>
+    '<input type="text" inputmode="none" readonly class="in' + (classe || "") + '" data-ls="' + tipo + '" value="' + fuori(valore) + '"' +
+    ' placeholder="' + fuori(segnaposto) + '" aria-label="Serie ' + n + ': ' + etichetta + '">';
+  return '<div class="sr' + (x.fatto ? " sr-fatta" : "") + '" data-serie="' + n + '">' +
     '<span>S' + n + '</span>' +
-    '<input type="text" inputmode="decimal" class="in" data-ls="kg" value="' + fuori(x.kg) + '"' +
-    ' placeholder="' + fuori(x.kgSegnaposto || "kg") + '" aria-label="Serie ' + n + ': chilogrammi">' +
+    campo("kg", x.kg, x.kgSegnaposto || "kg", "chilogrammi") +
     '<span>×</span>' +
-    '<input type="text" inputmode="numeric" class="in" data-ls="rip" value="' + fuori(x.rip) + '"' +
-    ' placeholder="' + fuori(x.ripSegnaposto || "reps") + '" aria-label="Serie ' + n + ': ripetizioni">' +
-    '<input type="text" inputmode="numeric" class="in rpe" data-ls="rpe" value="' + fuori(x.rpe) + '"' +
-    ' placeholder="RPE" aria-label="Serie ' + n + ': RPE, da 1 a 10">' +
-    '<input type="text" inputmode="numeric" class="in rpe" data-ls="rir" value="' + fuori(x.rir) + '"' +
-    ' placeholder="RIR" aria-label="Serie ' + n + ': RIR, ripetizioni in riserva">' +
-    copia + '</div>';
+    campo("rip", x.rip, x.ripSegnaposto || "reps", "ripetizioni") +
+    campo("rpe", x.rpe, "RPE", "RPE, da 1 a 10", " rpe") +
+    campo("rir", x.rir, "RIR", "RIR, ripetizioni in riserva", " rpe") +
+    copia +
+    '<button type="button" class="spunta-serie' + (x.fatto ? " on" : "") + '" data-fatto-serie="' + n + '"' +
+    ' aria-pressed="' + (x.fatto ? "true" : "false") + '" aria-label="Serie ' + n + ' fatta" title="Serie fatta">' +
+    (x.fatto ? "✓" : "") + '</button></div>';
 }
 
 /* Copia kg e ripetizioni di una serie in quella dopo: è il gesto che Alice fa

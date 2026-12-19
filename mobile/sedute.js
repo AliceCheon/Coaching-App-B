@@ -150,10 +150,13 @@ export function leggiSeduta(doc, quaderno, sessione) {
       /* Passo 83 — RPE e RIR della serie, se scritti: entrano nello stesso set. */
       const rpe = primo(rpeIn && rpeIn.value, dalQ.rpe);
       const rir = primo(rirIn && rirIn.value, dalQ.rir);
-      if (kg != null || rip != null || rpe != null || rir != null) {
+      const spunta = r.querySelector("[data-fatto-serie]");
+      const fatto = !!(spunta && spunta.getAttribute("aria-pressed") === "true");
+      if (kg != null || rip != null || rpe != null || rir != null || fatto) {
         const voce = { set: i + 1, kg: kg, reps: rip };
         if (rpe != null) voce.rpe = rpe;
         if (rir != null) voce.rir = rir;
+        if (fatto) voce.fatto = true; /* v2.20 spunta serie */
         serie.push(voce);
       }
     });
@@ -189,10 +192,11 @@ export function leggiSeduta(doc, quaderno, sessione) {
     const serie = [];
     (Array.isArray(e.righe) ? e.righe : []).forEach((r, i) => {
       const kg = numero(r && r.kg), rip = numero(r && r.rip), rpe = numero(r && r.rpe), rir = numero(r && r.rir);
-      if (kg != null || rip != null || rpe != null || rir != null) {
+      if (kg != null || rip != null || rpe != null || rir != null || (r && r.fatto)) {
         const voce = { set: i + 1, kg, reps: rip };
         if (rpe != null) voce.rpe = rpe;
         if (rir != null) voce.rir = rir;
+        if (r && r.fatto) voce.fatto = true; /* v2.20 spunta serie */
         serie.push(voce);
       }
     });

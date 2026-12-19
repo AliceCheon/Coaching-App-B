@@ -13,4 +13,7 @@ echo "build aggiornata in:" && grep -n "build:" "$file"
 # cache (GitHub Pages tiene dieci minuti) non deve poter servire il codice di
 # ieri sopra la pagina di oggi.
 node "$repo/scripts/versione-moduli.mjs" "$repo"
+# v2.22 OTA: il manifest del bundle web deve sempre tornare coi file
+# pubblicati, altrimenti l'app rifiuta l'aggiornamento (hash errato).
+node "$repo/scripts/genera-manifest-ota.mjs" "$repo"
 node --test "$repo/tests/01-versione-unica.test.mjs"

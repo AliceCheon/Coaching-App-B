@@ -3,6 +3,8 @@ package it.barbelldiva.coaching;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
@@ -17,12 +19,18 @@ import java.util.function.Consumer;
 public class MainActivity extends BridgeActivity {
     private ActivityResultLauncher<Set<String>> launcherPermessiSalute;
     private Consumer<Set<String>> attesaPermessiSalute;
+    private boolean inPrimoPiano = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(HealthConnectDivaPlugin.class);
         registerPlugin(GoogleAccessoDivaPlugin.class);
         registerPlugin(NotificheDivaPlugin.class);
+        registerPlugin(OtaDivaPlugin.class);
+        // OTA v2.22: applica il bundle web in attesa (o fa rollback se il
+        // precedente non ha confermato l'avvio) PRIMA che Capacitor legga
+        // il percorso da servire. Login/dati/bozze non vengono toccati.
+        OtaDiva.preparaAvvio(this);
         launcherPermessiSalute = registerForActivityResult(
             PermissionController.createRequestPermissionResultContract(),
             concessi -> {
@@ -40,6 +48,54 @@ public class MainActivity extends BridgeActivity {
         registraGestoIndietro();
         try { if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE); } catch (Exception ignored) {}
         svuotaCacheSeVersioneNuova();
+        watchdogOta();
+    }
+
+    @Override protected void onResume() { super.onResume(); inPrimoPiano = true; }
+    @Override protected void onPause() { inPrimoPiano = false; super.onPause(); }
+
+    /* Se il bundle OTA attivo non conferma l'avvio entro 15 s in primo
+     * piano (schermata mai renderizzata, anche se il JS del bundle e'
+     * rotto del tutto), rollback automatico e ricarica sulla versione
+     * precedente o sugli asset dell'APK. */
+    private void watchdogOta() {
+        try {
+            android.content.SharedPreferences p = OtaDiva.prefs(this);
+            if (p.getString("buildAttiva", null) == null || p.getBoolean("confermata", true)) return;
+            new Handler(Looper.getMainLooper()).postDelayed(this::controllaAvvioOta, 15000);
+        } catch (Exception ignored) {}
+    }
+
+    private void controllaAvvioOta() {
+        try {
+            android.content.SharedPreferences p = OtaDiva.prefs(this);
+            if (p.getString("buildAttiva", null) == null || p.getBoolean("confermata", true)) return;
+            if (!inPrimoPiano) {
+                new Handler(Looper.getMainLooper()).postDelayed(this::controllaAvvioOta, 15000);
+                return;
+            }
+            if (getBridge() == null || getBridge().getWebView() == null) return;
+            getBridge().getWebView().evaluateJavascript(
+                "window.__BD_AVVIO_OK===true?'ok':'no'",
+                valore -> {
+                    try {
+                        android.content.SharedPreferences p2 = OtaDiva.prefs(this);
+                        if (p2.getBoolean("confermata", true)) return;
+                        if (valore != null && valore.contains("ok")) {
+                            OtaDiva.confermaAvvio(this, p2.getString("buildAttiva", null));
+                            return;
+                        }
+                        OtaDiva.rollback(this, "avvio non confermato entro 15 secondi");
+                        String attiva = OtaDiva.prefs(this).getString("buildAttiva", null);
+                        if (attiva != null) {
+                            getBridge().setServerBasePath(
+                                OtaDiva.cartellaBundle(this, attiva).getAbsolutePath());
+                        } else {
+                            getBridge().setServerAssetPath("public");
+                        }
+                    } catch (Exception ignored) {}
+                });
+        } catch (Exception ignored) {}
     }
 
     /* Dopo un aggiornamento APK la WebView puo' servire la vecchia pagina
