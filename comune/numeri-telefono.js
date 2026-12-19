@@ -12,9 +12,9 @@
  * Object.create(null) e array con indexOf.
  */
 
-import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.27-audit-decisioni-20261219";
-import { statoCiclo } from "./ciclo.js?v=b2.27-audit-decisioni-20261219";
-import { nomeCanonico, normalizzaNome } from "./riconoscimento-esercizio.js?v=b2.27-audit-decisioni-20261219";
+import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.28-fitdays-20261219";
+import { statoCiclo } from "./ciclo.js?v=b2.28-fitdays-20261219";
+import { nomeCanonico, normalizzaNome } from "./riconoscimento-esercizio.js?v=b2.28-fitdays-20261219";
 
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
 const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
@@ -772,6 +772,7 @@ export function componiNumeri(fonti) {
   if (sch.battitoRiposo) { salute.battitoRiposo = numero(sch.battitoRiposo.bpm); salute.battitoData = sch.battitoRiposo.data; }
   if (sch.salute && sch.salute.fonte) salute.fonte = pulito(sch.salute.fonte);
   if (sch.garminAllenamento) salute.garminAllenamento = sch.garminAllenamento;
+  if (sch.composizione) salute.composizione = sch.composizione;
   if (Object.keys(salute).length) numeri.salute = salute;
   if (numeri.recupero && salute.oreSonno != null) numeri.recupero.oreSonno = salute.oreSonno;
 

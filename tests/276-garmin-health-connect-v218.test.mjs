@@ -6,7 +6,7 @@ const leggi=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 test("276.1 valori e mancanti dichiarati",()=>{
  const r=dettagliDaHealthConnect({passi:8500,allenamentoGarmin:{durataMinuti:62,calorieAttive:410,battitoMedio:118,battitoMax:152}},"2026-12-18");
  assert.equal(r.dettagli.passi,8500); assert.equal(r.garmin.durataMinuti,62); assert.equal(r.garmin.calorieAttive,410);
- assert.deepEqual(r.mancanti,["sonno","battito a riposo"]);
+ assert.deepEqual(r.mancanti,["sonno","battito a riposo","peso Fitdays","composizione corporea Fitdays"]);
  const vu=dettagliDaHealthConnect({},"2026-12-18"); assert.match(vu.errore,/passi/); assert.match(vu.errore,/sincronizza/);
 });
 test("276.2 import riempie campi e aggancia seduta",async()=>{

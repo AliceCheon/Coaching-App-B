@@ -45,5 +45,5 @@ test("275.5 bozza automatica cover/unfold e build v218",()=>{
   const tel=readFileSync(new URL("../mobile/telefono.js",import.meta.url),"utf8");
   assert.match(tel,/autosalvaBozzaLive/);assert.match(tel,/pagehide/);assert.match(tel,/visibilitychange/);assert.match(tel,/Bozza ritrovata/);
   const v=JSON.parse(readFileSync(new URL("../versione-android.json",import.meta.url),"utf8"));
-  assert.equal(v.build,"b2.27-audit-decisioni-20261219");assert.equal(v.versionCode, 223);assert.equal(v.apkUrl,"https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.23/barbell-diva-2.23-v223.apk");
+  assert.equal(v.build,"b2.28-fitdays-20261219");assert.equal(v.versionCode, 228);assert.equal(v.apkUrl,"");
 });

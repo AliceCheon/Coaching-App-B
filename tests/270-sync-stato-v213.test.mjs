@@ -15,7 +15,7 @@ test("270.1 screenshot: merge stale purga con sovrascrittura completa, verifica 
  const db={collection:()=>({doc:id=>({async set(doc,opt){docs.set(id,opt&&opt.merge?mergeProfondo(docs.get(id),structuredClone(doc)):structuredClone(doc));},async get(){return{exists:docs.has(id),data:()=>docs.get(id)};}})})};
  const app={name:"B",firestore:()=>db,auth:()=>({currentUser:{uid:GOOGLE}})};
  const sdk={apps:[app],app:()=>app,firestore:{FieldValue:{serverTimestamp:()=>new Date()}}};
- const esito=await pubblicaSettimana({sdk,db,codice:CODICE,uid:GOOGLE,dati,build:"b2.27-audit-decisioni-20261219",adesso:new Date("2026-12-18T13:42:00Z")});
+ const esito=await pubblicaSettimana({sdk,db,codice:CODICE,uid:GOOGLE,dati,build:"b2.28-fitdays-20261219",adesso:new Date("2026-12-18T13:42:00Z")});
  assert.equal(esito.ok,true,esito.motivo);
  assert.deepEqual(esito.esitiDestinazioni.map(x=>[x.tipo,x.ok]),[["google",true],["codice",true]]);
  assert.deepEqual(docs.get(GOOGLE).numeri.allenamento.settimaneFatte,{A:[1],B:[1],C:[1]});
@@ -34,4 +34,4 @@ test("270.3 telefono stato coerente con stale/tipi misti A/B/C",()=>{
  assert.equal(T.DATI.progressoSincronizzato,true);
  assert.equal(JSON.stringify(T.DATI.progresso.map(r=>[...r.settimaneFatte])),"[[1],[1],[1],[]]");
 });
-test("270.4 build v214",()=>{const v=JSON.parse(readFileSync(new URL("../versione-android.json",import.meta.url),"utf8"));assert.equal(v.versionCode, 223);assert.equal(v.apkUrl,"https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.23/barbell-diva-2.23-v223.apk");});
+test("270.4 build v214",()=>{const v=JSON.parse(readFileSync(new URL("../versione-android.json",import.meta.url),"utf8"));assert.equal(v.versionCode, 228);assert.equal(v.apkUrl,"");});

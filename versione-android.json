@@ -1,7 +1,7 @@
 {
-  "build": "b2.27-audit-decisioni-20261219",
-  "versionCode": 223,
-  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.23/barbell-diva-2.23-v223.apk",
-  "nota": "Aggiornamento web OTA v2.27: decisioni audit Alice (Dashboard dati veri, Integratori PC collegata, Misure PC nel cloud telefono, Reset/Bulk/Cut salvato, tile Alimentazione e integratori/Tema ed espressioni, tasti emergenza in Se qualcosa non va, Backup export cloud completo, Cerca esercizio, chip F/R veri, Stress vero, Prehab nascosta, Suggerimenti Diva Bot 1-10 dai dati reali, toggle scheletri, blocco mockup nascosto rimosso con nota Sparki), sopra v2.26 e APK v2.23, niente download, niente disinstallare. apkUrl resta ultimo APK nativo v2.23.",
-  "versionCodeNativoRichiesto": 223
+  "build": "b2.28-fitdays-20261219",
+  "versionCode": 228,
+  "apkUrl": "",
+  "nota": "v2.28 Fitdays: composizione corporea via Health Connect (grasso %, massa magra, acqua, osso, BMR), peso con fonte, stato onesto se Fitdays non scrive. Richiede APK nativo v2.28 sopra v2.23 (permessi Health Connect nuovi, sola lettura, login/dati intatti); poi OTA web come sempre. apkUrl da riempire con la Release firmata verificata.",
+  "versionCodeNativoRichiesto": 228
 }
