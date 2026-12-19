@@ -13,10 +13,13 @@
  * cambia solo il guscio, perché non c'è più la tavola con venti telefoni
  * affiancati ma UNA schermata per volta a tutta finestra. */
 *{box-sizing:border-box;margin:0;padding:0}
-/* ===== Palette presa dal mockup di Codex ===== */
-body[data-theme="dark"]{--bg-main:#070817;--bg2:#0d0d24;--surface:#15152f;--raised:#211b3e;--text:#fff8fd;--muted:#cbbbd7;--dim:#927fa3;--line:rgba(202,107,225,.24);--pink:#ff4fa3;--pink2:#ff80c1;--lav:#c9a7ff;--green:#7be0a8;--cardA:#251b31;--cardB:#1d1627;--field:#17111f;--chip:#191321;--hdr:rgba(8,8,25,.5);--nav:#0d0d24ee;--navtxt:#9586a2;--navon:#ff8dc3;--btn2:#30233c;--round:rgba(38,27,58,.88);--roundtxt:#ff66ac;--bubble:#fff8ff;--bubbleTxt:#291a34;--bubbleB:#ff4fa3;--phoneShadow:0 0 0 7px #08060b,0 0 0 8px #342640,0 20px 50px #07040c99;
+/* ===== Palette ESATTA Barbell Diva A (tema reale estratto in pc/index.html
+   da coach-studio-inline.css, build v148.36, verificato getComputedStyle):
+   scuro Midnight #070817/#0d0d24/#15152f/#211b3e, chiaro Lavender Diva
+   #c9a9e8/#eadcf7/#fffafd/#f8eafa, accenti #ff4fa3/#a855f7/#c9a7ff. ===== */
+body[data-theme="dark"]{--bg-main:#070817;--bg2:#0d0d24;--surface:#15152f;--raised:#211b3e;--text:#fff8fd;--muted:#cbbbd7;--dim:#927fa3;--line:rgba(202,107,225,.24);--pink:#ff4fa3;--pink2:#ff80c1;--lav:#c9a7ff;--green:#7be0a8;--cardA:#15152f;--cardB:#211b3e;--field:#0d0d24;--chip:#211b3e;--hdr:rgba(8,8,25,.5);--nav:#0d0d24ee;--navtxt:#9586a2;--navon:#ff8dc3;--btn2:#211b3e;--round:rgba(38,27,58,.88);--roundtxt:#ff66ac;--bubble:#fff8ff;--bubbleTxt:#291a34;--bubbleB:#ff4fa3;--phoneShadow:0 0 0 7px #08060b,0 0 0 8px #342640,0 20px 50px #07040c99;
  background:radial-gradient(circle at 12% 5%,rgba(143,53,236,.16),transparent 27%),radial-gradient(circle at 88% 16%,rgba(247,37,133,.12),transparent 27%),linear-gradient(145deg,#050612,#0b0b20 52%,#080719);color:var(--text)}
-body[data-theme="light"]{--bg-main:#c9a9e8;--bg2:#eadcf7;--surface:#fffafd;--raised:#f8eafa;--text:#241238;--muted:#705b82;--dim:#88749a;--line:rgba(105,55,145,.18);--pink:#ff4fa3;--pink2:#b01b6b;--lav:#7c2bd1;--green:#237350;--cardA:#fffafd;--cardB:#f8eafa;--field:#fffafd;--chip:#fffafd;--hdr:rgba(247,237,250,.72);--nav:#eadcf7ee;--navtxt:#705b82;--navon:#8b2868;--btn2:#f5eafa;--round:rgba(255,255,255,.6);--roundtxt:#7c2bd1;--bubble:#fffafd;--bubbleTxt:#291a34;--bubbleB:#c9a7ff;--phoneShadow:0 0 0 7px #f7eefa,0 0 0 8px #b899d1,0 20px 50px #4e256f2e;
+body[data-theme="light"]{--bg-main:#c9a9e8;--bg2:#eadcf7;--surface:#fffafd;--raised:#f8eafa;--text:#241238;--muted:#705b82;--dim:#88749a;--line:rgba(105,55,145,.18);--pink:#ff4fa3;--pink2:#b01b6b;--lav:#7c2bd1;--green:#237350;--cardA:#fffafd;--cardB:#f8eafa;--field:#fffafd;--chip:#f8eafa;--hdr:rgba(247,237,250,.72);--nav:#eadcf7ee;--navtxt:#705b82;--navon:#8b2868;--btn2:#f8eafa;--round:rgba(255,255,255,.6);--roundtxt:#7c2bd1;--bubble:#fffafd;--bubbleTxt:#291a34;--bubbleB:#c9a7ff;--phoneShadow:0 0 0 7px #f7eefa,0 0 0 8px #b899d1,0 20px 50px #4e256f2e;
  background:radial-gradient(circle at 8% 4%,rgba(104,49,174,.34),transparent 28%),radial-gradient(circle at 88% 14%,rgba(255,162,213,.42),transparent 30%),linear-gradient(135deg,#a985d4,#cfafe8 42%,#e7c9e8 72%,#b897db);color:var(--text)}
 body{font-family:Inter,ui-rounded,system-ui,-apple-system,'Segoe UI',sans-serif;min-height:100vh;padding:30px 16px 60px;display:flex;flex-direction:column;align-items:center;gap:26px}
 h1.t{font-size:13px;font-weight:700;color:var(--muted);text-align:center;max-width:560px;line-height:1.5}
@@ -58,7 +61,7 @@ h1.t{font-size:13px;font-weight:700;color:var(--muted);text-align:center;max-wid
 .greet{display:flex;justify-content:space-between;align-items:end}
 .greet h1{font-size:25px;line-height:1.1;letter-spacing:-.03em;margin-top:5px}
 .greet .d{font-size:11px;color:var(--muted);text-align:right}
-.btn{width:100%;border:0;border-radius:14px;padding:13px 14px;background:linear-gradient(100deg,#ff4fa3,#da5dd1);color:#190c1c;font:900 13px inherit;box-shadow:0 7px 20px #ff4fa329;cursor:pointer}
+.btn{width:100%;border:0;border-radius:14px;padding:13px 14px;background:linear-gradient(100deg,#ff4fa3,#a855f7);color:#190c1c;font:900 13px inherit;box-shadow:0 7px 20px #ff4fa329;cursor:pointer}
 .btn.sec{background:var(--btn2);color:var(--text);border:1px solid var(--line);box-shadow:none}
 .btn.out{background:transparent;border:1.5px solid #ff9a3d;color:#ff9a3d;box-shadow:none}
 .row{display:flex;gap:8px}.row>*{flex:1}
@@ -70,7 +73,7 @@ h1.t{font-size:13px;font-weight:700;color:var(--muted);text-align:center;max-wid
 .prog i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--pink),var(--lav))}
 .tabs{display:flex;gap:6px;padding:4px;background:var(--field);border:1px solid var(--line);border-radius:14px}
 .tabs div{flex:1;text-align:center;font-size:12px;font-weight:800;padding:10px 4px;border-radius:10px;color:var(--muted)}
-.tabs div.on{background:linear-gradient(90deg,#ff4fa3,#c35be0);color:#190c1c}
+.tabs div.on{background:linear-gradient(90deg,#ff4fa3,#a855f7);color:#190c1c}
 .ring{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--pink) 0 77%,#4a385955 77% 100%);position:relative;flex:none}
 .ring:before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--surface)}
 .ring span{position:relative;font-size:19px;font-weight:900}
@@ -136,27 +139,27 @@ body[data-theme="light"] .rc-fase{text-shadow:0 0 1px rgba(36,18,56,.5)}
 /* ===== workout ===== */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips div{padding:10px 16px;border-radius:12px;background:var(--chip);border:1px solid var(--line);font-size:13px;font-weight:800;position:relative}
-.chips div{color:#8b76ad}
-.chips div.fatta{background:linear-gradient(135deg,#581c87,#7e22ce);color:#f3e8ff;border-color:#a855f7}
-.chips div.oggi{background:linear-gradient(90deg,#ff4fa3,#c026d3);color:#fff;border:0;box-shadow:0 6px 18px #ff4fa344}
+.chips div{color:var(--muted)}
+.chips div.fatta{background:linear-gradient(135deg,#a855f7,#c9a7ff);color:#fff8fd;border-color:#a855f7}
+.chips div.oggi{background:linear-gradient(90deg,#ff4fa3,#a855f7);color:#fff;border:0;box-shadow:0 6px 18px #ff4fa344}
 .chips div.on,.chips div.sel{outline:2px solid #f0abfc;outline-offset:2px}
-.chips div.oggi.on,.chips div.oggi.sel{background:linear-gradient(90deg,#ff4fa3,#c026d3);color:#fff}
+.chips div.oggi.on,.chips div.oggi.sel{background:linear-gradient(90deg,#ff4fa3,#a855f7);color:#fff}
 .pg-legenda{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--muted);font-weight:700}
 .pg-legenda span{display:inline-flex;align-items:center;gap:5px}.pg-legenda i{width:11px;height:11px;border-radius:50%;display:inline-block}
-.pg-legenda .fatta{background:#a855f7}.pg-legenda .oggi{background:#ff4fa3}.pg-legenda .future{background:#352154;border:1px solid #4c2a72}
+.pg-legenda .fatta{background:#a855f7}.pg-legenda .oggi{background:#ff4fa3}.pg-legenda .future{background:var(--chip);border:1px solid var(--line)}
 .chips div i{position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--green)}
 .weeks{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
 .weeks div{text-align:center;padding:9px 0;border-radius:10px;font-size:11px;font-weight:800;background:var(--chip);border:1px solid var(--line);color:var(--muted)}
-.weeks div.on{background:linear-gradient(90deg,#ff4fa3,#c35be0);color:#190c1c;border:0}
+.weeks div.on{background:linear-gradient(90deg,#ff4fa3,#a855f7);color:#190c1c;border:0}
 .pg{display:grid;grid-template-columns:18px repeat(8,1fr) 36px;gap:4px;align-items:center;font-size:9.5px;font-weight:800;color:var(--muted)}
 .pg b{width:18px;height:18px;border-radius:5px;background:#ff4fa31f;color:var(--pink2);display:grid;place-items:center;font-size:10px}
-.pg i{font-style:normal;text-align:center;padding:4px 0;border-radius:6px;background:#171126;border:1px solid #2b1d42;color:#66577d;opacity:.72}
-.pg i.d{background:linear-gradient(135deg,#7e22ce,#a855f7);color:#fff;border-color:#c084fc;opacity:1;box-shadow:0 3px 10px #7e22ce33}
+.pg i{font-style:normal;text-align:center;padding:4px 0;border-radius:6px;background:var(--chip);border:1px solid var(--line);color:var(--dim);opacity:.72}
+.pg i.d{background:linear-gradient(135deg,#a855f7,#c9a7ff);color:#fff8fd;border-color:#a855f7;opacity:1}
 .pg i.n{background:linear-gradient(135deg,#ff4fa3,#ec4899);color:#fff;border-color:#fbcfe8;opacity:1;box-shadow:0 0 0 2px #ff4fa344,0 5px 14px #ff4fa355}
 .pg span{text-align:right;font-size:8.5px;color:var(--dim)}
 .seg{display:flex;padding:4px;background:var(--field);border:1px solid var(--line);border-radius:12px}
 .seg div{flex:1;text-align:center;padding:9px;border-radius:9px;font-size:12px;font-weight:800;color:var(--muted)}
-.seg div.on{background:linear-gradient(90deg,#ff4fa3,#c35be0);color:#190c1c}
+.seg div.on{background:linear-gradient(90deg,#ff4fa3,#a855f7);color:#190c1c}
 .tg{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sw{width:42px;height:24px;border-radius:14px;background:#5b4c6877;position:relative;flex:none}
 .sw:after{content:"";position:absolute;height:18px;width:18px;border-radius:50%;background:#fff;left:3px;top:3px}
@@ -531,25 +534,26 @@ html.schermo-cover .nav div{min-height:52px;pointer-events:auto!important}
 #strati{pointer-events:none!important}#strati .mo{pointer-events:auto!important}
 .nav{z-index:30;pointer-events:auto;touch-action:manipulation}
 
-/* ===== v2.20 workout vivo: colori, spunta, tastiera, Diva, PR ===== */
-/* Variante A applicata (rosa/viola luminoso, ispirata app A): SOLO sezione
-   workout/live/recupero/salva, cover Proposta A intatta. */
+/* ===== workout vivo: colori ESATTI Barbell Diva A, chiaro e scuro =====
+   Alice v2.23: troppo viola scuro. Niente gradienti viola saturi inventati:
+   card/pannelli/tastiera usano solo i token A qui sopra (surface/raised/
+   bg-secondary del tema attivo), accenti rosa/lavanda di A. */
 #schermo[data-vista="workout"] .card,#schermo[data-vista="live"] .card,
 #schermo[data-vista="recupero"] .card,#schermo[data-vista="salva"] .card{
- background:linear-gradient(150deg,#341257 0%,#5b238f 55%,#8b2f9e 115%);
- border-color:rgba(255,170,220,.45);color:#fff8fd;box-shadow:0 10px 26px rgba(184,58,140,.35)}
+ background:linear-gradient(145deg,var(--cardA),var(--cardB));
+ border-color:var(--line);color:var(--text)}
 #schermo[data-vista="live"] .sub,#schermo[data-vista="recupero"] .sub,
-#schermo[data-vista="salva"] .sub,#schermo[data-vista="workout"] .sub{color:#ffd9ee}
-#schermo[data-vista="live"] .note,#schermo[data-vista="recupero"] .note{background:rgba(255,255,255,.14);border-left-color:#ffd166;color:#fff3fa}
+#schermo[data-vista="salva"] .sub,#schermo[data-vista="workout"] .sub{color:var(--muted)}
+#schermo[data-vista="live"] .note,#schermo[data-vista="recupero"] .note{background:rgba(255,79,163,.10);border-left-color:var(--pink);color:var(--text)}
 #schermo[data-vista="live"] .tri div,#schermo[data-vista="live"] .pills div,
-#schermo[data-vista="recupero"] .pills div{background:rgba(255,255,255,.15);border-color:rgba(255,200,230,.4);color:#fff8fd}
-#schermo[data-vista="live"] .setblk,#schermo[data-vista="recupero"] .setblk{border-left-color:#ffd166}
-#schermo[data-vista="live"] .setblk h4,#schermo[data-vista="recupero"] .setblk h4{color:#ffd166}
-#schermo[data-vista="live"] .setblk small,#schermo[data-vista="recupero"] .setblk small{color:#ffd9ee}
+#schermo[data-vista="recupero"] .pills div{background:var(--chip);border-color:var(--line);color:var(--text)}
+#schermo[data-vista="live"] .setblk,#schermo[data-vista="recupero"] .setblk{border-left-color:var(--pink)}
+#schermo[data-vista="live"] .setblk h4,#schermo[data-vista="recupero"] .setblk h4{color:var(--pink2)}
+#schermo[data-vista="live"] .setblk small,#schermo[data-vista="recupero"] .setblk small{color:var(--muted)}
 .sr{grid-template-columns:20px 1fr 10px 1fr 40px 40px 26px 38px;gap:5px}
-.sr .in{background:rgba(255,255,255,.16);border-color:rgba(255,200,230,.45);color:#fff;cursor:pointer}
-.sr .in::placeholder{color:rgba(255,230,245,.65)}
-.spunta-serie{width:38px;height:38px;border-radius:50%;border:2.5px solid #ffd9ee;background:rgba(255,255,255,.12);
+.sr .in{background:var(--field);border-color:var(--line);color:var(--text);cursor:pointer}
+.sr .in::placeholder{color:var(--dim)}
+.spunta-serie{width:38px;height:38px;border-radius:50%;border:2.5px solid var(--lav);background:var(--chip);
  color:#190c1c;font-size:19px;font-weight:900;cursor:pointer;display:grid;place-items:center;padding:0;touch-action:manipulation}
 .spunta-serie.on{background:linear-gradient(135deg,#7be0a8,#2fbf71);border-color:#d9ffe9;box-shadow:0 4px 14px rgba(47,191,113,.55)}
 .sr-fatta .in{background:rgba(123,224,168,.22);border-color:rgba(123,224,168,.6)}
@@ -569,40 +573,40 @@ html.schermo-cover .nav div{min-height:52px;pointer-events:auto!important}
 .diva-viva.diva-pop{animation:divaPop .38s ease}
 /* pannello timer serie / metronomo */
 .vivo-pannello{position:absolute;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:36;
- background:linear-gradient(155deg,#341257,#64259a 60%,#96339f);border:2px solid rgba(255,200,230,.55);
- border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px;color:#fff8fd;
- box-shadow:0 16px 40px rgba(20,6,30,.55)}
+ background:linear-gradient(150deg,var(--raised),var(--surface));border:1px solid var(--line);
+ border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px;color:var(--text);
+ box-shadow:0 16px 40px rgba(20,6,30,.35)}
 .vivo-testa{display:flex;align-items:center;gap:8px}
 .vivo-testa b{font-size:15px;flex:1}
-.vivo-testa .sub{color:#ffd9ee}
-.vivo-x{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid rgba(255,255,255,.4);
- background:rgba(255,255,255,.16);color:#fff;font-size:15px;font-weight:900;cursor:pointer}
-.vivo-count{font-size:58px;font-weight:950;text-align:center;line-height:1;color:#ffd166;text-shadow:0 4px 18px rgba(255,209,102,.45)}
+.vivo-testa .sub{color:var(--muted)}
+.vivo-x{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--line);
+ background:var(--chip);color:var(--text);font-size:15px;font-weight:900;cursor:pointer}
+.vivo-count{font-size:58px;font-weight:950;text-align:center;line-height:1;color:var(--pink2)}
 .vivo-fase{font-size:19px;font-weight:900;text-align:center}
-.vivo-barra{height:9px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
-.vivo-barra i{display:block;height:100%;background:linear-gradient(90deg,#ffd166,#ff4fa3);border-radius:99px;transition:width .9s linear}
+.vivo-barra{height:9px;border-radius:99px;background:var(--field);border:1px solid var(--line);overflow:hidden}
+.vivo-barra i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--lav));border-radius:99px;transition:width .9s linear}
 /* tastiera in-app */
 .tastiera-viva{position:absolute;left:0;right:0;bottom:0;z-index:40;
- background:linear-gradient(170deg,#2d1252,#57218c 70%,#7d2b96);border-top:2px solid rgba(255,170,220,.55);
+ background:linear-gradient(165deg,var(--raised),var(--surface));border-top:1px solid var(--line);
  border-radius:24px 24px 0 0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));
- display:flex;flex-direction:column;gap:8px;color:#fff8fd;box-shadow:0 -14px 40px rgba(20,6,30,.6)}
+ display:flex;flex-direction:column;gap:8px;color:var(--text);box-shadow:0 -14px 40px rgba(20,6,30,.35)}
 .tastiera-testa{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:850}
-.tastiera-testa b{flex:1;text-align:center;font-size:30px;color:#ffd166}
+.tastiera-testa b{flex:1;text-align:center;font-size:30px;color:var(--pink2)}
 .tastiera-passi{display:flex;gap:7px}
-.tastiera-passi button{flex:1;min-height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.35);
- background:rgba(255,255,255,.15);color:#fff;font:850 15px inherit;cursor:pointer}
+.tastiera-passi button{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--line);
+ background:var(--chip);color:var(--text);font:850 15px inherit;cursor:pointer}
 .tastiera-griglia{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.tastiera-griglia button{min-height:52px;border-radius:14px;border:1px solid rgba(255,255,255,.3);
- background:rgba(255,255,255,.18);color:#fff;font:900 24px inherit;cursor:pointer;touch-action:manipulation}
+.tastiera-griglia button{min-height:52px;border-radius:14px;border:1px solid var(--line);
+ background:var(--chip);color:var(--text);font:900 24px inherit;cursor:pointer;touch-action:manipulation}
 .tastiera-griglia button:active,.tastiera-passi button:active,.tastiera-riga button:active{background:#ff4fa3}
 .tastiera-griglia button:disabled{opacity:.3}
-.tastiera-anteprima{min-height:52px;border-radius:14px;background:rgba(255,255,255,.16);
- border:1.5px solid rgba(255,209,102,.65);padding:10px 12px;font-size:17px;font-weight:750;line-height:1.35;
+.tastiera-anteprima{min-height:52px;border-radius:14px;background:var(--field);
+ border:1.5px solid var(--pink);padding:10px 12px;font-size:17px;font-weight:750;line-height:1.35;color:var(--text);
  overflow-wrap:anywhere;max-height:96px;overflow-y:auto}
 .tastiera-riga{display:flex;gap:5px}
-.tastiera-riga button{flex:1;min-height:46px;border-radius:11px;border:1px solid rgba(255,255,255,.3);
- background:rgba(255,255,255,.18);color:#fff;font:850 16px inherit;cursor:pointer;touch-action:manipulation;padding:0}
-.tastiera-riga button.tastiera-ok{background:linear-gradient(100deg,#ff4fa3,#da5dd1);color:#190c1c;flex:1.6}
+.tastiera-riga button{flex:1;min-height:46px;border-radius:11px;border:1px solid var(--line);
+ background:var(--chip);color:var(--text);font:850 16px inherit;cursor:pointer;touch-action:manipulation;padding:0}
+.tastiera-riga button.tastiera-ok{background:linear-gradient(100deg,#ff4fa3,#a855f7);color:#fff8fd;flex:1.6}
 /* popup PR fuochi d'artificio */
 .pr-velo{z-index:50!important}.pr-carta{position:relative;overflow:hidden}
 .pr-fuochi{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -612,24 +616,7 @@ html.schermo-cover .tastiera-griglia button{min-height:44px;font-size:21px}
 html.schermo-cover .tastiera-passi button{min-height:36px}
 html.schermo-cover .tastiera-testa b{font-size:24px}
 html.schermo-cover .tastiera-riga button{min-height:40px}
-/* Tema chiaro B pastello lilla (scelta Alice): stessa struttura workout,
-   superfici chiare e testo viola scuro; lo scuro sopra resta A più viola. */
-body[data-theme="light"] #schermo[data-vista="workout"] .card,body[data-theme="light"] #schermo[data-vista="live"] .card,
-body[data-theme="light"] #schermo[data-vista="recupero"] .card,body[data-theme="light"] #schermo[data-vista="salva"] .card{
- background:linear-gradient(150deg,#fffafd 0%,#f3e4fb 55%,#e5c9f5 115%);border-color:rgba(124,43,209,.28);
- color:#2b1745;box-shadow:0 10px 26px rgba(105,55,145,.18)}
-body[data-theme="light"] #schermo[data-vista="live"] .sub,body[data-theme="light"] #schermo[data-vista="recupero"] .sub,
-body[data-theme="light"] #schermo[data-vista="salva"] .sub,body[data-theme="light"] #schermo[data-vista="workout"] .sub{color:#705b82}
-body[data-theme="light"] #schermo[data-vista="live"] .note,body[data-theme="light"] #schermo[data-vista="recupero"] .note{background:rgba(124,43,209,.10);border-left-color:#b01b6b;color:#3a2455}
-body[data-theme="light"] #schermo[data-vista="live"] .tri div,body[data-theme="light"] #schermo[data-vista="live"] .pills div,
-body[data-theme="light"] #schermo[data-vista="recupero"] .pills div{background:rgba(255,255,255,.72);border-color:rgba(124,43,209,.25);color:#2b1745}
-body[data-theme="light"] .sr .in{background:#fffafd;border-color:rgba(124,43,209,.32);color:#2b1745}
-body[data-theme="light"] .sr .in::placeholder{color:#88749a}
-body[data-theme="light"] .spunta-serie{border-color:#a855f7;background:#fffafd;color:#2b1745}
-body[data-theme="light"] .vivo-pannello,body[data-theme="light"] .tastiera-viva{background:linear-gradient(160deg,#fffafd,#eedcf9 65%,#dfc2f2);border-color:rgba(124,43,209,.35);color:#2b1745}
-body[data-theme="light"] .vivo-pannello .sub{color:#705b82}
-body[data-theme="light"] .vivo-x,body[data-theme="light"] .tastiera-passi button,body[data-theme="light"] .tastiera-griglia button,body[data-theme="light"] .tastiera-riga button{background:rgba(255,255,255,.78);border-color:rgba(124,43,209,.28);color:#2b1745}
-body[data-theme="light"] #schermo[data-vista="live"] .setblk h4,body[data-theme="light"] #schermo[data-vista="recupero"] .setblk h4{color:#8b2868}body[data-theme="light"] #schermo[data-vista="live"] .setblk small,body[data-theme="light"] #schermo[data-vista="recupero"] .setblk small{color:#705b82}body[data-theme="light"] .tastiera-anteprima{background:#fffafd;border-color:rgba(176,27,107,.45);color:#2b1745}
+/* Chiaro e scuro: stesse regole qui sopra, cambiano solo i token A. */
 @media (prefers-reduced-motion:reduce){.pr-fuochi i,.diva-viva.diva-pop{animation:none}}
 </style>
 
@@ -644,7 +631,7 @@ body[data-theme="light"] #schermo[data-vista="live"] .setblk h4,body[data-theme=
 <!-- Splash di avvio (passo 57): la stessa del PC, qui a tutto schermo
      (barra in basso compresa). Sparisce da sola quando la schermata è pronta. -->
 <div id="premiumSplash" role="status" aria-live="polite"><div class="premium-splash-card"><div class="premium-monogram" aria-hidden="true">BD</div><h2>BARBELL DIVA</h2><p>Lift. Slay. Repeat.</p><small>Loading your empire…</small><div class="premium-loader" aria-hidden="true"></div></div></div>
-<script src="../app-config-b.js?v=b2.23-fix-tasti-20261219"></script>
+<script src="../app-config-b.js?v=b2.24-tema-a-20261219"></script>
 <!-- Passo 60: l'SDK compat che il PC usa già. La sessione è anonima e resta
      sul telefono (setPersistence local): niente OAuth Google nella WebView. -->
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -653,8 +640,8 @@ body[data-theme="light"] #schermo[data-vista="live"] .setblk h4,body[data-theme=
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="./telefono.js?v=b2.23-fix-tasti-20261219"></script>
-<script type="module" src="./sync.js?v=b2.23-fix-tasti-20261219"></script>
-<script type="module" src="./aggiornamento.js?v=b2.23-fix-tasti-20261219"></script>
+<script src="./telefono.js?v=b2.24-tema-a-20261219"></script>
+<script type="module" src="./sync.js?v=b2.24-tema-a-20261219"></script>
+<script type="module" src="./aggiornamento.js?v=b2.24-tema-a-20261219"></script>
 </body>
 </html>

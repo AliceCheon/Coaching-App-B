@@ -127,17 +127,20 @@ test("278.7 PR: rilevazione vs storico, una volta per esercizio/seduta, fuochi",
   assert.match(leggi("mobile/telefono.js"), /data-pr-popup/, "back chiude popup PR");
 });
 
-test("278.8 colori A scuro piu viola + B chiaro pastello + versioni v2.23 + cover intatta", () => {
+test("278.8 colori ESATTI Barbell Diva A chiaro/scuro + OTA v2.24 + cover intatta", () => {
   const html = leggi("mobile/index.html");
   assert.match(html, /#schermo\[data-vista="live"\] \.card/);
-  assert.match(html, /linear-gradient\(150deg,#341257/);
-  assert.match(html, /body\[data-theme="light"\] #schermo\[data-vista="live"\] \.card/); assert.match(html, /#f3e4fb/); assert.match(html, /html\.schermo-cover #telefono\{width:100vw!important;height:100dvh!important/, "regola d'oro cover");
+  assert.doesNotMatch(html, /#341257|#5b238f|#8b2f9e|#2d1252|#ffd166/, "niente viola saturo v2.23");
+  assert.match(html, /--bg-main:#070817;--bg2:#0d0d24;--surface:#15152f;--raised:#211b3e/, "scuro Midnight A");
+  assert.match(html, /--bg-main:#c9a9e8;--bg2:#eadcf7;--surface:#fffafd;--raised:#f8eafa/, "chiaro Lavender Diva A");
+  assert.match(html, /background:linear-gradient\(145deg,var\(--cardA\),var\(--cardB\)\)/);
+  assert.match(html, /html\.schermo-cover #telefono\{width:100vw!important;height:100dvh!important/, "regola d'oro cover");
   assert.match(html, /\.spunta-serie\{width:38px;height:38px/);
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build, "b2.23-fix-tasti-20261219"); assert.equal(v.versionCode, 223); assert.equal(v.apkUrl, "");
+  assert.equal(v.build, "b2.24-tema-a-20261219"); assert.equal(v.versionCode, 223); assert.equal(v.apkUrl, "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.23/barbell-diva-2.23-v223.apk");
   assert.match(leggi("android/app/build.gradle"), /versionCode 223/);
   assert.match(leggi("android/app/build.gradle"), /versionName "2\.23"/);
-  assert.match(leggi("app-config-b.js"), /build: "b2\.23-fix-tasti-20261219"/);
-  assert.match(leggi("mobile/sync.js"), /workout-vivo\.js\?v=b2.23-fix-tasti-20261219/);
+  assert.match(leggi("app-config-b.js"), /build: "b2.24-tema-a-20261219"/);
+  assert.match(leggi("mobile/sync.js"), /workout-vivo\.js\?v=b2.24-tema-a-20261219/);
   assert.match(leggi("mobile/telefono.js"), /BD_WORKOUT_VIVO\.suVista/);
 });
