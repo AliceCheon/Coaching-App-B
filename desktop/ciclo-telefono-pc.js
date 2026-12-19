@@ -150,11 +150,6 @@ export async function agganciaCicloPC(opz) {
 
   let codice = "";
   try { codice = String(win.localStorage.getItem(CHIAVE_CODICE) || ""); } catch (e) { codice = ""; }
-  if (!codice) {
-    pittaCiclo(doc, null, giornoISO(o.adesso), "");
-    stato(doc, "La data del ciclo si registra dal telefono (card «Ciclo» della Dashboard). Qui serve il codice lungo in Impostazioni › Dati dal telefono.");
-    return { stato: "senza-codice" };
-  }
 
   const sdk = o.sdk || win.firebase;
   let app = appDiB(sdk);

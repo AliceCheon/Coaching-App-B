@@ -219,10 +219,6 @@ export async function agganciaResetBulkCut(opz) {
     }
     let codice = "";
     try { codice = String(win.localStorage.getItem(CHIAVE_CODICE) || ""); } catch (e) { codice = ""; }
-    if (!codice) {
-      scriviStato(doc, "Scelte del calcolatore: manca il codice del telefono in Impostazioni › Dati dal telefono, quindi non le salvo ancora nel cloud.");
-      return { stato: "senza-codice" };
-    }
     if (!contesto) {
       const esito = await leggiDalTelefono({ sdk, utente: primo.utente, codice, limite: 200, sessioneDecisa: true });
       if (esito && esito.uid) {

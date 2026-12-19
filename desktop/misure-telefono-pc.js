@@ -270,10 +270,6 @@ export async function agganciaMisure(opz) {
 
   let codice = "";
   try { codice = String(win.localStorage.getItem(CHIAVE_CODICE) || ""); } catch (e) { codice = ""; }
-  if (!codice) {
-    scriviStato(doc, "Nessun codice: le pliche del telefono non si leggono finché non incolli il codice lungo in Impostazioni › Dati dal telefono.");
-    return { stato: "senza-codice" };
-  }
 
   const sdk = o.sdk || win.firebase;
   /* Nessun accesso nuovo: l'app «B» è quella di app-v31.js. Si aspetta che ci

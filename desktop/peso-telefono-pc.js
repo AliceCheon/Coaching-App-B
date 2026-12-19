@@ -71,10 +71,6 @@ export async function agganciaPesoTelefono(opz) {
 
   let codice = "";
   try { codice = String(win.localStorage.getItem(CHIAVE_CODICE) || ""); } catch (e) { codice = ""; }
-  if (!codice) {
-    stato(doc, "nessun codice: le pesate del telefono arrivano quando incolli il codice lungo in Impostazioni › Dati dal telefono");
-    return { stato: "senza-codice" };
-  }
 
   const sdk = o.sdk || win.firebase;
   const fine = Date.now() + 20000;

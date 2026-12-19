@@ -13,7 +13,7 @@
  * lo stato è «non registrato» e chi pitta lascia i trattini dove sono.
  */
 
-import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.30-pc-strumenti-fitdays-20261219";
+import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.31-sync-identita-20261219";
 
 export const CHIAVE_CODICE = "bd-b.v1.codiceTelefono";
 export const COLLEZIONE = "checkins";
@@ -55,21 +55,46 @@ export function percorsoCheckinVecchio(giorno) {
 /* Unione storico vecchio+nuovo senza perdere giorni: a parità di giorno vince
  * il documento nuovo (separato per telefono); i vecchi si tengono solo se
  * portano lo uid giusto, quando lo uid è noto. Ordine: dal più recente. */
+export function identitaTelefono(utente, codice) {
+  const fuori = [];
+  const aggiungi = (v) => { const x = codiceLungo(v); if (x.length >= 20 && fuori.indexOf(x) < 0) fuori.push(x); };
+  aggiungi(utente && utente.uid);
+  aggiungi(codice);
+  return fuori;
+}
+
 export function unisciDocumentiCheckin(nuovi, vecchi, uid) {
-  const u = codiceLungo(uid);
+  const identita = Array.isArray(uid) ? uid.map(codiceLungo).filter(Boolean) : [codiceLungo(uid)].filter(Boolean);
   const perGiorno = {};
   const giornoDi = (d) => String((d && d.dato && (d.dato.data || d.dato.giorno)) || (d && d.id) || "");
+  const istante = (d) => { const t = istanteDi(d && d.dato && d.dato.aggiornato); return t ? t.getTime() : 0; };
+  const unisci = (d) => {
+    if (!d || !d.dato) return;
+    const g = giornoDi(d);
+    if (!g) return;
+    const prima = perGiorno[g];
+    if (!prima) { perGiorno[g] = d; return; }
+    /* Stesso giorno sotto due identità (vecchio anonimo + Google): unione
+       campo per campo, il documento più recente vince solo sui campi che
+       porta davvero. Niente viene cancellato e i dettagli dell'altro lato
+       (ciclo, peso, integratori, limitazioni) non spariscono. */
+    const ordinati = istante(d) >= istante(prima) ? [prima, d] : [d, prima];
+    const dato = {};
+    ordinati.forEach((x) => {
+      Object.keys(x.dato || {}).forEach((k) => {
+        if (k === "dettagli" && x.dato[k] && typeof x.dato[k] === "object") {
+          dato.dettagli = Object.assign({}, dato.dettagli || {}, x.dato[k]);
+        } else if (x.dato[k] !== undefined && x.dato[k] !== null) dato[k] = x.dato[k];
+      });
+    });
+    perGiorno[g] = { id: g, dato };
+  };
   (vecchi || []).forEach((d) => {
     if (!d || !d.dato) return;
-    if (u && String(d.dato.uid || "") !== u) return;
-    const g = giornoDi(d);
-    if (g) perGiorno[g] = d;
+    if (identita.length && identita.indexOf(String(d.dato.uid || "")) < 0) return;
+    unisci(d);
   });
-  (nuovi || []).forEach((d) => {
-    if (!d || !d.dato) return;
-    const g = giornoDi(d);
-    if (g) perGiorno[g] = d;
-  });
+  (nuovi || []).forEach(unisci);
   return Object.values(perGiorno).sort((a, b) => giornoDi(b).localeCompare(giornoDi(a)));
 }
 

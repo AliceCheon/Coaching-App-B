@@ -24,6 +24,7 @@ import {
   CHIAVE_CODICE,
   COLLEZIONE,
   etichettaQuando,
+  identitaTelefono,
   leggiDettagli,
   pittaRecupero,
   pittaSalute,
@@ -74,7 +75,7 @@ export async function leggiDalTelefono(opz) {
   const codice = String(o.codice || "").trim();
   if (!o.sessioneDecisa) return { stato: "attesa" };
   if (!puoLeggere(utente)) return { stato: "serve-account" };
-  if (!codice) return { stato: "senza-codice", motivo: "incolla il codice del telefono" };
+  if (!codice && !(utente && utente.uid)) return { stato: "senza-codice", motivo: "incolla il codice del telefono" };
   if (!sdk || typeof sdk.apps === "undefined") return { stato: "errore", motivo: "SDK Firebase non caricato nella pagina" };
   const app = appDiB(sdk);
   if (!app || typeof app.firestore !== "function") return { stato: "errore", metodo: "l'app del PC non è ancora accesa" };
@@ -117,8 +118,9 @@ export async function leggiDalTelefono(opz) {
     }
   }
   const uidVecchi = Array.from(new Set(vecchi.map((d) => d.dato && d.dato.uid).filter(Boolean)));
-  const scelto = uidDaCodice(uidVecchi, codice);
-  if (!scelto.uid) {
+  const scelto = codice ? uidDaCodice(uidVecchi, codice) : { uid: utente.uid, motivo: null };
+  const identita = identitaTelefono(utente, scelto.uid || codice);
+  if (!identita.length) {
     if (erroreVecchi && negato(erroreVecchi)) {
       return { stato: "errore", motivo: "lettura non riuscita: " + testoErrore(erroreVecchi) };
     }
@@ -131,12 +133,16 @@ export async function leggiDalTelefono(opz) {
   let nuovi = [];
   let avvisoRegole = null;
   try {
-    const rif = db.collection(COLLEZIONE).doc(scelto.uid).collection(SOTTO_CHECKIN);
-    try {
-      raccogliIn(nuovi)(await rif.orderBy("data", "desc").limit(quanti).get());
-    } catch (e) {
-      if (negato(e)) throw e;
-      raccogliIn(nuovi)(await rif.limit(quanti).get());
+    /* Google e vecchio codice sono la stessa Alice: si leggono entrambe le
+       posizioni e si uniscono, senza cancellare nessuna delle due. */
+    for (const idTelefono of identita) {
+      const rif = db.collection(COLLEZIONE).doc(idTelefono).collection(SOTTO_CHECKIN);
+      try {
+        raccogliIn(nuovi)(await rif.orderBy("data", "desc").limit(quanti).get());
+      } catch (e) {
+        if (negato(e)) throw e;
+        raccogliIn(nuovi)(await rif.limit(quanti).get());
+      }
     }
   } catch (e) {
     avvisoRegole = negato(e)
@@ -146,17 +152,17 @@ export async function leggiDalTelefono(opz) {
   if (!nuovi.length && !vecchi.length && erroreVecchi) {
     return { stato: "errore", motivo: "lettura non riuscita: " + testoErrore(erroreVecchi) };
   }
-  const elenco = unisciDocumentiCheckin(nuovi, vecchi, scelto.uid);
+  const elenco = unisciDocumentiCheckin(nuovi, vecchi, identita);
   const ck = ultimoCheckin(elenco);
   const oggi = giornoISO(typeof o.adesso === "function" ? o.adesso() : new Date());
   const extra = avvisoRegole ? { avvisoRegole } : {};
-  if (!ck) return Object.assign({ stato: "vuoto", motivo: "questo telefono non ha ancora inviato check-in", uid: scelto.uid,
+  if (!ck) return Object.assign({ stato: "vuoto", motivo: "questo telefono non ha ancora inviato check-in", uid: utente.uid, identita,
     elenco, dettagli: dettagliDi(elenco, oggi) }, extra);
   if (typeof globalThis !== "undefined" && typeof globalThis.dispatchEvent === "function" &&
       typeof globalThis.CustomEvent === "function") {
-    try { globalThis.dispatchEvent(new globalThis.CustomEvent("bd-checkin", { detail: { uid: scelto.uid } })); } catch (e) { /* niente */ }
+    try { globalThis.dispatchEvent(new globalThis.CustomEvent("bd-checkin", { detail: { uid: utente.uid, identita } })); } catch (e) { /* niente */ }
   }
-  return Object.assign({ stato: "letto", checkin: ck, uid: scelto.uid, documenti: elenco.length,
+  return Object.assign({ stato: "letto", checkin: ck, uid: utente.uid, identita, documenti: elenco.length,
     dettagli: dettagliDi(elenco, oggi),
     elenco }, extra);
 }
@@ -257,7 +263,7 @@ export async function avvia(opz) {
       scriviNota(doc, m.testo, m.esito);
       return { stato: "serve-account" };
     }
-    if (!codice) {
+    if (!codice && !(utente && utente.uid)) {
       scriviNota(doc, "Nessun codice: il check-in del telefono non si legge finché non lo incolli.", "attesa");
       return { stato: "senza-codice" };
     }
@@ -312,7 +318,7 @@ export async function avvia(opz) {
       mostraEsci(doc, false);
       const cambiato = !prima || prima.uid !== utente.uid;
       if (cambiato) return leggi().catch(() => null);
-      if (!codice) scriviNota(doc, "Nessun codice: il check-in del telefono non si legge finché non lo incolli.", "attesa");
+      if (!codice && !(utente && utente.uid)) scriviNota(doc, "Nessun codice: il check-in del telefono non si legge finché non lo incolli.", "attesa");
       return null;
     }
   }
@@ -795,6 +801,20 @@ export function pittaSchermateTelefono(doc, elenco) {
       if (statoInt) statoInt.textContent = "Nessun integratore registrato: salvali dal telefono in Alimentazione › Integratori e compariranno qui da soli. Non prescrivo niente: registro quello che decidi tu o il tuo medico.";
     }
   }
+  /* Dati cliente › Anelli deboli: le limitazioni salvate dal telefono
+     (Altro › Limitazioni e dolori) arrivano qui, non restano nel backup. */
+  const anelli = doc.querySelector("[data-anelli-deboli]");
+  if (anelli && sch.limitazioni) {
+    const lim = sch.limitazioni;
+    const voci = []
+      .concat((lim.distretti || []).map((x) => "Distretto: " + x))
+      .concat(lim.voci || [])
+      .concat(lim.nota ? ["Nota: " + lim.nota] : []);
+    anelli.innerHTML = voci.length
+      ? "<b>Dal telefono · " + esc(giornoBreve(lim.data)) + "</b>" + voci.map((x) => esc(x)).join("<br>")
+      : "<b>Nessuna limitazione dichiarata dal telefono</b>Lista vuota salvata il " + esc(giornoBreve(lim.data)) + ".";
+    pittati += 1;
+  }
   /* Dati cliente › Anamnesi: le risposte del telefono nelle righe esistenti. */
   const risposte = sch.anamnesiTelefono && sch.anamnesiTelefono.risposte ? sch.anamnesiTelefono.risposte : null;
   if (risposte) {
@@ -871,7 +891,7 @@ export async function agganciaQuestionari(opz) {
 
   let codice = "";
   try { codice = String(win.localStorage.getItem(CHIAVE_CODICE) || ""); } catch (e) { codice = ""; }
-  if (!codice) {
+  if (!codice && !(utente && utente.uid)) {
     riga.textContent = "Check-in dal telefono: nessun codice salvato su questo PC — incollalo in Impostazioni › Dati dal telefono.";
     return { stato: "senza-codice" };
   }
