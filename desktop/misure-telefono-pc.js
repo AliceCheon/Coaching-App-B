@@ -26,7 +26,7 @@
  * giorno senza misure non diventa una sessione vuota.
  */
 
-import { CHIAVE_CODICE, leggiDettagli } from "../comune/checkin-telefono.js";
+import { CHIAVE_CODICE, COLLEZIONE, SOTTO_CHECKIN, leggiDettagli } from "../comune/checkin-telefono.js";
 import { leggiDalTelefono, appDiB } from "./checkin-telefono-pc.js";
 import { attendiSessione, messaggioSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 
@@ -126,6 +126,110 @@ export function sessioniPliche(elenco) {
   return fuori;
 }
 
+
+/* v2.27 — sessione PC → dettagli cloud del telefono. Chiavi inverse:
+ * circonferenze PC (braccioRil…) → telefono (braccio_rilassato…),
+ * pliche PC (petto…) → telefono (pettorale…). Valori fuori scala fuori. */
+export const CIRC_PC_TELEFONO = {
+  collo: "collo", spalle: "spalle", torace: "torace",
+  braccioRil: "braccio_rilassato", braccioCon: "braccio_contratto",
+  avambraccio: "avambraccio", polso: "polso", vita: "vita",
+  fianchi: "fianchi", glutei: "glutei", coscia: "coscia",
+  radiceDx: "radice_coscia_dx", radiceSx: "radice_coscia_sx",
+  caviglia: "caviglia", polpacci: "polpaccio"
+};
+export const PLICHE_PC_TELEFONO = {
+  petto: "pettorale", ascella: "ascellare", tricipite: "tricipite",
+  subscapolare: "sottoscapolare", addome: "addome",
+  soprailiaca: "soprailiaca", coscia: "coscia", bassaSchiena: "bassaSchiena"
+};
+export function dettagliDaSessionePc(sessione) {
+  const s = sessione && typeof sessione === "object" ? sessione : {};
+  const data = String(s.data || "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return null;
+  const circ = {};
+  Object.keys(CIRC_PC_TELEFONO).forEach((k) => {
+    const v = cm(s.circ && s.circ[k]);
+    if (v != null) circ[CIRC_PC_TELEFONO[k]] = v;
+  });
+  const pliche = {};
+  const fontePliche = Object.assign({}, s.pl3 || {}, s.pl7 || {});
+  Object.keys(PLICHE_PC_TELEFONO).forEach((k) => {
+    const grezzo = fontePliche[k];
+    const lista = (Array.isArray(grezzo) ? grezzo : grezzo == null ? [] : [grezzo])
+      .map(mm).filter((x) => x != null);
+    if (lista.length) pliche[PLICHE_PC_TELEFONO[k]] = lista;
+  });
+  const pesoNum = Number(s.peso);
+  const peso = Number.isFinite(pesoNum) && pesoNum >= 30 && pesoNum <= 250
+    ? { data, kg: Math.round(pesoNum * 10) / 10, nota: "dal PC" } : null;
+  if (!Object.keys(circ).length && !Object.keys(pliche).length && !peso) return null;
+  return { data, circonferenze: circ, pliche, peso };
+}
+
+/* Scrittura cloud di una sessione PC: legge il documento del giorno,
+ * unisce per sito (i campi non toccati restano), scrive con merge sui
+ * soli campi dettagli.* e rilegge per conferma. `soloVuoti` = riempi i
+ * buchi senza sovrascrivere valori già nel cloud (archivio locale vecchio). */
+export async function salvaSessioneMisureCloud(opz) {
+  const o = opz || {};
+  const dettagli = dettagliDaSessionePc(o.sessione);
+  if (!dettagli) return { ok: false, motivo: "sessione senza misure leggibili" };
+  if (!o.db || !o.uid) return { ok: false, motivo: "cloud non collegato" };
+  const rif = o.db.collection(COLLEZIONE).doc(String(o.uid)).collection(SOTTO_CHECKIN).doc(dettagli.data);
+  const primaSnap = await rif.get();
+  const prima = primaSnap && primaSnap.exists ? leggiDettagli(primaSnap.data() || {}) : { esiste: false };
+  const unisci = (vecchio, nuovo) => {
+    const fuori = Object.assign({}, vecchio && typeof vecchio === "object" ? vecchio : {});
+    Object.keys(nuovo || {}).forEach((k) => {
+      if (o.soloVuoti && fuori[k] != null) return;
+      fuori[k] = nuovo[k];
+    });
+    return fuori;
+  };
+  const circ = unisci(prima.circonferenze, dettagli.circonferenze);
+  const pliche = unisci(prima.pliche, dettagli.pliche);
+  const riga = {
+    data: dettagli.data,
+    uid: String(o.uid),
+    aggiornato: new Date().toISOString(),
+    "dettagli.circonferenze": circ,
+    "dettagli.pliche": pliche
+  };
+  if (dettagli.peso && !(o.soloVuoti && prima.peso)) riga["dettagli.peso"] = dettagli.peso;
+  await rif.set(riga, { merge: true });
+  const dopoSnap = await rif.get();
+  const dopo = dopoSnap && dopoSnap.exists ? leggiDettagli(dopoSnap.data() || {}) : { esiste: false };
+  const confermaCirc = Object.keys(dettagli.circonferenze).every((k) =>
+    o.soloVuoti && prima.circonferenze && prima.circonferenze[k] != null
+      ? true : Number(dopo.circonferenze && dopo.circonferenze[k]) === dettagli.circonferenze[k]);
+  const confermaPliche = Object.keys(dettagli.pliche).every((k) =>
+    o.soloVuoti && prima.pliche && prima.pliche[k] != null
+      ? true : JSON.stringify(dopo.pliche && dopo.pliche[k]) === JSON.stringify(dettagli.pliche[k]));
+  if (!confermaCirc || !confermaPliche) {
+    return { ok: false, motivo: "scritto ma la rilettura non conferma tutte le misure", data: dettagli.data };
+  }
+  return { ok: true, data: dettagli.data, circonferenze: Object.keys(circ).length, pliche: Object.keys(pliche).length };
+}
+
+export async function salvaSessioniMisureCloud(opz) {
+  const o = opz || {};
+  const esiti = [];
+  for (const sessione of o.sessioni || []) {
+    try {
+      esiti.push(await salvaSessioneMisureCloud({ db: o.db, uid: o.uid, sessione, soloVuoti: o.soloVuoti }));
+    } catch (e) {
+      esiti.push({ ok: false, motivo: testoErrore(e), data: sessione && sessione.data });
+    }
+  }
+  return {
+    ok: esiti.length > 0 && esiti.every((e) => e.ok),
+    salvate: esiti.filter((e) => e.ok).length,
+    totale: esiti.length,
+    esiti
+  };
+}
+
 /* La riga di stato nella linguetta «Ingresso dati»: dice cosa sta succedendo
  * senza promettere niente. Se il nodo non c'è (prove, pagina vecchia), tace. */
 function scriviStato(doc, testo) {
@@ -213,6 +317,30 @@ export async function agganciaMisure(opz) {
 
   const sessioni = sessioniPliche(esito.elenco || []);
   const report = win.BDM.daTelefono(sessioni);
+  /* v2.27 — contesto cloud per salvataggi PC + ascolto eventi della pagina.
+   * L'archivio locale vecchio riempie solo i buchi nel cloud (soloVuoti):
+   * niente sovrascritture di valori già salvati dal telefono. */
+  const contestoMisure = { db: app.firestore(), uid: esito.uid };
+  if (!win.__bdMisureCloudAgganciato) {
+    win.__bdMisureCloudAgganciato = true;
+    win.addEventListener("bd-misure-pc-salvate", (ev) => {
+      const lista = ev && ev.detail && Array.isArray(ev.detail.sessioni) ? ev.detail.sessioni : [];
+      if (!lista.length) return;
+      scriviStato(doc, "Misure salvate sul PC: le mando anche nel cloud del telefono…");
+      salvaSessioniMisureCloud({ db: contestoMisure.db, uid: contestoMisure.uid, sessioni: lista })
+        .then((r) => scriviStato(doc, r.ok
+          ? "Misure nel cloud del telefono: " + r.salvate + (r.salvate === 1 ? " sessione confermata" : " sessioni confermate") + " dalla rilettura. Le ritrovi in Corpo › Misure/Pliche."
+          : "Misure salvate sul PC, cloud non confermato (" + r.salvate + "/" + r.totale + "): restano nell'archivio locale e riprovo al prossimo salvataggio."))
+        .catch((e) => scriviStato(doc, "Misure salvate sul PC, invio cloud non riuscito: " + testoErrore(e) + ". Restano nell'archivio locale."));
+    });
+  }
+  try {
+    const locali = (win.BDM.all().sessioni || []).filter((x) => x && x.fonte !== "telefono");
+    if (locali.length) {
+      const r = await salvaSessioniMisureCloud({ db: contestoMisure.db, uid: contestoMisure.uid, sessioni: locali, soloVuoti: true });
+      if (r.salvate) scriviStato(doc, "Archivio Misure del PC collegato al cloud: " + r.salvate + " sessioni locali verificate nel cloud del telefono (senza sovrascrivere i valori del telefono).");
+    }
+  } catch (e) { /* lo stato sotto dice la lettura; il salvataggio esplicito riproverà */ }
   if (!sessioni.length) {
     scriviStato(doc, esito.elenco && esito.elenco.length
       ? "Misure del telefono: i documenti ci sono ma nessuno ha misure. Salvale dal telefono in Corpo › Misure (circonferenze o pliche)."
@@ -226,7 +354,7 @@ export async function agganciaMisure(opz) {
 }
 
 if (typeof document !== "undefined" && typeof window !== "undefined") {
-  window.BD_MISURE_PC = { agganciaMisure, sessioniPliche, mm, cm, circonferenzeDi, SITI, CHIAVI_CIRC };
+  window.BD_MISURE_PC = { agganciaMisure, sessioniPliche, mm, cm, circonferenzeDi, SITI, CHIAVI_CIRC, dettagliDaSessionePc, salvaSessioneMisureCloud, salvaSessioniMisureCloud };
   if (document.querySelector("#ms-stor")) {
     agganciaMisure({}).catch(() => {});
   }

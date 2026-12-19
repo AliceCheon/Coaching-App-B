@@ -1,7 +1,7 @@
 /* tests/281 — audit tasti morti (fix consegna v2.23, branch v224).
  * Ogni tasto visibile o fa una cosa vera o è spento e lo dice:
- * - PC: «Suggerimenti» non finge più ON/OFF (i suggerimenti automatici
- *   non esistono ancora): disabled + nessun gestore finto.
+ * - PC: v2.27 «Suggerimenti Diva Bot» veri (giudizio 1-10 dai dati reali),
+ *   niente toggle finto né tasto demo nel blocco mockup rimosso.
  * - Telefono: ogni data-salva ha un gestore vero (workout-vivo intercetta
  *   metronomo/timer recupero/condividi in capture; circonferenze/pliche
  *   salvano in telefono.js) e ogni data-vai punta a una schermata vera.
@@ -15,12 +15,12 @@ import { dirname, join } from "node:path";
 const radice = join(dirname(fileURLToPath(import.meta.url)), "..");
 const leggi = (p) => readFileSync(join(radice, p), "utf8");
 
-test("PC: Suggerimenti spento onesto, niente toggle finto", () => {
+test("PC: Suggerimenti Diva Bot veri, niente toggle finto", () => {
   const pc = leggi("desktop/index.html");
-  const tasto = pc.match(/<button[^>]*id="pr-sugg"[^>]*>/);
-  assert.ok(tasto, "tasto pr-sugg presente");
-  assert.match(tasto[0], /disabled/);
-  assert.match(tasto[0], /aria-disabled="true"/);
+  const vista = leggi("comune/vista-programma.js");
+  assert.doesNotMatch(pc, /id="pr-sugg"/, "tasto demo del mockup rimosso");
+  assert.match(vista, /data-suggerimenti-diva/);
+  assert.match(vista, /giudizioDivaBot/);
   assert.doesNotMatch(pc, /Suggerimenti: ' \+ \(on \? 'ON' : 'OFF'\)/);
 });
 

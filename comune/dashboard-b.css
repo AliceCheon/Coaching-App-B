@@ -1559,3 +1559,23 @@ body[data-theme="light"] .cf-tok.giu{border-color:rgba(164,51,105,.35);backgroun
 .db-dop-gruppo::before{content:"\25B8";color:var(--fioco);transition:transform .15s}
 .db-dop-gruppo[aria-expanded="true"]::before{transform:rotate(90deg)}
 .db-dop-gruppo-corpo{padding:2px 0 4px 14px}
+
+/* v2.27 — ricerca, F/R, Stress, Suggerimenti Diva Bot */
+.bd-cerca-trovata{outline:2px solid var(--lav,#c9a7ff);outline-offset:-2px}
+.chchip.on{background:var(--purple,#a855f7);color:#fff;border-color:var(--purple,#a855f7)}
+.bd-suggerimenti-box{width:min(1040px,96vw);max-height:92vh;overflow:auto}
+.bd-suggerimenti-testa{display:flex;gap:16px;align-items:center;padding:16px;border:1px solid var(--linea);border-radius:16px;background:var(--surface2);margin-bottom:14px}
+.bd-diva-faccia{font-size:42px;line-height:1}
+.bd-suggerimenti-testa h3{margin:0 0 6px;font-size:26px}
+.bd-suggerimenti-grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.bd-voce-testa{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.bd-voto{font-size:22px;color:var(--lav,#c9a7ff);white-space:nowrap}
+.bd-motivi{margin:10px 0;padding-left:18px;line-height:1.45}
+.bd-consiglio{padding:10px;border-radius:12px;background:var(--surface2);line-height:1.45}
+.bd-stress-numero{font-size:30px;font-weight:900;color:var(--lav,#c9a7ff)}
+.bd-fr-panel{min-width:280px;max-width:360px}
+.bd-sk-toggle{margin:12px 0;padding:14px}
+.bd-sk-toggle-riga{display:flex;justify-content:space-between;gap:16px;align-items:center}
+.bd-switch{min-width:76px;font-weight:900}
+.bd-switch.on{background:var(--purple,#a855f7);color:#fff}
+.bd-sk-giudizio{margin-top:12px;padding:12px;border-radius:12px;background:var(--surface2)}

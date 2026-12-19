@@ -31,6 +31,8 @@ import {
   REC_TENDINA, TUT_TENDINA, passoRecupero, motivoPassoRecupero,
   recuperoScrittoValido, tempoScrittoValido } from "./tut-rec.js";
 import { tempoScheda, minutiSecondi } from "./tempo-scheda.js";
+import { giudizioDivaBot, metricheProgramma } from "./suggerimenti-diva.js";
+import { schermateDaDocumenti, storicoCheckin } from "./checkin-telefono.js";
 
 import { nomePulito } from "./nome-pulito.js";
 import { PROG, PRG, coppieRiga, coppieScheda, baseDaSettimane, baseMancante, PREFISSO_CUSTOM, SETTIMANE_CUSTOM } from "./progressioni-b.js";
@@ -2802,9 +2804,18 @@ function tabellaEsercizi(doc, scheda, r) {
     nome.appendChild(p8ese);
     ese.appendChild(nome);
 
+    tr.setAttribute("data-cerca-esercizio", (nomePulito(e.nome) + " " + nomeDistretto(codiceDistretto(e.muscolo)) + " " + codiceDistretto(e.muscolo)).toLowerCase());
     const chips = n(doc, "div", "ese-chips");
-    ["F", "R"].forEach((lettera) => chips.appendChild(pulsanteSpento(doc, "chchip ch-" + lettera, lettera, "tecnica " + lettera)));
-        const tecnicaQui = tecnicheRiga[String(e.id || "")] || null;
+    const tecnicaQui = tecnicheRiga[String(e.id || "")] || null;
+    ["F", "R"].forEach((lettera) => {
+      const titolo = lettera === "F" ? "Forza: applica uno schema serie × reps a questa riga" : "Range reps: applica un range a questa riga";
+      const chip = mod
+        ? pulsanteVivo(doc, "chchip ch-" + lettera + (tecnicaQui ? " on" : ""), lettera, titolo, () => apriPannelloForzaRange(doc, chip, scheda, e, lettera, mod))
+        : pulsanteSpento(doc, "chchip ch-" + lettera, lettera, titolo);
+      chip.setAttribute("data-chip-fr", lettera);
+      if (tecnicaQui) chip.title = titolo + " · tecnica presente: " + nomeTecnica(tecnicaQui.tecnica);
+      chips.appendChild(chip);
+    });
     const piu = mod
       ? pulsanteVivo(doc, "chplus", "", "tecniche di intensità", () => apriPannelloTecnica(doc, piu, scheda, e, tecnicaQui, mod))
       : pulsanteSpento(doc, "chplus", "", "tecniche di intensità");
@@ -3240,14 +3251,34 @@ function apriSpiegazioni(doc, tasto) {
 function barraStrumenti(doc, scheda, r) {
   const bar = n(doc, "div", "pr-bar");
   bar.appendChild(pulsanteScaricoTutte(doc, bar, scheda, r));
-  const cerca = n(doc, "span", "pr-cerca-box");
+  const cerca = n(doc, "span", "pr-cerca-box on");
   const input = n(doc, "input", "pr-in");
   input.type = "search";
   input.placeholder = "cerca esercizio…";
-  input.disabled = true;
-  input.setAttribute("aria-label", "cerca esercizio");
+  input.setAttribute("aria-label", "cerca esercizio in questa scheda");
+  input.setAttribute("data-cerca-scheda", "true");
+  const esitoCerca = n(doc, "span", "pr-hint", "🔍 Cerca");
+  esitoCerca.setAttribute("role", "status");
+  input.addEventListener("input", () => {
+    const q = String(input.value || "").trim().toLowerCase();
+    const radice = cerca.closest ? cerca.closest(".pr-shell") : null;
+    const righe = radice ? radice.querySelectorAll("tr.p8-r[data-cerca-esercizio]") : [];
+    let trovate = 0;
+    righe.forEach((riga) => {
+      const ok = !q || String(riga.getAttribute("data-cerca-esercizio") || "").includes(q);
+      riga.hidden = !ok;
+      riga.classList.toggle("bd-cerca-trovata", Boolean(q && ok));
+      if (ok) trovate += 1;
+      const tec = riga.nextElementSibling;
+      if (tec && tec.classList && tec.classList.contains("p8-tec")) tec.hidden = !ok;
+    });
+    esitoCerca.textContent = q ? trovate + (trovate === 1 ? " trovato" : " trovati") : "🔍 Cerca";
+  });
+  input.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") { input.value = ""; input.dispatchEvent(new doc.defaultView.Event("input")); }
+  });
   cerca.appendChild(input);
-  cerca.appendChild(n(doc, "span", "pr-hint", "🔍 Cerca"));
+  cerca.appendChild(esitoCerca);
   bar.appendChild(cerca);
   const btRiga = modificaCorrente
     ? pulsanteVivo(doc, "pr-btn", "+ Riga", "aggiunge una riga alla scheda", () => apriSelettoreRigaB(doc, btRiga))
@@ -3273,13 +3304,10 @@ function barraStrumenti(doc, scheda, r) {
   bar.appendChild(pulsanteStampa(doc, "Stampa Compatta", "stampa la scheda come sta adesso, tutte le settimane in fila", "compatta"));
   bar.appendChild(pulsanteStampa(doc, "Stampa da Compilare", "stampa una settimana con le caselle vuote da spuntare a mano", "compilare"));
   bar.appendChild(pulsanteEsporta(doc, r, bar));
-  /* PASSO 23 — il tasto diceva «Suggerimenti: ON» ma non accendeva niente:
-   * un motore di suggerimenti non c'è. Ora il testo dice che non sono
-   * disponibili e il titolo dice perché, invece di far credere che siano
-   * accesi. Il tasto resta (non si toglie): cambia la verità che mostra. */
-  const sug = pulsanteSpento(doc, "pr-btn", "Suggerimenti: non disponibili", "i suggerimenti automatici non ci sono ancora");
-  sug.title = "spento: i suggerimenti automatici non ci sono ancora — questa pagina non ne propone nessuno";
-  sug.setAttribute("aria-label", "Suggerimenti non disponibili: i suggerimenti automatici non ci sono ancora");
+  /* v2.27 — Suggerimenti veri: Diva Bot giudica 1-10 dai dati reali e
+   * dichiara fonte/quantità per ogni voce. Nessun numero inventato. */
+  const sug = pulsanteVivo(doc, "pr-btn", "✨ Suggerimenti Diva Bot", "giudizio 1-10 dai dati veri: volume, intensità, fase, nutrizione, peso, ordine e quantità dati", () => apriSuggerimentiDiva(doc, sug, scheda, r));
+  sug.setAttribute("data-suggerimenti-diva", "true");
   bar.appendChild(sug);
   const btProgScheda = pulsanteVivo(doc, "pr-btn", "Applica progressione a tutta la scheda",
     "applica la progressione alle 8 settimane di tutte le righe", () => {
@@ -3636,9 +3664,9 @@ function schede(doc, r) {
 
   const extra = [];
   ["Stress", "Scheletri", "Analisi programmazione"].forEach((titolo) => {
-    const spenta = titolo !== "Analisi programmazione" && !(titolo === "Scheletri" && Array.isArray(r.scheletri));
+    const spenta = titolo === "Scheletri" && !Array.isArray(r.scheletri);
     const COSA_ARRIVA = {
-      Stress: "mostra lo stress percepito settimana per settimana (arriva col passo 6)",
+      Stress: "stress vero: check-in, sonno, DOMS, volume e tecniche",
       Scheletri: "apre la pagina Scheletri: la raccolta salvata in B, con Applica ed Elimina",
     };
     const b = spenta
@@ -3647,8 +3675,12 @@ function schede(doc, r) {
     b.type = "button";
     b.setAttribute("role", "tab");
     b.setAttribute("aria-selected", "false");
+    b.title = COSA_ARRIVA[titolo] || titolo;
     if (!spenta) {
-      b.addEventListener("click", () => accendi(titolo === "Scheletri" ? elenco.length + 1 : elenco.length));
+      const indice = titolo === "Stress" ? elenco.length
+        : titolo === "Analisi programmazione" ? elenco.length + 1
+        : elenco.length + 2;
+      b.addEventListener("click", () => accendi(indice));
       extra.push(b);
     }
     linguette.appendChild(b);
@@ -3663,6 +3695,11 @@ function schede(doc, r) {
     p.appendChild(pannelloScheda(doc, s, r));
     pannelli.appendChild(p);
   });
+
+  const paneStress = n(doc, "div", "pr-pannello");
+  paneStress.hidden = true;
+  paneStress.appendChild(pannelloStress(doc, r));
+  pannelli.appendChild(paneStress);
 
   const paneAnalisi = n(doc, "div", "pr-pannello");
   paneAnalisi.hidden = true;
@@ -3837,6 +3874,207 @@ export function corniciScheda(box) {
   return quante;
 }
 
+
+/* ---------- v2.27: F/R, Stress, Suggerimenti Diva Bot ---------- */
+const SCHEMI_FORZA = [
+  { nome: "5 × 3", descrizione: "Forza massimale", serie: "5", reps: "3" },
+  { nome: "4 × 4", descrizione: "Forza con un filo di volume", serie: "4", reps: "4" },
+  { nome: "5 × 5", descrizione: "Classico cinque per cinque", serie: "5", reps: "5" },
+  { nome: "4 × 6", descrizione: "Forza con margine di volume", serie: "4", reps: "6" },
+  { nome: "6 × 4", descrizione: "Tante serie corte", serie: "6", reps: "4" }
+];
+const RANGE_REPS = [
+  { nome: "6-8", descrizione: "Pesante", reps: "6-8" },
+  { nome: "8-10", descrizione: "Costruzione", reps: "8-10" },
+  { nome: "10-12", descrizione: "Ipertrofia classica", reps: "10-12" },
+  { nome: "12-15", descrizione: "Metabolico / pump", reps: "12-15" }
+];
+
+function posizionaPannello(doc, pannello, ancora) {
+  doc.body.appendChild(pannello);
+  const win = doc.defaultView;
+  if (ancora && ancora.getBoundingClientRect && win) {
+    const r = ancora.getBoundingClientRect();
+    pannello.style.left = Math.max(8, Math.min(Math.round(r.left), (win.innerWidth || 1200) - 360)) + "px";
+    pannello.style.top = Math.round(r.bottom + 6 + (win.pageYOffset || 0)) + "px";
+  }
+  const chiudi = (ev) => {
+    if (pannello.contains(ev.target) || ev.target === ancora || (ancora && ancora.contains(ev.target))) return;
+    pannello.remove(); doc.removeEventListener("mousedown", chiudi, true);
+  };
+  doc.addEventListener("mousedown", chiudi, true);
+}
+
+function apriPannelloForzaRange(doc, ancora, scheda, esercizio, lettera, mod) {
+  const vecchio = doc.querySelector(".bd-fr-panel"); if (vecchio) vecchio.remove();
+  const p = n(doc, "div", "tec-panel-b bd-fr-panel");
+  p.setAttribute("data-fr-panel", lettera);
+  p.appendChild(n(doc, "div", "tec-titolo", lettera === "F" ? "F · Schemi Forza" : "R · Range reps"));
+  p.appendChild(n(doc, "p", "pr-hint", "Applica alle 8 settimane di «" + nomePulito(esercizio.nome) + "». Annulla resta disponibile."));
+  const settimane = (esercizio.prescrizione && esercizio.prescrizione.elencoSettimane) || [];
+  const voci = lettera === "F" ? SCHEMI_FORZA : RANGE_REPS;
+  voci.forEach((v) => {
+    const b = n(doc, "button", "tec-voce", v.nome + " — " + v.descrizione);
+    b.type = "button";
+    b.addEventListener("click", () => {
+      const coppie = Array.from({ length: 8 }, (_, i) => {
+        const attuale = settimane[i] || settimane[settimane.length - 1] || {};
+        return lettera === "F"
+          ? [v.serie, v.reps]
+          : [String(attuale.serie == null || attuale.serie === "" ? "3" : attuale.serie), v.reps];
+      });
+      p.remove();
+      mod.onCambia({
+        idScheda: scheda.id, idEsercizio: esercizio.id,
+        esercizio: String(esercizio.nome == null ? "" : esercizio.nome).trim(),
+        campo: "progressione", progressione: PREFISSO_CUSTOM + "fr-" + lettera.toLowerCase() + "-" + v.nome,
+        coppieCustom: coppie, nomeProgressione: (lettera === "F" ? "Forza " : "Range ") + v.nome
+      });
+    });
+    p.appendChild(b);
+  });
+  posizionaPannello(doc, p, ancora);
+  return p;
+}
+
+function datiTelefonoVivi(doc, r, aggiorna) {
+  let telefono = r.telefono || null;
+  let checkins = Array.isArray(r.checkins) ? r.checkins : [];
+  const win = doc.defaultView;
+  if (win && win.BD_SCHERMATE_TELEFONO && Array.isArray(win.BD_SCHERMATE_TELEFONO.elenco)) {
+    telefono = schermateDaDocumenti(win.BD_SCHERMATE_TELEFONO.elenco);
+    checkins = storicoCheckin(win.BD_SCHERMATE_TELEFONO.elenco, 30);
+  }
+  if (win && !doc.__bdSuggerimentiTelefono) {
+    doc.__bdSuggerimentiTelefono = true;
+    win.addEventListener("bd-schermate-telefono", (ev) => {
+      const elenco = ev && ev.detail && Array.isArray(ev.detail.elenco) ? ev.detail.elenco : [];
+      win.BD_SCHERMATE_TELEFONO = { elenco };
+      doc.querySelectorAll("[data-bd-dati-telefono]").forEach((node) => {
+        if (typeof node.__bdAggiorna === "function") node.__bdAggiorna();
+      });
+    });
+  }
+  return { telefono, checkins };
+}
+
+function cartaVoce(doc, v) {
+  const c = n(doc, "article", "t9-card bd-voce-giudizio");
+  c.setAttribute("data-voce", v.chiave);
+  const testa = n(doc, "div", "bd-voce-testa");
+  testa.appendChild(n(doc, "h4", "", v.titolo));
+  testa.appendChild(n(doc, "b", "bd-voto", String(v.voto).replace(".", ",") + "/10"));
+  c.appendChild(testa);
+  c.appendChild(n(doc, "p", "t9-sub", "Fonte: " + v.fonte + " · Dati: " + v.dati));
+  const ul = n(doc, "ul", "bd-motivi");
+  v.motivi.forEach((x) => ul.appendChild(n(doc, "li", "", x)));
+  c.appendChild(ul);
+  v.consigli.forEach((x) => c.appendChild(n(doc, "p", "bd-consiglio", "💡 " + x)));
+  return c;
+}
+
+function contenutoSuggerimenti(doc, scheda, r) {
+  const box = n(doc, "div", "bd-suggerimenti");
+  box.setAttribute("data-bd-dati-telefono", "true");
+  const disegna = () => {
+    while (box.firstChild) box.firstChild.remove();
+    const vivi = datiTelefonoVivi(doc, r);
+    const giudizio = giudizioDivaBot({
+      schede: r.schede || [], profilo: r.profilo, telefono: vivi.telefono || {},
+      checkins: vivi.checkins, sedute: r.sedute || []
+    });
+    const testa = n(doc, "div", "bd-suggerimenti-testa");
+    testa.appendChild(n(doc, "div", "bd-diva-faccia", "🤖💜"));
+    const testi = n(doc, "div");
+    testi.appendChild(n(doc, "h3", "", "Diva Bot giudica: " + String(giudizio.voto).replace(".", ",") + "/10"));
+    testi.appendChild(n(doc, "p", "", giudizio.frase));
+    testi.appendChild(n(doc, "p", "t9-sub", "Scheda aperta: " + (scheda ? scheda.codice : "—") + " · giudizio su tutto il programma e sui dati veri disponibili. Se manca un dato, lo dico: non lo invento."));
+    testa.appendChild(testi);
+    box.appendChild(testa);
+    const griglia = n(doc, "div", "t9-an-grid bd-suggerimenti-grid");
+    giudizio.voci.forEach((v) => griglia.appendChild(cartaVoce(doc, v)));
+    box.appendChild(griglia);
+  };
+  box.__bdAggiorna = disegna;
+  disegna();
+  return box;
+}
+
+function apriSuggerimentiDiva(doc, ancora, scheda, r) {
+  const vecchio = doc.querySelector(".bd-suggerimenti-modal"); if (vecchio) vecchio.remove();
+  const modale = n(doc, "div", "pr-modal bd-suggerimenti-modal");
+  const scatola = n(doc, "div", "pr-mbox bd-suggerimenti-box");
+  const testa = n(doc, "header");
+  testa.appendChild(n(doc, "b", "", "✨ Suggerimenti Diva Bot"));
+  testa.appendChild(n(doc, "span", "", "giudizio 1–10 dai dati reali"));
+  const x = n(doc, "button", "pr-mx", "×"); x.type = "button"; x.setAttribute("aria-label", "Chiudi");
+  testa.appendChild(x); scatola.appendChild(testa);
+  scatola.appendChild(contenutoSuggerimenti(doc, scheda, r));
+  modale.appendChild(scatola);
+  const chiudi = () => { modale.remove(); doc.removeEventListener("keydown", suTasto, true); };
+  function suTasto(ev) { if (ev.key === "Escape") chiudi(); }
+  x.addEventListener("click", chiudi);
+  modale.addEventListener("click", (ev) => { if (ev.target === modale) chiudi(); });
+  doc.addEventListener("keydown", suTasto, true);
+  doc.body.appendChild(modale);
+  return modale;
+}
+
+function mediaValori(elenco, chiave) {
+  const valori = elenco.map((x) => Number(x && x[chiave])).filter((x) => Number.isFinite(x));
+  return valori.length ? Math.round((valori.reduce((a, b) => a + b, 0) / valori.length) * 10) / 10 : null;
+}
+
+function pannelloStress(doc, r) {
+  const box = n(doc, "div", "t9-an bd-stress");
+  box.setAttribute("data-bd-dati-telefono", "true");
+  box.setAttribute("data-pannello-stress", "true");
+  const disegna = () => {
+    while (box.firstChild) box.firstChild.remove();
+    const vivi = datiTelefonoVivi(doc, r);
+    const checkins = vivi.checkins || [];
+    const telefono = vivi.telefono || {};
+    const m = metricheProgramma(r.schede || []);
+    box.appendChild(n(doc, "h3", "", "Stress vero, senza numeri inventati"));
+    box.appendChild(n(doc, "p", "t9-sub", "Legge check-in telefono (stress/sonno/DOMS/energia), volume prescritto e tecniche. Se i check-in mancano, lo dice."));
+    const griglia = n(doc, "div", "t9-an-grid");
+    const carte = [
+      ["Stress percepito", mediaValori(checkins, "stress"), "/5", checkins.length + " check-in"],
+      ["Sonno check-in", mediaValori(checkins, "sonno"), "/5", telefono.sonno && telefono.sonno.oreSonno != null ? telefono.sonno.oreSonno + " h ultimo registrato" : "ore non registrate"],
+      ["DOMS", mediaValori(checkins, "doms"), "/5", checkins.length + " check-in"],
+      ["Energia", mediaValori(checkins, "energia"), "/5", checkins.length + " check-in"],
+      ["Volume prescritto", m.serieSettimana, " serie/sett.", m.esercizi + " esercizi · " + m.tecniche + " tecniche"]
+    ];
+    carte.forEach(([titolo, valore, unita, dettaglio]) => {
+      const c = n(doc, "article", "t9-card");
+      c.appendChild(n(doc, "h4", "", titolo));
+      c.appendChild(n(doc, "p", "bd-stress-numero", valore == null ? "—" : String(valore).replace(".", ",") + unita));
+      c.appendChild(n(doc, "p", "t9-sub", dettaglio));
+      griglia.appendChild(c);
+    });
+    box.appendChild(griglia);
+    const lettura = n(doc, "article", "t9-card");
+    lettura.appendChild(n(doc, "h4", "", "Lettura Diva Bot"));
+    const stress = mediaValori(checkins, "stress"), sonno = mediaValori(checkins, "sonno"), doms = mediaValori(checkins, "doms");
+    let frase;
+    if (!checkins.length) frase = "Non ho ancora check-in veri da leggere: compila stress, sonno e DOMS dal telefono e questa pagina si accende da sola.";
+    else if ((stress != null && stress >= 4) || (sonno != null && sonno <= 2) || (doms != null && doms >= 4)) frase = "Segnali di recupero tirato: prima di aggiungere volume/tecniche, proteggi sonno e valuta uno scarico o meno tecniche.";
+    else if (m.serieSettimana > 150) frase = "Check-in non allarmanti, ma il volume prescritto è alto: monitora DOMS e performance settimana per settimana.";
+    else frase = "Segnali compatibili col lavoro prescritto: continua a registrare, così la lettura resta vera e non una sensazione.";
+    lettura.appendChild(n(doc, "p", "", frase));
+    const recenti = checkins.slice(0, 7);
+    if (recenti.length) {
+      const ul = n(doc, "ul", "bd-motivi");
+      recenti.forEach((c) => ul.appendChild(n(doc, "li", "", c.giorno + " · stress " + (c.stress ?? "—") + "/5 · sonno " + (c.sonno ?? "—") + "/5 · DOMS " + (c.doms ?? "—") + "/5 · energia " + (c.energia ?? "—") + "/5")));
+      lettura.appendChild(ul);
+    }
+    box.appendChild(lettura);
+  };
+  box.__bdAggiorna = disegna;
+  disegna();
+  return box;
+}
+
 export function renderProgramma(doc, contenitore, modello, calcoli) {
   modificaCorrente = (calcoli && calcoli.modifica) || (modello && modello.modifica) || modificaCorrente;
   while (contenitore.firstChild) contenitore.firstChild.remove();
@@ -3858,6 +4096,9 @@ export function renderProgramma(doc, contenitore, modello, calcoli) {
     /* extra-3 — la raccolta degli scheletri: senza questa riga la linguetta
      * Scheletri resta spenta anche quando la raccolta c'e'. */
     scheletri: Array.isArray(r.scheletri) ? r.scheletri : null,
+    sedute: Array.isArray(r.sedute) ? r.sedute : [],
+    telefono: r.telefono || null,
+    checkins: Array.isArray(r.checkins) ? r.checkins : [],
     /* Passo 41 — i programmi di B per il tasto «Cambia». */
     altriProgrammi: Array.isArray(r.altriProgrammi) ? r.altriProgrammi : [],
     /* Passo 21 — il programma aperto e le sue progressioni custom: senza

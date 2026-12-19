@@ -269,6 +269,7 @@ export async function avvia(opz) {
       let p = { recupero: { readiness: "—", sonno: "—" } };
       try { p = pittaDaCheckin(doc, esito.checkin, adesso()); } catch (e) { p = { recupero: { readiness: "—", sonno: "—" } }; }
       try { pittaSchermateTelefono(doc, esito.elenco || []); } catch (e) { /* la pagina resta com'è */ }
+      try { win.dispatchEvent(new win.CustomEvent("bd-schermate-telefono", { detail: { uid: esito.uid || null, elenco: esito.elenco || [] } })); } catch (e) { /* niente */ }
       scriviNota(doc, "Check-in letto · " + etichettaQuando(esito.checkin.quando, adesso()) +
         " · readiness " + p.recupero.readiness + "/5 · sonno " + p.recupero.sonno + "/5" +
         (codice.length === 8 ? " · vecchio codice: incolla il codice lungo dal telefono per completare la migrazione" : "") +
@@ -739,14 +740,51 @@ export function pittaSchermateTelefono(doc, elenco) {
       righe.map(([k, v]) => '<p class="sr-legend" style="margin:8px 0 0"><b>' + esc(k) + ":</b> " + esc(v) + "</p>").join("");
     pittati += righe.length;
   }
-  /* Pagina Integratori: lo stato dice l'elenco vero e le spunte. */
-  const statoInt = doc.querySelector("#pag-integratori .v-stato");
-  if (statoInt && sch.integratori && sch.integratori.length) {
-    statoInt.textContent = "Dal telefono: " + sch.integratori.map((x) =>
-      [x.nome, x.dose, x.orario, x.periodo, x.scorta ? "scorta fino al " + x.scorta : "", x.note].filter(Boolean).join(" · ")).join(" | ") +
-      (sch.integratoriSpunte ? ". Spunte del " + giornoBreve(sch.integratoriSpunte.data) + ": " +
-        sch.integratoriSpunte.voci.map((v) => v.nome + (v.preso ? " ✓" : " —")).join(" · ") : "");
-    pittati += 1;
+  /* v2.27 — Pagina Integratori collegata davvero: elenco e spunte salvati
+   * dal telefono riempiono anche le colonne «Cosa ho già / Cosa manca»
+   * (prima restavano «Nessun dato / Tutto» anche con l'elenco vero).
+   * Sola lettura qui: elenco e spunte si modificano dal telefono. */
+  const paginaInt = doc.querySelector("#pag-integratori");
+  if (paginaInt) {
+    const elencoInt = Array.isArray(sch.integratori) ? sch.integratori.filter((x) => x && x.nome) : [];
+    const colonne = paginaInt.querySelectorAll(".v-tre .v-col ul");
+    const listaHo = colonne[1] || null;
+    const listaManca = colonne[2] || null;
+    const statoInt = paginaInt.querySelector(".v-stato");
+    const dettaglioInt = (x) => [x.nome, x.dose, x.orario, x.periodo,
+      x.scorta ? "scorta fino al " + x.scorta : "", x.note].filter(Boolean).join(" · ");
+    if (elencoInt.length) {
+      if (listaHo) {
+        listaHo.innerHTML = elencoInt.map((x) => "<li>" + esc(dettaglioInt(x)) + "</li>").join("") +
+          (sch.integratoriSpunte ? "<li>Spunte del " + esc(giornoBreve(sch.integratoriSpunte.data)) + ": " +
+            esc(sch.integratoriSpunte.voci.map((v) => v.nome + (v.preso ? " ✓" : " —")).join(" · ")) + "</li>" : "");
+        pittati += 1;
+      }
+      const mancanti = [];
+      elencoInt.forEach((x) => {
+        const campi = [["dose", x.dose], ["orario", x.orario], ["periodo", x.periodo], ["fine scorta", x.scorta]]
+          .filter((c) => !c[1]).map((c) => c[0]);
+        if (campi.length) mancanti.push(x.nome + ": manca " + campi.join(", "));
+      });
+      if (!sch.integratoriSpunte) mancanti.push("Spunte di oggi non ancora salvate dal telefono");
+      if (listaManca) {
+        listaManca.innerHTML = mancanti.length
+          ? mancanti.map((t) => "<li>" + esc(t) + "</li>").join("")
+          : "<li>Niente: elenco completo e spunte presenti</li>";
+        pittati += 1;
+      }
+      if (statoInt) {
+        statoInt.textContent = "Dal telefono: " + elencoInt.map(dettaglioInt).join(" | ") +
+          (sch.integratoriSpunte ? ". Spunte del " + giornoBreve(sch.integratoriSpunte.data) + ": " +
+            sch.integratoriSpunte.voci.map((v) => v.nome + (v.preso ? " ✓" : " —")).join(" · ") : ". Spunte non ancora salvate") +
+          ". Elenco e spunte si modificano dal telefono (Alimentazione › Integratori); qui sono in sola lettura.";
+        pittati += 1;
+      }
+    } else {
+      if (listaHo) listaHo.innerHTML = "<li>Nessun elenco salvato dal telefono</li>";
+      if (listaManca) listaManca.innerHTML = "<li>Elenco integratori: salvalo dal telefono in Alimentazione › Integratori</li>";
+      if (statoInt) statoInt.textContent = "Nessun integratore registrato: salvali dal telefono in Alimentazione › Integratori e compariranno qui da soli. Non prescrivo niente: registro quello che decidi tu o il tuo medico.";
+    }
   }
   /* Dati cliente › Anamnesi: le risposte del telefono nelle righe esistenti. */
   const risposte = sch.anamnesiTelefono && sch.anamnesiTelefono.risposte ? sch.anamnesiTelefono.risposte : null;
@@ -874,6 +912,7 @@ export async function agganciaQuestionari(opz) {
     try { pittaNutrizione(doc, esito.elenco); } catch (e) { /* la pagina resta com'è */ }
     try { pittaPesoTelefono(doc, esito.elenco, win); } catch (e) { /* la pagina resta com'è */ }
     try { pittaSchermateTelefono(doc, esito.elenco); } catch (e) { /* la pagina resta com'è */ }
+    try { win.dispatchEvent(new win.CustomEvent("bd-schermate-telefono", { detail: { uid: esito.uid || null, elenco: esito.elenco || [] } })); } catch (e) { /* niente */ }
   }
   if (esito.stato === "letto") {
     riga.textContent = "Check-in dal telefono: letto · " + etichettaQuando(esito.checkin.quando, adesso());

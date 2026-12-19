@@ -240,13 +240,39 @@ const strip = (x, txt) => `<div class="strip"><div class="sb">${txt}</div><div c
 /* ============================================================================
    1 · DASHBOARD
    ============================================================================ */
+/* v2.27 — Dashboard dai dati veri: allenamenti della settimana corrente
+ * dalle settimaneFatte pubblicate (mai 0/4 fisso) e fumetto sonno dall'ultimo
+ * sonno registrato (Garmin o a mano). Senza dato lo dice, non inventa. */
+function allenamentiSettimana() {
+  const righe = Array.isArray(DATI.progresso) ? DATI.progresso : [];
+  const settimana = Number(DATI.allenamento && DATI.allenamento.settimana);
+  if (!righe.length || !Number.isFinite(settimana)) return { fatte: null, totale: righe.length || 4 };
+  const note = righe.filter((r) => Array.isArray(r.settimaneFatte));
+  if (!note.length) return { fatte: null, totale: righe.length };
+  return {
+    fatte: note.filter((r) => r.settimaneFatte.indexOf(settimana) >= 0).length,
+    totale: righe.length
+  };
+}
+function testoSonnoDashboard() {
+  const salute = DATI.salute || {};
+  const ore = salute.oreSonno != null && Number.isFinite(Number(salute.oreSonno)) ? Number(salute.oreSonno) : null;
+  const qualita = Number.isInteger(Number(salute.qualitaSonno)) && salute.qualitaSonno != null ? Number(salute.qualitaSonno) : null;
+  const oreTesto = ore != null ? String(ore).replace(".", ",") + " h" : null;
+  if (qualita != null && qualita >= 4) return "Sonno buono registrato" + (oreTesto ? ": " + oreTesto : "") + " 💜";
+  if (qualita === 3) return "Sonno registrato" + (oreTesto ? ": " + oreTesto : "") + ", nella norma";
+  if (qualita != null && qualita <= 2) return "Sonno scarso registrato" + (oreTesto ? ": " + oreTesto : "") + " — oggi con calma 💜";
+  if (oreTesto) return "Ultimo sonno registrato: " + oreTesto;
+  return "Sonno non ancora registrato: il Garmin lo manda da solo";
+}
 function casa() {
   const r = DATI.recupero || {}, m = DATI.macro, a = DATI.alimentazione, p = DATI.peso || {}, c = DATI.ciclo || {}, al = DATI.allenamento;
+  const allenamenti = allenamentiSettimana();
   return `
 <div class="greet"><div><div class="eyebrow">Il tuo spazio</div><h1>Ciao, ${DATI.atleta.nome} ✨</h1></div><div class="d">OGGI<br><b>${DATI.oggi.riga}</b></div></div>
 ${fascia()}
 ${rigaAggiornato()}
-<div class="card hero" style="background:linear-gradient(145deg,var(--cardA),var(--cardB))"><div class="herobox"><div class="bubble">Oggi tocca a <b>Scheda ${al.scheda}</b>, settimana ${al.settimana}. Ti aspetto in palestra! 💪<small>Dormito bene: carica al massimo</small></div><div class="bot">${bot("happy")}</div></div></div>
+<div class="card hero" style="background:linear-gradient(145deg,var(--cardA),var(--cardB))"><div class="herobox"><div class="bubble">Oggi tocca a <b>Scheda ${al.scheda}</b>, settimana ${al.settimana}. Ti aspetto in palestra! 💪<small data-dashboard-sonno>${testoSonnoDashboard()}</small></div><div class="bot">${bot("happy")}</div></div></div>
 <div class="card readiness" style="background:linear-gradient(130deg,var(--raised),var(--cardB));border-color:#775091"><div class="ring"><span>${r.punteggio}</span></div><div><b style="font-size:14px">Il tuo recupero</b><div class="sub">${r.sottotitolo}</div></div></div>
 <div class="card ck-oggi"><div class="ch"><div><h2>Check-in di oggi</h2><div class="sub">Facoltativo · anche un segnale solo va bene</div></div><span class="pill">5 segnali</span></div><div class="prog"><i data-checkin-barra style="width:0%"></i></div>
  ${DATI.checkin.map((s) => `<div class="srow"><div class="t">${s.nome}<small>${s.scala}</small></div><div class="sig" data-sig="${s.chiave}" data-scelta>${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="${s.valore === n ? "on" : ""}">${n}</button>`).join("")}</div></div>`).join("")}
@@ -258,7 +284,7 @@ ${rigaAggiornato()}
  <div class="dots">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<div><i class="${n == al.settimana ? "now" : ""}">${n}</i>${n == al.settimana ? "SEI QUI" : "S" + n}</div>`).join("")}<div><i style="border-color:#ffb8dc">🏆</i>Picco</div></div>
  <button class="btn" data-vai="live" data-avvia-workout="1">▶ Inizia l'allenamento</button></div>
 ${cartaCiclo()}
-<div class="metrics"><div class="metric"><label>Peso attuale</label><b style="color:var(--lav)">${p.attuale == null ? "—" : p.attuale + " kg"}</b></div><div class="metric"><label>🏋 Allenamenti</label><b>0<em> / 4</em></b></div><div class="metric"><label>Kcal target</label><b>${m ? m.kcal : "—"}</b></div><div class="metric"><label>Settimana</label><b>${al.settimana} / ${al.settimane}</b></div></div>
+<div class="metrics"><div class="metric"><label>Peso attuale</label><b style="color:var(--lav)">${p.attuale == null ? "—" : p.attuale + " kg"}</b></div><div class="metric"><label>🏋 Allenamenti</label><b data-dashboard-allenamenti>${allenamenti.fatte == null ? "—" : allenamenti.fatte}<em> / ${allenamenti.totale}</em></b></div><div class="metric"><label>Kcal target</label><b>${m ? m.kcal : "—"}</b></div><div class="metric"><label>Settimana</label><b>${al.settimana} / ${al.settimane}</b></div></div>
 ${cartaTrend()}
 ${cartaMacro()}
 <div class="card"><div class="ch"><h3>🚶 Passi giornalieri</h3><span class="pill">${DATI.passi && DATI.passi.reale ? "Media " + DATI.passi.media : "—"}</span></div><div class="f2"><input type="date" id="passiData" class="in" style="flex:2" aria-label="Data dei passi"><input type="text" inputmode="numeric" class="in" id="passiVal" style="flex:1.2" placeholder="Passi" aria-label="Passi del giorno" value="${DATI.passi && DATI.passi.oggi != null ? DATI.passi.oggi : ""}"><button type="button" class="in" style="flex:0 0 44px;background:linear-gradient(135deg,#FF4FA3,#A855F7);color:#190c1c;justify-content:center;cursor:pointer;font-family:inherit" data-dettagli="passi" aria-label="Salva passi">💾</button></div><div class="sub" data-dettagli-stato="passi" role="status">${DATI.passi && DATI.passi.reale ? "Ultimo: " + DATI.passi.ultimoTesto + " · dal telefono o Garmin, arriva al PC." : "Scrivi i passi o lascia fare al Garmin (Altro › Salute): si salvano e arrivano al PC."}</div>${DATI.passi && DATI.passi.reale ? graficoPassi() : VUOTO((DATI.motivi || {}).passi)}</div>
@@ -677,12 +703,12 @@ ${strip("happy", "Qui sistemi tutto: sync, backup e check-in.")}
  <div class="sub">Allenamenti, peso, misure, alimentazione, sonno e passi, check-in e questionari arrivano sul PC. <span data-ultimo>${testoUltimaPubblicazione()}</span>.</div>
  <div class="srow"><div class="t">Dati in attesa di invio<small>Restano nel telefono anche se chiudi l'app</small></div><span class="pill" data-coda-n>0</span></div>
  <div data-coda-lista></div>
- <button class="btn" type="button" data-sincronizza-ora>Sincronizza ora</button><div class="sub" data-sync-stato role="status">${testoStatoSync()}</div><div class="sub" data-diagnostica-sync style="margin-top:8px;line-height:1.55">${testoDiagnosticaSync()}</div></div>
+ <div class="sub" data-sync-stato role="status">${testoStatoSync()}</div><details data-emergenza-sync><summary class="sub" style="cursor:pointer;font-weight:700">Se qualcosa non va</summary><button class="btn" type="button" data-sincronizza-ora>Sincronizza ora</button><div class="sub" data-diagnostica-sync style="margin-top:8px;line-height:1.55">${testoDiagnosticaSync()}</div></details></div>
 ${window.BD_OTA ? window.BD_OTA.cardHtml() : '<div class="card"><div class="ch"><h3>✨ Aggiornamenti automatici</h3><span class="pill ok">web da soli</span></div><div class="sub">Nell\'app Android le novità web arrivano da sole e si applicano alla riapertura, senza scaricare l\'APK e senza perdere login, dati o bozze. Se un aggiornamento non si avvia bene, l\'app torna indietro da sola.</div></div>'}
-<div class="card"><div class="ch"><h3>📲 Dati sul PC</h3><span class="pill">codice</span></div><div class="sub">Codice del telefono: <b data-codice-telefono style="word-break:break-all">••••••••••••••••</b></div><div class="sub" data-codice-nota>Il codice lungo è una chiave: resta nascosto finché non lo chiedi tu. Copialo solo per incollarlo nel PC, in Impostazioni › Dati dal telefono, e non condividerlo con nessuno.</div><button class="btn sec" type="button" data-mostra-codice>Mostra codice</button> <button class="btn sec" type="button" data-copia-codice>Copia codice</button></div>
-<div class="card"><div class="ch"><h3>⌚ Salute e Garmin</h3><span class="pill">web a mano · app automatica</span></div><div class="sub">Sul web copia qui i numeri del Garmin. Nell'app Android l'import è automatico: all'apertura, entrando qui in Altro e a fine workout legge da Health Connect passi, sonno, battito a riposo, peso e allenamento Garmin (durata, calorie, battito medio/max) e li salva per il PC e nel Logbook. Il pulsante resta per concedere i permessi la prima volta o forzare un import.</div><div class="sub" data-health-auto-stato role="status">${(window.BD_HEALTH_CONNECT && window.BD_HEALTH_CONNECT.statoImportAutomatico) ? window.BD_HEALTH_CONNECT.statoImportAutomatico() : ""}</div>
+<details data-emergenza-codice><summary class="card" style="cursor:pointer"><b>Se qualcosa non va · Dati sul PC e codice</b><div class="sub">Di routine entri con Google: il codice è solo un ripiego.</div></summary><div class="card"><div class="ch"><h3>📲 Dati sul PC</h3><span class="pill">codice</span></div><div class="sub">Codice del telefono: <b data-codice-telefono style="word-break:break-all">••••••••••••••••</b></div><div class="sub" data-codice-nota>Il codice lungo è una chiave: resta nascosto finché non lo chiedi tu. Copialo solo per incollarlo nel PC, in Impostazioni › Dati dal telefono, e non condividerlo con nessuno.</div><button class="btn sec" type="button" data-mostra-codice>Mostra codice</button> <button class="btn sec" type="button" data-copia-codice>Copia codice</button></div></details>
+<div class="card"><div class="ch"><h3>⌚ Salute e Garmin</h3><span class="pill">web a mano · app automatica</span></div><div class="sub">Sul web copia qui i numeri del Garmin. Nell'app Android l'import è automatico: all'apertura, entrando qui in Altro e a fine workout legge da Health Connect passi, sonno, battito a riposo, peso e allenamento Garmin (durata, calorie, battito medio/max) e li salva per il PC e nel Logbook. Il pulsante manuale sta in «Se qualcosa non va»: serve per concedere i permessi la prima volta o forzare un import.</div><div class="sub" data-health-auto-stato role="status">${(window.BD_HEALTH_CONNECT && window.BD_HEALTH_CONNECT.statoImportAutomatico) ? window.BD_HEALTH_CONNECT.statoImportAutomatico() : ""}</div>
  <div class="g2"><div class="fld"><label>Data</label><input type="date" id="saluteData" class="in" aria-label="Data dei dati salute"></div><div class="fld"><label>Passi</label><input type="text" inputmode="numeric" class="in" id="salutePassi" placeholder="es. 8500" aria-label="Passi del giorno da orologio"></div><div class="fld"><label>Ore di sonno</label><input type="text" inputmode="decimal" class="in" id="saluteSonnoOre" placeholder="es. 7,5" aria-label="Ore di sonno da orologio"></div><div class="fld"><label>Battito a riposo (bpm)</label><input type="text" inputmode="numeric" class="in" id="saluteBattito" placeholder="es. 58" aria-label="Battito a riposo da orologio"></div><div class="fld"><label>Peso (kg, facoltativo)</label><input type="text" inputmode="decimal" class="in" id="salutePeso" placeholder="es. 63,5" aria-label="Peso da salute"></div></div>
- <button class="btn sec" type="button" data-health-connect>⌚ Importa da Health Connect</button> <button class="btn" data-dettagli="salute">💗 Salva dati salute a mano</button><div class="sub" data-dettagli-stato="salute" role="status"></div>
+ <button class="btn" data-dettagli="salute">💗 Salva dati salute a mano</button><details data-emergenza-health><summary class="sub" style="cursor:pointer;font-weight:700">Se qualcosa non va · import manuale Garmin</summary><div class="sub">Serve solo la prima volta per i permessi Health Connect o se l'import automatico non parte.</div><button class="btn sec" type="button" data-health-connect>⌚ Importa da Health Connect</button></details><div class="sub" data-dettagli-stato="salute" role="status"></div>
  <div class="sub">Garmin Connect deve condividere i dati con Health Connect. Se manca un dato, resta vuoto: niente numeri inventati.</div></div>
 <div class="card" data-vai="mieidati"><div class="ch"><h3>🧍 I miei dati</h3><span class="pill pink">✎ Modifica</span></div><div class="sub" style="font-size:13px;color:var(--text)">${DATI.atleta.eta} anni<br>📏 ${DATI.atleta.altezza_cm} cm · ⚖ ${DATI.peso && DATI.peso.attuale != null ? DATI.peso.attuale + " kg" : "—"}</div></div>
 <div class="card" data-vai="notifiche" style="flex-direction:row;justify-content:space-between;align-items:center"><div><b style="font-size:14px">🔔 Promemoria della Diva</b><div class="sub">Check-in, dopo pranzo, questionario, peso, misure</div></div><span class="pill pink">Orari ›</span></div>
@@ -690,9 +716,9 @@ ${window.BD_OTA ? window.BD_OTA.cardHtml() : '<div class="card"><div class="ch">
  <div class="card ti" data-vai="limitazioni"><div class="ic">🚫</div><b>Limitazioni e dolori</b><small>Anelli deboli per il PC</small></div>
  <div class="card ti" data-vai="questionario"><div class="ic">📋</div><b>Questionario</b><small>Affaticamento, stress, benessere</small></div>
  <div class="card ti" data-vai="anamnesi"><div class="ic">📝</div><b>Anamnesi</b><small>La tua scheda iniziale</small></div>
- <div class="card ti" data-vai="alimentazione"><div class="ic">⌚</div><b>Integrazioni</b><small>Orologi e app salute</small></div>
- ${DATI.esempio ? '<div class="card ti" aria-disabled="true" style="opacity:.55"><div class="ic">💾</div><b>Backup</b><small>Si attiva dopo l’abbinamento col PC</small></div>' : '<div class="card ti" data-vai="backup"><div class="ic">💾</div><b>Backup</b><small>Salva e ripristina</small></div>'}
- <div class="card ti" data-vai="aspetto"><div class="ic">🎨</div><b>Aspetto</b><small>Tema, lingua, integratori</small></div>
+ <div class="card ti" data-vai="alimentazione"><div class="ic">💊</div><b>Alimentazione e integratori</b><small>Macro, pasti e spunte</small></div>
+ ${DATI.esempio ? '<div class="card ti" aria-disabled="true" style="opacity:.55"><div class="ic">💾</div><b>Backup</b><small>Si attiva dopo l’abbinamento col PC</small></div>' : '<div class="card ti" data-vai="backup"><div class="ic">💾</div><b>Backup</b><small>Export cloud completo</small></div>'}
+ <div class="card ti" data-vai="aspetto"><div class="ic">🎨</div><b>Tema ed espressioni</b><small>Chiaro/scuro e Diva Bot</small></div>
 </div>
 <div class="foot">Barbell Diva · versione telefono · ${build()}${DATI.esempio ? " · numeri e testi sono esempi" : ""}</div>`;
 
@@ -772,7 +798,7 @@ ${fascia()}
 <div class="card"><div class="ch"><h3>Stato</h3><span class="pill ok">cloud attivo</span></div>
  <div class="srow"><div class="t">Dati nel cloud<small>check-in, peso, misure, alimentazione, integratori, profilo e anamnesi si salvano da soli a ogni «Salva»</small></div><span class="sync">☁ Va sul PC</span></div>
  <div class="srow"><div class="t">Ultimo file esportato da questo telefono<small data-backup-ultimo>${ultimoBackupTesto()}</small></div><span class="sync">file</span></div></div>
-<div class="card"><h3>File di backup</h3><div class="sub">Esporta le impostazioni e le copie locali di questo telefono (bozza workout, storico peso locale, schermate collegate, promemoria) in un file JSON. I dati nel cloud restano dove sono: il file serve a ripristinare questo telefono.</div><button class="btn" data-backup-esporta>⬇ Esporta backup</button><button class="btn sec" data-backup-importa>⬆ Importa backup</button><input type="file" accept="application/json,.json" data-backup-file hidden><div class="sub" data-backup-stato role="status"></div></div>
+<div class="card"><h3>File di backup completo</h3><div class="sub">Esporta in un file JSON <b>tutti i tuoi dati nel cloud</b> (programmi e schede, sedute e Logbook, check-in, peso, misure e pliche, alimentazione, integratori, profilo e anamnesi) più le copie locali di questo telefono. Se una parte non si legge, il file lo dichiara e qui leggi «parziale». Tienilo al sicuro: contiene i tuoi dati. L'import qui sotto ripristina le copie locali del telefono; il cloud non viene sovrascritto da un file.</div><button class="btn" data-backup-esporta>⬇ Esporta backup completo</button><button class="btn sec" data-backup-importa>⬆ Importa backup</button><input type="file" accept="application/json,.json" data-backup-file hidden><div class="sub" data-backup-stato role="status"></div></div>
 <div class="card"><h3>Cosa finisce sul PC</h3>${["Allenamenti e logbook", "Peso, circonferenze e pliche", "Alimentazione, macro, integratori e spunte", "Sonno, passi e dati Salute/Garmin", "Check-in e questionari", "Anamnesi, limitazioni e i miei dati"].map((t) => `<div class="sup"><div class="cb on">✓</div><div><b>${t}</b></div></div>`).join("")}</div>
 <div class="card" style="border-color:#ff6b8a55"><h3 style="color:#ff6b8a">Zona delicata</h3><div class="sub">Cancella solo le copie locali di questo telefono (bozza, cache schermate, promemoria): i dati nel cloud e sul PC restano, e al prossimo accesso Google tornano.</div><button class="btn out" style="border-color:#ff6b8a;color:#ff6b8a" data-backup-cancella-locale>Cancella dati locali del telefono</button><div class="sub" data-backup-cancella-stato role="status"></div></div>`;
 
@@ -789,7 +815,7 @@ const ESPRESSIONI = [
 ];
 
 const aspetto = () => `
-<div class="greet"><div><div class="eyebrow">Altro</div><h1 style="font-size:22px">🎨 Aspetto</h1></div></div>
+<div class="greet"><div><div class="eyebrow">Altro</div><h1 style="font-size:22px">🎨 Tema ed espressioni</h1></div></div>
 <div class="card"><div class="ch"><h3>🌗 Tema</h3><span class="pill">Scuro · predefinito</span></div><div class="tg"><div><b style="font-size:13px">Tema chiaro</b><div class="sub">Lo stesso interruttore della testata: in alto a destra.</div></div><div class="sw" data-tema-switch></div></div></div>
 <div class="hd">● Diva · espressioni</div>
 <div class="xs">${ESPRESSIONI.map(([x, t, b]) => `<div class="ex"><div class="bubble">${b}</div><div class="bot">${bot(x)}</div>${t}</div>`).join("")}</div>
@@ -2376,7 +2402,12 @@ function tocco(e) {
     toast("🗑️ " + nome + " tolto dalla lista: poi «Salva l'elenco» per il PC");
     return;
   }
-  if (t.closest("[data-backup-esporta]")) { esportaBackupLocale(); return; }
+  if (t.closest("[data-backup-esporta]")) {
+    if (window.BD_BACKUP_CLOUD && window.BD_BACKUP_CLOUD.esportaBackupCompleto) {
+      window.BD_BACKUP_CLOUD.esportaBackupCompleto({ documento: document, finestra: window });
+    } else esportaBackupLocale();
+    return;
+  }
   if (t.closest("[data-backup-importa]")) {
     const file = document.querySelector("[data-backup-file]");
     if (file) file.click();

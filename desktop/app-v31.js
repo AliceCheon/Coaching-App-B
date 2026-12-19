@@ -16,20 +16,20 @@
  */
 
 import { inizializzaAppB, authDi, firestoreDi, persistenzaLocale } from "../comune/firebase-client.js";
-import { righePerSettimana, scegliScheda } from "../comune/prescrizione-giorno.js?v=b2.26-audit-tasti-20261219";
+import { righePerSettimana, scegliScheda } from "../comune/prescrizione-giorno.js?v=b2.27-audit-decisioni-20261219";
 import { nomePulito } from "../comune/nome-pulito.js";
 import { testoNastro } from "../comune/nastro-b.js";
 import { conteggioCatalogoB } from "../comune/catalogo-esercizi-b.js";
 import { entraConGoogle, ascoltaStato, esci, utenteGoogleValido, motivoAccessoPc } from "../comune/accesso.js";
 import { promemoriaAccesso, ricordaAccesso, dimenticaAccesso, testoEntra, testoNota, testoSpiegazione } from "../comune/promemoria-accesso.js";
 import { programmaAttivo } from "../comune/lettura-dati.js";
-import { leggiZonaBCompleta } from "../comune/lettura-b.js?v=b2.26-audit-tasti-20261219";
+import { leggiZonaBCompleta } from "../comune/lettura-b.js?v=b2.27-audit-decisioni-20261219";
 import { leggiZonaB, leggiFotografia, scriviVoceRegistro, senzaUndefined, leggiScheletriB, leggiScheletroB, salvaScheletroConVersione, eliminaScheletroB } from "../comune/scritture-b.js";
 import { creaEditorSchede } from "../comune/editor-schede-b.js";
 import { elencoVecchie, unisciSenzaDoppioni } from "../comune/progressioni-libreria-b.js";
 import { ultimaAnnullabile } from "../comune/modifiche-b.js";
-import { riepilogoProgramma, schedePerProgramma, profiloProgramma } from "../comune/programma.js?v=b2.26-audit-tasti-20261219";
-import { schedePerPubblicazione } from "../comune/prescrizione-giorno.js?v=b2.26-audit-tasti-20261219";
+import { riepilogoProgramma, schedePerProgramma, profiloProgramma } from "../comune/programma.js?v=b2.27-audit-decisioni-20261219";
+import { schedePerPubblicazione } from "../comune/prescrizione-giorno.js?v=b2.27-audit-decisioni-20261219";
 import { riepilogoSettimana } from "../comune/pianificazione-settimana.js";
 import { renderPianificazione } from "../comune/vista-pianificazione.js";
 import { elencoScheletri, salvaScheletroCostruito } from "../comune/scheletri.js";
@@ -986,7 +986,6 @@ export async function avvia(doc, win) {
       dichiarate: riconosciute.articolazioni
     });
     const contenitore = doc.querySelector("#programma-attivo");
-    const strumenti = doc.querySelector("#programma-strumenti");
     const nomeVoce = doc.querySelector("#nomeProgrammaAttivo");
     const rp = riepilogoProgramma(attivo ? attivo.programma : null, sedutePulite.sedute, {
       indice: 0,
@@ -1086,6 +1085,9 @@ export async function avvia(doc, win) {
     if (rp.profilo && rp.profilo.presente && rp.profilo.fase && rp.profilo.fase === rp.profilo.nome) rp.profilo.fase = "";
     /* extra-3 — la linguetta Scheletri legge la raccolta arrivata con la zona B. */
     rp.scheletri = elencoScheletri(zona.scheletri);
+    /* v2.27 — Suggerimenti/Stress leggono Logbook vero; telefono/check-in
+     * arrivano via evento bd-schermate-telefono e aggiornano i pannelli. */
+    rp.sedute = unisciSedutePubblicazione(sedutePulite.sedute);
     /* Passo 42 — «Salva come nuovo programma»: crea SOLO documenti nuovi, con
      * le funzioni di scritture-b (schede prima, programma dopo). Niente che
      * esista già viene toccato; dopo la scrittura la pagina rilegge. */

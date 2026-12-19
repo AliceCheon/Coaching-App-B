@@ -3,8 +3,10 @@
  * Cosa fa, e cosa non fa:
  *  - le quattro linguette si accendono per davvero: «Scheletri» è il
  *    costruttore, «Miei scheletri» è la raccolta letta dalla zona B;
- *  - «Template» e «Libreria Coach» restano SPENTE e dicono perché. I numeri
- *    5 e 34 scritti a mano sono via: non erano un dato, erano un disegno;
+ *  - v2.27: interruttore ON/OFF dei suggerimenti in costruzione scheletri.
+ *    ON mostra giudizio Diva Bot live e le linguette Template/Libreria Coach
+ *    spente oneste; OFF le nasconde e spegne i suggerimenti, senza cancellare
+ *    scheletri o dati. La scelta resta salvata su questo PC.
  *  - «Salva Scheletro» scrive lo scheletro nella raccolta vera e lo fa
  *    comparire in «Miei scheletri». Niente «ti ho portato in Programma 2»:
  *    uno scheletro non diventa un programma da solo.
@@ -16,6 +18,7 @@
 import { scheletroDaCostruttore, messaggioNonSalvato, elencoScheletri } from "./scheletri.js";
 import { fraseNuovoProgramma } from "./nuovo-programma-b.js";
 import { nomePulito } from "./nome-pulito.js";
+import { giudizioScheletro } from "./suggerimenti-diva.js";
 
 function el(doc, tag, classe, testo) {
   const e = doc.createElement(tag);
@@ -305,6 +308,74 @@ export function montaPaginaScheletri(doc, servizi) {
     const cnt = b.querySelector(".sk-cnt");
     if (cnt) cnt.remove();
   });
+
+
+  /* v2.27 — toggle suggerimenti costruzione scheletri (decisione Alice). */
+  const CHIAVE_TOGGLE = "bd-suggerimenti-scheletri";
+  let suggerimentiOn = true;
+  try { suggerimentiOn = !(doc.defaultView && doc.defaultView.localStorage && doc.defaultView.localStorage.getItem(CHIAVE_TOGGLE) === "off"); } catch (e) { /* senza storage resta ON */ }
+  let barraToggle = doc.getElementById("sk-suggerimenti-toggle");
+  if (!barraToggle) {
+    barraToggle = el(doc, "div", "sk-card bd-sk-toggle");
+    barraToggle.id = "sk-suggerimenti-toggle";
+    barra.parentNode.insertBefore(barraToggle, barra.nextSibling);
+  }
+  const disegnaToggle = () => {
+    while (barraToggle.firstChild) barraToggle.firstChild.remove();
+    const riga = el(doc, "div", "bd-sk-toggle-riga");
+    const testi = el(doc, "div");
+    testi.appendChild(el(doc, "b", "", "✨ Suggerimenti Diva Bot in costruzione scheletri"));
+    testi.appendChild(el(doc, "p", "skp-sottotitolo", suggerimentiOn
+      ? "ON: giudizio live 1–10 su volume, ordine e quantità esercizi mentre costruisci."
+      : "OFF: suggerimenti e linguette Template/Libreria Coach nascosti. I tuoi scheletri restano salvati."));
+    riga.appendChild(testi);
+    const interruttore = el(doc, "button", "skp-btn bd-switch" + (suggerimentiOn ? " on" : ""), suggerimentiOn ? "ON" : "OFF");
+    interruttore.type = "button";
+    interruttore.setAttribute("role", "switch");
+    interruttore.setAttribute("aria-checked", String(suggerimentiOn));
+    interruttore.setAttribute("data-suggerimenti-scheletri", suggerimentiOn ? "on" : "off");
+    interruttore.addEventListener("click", () => {
+      suggerimentiOn = !suggerimentiOn;
+      try { if (doc.defaultView && doc.defaultView.localStorage) doc.defaultView.localStorage.setItem(CHIAVE_TOGGLE, suggerimentiOn ? "on" : "off"); } catch (e) { /* scelta valida per la sessione */ }
+      applicaToggle();
+    });
+    riga.appendChild(interruttore);
+    barraToggle.appendChild(riga);
+    if (suggerimentiOn) {
+      const stato = typeof s.costruttore === "function" ? (s.costruttore() || {}) : {};
+      const giudizio = giudizioScheletro(stato, {});
+      const box = el(doc, "div", "bd-sk-giudizio");
+      box.setAttribute("data-giudizio-scheletro", String(giudizio.voto));
+      box.appendChild(el(doc, "b", "", "Diva Bot: " + String(giudizio.voto).replace(".", ",") + "/10"));
+      box.appendChild(el(doc, "span", "", " " + giudizio.frase));
+      const dettagli = giudizio.voci.filter((v) => ["volume", "ordine", "dati"].includes(v.chiave))
+        .map((v) => v.titolo + " " + String(v.voto).replace(".", ",") + "/10 (" + v.dati + ")").join(" · ");
+      box.appendChild(el(doc, "p", "skp-sottotitolo", dettagli));
+      barraToggle.appendChild(box);
+    }
+  };
+  const applicaToggle = () => {
+    Object.keys(LINGUETTE_SPENTE).forEach((parola) => {
+      const b = perTesto(parola);
+      if (b) mostra(b, suggerimentiOn);
+    });
+    disegnaToggle();
+  };
+  if (!doc.__bdToggleScheletriAscolto) {
+    doc.__bdToggleScheletriAscolto = true;
+    doc.addEventListener("click", (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest("#pag-scheletri") && !ev.target.closest("#sk-suggerimenti-toggle")) {
+        setTimeout(() => { const t = doc.getElementById("sk-suggerimenti-toggle"); if (t && t.__bdDisegna) t.__bdDisegna(); }, 60);
+      }
+    }, true);
+    doc.addEventListener("input", (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest("#pag-scheletri")) {
+        const t = doc.getElementById("sk-suggerimenti-toggle"); if (t && t.__bdDisegna) t.__bdDisegna();
+      }
+    }, true);
+  }
+  barraToggle.__bdDisegna = disegnaToggle;
+  applicaToggle();
 
   const accendi = (quale) => {
     linguette.forEach((b) => b.classList.toggle("attiva", b === quale));
