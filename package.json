@@ -9,7 +9,8 @@
     "android:prepara": "node scripts/prepara-android.mjs",
     "android:sync": "npm run android:prepara && npx cap sync android",
     "android:debug": "npm run android:sync && cd android && ./gradlew assembleDebug",
-    "android:release": "npm run android:sync && cd android && ./gradlew bundleRelease"
+    "android:release": "npm run android:sync && cd android && ./gradlew bundleRelease",
+    "ota:manifest": "node scripts/genera-manifest-ota.mjs"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.0",

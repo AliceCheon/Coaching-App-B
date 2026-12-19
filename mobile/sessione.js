@@ -130,18 +130,18 @@ export function imposta(esito) {
     const vecchio = vecchi.get(chiave);
     if (vecchio) {
       vecchio.riga = r;
-      while (vecchio.righe.length < quante) vecchio.righe.push({ kg: "", rip: "", rpe: "", rir: "" });
+      while (vecchio.righe.length < quante) vecchio.righe.push({ kg: "", rip: "", rpe: "", rir: "", fatto: false });
       return vecchio;
     }
     const series = [];
-    for (let k = 0; k < quante; k += 1) series.push({ kg: "", rip: "", rpe: "", rir: "" });
+    for (let k = 0; k < quante; k += 1) series.push({ kg: "", rip: "", rpe: "", rir: "", fatto: false });
     return { chiave: chiave, indice: i + 1, nome: nome, originale: nome, riga: r, righe: series, nota: "", sostituito: false };
   });
   stato.libero = !nuovi.length;
   if (stato.libero) {
     const vecchio = stato.esercizi.find((e) => e.chiave === "1:esercizio libero");
     const libero = vecchio || { chiave: "1:esercizio libero", indice: 1, nome: "esercizio libero", originale: "esercizio libero", riga: null, righe: [], nota: "", sostituito: false };
-    while (libero.righe.length < SERIE_LIBERE) libero.righe.push({ kg: "", rip: "", rpe: "", rir: "" });
+    while (libero.righe.length < SERIE_LIBERE) libero.righe.push({ kg: "", rip: "", rpe: "", rir: "", fatto: false });
     stato.esercizi = [libero];
   } else {
     stato.esercizi = nuovi;
@@ -171,7 +171,7 @@ export function scrivi(n, i, campo, valore) {
   const e = esercizio(n);
   if (!e) return false;
   const k = Math.max(1, Math.round(Number(i) || 1)) - 1;
-  while (e.righe.length <= k) e.righe.push({ kg: "", rip: "", rpe: "", rir: "" });
+  while (e.righe.length <= k) e.righe.push({ kg: "", rip: "", rpe: "", rir: "", fatto: false });
   const riga = e.righe[k];
   if (campo === "kg") riga.kg = valore == null ? "" : String(valore);
   else if (campo === "rip") riga.rip = valore == null ? "" : String(valore);
@@ -179,6 +179,8 @@ export function scrivi(n, i, campo, valore) {
    * salvata viaggiano nella stessa serie. Vuoto resta vuoto (null), mai 0. */
   else if (campo === "rpe") riga.rpe = valore == null ? "" : String(valore);
   else if (campo === "rir") riga.rir = valore == null ? "" : String(valore);
+  /* v2.20 — spunta «fatto» per serie: vive nella sessione/bozza come i numeri. */
+  else if (campo === "fatto") riga.fatto = valore === true || valore === "1" || valore === 1;
   else return false;
   return true;
 }
@@ -187,7 +189,7 @@ export function aggiungiSerie(n) {
   const e = esercizio(n);
   if (!e) return 0;
   if (e.righe.length >= 10) return e.righe.length;
-  e.righe.push({ kg: "", rip: "", rpe: "", rir: "" });
+  e.righe.push({ kg: "", rip: "", rpe: "", rir: "", fatto: false });
   return e.righe.length;
 }
 
@@ -197,6 +199,10 @@ export function nota(n, testo) {
   e.nota = t(testo);
   return e.nota;
 }
+
+/* v2.20 — PR già celebrato per questo esercizio in questa seduta. */
+export function segnaPr(n) { const e = esercizio(n); if (!e || e.prCelebrato) return false; e.prCelebrato = true; return true; }
+export function prGiaCelebrato(n) { const e = esercizio(n); return !!(e && e.prCelebrato); }
 
 export function notaDi(n) {
   const e = esercizio(n);
@@ -247,7 +253,8 @@ export function snapshot() {
       sostituito: !!e.sostituito,
       nota: e.nota,
       riga: e.riga,
-      righe: e.righe.map((r) => ({ kg: r.kg, rip: r.rip, rpe: r.rpe, rir: r.rir }))
+      prCelebrato: !!e.prCelebrato,
+      righe: e.righe.map((r) => ({ kg: r.kg, rip: r.rip, rpe: r.rpe, rir: r.rir, fatto: !!r.fatto }))
     }))
   };
 }
@@ -261,18 +268,18 @@ export function ripristinaValori(snap) {
     const e = esercizio(voce && voce.indice) || stato.esercizi.find(x => t(x.nome).toLowerCase() === t(voce && voce.nome).toLowerCase());
     if (!e) return;
     if (voce.nome && t(voce.nome) !== t(e.nome)) { e.nome = t(voce.nome); e.sostituito = !!voce.sostituito; }
-    e.nota = t(voce.nota);
+    e.nota = t(voce.nota); e.prCelebrato = !!voce.prCelebrato;
     (Array.isArray(voce.righe) ? voce.righe : []).forEach((r,i) => {
-      while (e.righe.length <= i) e.righe.push({kg:"",rip:"",rpe:"",rir:""});
-      e.righe[i] = {kg:t(r&&r.kg),rip:t(r&&r.rip),rpe:t(r&&r.rpe),rir:t(r&&r.rir)};
-      if (e.righe[i].kg || e.righe[i].rip || e.righe[i].rpe || e.righe[i].rir) applicati++;
+      while (e.righe.length <= i) e.righe.push({kg:"",rip:"",rpe:"",rir:"",fatto:false});
+      e.righe[i] = {kg:t(r&&r.kg),rip:t(r&&r.rip),rpe:t(r&&r.rpe),rir:t(r&&r.rir),fatto:!!(r&&r.fatto)};
+      if (e.righe[i].kg || e.righe[i].rip || e.righe[i].rpe || e.righe[i].rir || e.righe[i].fatto) applicati++;
     });
   });
   if (snap && snap.corrente) vai(snap.corrente);
   return applicati;
 }
 export function svuotaValori() {
-  stato.esercizi.forEach(e => { e.nota=""; e.nome=e.originale||e.nome; e.sostituito=false; e.righe=e.righe.map(()=>({kg:"",rip:"",rpe:"",rir:""})); });
+  stato.esercizi.forEach(e => { e.prCelebrato=false; e.nota=""; e.nome=e.originale||e.nome; e.sostituito=false; e.righe=e.righe.map(()=>({kg:"",rip:"",rpe:"",rir:"",fatto:false})); });
   fermaTimer();
   return true;
 }
@@ -320,10 +327,12 @@ export function creaTimer(o) {
   const pianifica = typeof x.pianifica === "function" ? x.pianifica : (fn, ms) => setTimeout(fn, ms);
   const annulla = typeof x.annulla === "function" ? x.annulla : (id) => clearTimeout(id);
   let resto = totale;
+  let totaleVivo = totale;
   let id = null;
   let vivo = true;
   const timer = {
-    totale: () => totale,
+    totale: () => totaleVivo,
+    aggiungi: (secondi) => { const d = Math.round(Number(secondi) || 0); resto = Math.max(0, resto + d); totaleVivo = Math.max(resto, totaleVivo + d); if (typeof x.ogni === "function") x.ogni(resto, totaleVivo); return resto; },
     resto: () => resto,
     testo: () => testoSecondi(resto),
     vivo: () => vivo,
@@ -337,7 +346,7 @@ export function creaTimer(o) {
       if (typeof x.fine === "function") x.fine(timer);
       return 0;
     }
-    if (typeof x.ogni === "function") x.ogni(resto, totale);
+    if (typeof x.ogni === "function") x.ogni(resto, totaleVivo);
     id = pianifica(() => {
       if (!vivo) return;
       resto -= 1;
@@ -346,6 +355,33 @@ export function creaTimer(o) {
     return resto;
   }
   return timer;
+}
+
+/* v2.20 — bip + vibrazione di fine timer/metronomo: WebAudio se il browser
+ * lo consente (serve un gesto utente prima, in palestra c'è), vibrazione se
+ * c'è. Mai errori in faccia ad Alice: se non suona, resta il countdown. */
+let audioCtx = null;
+export function suonaFine(opz) {
+  const o = opz || {};
+  const win = o.finestra || (typeof window !== "undefined" ? window : null);
+  try { if (win && win.navigator && typeof win.navigator.vibrate === "function") win.navigator.vibrate(o.vibra || [180, 80, 180]); } catch (e) {}
+  try {
+    const AC = win && (win.AudioContext || win.webkitAudioContext);
+    if (!AC) return false;
+    audioCtx = audioCtx || new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const t0 = audioCtx.currentTime;
+    (o.note || [[880, 0, 0.16], [1174, 0.2, 0.22]]).forEach(([freq, ritardo, durata]) => {
+      const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+      osc.frequency.value = freq; osc.type = "sine";
+      gain.gain.setValueAtTime(0.0001, t0 + ritardo);
+      gain.gain.exponentialRampToValueAtTime(0.25, t0 + ritardo + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + ritardo + durata);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t0 + ritardo); osc.stop(t0 + ritardo + durata + 0.05);
+    });
+    return true;
+  } catch (e) { return false; }
 }
 
 /* --- il recupero in pagina ------------------------------------------------ */
@@ -371,6 +407,7 @@ export function htmlRecupero(opz) {
     '<small>RECUPERO</small>' +
     '<div class="big" data-timer>' + testoSecondi(secondi) + '</div>' +
     '<div class="bar"><i data-barra style="width:0%"></i></div>' +
+    '<div class="row"><button class="btn sec" type="button" data-recup-piu30>+30s</button><button class="btn sec" type="button" data-recup-annulla>Annulla timer</button></div>' +
     '<button class="btn or" type="button" data-recup-avanti>Salta al prossimo</button>' +
     '<button class="btn sec" type="button" data-vai="live">Torna all\'esercizio</button></div>';
 
@@ -379,7 +416,7 @@ export function htmlRecupero(opz) {
     '<div class="pills"><div data-nota-apri>✏️ Aggiungi nota</div>' +
     (libero ? "" : '<div data-sostituisci>🔄 Sostituisci</div>') + '</div>' +
     '<div' + (t(e && e.nota) ? "" : " hidden") + ' data-nota-campo>' +
-    '<textarea class="ta" data-nota placeholder="Nota su questo esercizio: va con la seduta">' + fuori(e ? e.nota : "") + '</textarea></div>' +
+    '<textarea class="ta" data-nota readonly inputmode="none" placeholder="Nota su questo esercizio: va con la seduta">' + fuori(e ? e.nota : "") + '</textarea></div>' +
     bloccoSerieRecupero(disegno, libero ? "" : e.nome) +
     (libero ? "" : elencoSostituti(e.indice)) +
     '<div class="add" data-add-serie>+ Serie</div></div>';
@@ -457,7 +494,7 @@ function agganciaRecupero(piazza, o) {
     if (!campo) return;
     campo.hidden = !campo.hidden;
     const ta = campo.querySelector("[data-nota]");
-    if (!campo.hidden && ta && ta.focus) ta.focus();
+    /* v2.20: niente focus nativo (tastiera telefono): la nota si scrive con la tastiera in-app toccando il campo. */
   });
 
   const tastoSerie = piazza.querySelector("[data-add-serie]");
@@ -506,6 +543,7 @@ function agganciaRecupero(piazza, o) {
       if (barra) barra.style.width = Math.round(((tot - resto) / tot) * 100) + "%";
     },
     fine: () => {
+      suonaFine({ finestra: win });
       if (nodo) nodo.textContent = testoSecondi(0);
       if (barra) barra.style.width = "100%";
       const T = win.BD_TELEFONO;
@@ -521,6 +559,10 @@ function agganciaRecupero(piazza, o) {
   });
   timerVivo.avvia();
 
+  const piu30 = piazza.querySelector("[data-recup-piu30]");
+  if (piu30) piu30.addEventListener("click", () => { if (timerVivo) timerVivo.aggiungi(30); });
+  const annullaT = piazza.querySelector("[data-recup-annulla]");
+  if (annullaT) annullaT.addEventListener("click", () => { fermaTimer(); if (nodo) nodo.textContent = "—"; if (barra) barra.style.width = "0%"; });
   const avanti = piazza.querySelector("[data-recup-avanti]");
   if (avanti) avanti.addEventListener("click", () => {
     fermaTimer();
@@ -577,6 +619,9 @@ if (typeof globalThis !== "undefined") {
     creaTimer: creaTimer,
     htmlRecupero: htmlRecupero,
     montaRecupero: montaRecupero,
-    fermaTimer: fermaTimer
+    fermaTimer: fermaTimer,
+    suonaFine: suonaFine,
+    segnaPr: segnaPr,
+    prGiaCelebrato: prGiaCelebrato
   };
 }

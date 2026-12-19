@@ -52,4 +52,4 @@ test("274.3 UI cestino/origine/anteprima oggi/back vuoto",async()=>{
  dom.window.BD_INDIETRO();assert.equal(dom.window.document.querySelector("[data-anteprima-oggi-modal]"),null);
  T.vai("live",false);assert.equal(dom.window.BD_INDIETRO(),true);assert.ok(dom.window.document.querySelector("[data-conferma-uscita-live]"));
 });
-test("274.4 build v217 apkUrl vuoto",()=>{const v=JSON.parse(readFileSync(new URL("../versione-android.json",import.meta.url),"utf8"));assert.equal(v.build,"b2.19-garmin-auto-20261218");assert.equal(v.versionCode,219);assert.equal(v.apkUrl,"");});
+test("274.4 build v217 apkUrl vuoto",()=>{const v=JSON.parse(readFileSync(new URL("../versione-android.json",import.meta.url),"utf8"));assert.equal(v.build,"b2.23-integrata-20261219");assert.equal(v.versionCode,220);assert.equal(v.apkUrl,"");});

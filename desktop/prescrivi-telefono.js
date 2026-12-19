@@ -15,14 +15,14 @@
  * numeri da comune/numeri-telefono.js (null + motivo quando il dato manca).
  */
 
-import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.19-garmin-auto-20261218";
-import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.19-garmin-auto-20261218";
-import { storicoCheckin, validaCodiceTelefono } from "../comune/checkin-telefono.js?v=b2.19-garmin-auto-20261218";
-import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.19-garmin-auto-20261218";
-import { monta as montaAuto } from "./pubblica-auto.js?v=b2.19-garmin-auto-20261218";
+import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.23-integrata-20261219";
+import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.23-integrata-20261219";
+import { storicoCheckin, validaCodiceTelefono, schermateDaDocumenti } from "../comune/checkin-telefono.js?v=b2.23-integrata-20261219";
+import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.23-integrata-20261219";
+import { monta as montaAuto } from "./pubblica-auto.js?v=b2.23-integrata-20261219";
 /* Passo 79 — la diagnostica delle schede: legge i dati già in pagina e ricorda
  * (solo in memoria) ora e campi dell'ultima pubblicazione. Non scrive niente. */
-import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.19-garmin-auto-20261218";
+import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.23-integrata-20261219";
 
 const NOME_APP = "B";
 const TASTO_PRONTO = "Pubblica sul telefono";
@@ -100,15 +100,20 @@ async function checkinDalTelefono(sdk, app, codice) {
   try {
     const auth = app && typeof app.auth === "function" ? app.auth() : null;
     const utente = auth && auth.currentUser ? auth.currentUser : null;
-    const esito = await leggiDalTelefono({ sdk, utente, codice, sessioneDecisa: true });
-    if (!esito || (esito.stato !== "letto" && esito.stato !== "vuoto")) return { checkin: null, storico: [], uidTelefono: null };
+    /* v2.21: 200 documenti come Salute/Questionari, così passi, pesate e
+     * schermate vecchie non restano fuori dalla ripubblicazione. */
+    const esito = await leggiDalTelefono({ sdk, utente, codice, limite: 200, sessioneDecisa: true });
+    if (!esito || (esito.stato !== "letto" && esito.stato !== "vuoto")) return { checkin: null, storico: [], uidTelefono: null, schermate: null };
     return {
       checkin: esito.checkin || null,
       storico: storicoCheckin(esito.elenco || [], 14),
-      uidTelefono: esito.uid || null
+      uidTelefono: esito.uid || null,
+      /* Passi, sonno, peso, alimentazione/macro, integratori, profilo e
+       * anamnesi salvati dal telefono: rientrano nei numeri pubblicati. */
+      schermate: schermateDaDocumenti(esito.elenco || [])
     };
   } catch (e) {
-    return { checkin: null, storico: [], uidTelefono: null };
+    return { checkin: null, storico: [], uidTelefono: null, schermate: null };
   }
 }
 
@@ -159,11 +164,16 @@ export async function pubblicaSettimana(opz) {
   let checkin = o.checkin || null;
   let storico = Array.isArray(o.storicoCheckin) ? o.storicoCheckin : [];
   let uidTelefono = null;
-  if (!o.numeriPronti && !checkin && codice) {
-    const letto = await conTimeout(checkinDalTelefono(sdk, app, codice), o.timeoutMs, "lettura check-in troppo lenta").catch(() => ({ checkin: null, storico: [], uidTelefono: null }));
-    checkin = letto.checkin;
+  let schermate = o.schermate || null;
+  /* v2.21: si legge dal telefono anche senza codice incollato (account
+   * Google = stesso uid) e anche se il check-in è già passato da fuori:
+   * le schermate collegate devono rientrare nei numeri comunque. */
+  if (!o.numeriPronti && (codice || uidCorrente)) {
+    const letto = await conTimeout(checkinDalTelefono(sdk, app, codice || uidCorrente), o.timeoutMs, "lettura check-in troppo lenta").catch(() => ({ checkin: null, storico: [], uidTelefono: null, schermate: null }));
+    if (!checkin) checkin = letto.checkin;
     uidTelefono = letto.uidTelefono;
     if (!storico.length) storico = letto.storico;
+    if (!schermate) schermate = letto.schermate;
   }
   /* Destinazione: sempre il documento col codice lungo. Se sul PC c'è ancora
    * il vecchio codice di 8 caratteri ma lo uid si risolve dai check-in, si
@@ -195,7 +205,8 @@ export async function pubblicaSettimana(opz) {
     programmi: d.programmi || o.programmi || [],
     ciclo: o.ciclo || d.ciclo || null,
     macro: o.macro || d.macro || null,
-    alimentazione: o.alimentazione || d.alimentazione || null
+    alimentazione: o.alimentazione || d.alimentazione || null,
+    schermate: schermate
   });
 
   const tipiDestinazioni = destinazioniGoogle.map((dest) => dest === uidGooglePc ? "google" : "codice");

@@ -67,8 +67,8 @@ test("260.5 Z Flip7 cover screen quasi quadrato riempie tutto, niente banda nera
 
 test("260.6 avvio APK va al file mobile/index.html, non alla cartella", () => {
   const script = leggi("scripts/prepara-android.mjs");
-  assert.match(script, /content="1; url=\.\/mobile\/index\.html\?v=b2\.19-garmin-auto-20261218"/);
-  assert.match(script, /location\.replace\("\.\/mobile\/index\.html\?v=b2\.19-garmin-auto-20261218"\)/);
+  assert.match(script, /content="1; url=\.\/mobile\/index\.html\?v=b2\.23-integrata-20261219"/);
+  assert.match(script, /location\.replace\("\.\/mobile\/index\.html\?v=b2\.23-integrata-20261219"\)/);
   assert.match(script, /Cache-Control" content="no-cache/);
   assert.doesNotMatch(script, /url=\.\/mobile\/"|location\.replace\("\.\/mobile\/"\)/);
 });
@@ -82,8 +82,8 @@ test("260.7 banner solo se versionCode pubblicato maggiore e link APK valido", (
   assert.equal(aggiornamentoDisponibile(204, { versionCode: 204 }), false);
   assert.equal(aggiornamentoDisponibile(undefined, { versionCode: 204, apkUrl: url }), false);
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.versionCode, 219);
-  assert.equal(v.build, "b2.19-garmin-auto-20261218");
+  assert.equal(v.versionCode, 223);
+  assert.equal(v.build, "b2.23-integrata-20261219");
   assert.equal(v.apkUrl, "");
   assert.equal(aggiornamentoDisponibile(214, v), false);
   assert.match(leggi("mobile/aggiornamento.js"), /BD_B\?\.versionCodeAndroid/);
@@ -95,7 +95,7 @@ test("260.8 intro APK BD rosa-viola come splash premium, senza bloccare avvio", 
   assert.match(script, /linear-gradient\(135deg,#ff4fa3,#a855f7\)/);
   assert.match(script, /BARBELL DIVA/);
   assert.match(script, /Lift\. Slay\. Repeat\./);
-  assert.match(script, /setTimeout\(function\(\)\{location\.replace\("\.\/mobile\/index\.html\?v=b2\.19-garmin-auto-20261218"\)\},650\)/);
+  assert.match(script, /setTimeout\(function\(\)\{location\.replace\("\.\/mobile\/index\.html\?v=b2\.23-integrata-20261219"\)\},650\)/);
   const splash = leggi("android/app/src/main/res/drawable/splash.xml");
   assert.match(splash, /splash_bd_sfondo/);
   assert.match(splash, /splash_bd_lettere/);
@@ -105,9 +105,9 @@ test("260.8 intro APK BD rosa-viola come splash premium, senza bloccare avvio", 
 
 test("260.9 versione Android nuova a ogni APK e cache WebView svuotata al cambio versione", () => {
   const gradle = leggi("android/app/build.gradle");
-  assert.match(gradle, /versionCode 219/);
-  assert.match(gradle, /versionName "2\.19"/);
-  assert.match(leggi("app-config-b.js"), /build: "b2.19-garmin-auto-20261218"/);
+  assert.match(gradle, /versionCode 223/);
+  assert.match(gradle, /versionName "2\.23"/);
+  assert.match(leggi("app-config-b.js"), /build: "b2.23-integrata-20261219"/);
   const main = leggi("android/app/src/main/java/it/barbelldiva/coaching/MainActivity.java");
   assert.match(main, /clearCache\(true\)/);
   assert.match(main, /versionCodeVista/);
@@ -146,6 +146,6 @@ test("260.11 firma stabile da segreti e login Google nativo con ripiego codice",
   assert.match(accesso, /Entra con Google/);
   assert.match(accesso, /credential-already-in-use/);
   assert.match(accesso, /signInWithCredential/);
-  assert.match(leggi("mobile/sync.js"), /accesso-google\.js\?v=b2\.19-garmin-auto-20261218/);
+  assert.match(leggi("mobile/sync.js"), /accesso-google\.js\?v=b2\.23-integrata-20261219/);
   assert.match(leggi("desktop/prescrivi-telefono.js"), /destinazioniGoogle/);
 });

@@ -27,6 +27,7 @@ import {
   leggiDettagli,
   pittaRecupero,
   pittaSalute,
+  schermateDaDocumenti,
   SOTTO_CHECKIN,
   uidDaCodice,
   unisciDocumentiCheckin,
@@ -267,11 +268,13 @@ export async function avvia(opz) {
        * si dice il dato, non si fa cadere la card. */
       let p = { recupero: { readiness: "—", sonno: "—" } };
       try { p = pittaDaCheckin(doc, esito.checkin, adesso()); } catch (e) { p = { recupero: { readiness: "—", sonno: "—" } }; }
+      try { pittaSchermateTelefono(doc, esito.elenco || []); } catch (e) { /* la pagina resta com'è */ }
       scriviNota(doc, "Check-in letto · " + etichettaQuando(esito.checkin.quando, adesso()) +
         " · readiness " + p.recupero.readiness + "/5 · sonno " + p.recupero.sonno + "/5" +
         (codice.length === 8 ? " · vecchio codice: incolla il codice lungo dal telefono per completare la migrazione" : "") +
         (esito.avvisoRegole ? " · " + esito.avvisoRegole : ""), esito.avvisoRegole ? "avviso" : "ok");
     } else if (esito.stato === "vuoto" || esito.stato === "nessun-telefono") {
+      try { pittaSchermateTelefono(doc, esito.elenco || []); } catch (e) { /* la pagina resta com'è */ }
       scriviNota(doc, "Nessun check-in da leggere: " + (esito.motivo || "il telefono non ha ancora inviato."), "avviso");
     } else if (esito.stato === "serve-account" || esito.stato === "attesa") {
       const m = messaggioSessione(esito.stato === "attesa" ? "attesa" : (utente ? "anonimo" : "assente"), utente);
@@ -637,6 +640,121 @@ export function pittaFineBlocco(doc, elenco) {
  * il check-in arrivava dal telefono e la pagina continuava a dire che mancava.
  * Qui si legge con l'account vero, si dipinge quella riga e si riempiono i
  * questionari; se non c'è il codice, la riga resta quella di prima. */
+
+/* v2.21 — le schermate collegate sul PC: passi, sonno/recupero, peso,
+ * alimentazione/macro, integratori, profilo e anamnesi salvati dal
+ * telefono (a mano o Garmin Health Connect) si mostrano dove la pagina
+ * già li aspetta: tile Dashboard, box in Salute e recupero con le classi
+ * esistenti, pagina Integratori, righe Anamnesi in Dati cliente.
+ * Grafica intatta: si riempiono solo valori e testi di stato. */
+export function pittaSchermateTelefono(doc, elenco) {
+  if (!doc || !doc.querySelector) return { pittato: false };
+  const sch = schermateDaDocumenti(elenco || []);
+  const esc = (v) => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const numIt = (n) => String(n).replace(".", ",");
+  const ultimoPassi = sch.passi.length ? sch.passi[sch.passi.length - 1] : null;
+  const al = sch.alimentazione;
+  let pittati = 0;
+  /* Tile Dashboard (Passi / Macro / Sonno): cercate per etichetta. */
+  Array.from(doc.querySelectorAll(".ck-met")).forEach((tile) => {
+    const etichetta = String((tile.querySelector(".ck-met-t span") || {}).textContent || "").trim();
+    const valore = tile.querySelector(".ck-met-v");
+    const nota = tile.querySelector(".ck-met-n");
+    if (!valore) return;
+    if (etichetta === "Passi" && ultimoPassi) {
+      valore.textContent = ultimoPassi.passi.toLocaleString("it-IT");
+      if (nota) nota.textContent = "passi · " + giornoBreve(ultimoPassi.data) + " · dal telefono/Garmin";
+      pittati += 1;
+    }
+    if (etichetta === "Macro" && al && al.mangiate != null) {
+      valore.textContent = String(Math.round(al.mangiate));
+      if (nota) nota.textContent = "kcal · " + giornoBreve(al.data) +
+        (al.proteine != null ? " · proteine " + numIt(al.proteine) + " g" : "") +
+        (sch.macro && sch.macro.kcal != null ? " · target " + sch.macro.kcal : "");
+      pittati += 1;
+    }
+    if (etichetta === "Sonno" && sch.sonno && sch.sonno.oreSonno != null) {
+      valore.textContent = numIt(sch.sonno.oreSonno);
+      if (nota) nota.textContent = "h · " + giornoBreve(sch.sonno.data) + " · dal telefono/Garmin";
+      pittati += 1;
+    }
+  });
+  /* Box riassuntivo in Salute e recupero (classi esistenti sr-box). */
+  const righe = [];
+  if (ultimoPassi) righe.push(["🚶 Passi", ultimoPassi.passi.toLocaleString("it-IT") + " · " + giornoBreve(ultimoPassi.data) +
+    (sch.passi.length > 1 ? " · media " + Math.round(sch.passi.slice(-7).reduce((a, x) => a + x.passi, 0) / sch.passi.slice(-7).length).toLocaleString("it-IT") + "/gg (ultimi " + Math.min(7, sch.passi.length) + ")" : "")]);
+  if (sch.sonno && (sch.sonno.oreSonno != null || sch.sonno.qualita != null)) righe.push(["😴 Sonno", [
+    sch.sonno.oreSonno != null ? numIt(sch.sonno.oreSonno) + " h" : null,
+    sch.sonno.qualita != null ? "qualità " + sch.sonno.qualita + "/5" : null,
+    giornoBreve(sch.sonno.data)].filter(Boolean).join(" · ")]);
+  if (sch.battitoRiposo) righe.push(["💗 Battito a riposo", sch.battitoRiposo.bpm + " bpm · " + giornoBreve(sch.battitoRiposo.data)]);
+  if (sch.pesate.length) { const u = sch.pesate[sch.pesate.length - 1]; righe.push(["⚖️ Peso", numIt(u.kg) + " kg · " + giornoBreve(u.data) + " · " + sch.pesate.length + " pesate dal telefono"]); }
+  if (al) righe.push(["🍽 Alimentazione", [
+    al.mangiate != null ? Math.round(al.mangiate) + " kcal" : null,
+    al.carbo != null ? "carbo " + numIt(al.carbo) + " g" : null,
+    al.proteine != null ? "proteine " + numIt(al.proteine) + " g" : null,
+    al.grassi != null ? "grassi " + numIt(al.grassi) + " g" : null,
+    sch.macro && sch.macro.kcal != null ? "target " + sch.macro.kcal + " kcal" : null,
+    giornoBreve(al.data)].filter(Boolean).join(" · ")]);
+  if (sch.integratori && sch.integratori.length) righe.push(["💊 Integratori", sch.integratori.map((x) => x.nome + (x.dose ? " " + x.dose : "")).join(" · ") +
+    (sch.integratoriSpunte ? " · spunte " + giornoBreve(sch.integratoriSpunte.data) + ": " +
+      sch.integratoriSpunte.voci.filter((v) => v.preso).length + "/" + sch.integratoriSpunte.voci.length + " presi" : "")]);
+  if (sch.profilo) righe.push(["🧍 I miei dati", [sch.profilo.nome, sch.profilo.cognome, sch.profilo.eta != null ? sch.profilo.eta + " anni" : null,
+    sch.profilo.altezza_cm != null ? sch.profilo.altezza_cm + " cm" : null, sch.profilo.obiettivo, sch.profilo.livello].filter(Boolean).join(" · ")]);
+  if (sch.anamnesiTelefono && sch.anamnesiTelefono.risposte) righe.push(["📋 Anamnesi", Object.keys(sch.anamnesiTelefono.risposte).length +
+    " risposte dal telefono · " + giornoBreve(sch.anamnesiTelefono.data) + " (dettaglio in Dati cliente › Anamnesi)"]);
+  const ancora = doc.querySelector("[data-sr-telefono]");
+  if (ancora && righe.length) {
+    let box = doc.querySelector("[data-telefono-schermate]");
+    if (!box) {
+      box = doc.createElement("div");
+      box.className = "sr-box";
+      box.setAttribute("data-telefono-schermate", "1");
+      const padre = ancora.closest ? ancora.closest(".sr-box") : null;
+      if (padre && padre.parentNode) padre.parentNode.insertBefore(box, padre.nextSibling);
+      else if (ancora.parentNode) ancora.parentNode.appendChild(box);
+    }
+    box.innerHTML = '<div class="sr-boxh"><b>Dal telefono · schermate collegate</b>' +
+      '<span class="sr-legend">passi, sonno, peso, alimentazione, integratori: ultimi valori salvati</span></div>' +
+      righe.map(([k, v]) => '<p class="sr-legend" style="margin:8px 0 0"><b>' + esc(k) + ":</b> " + esc(v) + "</p>").join("");
+    pittati += righe.length;
+  }
+  /* Pagina Integratori: lo stato dice l'elenco vero e le spunte. */
+  const statoInt = doc.querySelector("#pag-integratori .v-stato");
+  if (statoInt && sch.integratori && sch.integratori.length) {
+    statoInt.textContent = "Dal telefono: " + sch.integratori.map((x) =>
+      [x.nome, x.dose, x.orario, x.periodo, x.scorta ? "scorta fino al " + x.scorta : "", x.note].filter(Boolean).join(" · ")).join(" | ") +
+      (sch.integratoriSpunte ? ". Spunte del " + giornoBreve(sch.integratoriSpunte.data) + ": " +
+        sch.integratoriSpunte.voci.map((v) => v.nome + (v.preso ? " ✓" : " —")).join(" · ") : "");
+    pittati += 1;
+  }
+  /* Dati cliente › Anamnesi: le risposte del telefono nelle righe esistenti. */
+  const risposte = sch.anamnesiTelefono && sch.anamnesiTelefono.risposte ? sch.anamnesiTelefono.risposte : null;
+  if (risposte) {
+    const mappa = {
+      "Com'è strutturata la giornata": risposte.giornata,
+      "Come dormi e quante ore": risposte.sonno_vita,
+      "Quando e quanto puoi allenarti": risposte.disponibilita,
+      "Alimenti che ti piace mangiare": risposte.alimenti_preferiti,
+      "Macronutriente / alimenti preferiti": risposte.macro_preferite,
+      "Piano alimentare attuale": risposte.piano_alimentare,
+      "Rapporto con il cibo": risposte.rapporto_cibo,
+      "Punto dove accumuli grasso": risposte.accumulo_grasso,
+      "Integratori e dosi attuali": risposte.integratori_attuali,
+      "Esercizi che non ti piace fare": risposte.esercizi_no,
+      "Esercizi che ami fare": risposte.esercizi_amati,
+      "Esercizio in cui trovi più difficoltà": risposte.esercizi_difficili
+    };
+    Array.from(doc.querySelectorAll('[data-pan="anamnesi"] .dc-f')).forEach((campo) => {
+      const etichetta = String((campo.querySelector(".dc-lbl") || {}).textContent || "").trim();
+      const valore = mappa[etichetta];
+      const nodo = campo.querySelector(".dc-val");
+      if (valore && nodo) { nodo.textContent = valore; nodo.classList.remove("vuoto"); pittati += 1; }
+    });
+  }
+  return { pittato: pittati > 0, quanti: pittati, schermate: sch };
+}
+
 export async function agganciaQuestionari(opz) {
   const o = opz || {};
   const doc = o.documento || (typeof document !== "undefined" ? document : null);
@@ -735,6 +853,7 @@ export async function agganciaQuestionari(opz) {
     try { pittaStoricoCheckin(doc, esito.elenco); } catch (e) { /* la pagina resta com'è */ }
     try { pittaNutrizione(doc, esito.elenco); } catch (e) { /* la pagina resta com'è */ }
     try { pittaPesoTelefono(doc, esito.elenco, win); } catch (e) { /* la pagina resta com'è */ }
+    try { pittaSchermateTelefono(doc, esito.elenco); } catch (e) { /* la pagina resta com'è */ }
   }
   if (esito.stato === "letto") {
     riga.textContent = "Check-in dal telefono: letto · " + etichettaQuando(esito.checkin.quando, adesso());
@@ -786,7 +905,7 @@ export function pittaPesoTelefono(doc, elenco, finestra) {
 }
 
 if (typeof document !== "undefined" && typeof window !== "undefined") {
-  window.BD_CHECKIN_PC = { avvia, agganciaQuestionari, pittaFineBlocco, pittaStoricoCheckin, pittaNutrizione, pittaPesoTelefono, leggiDalTelefono, pittaDaCheckin, dettagliDi, appDiB, pesateTelefono };
+  window.BD_CHECKIN_PC = { avvia, agganciaQuestionari, pittaFineBlocco, pittaStoricoCheckin, pittaNutrizione, pittaPesoTelefono, pittaSchermateTelefono, leggiDalTelefono, pittaDaCheckin, dettagliDi, appDiB, pesateTelefono };
   if (document.querySelector("#st-telefono-campo")) avvia({ entro: 10000 }).catch(() => {});
   /* Le pagine «Questionari atleta» e «Salute e recupero» non hanno il campo del
    * codice, ma hanno la riga da riempire: si agganciano da sole, sempre. Prima
