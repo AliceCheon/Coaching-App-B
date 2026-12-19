@@ -1,0 +1,1041 @@
+{
+ "schema": 1,
+ "build": "b2.22-ota-20261219",
+ "versionCodeNativoMinimo": 222,
+ "hashBundle": "64fb59df4b21ca5381c20d71f09bdc5c47f9d7209ab409d7222f699a8bf0c7c7",
+ "file": [
+  {
+   "path": "app-config-b.js",
+   "url": "app-config-b.js",
+   "sha256": "4cbf258e924478d900abdcd2d2d8345b8fd1708507e656aeed4656a459c4ed87",
+   "bytes": 1256
+  },
+  {
+   "path": "comune/accesso.js",
+   "url": "comune/accesso.js",
+   "sha256": "abb75c3e5aeeaebf11c76ca3413797cd9597689b55361c9ff9e1c4621d11a932",
+   "bytes": 3270
+  },
+  {
+   "path": "comune/anagrafica-b.js",
+   "url": "comune/anagrafica-b.js",
+   "sha256": "8b8eb5ec63c881af0538b5887ec3896d065bd54b00f10ebe99e93ad54fc93043",
+   "bytes": 23857
+  },
+  {
+   "path": "comune/analisi-programmazione.js",
+   "url": "comune/analisi-programmazione.js",
+   "sha256": "282aedc234d0342d27f2eba6aa9478c9fa55ee8f58647907d5ea575b483f894f",
+   "bytes": 5916
+  },
+  {
+   "path": "comune/anamnesi-b.js",
+   "url": "comune/anamnesi-b.js",
+   "sha256": "0df012c46bc1e9c7c329c504c48340f84e5374d1555ea8e858f87e3f9e1993c6",
+   "bytes": 15754
+  },
+  {
+   "path": "comune/anamnesi-viva.js",
+   "url": "comune/anamnesi-viva.js",
+   "sha256": "9a6d7e37fda6884795748c42e10d26299e3309b4bdaa863af5fc477c33038e06",
+   "bytes": 7792
+  },
+  {
+   "path": "comune/articolazioni-b.js",
+   "url": "comune/articolazioni-b.js",
+   "sha256": "3fbfc66e9487c228849be404ccbac9e2413c76e3ed1d8d92703103defea6f845",
+   "bytes": 30998
+  },
+  {
+   "path": "comune/attiva-programma.js",
+   "url": "comune/attiva-programma.js",
+   "sha256": "83520447a3fc568cdce8e0ad9b298b328f092ba3bacc1bd3b4e537c6ca5e6eff",
+   "bytes": 11177
+  },
+  {
+   "path": "comune/carichi.js",
+   "url": "comune/carichi.js",
+   "sha256": "cdc85d6a8dd8d2064af0bd6cf5e40a253f77f4383f7783a86dc21901db6463c5",
+   "bytes": 11768
+  },
+  {
+   "path": "comune/catalogo-esercizi-b.js",
+   "url": "comune/catalogo-esercizi-b.js",
+   "sha256": "86f5d9fa2e7ebb0a389d7e577c8d5a0e9eb74ca85eeedcd53ffb4d31674c7e81",
+   "bytes": 30707
+  },
+  {
+   "path": "comune/cestino-programma.js",
+   "url": "comune/cestino-programma.js",
+   "sha256": "71ff2a9b3dfad81caf03679912363a71cdeb2a0118f23dd1f22519788be596bd",
+   "bytes": 8477
+  },
+  {
+   "path": "comune/cestino-schede.js",
+   "url": "comune/cestino-schede.js",
+   "sha256": "cfc5b1d4335723ad3dc05209615b485cdd68436188af7a55a11797cbe94ba495",
+   "bytes": 9453
+  },
+  {
+   "path": "comune/checkin-b.js",
+   "url": "comune/checkin-b.js",
+   "sha256": "3debd2d9c4f8c76679c90793abbe3c35942b86c5d72dae399bb57ded5d80f115",
+   "bytes": 6613
+  },
+  {
+   "path": "comune/checkin-telefono.js",
+   "url": "comune/checkin-telefono.js",
+   "sha256": "ff55dbe8718ee4d6e98bc1f0488d35662edf214e8826ff5a155e0d5d41979e9c",
+   "bytes": 18461
+  },
+  {
+   "path": "comune/ciambella-volume.js",
+   "url": "comune/ciambella-volume.js",
+   "sha256": "57e90443c435afcefd49e03a36e8a0cc531cb806f243e9acf9ed035a880396a1",
+   "bytes": 7505
+  },
+  {
+   "path": "comune/ciclo.js",
+   "url": "comune/ciclo.js",
+   "sha256": "7b25b63a8fb43210c7ab8b56f7bf2beba5a850e0d25050e9a2b6bdbd74b59369",
+   "bytes": 7989
+  },
+  {
+   "path": "comune/conteggi-copia.js",
+   "url": "comune/conteggi-copia.js",
+   "sha256": "fc3f4692d19fd888e60ef3a34c6f03431648fc91c8a761960cebd2f5271ebfe6",
+   "bytes": 15751
+  },
+  {
+   "path": "comune/copia-b.js",
+   "url": "comune/copia-b.js",
+   "sha256": "804064b7a831ebf2d8ac42a3cd7cc0da879ee78f304eef4d63b33c8fff2d1434",
+   "bytes": 11473
+  },
+  {
+   "path": "comune/curve-forza-dati.js",
+   "url": "comune/curve-forza-dati.js",
+   "sha256": "0ffa88cb4db3ed7f66e2649b7fcf964f5abc2e8bfe670a5e9f84a4d52a6b6990",
+   "bytes": 31358
+  },
+  {
+   "path": "comune/dashboard-b.css",
+   "url": "comune/dashboard-b.css",
+   "sha256": "f634adde7062eb7bd88ebe6f4ab24391a78c41efad288551575fa670fc1b5e2e",
+   "bytes": 113723
+  },
+  {
+   "path": "comune/database-esercizi.js",
+   "url": "comune/database-esercizi.js",
+   "sha256": "b2c90b908b5fd06715d9a362413f0d348b43ae18dada5942b0e8d365633a8e4a",
+   "bytes": 24831
+  },
+  {
+   "path": "comune/diagnostica-esercizi.js",
+   "url": "comune/diagnostica-esercizi.js",
+   "sha256": "539dc2d5c65262d57773c19edf4c90026f8df636bb8a65d19710c2fc01d4f8a9",
+   "bytes": 13774
+  },
+  {
+   "path": "comune/distretti-b.js",
+   "url": "comune/distretti-b.js",
+   "sha256": "e7e25cb1fecae29342d9efe745a271b131a25533d142736e5700e6eb58706222",
+   "bytes": 2978
+  },
+  {
+   "path": "comune/distretto-pannello.js",
+   "url": "comune/distretto-pannello.js",
+   "sha256": "93fd832b444db81e6d81683720395927a2c8c5deea16d2b08746903c26a08b5f",
+   "bytes": 29845
+  },
+  {
+   "path": "comune/diva-bot.js",
+   "url": "comune/diva-bot.js",
+   "sha256": "9fa4f04287481159b5db524ed591070569c7c5e86e660f62f27028c744025180",
+   "bytes": 18147
+  },
+  {
+   "path": "comune/diva-consigli.js",
+   "url": "comune/diva-consigli.js",
+   "sha256": "7f0c6b49271d2c5ca64102391deade4e406e08d069abc3b2b04f8c056ecdbb56",
+   "bytes": 18760
+  },
+  {
+   "path": "comune/diva-facce.js",
+   "url": "comune/diva-facce.js",
+   "sha256": "424b8adcf2d9c5f6eb37ff97e1abf19134e0249128a0f76528cc4740f6dcda56",
+   "bytes": 8033
+  },
+  {
+   "path": "comune/diva-suoni.js",
+   "url": "comune/diva-suoni.js",
+   "sha256": "7efa9a1fe7aef0f2c3cb2fa2a7e8af8a42ac6fe12896f98b2e1d2a07bed7ef40",
+   "bytes": 5748
+  },
+  {
+   "path": "comune/diva-volto.js",
+   "url": "comune/diva-volto.js",
+   "sha256": "3e6fe7a5e5fd066052f1a4894be901bb2fc0996365e7097dd9bf4066015c5376",
+   "bytes": 8727
+  },
+  {
+   "path": "comune/doppioni-b.js",
+   "url": "comune/doppioni-b.js",
+   "sha256": "e655e96b24e0726d1fbf289f406581a28dd7efd633080410a9419484c1addf8d",
+   "bytes": 8565
+  },
+  {
+   "path": "comune/editor-schede-b.js",
+   "url": "comune/editor-schede-b.js",
+   "sha256": "cbceeee67819c0a9a697912c0ab82c0fd04a12c71af55c1d7d97de085d5d897e",
+   "bytes": 77242
+  },
+  {
+   "path": "comune/esclusioni.js",
+   "url": "comune/esclusioni.js",
+   "sha256": "af3de113e2ef941f024958bcf5377544a898a3901f044ae10b1f5ae78f70ae4e",
+   "bytes": 11563
+  },
+  {
+   "path": "comune/esercizi-custom-b.js",
+   "url": "comune/esercizi-custom-b.js",
+   "sha256": "2e6d95eaae2b1f83508271636234f03d2faec94f9c6498eeaa22c940e5fa6e32",
+   "bytes": 36610
+  },
+  {
+   "path": "comune/esporta-esercizi-b.js",
+   "url": "comune/esporta-esercizi-b.js",
+   "sha256": "9b6d4598a51074aef7bcbca8ea8ce6717968a67b21e3c39cf81d58d241498949",
+   "bytes": 9123
+  },
+  {
+   "path": "comune/fasce-volume.js",
+   "url": "comune/fasce-volume.js",
+   "sha256": "2457dd74a3f3f051fd14e03d054fbac5c38d557a12fade64f30af6efe849b5d2",
+   "bytes": 2230
+  },
+  {
+   "path": "comune/firebase-client.js",
+   "url": "comune/firebase-client.js",
+   "sha256": "8b8fd4119a37a431d78dda067c5cfbb2d21d8258a0b8a91df119fb914d530ab1",
+   "bytes": 2333
+  },
+  {
+   "path": "comune/font/jetbrains-mono-400.woff2",
+   "url": "comune/font/jetbrains-mono-400.woff2",
+   "sha256": "14425ba9c695763c1547f48a206b7aa60350a33ae23de09f0407877f3fcd89eb",
+   "bytes": 21168
+  },
+  {
+   "path": "comune/font/jetbrains-mono-500.woff2",
+   "url": "comune/font/jetbrains-mono-500.woff2",
+   "sha256": "cb182feeed4d798ff6961d3c79f7026279448fca0676438aaecb21f3fc39553a",
+   "bytes": 21832
+  },
+  {
+   "path": "comune/font/jetbrains-mono-600.woff2",
+   "url": "comune/font/jetbrains-mono-600.woff2",
+   "sha256": "400c6bfda18d5d14acad1c15d6dcb9f8e13c015e7286317e0b9a482539bef147",
+   "bytes": 21860
+  },
+  {
+   "path": "comune/font/nunito-sans-corsivo-latin-ext.woff2",
+   "url": "comune/font/nunito-sans-corsivo-latin-ext.woff2",
+   "sha256": "f3093f72aabbc08b8f00f185aef1b9503519a227c3d75a057dc7a3c47d7c6151",
+   "bytes": 30344
+  },
+  {
+   "path": "comune/font/nunito-sans-corsivo-latin.woff2",
+   "url": "comune/font/nunito-sans-corsivo-latin.woff2",
+   "sha256": "8904d953726b43ded1a16bfd43398325d2382dd50780c10f18d048e0e73f84a8",
+   "bytes": 33080
+  },
+  {
+   "path": "comune/font/nunito-sans-latin-ext.woff2",
+   "url": "comune/font/nunito-sans-latin-ext.woff2",
+   "sha256": "8a8e11bad67c3ae75ba03c969fbe5742b8bf088f1b2ca2dd04610a352475ee37",
+   "bytes": 21752
+  },
+  {
+   "path": "comune/font/nunito-sans-latin.woff2",
+   "url": "comune/font/nunito-sans-latin.woff2",
+   "sha256": "d3fe75d4c86f6df84f37c76ad44fa21c45778d7e14160b0294f92ec248fa144a",
+   "bytes": 16388
+  },
+  {
+   "path": "comune/gruppi-menu.js",
+   "url": "comune/gruppi-menu.js",
+   "sha256": "a14659c7e5c8e98b49743827b71ea51bc2d7e3ca79570f44b9892535b1f03590",
+   "bytes": 2023
+  },
+  {
+   "path": "comune/guide-vive.js",
+   "url": "comune/guide-vive.js",
+   "sha256": "26567d622eb7425403ca7a30a12d78bb4c8a5eada72abacce1c320e220115cc0",
+   "bytes": 6909
+  },
+  {
+   "path": "comune/igiene-scheda.js",
+   "url": "comune/igiene-scheda.js",
+   "sha256": "dfff0da0b087431c0636653782111485497e6e11b63f52ec5e4a24de68ea081c",
+   "bytes": 8435
+  },
+  {
+   "path": "comune/importa-storico-a.js",
+   "url": "comune/importa-storico-a.js",
+   "sha256": "10bbd11ba259f0fd650a266d6256c74a6a6b942078ab3f9b6fd7295c28f4f497",
+   "bytes": 19275
+  },
+  {
+   "path": "comune/impostazioni-b.js",
+   "url": "comune/impostazioni-b.js",
+   "sha256": "588d6ea642128d60147924af2797cf0d4139d3b9dd8451fb7e386734e60be371",
+   "bytes": 16081
+  },
+  {
+   "path": "comune/lettura-b.js",
+   "url": "comune/lettura-b.js",
+   "sha256": "61fec07c241337d4ed13c919b9e07c42bb5769ced0eedcdd1d4d34bc8aa1216e",
+   "bytes": 14060
+  },
+  {
+   "path": "comune/lettura-dati.js",
+   "url": "comune/lettura-dati.js",
+   "sha256": "7660b6f3fa245e019118c435f3d26719eacc0e839ef97fa72e7fb95035588035",
+   "bytes": 22047
+  },
+  {
+   "path": "comune/lettura-grezza.js",
+   "url": "comune/lettura-grezza.js",
+   "sha256": "380b7e57a6751450de3ed5258106f18935c4a266b9903050de0b9711770683f8",
+   "bytes": 4369
+  },
+  {
+   "path": "comune/logbook.js",
+   "url": "comune/logbook.js",
+   "sha256": "e2c61b9f56deb1bbdcba22b7ed60c8253b2fd2d1b50a383417ec139b242e43dc",
+   "bytes": 13756
+  },
+  {
+   "path": "comune/misure-rilevazioni.js",
+   "url": "comune/misure-rilevazioni.js",
+   "sha256": "e16631998221cafb2a996df06e774670060ca2df7f8662b11d12b59aa37b8b8b",
+   "bytes": 12064
+  },
+  {
+   "path": "comune/modello-dati.js",
+   "url": "comune/modello-dati.js",
+   "sha256": "62b0dca0439ee8aa6b502afb9fd37310385f20c8b65ebdd2edd5439c770835fe",
+   "bytes": 7205
+  },
+  {
+   "path": "comune/modifiche-b.js",
+   "url": "comune/modifiche-b.js",
+   "sha256": "7428dd0d64d957644e0c2fd78589c77298ce51628b2d749a201ace7f0e9c3e45",
+   "bytes": 131620
+  },
+  {
+   "path": "comune/muscoli-b.js",
+   "url": "comune/muscoli-b.js",
+   "sha256": "42058a7b6f04cf96a28180d6d8a3494aab52737e97b1b3393715735d9fccb692",
+   "bytes": 10784
+  },
+  {
+   "path": "comune/nastro-b.js",
+   "url": "comune/nastro-b.js",
+   "sha256": "dfd80ccb39c16b2e2e4f42e4c00c4f0c7fcd3c96919d92ae05fda1cd556e0cda",
+   "bytes": 1316
+  },
+  {
+   "path": "comune/nome-pulito.js",
+   "url": "comune/nome-pulito.js",
+   "sha256": "7cc2c103a64c68c6d9297a14b97ec5816117c93f6f3c7d32292a9a3ded620873",
+   "bytes": 999
+  },
+  {
+   "path": "comune/numeri-telefono.js",
+   "url": "comune/numeri-telefono.js",
+   "sha256": "72f0f7fbbd2ad7949d5e821fdacf2ef9fe1b038cc73d3f65a92325c7f604302f",
+   "bytes": 33138
+  },
+  {
+   "path": "comune/nuovo-programma-b.js",
+   "url": "comune/nuovo-programma-b.js",
+   "sha256": "da29bac0ea026cfa89421d48eb07534fff8fcc84966a6a5882dc552b2e1deb5c",
+   "bytes": 7004
+  },
+  {
+   "path": "comune/overview-vivo-b.js",
+   "url": "comune/overview-vivo-b.js",
+   "sha256": "669a946da0e3b75b98dba72c5533ac77096a600b09ca7eddb682faddcadda6a6",
+   "bytes": 6604
+  },
+  {
+   "path": "comune/overview.js",
+   "url": "comune/overview.js",
+   "sha256": "8a47d1e659416a04ed22e4ddecde2f75038aecb4c99baf5c4f03e48955cf36d9",
+   "bytes": 5214
+  },
+  {
+   "path": "comune/peso-b.js",
+   "url": "comune/peso-b.js",
+   "sha256": "30405fed8dcb1fc2a6bf7928403feedeefac623d9be3404ec659e9b8b998120d",
+   "bytes": 6987
+  },
+  {
+   "path": "comune/peso-medie.js",
+   "url": "comune/peso-medie.js",
+   "sha256": "c891fb4c71d2c41998984352ae60d6684e8d06fbea5e2c6d8f0a9ac3392f4340",
+   "bytes": 7834
+  },
+  {
+   "path": "comune/pianificazione-settimana.js",
+   "url": "comune/pianificazione-settimana.js",
+   "sha256": "f8f8d7fbcd5e5689f9f7e319e2f490bdcdd157b28d99e72a1f76c4721a5315a8",
+   "bytes": 14895
+  },
+  {
+   "path": "comune/pianificazione.js",
+   "url": "comune/pianificazione.js",
+   "sha256": "e6fba43738d11da5784162d2dfaa3b1f73fdded7db66d5be586fbb59afa90c97",
+   "bytes": 6777
+  },
+  {
+   "path": "comune/piano-scheda.js",
+   "url": "comune/piano-scheda.js",
+   "sha256": "6b71f6e78c94def338405f01ca5a6d647ac6aa895e524ce6a5994b73005a18ec",
+   "bytes": 6497
+  },
+  {
+   "path": "comune/piano-vivo.js",
+   "url": "comune/piano-vivo.js",
+   "sha256": "e96e4906ae87ed0eeb5b62f9c9f14033e3570ae41626f69e7ea2023c59452324",
+   "bytes": 19439
+  },
+  {
+   "path": "comune/prescrizione-giorno.js",
+   "url": "comune/prescrizione-giorno.js",
+   "sha256": "b9c240b198d2a5c9c151ee6efd9caf346244689d437dabbf7809f37307c0ca5b",
+   "bytes": 9890
+  },
+  {
+   "path": "comune/programma-consultabile.js",
+   "url": "comune/programma-consultabile.js",
+   "sha256": "8b9d16a802d09ab254ee197354dc41e7654573fb9ca66c2b9afa628641cd00a6",
+   "bytes": 23406
+  },
+  {
+   "path": "comune/programma.js",
+   "url": "comune/programma.js",
+   "sha256": "ce9f9bb79f49de1edc35f7a915b0f3b1c6e2dfbba7d7a10fab9aa96bd0005d09",
+   "bytes": 22624
+  },
+  {
+   "path": "comune/progressioni-b.js",
+   "url": "comune/progressioni-b.js",
+   "sha256": "d7488d74d32ecc01a6b2d9d19b427d22ac9db1fce6d92e08a7c1ed7defd33d6a",
+   "bytes": 13145
+  },
+  {
+   "path": "comune/progressioni-custom-b.js",
+   "url": "comune/progressioni-custom-b.js",
+   "sha256": "4a7ddb13f688ac77147498d77febb613fa5592ddbae183a41fdc79f2c03d31e4",
+   "bytes": 14454
+  },
+  {
+   "path": "comune/progressioni-libreria-b.js",
+   "url": "comune/progressioni-libreria-b.js",
+   "sha256": "eaaa2491fbfeb757d3dca82f8073800f9227f8399703da51603754b18651a18b",
+   "bytes": 23661
+  },
+  {
+   "path": "comune/promemoria-accesso.js",
+   "url": "comune/promemoria-accesso.js",
+   "sha256": "eb8c794605c05d6e83001253cf42f80ff865699d6c091d30407ef26b94eeebd1",
+   "bytes": 4042
+  },
+  {
+   "path": "comune/quaderno-b.js",
+   "url": "comune/quaderno-b.js",
+   "sha256": "80a399710ae039e63d013e8a94ab988e57b060f518d65ca5517af5346d00cb45",
+   "bytes": 10642
+  },
+  {
+   "path": "comune/regola-sedute-a.js",
+   "url": "comune/regola-sedute-a.js",
+   "sha256": "3dbbd2b1f219506628f1edfd5095b906e3ea33a924f5e913851211c95dc9fe94",
+   "bytes": 11330
+  },
+  {
+   "path": "comune/riconoscimento-esercizio.js",
+   "url": "comune/riconoscimento-esercizio.js",
+   "sha256": "ae651b58183ea03da047bbf2abbe469406f514ad71d734a8495e3a570959bc05",
+   "bytes": 16168
+  },
+  {
+   "path": "comune/ridisegno-b.js",
+   "url": "comune/ridisegno-b.js",
+   "sha256": "92bededc60f6fa1b2af6777b75f01f526cf85e51fdbac90031ca9c407cb8904a",
+   "bytes": 1992
+  },
+  {
+   "path": "comune/ruota-ciclo.js",
+   "url": "comune/ruota-ciclo.js",
+   "sha256": "0e09200038b3d414802672fb00999cbaccc2b359637e4beb9293940ad483218e",
+   "bytes": 12581
+  },
+  {
+   "path": "comune/sagoma-corpo.js",
+   "url": "comune/sagoma-corpo.js",
+   "sha256": "d3fe963f29cbd91dfc151d76e477055e5b53db66e5b16d0ae4abc1634b7f2dc5",
+   "bytes": 11336
+  },
+  {
+   "path": "comune/sagoma/fronte-addominali-linea.png",
+   "url": "comune/sagoma/fronte-addominali-linea.png",
+   "sha256": "eed12d8aa3476da8f587844f771ca47a09b21f979de3ac47b3df977024b687d0",
+   "bytes": 1434
+  },
+  {
+   "path": "comune/sagoma/fronte-addominali-sopra.png",
+   "url": "comune/sagoma/fronte-addominali-sopra.png",
+   "sha256": "4f49c40a19c56bf96c5f70e497276e7bc339ef799eb9c6b49199c72b3718f64a",
+   "bytes": 1332
+  },
+  {
+   "path": "comune/sagoma/fronte-addominali-sotto.png",
+   "url": "comune/sagoma/fronte-addominali-sotto.png",
+   "sha256": "1e0715f5dc267afaf71c8259c263227c08fa7c5ff58b2d68ff15ed340b4bacd1",
+   "bytes": 1467
+  },
+  {
+   "path": "comune/sagoma/fronte-corpo.png",
+   "url": "comune/sagoma/fronte-corpo.png",
+   "sha256": "0012ceb2a09b15ff96aa13e89f52703ea77fa789257fe0b3270abe8f3078bac3",
+   "bytes": 97094
+  },
+  {
+   "path": "comune/sagoma/fronte-pettorali-linea.png",
+   "url": "comune/sagoma/fronte-pettorali-linea.png",
+   "sha256": "ebc351ae6e301009d2e2800d7fa58af6ec80a0c36e78adc1c1707541b99b6044",
+   "bytes": 2078
+  },
+  {
+   "path": "comune/sagoma/fronte-pettorali-sopra.png",
+   "url": "comune/sagoma/fronte-pettorali-sopra.png",
+   "sha256": "9e63f12f3c9bcb857e0aefeb5ea9d4cac3d2abe3787e69a473ee4f5ae3fdbc46",
+   "bytes": 1862
+  },
+  {
+   "path": "comune/sagoma/fronte-pettorali-sotto.png",
+   "url": "comune/sagoma/fronte-pettorali-sotto.png",
+   "sha256": "8bdfa0ad501482a4090e518df4aeeda8e5e8deb15336f4770b7f8f543d7f5f1f",
+   "bytes": 2149
+  },
+  {
+   "path": "comune/sagoma/fronte-quadricipiti-linea.png",
+   "url": "comune/sagoma/fronte-quadricipiti-linea.png",
+   "sha256": "ebfd41f553b27b2f213d5d1bd395c1dd4e55833dbee4daf148b6c47a51dcb8d3",
+   "bytes": 3959
+  },
+  {
+   "path": "comune/sagoma/fronte-quadricipiti-sopra.png",
+   "url": "comune/sagoma/fronte-quadricipiti-sopra.png",
+   "sha256": "80528376c3ba3ac748a2d21397d31eed73c5c6d58d395b8139174338bb28cc47",
+   "bytes": 3420
+  },
+  {
+   "path": "comune/sagoma/fronte-quadricipiti-sotto.png",
+   "url": "comune/sagoma/fronte-quadricipiti-sotto.png",
+   "sha256": "f700b4479319b9ace316900569a771e33e4028f720202915c537c288ad391538",
+   "bytes": 4140
+  },
+  {
+   "path": "comune/sagoma/fronte-spalle-linea.png",
+   "url": "comune/sagoma/fronte-spalle-linea.png",
+   "sha256": "c97a775677138a72f32178057cb881910e20fe484aea6b200878b7f48c8fc8bf",
+   "bytes": 1724
+  },
+  {
+   "path": "comune/sagoma/fronte-spalle-sopra.png",
+   "url": "comune/sagoma/fronte-spalle-sopra.png",
+   "sha256": "f406781d00d6ddc22d7f3ad0cd686cc458ab465e5d109af399fac4aa5710449e",
+   "bytes": 1566
+  },
+  {
+   "path": "comune/sagoma/fronte-spalle-sotto.png",
+   "url": "comune/sagoma/fronte-spalle-sotto.png",
+   "sha256": "8491bf89e3c9abac37d358dc02cb520270cb2657ba60f71ba490699f6ada639c",
+   "bytes": 1765
+  },
+  {
+   "path": "comune/sagoma/indice.json",
+   "url": "comune/sagoma/indice.json",
+   "sha256": "f7e984df871340c8a717c539b49c9e3b85fcb741b7b910be9936b85741d60d53",
+   "bytes": 1132
+  },
+  {
+   "path": "comune/sagoma/retro-centro-schiena-linea.png",
+   "url": "comune/sagoma/retro-centro-schiena-linea.png",
+   "sha256": "c22f01a1b003cd01e89a6274dd27f36526f673451c378ca08956135f5dfecd59",
+   "bytes": 1396
+  },
+  {
+   "path": "comune/sagoma/retro-centro-schiena-sopra.png",
+   "url": "comune/sagoma/retro-centro-schiena-sopra.png",
+   "sha256": "62254c1ca9bda73a9933c9230f4e8f8b8e188322d7fc4335f2d88ed87e0b36fe",
+   "bytes": 1276
+  },
+  {
+   "path": "comune/sagoma/retro-centro-schiena-sotto.png",
+   "url": "comune/sagoma/retro-centro-schiena-sotto.png",
+   "sha256": "0bc608a5ef7027d0960b7033a4ed71652d7ed83cbedba40e13faa0209b6c7642",
+   "bytes": 1427
+  },
+  {
+   "path": "comune/sagoma/retro-corpo.png",
+   "url": "comune/sagoma/retro-corpo.png",
+   "sha256": "ef35c9125731c858e852139e29cfc97a3152775d0f95c5f0ad95022a06f63529",
+   "bytes": 96404
+  },
+  {
+   "path": "comune/sagoma/retro-dorsali-linea.png",
+   "url": "comune/sagoma/retro-dorsali-linea.png",
+   "sha256": "221d670ab5b51194bd1f330bb7e033c1c7561a4ab51ae78d0889f99c26a8e52d",
+   "bytes": 3783
+  },
+  {
+   "path": "comune/sagoma/retro-dorsali-sopra.png",
+   "url": "comune/sagoma/retro-dorsali-sopra.png",
+   "sha256": "69ac46dc47067f2ff967449053eb2a017f5051a39d59d8a15cc02d5425b789dc",
+   "bytes": 3297
+  },
+  {
+   "path": "comune/sagoma/retro-dorsali-sotto.png",
+   "url": "comune/sagoma/retro-dorsali-sotto.png",
+   "sha256": "68ca2e7a72b606a8e80be23c3fe0765ab534f7ec7ca5b1849c17ddc77ae9b8e4",
+   "bytes": 3847
+  },
+  {
+   "path": "comune/sagoma/retro-femorali-linea.png",
+   "url": "comune/sagoma/retro-femorali-linea.png",
+   "sha256": "d2615086937223e8477f03a821a7dd0cdc525e94ec628845f9e77f3eaf8d36bc",
+   "bytes": 2950
+  },
+  {
+   "path": "comune/sagoma/retro-femorali-sopra.png",
+   "url": "comune/sagoma/retro-femorali-sopra.png",
+   "sha256": "90068e69900e3bdb1d5998984db8f78869fa0e75548ad98cbe366a69269f7c54",
+   "bytes": 2511
+  },
+  {
+   "path": "comune/sagoma/retro-femorali-sotto.png",
+   "url": "comune/sagoma/retro-femorali-sotto.png",
+   "sha256": "3ac1c0e4dc85a3334451410a5888777128e16c46baa01e0e970526e050fd799d",
+   "bytes": 3166
+  },
+  {
+   "path": "comune/sagoma/retro-glutei-linea.png",
+   "url": "comune/sagoma/retro-glutei-linea.png",
+   "sha256": "358f105891f1ad1d3e8adf7a50cdaef93f672a6324fd8385178afec96cbd3be2",
+   "bytes": 1513
+  },
+  {
+   "path": "comune/sagoma/retro-glutei-sopra.png",
+   "url": "comune/sagoma/retro-glutei-sopra.png",
+   "sha256": "683bfef30049be8ca14a8b1c402ccc94475871d0838ecbc5d366c7d4242b90db",
+   "bytes": 1378
+  },
+  {
+   "path": "comune/sagoma/retro-glutei-sotto.png",
+   "url": "comune/sagoma/retro-glutei-sotto.png",
+   "sha256": "6f9ab5a350c4f9e0be271c6fa719bad0b7cea63a743f4a81493ca18203e94078",
+   "bytes": 1594
+  },
+  {
+   "path": "comune/sagoma/retro-polpacci-linea.png",
+   "url": "comune/sagoma/retro-polpacci-linea.png",
+   "sha256": "d1495f8201f82f890f552bd4b3ae51677de332d717c00dce7c060c566114fd98",
+   "bytes": 2753
+  },
+  {
+   "path": "comune/sagoma/retro-polpacci-sopra.png",
+   "url": "comune/sagoma/retro-polpacci-sopra.png",
+   "sha256": "90dac2e7554cc9ac95c1ab554bfae9d3e01180361918470333677fe1900c708c",
+   "bytes": 2483
+  },
+  {
+   "path": "comune/sagoma/retro-polpacci-sotto.png",
+   "url": "comune/sagoma/retro-polpacci-sotto.png",
+   "sha256": "1a0cc767db5c3de99d6d9ce9641969ad67e290d0fe551b528b2b6c0b9ef3f2b2",
+   "bytes": 2965
+  },
+  {
+   "path": "comune/salva-come-programma.js",
+   "url": "comune/salva-come-programma.js",
+   "sha256": "966d0900a457062fe6a697ff0be6862c531459001386a75219a019eec15bb9f6",
+   "bytes": 8915
+  },
+  {
+   "path": "comune/scarico-tutte.js",
+   "url": "comune/scarico-tutte.js",
+   "sha256": "29266efe056d8d7689a297c3366e21af9985f614c6d9827378109ff8339462ad",
+   "bytes": 4933
+  },
+  {
+   "path": "comune/schede-v2.js",
+   "url": "comune/schede-v2.js",
+   "sha256": "cf610ef51d61a82c6bddd1df8cd71cfe13b8386e9fd76073a4131ae833433f24",
+   "bytes": 21820
+  },
+  {
+   "path": "comune/scheletri.js",
+   "url": "comune/scheletri.js",
+   "sha256": "9cef95dff7a76ebe2096b3d7cbf9694f9a28bc4ceeee21d6aaae4528842ffd91",
+   "bytes": 18786
+  },
+  {
+   "path": "comune/scritture-b.js",
+   "url": "comune/scritture-b.js",
+   "sha256": "feea52ecfc3ac2132722d8101b523e5eafe2517014ee75b6bb91a16203215eea",
+   "bytes": 17117
+  },
+  {
+   "path": "comune/selettore-esercizi-b.js",
+   "url": "comune/selettore-esercizi-b.js",
+   "sha256": "65212c74aa50a74837b8c1c87c0142474408325a427a3f7da48efc0b48ed1efc",
+   "bytes": 10031
+  },
+  {
+   "path": "comune/serie-intere-b.js",
+   "url": "comune/serie-intere-b.js",
+   "sha256": "5d3110a3af250a81a5ca0718e846eba843b4199f4a44997174114992379b2eb8",
+   "bytes": 14763
+  },
+  {
+   "path": "comune/settimana-blocco.js",
+   "url": "comune/settimana-blocco.js",
+   "sha256": "ebe0eba7cf1ad87888e6735c4f6185adc2a2c64e400dbf1b547288ea897aded4",
+   "bytes": 5118
+  },
+  {
+   "path": "comune/settimane-test.js",
+   "url": "comune/settimane-test.js",
+   "sha256": "a88ac8cac16bb7c3c1772f8c0979de863c96c401cbb801f82a4ea52c5d32b6b1",
+   "bytes": 2233
+  },
+  {
+   "path": "comune/struttura.js",
+   "url": "comune/struttura.js",
+   "sha256": "064c6be23e2711b27ae6f8e23173ac648eafad6cb457814c76c150573a18c915",
+   "bytes": 11584
+  },
+  {
+   "path": "comune/tecniche-b.js",
+   "url": "comune/tecniche-b.js",
+   "sha256": "201f4beda8c5a225c4e40cdde16a97f1d237ae85e348b570d636036f3f844418",
+   "bytes": 9919
+  },
+  {
+   "path": "comune/tema-b.css",
+   "url": "comune/tema-b.css",
+   "sha256": "1836901de6f49d418f4ccac4e35106e94a14c0121fb5c235dac9c3615fb3f80f",
+   "bytes": 22925
+  },
+  {
+   "path": "comune/tema.js",
+   "url": "comune/tema.js",
+   "sha256": "b057d5dfe7f8f270008af235f9ca00a3266a182d96570a1cc24f43dca2601c96",
+   "bytes": 2446
+  },
+  {
+   "path": "comune/tempo-scheda.js",
+   "url": "comune/tempo-scheda.js",
+   "sha256": "26d59c56b635886a925d710aeab4399ae63283667935b267927b15ade9b5e0dd",
+   "bytes": 2934
+  },
+  {
+   "path": "comune/testata-diva.css",
+   "url": "comune/testata-diva.css",
+   "sha256": "dadf35e2af11f2e7f827bcc57f726f53bc930afa80735a81719d4109e9598958",
+   "bytes": 2461
+  },
+  {
+   "path": "comune/testo-nota.js",
+   "url": "comune/testo-nota.js",
+   "sha256": "7fbd6021f504b9ae4e9230c07d478afdbf2c3762fd737b6d1095cf9dc4988c2f",
+   "bytes": 641
+  },
+  {
+   "path": "comune/tolleranze-b.js",
+   "url": "comune/tolleranze-b.js",
+   "sha256": "4386a5e78de67b3825c110a46a66b707234d041133be8d973ff03acd9389fefd",
+   "bytes": 838
+  },
+  {
+   "path": "comune/tut-rec.js",
+   "url": "comune/tut-rec.js",
+   "sha256": "cb183ea860843b1602dd513bad8e88c93f0f0e0dd18ae4f995ac85b379c4671d",
+   "bytes": 13473
+  },
+  {
+   "path": "comune/validazioni.js",
+   "url": "comune/validazioni.js",
+   "sha256": "42fe1926389e742e16158a2e4711dc6658b46798ad011083017aac5d56448ed4",
+   "bytes": 2746
+  },
+  {
+   "path": "comune/valori-checkin.js",
+   "url": "comune/valori-checkin.js",
+   "sha256": "8483dac83c680b8a3ae451892862403265ed18e6b1340877143a87ceccdf5de4",
+   "bytes": 5033
+  },
+  {
+   "path": "comune/vista-anamnesi.js",
+   "url": "comune/vista-anamnesi.js",
+   "sha256": "3afc86bd3314eb82d4b90857b6ba5bcb65c16398a7f2a79a2ed1271b49d30487",
+   "bytes": 16601
+  },
+  {
+   "path": "comune/vista-archivio.js",
+   "url": "comune/vista-archivio.js",
+   "sha256": "6edb2ba56ba1c193eda7b3e4300b661187c258791b0e265dd798f24bd4c26a61",
+   "bytes": 13174
+  },
+  {
+   "path": "comune/vista-curva-forza.js",
+   "url": "comune/vista-curva-forza.js",
+   "sha256": "5001ecb4f84a859d6abfc9602a143af3febc685fca18fa3eaf4913f32291db51",
+   "bytes": 71107
+  },
+  {
+   "path": "comune/vista-dashboard.js",
+   "url": "comune/vista-dashboard.js",
+   "sha256": "eb7c0909c90e74fbcc712e41c9cc19c982e6e11b4319281ad1df0455c811183d",
+   "bytes": 24132
+  },
+  {
+   "path": "comune/vista-database-esercizi.js",
+   "url": "comune/vista-database-esercizi.js",
+   "sha256": "f00e56f51fb07fc0a2fcf08a8e08fd9441e2306b1b8d966baeb4225f0d38e323",
+   "bytes": 27151
+  },
+  {
+   "path": "comune/vista-misure.js",
+   "url": "comune/vista-misure.js",
+   "sha256": "c55681aa73414ff75ff689b9f5a2ef27c9cf6758f3d5c258bb01eaff7cf0306a",
+   "bytes": 19641
+  },
+  {
+   "path": "comune/vista-monitor-peso.js",
+   "url": "comune/vista-monitor-peso.js",
+   "sha256": "ed99632715478f8541381b50db94c6dd1d9038120615c60b3b5fd55a1147c890",
+   "bytes": 23117
+  },
+  {
+   "path": "comune/vista-overview.js",
+   "url": "comune/vista-overview.js",
+   "sha256": "5146c106d5ce653a36d3b285f77674812c69e6ec5e39f2a929288179ea5b1c81",
+   "bytes": 10854
+  },
+  {
+   "path": "comune/vista-pianificazione.js",
+   "url": "comune/vista-pianificazione.js",
+   "sha256": "d99960cfc2cd95658d3c6b2198ad706fb30f48d7cc1fdd2f493212bce6be36b2",
+   "bytes": 15439
+  },
+  {
+   "path": "comune/vista-programma-consultabile.js",
+   "url": "comune/vista-programma-consultabile.js",
+   "sha256": "81597224ac5e52e478db550105015a37f961aba0ba4d0180764286b1e85f962c",
+   "bytes": 59934
+  },
+  {
+   "path": "comune/vista-programma.js",
+   "url": "comune/vista-programma.js",
+   "sha256": "ebfbc5748fe2a6297088f5fd18aa71be4140ccc87f8dd8b6688cb0d940846a09",
+   "bytes": 238933
+  },
+  {
+   "path": "comune/vista-progressioni-pagina.js",
+   "url": "comune/vista-progressioni-pagina.js",
+   "sha256": "54786b6ba1da95d9bc88aaeeb29a4c8308679ff1e1189120caa6b76a5351b559",
+   "bytes": 11483
+  },
+  {
+   "path": "comune/vista-reds.js",
+   "url": "comune/vista-reds.js",
+   "sha256": "dbe755c8fea28928b4a3a0aceac43807ceb146ad430da69eda219ff68ca306a3",
+   "bytes": 22879
+  },
+  {
+   "path": "comune/vista-scheletri-pagina.js",
+   "url": "comune/vista-scheletri-pagina.js",
+   "sha256": "61e0f9c4e3ab9bdaebda2e3ad1fa70df97ec96a3331fac2ef8b7e5a547c7c621",
+   "bytes": 23652
+  },
+  {
+   "path": "comune/vista-scheletri.js",
+   "url": "comune/vista-scheletri.js",
+   "sha256": "c0fb3ddac6f953f9c02fae92edd6f50c0492b7fe1a8ed9412c19564e01c48560",
+   "bytes": 8658
+  },
+  {
+   "path": "comune/vista-specializzazione.js",
+   "url": "comune/vista-specializzazione.js",
+   "sha256": "c01b90b8210bb5450f8272bbed3230834aac4a4eb845cdbf7158024f425776b7",
+   "bytes": 26029
+  },
+  {
+   "path": "comune/vista-volume.js",
+   "url": "comune/vista-volume.js",
+   "sha256": "794ed2ff9ee01b9265aef9cc979e790b0768ccc9f4c5666a325d62353b349d14",
+   "bytes": 49981
+  },
+  {
+   "path": "comune/voci-vista.js",
+   "url": "comune/voci-vista.js",
+   "sha256": "0182eef8f06120350b6779675bc6ef07773cb4f7b83687a467f09b05eae05cba",
+   "bytes": 5859
+  },
+  {
+   "path": "comune/volume-b.js",
+   "url": "comune/volume-b.js",
+   "sha256": "5e2fb72c36ef1f9d22b7d9a5c82c7fb15a228da3d353005806e61224a39ed31d",
+   "bytes": 18702
+  },
+  {
+   "path": "comune/volume-carichi.js",
+   "url": "comune/volume-carichi.js",
+   "sha256": "10f098d9bb66eae684f9dd05ba49978098053028d21378ebb82d5885453cd070",
+   "bytes": 16458
+  },
+  {
+   "path": "index.html",
+   "url": "ota-intro.html",
+   "sha256": "753e63e3c22f7aefcb95033de8d7557cb68349c0eaaf44fd6b23f0add05eab2d",
+   "bytes": 2707
+  },
+  {
+   "path": "mobile/accesso-google.js",
+   "url": "mobile/accesso-google.js",
+   "sha256": "446aaeb08c4b39a69a3054b885a725c8d10c05f074bef03d45870df83bb6b1b3",
+   "bytes": 6167
+  },
+  {
+   "path": "mobile/aggiornamento.js",
+   "url": "mobile/aggiornamento.js",
+   "sha256": "d2956182994ee8b0641538d6cb7c10d373c22f594da0dcbd864b02f10dab6052",
+   "bytes": 16900
+  },
+  {
+   "path": "mobile/app.js",
+   "url": "mobile/app.js",
+   "sha256": "0a81fc68d9ca0cbba2749097d39da31bbe8198e2d4ff0fc562ee1b24c7ef6ac6",
+   "bytes": 14465
+  },
+  {
+   "path": "mobile/checkin-dettagli.js",
+   "url": "mobile/checkin-dettagli.js",
+   "sha256": "f16d8296d61249943039f0c8a9b40bd24f6ab7b496341e498399a4be3f5c5ac9",
+   "bytes": 12050
+  },
+  {
+   "path": "mobile/ciclo.js",
+   "url": "mobile/ciclo.js",
+   "sha256": "8e3af350f14af76aa323a04bba04dc78da5f8106a84035a9731589998c727c40",
+   "bytes": 9751
+  },
+  {
+   "path": "mobile/health-connect.js",
+   "url": "mobile/health-connect.js",
+   "sha256": "ae2f0ccc0f46033dadf28ec79f2d2469a4ba819c9a041998212e5d21501d392f",
+   "bytes": 14929
+  },
+  {
+   "path": "mobile/index.html",
+   "url": "mobile/index.html",
+   "sha256": "527126c949a0a973a1a4a9eb4f3f077fe878f300b76c1b79d9496c33da6a37ea",
+   "bytes": 55007
+  },
+  {
+   "path": "mobile/lettura.html",
+   "url": "mobile/lettura.html",
+   "sha256": "1431a1aa138f938c95b5d521a2d4118cf431a22db5ebb297a707d64995b86129",
+   "bytes": 8385
+  },
+  {
+   "path": "mobile/live-scheda.js",
+   "url": "mobile/live-scheda.js",
+   "sha256": "03af6defecf328dd9757123cc9ea9fa3937c2d03e39c05dc66551cdd744714fb",
+   "bytes": 24563
+  },
+  {
+   "path": "mobile/manifest.webmanifest",
+   "url": "mobile/manifest.webmanifest",
+   "sha256": "cf04c7a3040e673035d6b02c7e3ba28fe7e4ce019fb6021a78f516f751a83116",
+   "bytes": 197
+  },
+  {
+   "path": "mobile/messaggio-atleta.js",
+   "url": "mobile/messaggio-atleta.js",
+   "sha256": "07015a3ad423fe5daade786a7f9d50b6a15f137f93718a89507d19d28bc14f35",
+   "bytes": 8425
+  },
+  {
+   "path": "mobile/notifiche.js",
+   "url": "mobile/notifiche.js",
+   "sha256": "5b291b4997ea75abada8de42aacd3a8ba8d346dc6d506a1fc33eec7a212a9376",
+   "bytes": 13742
+  },
+  {
+   "path": "mobile/peso.js",
+   "url": "mobile/peso.js",
+   "sha256": "e721321fc15249205e3af067d274fc80ca8ba04cd2ee78a2dab2a8d3917206cf",
+   "bytes": 10480
+  },
+  {
+   "path": "mobile/prescrizione.js",
+   "url": "mobile/prescrizione.js",
+   "sha256": "cfcdc7b33b220f28d8d19633e2583ef9d78b38dd11e969891b55a7dbfe52d03a",
+   "bytes": 17205
+  },
+  {
+   "path": "mobile/sedute.js",
+   "url": "mobile/sedute.js",
+   "sha256": "6d526f84ceae7567246d42e3fedfa8cdf662bbede7d5c613b4bb9fc4c3c8b444",
+   "bytes": 29768
+  },
+  {
+   "path": "mobile/sessione.js",
+   "url": "mobile/sessione.js",
+   "sha256": "97cfad26f1968caea1f56766a074c2f75605d4b269213affee385b4669a6a19c",
+   "bytes": 25921
+  },
+  {
+   "path": "mobile/storico-misure.js",
+   "url": "mobile/storico-misure.js",
+   "sha256": "d6fc6e66b298d98524e1e9b4a5a2e158c5de58afcd2e094b8bfa736e832878e9",
+   "bytes": 31998
+  },
+  {
+   "path": "mobile/sync.js",
+   "url": "mobile/sync.js",
+   "sha256": "7e17fdba877423f49470d94fd2bf6c99d06dc3f0ecdc2205f6f109c54dfea6f3",
+   "bytes": 21923
+  },
+  {
+   "path": "mobile/telefono.js",
+   "url": "mobile/telefono.js",
+   "sha256": "4c333f5f6c85d09e4282e3c349a6e16cf00b68be21ecf242896a4785d4de944d",
+   "bytes": 161159
+  },
+  {
+   "path": "mobile/workout-vivo.js",
+   "url": "mobile/workout-vivo.js",
+   "sha256": "4f65a8788000e9205a4675030f939e3a31fd53f0b54d9627f8777605b178db25",
+   "bytes": 33180
+  }
+ ],
+ "nota": "Bundle web Barbell Diva: scaricato e verificato (SHA-256) dall'app Android da alicecheon.github.io, applicato alla riapertura, rollback automatico se l'avvio non si conferma. Rigenerare con scripts/genera-manifest-ota.mjs a ogni bump."
+}
