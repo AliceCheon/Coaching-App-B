@@ -45,4 +45,4 @@ test("271.3 telefono sostituisce mockup ottobre e mostra tutte", () => {
   assert.doesNotMatch(testo,/Solo le ultime 5/);
   assert.equal(dom.window.document.querySelectorAll(".lg").length,119);
 });
-test("271.4 build v214 apkUrl vuoto",()=>{const v=JSON.parse(readFileSync(new URL("../versione-android.json",import.meta.url),"utf8"));assert.equal(v.build,"b2.26-audit-tasti-20261219");assert.equal(v.versionCode, 223);assert.equal(v.apkUrl,"https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.23/barbell-diva-2.23-v223.apk");});
+test("271.4 build v214 apkUrl vuoto",()=>{const v=JSON.parse(readFileSync(new URL("../versione-android.json",import.meta.url),"utf8"));assert.equal(v.build,"b2.27-audit-decisioni-20261219");assert.equal(v.versionCode, 223);assert.equal(v.apkUrl,"https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.23/barbell-diva-2.23-v223.apk");});

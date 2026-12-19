@@ -102,7 +102,7 @@ export function statoImportAutomatico(opz) {
   const o = opz || {};
   const win = o.finestra || (typeof window !== "undefined" ? window : null);
   const s = leggiStatoAuto(archivioDi(o, win));
-  if (!s.ultimoTesto) return "Import automatico attivo nell'app Android: all'apertura, in Altro e a fine workout. Se i permessi Health Connect mancano, premi una volta «Importa da Health Connect».";
+  if (!s.ultimoTesto) return "Import automatico attivo nell'app Android: all'apertura, in Altro e a fine workout. Se i permessi Health Connect mancano, apri «Se qualcosa non va» qui sotto e premi una volta «Importa da Health Connect».";
   return "Ultimo import automatico" + (s.ultimaOra ? " · " + s.ultimaOra : "") + ": " + s.ultimoTesto;
 }
 
@@ -273,7 +273,7 @@ async function eseguiImport(o, automatico, motivo) {
   } catch (e) {
     const grezzo = (e && (e.message || e.code)) || "permesso negato o dati non disponibili";
     const testo = automatico && /permess/i.test(String(grezzo))
-      ? "Permessi Health Connect non ancora concessi: premi una volta «Importa da Health Connect» qui in Altro, poi l'import sarà automatico."
+      ? "Permessi Health Connect non ancora concessi: apri «Se qualcosa non va» qui sotto e apri «Se qualcosa non va» in Altro › Salute e Garmin e premi una volta «Importa da Health Connect», poi l'import sarà automatico."
       : "Health Connect non importato: " + grezzo;
     stato(doc, testo);
     if (automatico) scriviStatoAuto(archivio, { ultimoTesto: testo, ultimaOra: oraTesto(adesso), ultimoEsito: "errore" });

@@ -13,7 +13,7 @@
  * lo stato è «non registrato» e chi pitta lascia i trattini dove sono.
  */
 
-import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.26-audit-tasti-20261219";
+import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.27-audit-decisioni-20261219";
 
 export const CHIAVE_CODICE = "bd-b.v1.codiceTelefono";
 export const COLLEZIONE = "checkins";
@@ -197,6 +197,7 @@ export function leggiDettagli(dato) {
     garminAllenamento: oggetto(d.garminAllenamento),
     alimentazione: oggetto(d.alimentazione),
     faseAlimentazione: validaFaseAlimentazione(d.faseAlimentazione),
+    resetBulkCut: validaResetBulkCut(d.resetBulkCut),
     integratoriElenco: oggetto(d.integratoriElenco),
     integratoriSpunte: oggetto(d.integratoriSpunte),
     profilo: oggetto(d.profilo),
@@ -242,6 +243,8 @@ export function schermateDaDocumenti(elenco) {
     alimentazione,
     faseAlimentazione: ultimo((g) => g.det.faseAlimentazione
       ? Object.assign({}, g.det.faseAlimentazione, { data: g.det.faseAlimentazione.data || g.giorno }) : null),
+    resetBulkCut: ultimo((g) => g.det.resetBulkCut
+      ? Object.assign({}, g.det.resetBulkCut, { data: g.det.resetBulkCut.data || g.giorno }) : null),
     macro: alimentazione && alimentazione.target && typeof alimentazione.target === "object" ? alimentazione.target : null,
     integratori: integratoriElenco ? integratoriElenco.voci : null,
     integratoriElenco,
@@ -459,4 +462,32 @@ export function validaCodiceTelefono(valore) {
   if (c.length > 8 && c.length < 20) return { ok: false, codice: c, motivo: "il codice è incompleto: copialo intero dal telefono, senza tagliarlo" };
   if (c.length > 64) return { ok: false, codice: c, motivo: "il codice è troppo lungo: incolla il codice lungo mostrato dal telefono, intero e senza altro testo" };
   return { ok: true, codice: c, tipo: c.length === 8 ? "vecchio" : "lungo", motivo: null };
+}
+
+/* v2.27 — Reset / Bulk / Cut del PC: formula, attività e fase del
+ * CALCOLATORE si salvano nel documento del giorno e si rileggono.
+ * Non impongono target né fase al telefono: la fase dichiarata e le
+ * kcal/macro scritte da Alice da Journal restano sue (decisione 19/12). */
+export const FORMULE_RESET = Object.freeze(["harris", "mifflin", "katch"]);
+export const ATTIVITA_RESET = Object.freeze([1.2, 1.375, 1.55, 1.725, 1.9]);
+export const FASI_RESET = Object.freeze(["cut", "mant", "bulk"]);
+export function validaResetBulkCut(grezzo) {
+  const d = grezzo && typeof grezzo === "object" && !Array.isArray(grezzo) ? grezzo : null;
+  if (!d) return null;
+  const formula = FORMULE_RESET.indexOf(d.formula) >= 0 ? d.formula : null;
+  const attivita = ATTIVITA_RESET.indexOf(Number(d.attivita)) >= 0 ? Number(d.attivita) : null;
+  const fase = FASI_RESET.indexOf(d.faseCalcolatore || d.fase) >= 0 ? (d.faseCalcolatore || d.fase) : null;
+  if (!formula && attivita == null && !fase) return null;
+  const numero = (v) => Number.isFinite(Number(v)) && Number(v) > 0 ? Math.round(Number(v)) : null;
+  return {
+    formula,
+    attivita,
+    faseCalcolatore: fase,
+    bmr: numero(d.bmr),
+    tdee: numero(d.tdee),
+    targetKcal: numero(d.targetKcal),
+    data: /^\d{4}-\d{2}-\d{2}$/.test(String(d.data || "")) ? String(d.data) : null,
+    aggiornato: d.aggiornato ? String(d.aggiornato) : null,
+    fonte: d.fonte ? String(d.fonte) : "PC"
+  };
 }

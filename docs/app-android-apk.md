@@ -530,7 +530,7 @@ luminosi rosa/viola gradiente (solo sezione workout, cover Proposta A
 intatta), Diva Bot attiva con frasi contestuali e drag touch/mouse
 (posizione ricordata `bd-b.v1.divaPos`, mai sopra la nav), popup PR con
 fuochi CSS contro lo storico pubblicato dal PC (una volta per
-esercizio/seduta, flag in bozza). Build `b2.26-audit-tasti-20261219`,
+esercizio/seduta, flag in bozza). Build `b2.27-audit-decisioni-20261219`,
 versionCode 220, versionName 2.20, `apkUrl` vuoto finché Release firmata
 verificata. Screenshot anteprima in `v220-screenshot/` (2 varianti colori:
 A applicata, B pastello solo mockup). Non rimuovere readonly/inputmode
@@ -547,6 +547,12 @@ peso Garmin. Il PC legge le schermate dai documenti telefono, le mostra
 (tile Dashboard, Salute e recupero, Integratori, Dati cliente › Anamnesi)
 e le ripubblica dentro `numeri` (prima passi/peso/macro sparivano alla
 ripubblicazione). Backup telefono = file locale vero (export/import copie
-locali, cloud intatto). Build `b2.26-audit-tasti-20261219`,
+locali, cloud intatto). Build `b2.27-audit-decisioni-20261219`,
 versionCode 221, versionName 2.21, `apkUrl` vuoto finché Release firmata
 verificata. Screenshot anteprima in `v221-screenshot/`.
+
+## v2.27 decisioni audit — nota per Sparki (19/12/2026)
+
+Proposta OTA sopra APK v2.23, build `b2.27-audit-decisioni-20261219`, **non unire senza ok esplicito di Alice dopo anteprima**. Dashboard dati veri; Integratori PC collegata; Misure PC nel cloud telefono; Reset/Bulk/Cut salva scelte senza imporre fase/target; tile Alimentazione e integratori / Tema ed espressioni; emergenza in «Se qualcosa non va»; Backup export cloud completo (import resta locale, dichiarato); Cerca esercizio collegata; chip F=Forza/R=Range reps veri; Stress vero da check-in/volume/tecniche; Prehab nascosta finché vuota; Suggerimenti Diva Bot giudizio 1–10 dai dati reali (volume, intensità, fase, nutrizione, peso/obiettivo, ordine, quantità dati) con fonti dichiarate; toggle ON/OFF suggerimenti in costruzione scheletri salvato sul PC.
+
+Blocco nascosto gigante `#programma-strumenti` e modale `#pg-lib` rimossi da `desktop/index.html` su decisione Alice; preservato `#pr-mspiega` per Spiegazioni viva. Grafica/layout PC non ridisegnati. Cover Z Flip7 piena senza banda nera, Diva Bot protagonista, popup solo Avvia workout, back chiude popup/workout, niente disinstallazioni/codici/download routine.

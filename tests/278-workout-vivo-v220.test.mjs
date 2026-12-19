@@ -137,10 +137,10 @@ test("278.8 colori ESATTI Barbell Diva A chiaro/scuro + OTA v2.24 + cover intatt
   assert.match(html, /html\.schermo-cover #telefono\{width:100vw!important;height:100dvh!important/, "regola d'oro cover");
   assert.match(html, /\.spunta-serie\{width:38px;height:38px/);
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build, "b2.26-audit-tasti-20261219"); assert.equal(v.versionCode, 223); assert.equal(v.apkUrl, "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.23/barbell-diva-2.23-v223.apk");
+  assert.equal(v.build, "b2.27-audit-decisioni-20261219"); assert.equal(v.versionCode, 223); assert.equal(v.apkUrl, "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.23/barbell-diva-2.23-v223.apk");
   assert.match(leggi("android/app/build.gradle"), /versionCode 223/);
   assert.match(leggi("android/app/build.gradle"), /versionName "2\.23"/);
-  assert.match(leggi("app-config-b.js"), /build: "b2.26-audit-tasti-20261219"/);
-  assert.match(leggi("mobile/sync.js"), /workout-vivo\.js\?v=b2.26-audit-tasti-20261219/);
+  assert.match(leggi("app-config-b.js"), /build: "b2.27-audit-decisioni-20261219"/);
+  assert.match(leggi("mobile/sync.js"), /workout-vivo\.js\?v=b2.27-audit-decisioni-20261219/);
   assert.match(leggi("mobile/telefono.js"), /BD_WORKOUT_VIVO\.suVista/);
 });
