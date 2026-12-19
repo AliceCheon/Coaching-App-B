@@ -703,6 +703,26 @@ export function pittaSchermateTelefono(doc, elenco) {
     sch.profilo.altezza_cm != null ? sch.profilo.altezza_cm + " cm" : null, sch.profilo.obiettivo, sch.profilo.livello].filter(Boolean).join(" · ")]);
   if (sch.anamnesiTelefono && sch.anamnesiTelefono.risposte) righe.push(["📋 Anamnesi", Object.keys(sch.anamnesiTelefono.risposte).length +
     " risposte dal telefono · " + giornoBreve(sch.anamnesiTelefono.data) + " (dettaglio in Dati cliente › Anamnesi)"]);
+  /* v2.25 — Reset / Bulk / Cut: la fase scelta sul telefono e le kcal/macro
+   * copiate a mano da Journal, in sola lettura. Solo testo nella nota che
+   * già c'è: nessuna grafica PC toccata. */
+  const notaFase = doc.querySelector("[data-fase-alim-pc]");
+  if (notaFase && (sch.faseAlimentazione || al)) {
+    const pezzi = [];
+    if (sch.faseAlimentazione) pezzi.push("Fase scelta dal telefono: " + sch.faseAlimentazione.nome +
+      " (" + sch.faseAlimentazione.breve + ")" +
+      (sch.faseAlimentazione.data ? " · dal " + giornoBreve(sch.faseAlimentazione.data) : ""));
+    else pezzi.push("Nessuna fase ancora scelta dal telefono (Alimentazione › Fase)");
+    if (al && al.mangiate != null) pezzi.push("ultime kcal a mano da Journal: " + Math.round(al.mangiate) + " kcal" +
+      (al.proteine != null ? " · proteine " + numIt(al.proteine) + " g" : "") +
+      (al.carbo != null ? " · carbo " + numIt(al.carbo) + " g" : "") +
+      (al.grassi != null ? " · grassi " + numIt(al.grassi) + " g" : "") +
+      " · " + giornoBreve(al.data));
+    notaFase.textContent = pezzi.join(" — ") + ".";
+    pittati += 1;
+  }
+  if (sch.faseAlimentazione) righe.push(["🔄 Fase", sch.faseAlimentazione.nome + " (" + sch.faseAlimentazione.breve + ")" +
+    (sch.faseAlimentazione.data ? " · dal " + giornoBreve(sch.faseAlimentazione.data) : "")]);
   const ancora = doc.querySelector("[data-sr-telefono]");
   if (ancora && righe.length) {
     let box = doc.querySelector("[data-telefono-schermate]");

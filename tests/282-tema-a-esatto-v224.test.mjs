@@ -29,11 +29,11 @@ test("282.2 niente viola saturo v2.23 nel workout/pannello/tastiera", () => {
 
 test("282.3 OTA web sopra APK v2.23: build nuova, nativo 223 invariato", () => {
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build, "b2.24-tema-a-20261219");
+  assert.equal(v.build, "b2.25-alimentazione-fase-20261219");
   assert.equal(v.versionCode, 223); assert.equal(v.versionCodeNativoRichiesto, 223);
   assert.match(v.apkUrl, /releases\/download\/v2\.23\/barbell-diva-2\.23-v223\.apk$/);
-  assert.match(leggi("app-config-b.js"), /build: "b2\.24-tema-a-20261219"/);
+  assert.match(leggi("app-config-b.js"), /build: "b2\.25-alimentazione-fase-20261219"/);
   const m = JSON.parse(leggi("ota-manifest.json"));
-  assert.equal(m.build, "b2.24-tema-a-20261219"); assert.equal(m.versionCodeNativoMinimo, 223);
+  assert.equal(m.build, "b2.25-alimentazione-fase-20261219"); assert.equal(m.versionCodeNativoMinimo, 223);
   assert.match(leggi("mobile/index.html"), /html\.schermo-cover #telefono\{width:100vw!important;height:100dvh!important/, "regola d'oro cover");
 });

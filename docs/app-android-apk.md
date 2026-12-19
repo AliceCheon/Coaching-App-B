@@ -530,7 +530,7 @@ luminosi rosa/viola gradiente (solo sezione workout, cover Proposta A
 intatta), Diva Bot attiva con frasi contestuali e drag touch/mouse
 (posizione ricordata `bd-b.v1.divaPos`, mai sopra la nav), popup PR con
 fuochi CSS contro lo storico pubblicato dal PC (una volta per
-esercizio/seduta, flag in bozza). Build `b2.24-tema-a-20261219`,
+esercizio/seduta, flag in bozza). Build `b2.25-alimentazione-fase-20261219`,
 versionCode 220, versionName 2.20, `apkUrl` vuoto finché Release firmata
 verificata. Screenshot anteprima in `v220-screenshot/` (2 varianti colori:
 A applicata, B pastello solo mockup). Non rimuovere readonly/inputmode
@@ -547,6 +547,6 @@ peso Garmin. Il PC legge le schermate dai documenti telefono, le mostra
 (tile Dashboard, Salute e recupero, Integratori, Dati cliente › Anamnesi)
 e le ripubblica dentro `numeri` (prima passi/peso/macro sparivano alla
 ripubblicazione). Backup telefono = file locale vero (export/import copie
-locali, cloud intatto). Build `b2.24-tema-a-20261219`,
+locali, cloud intatto). Build `b2.25-alimentazione-fase-20261219`,
 versionCode 221, versionName 2.21, `apkUrl` vuoto finché Release firmata
 verificata. Screenshot anteprima in `v221-screenshot/`.

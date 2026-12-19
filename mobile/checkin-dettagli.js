@@ -16,6 +16,8 @@
  * che non si legge non diventa 0 e non si inventa nessun valore.
  */
 
+import { faseDaChiave } from "../comune/fase-alimentazione.js?v=b2.25-alimentazione-fase-20261219";
+
 const NON = "—";
 
 const due = (n) => (n < 10 ? "0" : "") + n;
@@ -244,7 +246,7 @@ export function leggiAlimentazione(doc, adesso) {
     ["proteine", "#alimProteine", 0, 1000, "le proteine (g)"],
     ["grassi", "#alimGrassi", 0, 1000, "i grassi (g)"]
   ];
-  const alimentazione = { data: giorno, fonte: "telefono, inserito a mano" };
+  const alimentazione = { data: giorno, fonte: "telefono, inserito a mano da Journal" };
   for (const [chiave, sel, min, max, nome] of campi) {
     const n = numeroDecimale(valore(doc, sel), min, max);
     if (Number.isNaN(n)) return { errore: "Non leggo " + nome + ": scrivi un numero (es. 1950)." };
@@ -275,6 +277,20 @@ export function leggiAlimentazione(doc, adesso) {
     return { errore: "Niente da salvare: scrivi kcal o macro di oggi, un pasto, o il target." };
   }
   return { giorno, dettagli: { alimentazione } };
+}
+
+/* v2.25 — la fase di Alimentazione: le tre della tab PC «Reset / Bulk /
+ * Cut» (Definizione, Mantenimento, Crescita). Campo separato
+ * `dettagli.faseAlimentazione`: salvarla non tocca kcal/macro/pasti/target
+ * dello stesso giorno, e salvarli non tocca la fase. Nessuna scelta =
+ * niente da salvare, mai una fase indovinata. */
+export function leggiFaseAlimentazione(doc, adesso) {
+  if (!doc || !doc.querySelector) return { errore: "Alimentazione non in pagina." };
+  const acceso = doc.querySelector("[data-fase-alim] .on");
+  const fase = faseDaChiave(acceso && acceso.getAttribute ? acceso.getAttribute("data-fase") : "");
+  if (!fase) return { errore: "Scegli una fase: Definizione, Mantenimento o Crescita, poi salva." };
+  const giorno = giornoLocale(adesso instanceof Date ? adesso : (adesso && adesso()) || new Date());
+  return { giorno, dettagli: { faseAlimentazione: { k: fase.k, nome: fase.nome, data: giorno, fonte: "telefono, scelta a mano" } } };
 }
 
 /* Integratori: l'elenco configurato (righe della lista) e le spunte di
@@ -370,6 +386,7 @@ export function leggiComando(tipo, doc, adesso) {
   if (tipo === "salute") return leggiSalute(doc, adesso);
   if (tipo === "passi") return leggiPassi(doc, adesso);
   if (tipo === "alimentazione") return leggiAlimentazione(doc, adesso);
+  if (tipo === "fase-alimentazione") return leggiFaseAlimentazione(doc, adesso);
   if (tipo === "integratori-elenco") return leggiIntegratoriElenco(doc, adesso);
   if (tipo === "integratori-spunte") return leggiIntegratoriSpunte(doc, adesso);
   if (tipo === "profilo") return leggiProfilo(doc, adesso);
@@ -422,5 +439,5 @@ export function salva(tipo, opz) {
 }
 
 if (typeof globalThis !== "undefined") {
-  globalThis.BD_CHECKIN_DETTAGLI = { salva, leggiComando, leggiSonno, leggiQuestionario, leggiLimitazioni, leggiNutrizione, leggiSalute, leggiPassi, leggiAlimentazione, leggiIntegratoriElenco, leggiIntegratoriSpunte, leggiProfilo, leggiAnamnesi };
+  globalThis.BD_CHECKIN_DETTAGLI = { salva, leggiComando, leggiSonno, leggiQuestionario, leggiLimitazioni, leggiNutrizione, leggiSalute, leggiPassi, leggiAlimentazione, leggiFaseAlimentazione, leggiIntegratoriElenco, leggiIntegratoriSpunte, leggiProfilo, leggiAnamnesi };
 }
