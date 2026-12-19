@@ -1,7 +1,7 @@
 {
-  "build": "b2.25-alimentazione-fase-20261219",
+  "build": "b2.26-audit-tasti-20261219",
   "versionCode": 223,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.23/barbell-diva-2.23-v223.apk",
-  "nota": "Aggiornamento web OTA v2.25: fase Alimentazione (Definizione/Mantenimento/Crescita dal PC Reset/Bulk/Cut) e kcal/macro a mano da Journal, sopra tema A v2.24 e APK v2.23, niente download, niente disinstallare. apkUrl resta ultimo APK nativo v2.23.",
+  "nota": "Aggiornamento web OTA v2.26: 4 fix audit tasti (cestino Limitazioni vero, avvisi pubblicazione automatica, testi PC notifiche/passi veri, un solo Verifica connessione), sopra Alimentazione v2.25 e APK v2.23, niente download, niente disinstallare. apkUrl resta ultimo APK nativo v2.23.",
   "versionCodeNativoRichiesto": 223
 }
