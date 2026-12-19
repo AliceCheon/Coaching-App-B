@@ -32,7 +32,11 @@ const VIETATI = [
   { nome: "chiave di servizio o account di servizio", regex: /PRIVATE KEY|client_secret|serviceAccount|refresh_token/ },
   { nome: "chiave API fuori da app-config-b.js", regex: /AIza[0-9A-Za-z_-]{20,}/, soloNome: /app-config-b\.js$/ },
   { nome: "percorso Windows del PC", regex: /[A-Za-z]:\\[A-Za-z0-9]/ },
-  { nome: "nome dell'account GitHub nel repository", regex: new RegExp("AliceC" + "heon|alicec" + "heon") }
+  /* v2.22 OTA: l'origine GitHub Pages da cui l'app scarica il bundle
+   * contiene per forza il nome account (è l'host pubblico del repo).
+   * Esenzione dichiarata solo per i tre file OTA che la nominano. */
+  { nome: "nome dell'account GitHub nel repository", regex: new RegExp("AliceC" + "heon|alicec" + "heon"),
+    esenti: ["mobile/aggiornamento.js", "scripts/genera-manifest-ota.mjs", "docs/ota-aggiornamenti.md"] }
 ];
 
 test("nessun dato personale o segreto nei file di B", () => {
@@ -46,6 +50,7 @@ test("nessun dato personale o segreto nei file di B", () => {
         if (v.regex.test(testo)) violazioni.push(relativo + " → " + v.nome);
         continue;
       }
+      if (v.esenti && v.esenti.includes(relativo)) continue;
       if (v.escludi) {
         for (const riga of testo.split("\n")) {
           const pulita = riga.replace(v.escludi, "");
