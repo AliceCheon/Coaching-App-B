@@ -444,7 +444,7 @@ function live() {
 ${strip("focus", "La scheda dice cosa fare: tu segni quello che fai")}
 <div data-live-scheda><div class="card"><div class="ch"><b style="font-size:15px">🏋️ esercizio</b><span class="pill">…</span></div><div class="sub">leggo la scheda del PC…</div></div><div class="card"><b style="font-size:16px">Segna quello che fai</b><div class="sub">le serie arrivano dalla scheda…</div></div></div>
 <button class="btn" data-vai="recupero">✓ Completa esercizio</button>
-<div class="row"><button class="btn" style="background:linear-gradient(90deg,#ff4fa3,#c35be0)" data-salva="metronomo">▶ Metronomo TUT</button><button class="btn sec" data-vai="recupero">⏱ Timer recupero</button></div>
+<div class="row"><button class="btn" style="background:linear-gradient(90deg,#ff4fa3,#a855f7)" data-salva="metronomo">▶ Metronomo TUT</button><button class="btn sec" data-vai="recupero">⏱ Timer recupero</button></div>
 <button class="btn sec" data-storico-esercizio>📈 Storico esercizio</button>
 <button class="btn out" style="border-color:#ffb454;color:#ffb454" data-salva="condividi allenamento">📷 Condividi allenamento</button>`;
 }
@@ -470,7 +470,7 @@ ${strip("focus", "Respira: il timer dice quando si riparte.")}
    ============================================================================ */
 const salva = () => `
 ${strip("happy", "Quasi fatta! Salva e dimmi com'è andata.")}
-<div class="row"><button class="btn" style="background:linear-gradient(90deg,#ff4fa3,#c35be0)" data-salva="metronomo">▶ Metronomo TUT</button><button class="btn sec" data-salva="timer recupero">⏱ Timer recupero</button></div>
+<div class="row"><button class="btn" style="background:linear-gradient(90deg,#ff4fa3,#a855f7)" data-salva="metronomo">▶ Metronomo TUT</button><button class="btn sec" data-salva="timer recupero">⏱ Timer recupero</button></div>
 <button class="btn sec" data-storico-esercizio>📈 Storico esercizio</button>
 <div class="hd"><span>In coda (1 esercizio)</span></div>
 <div class="card" style="flex-direction:row;align-items:center;gap:10px;padding:12px"><span class="pill pink" style="padding:4px 8px">${DATI.allenamento.scheda}</span><b style="font-size:13px;flex:1">${DATI.allenamento.esercizio}</b><span style="color:#ff6b8a;font-weight:800">✕</span></div>

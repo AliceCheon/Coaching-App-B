@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.23-fix-tasti-20261219",
+ "build": "b2.24-tema-a-20261219",
  "versionCodeNativoMinimo": 223,
- "hashBundle": "64bb61c5c6042262c7d3fb78c763d0f937dc36662500b3fd37fce85895c3a456",
+ "hashBundle": "7f04d4efad2303d134941d1026a920aff9fa7486906fa170c5daedd5882cd80c",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "eed8164963019e6ce5e14d34cd9e9d5bbc624dffbcd38919e65b3fdeabb03e41",
-   "bytes": 1262
+   "sha256": "9575a2769cdfd53266366e0e655f59bac9403af4d69d60b2d524148eaf75bf73",
+   "bytes": 1259
   },
   {
    "path": "comune/accesso.js",
@@ -355,8 +355,8 @@
   {
    "path": "comune/numeri-telefono.js",
    "url": "comune/numeri-telefono.js",
-   "sha256": "c154e1ffeb8e829d4a3c5829d14e7b585ebc7b82fefca1c71a9d1b20060caaa6",
-   "bytes": 36631
+   "sha256": "d8cccd8c269d5006bcb21aba62b4de6ae85826f67e3594f70d9ccbd40eaffc0a",
+   "bytes": 36625
   },
   {
    "path": "comune/nuovo-programma-b.js",
@@ -913,8 +913,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "6ef2c5f4963614c1e3e608e167f0415a027bea8b817d60cecce78fb61df9189f",
-   "bytes": 2719
+   "sha256": "b6ced6e74c87088f245117eeb1bad1d2c79905a61ff4ae8594fea61f96b7a92b",
+   "bytes": 2713
   },
   {
    "path": "mobile/accesso-google.js",
@@ -955,8 +955,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "2d9f75f720361b2fe6fccba727ec9690d77c0c5cf003710ab4e5c6f1a83738cc",
-   "bytes": 57504
+   "sha256": "ea6d6393e85fe16e6d944f26584419379e0b8ffcd8d4f07d7e526a029075f4d6",
+   "bytes": 55275
   },
   {
    "path": "mobile/lettura.html",
@@ -997,8 +997,8 @@
   {
    "path": "mobile/prescrizione.js",
    "url": "mobile/prescrizione.js",
-   "sha256": "762a40c37b36680fc41acb4661f8771e83c37694acad121fba9c1da25b335021",
-   "bytes": 17217
+   "sha256": "0b08da2171bd8f2d2023386a429238e838e87d986f22d2dcfbd5f66a3acb5acb",
+   "bytes": 17211
   },
   {
    "path": "mobile/sedute.js",
@@ -1021,13 +1021,13 @@
   {
    "path": "mobile/sync.js",
    "url": "mobile/sync.js",
-   "sha256": "238f3d520aadeefde2b4fbf87963faca9f8a17a70254b4fd8333fd03f1893185",
-   "bytes": 22007
+   "sha256": "c001ddb149e227ca6185a52f8344e482193d35b30905ecd5ab8dee114912cf0b",
+   "bytes": 21965
   },
   {
    "path": "mobile/telefono.js",
    "url": "mobile/telefono.js",
-   "sha256": "15aa40b81011b172cc1ff622732df51d6b35eb6ff253f6e561091166defbaf13",
+   "sha256": "9ae690c0f2b5c4f5972a1407333cbe01848889ce04fc6a3a69a01ca7c57db482",
    "bytes": 186214
   },
   {
