@@ -1,1 +1,7 @@
-{"build": "b2.23-fix-tasti-20261219", "versionCode": 223, "apkUrl": "", "nota": "Fix consegna v2.23 (stessa versionCode 223, Release v2.23 mai pubblicata): audit tasti morti, Suggerimenti PC spento onesto. apkUrl vuoto finche Release firmata verificata (niente banner verso 404). Installare sopra senza disinstallare.", "versionCodeNativoRichiesto": 223}
+{
+  "build": "b2.23-fix-tasti-20261219",
+  "versionCode": 223,
+  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.23/barbell-diva-2.23-v223.apk",
+  "nota": "Release v2.23 firmata stabile: ultimo APK da installare sopra, poi aggiornamenti web automatici in app (OTA). Non disinstallare.",
+  "versionCodeNativoRichiesto": 223
+}
