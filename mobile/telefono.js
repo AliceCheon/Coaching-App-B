@@ -307,7 +307,7 @@ function tastiSchede() {
     return codici.map((c) => `<div class="off" data-scheda-tasto="${c}" data-abilitato="0" aria-disabled="true" style="opacity:.4">Scheda ${c}<i></i></div>`).join("") +
       '<div data-scheda-avviso style="flex-basis:100%;font-size:11px;color:#ffb454;margin-top:6px">le schede del programma non sono ancora arrivate' +
       (DATI.motivoSchede ? ": " + DATI.motivoSchede : "") +
-      ' — torna qui tra poco per riprovare, o premi «Ripubblica ora» sul PC</div>';
+      ' — la pubblicazione dal PC è automatica: torna qui tra poco, le schede arrivano da sole</div>';
   }
   const consigliata = S && typeof S.consigliata === "function" ? S.consigliata() : "";
   const ora = S && typeof S.scheda === "function" ? S.scheda() : "";
@@ -895,7 +895,7 @@ function testoUltimaPubblicazione() {
   let testo = "Ultima pubblicazione dal PC: " + d.getDate() + " " + MESI_BREVI[d.getMonth()] + " alle " + due(d.getHours()) + ":" + due(d.getMinutes());
   if (DATI.programma && DATI.programma.nome) testo += " · programma «" + DATI.programma.nome + "»";
   if (DATI.fontePubblicazione === "vecchio") {
-    testo += " — attenzione: questa è la vecchia pubblicazione col codice corto. Sul PC premi «Ripubblica ora», poi torna qui: se la data non diventa di oggi, il codice lungo sul PC non è quello di questo telefono";
+    testo += " — attenzione: questa è la vecchia pubblicazione col codice corto. Apri il PC collegato (pubblica da solo), poi torna qui: se la data non diventa di oggi, il codice lungo sul PC non è quello di questo telefono";
   }
   return testo;
 }
@@ -2206,7 +2206,7 @@ function aggiungiLimitazione(btn) {
   if (!testo) { toast("Scrivi la limitazione prima di aggiungerla"); return; }
   const riga = document.createElement("div");
   riga.className = "srow";
-  riga.innerHTML = `<div class="t"></div><div class="trash" style="width:32px;height:32px">${sv(I.trash)}</div>`;
+  riga.innerHTML = `<div class="t"></div><div class="trash" style="width:32px;height:32px" data-cestino aria-label="Togli dalla lista">${sv(I.trash)}</div>`;
   riga.querySelector(".t").textContent = testo;
   const vuoto = lista.querySelector(".sub");
   if (vuoto) vuoto.remove();
@@ -2266,8 +2266,15 @@ function tocco(e) {
 
   const cestino = t.closest("[data-cestino]");
   if (cestino) {
+    /* v2.26 audit tasti: il cestino Limitazioni rimuove davvero la riga
+     * (prima la nascondeva e «Salva e invia» la rimandava al PC). */
     const riga = cestino.closest(".lg, .sup, .srow");
-    if (riga) riga.classList.add("gone");
+    const lista = document.getElementById("limLista");
+    if (riga) riga.remove();
+    if (lista && !lista.querySelector(".srow")) {
+      lista.innerHTML = '<div class="sub">Nessuna limitazione dichiarata: ottima notizia 💜</div>';
+    }
+    toast("🗑 Tolto dalla lista: poi «Salva e invia» per farlo sparire anche dal PC");
     return;
   }
 

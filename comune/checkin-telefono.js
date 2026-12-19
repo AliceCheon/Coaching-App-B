@@ -13,7 +13,7 @@
  * lo stato è «non registrato» e chi pitta lascia i trattini dove sono.
  */
 
-import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.25-alimentazione-fase-20261219";
+import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.26-audit-tasti-20261219";
 
 export const CHIAVE_CODICE = "bd-b.v1.codiceTelefono";
 export const COLLEZIONE = "checkins";
@@ -172,6 +172,7 @@ export function leggiDettagli(dato) {
     peso: pes && Number.isFinite(kgPeso) && kgPeso >= 30 && kgPeso <= 250
       ? { kg: Math.round(kgPeso * 10) / 10, nota: String(pes.nota || ""), data: /^\d{4}-\d{2}-\d{2}$/.test(dataPeso) ? dataPeso : null }
       : null,
+    limitazioniPresenti: !!lim,
     limitazioni: lim
       ? {
           distretti: Array.isArray(lim.distretti) ? lim.distretti.map(String) : [],
@@ -247,7 +248,9 @@ export function schermateDaDocumenti(elenco) {
     integratoriSpunte,
     profilo: ultimo((g) => g.det.profilo ? Object.assign({ data: g.det.profilo.data || g.giorno }, g.det.profilo) : null),
     anamnesiTelefono: ultimo((g) => g.det.anamnesiTelefono ? Object.assign({ data: g.det.anamnesiTelefono.data || g.giorno }, g.det.anamnesiTelefono) : null),
-    limitazioni: ultimo((g) => g.det.limitazioni && ((g.det.limitazioni.voci||[]).length || (g.det.limitazioni.distretti||[]).length || g.det.limitazioni.nota)
+    /* v2.26: vince l'ultima lista dichiarata, anche vuota (cancellata col
+     * cestino): una lista vuota esplicita non fa risorgere quella vecchia. */
+    limitazioni: ultimo((g) => g.det.limitazioniPresenti
       ? Object.assign({ data: g.giorno }, g.det.limitazioni) : null),
     questionario: ultimo((g) => g.det.questionario ? Object.assign({ data: g.det.questionario.data || g.giorno }, g.det.questionario) : null),
     ciclo: ultimo((g) => g.det.ciclo ? Object.assign({}, g.det.ciclo) : null)

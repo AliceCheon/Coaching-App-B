@@ -16,7 +16,7 @@
  * che non si legge non diventa 0 e non si inventa nessun valore.
  */
 
-import { faseDaChiave } from "../comune/fase-alimentazione.js?v=b2.25-alimentazione-fase-20261219";
+import { faseDaChiave } from "../comune/fase-alimentazione.js?v=b2.26-audit-tasti-20261219";
 
 const NON = "—";
 
@@ -150,12 +150,15 @@ export function leggiLimitazioni(doc) {
     if (nome && distretti.indexOf(nome) === -1) distretti.push(nome);
   });
   const voci = [];
-  Array.from(doc.querySelectorAll("#limLista .srow .t")).forEach((e) => {
+  Array.from(doc.querySelectorAll("#limLista .srow:not(.gone) .t")).forEach((e) => {
     const t = String(e.textContent || "").trim();
     if (t && voci.indexOf(t) === -1) voci.push(t);
   });
   const nota = valore(doc, "#limNota");
-  if (!distretti.length && !voci.length && !nota) {
+  /* v2.26: la lista vuota è un salvataggio vero (Alice ha cancellato tutto
+   * col cestino): deve arrivare al PC, non essere rifiutata, altrimenti la
+   * vecchia limitazione risorge. Solo senza schermata è un errore. */
+  if (!doc.querySelector("#limLista") && !distretti.length && !voci.length && !nota) {
     return { errore: "Nessuna limitazione da inviare: aggiungi una riga o spunta un distretto." };
   }
   return { giorno: giornoLocale(), dettagli: { limitazioni: { distretti, voci, nota } } };

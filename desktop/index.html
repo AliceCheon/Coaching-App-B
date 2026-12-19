@@ -4836,7 +4836,7 @@ body[data-theme="light"] .mv-somma-parziale{color:color-mix(in srgb, var(--giall
       <p class="st-nota" id="st-esporta-nota" role="status" hidden></p>
     </div>
     <div class="st-card"><h3>Dati dal telefono</h3>
-      <p><b>Cosa arriva dal telefono:</b> check-in e ore di sonno, questionario settimanale, peso, circonferenze e pliche. I passi automatici dall'orologio non ancora.</p>
+      <p><b>Cosa arriva dal telefono:</b> check-in e ore di sonno, questionario settimanale, peso, circonferenze e pliche. Dall'orologio (Garmin via Health Connect) arrivano da soli nell'app Android passi, sonno e battito.</p>
       <p>Per collegarli, incolla qui il codice che trovi sul telefono in Altro › Dati sul PC. Trattalo come una chiave: non condividerlo. Il PC legge i dati del telefono <b>solo con il tuo account Google</b>.</p>
       <div class="st-row"><span>Account che legge</span><b id="st-telefono-account" data-esito="attesa">aspetto la sessione</b></div>
       <div class="st-row"><span>Codice del telefono</span><b id="st-telefono-codice">non incollato</b></div>
@@ -4885,10 +4885,10 @@ body[data-theme="light"] .mv-somma-parziale{color:color-mix(in srgb, var(--giall
       <div class="st-act"><button id="st-azzera" type="button">Azzera modifiche locali</button></div>
     </div>
     <div class="st-card"><h3>Cosa manca ancora</h3>
-      <p>Funzioni non ancora presenti, dette chiaramente.</p>
+      <p>Stato vero delle funzioni, detto chiaramente.</p>
       <div class="st-row"><span>Invio schede ai clienti</span><b>non ancora</b></div>
-      <div class="st-row"><span>Notifiche sul telefono</span><b>non ancora</b></div>
-      <div class="st-row"><span>Passi automatici da orologio</span><b>non ancora</b></div>
+      <div class="st-row"><span>Notifiche sul telefono</span><b>attive · promemoria nell'app Android</b></div>
+      <div class="st-row"><span>Passi automatici da orologio</span><b>attivi · Garmin via Health Connect</b></div>
       <p>Per ora l'app è per te: schede dal PC, registrazione dal telefono, dati nel tuo account.</p>
     </div>
   </div>
@@ -8388,12 +8388,9 @@ tr.tr-tech td.c-reps span{color:var(--muted)}
   var te=document.getElementById('st-tema-ora'); if(te) te.textContent=(document.documentElement.getAttribute('data-theme')==='light'?'chiaro':'scuro');
  }
  setTimeout(agg,700); setTimeout(agg,1800); addEventListener('focus',agg);
- var v=document.getElementById('st-verifica');
- if(v) v.addEventListener('click',function(){
-  var n=document.getElementById('st-sync-net'), b=document.getElementById('st-sync-firebase');
-  b.textContent='assente in questo file'; n.textContent=navigator.onLine?'online · nessun server da raggiungere':'offline';
-  agg(); v.textContent='verificato'; setTimeout(function(){ v.textContent='Verifica connessione'; },2000);
- });
+ /* v2.26 audit tasti: «Verifica connessione» ha un solo gestore, quello vero
+  * in desktop/app-v31.js (stato account/rete). Qui restava il vecchio gestore
+  * demo che scriveva «assente in questo file»: rimosso, niente doppioni. */
  var ts=document.getElementById('st-tema-scuro'), tc=document.getElementById('st-tema-chiaro');
  if(ts) ts.addEventListener('click',function(){ tema('scuro'); });
  if(tc) tc.addEventListener('click',function(){ tema('chiaro'); });
@@ -12146,7 +12143,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b2.25-alimentazione-fase-20261219"></script>
+<script src="../app-config-b.js?v=b2.26-audit-tasti-20261219"></script>
 <script id="controllo-versione-pc">
 (function(){
   var corrente = window.BD_B && window.BD_B.build ? String(window.BD_B.build) : "";
@@ -12405,14 +12402,14 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b2.25-alimentazione-fase-20261219"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b2.25-alimentazione-fase-20261219"></script>
-<script type="module" src="./app-v31.js?v=b2.25-alimentazione-fase-20261219"></script>
-<script type="module" src="./diva-pc.js?v=b2.25-alimentazione-fase-20261219"></script>
-<script type="module" src="./importa-storico-a.js?v=b2.25-alimentazione-fase-20261219"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b2.25-alimentazione-fase-20261219"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b2.25-alimentazione-fase-20261219"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b2.25-alimentazione-fase-20261219"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b2.26-audit-tasti-20261219"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b2.26-audit-tasti-20261219"></script>
+<script type="module" src="./app-v31.js?v=b2.26-audit-tasti-20261219"></script>
+<script type="module" src="./diva-pc.js?v=b2.26-audit-tasti-20261219"></script>
+<script type="module" src="./importa-storico-a.js?v=b2.26-audit-tasti-20261219"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b2.26-audit-tasti-20261219"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b2.26-audit-tasti-20261219"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b2.26-audit-tasti-20261219"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i
