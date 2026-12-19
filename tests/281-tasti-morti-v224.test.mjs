@@ -60,4 +60,8 @@ test("nativo OTA: registrato, preparaAvvio prima di super.onCreate", () => {
   const plugin = leggi("android/app/src/main/java/it/barbelldiva/coaching/OtaDivaPlugin.java");
   assert.match(plugin, /@CapacitorPlugin\(name = "OtaDiva"\)/);
   assert.match(plugin, /extends Plugin/);
+  /* BridgeActivity dichiara onResume/onPause PUBLIC: un override protected
+   * non compila (weaker access) ed era l'errore del run v2.23. */
+  assert.match(main, /@Override public void onResume\(\)/);
+  assert.match(main, /@Override public void onPause\(\)/);
 });

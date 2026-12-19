@@ -51,8 +51,8 @@ public class MainActivity extends BridgeActivity {
         watchdogOta();
     }
 
-    @Override protected void onResume() { super.onResume(); inPrimoPiano = true; }
-    @Override protected void onPause() { inPrimoPiano = false; super.onPause(); }
+    @Override public void onResume() { super.onResume(); inPrimoPiano = true; }
+    @Override public void onPause() { inPrimoPiano = false; super.onPause(); }
 
     /* Se il bundle OTA attivo non conferma l'avvio entro 15 s in primo
      * piano (schermata mai renderizzata, anche se il JS del bundle e'
