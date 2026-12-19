@@ -13,6 +13,8 @@
  * lo stato è «non registrato» e chi pitta lascia i trattini dove sono.
  */
 
+import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.25-alimentazione-fase-20261219";
+
 export const CHIAVE_CODICE = "bd-b.v1.codiceTelefono";
 export const COLLEZIONE = "checkins";
 export const CAMPI = Object.freeze(["energia", "sonno", "doms", "stress", "fame"]);
@@ -193,6 +195,7 @@ export function leggiDettagli(dato) {
     salute: oggetto(d.salute),
     garminAllenamento: oggetto(d.garminAllenamento),
     alimentazione: oggetto(d.alimentazione),
+    faseAlimentazione: validaFaseAlimentazione(d.faseAlimentazione),
     integratoriElenco: oggetto(d.integratoriElenco),
     integratoriSpunte: oggetto(d.integratoriSpunte),
     profilo: oggetto(d.profilo),
@@ -236,6 +239,8 @@ export function schermateDaDocumenti(elenco) {
     salute: ultimo((g) => g.det.salute ? Object.assign({ data: g.giorno }, g.det.salute) : null),
     garminAllenamento: ultimo((g) => g.det.garminAllenamento ? Object.assign({ data: g.giorno }, g.det.garminAllenamento) : null),
     alimentazione,
+    faseAlimentazione: ultimo((g) => g.det.faseAlimentazione
+      ? Object.assign({}, g.det.faseAlimentazione, { data: g.det.faseAlimentazione.data || g.giorno }) : null),
     macro: alimentazione && alimentazione.target && typeof alimentazione.target === "object" ? alimentazione.target : null,
     integratori: integratoriElenco ? integratoriElenco.voci : null,
     integratoriElenco,

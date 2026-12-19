@@ -122,6 +122,7 @@ const DATI = {
    * dal PC (o cache locale). Vuoto = nessun elenco, mai esempi suoi. */
   integratori: [],
   integratoriSpunte: null,
+  faseAlimentazione: null,
   profilo: null,
   anamnesiTelefono: null,
   limitazioniTelefono: null,
@@ -566,6 +567,13 @@ const dopoMangiatoCard = () => `
  * scrivono qui e si salvano davvero (dettagli.alimentazione, stesso giorno
  * con merge); il PC li mostra e li ripubblica. Integratori: elenco e
  * spunte veri, niente esempi. */
+/* v2.25 — le tre fasi ESATTE della tab PC «Reset / Bulk / Cut»: stessi
+ * nomi e stesse descrizioni del PC, nessuna fase inventata. */
+const FASI_ALIM = [
+  ["cut", "Definizione", "−20% sul TDEE: il taglio che si tiene per settimane senza crollare."],
+  ["mant", "Mantenimento", "Il fabbisogno: quello che mangi quando non vuoi muoverti di peso."],
+  ["bulk", "Crescita", "+10% sul TDEE: quanto basta a salire senza portarsi dietro troppa ciccia."]
+];
 const PASTI_NOMI = [["Colazione", "🥣"], ["Pranzo", "🍝"], ["Spuntino", "🍎"], ["Cena", "🍽"]];
 function rigaIntegratoreSpunta(x, i) {
   const spunte = DATI.integratoriSpunte && Array.isArray(DATI.integratoriSpunte.voci) ? DATI.integratoriSpunte.voci : [];
@@ -589,6 +597,12 @@ const alimentazione = () => {
 <div class="greet"><div><div class="eyebrow">Oggi</div><h1 style="font-size:24px">Alimentazione</h1></div>${SYNC}</div>
 ${fascia()}
 ${strip("happy", "Calorie, macro, integratori: tutto il cibo sta qui 🍽")}
+<div class="card"><div class="ch"><h3>🔄 Fase</h3><span class="pill">${DATI.faseAlimentazione ? DATI.faseAlimentazione.nome + (DATI.faseAlimentazione.data ? " · " + breve(DATI.faseAlimentazione.data) : "") : "da scegliere"}</span></div>
+ <div class="sub">Le tre fasi del PC (Reset / Bulk / Cut). Tocca la tua e salva: arriva al PC e resta finché non la cambi. Non cambia target né kcal già salvate.</div>
+ <div class="chips" data-fase-alim data-scelta>${FASI_ALIM.map(([k, nome]) => `<div data-fase="${k}" class="${DATI.faseAlimentazione && DATI.faseAlimentazione.k === k ? "on" : ""}">${nome}</div>`).join("")}</div>
+ <div class="sub" style="margin-top:8px">${DATI.faseAlimentazione ? (FASI_ALIM.filter((f) => f[0] === DATI.faseAlimentazione.k)[0] || [])[2] || "" : "Definizione −20% · Mantenimento = fabbisogno · Crescita +10% sul TDEE."}</div>
+ <button class="btn" data-dettagli="fase-alimentazione">💾 Salva la fase</button>
+ <div class="sub" data-dettagli-stato="fase-alimentazione" role="status">Stesso giorno = scelta aggiornata, mai doppioni. Il PC la mostra in Alimentazione › Reset / Bulk / Cut.</div></div>
 <div class="card"><div class="ch"><h3>Calorie di oggi</h3><span class="pill">${m && m.kcal != null ? "Target " + m.kcal + " kcal" : "Target da dichiarare"}</span></div>
  ${a && a.mangiate != null ? `<div style="display:flex;align-items:flex-end;gap:8px"><span class="big">${Math.round(a.mangiate)}</span><span class="sub" style="margin-bottom:5px">kcal mangiate${a.restano != null ? " · ne restano " + a.restano : ""}${a.data ? " · " + breve(a.data) : ""}</span></div>
  <div class="prog"><i style="width:${q(a.mangiate, m && m.kcal)}%"></i></div>
@@ -601,7 +615,7 @@ ${strip("happy", "Calorie, macro, integratori: tutto il cibo sta qui 🍽")}
  <div class="hd" style="padding:0">Target giornaliero (se lo dichiari tu)</div>
  <div class="g2"><div class="fld"><label>Target kcal</label><input type="text" inputmode="decimal" class="in" id="targetKcal" placeholder="es. 1950" value="${val(m && m.kcal)}"></div><div class="fld"><label>Target proteine (g)</label><input type="text" inputmode="decimal" class="in" id="targetProteine" placeholder="es. 140" value="${val(m && m.proteine)}"></div><div class="fld"><label>Target carbo (g)</label><input type="text" inputmode="decimal" class="in" id="targetCarbo" placeholder="es. 220" value="${val(m && m.carbo)}"></div><div class="fld"><label>Target grassi (g)</label><input type="text" inputmode="decimal" class="in" id="targetGrassi" placeholder="es. 55" value="${val(m && m.grassi)}"></div></div>
  <button class="btn" data-dettagli="alimentazione">💾 Salva alimentazione e macro</button>
- <div class="sub" data-dettagli-stato="alimentazione" role="status">Stesso giorno = voce aggiornata, mai doppioni. Il PC mostra kcal e macro in Dashboard e Salute.</div></div>
+ <div class="sub" data-dettagli-stato="alimentazione" role="status">Kcal e macro si copiano a mano da Journal (non è collegabile): scrivili qui e salva. Stesso giorno = voce aggiornata, mai doppioni. Il PC mostra kcal e macro in Dashboard e Salute.</div></div>
 <div class="card"><div class="ch"><h3>💊 Integratori</h3><span class="pill ok" data-intpill>${DATI.integratoriSpunte && DATI.integratoriSpunte.data === oggiISO() ? DATI.integratoriSpunte.voci.filter((v) => v.preso).length : 0} / ${DATI.integratori.length} presi</span></div>
  <div id="intLista">${DATI.integratori.length ? DATI.integratori.map(rigaIntegratoreSpunta).join("") : '<div class="sub">Nessun integratore in lista: aggiungilo qui sotto e salva l\'elenco.</div>'}</div>
  <button class="btn sec" data-dettagli="integratori-spunte">💾 Salva le spunte di oggi</button>
@@ -1031,6 +1045,7 @@ function applicaNumeri(n) {
   else if (!DATI.alimentazioneLocale) DATI.alimentazione = null;
   if (Array.isArray(n.integratori)) DATI.integratori = n.integratori;
   if (n.integratoriSpunte) DATI.integratoriSpunte = n.integratoriSpunte;
+  if (n.faseAlimentazione) DATI.faseAlimentazione = n.faseAlimentazione;
   if (n.profiloTelefono) DATI.profilo = n.profiloTelefono;
   if (n.anamnesiTelefono) DATI.anamnesiTelefono = n.anamnesiTelefono;
   if (n.limitazioniTelefono) DATI.limitazioniTelefono = n.limitazioniTelefono;
@@ -1528,6 +1543,7 @@ function applicaCacheSchermate() {
   if (c.macro) { DATI.macro = c.macro; DATI.macroLocale = true; }
   if (Array.isArray(c.integratori)) DATI.integratori = c.integratori;
   if (c.integratoriSpunte) DATI.integratoriSpunte = c.integratoriSpunte;
+  if (c.faseAlimentazione) DATI.faseAlimentazione = c.faseAlimentazione;
   if (c.profilo) DATI.profilo = c.profilo;
   if (c.anamnesiTelefono) DATI.anamnesiTelefono = c.anamnesiTelefono;
   if (c.limitazioniTelefono) DATI.limitazioniTelefono = c.limitazioniTelefono;
@@ -1588,6 +1604,10 @@ function applicaDettaglioSalvato(tipo, esito) {
     DATI.pasti = d.alimentazione.pasti || [];
     if (d.alimentazione.target) { DATI.macro = d.alimentazione.target; DATI.macroLocale = true; }
     scriviCacheSchermate({ alimentazione: DATI.alimentazione, macro: DATI.macro });
+  }
+  if (tipo === "fase-alimentazione" && d.faseAlimentazione) {
+    DATI.faseAlimentazione = d.faseAlimentazione;
+    scriviCacheSchermate({ faseAlimentazione: DATI.faseAlimentazione });
   }
   if (tipo === "integratori-elenco" && d.integratoriElenco) {
     DATI.integratori = d.integratoriElenco.voci || [];

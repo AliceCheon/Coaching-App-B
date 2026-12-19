@@ -12,8 +12,9 @@
  * Object.create(null) e array con indexOf.
  */
 
-import { statoCiclo } from "./ciclo.js?v=b2.24-tema-a-20261219";
-import { nomeCanonico, normalizzaNome } from "./riconoscimento-esercizio.js?v=b2.24-tema-a-20261219";
+import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.25-alimentazione-fase-20261219";
+import { statoCiclo } from "./ciclo.js?v=b2.25-alimentazione-fase-20261219";
+import { nomeCanonico, normalizzaNome } from "./riconoscimento-esercizio.js?v=b2.25-alimentazione-fase-20261219";
 
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
 const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
@@ -544,6 +545,7 @@ export function componiNumeri(fonti) {
     ciclo: null,
     macro: null,
     alimentazione: null,
+    faseAlimentazione: null,
     /* v2.21 — schermate collegate: quello che il telefono ha salvato torna
      * indietro nei numeri, così Dashboard/Alimentazione/Corpo/Altro lo
      * rimostrano dopo la ripubblicazione invece di tornare vuote. */
@@ -751,6 +753,10 @@ export function componiNumeri(fonti) {
     };
     delete motivi.alimentazione;
   }
+
+  /* v2.25 — la fase scelta sul telefono torna indietro nei numeri: dopo la
+   * ripubblicazione PC la card Fase mostra la stessa scelta, con la data. */
+  numeri.faseAlimentazione = validaFaseAlimentazione(sch.faseAlimentazione);
 
   /* v2.21 — integratori, profilo, anamnesi, limitazioni, questionario e
    * salute (sonno/battito Garmin o a mano): tornano al telefono così le
