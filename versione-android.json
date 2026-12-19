@@ -1,5 +1,5 @@
 {
-  "build": "b2.31-sync-identita-20261219",
+  "build": "b2.32-decisioni-feedback-20261219",
   "versionCode": 228,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.28/barbell-diva-2.28-v228.apk",
   "nota": "OTA v2.30 sopra APK v2.28: fix urgente PC strumenti is not defined + Dashboard peso/composizione Fitdays; nessun nuovo APK, login/dati intatti.",
