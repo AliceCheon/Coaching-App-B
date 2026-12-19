@@ -1,13 +1,13 @@
 {
  "schema": 1,
- "build": "b2.23-integrata-20261219",
+ "build": "b2.23-fix-tasti-20261219",
  "versionCodeNativoMinimo": 223,
- "hashBundle": "3ad3729c2c37be3e792ce3d0eeabfbd3d2ac7a5c1fc779ad6832a2b449a55c7b",
+ "hashBundle": "64bb61c5c6042262c7d3fb78c763d0f937dc36662500b3fd37fce85895c3a456",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "c078ffc35fef445706fd2e6ef969d65e91c64c3f3ccc1879a65631e197df76d2",
+   "sha256": "eed8164963019e6ce5e14d34cd9e9d5bbc624dffbcd38919e65b3fdeabb03e41",
    "bytes": 1262
   },
   {
@@ -355,7 +355,7 @@
   {
    "path": "comune/numeri-telefono.js",
    "url": "comune/numeri-telefono.js",
-   "sha256": "8318dd4c37d0b5d3bd5f2febd8c5e58e64df8948b90a3f5546b39d90b678ad87",
+   "sha256": "c154e1ffeb8e829d4a3c5829d14e7b585ebc7b82fefca1c71a9d1b20060caaa6",
    "bytes": 36631
   },
   {
@@ -913,7 +913,7 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "ad47ff38e6bcc3d28bb370d6bb0fe776e3e0bb76c68b51a83cf8eb92149e52c4",
+   "sha256": "6ef2c5f4963614c1e3e608e167f0415a027bea8b817d60cecce78fb61df9189f",
    "bytes": 2719
   },
   {
@@ -955,7 +955,7 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "7aed4db2a0335c807b2866494bb6783783a710da72e0b4ebd6c0b760b0c584bf",
+   "sha256": "2d9f75f720361b2fe6fccba727ec9690d77c0c5cf003710ab4e5c6f1a83738cc",
    "bytes": 57504
   },
   {
@@ -997,7 +997,7 @@
   {
    "path": "mobile/prescrizione.js",
    "url": "mobile/prescrizione.js",
-   "sha256": "5c4da66f57e1776fe5ba1048d2cb457d91c53c3de6b664ddae6368e7ffb7ae0d",
+   "sha256": "762a40c37b36680fc41acb4661f8771e83c37694acad121fba9c1da25b335021",
    "bytes": 17217
   },
   {
@@ -1021,7 +1021,7 @@
   {
    "path": "mobile/sync.js",
    "url": "mobile/sync.js",
-   "sha256": "77bf6053957ee726fc30afa801dc8c3c13ce9dfceb9f277c7f12ab9a16ffb17d",
+   "sha256": "238f3d520aadeefde2b4fbf87963faca9f8a17a70254b4fd8333fd03f1893185",
    "bytes": 22007
   },
   {
