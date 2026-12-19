@@ -239,7 +239,7 @@ async function eseguiImport(o, automatico, motivo) {
     }
     const impronta = improntaDi(letto);
     const prima = leggiStatoAuto(archivio);
-    const giaSalvato = automatico && prima.impronta === impronta && prima.ultimoEsito === "ok";
+    const giaSalvato = automatico && prima.impronta === impronta && prima.ultimoEsito === "ok" && prima.uid === c.uid;
     if (!giaSalvato) {
       await B.salvaDettagli({ sdk: win.firebase, db: c.db, uid: c.uid, giorno: letto.giorno, dettagli: letto.dettagli });
     }
@@ -306,7 +306,7 @@ async function eseguiImport(o, automatico, motivo) {
       }
     } catch (e) { /* la schermata si aggiorna alla prossima lettura PC */ }
     scriviStatoAuto(archivio, {
-      impronta, ultimoTesto: testo, ultimaOra: oraTesto(adesso),
+      impronta, uid: c.uid, ultimoTesto: testo, ultimaOra: oraTesto(adesso),
       ultimoEsito: "ok", garminAgganciato: letto.garmin ? agganciato : false
     });
     return { ok: true, giaSalvato, giorno: letto.giorno, dettagli: letto.dettagli, garmin: letto.garmin, mancanti: letto.mancanti };

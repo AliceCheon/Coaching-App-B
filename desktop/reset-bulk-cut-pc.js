@@ -19,7 +19,7 @@ import {
   schermateDaDocumenti,
   validaResetBulkCut
 } from "../comune/checkin-telefono.js";
-import { appDiB, leggiDalTelefono } from "./checkin-telefono-pc.js";
+import { appDiB, leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.31-sync-identita-20261219";
 import { attendiSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 
 export const NOMI_FORMULA = { harris: "Harris-Benedict", mifflin: "Mifflin-St Jeor", katch: "Katch-McArdle" };
@@ -219,10 +219,6 @@ export async function agganciaResetBulkCut(opz) {
     }
     let codice = "";
     try { codice = String(win.localStorage.getItem(CHIAVE_CODICE) || ""); } catch (e) { codice = ""; }
-    if (!codice) {
-      scriviStato(doc, "Scelte del calcolatore: manca il codice del telefono in Impostazioni › Dati dal telefono, quindi non le salvo ancora nel cloud.");
-      return { stato: "senza-codice" };
-    }
     if (!contesto) {
       const esito = await leggiDalTelefono({ sdk, utente: primo.utente, codice, limite: 200, sessioneDecisa: true });
       if (esito && esito.uid) {

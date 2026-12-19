@@ -17,7 +17,7 @@
  */
 
 import { CHIAVE_CODICE, leggiDettagli } from "../comune/checkin-telefono.js";
-import { leggiDalTelefono, appDiB, pittaPesoTelefono } from "./checkin-telefono-pc.js";
+import { leggiDalTelefono, appDiB, pittaPesoTelefono } from "./checkin-telefono-pc.js?v=b2.31-sync-identita-20261219";
 import { attendiSessione, messaggioSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 
 /* Quanti documenti si leggono: uno per giorno. Con il limite di 40 una
@@ -71,10 +71,6 @@ export async function agganciaPesoTelefono(opz) {
 
   let codice = "";
   try { codice = String(win.localStorage.getItem(CHIAVE_CODICE) || ""); } catch (e) { codice = ""; }
-  if (!codice) {
-    stato(doc, "nessun codice: le pesate del telefono arrivano quando incolli il codice lungo in Impostazioni › Dati dal telefono");
-    return { stato: "senza-codice" };
-  }
 
   const sdk = o.sdk || win.firebase;
   const fine = Date.now() + 20000;

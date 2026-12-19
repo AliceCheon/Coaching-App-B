@@ -45,5 +45,5 @@ test("275.5 bozza automatica cover/unfold e build v218",()=>{
   const tel=readFileSync(new URL("../mobile/telefono.js",import.meta.url),"utf8");
   assert.match(tel,/autosalvaBozzaLive/);assert.match(tel,/pagehide/);assert.match(tel,/visibilitychange/);assert.match(tel,/Bozza ritrovata/);
   const v=JSON.parse(readFileSync(new URL("../versione-android.json",import.meta.url),"utf8"));
-  assert.equal(v.build,"b2.30-pc-strumenti-fitdays-20261219");assert.equal(v.versionCode, 228);assert.match(v.apkUrl,/releases\/download\/v2\.28\//);
+  assert.equal(v.build,"b2.31-sync-identita-20261219");assert.equal(v.versionCode, 228);assert.match(v.apkUrl,/releases\/download\/v2\.28\//);
 });

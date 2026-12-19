@@ -114,7 +114,8 @@
     var p = profilo || null;
     var altezza = p ? numero(p.altezza) : null;
     var eta = p ? numero(p.eta) : null;
-    var sesso = p && (p.sesso === "d" || p.sesso === "u") ? p.sesso : null;
+    var sessoGrezzo = p ? String(p.sesso || "").toLowerCase() : "";
+    var sesso = sessoGrezzo.startsWith("d") ? "d" : (sessoGrezzo.startsWith("u") ? "u" : null);
     var mancanti = [];
     if (altezza === null || altezza < 120 || altezza > 230) mancanti.push("altezza");
     if (eta === null || eta < 12 || eta > 100) mancanti.push("età");

@@ -2106,7 +2106,7 @@ document.addEventListener('DOMContentLoaded',function(){
           <button class="dc-btn" type="button" data-dc-banner-salva>Riporta il cognome</button>
         </div>
         <div class="dc-riga">
-          <div class="dc-f"><label class="dc-lbl">Età</label><div class="dc-val vuoto">—</div></div> <div class="dc-f"><label class="dc-lbl">Altezza (cm)</label><div class="dc-val vuoto">—</div></div> <div class="dc-f"><label class="dc-lbl">Peso (kg)</label><div class="dc-val vuoto">—</div></div> <div class="dc-f"><label class="dc-lbl">LBM · Massa Magra (kg)</label><div class="dc-val vuoto">—</div></div>
+          <div class="dc-f"><label class="dc-lbl">Età</label><div class="dc-val vuoto">—</div></div> <div class="dc-f"><label class="dc-lbl">Altezza (cm)</label><div class="dc-val vuoto">—</div></div> <div class="dc-f"><label class="dc-lbl">Peso (kg)</label><div class="dc-val vuoto" data-dc-peso>—</div></div> <div class="dc-f"><label class="dc-lbl">LBM · Massa Magra (kg)</label><div class="dc-val vuoto" data-dc-lbm>—</div></div>
         </div>
         <div class="dc-griglia" style="margin-top:14px">
           <div>
@@ -2138,7 +2138,7 @@ document.addEventListener('DOMContentLoaded',function(){
       <div class="dc-card">
         <h3>Anelli Deboli / Controllo Motorio</h3>
         <p class="dc-sub">Catena cinetica, compensi, schemi motori da sorvegliare.</p>
-        <div class="dc-vuot"><b>Nessun anello debole registrato</b>motorLimitations e pains sono liste vuote nel backup: qui compariranno quando li compilerai.</div>
+        <div class="dc-vuot" data-anelli-deboli><b>Nessun anello debole registrato</b>motorLimitations e pains sono liste vuote nel backup: qui compariranno quando li compilerai.</div>
       </div>
 </div>
       <div class="dc-pan" data-pan="anamnesi">
@@ -4590,7 +4590,7 @@ body[data-theme="light"] .mv-somma-parziale{color:color-mix(in srgb, var(--giall
   </div>
 </div>
 
-</div></div></section><section class="voce-pag" id="pag-impostazioni">
+</div></section><section class="voce-pag" id="pag-impostazioni">
   <div class="pg-top"><div><h2 class="pg-tit">Impostazioni</h2>
     <p class="pg-sub">Connessione, telefono, aspetto e versione, in parole semplici.</p></div></div>
   <div class="st-grid">
@@ -10532,7 +10532,7 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
     return (f > 2 && f < 60) ? f : null;
   }
 
-  var P_PROF = window.BDPesoB ? window.BDPesoB.leggiProfilo(null) : { confermato:false, altezza:null, eta:null, sesso:null, mancanti:['altezza','età','sesso'] };
+  var P_PROF = window.BDPesoB ? window.BDPesoB.leggiProfilo(window.__BDPROFILO_ANAGRAFICA || null) : { confermato:false, altezza:null, eta:null, sesso:null, mancanti:['altezza','età','sesso'] };
   var H = P_PROF.confermato ? P_PROF.altezza : null;
   var ETA = P_PROF.confermato ? P_PROF.eta : null;
   var SESSO = P_PROF.confermato ? P_PROF.sesso : null;
@@ -10720,6 +10720,16 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
   })();
 
   /* ================= RESET / BULK / CUT ================= */
+  function pittaReset(){
+    P_PROF = window.BDPesoB ? window.BDPesoB.leggiProfilo(window.__BDPROFILO_ANAGRAFICA || null) : P_PROF;
+    H = P_PROF.confermato ? P_PROF.altezza : null;
+    ETA = P_PROF.confermato ? P_PROF.eta : null;
+    SESSO = P_PROF.confermato ? P_PROF.sesso : null;
+    if(window.__BDPESO_ULTIMO && window.__BDPESO_ULTIMO.stato && window.__BDPESO_ULTIMO.stato.pesate && window.__BDPESO_ULTIMO.stato.pesate.length){
+      var pp = window.__BDPESO_ULTIMO.stato.pesate.slice().sort(function(a,b){ return String(a.data).localeCompare(String(b.data)); });
+      PESO = pp[pp.length-1].kg;
+      P_TESTO = window.BDPesoB ? window.BDPesoB.testoPeso(window.__BDPESO_ULTIMO.stato) : P_TESTO;
+    }
   if(el('tb-bmr') && (!P_PROF.confermato || P_PROF.mancanti.length || PESO === null)){
     var MANCA = P_PROF.mancanti.length ? P_PROF.mancanti.slice() : ['altezza', 'età', 'sesso'];
     if(PESO === null) MANCA.push('peso');
@@ -10829,6 +10839,10 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
     }
     render();
   }
+  }
+  window.BDRESET_PITTA = pittaReset;
+  pittaReset();
+  window.addEventListener('bd:anagrafica-pronta', function(){ try { pittaReset(); } catch(e){} });
 
   /* ================= MONITOR ANNUALE ================= */
   if(false){
@@ -11926,7 +11940,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b2.30-pc-strumenti-fitdays-20261219"></script>
+<script src="../app-config-b.js?v=b2.31-sync-identita-20261219"></script>
 <script id="controllo-versione-pc">
 (function(){
   var corrente = window.BD_B && window.BD_B.build ? String(window.BD_B.build) : "";
@@ -12097,7 +12111,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 
   function pitta(stato, profilo){
     var st = stato || P.leggiPeso();
-    var pr = profilo || P.leggiProfilo(null);
+    var pr = profilo || P.leggiProfilo(window.__BDPROFILO_ANAGRAFICA || null);
     var r = P.riassunto(st);
     var testo = r.testo;
     var letto = st.stato === 'letto';
@@ -12185,15 +12199,15 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b2.30-pc-strumenti-fitdays-20261219"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b2.30-pc-strumenti-fitdays-20261219"></script>
-<script type="module" src="./app-v31.js?v=b2.30-pc-strumenti-fitdays-20261219"></script>
-<script type="module" src="./diva-pc.js?v=b2.30-pc-strumenti-fitdays-20261219"></script>
-<script type="module" src="./importa-storico-a.js?v=b2.30-pc-strumenti-fitdays-20261219"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b2.30-pc-strumenti-fitdays-20261219"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b2.30-pc-strumenti-fitdays-20261219"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b2.30-pc-strumenti-fitdays-20261219"></script>
-<script type="module" src="./reset-bulk-cut-pc.js?v=b2.30-pc-strumenti-fitdays-20261219"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b2.31-sync-identita-20261219"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b2.31-sync-identita-20261219"></script>
+<script type="module" src="./app-v31.js?v=b2.31-sync-identita-20261219"></script>
+<script type="module" src="./diva-pc.js?v=b2.31-sync-identita-20261219"></script>
+<script type="module" src="./importa-storico-a.js?v=b2.31-sync-identita-20261219"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b2.31-sync-identita-20261219"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b2.31-sync-identita-20261219"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b2.31-sync-identita-20261219"></script>
+<script type="module" src="./reset-bulk-cut-pc.js?v=b2.31-sync-identita-20261219"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i

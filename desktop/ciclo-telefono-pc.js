@@ -16,7 +16,7 @@
 import { statoCiclo, normalizza, testoCiclo, dataBreve, FASI, dataValida } from "../comune/ciclo.js";
 import { ruotaHtml, legendaHtml, eNeutra } from "../comune/ruota-ciclo.js";
 import { CHIAVE_CODICE, leggiDettagli } from "../comune/checkin-telefono.js";
-import { leggiDalTelefono, appDiB } from "./checkin-telefono-pc.js";
+import { leggiDalTelefono, appDiB } from "./checkin-telefono-pc.js?v=b2.31-sync-identita-20261219";
 import { attendiSessione, messaggioSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 
 /* Quanti documenti si leggono: uno per giorno, e il ciclo si corregge di
@@ -150,11 +150,6 @@ export async function agganciaCicloPC(opz) {
 
   let codice = "";
   try { codice = String(win.localStorage.getItem(CHIAVE_CODICE) || ""); } catch (e) { codice = ""; }
-  if (!codice) {
-    pittaCiclo(doc, null, giornoISO(o.adesso), "");
-    stato(doc, "La data del ciclo si registra dal telefono (card «Ciclo» della Dashboard). Qui serve il codice lungo in Impostazioni › Dati dal telefono.");
-    return { stato: "senza-codice" };
-  }
 
   const sdk = o.sdk || win.firebase;
   let app = appDiB(sdk);

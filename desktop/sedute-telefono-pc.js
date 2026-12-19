@@ -28,7 +28,7 @@
 import { CHIAVE_CODICE, codiceCorto } from "../comune/checkin-telefono.js";
 import { nomePulito } from "../comune/nome-pulito.js";
 import { puoLeggere, attendiSessione, testoErrore } from "./lettura-sicura.js";
-import { appDiB } from "./checkin-telefono-pc.js";
+import { appDiB } from "./checkin-telefono-pc.js?v=b2.31-sync-identita-20261219";
 
 export const COLLEZIONE = "seduteTelefono";
 export const SOTTO = "sedute";
@@ -231,7 +231,7 @@ export async function leggiSeduteTelefono(opz) {
   const codice = testo(o.codice);
   if (!o.sessioneDecisa) return { stato: "attesa" };
   if (!puoLeggere(o.utente)) return { stato: "serve-account", motivo: "serve un account vero: la sessione anonima non legge" };
-  if (!codice) return { stato: "senza-codice", motivo: "incolla il codice del telefono" };
+  if (!codice && !(o.utente && o.utente.uid)) return { stato: "senza-codice", motivo: "incolla il codice del telefono" };
   if (codice && codice.length < 8 && !(o.utente && o.utente.uid)) return { stato: "senza-codice", motivo: "incolla il codice lungo del telefono" };
   const sdk = o.sdk;
   /* il database arriva dall'app "B" già accesa; nelle prove si passa già pronto */

@@ -16,20 +16,20 @@
  */
 
 import { inizializzaAppB, authDi, firestoreDi, persistenzaLocale } from "../comune/firebase-client.js";
-import { righePerSettimana, scegliScheda } from "../comune/prescrizione-giorno.js?v=b2.30-pc-strumenti-fitdays-20261219";
+import { righePerSettimana, scegliScheda } from "../comune/prescrizione-giorno.js?v=b2.31-sync-identita-20261219";
 import { nomePulito } from "../comune/nome-pulito.js";
 import { testoNastro } from "../comune/nastro-b.js";
 import { conteggioCatalogoB } from "../comune/catalogo-esercizi-b.js";
 import { entraConGoogle, ascoltaStato, esci, utenteGoogleValido, motivoAccessoPc } from "../comune/accesso.js";
 import { promemoriaAccesso, ricordaAccesso, dimenticaAccesso, testoEntra, testoNota, testoSpiegazione } from "../comune/promemoria-accesso.js";
 import { programmaAttivo } from "../comune/lettura-dati.js";
-import { leggiZonaBCompleta } from "../comune/lettura-b.js?v=b2.30-pc-strumenti-fitdays-20261219";
+import { leggiZonaBCompleta } from "../comune/lettura-b.js?v=b2.31-sync-identita-20261219";
 import { leggiZonaB, leggiFotografia, scriviVoceRegistro, senzaUndefined, leggiScheletriB, leggiScheletroB, salvaScheletroConVersione, eliminaScheletroB } from "../comune/scritture-b.js";
 import { creaEditorSchede } from "../comune/editor-schede-b.js";
 import { elencoVecchie, unisciSenzaDoppioni } from "../comune/progressioni-libreria-b.js";
 import { ultimaAnnullabile } from "../comune/modifiche-b.js";
-import { riepilogoProgramma, schedePerProgramma, profiloProgramma } from "../comune/programma.js?v=b2.30-pc-strumenti-fitdays-20261219";
-import { schedePerPubblicazione } from "../comune/prescrizione-giorno.js?v=b2.30-pc-strumenti-fitdays-20261219";
+import { riepilogoProgramma, schedePerProgramma, profiloProgramma } from "../comune/programma.js?v=b2.31-sync-identita-20261219";
+import { schedePerPubblicazione } from "../comune/prescrizione-giorno.js?v=b2.31-sync-identita-20261219";
 import { riepilogoSettimana } from "../comune/pianificazione-settimana.js";
 import { renderPianificazione } from "../comune/vista-pianificazione.js";
 import { elencoScheletri, salvaScheletroCostruito } from "../comune/scheletri.js";
@@ -778,6 +778,19 @@ export async function avvia(doc, win) {
        * Il registro è stato letto: da qui il banner può dire la verità. */
       anagraficaLetta = true;
       mostraAnagrafica(doc, statoAnagrafica, utente);
+      /* v2.31: il Reset/Bulk/Cut riceve altezza/eta'/sesso veri
+         dall'Anagrafica (prima leggiProfilo(null): sempre mancanti). */
+      try {
+        const sessoGrezzo = String(statoAnagrafica.sesso || "").toLowerCase();
+        window.__BDPROFILO_ANAGRAFICA = {
+          altezza: Number(String(statoAnagrafica.altezza || "").replace(",", ".")) || null,
+          eta: Number(String(statoAnagrafica.eta || "").replace(",", ".")) || null,
+          sesso: sessoGrezzo.startsWith("d") ? "d" : (sessoGrezzo.startsWith("u") ? "u" : null),
+          confermato: true
+        };
+        window.dispatchEvent(new CustomEvent("bd:anagrafica-pronta"));
+        if (typeof window.BDPESO_PITTA === "function") window.BDPESO_PITTA();
+      } catch (e) { /* il Reset dichiara i mancanti */ }
       aggiornaBannerCognome(doc, statoAnagrafica, utente);
       /* Passo 23 — il nome nei cinque punti scritti a mano, e il tasto
        * «Compila / Modifica» dell'anamnesi che ora porta al suo campo. */
