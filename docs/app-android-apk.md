@@ -564,6 +564,6 @@ Novità: plugin legge anche BodyFat/LeanBodyMass/BodyWaterMass/BoneMass/BasalMet
 Serve un APK v2.28 sopra v2.23 (permessi nativi nuovi, sola lettura, firma stabile, login/dati intatti); poi OTA web come sempre. Nota Sparki: grafica PC non ridisegnata, solo riga composizione nei dati telefono.
 
 
-## v2.29 Fitdays Dashboard (proposta OTA, non unire senza ok Alice dopo anteprima)
-Build `b2.29-fitdays-dashboard-20261219`, nativo minimo 228, nessun nuovo APK.
+## v2.30 fix urgente PC + Fitdays Dashboard (proposta OTA, non unire senza ok Alice dopo anteprima)
+Build `b2.30-pc-strumenti-fitdays-20261219`, nativo minimo 228, nessun nuovo APK. Fix urgente: rimosso riferimento residuo `strumenti` in desktop/app-v31.js dopo cancellazione #programma-strumenti v2.27, causa «lettura non riuscita: strumenti is not defined» sul PC.
 Diagnosi 19/12: composizione v2.28 era solo in Corpo; Dashboard peso leggeva solo numeri ripubblicati PC e storico pesate partiva solo entrando in Corpo, quindi pesata salvata/importata poteva restare trattino in home. Fix: storico caricato anche in Dashboard e ridisegno home al cambio, peso salute/cache come fallback immediato, card Composizione Fitdays visibile sotto metriche Dashboard e in Corpo, stato import/guida permessi esatta se manca. Nota Sparki: grafica PC non toccata; non rimuovere card/stato, Alice deve vedere dove arrivano i dati.

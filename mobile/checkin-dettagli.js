@@ -16,7 +16,7 @@
  * che non si legge non diventa 0 e non si inventa nessun valore.
  */
 
-import { faseDaChiave } from "../comune/fase-alimentazione.js?v=b2.29-fitdays-dashboard-20261219";
+import { faseDaChiave } from "../comune/fase-alimentazione.js?v=b2.30-pc-strumenti-fitdays-20261219";
 
 const NON = "—";
 

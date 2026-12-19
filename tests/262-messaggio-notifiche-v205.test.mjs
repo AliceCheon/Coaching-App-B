@@ -226,7 +226,7 @@ test("262.11 schermata impostazioni e cover popup senza banda", () => {
 test("262.12 versione corrente ovunque", () => {
   assert.match(leggi("android/app/build.gradle"), /versionCode 228/);
   assert.match(leggi("android/app/build.gradle"), /versionName "2\.28"/);
-  assert.match(leggi("app-config-b.js"), /build: "b2.29-fitdays-dashboard-20261219"/);
+  assert.match(leggi("app-config-b.js"), /build: "b2.30-pc-strumenti-fitdays-20261219"/);
   const v = JSON.parse(leggi("versione-android.json"));
   assert.equal(v.versionCode, 228);
 });
