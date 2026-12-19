@@ -778,6 +778,19 @@ export async function avvia(doc, win) {
        * Il registro è stato letto: da qui il banner può dire la verità. */
       anagraficaLetta = true;
       mostraAnagrafica(doc, statoAnagrafica, utente);
+      /* v2.31: il Reset/Bulk/Cut riceve altezza/eta'/sesso veri
+         dall'Anagrafica (prima leggiProfilo(null): sempre mancanti). */
+      try {
+        const sessoGrezzo = String(statoAnagrafica.sesso || "").toLowerCase();
+        window.__BDPROFILO_ANAGRAFICA = {
+          altezza: Number(String(statoAnagrafica.altezza || "").replace(",", ".")) || null,
+          eta: Number(String(statoAnagrafica.eta || "").replace(",", ".")) || null,
+          sesso: sessoGrezzo.startsWith("d") ? "d" : (sessoGrezzo.startsWith("u") ? "u" : null),
+          confermato: true
+        };
+        window.dispatchEvent(new CustomEvent("bd:anagrafica-pronta"));
+        if (typeof window.BDPESO_PITTA === "function") window.BDPESO_PITTA();
+      } catch (e) { /* il Reset dichiara i mancanti */ }
       aggiornaBannerCognome(doc, statoAnagrafica, utente);
       /* Passo 23 — il nome nei cinque punti scritti a mano, e il tasto
        * «Compila / Modifica» dell'anamnesi che ora porta al suo campo. */

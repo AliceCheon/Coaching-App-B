@@ -36,7 +36,24 @@ export async function migraDatiTelefono(db, uidVecchio, uidNuovo) {
     for (const doc of snap.docs || []) {
       const dest = destinazione.doc(doc.id);
       const esistente = await dest.get();
+      /* v2.31: se la destinazione esiste già (giorno sparso sotto Google),
+         unisci campo per campo riempiendo solo i buchi: mai sovrascrivere
+         un valore vero, mai cancellare l'origine. */
       if (!esistente.exists) { await dest.set(trasforma(doc.data() || {}), { merge: true }); copiati++; }
+      else {
+        const vecchio = trasforma(doc.data() || {});
+        const nuovo = esistente.data() || {};
+        const riempi = {};
+        for (const [k, v] of Object.entries(vecchio)) {
+          if (k === "dettagli" && v && typeof v === "object") {
+            const detNuovo = nuovo.dettagli && typeof nuovo.dettagli === "object" ? nuovo.dettagli : {};
+            for (const [dk, dv] of Object.entries(v)) {
+              if (dv != null && detNuovo[dk] == null && nuovo["dettagli." + dk] == null) riempi["dettagli." + dk] = dv;
+            }
+          } else if (v != null && nuovo[k] == null) riempi[k] = v;
+        }
+        if (Object.keys(riempi).length) { await dest.set(riempi, { merge: true }); copiati++; }
+      }
     }
   };
   await copia(db.collection("checkins").doc(uidVecchio).collection("giorni"),

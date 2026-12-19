@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { JSDOM } from "jsdom";
 import { identitaTelefono, unisciDocumentiCheckin, schermateDaDocumenti } from "../comune/checkin-telefono.js";
 const leggi = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const GOOGLE = "googleUid1234567890abcd";
@@ -41,4 +42,19 @@ test("289 tutte le pagine PC dentro guscio/main", () => {
   const manifest = JSON.parse(leggi("ota-manifest.json"));
   assert.equal(manifest.build, "b2.31-sync-identita-20261219");
   assert.equal(manifest.versionCodeNativoMinimo, 228);
+});
+
+test("289 Archivio Study Time Impostazioni hanno contenuto vero in main", () => {
+  const dom = new JSDOM(leggi("desktop/index.html"));
+  const d = dom.window.document;
+  for (const [id, minimo] of [["pag-archivio", 500], ["pag-study-time", 20000], ["pag-impostazioni", 2000]]) {
+    const sez = d.getElementById(id);
+    assert.ok(sez, id + " assente");
+    assert.ok(sez.closest("main.area"), id + " fuori da main.area");
+    assert.ok(sez.textContent.trim().length > minimo, id + " contenuto sparito: " + sez.textContent.trim().length);
+  }
+  assert.match(d.getElementById("pag-impostazioni").textContent, /Impostazioni/);
+  assert.match(d.getElementById("pag-study-time").textContent, /Study/);
+  assert.match(d.getElementById("pag-archivio").textContent, /Archivio|Programmi/);
+  dom.window.close();
 });

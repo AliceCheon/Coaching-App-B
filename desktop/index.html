@@ -2106,7 +2106,7 @@ document.addEventListener('DOMContentLoaded',function(){
           <button class="dc-btn" type="button" data-dc-banner-salva>Riporta il cognome</button>
         </div>
         <div class="dc-riga">
-          <div class="dc-f"><label class="dc-lbl">Età</label><div class="dc-val vuoto">—</div></div> <div class="dc-f"><label class="dc-lbl">Altezza (cm)</label><div class="dc-val vuoto">—</div></div> <div class="dc-f"><label class="dc-lbl">Peso (kg)</label><div class="dc-val vuoto">—</div></div> <div class="dc-f"><label class="dc-lbl">LBM · Massa Magra (kg)</label><div class="dc-val vuoto">—</div></div>
+          <div class="dc-f"><label class="dc-lbl">Età</label><div class="dc-val vuoto">—</div></div> <div class="dc-f"><label class="dc-lbl">Altezza (cm)</label><div class="dc-val vuoto">—</div></div> <div class="dc-f"><label class="dc-lbl">Peso (kg)</label><div class="dc-val vuoto" data-dc-peso>—</div></div> <div class="dc-f"><label class="dc-lbl">LBM · Massa Magra (kg)</label><div class="dc-val vuoto" data-dc-lbm>—</div></div>
         </div>
         <div class="dc-griglia" style="margin-top:14px">
           <div>
@@ -10532,7 +10532,7 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
     return (f > 2 && f < 60) ? f : null;
   }
 
-  var P_PROF = window.BDPesoB ? window.BDPesoB.leggiProfilo(null) : { confermato:false, altezza:null, eta:null, sesso:null, mancanti:['altezza','età','sesso'] };
+  var P_PROF = window.BDPesoB ? window.BDPesoB.leggiProfilo(window.__BDPROFILO_ANAGRAFICA || null) : { confermato:false, altezza:null, eta:null, sesso:null, mancanti:['altezza','età','sesso'] };
   var H = P_PROF.confermato ? P_PROF.altezza : null;
   var ETA = P_PROF.confermato ? P_PROF.eta : null;
   var SESSO = P_PROF.confermato ? P_PROF.sesso : null;
@@ -10720,6 +10720,16 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
   })();
 
   /* ================= RESET / BULK / CUT ================= */
+  function pittaReset(){
+    P_PROF = window.BDPesoB ? window.BDPesoB.leggiProfilo(window.__BDPROFILO_ANAGRAFICA || null) : P_PROF;
+    H = P_PROF.confermato ? P_PROF.altezza : null;
+    ETA = P_PROF.confermato ? P_PROF.eta : null;
+    SESSO = P_PROF.confermato ? P_PROF.sesso : null;
+    if(window.__BDPESO_ULTIMO && window.__BDPESO_ULTIMO.stato && window.__BDPESO_ULTIMO.stato.pesate && window.__BDPESO_ULTIMO.stato.pesate.length){
+      var pp = window.__BDPESO_ULTIMO.stato.pesate.slice().sort(function(a,b){ return String(a.data).localeCompare(String(b.data)); });
+      PESO = pp[pp.length-1].kg;
+      P_TESTO = window.BDPesoB ? window.BDPesoB.testoPeso(window.__BDPESO_ULTIMO.stato) : P_TESTO;
+    }
   if(el('tb-bmr') && (!P_PROF.confermato || P_PROF.mancanti.length || PESO === null)){
     var MANCA = P_PROF.mancanti.length ? P_PROF.mancanti.slice() : ['altezza', 'età', 'sesso'];
     if(PESO === null) MANCA.push('peso');
@@ -10829,6 +10839,10 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
     }
     render();
   }
+  }
+  window.BDRESET_PITTA = pittaReset;
+  pittaReset();
+  window.addEventListener('bd:anagrafica-pronta', function(){ try { pittaReset(); } catch(e){} });
 
   /* ================= MONITOR ANNUALE ================= */
   if(false){
@@ -12097,7 +12111,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 
   function pitta(stato, profilo){
     var st = stato || P.leggiPeso();
-    var pr = profilo || P.leggiProfilo(null);
+    var pr = profilo || P.leggiProfilo(window.__BDPROFILO_ANAGRAFICA || null);
     var r = P.riassunto(st);
     var testo = r.testo;
     var letto = st.stato === 'letto';

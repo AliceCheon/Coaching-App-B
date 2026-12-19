@@ -801,6 +801,23 @@ export function pittaSchermateTelefono(doc, elenco) {
       if (statoInt) statoInt.textContent = "Nessun integratore registrato: salvali dal telefono in Alimentazione › Integratori e compariranno qui da soli. Non prescrivo niente: registro quello che decidi tu o il tuo medico.";
     }
   }
+  /* Dati cliente › Peso/LBM dal telefono/Fitdays: prima leggevano solo il
+     registro manuale e restavano vecchi. Non scrive nel registro. */
+  try {
+    const dcPeso = doc.querySelector("[data-dc-peso]");
+    const dcLbm = doc.querySelector("[data-dc-lbm]");
+    const ultimaPesata = (sch.pesate || []).slice().sort((a, b) => String(a.data).localeCompare(String(b.data))).pop();
+    if (dcPeso && ultimaPesata && Number.isFinite(Number(ultimaPesata.kg))) {
+      dcPeso.textContent = String(Number(ultimaPesata.kg)).replace(".", ",");
+      dcPeso.classList.remove("vuoto");
+      dcPeso.title = "dal telefono · " + (ultimaPesata.nota || "pesata") + " · " + ultimaPesata.data;
+    }
+    if (dcLbm && sch.composizione && Number.isFinite(Number(sch.composizione.massaMagraKg))) {
+      dcLbm.textContent = String(Number(sch.composizione.massaMagraKg)).replace(".", ",");
+      dcLbm.classList.remove("vuoto");
+      dcLbm.title = "da " + (sch.composizione.fonte || "Fitdays") + " · " + (sch.composizione.data || "");
+    }
+  } catch (e) { /* i campi restano come sono */ }
   /* Dati cliente › Anelli deboli: le limitazioni salvate dal telefono
      (Altro › Limitazioni e dolori) arrivano qui, non restano nel backup. */
   const anelli = doc.querySelector("[data-anelli-deboli]");

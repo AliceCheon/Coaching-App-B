@@ -57,7 +57,7 @@ export function percorsoCheckinVecchio(giorno) {
  * portano lo uid giusto, quando lo uid è noto. Ordine: dal più recente. */
 export function identitaTelefono(utente, codice) {
   const fuori = [];
-  const aggiungi = (v) => { const x = codiceLungo(v); if (x.length >= 20 && fuori.indexOf(x) < 0) fuori.push(x); };
+  const aggiungi = (v) => { const x = codiceLungo(v); if (x.length >= 8 && fuori.indexOf(x) < 0) fuori.push(x); };
   aggiungi(utente && utente.uid);
   aggiungi(codice);
   return fuori;
