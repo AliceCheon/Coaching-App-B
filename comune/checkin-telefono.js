@@ -13,7 +13,7 @@
  * lo stato è «non registrato» e chi pitta lascia i trattini dove sono.
  */
 
-import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.27-audit-decisioni-20261219";
+import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.28-fitdays-20261219";
 
 export const CHIAVE_CODICE = "bd-b.v1.codiceTelefono";
 export const COLLEZIONE = "checkins";
@@ -194,6 +194,7 @@ export function leggiDettagli(dato) {
     passi: Number.isInteger(Number(d.passi)) && Number(d.passi) >= 0 && Number(d.passi) <= 200000 && d.passi != null ? Number(d.passi) : null,
     battitoRiposo: Number.isFinite(Number(d.battitoRiposo)) && Number(d.battitoRiposo) >= 25 && Number(d.battitoRiposo) <= 220 && d.battitoRiposo != null ? Math.round(Number(d.battitoRiposo)) : null,
     salute: oggetto(d.salute),
+    composizione: oggetto(d.composizione),
     garminAllenamento: oggetto(d.garminAllenamento),
     alimentazione: oggetto(d.alimentazione),
     faseAlimentazione: validaFaseAlimentazione(d.faseAlimentazione),
@@ -240,6 +241,7 @@ export function schermateDaDocumenti(elenco) {
     battitoRiposo: ultimo((g) => g.det.battitoRiposo != null ? { data: g.giorno, bpm: g.det.battitoRiposo } : null),
     salute: ultimo((g) => g.det.salute ? Object.assign({ data: g.giorno }, g.det.salute) : null),
     garminAllenamento: ultimo((g) => g.det.garminAllenamento ? Object.assign({ data: g.giorno }, g.det.garminAllenamento) : null),
+    composizione: ultimo((g) => g.det.composizione ? Object.assign({ data: g.det.composizione.data || g.giorno }, g.det.composizione) : null),
     alimentazione,
     faseAlimentazione: ultimo((g) => g.det.faseAlimentazione
       ? Object.assign({}, g.det.faseAlimentazione, { data: g.det.faseAlimentazione.data || g.giorno }) : null),

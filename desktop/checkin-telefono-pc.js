@@ -689,6 +689,15 @@ export function pittaSchermateTelefono(doc, elenco) {
     sch.sonno.qualita != null ? "qualità " + sch.sonno.qualita + "/5" : null,
     giornoBreve(sch.sonno.data)].filter(Boolean).join(" · ")]);
   if (sch.battitoRiposo) righe.push(["💗 Battito a riposo", sch.battitoRiposo.bpm + " bpm · " + giornoBreve(sch.battitoRiposo.data)]);
+  if (sch.composizione) {
+    const cp = sch.composizione, parti = [];
+    if (cp.grassoPercentuale != null) parti.push("grasso " + numIt(cp.grassoPercentuale) + "%");
+    if (cp.massaMagraKg != null) parti.push("massa magra " + numIt(cp.massaMagraKg) + " kg");
+    if (cp.acquaKg != null) parti.push("acqua " + numIt(cp.acquaKg) + " kg");
+    if (cp.massaOsseaKg != null) parti.push("osso " + numIt(cp.massaOsseaKg) + " kg");
+    if (cp.bmrKcal != null) parti.push("BMR " + cp.bmrKcal + " kcal");
+    if (parti.length) righe.push(["⚖️ Composizione Fitdays", parti.join(" · ") + " · " + giornoBreve(cp.data)]);
+  }
   if (sch.pesate.length) { const u = sch.pesate[sch.pesate.length - 1]; righe.push(["⚖️ Peso", numIt(u.kg) + " kg · " + giornoBreve(u.data) + " · " + sch.pesate.length + " pesate dal telefono"]); }
   if (al) righe.push(["🍽 Alimentazione", [
     al.mangiate != null ? Math.round(al.mangiate) + " kcal" : null,

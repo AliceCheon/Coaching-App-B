@@ -4,6 +4,11 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.BasalMetabolicRateRecord
+import androidx.health.connect.client.records.BodyFatRecord
+import androidx.health.connect.client.records.BodyWaterMassRecord
+import androidx.health.connect.client.records.BoneMassRecord
+import androidx.health.connect.client.records.LeanBodyMassRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.RestingHeartRateRecord
@@ -26,7 +31,8 @@ import java.time.ZoneId
 
 @CapacitorPlugin(name = "HealthConnectDiva")
 class HealthConnectDivaPlugin : Plugin() {
-    private val permessi = setOf(
+    // Base Garmin: senza questi l'import automatico resta silenzioso.
+    private val permessiBase = setOf(
         HealthPermission.getReadPermission(StepsRecord::class),
         HealthPermission.getReadPermission(SleepSessionRecord::class),
         HealthPermission.getReadPermission(RestingHeartRateRecord::class),
@@ -35,6 +41,17 @@ class HealthConnectDivaPlugin : Plugin() {
         HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class),
         HealthPermission.getReadPermission(HeartRateRecord::class)
     )
+    // v2.28 composizione corporea Fitdays via Health Connect: opzionali.
+    // Se Alice ne nega uno, passi/sonno/peso Garmin continuano a funzionare;
+    // il pulsante manuale li chiede una volta insieme agli altri.
+    private val permessiCorpo = setOf(
+        HealthPermission.getReadPermission(BodyFatRecord::class),
+        HealthPermission.getReadPermission(LeanBodyMassRecord::class),
+        HealthPermission.getReadPermission(BodyWaterMassRecord::class),
+        HealthPermission.getReadPermission(BoneMassRecord::class),
+        HealthPermission.getReadPermission(BasalMetabolicRateRecord::class)
+    )
+    private val permessi = permessiBase + permessiCorpo
 
     @PluginMethod
     fun leggiGiorno(call: PluginCall) {
@@ -53,7 +70,7 @@ class HealthConnectDivaPlugin : Plugin() {
         CoroutineScope(Dispatchers.Main).launch {
             try {
                 val concessi = client.permissionController.getGrantedPermissions()
-                if (!concessi.containsAll(permessi)) {
+                if (!concessi.containsAll(permessiBase) || (call.getBoolean("silenzioso", false) != true && !concessi.containsAll(permessi))) {
                     // v2.19 import automatico silenzioso: niente popup permessi
                     // a sorpresa all'apertura/in Altro/a fine workout. Il
                     // pulsante manuale (silenzioso=false) li chiede una volta.
@@ -66,11 +83,12 @@ class HealthConnectDivaPlugin : Plugin() {
                         call.reject("Permessi Health Connect non concessi."); return@launch
                     }
                     activity.richiediPermessiSalute(permessi) { nuovi ->
-                        if (nuovi.containsAll(permessi)) leggi(client, giorno, call)
+                        // Basta la base: la composizione resta opzionale.
+                        if (nuovi.containsAll(permessiBase)) leggi(client, giorno, call, nuovi)
                         else call.reject("Permessi Health Connect negati: puoi concederli da Impostazioni > Health Connect.")
                     }
                 } else {
-                    leggi(client, giorno, call)
+                    leggi(client, giorno, call, concessi)
                 }
             } catch (e: Exception) {
                 call.reject("Lettura Health Connect non riuscita: ${e.message}", e)
@@ -78,7 +96,7 @@ class HealthConnectDivaPlugin : Plugin() {
         }
     }
 
-    private fun leggi(client: HealthConnectClient, giorno: LocalDate, call: PluginCall) {
+    private fun leggi(client: HealthConnectClient, giorno: LocalDate, call: PluginCall, concessi: Set<String>) {
         CoroutineScope(Dispatchers.Main).launch {
             try {
                 val zona = ZoneId.systemDefault()
@@ -148,7 +166,30 @@ class HealthConnectDivaPlugin : Plugin() {
                     out.put("oreSonno", it.toMinutes() / 60.0)
                 }
                 aggregati[RestingHeartRateRecord.BPM_AVG]?.let { out.put("battitoRiposo", it) }
-                pesi.firstOrNull()?.let { out.put("pesoKg", it.weight.inKilograms) }
+                pesi.firstOrNull()?.let {
+                    out.put("pesoKg", it.weight.inKilograms)
+                    out.put("pesoOra", it.time.toString())
+                    out.put("pesoFonte", it.metadata.dataOrigin.packageName)
+                }
+                // v2.28: ultima composizione del giorno, solo tipi concessi.
+                // Fitdays scrive questi record se in Health Connect ha il
+                // permesso di scrittura per ciascuno; assenti = niente inventato.
+                val corpo = JSObject()
+                suspend fun <T : androidx.health.connect.client.records.Record> ultimo(
+                    tipo: kotlin.reflect.KClass<T>, permesso: String
+                ): T? = if (permesso !in concessi) null else client.readRecords(
+                    ReadRecordsRequest(recordType = tipo, timeRangeFilter = TimeRangeFilter.between(inizio, fine), ascendingOrder = false, pageSize = 1)
+                ).records.firstOrNull()
+                ultimo(BodyFatRecord::class, HealthPermission.getReadPermission(BodyFatRecord::class))?.let {
+                    corpo.put("grassoPercentuale", it.percentage.value); corpo.put("ora", it.time.toString()); corpo.put("fonte", it.metadata.dataOrigin.packageName)
+                }
+                ultimo(LeanBodyMassRecord::class, HealthPermission.getReadPermission(LeanBodyMassRecord::class))?.let {
+                    corpo.put("massaMagraKg", it.mass.inKilograms); if (!corpo.has("fonte")) { corpo.put("ora", it.time.toString()); corpo.put("fonte", it.metadata.dataOrigin.packageName) }
+                }
+                ultimo(BodyWaterMassRecord::class, HealthPermission.getReadPermission(BodyWaterMassRecord::class))?.let { corpo.put("acquaKg", it.mass.inKilograms) }
+                ultimo(BoneMassRecord::class, HealthPermission.getReadPermission(BoneMassRecord::class))?.let { corpo.put("massaOsseaKg", it.mass.inKilograms) }
+                ultimo(BasalMetabolicRateRecord::class, HealthPermission.getReadPermission(BasalMetabolicRateRecord::class))?.let { corpo.put("bmrKcal", it.basalMetabolicRate.inKilocaloriesPerDay) }
+                if (corpo.length() > 0) out.put("composizione", corpo)
                 out.put("giorno", giorno.toString())
                 call.resolve(out)
             } catch (e: Exception) {

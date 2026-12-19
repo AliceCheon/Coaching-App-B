@@ -40,11 +40,37 @@ export function dettagliDaHealthConnect(dati, giorno) {
   if (battito != null && battito >= 25 && battito <= 220) {
     dettagli.battitoRiposo = Math.round(battito); salute.battitoRiposo = dettagli.battitoRiposo;
   }
+  const nomeFonte = (pkg) => /fitdays|icomon/i.test(String(pkg || "")) ? "Fitdays via Health Connect"
+    : /garmin/i.test(String(pkg || "")) ? "Garmin via Health Connect" : "Health Connect";
   const peso = numero(d.pesoKg);
   if (peso != null && peso >= 25 && peso <= 350) {
     const kg = Math.round(peso * 10) / 10;
-    dettagli.peso = { data: giorno, kg, nota: "da Health Connect/Garmin" };
-    salute.pesoKg = kg;
+    dettagli.peso = { data: giorno, kg, nota: "da " + nomeFonte(d.pesoFonte) };
+    salute.pesoKg = kg; salute.pesoFonte = nomeFonte(d.pesoFonte);
+    if (d.pesoOra) salute.pesoOra = String(d.pesoOra);
+  }
+  /* v2.28 — composizione corporea Fitdays (se Fitdays l'ha scritta in
+   * Health Connect e Alice ha concesso i permessi a Barbell Diva):
+   * grasso %, massa magra, acqua, massa ossea, BMR. Solo valori veri
+   * nei range plausibili; il resto resta assente, mai inventato.
+   * Le circonferenze del metro Fitdays NON hanno un tipo Health Connect:
+   * non possono passare da qui (vedi Corpo › Misure). */
+  const c = d.composizione && typeof d.composizione === "object" ? d.composizione : null;
+  let composizione = null;
+  if (c) {
+    composizione = { data: giorno, fonte: nomeFonte(c.fonte) };
+    const campo = (chiave, v, min, max, dec) => {
+      const n = numero(v);
+      if (n != null && n >= min && n <= max) composizione[chiave] = Math.round(n * dec) / dec;
+    };
+    campo("grassoPercentuale", c.grassoPercentuale, 2, 70, 10);
+    campo("massaMagraKg", c.massaMagraKg, 20, 150, 10);
+    campo("acquaKg", c.acquaKg, 10, 100, 10);
+    campo("massaOsseaKg", c.massaOsseaKg, 0.5, 10, 10);
+    campo("bmrKcal", c.bmrKcal, 500, 4000, 1);
+    if (c.ora) composizione.ora = String(c.ora);
+    if (Object.keys(composizione).length > 2) { dettagli.composizione = composizione; salute.composizione = composizione; }
+    else composizione = null;
   }
   const g = d.allenamentoGarmin && typeof d.allenamentoGarmin === "object" ? d.allenamentoGarmin : null;
   let garmin = null;
@@ -65,9 +91,11 @@ export function dettagliDaHealthConnect(dati, giorno) {
   if (dettagli.oreSonno == null) mancanti.push("sonno");
   if (dettagli.battitoRiposo == null) mancanti.push("battito a riposo");
   if (!garmin) mancanti.push("allenamento Garmin (durata/calorie/battito)");
+  if (!dettagli.peso) mancanti.push("peso Fitdays");
+  if (!composizione) mancanti.push("composizione corporea Fitdays");
   if (!Object.keys(dettagli).length) return { errore: "Health Connect non ha dati per questo giorno (" + mancanti.join(", ") + "): apri Garmin Connect, sincronizza il Venu 3S e riprova. Se hai appena dato i permessi, Garmin scrive i dati nuovi da ora in poi.", mancanti };
   dettagli.salute = salute;
-  return { giorno, dettagli, garmin, mancanti };
+  return { giorno, dettagli, garmin, composizione, mancanti };
 }
 
 export function pluginHealthConnect(win) {
@@ -126,6 +154,7 @@ function improntaDi(letto) {
     passi: d.passi ?? null, oreSonno: d.oreSonno ?? null,
     battitoRiposo: d.battitoRiposo ?? null,
     pesoKg: (d.peso && d.peso.kg) ?? null,
+    composizione: d.composizione || null,
     garmin: letto.garmin || null
   });
 }
@@ -225,6 +254,13 @@ async function eseguiImport(o, automatico, motivo) {
     if (letto.dettagli.passi != null) parti.push(letto.dettagli.passi.toLocaleString("it-IT") + " passi");
     if (letto.dettagli.oreSonno != null) parti.push(String(letto.dettagli.oreSonno).replace(".", ",") + " h sonno");
     if (letto.dettagli.battitoRiposo != null) parti.push("riposo " + letto.dettagli.battitoRiposo + " bpm");
+    if (letto.dettagli.peso) parti.push(String(letto.dettagli.peso.kg).replace(".", ",") + " kg (" + (letto.dettagli.salute.pesoFonte || "Health Connect") + ")");
+    if (letto.composizione) {
+      const cp = [];
+      if (letto.composizione.grassoPercentuale != null) cp.push("grasso " + String(letto.composizione.grassoPercentuale).replace(".", ",") + "%");
+      if (letto.composizione.massaMagraKg != null) cp.push("massa magra " + String(letto.composizione.massaMagraKg).replace(".", ",") + " kg");
+      if (cp.length) parti.push(cp.join(" · "));
+    }
     let agganciato = false;
     if (letto.garmin) {
       const gp = [];
@@ -256,7 +292,11 @@ async function eseguiImport(o, automatico, motivo) {
     let testo = giaSalvato
       ? "✓ Garmin già aggiornato: " + (parti.join(" · ") || "dati del giorno") + " · stessi valori, niente da riscrivere"
       : "✓ Importato e salvato: " + (parti.join(" · ") || "dati del giorno") + " · arriva al PC";
-    if (letto.mancanti && letto.mancanti.length) testo += ". Manca: " + letto.mancanti.join(", ") + " (Garmin non l'ha ancora scritto in Health Connect: sincronizza e riprova).";
+    if (letto.mancanti && letto.mancanti.length) {
+      testo += ". Manca: " + letto.mancanti.join(", ") + ".";
+      if (letto.mancanti.some((m) => /Fitdays/.test(m))) testo += " Per il peso: in Health Connect › Autorizzazioni app › Fitdays attiva la scrittura di Peso e Grasso corporeo, poi pesati di nuovo (Fitdays manda solo le pesate dopo l'attivazione) e rientra in Altro.";
+      if (letto.mancanti.some((m) => /Garmin/.test(m))) testo += " Per l'allenamento: sincronizza il Venu 3S in Garmin Connect e riprova.";
+    }
     stato(doc, testo);
     /* v2.21 — Dashboard/Corpo si aggiornano subito, senza aspettare che il
      * PC ripubblichi: passi, sonno, battito e peso appena salvati. */
