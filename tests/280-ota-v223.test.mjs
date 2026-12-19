@@ -85,7 +85,7 @@ test("279.1 update felice: scarica, verifica, parcheggia, applica alla riapertur
   const manifest = await manifestFinto("b2.23-fix-20261220", contenuti);
   const plugin = pluginFinto();
   const decisione = decidiAggiornamento(
-    { buildCorrente: "b2.23-integrata-20261219", versionCodeInstallato: 222 }, manifest);
+    { buildCorrente: "b2.23-fix-tasti-20261219", versionCodeInstallato: 222 }, manifest);
   assert.equal(decisione.azione, "scarica");
   const esito = await scaricaBundle({ manifest, fetchFn: fetchDa(contenuti), plugin });
   assert.equal(esito.ok, true);
@@ -118,19 +118,19 @@ test("279.3 rollback: avvio mai confermato -> indietro da sola e build rifiutata
   const contenuti = contenutiBase();
   const manifest = await manifestFinto("b2.23-rotto-20261220", contenuti);
   const plugin = pluginFinto();
-  plugin.stato.buildAttiva = "b2.23-integrata-20261219"; plugin.stato.confermata = true;
+  plugin.stato.buildAttiva = "b2.23-fix-tasti-20261219"; plugin.stato.confermata = true;
   await scaricaBundle({ manifest, fetchFn: fetchDa(contenuti), plugin });
   plugin.riapri(); // 1° avvio rotto: non conferma
   plugin.riapri(); // 2° avvio rotto
   assert.equal(plugin.stato.buildAttiva, "b2.23-rotto-20261220");
   plugin.riapri(); // oltre il limite: rollback automatico
-  assert.equal(plugin.stato.buildAttiva, "b2.23-integrata-20261219");
+  assert.equal(plugin.stato.buildAttiva, "b2.23-fix-tasti-20261219");
   assert.equal(plugin.stato.buildRifiutata, "b2.23-rotto-20261220");
   // e non la riscarica in loop
   assert.equal(decidiAggiornamento(
-    { buildCorrente: "b2.23-integrata-20261219", buildRifiutata: "b2.23-rotto-20261220", versionCodeInstallato: 222 },
+    { buildCorrente: "b2.23-fix-tasti-20261219", buildRifiutata: "b2.23-rotto-20261220", versionCodeInstallato: 222 },
     manifest).azione, "rifiutata");
-  assert.match(testoStatoOta(plugin.stato, "b2.23-integrata-20261219"), /tornata indietro da sola/);
+  assert.match(testoStatoOta(plugin.stato, "b2.23-fix-tasti-20261219"), /tornata indietro da sola/);
 });
 
 test("279.4 sicurezza: solo percorsi bundle noti, niente fughe o codice arbitrario", async () => {
@@ -145,7 +145,7 @@ test("279.4 sicurezza: solo percorsi bundle noti, niente fughe o codice arbitrar
   const manifest = await manifestFinto("b2.23-fix-20261220", contenuti);
   assert.equal(manifestValido(manifest).ok, false);
   assert.equal(decidiAggiornamento(
-    { buildCorrente: "b2.23-integrata-20261219", versionCodeInstallato: 222 }, manifest).azione, "non-valido");
+    { buildCorrente: "b2.23-fix-tasti-20261219", versionCodeInstallato: 222 }, manifest).azione, "non-valido");
   assert.equal(URL_MANIFEST, "https://alicecheon.github.io/Coaching-App-B/ota-manifest.json");
 });
 
@@ -161,7 +161,7 @@ test("279.5 banner APK solo per nativo richiesto maggiore; web non basta", () =>
   assert.equal(aggiornamentoDisponibile(222,
     { versionCodeNativoRichiesto: 223, apkUrl: "" }), false);
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build, "b2.23-integrata-20261219");
+  assert.equal(v.build, "b2.23-fix-tasti-20261219");
   assert.equal(v.versionCode, 223);
   assert.equal(v.versionCodeNativoRichiesto, 223);
   assert.equal(v.apkUrl, "");
@@ -172,17 +172,17 @@ test("279.6 bundle che richiede nativo nuovo non si applica: serve APK", async (
   const manifest = await manifestFinto("b2.23-fix-20261220", contenutiBase());
   manifest.versionCodeNativoMinimo = 223;
   assert.equal(decidiAggiornamento(
-    { buildCorrente: "b2.23-integrata-20261219", versionCodeInstallato: 222 }, manifest).azione, "serve-apk");
+    { buildCorrente: "b2.23-fix-tasti-20261219", versionCodeInstallato: 222 }, manifest).azione, "serve-apk");
   // downgrade mai
   const vecchio = await manifestFinto("b2.21-vecchio-20261218", contenutiBase());
   assert.equal(decidiAggiornamento(
-    { buildCorrente: "b2.23-integrata-20261219", versionCodeInstallato: 222 }, vecchio).azione, "gia-aggiornato");
+    { buildCorrente: "b2.23-fix-tasti-20261219", versionCodeInstallato: 222 }, vecchio).azione, "gia-aggiornato");
 });
 
 test("279.7 manifest reale: hash di ogni file tornano coi file del repo", async () => {
   const manifest = JSON.parse(leggi("ota-manifest.json"));
   assert.equal(manifestValido(manifest).ok, true, manifestValido(manifest).motivo);
-  assert.equal(manifest.build, "b2.23-integrata-20261219");
+  assert.equal(manifest.build, "b2.23-fix-tasti-20261219");
   assert.equal(manifest.versionCodeNativoMinimo, 223);
   assert.ok(manifest.file.length >= 150, "file nel bundle: " + manifest.file.length);
   for (const voce of manifest.file) {
@@ -214,7 +214,7 @@ test("279.8 nativo: applica prima di super, watchdog, rollback, riverifica hash,
   assert.match(plugin, /getCanonicalPath/);
   assert.match(leggi("android/app/build.gradle"), /versionCode 223/);
   assert.match(leggi("android/app/build.gradle"), /versionName "2\.23"/);
-  assert.match(leggi("app-config-b.js"), /build: "b2\.23-integrata-20261219"/);
+  assert.match(leggi("app-config-b.js"), /build: "b2\.23-fix-tasti-20261219"/);
   assert.match(leggi("app-config-b.js"), /versionCodeAndroid: 223/);
 });
 

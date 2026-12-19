@@ -4661,7 +4661,7 @@ body[data-theme="light"] .mv-somma-parziale{color:color-mix(in srgb, var(--giall
       </div>
       <div class="pr-bar" id="pr-bar2">
         <button class="pr-btn" id="pr-print2" type="button">Stampa da Compilare</button>
-        <button class="pr-btn" id="pr-sugg" type="button" title="spento: i suggerimenti automatici non ci sono ancora" aria-label="Suggerimenti non disponibili: i suggerimenti automatici non ci sono ancora">Suggerimenti: non disponibili</button>
+        <button class="pr-btn" id="pr-sugg" type="button" disabled aria-disabled="true" title="spento: i suggerimenti automatici non ci sono ancora" aria-label="Suggerimenti non disponibili: i suggerimenti automatici non ci sono ancora">Suggerimenti: non disponibili</button>
         <button class="pr-btn" id="t8-appprog" type="button">Applica progressione a tutta la scheda</button>
         <button class="pr-btn danger" id="pr-svuota-scheda" type="button">Svuota scheda</button>
         <button class="pr-btn danger" id="pr-svuota-tutto" type="button">Svuota tutto il programma</button>
@@ -10272,11 +10272,8 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
   * (foglio con caselle vuote da spuntare a mano). Qui non resta nessun gestore. */
 
   /* ---------- suggerimenti ---------- */
-  var sg = $('#pr-sugg');
-  if(sg) sg.addEventListener('click', function(){
-    var on = sg.classList.toggle('on');
-    sg.textContent = 'Suggerimenti: ' + (on ? 'ON' : 'OFF');
-  });
+  /* v2.23 fix tasti morti: i suggerimenti automatici non esistono ancora,
+   * quindi il tasto resta spento e disabilitato (niente ON/OFF finto). */
 
   /* ---------- cerca + filtri ---------- */
   var cercaBtn = $('#pr-cerca'), cercaBox = $('#pr-cerca-box'), cercaIn = $('#pr-cerca-in');
@@ -12149,7 +12146,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b2.23-integrata-20261219"></script>
+<script src="../app-config-b.js?v=b2.23-fix-tasti-20261219"></script>
 <script id="controllo-versione-pc">
 (function(){
   var corrente = window.BD_B && window.BD_B.build ? String(window.BD_B.build) : "";
@@ -12408,14 +12405,14 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b2.23-integrata-20261219"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b2.23-integrata-20261219"></script>
-<script type="module" src="./app-v31.js?v=b2.23-integrata-20261219"></script>
-<script type="module" src="./diva-pc.js?v=b2.23-integrata-20261219"></script>
-<script type="module" src="./importa-storico-a.js?v=b2.23-integrata-20261219"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b2.23-integrata-20261219"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b2.23-integrata-20261219"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b2.23-integrata-20261219"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b2.23-fix-tasti-20261219"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b2.23-fix-tasti-20261219"></script>
+<script type="module" src="./app-v31.js?v=b2.23-fix-tasti-20261219"></script>
+<script type="module" src="./diva-pc.js?v=b2.23-fix-tasti-20261219"></script>
+<script type="module" src="./importa-storico-a.js?v=b2.23-fix-tasti-20261219"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b2.23-fix-tasti-20261219"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b2.23-fix-tasti-20261219"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b2.23-fix-tasti-20261219"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i

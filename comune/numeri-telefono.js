@@ -12,8 +12,8 @@
  * Object.create(null) e array con indexOf.
  */
 
-import { statoCiclo } from "./ciclo.js?v=b2.23-integrata-20261219";
-import { nomeCanonico, normalizzaNome } from "./riconoscimento-esercizio.js?v=b2.23-integrata-20261219";
+import { statoCiclo } from "./ciclo.js?v=b2.23-fix-tasti-20261219";
+import { nomeCanonico, normalizzaNome } from "./riconoscimento-esercizio.js?v=b2.23-fix-tasti-20261219";
 
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
 const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
