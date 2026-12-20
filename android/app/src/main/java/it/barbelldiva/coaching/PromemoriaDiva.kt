@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.PowerManager
 import org.json.JSONObject
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -33,6 +34,9 @@ object PromemoriaDiva {
     const val EXTRA_SEZIONE = "bdSezione"
     const val EXTRA_ID = "bdPromemoria"
     private const val CANALE = "diva-promemoria"
+    const val CHIAVE_ULTIMO = "ultimoSuonato"
+    const val CHIAVE_ULTIMO_ESITO = "ultimoEsito"
+    private const val CODICE_PROVA = 2199
     private val ZONA: ZoneId = ZoneId.of("Europe/Rome")
 
     data class Voce(
@@ -180,6 +184,45 @@ object PromemoriaDiva {
             PackageManager.PERMISSION_GRANTED
     }
 
+    fun notificheAttive(context: Context): Boolean {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        return manager.areNotificationsEnabled()
+    }
+
+    /* -1 = canale non ancora creato; 0 = bloccato; 1-2 = silenzioso/basso;
+     * 3 = normale; 4-5 = alto. Samsung puo' abbassarlo dalle impostazioni:
+     * l'app non puo' rialzarlo da sola, va detto in schermata. */
+    fun importanzaCanale(context: Context): Int {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        return manager.getNotificationChannel(CANALE)?.importance ?: -1
+    }
+
+    fun batteriaLibera(context: Context): Boolean {
+        val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+        return power.isIgnoringBatteryOptimizations(context.packageName)
+    }
+
+    fun prossimi(context: Context): Map<String, Long> {
+        val impostazioni = impostazioni(context)
+        val adesso = ZonedDateTime.now(ZONA)
+        return VOCI.associate { voce ->
+            val (acceso, ora) = impostazioni[voce.id] ?: Pair(true, LocalTime.parse(voce.oraPredefinita))
+            voce.id to if (acceso) prossima(voce, ora, adesso).toInstant().toEpochMilli() else 0L
+        }
+    }
+
+    fun ultimoSuonato(context: Context): Long =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(CHIAVE_ULTIMO, 0L)
+
+    fun ultimoEsito(context: Context): String =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(CHIAVE_ULTIMO_ESITO, "") ?: ""
+
+    private fun registraEsito(context: Context, esito: String) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putLong(CHIAVE_ULTIMO, System.currentTimeMillis())
+            .putString(CHIAVE_ULTIMO_ESITO, esito).apply()
+    }
+
     /* Riprogramma le cinque voci: accese = un allarme alla prossima
      * occorrenza, spente = allarme cancellato. Idempotente: si può
      * chiamare a ogni avvio, salvataggio, riavvio telefono. */
@@ -221,6 +264,8 @@ object PromemoriaDiva {
                 CANALE, "Promemoria della Diva", NotificationManager.IMPORTANCE_HIGH
             )
             canale.description = "Check-in, dopo pranzo, questionario, peso e misure"
+            canale.enableVibration(true)
+            canale.setShowBadge(true)
             manager.createNotificationChannel(canale)
         }
     }
@@ -228,9 +273,13 @@ object PromemoriaDiva {
     /* Mostra la notifica della voce (se il permesso c'è) e riprogramma la
      * prossima occorrenza: la catena non si spezza mai. */
     fun suona(context: Context, id: String?) {
+        if (id == "prova") { provaOra(context, true); return }
         val voce = voce(id) ?: return
         pianificaTutti(context)
-        if (!permessoConcesso(context)) return
+        if (!permessoConcesso(context) || !notificheAttive(context)) {
+            registraEsito(context, voce.id + ": bloccata da permesso/notifiche spente")
+            return
+        }
         creaCanale(context)
         val giornoAnno = LocalDate.now(ZONA).dayOfYear
         val titolo = voce.titoli[giornoAnno % voce.titoli.size]
@@ -254,5 +303,65 @@ object PromemoriaDiva {
             .build()
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         manager.notify(voce.codice, notifica)
+        registraEsito(context, voce.id + ": mostrata")
+    }
+
+    /* Prova immediata visibile: separa "permesso/canale" da "allarme".
+     * Se questa non compare, il problema e' permesso, canale o Samsung;
+     * se compare ma quella tra 1 minuto no, e' allarme/batteria. */
+    fun provaOra(context: Context, daAllarme: Boolean = false): Boolean {
+        if (!permessoConcesso(context) || !notificheAttive(context)) {
+            registraEsito(context, "prova: bloccata da permesso/notifiche spente")
+            return false
+        }
+        creaCanale(context)
+        val apri = Intent(context, MainActivity::class.java)
+            .setAction("it.barbelldiva.coaching.APRI.prova")
+            .putExtra(EXTRA_SEZIONE, "notifiche")
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        val pendente = PendingIntent.getActivity(
+            context, CODICE_PROVA + 100, apri,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val testo = if (daAllarme)
+            "Prova arrivata dopo 1 minuto: allarme e notifica funzionano 💜"
+        else
+            "Prova immediata riuscita: permesso e canale funzionano 💜"
+        val notifica = Notification.Builder(context, CANALE)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle("Prova promemoria Diva 🔔")
+            .setContentText(testo)
+            .setStyle(Notification.BigTextStyle().bigText(testo))
+            .setCategory(Notification.CATEGORY_REMINDER)
+            .setAutoCancel(true)
+            .setContentIntent(pendente)
+            .build()
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.notify(CODICE_PROVA, notifica)
+        registraEsito(context, if (daAllarme) "prova 1 minuto: mostrata" else "prova immediata: mostrata")
+        return true
+    }
+
+    fun provaTraUnMinuto(context: Context): Long {
+        val quando = System.currentTimeMillis() + 60_000L
+        val intento = Intent(context, RicevitorePromemoria::class.java)
+            .setAction("it.barbelldiva.coaching.PROMEMORIA.prova")
+            .putExtra(EXTRA_ID, "prova")
+        val pendente = PendingIntent.getBroadcast(
+            context, CODICE_PROVA, intento,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val allarmi = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        try {
+            if (orariPrecisiConsentiti(context)) {
+                allarmi.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quando, pendente)
+            } else {
+                allarmi.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quando, pendente)
+            }
+        } catch (e: SecurityException) {
+            allarmi.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quando, pendente)
+        }
+        registraEsito(context, "prova 1 minuto: programmata")
+        return quando
     }
 }

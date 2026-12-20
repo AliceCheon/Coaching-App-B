@@ -163,14 +163,20 @@ function rigaStatoPermesso(stato) {
     return "Sei nella versione web: i promemoria suonano solo nell'app Android. " +
       "Qui puoi già scegliere orari e voci: nell'app li ritrovi uguali.";
   }
-  if (!stato.permesso) {
-    return "Android non ha ancora dato il permesso: senza, i promemoria non possono suonare. " +
-      "Premi «Consenti le notifiche» qui sotto.";
+  if (!stato.permesso || stato.notificheAttive === false) {
+    return "Notifiche bloccate da Android/Samsung: senza permesso i promemoria non possono suonare. " +
+      "Premi «Consenti le notifiche» o apri le impostazioni qui sotto.";
   }
-  return stato.orariPrecisi
-    ? "Permesso dato e orari precisi consentiti: la Diva suona all'ora scelta 💜"
-    : "Permesso dato. Gli orari possono slittare di qualche minuto finché Android non " +
-      "consente gli «allarmi precisi»: se li vuoi puntuali, premi il tasto qui sotto.";
+  if (typeof stato.canaleImportanza === "number" && stato.canaleImportanza >= 0 && stato.canaleImportanza < 3) {
+    return "Il canale «Promemoria della Diva» è silenzioso o bloccato in Samsung: apri le impostazioni notifiche e mettilo su Avvisi/sonoro.";
+  }
+  if (!stato.orariPrecisi) {
+    return "Permesso dato, ma orari precisi non consentiti: Samsung può ritardare o saltare i promemoria. Premi «Consenti orari precisi in Android».";
+  }
+  if (stato.batteriaLibera === false) {
+    return "Permesso e orari precisi ok, ma la batteria Samsung può fermare l'app: controlla «Batteria» e metti Barbell Diva su Non limitata.";
+  }
+  return "Permesso, canale, orari precisi e batteria ok: la Diva suona all'ora scelta 💜";
 }
 
 export async function montaNotifiche(opz) {
@@ -185,6 +191,7 @@ export async function montaNotifiche(opz) {
   const statoEl = piazza.querySelector("[data-notifiche-stato]");
   const permessoBtn = piazza.querySelector("[data-notifiche-permesso]");
   const precisiBtn = piazza.querySelector("[data-notifiche-precisi]");
+  const diagnosiEl = piazza.querySelector("[data-notifiche-diagnosi]");
 
   const dipingiProssime = () => {
     PROMEMORIA.forEach((p) => {
@@ -205,6 +212,19 @@ export async function montaNotifiche(opz) {
     if (statoEl) statoEl.textContent = rigaStatoPermesso(stato);
     if (permessoBtn) permessoBtn.hidden = !stato.nativo || !!stato.permesso;
     if (precisiBtn) precisiBtn.hidden = !stato.nativo || !!stato.orariPrecisi;
+    if (diagnosiEl) {
+      if (!stato.nativo) diagnosiEl.textContent = "Diagnosi disponibile nell'app Android.";
+      else {
+        const siNo = (v) => v ? "sì" : "no";
+        const ultimo = stato.ultimoSuonato ? new Date(stato.ultimoSuonato).toLocaleString("it-IT") : "mai registrato";
+        diagnosiEl.textContent = "Diagnosi: permesso " + siNo(stato.permesso) +
+          " · notifiche attive " + siNo(stato.notificheAttive) +
+          " · canale " + (stato.canaleImportanza < 0 ? "da creare" : stato.canaleImportanza) +
+          " · orari precisi " + siNo(stato.orariPrecisi) +
+          " · batteria libera " + siNo(stato.batteriaLibera) +
+          " · ultimo esito: " + (stato.ultimoEsito || "nessuno") + " (" + ultimo + ")";
+      }
+    }
     return stato;
   };
 
@@ -240,6 +260,32 @@ export async function montaNotifiche(opz) {
         if (nativo && typeof nativo.apriImpostazioniPrecisi === "function") {
           await nativo.apriImpostazioniPrecisi().catch(() => {});
         }
+        return;
+      }
+      const nativo = plugin(win);
+      if (t && t.closest && t.closest("[data-notifiche-prova]")) {
+        if (nativo && typeof nativo.provaOra === "function") {
+          const esito = await nativo.provaOra().catch(() => null);
+          if (diagnosiEl) diagnosiEl.textContent = esito && esito.mostrata
+            ? "Prova inviata: guarda la tendina delle notifiche 💜"
+            : "Prova bloccata: controlla permesso/notifiche Samsung qui sopra.";
+          await dipingiStato();
+        } else if (diagnosiEl) diagnosiEl.textContent = "Prova disponibile solo nell'app Android aggiornata.";
+        return;
+      }
+      if (t && t.closest && t.closest("[data-notifiche-prova-minuto]")) {
+        if (nativo && typeof nativo.provaTraUnMinuto === "function") {
+          await nativo.provaTraUnMinuto().catch(() => {});
+          if (diagnosiEl) diagnosiEl.textContent = "Prova programmata tra 1 minuto: chiudi l'app e aspetta 🔔";
+        } else if (diagnosiEl) diagnosiEl.textContent = "Prova disponibile solo nell'app Android aggiornata.";
+        return;
+      }
+      if (t && t.closest && t.closest("[data-notifiche-impostazioni]")) {
+        if (nativo && typeof nativo.apriImpostazioniNotifiche === "function") await nativo.apriImpostazioniNotifiche().catch(() => {});
+        return;
+      }
+      if (t && t.closest && t.closest("[data-notifiche-batteria]")) {
+        if (nativo && typeof nativo.apriImpostazioniBatteria === "function") await nativo.apriImpostazioniBatteria().catch(() => {});
       }
     });
     piazza.addEventListener("change", async (ev) => {

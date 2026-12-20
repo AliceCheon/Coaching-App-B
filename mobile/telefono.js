@@ -850,6 +850,11 @@ ${strip("happy", "Ti chiamo io, all'ora che scegli tu. Niente spam, promesso �
  <div class="sub" data-notifiche-stato role="status">Controllo il permesso di Android…</div>
  <button class="btn" type="button" data-notifiche-permesso hidden>Consenti le notifiche</button>
  <button class="btn sec" type="button" data-notifiche-precisi hidden>Consenti orari precisi in Android</button>
+ <button class="btn" type="button" data-notifiche-prova>🔔 Prova notifica ora</button>
+ <button class="btn sec" type="button" data-notifiche-prova-minuto>Prova tra 1 minuto (chiudi l'app)</button>
+ <button class="btn sec" type="button" data-notifiche-impostazioni>Apri impostazioni notifiche Samsung</button>
+ <button class="btn sec" type="button" data-notifiche-batteria>Controlla batteria Samsung</button>
+ <div class="sub" data-notifiche-diagnosi role="status"></div>
  ${VOCI_NOTIFICHE.map((v) => `<div class="srow notifica-riga"><div class="t">${v[1]}<small>${v[2]}</small><small data-notifica-prossima="${v[0]}"></small></div><input type="time" class="in notifica-ora" data-notifica-ora="${v[0]}" value="${v[3]}" aria-label="Orario ${v[1]}"><div class="sw on" data-notifica-acceso="${v[0]}" role="switch" aria-checked="true" aria-label="Accendi o spegni ${v[1]}"></div></div>`).join("")}
  <div class="sub">Orari Europe/Rome. Toccare un promemoria apre subito la sezione giusta. I promemoria sono generati dal telefono: funzionano anche senza rete e dopo il riavvio.</div>
 </div>`;

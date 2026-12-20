@@ -27,8 +27,51 @@ class NotificheDivaPlugin : Plugin() {
     private fun statoJson(): JSObject {
         val out = JSObject()
         out.put("permesso", PromemoriaDiva.permessoConcesso(context))
+        out.put("notificheAttive", PromemoriaDiva.notificheAttive(context))
+        out.put("canaleImportanza", PromemoriaDiva.importanzaCanale(context))
         out.put("orariPrecisi", PromemoriaDiva.orariPrecisiConsentiti(context))
+        out.put("batteriaLibera", PromemoriaDiva.batteriaLibera(context))
+        out.put("ultimoSuonato", PromemoriaDiva.ultimoSuonato(context))
+        out.put("ultimoEsito", PromemoriaDiva.ultimoEsito(context))
+        val prossimi = JSObject()
+        PromemoriaDiva.prossimi(context).forEach { (id, quando) -> prossimi.put(id, quando) }
+        out.put("prossimi", prossimi)
         return out
+    }
+
+    @PluginMethod
+    fun provaOra(call: PluginCall) {
+        val mostrata = PromemoriaDiva.provaOra(context)
+        val out = statoJson(); out.put("mostrata", mostrata); call.resolve(out)
+    }
+
+    @PluginMethod
+    fun provaTraUnMinuto(call: PluginCall) {
+        val quando = PromemoriaDiva.provaTraUnMinuto(context)
+        val out = statoJson(); out.put("quando", quando); call.resolve(out)
+    }
+
+    @PluginMethod
+    fun apriImpostazioniNotifiche(call: PluginCall) {
+        try {
+            val intento = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intento); call.resolve(statoJson())
+        } catch (e: Exception) {
+            call.reject("Impostazioni notifiche non apribili da qui.", e)
+        }
+    }
+
+    @PluginMethod
+    fun apriImpostazioniBatteria(call: PluginCall) {
+        try {
+            val intento = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intento); call.resolve(statoJson())
+        } catch (e: Exception) {
+            call.reject("Impostazioni batteria non apribili da qui.", e)
+        }
     }
 
     @PluginMethod
