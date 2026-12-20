@@ -1,7 +1,7 @@
 {
-  "build": "b2.34-cosa-fare-minimale-20261220",
+  "build": "b2.35-sticker-corona-20261220",
   "versionCode": 233,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.33/barbell-diva-2.33-v233.apk",
-  "nota": "Proposta v2.34 Cosa fare Minimale elegante (scelta C di Alice): aggiornamento web OTA sopra v2.33, nessun nuovo APK, niente disinstallare.",
+  "nota": "Proposta v2.35 sticker corona Diva Bot con espressioni (originale resta): OTA sopra v2.33, nessun nuovo APK.",
   "versionCodeNativoRichiesto": 233
 }

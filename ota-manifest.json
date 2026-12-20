@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.34-cosa-fare-minimale-20261220",
+ "build": "b2.35-sticker-corona-20261220",
  "versionCodeNativoMinimo": 233,
- "hashBundle": "d402b01ef6cabe9eb2cb899c09b24467ab56d69b98b5c7a08bf4f5cf8d278017",
+ "hashBundle": "80ac6e9f8f8c54abc236ec47bf11202cf2b6628eb169bea65bde22f0d298d1ca",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "bcc44ed07dde8241214680c332f6afd9308af7ff4f74d181a8875de4386dad7d",
-   "bytes": 1271
+   "sha256": "eb846489e637125a96cba1474b507bda4267861e52115beb0e3ade3db1ac429e",
+   "bytes": 1267
   },
   {
    "path": "comune/accesso.js",
@@ -165,6 +165,12 @@
    "url": "comune/diva-facce.js",
    "sha256": "424b8adcf2d9c5f6eb37ff97e1abf19134e0249128a0f76528cc4740f6dcda56",
    "bytes": 8033
+  },
+  {
+   "path": "comune/diva-sticker.js",
+   "url": "comune/diva-sticker.js",
+   "sha256": "da52d35d44ddb2cb09793619f4c0e5bf04524d38b671c053b4f7ab8c2b4c8978",
+   "bytes": 4983
   },
   {
    "path": "comune/diva-suoni.js",
@@ -925,8 +931,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "7671fefa0c15463bbdd8db91025cf65d22aa52ffc13b4f9de8c939b65a341514",
-   "bytes": 2737
+   "sha256": "bc35aa8afccaece8aa62963b78960774ca367004dce53bb3c98260322f0080b2",
+   "bytes": 2729
   },
   {
    "path": "mobile/accesso-google.js",
@@ -973,8 +979,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "7178bcac233f1472929153ba76bfb0821c1e6e8d946420fe919b1fd1c0a3d5f8",
-   "bytes": 55323
+   "sha256": "2766ee760d7b5652d72c293430e35ef5aad9654af6e76f5e13161cb91f643cb3",
+   "bytes": 55478
   },
   {
    "path": "mobile/lettura.html",
@@ -1051,8 +1057,8 @@
   {
    "path": "mobile/workout-vivo.js",
    "url": "mobile/workout-vivo.js",
-   "sha256": "4f65a8788000e9205a4675030f939e3a31fd53f0b54d9627f8777605b178db25",
-   "bytes": 33180
+   "sha256": "53c0b0e7bc6f2604fd3a8c63ff8d90caab60325d5835753960b8c46c0830374c",
+   "bytes": 33326
   }
  ],
  "nota": "Bundle web Barbell Diva: scaricato e verificato (SHA-256) dall'app Android da alicecheon.github.io, applicato alla riapertura, rollback automatico se l'avvio non si conferma. Rigenerare con scripts/genera-manifest-ota.mjs a ogni bump."

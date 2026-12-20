@@ -20,12 +20,12 @@ test("v2.32 feedback vero: telefono, journal e serie", () => {
 
 test("v2.32 decisione onesta dai segnali", () => {
   const bassa = decisioneSettimana(sedute, [{ dato: { data: "2026-12-19", energia: 2, stress: 4, doms: 3 } }], "2026-12-19");
-  assert.match(bassa.titolo, /Alleggerisci/);
+  assert.equal(bassa.titolo, "Oggi più leggera");
   assert.equal(bassa.confidenza, "alta");
   const vuota = decisioneSettimana([], [], "2026-12-19");
-  assert.match(vuota.titolo, /insufficienti/);
+  assert.equal(vuota.titolo, "Mi mancano i tuoi segnali");
   const avanti = decisioneSettimana(sedute, [{ dato: { data: "2026-12-19", energia: 5, stress: 1, doms: 1 } }], "2026-12-19");
-  assert.match(avanti.titolo, /Avanti|Mantieni/);
+  assert.equal(avanti.titolo, "Continua così");
 });
 
 test("v2.32 storico ricostruito per settimana", () => {
@@ -39,7 +39,7 @@ test("v2.32 card agganciate e build", () => {
   const html = readFileSync(new URL("../desktop/index.html", import.meta.url), "utf8");
   assert.match(html, /data-decisione-titolo/);
   assert.match(html, /data-storico-decisioni/);
-  assert.match(html, /decisioni-feedback-pc\.js\?v=b2\.32-decisioni-feedback-20261219/);
+  assert.match(html, /decisioni-feedback-pc\.js\?v=b2\.35-sticker-corona-20261220/);
   const cfg = readFileSync(new URL("../app-config-b.js", import.meta.url), "utf8");
-  assert.match(cfg, /b2\.32-decisioni-feedback-20261219/);
+  assert.match(cfg, /b2\.35-sticker-corona-20261220/);
 });
