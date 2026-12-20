@@ -45,5 +45,5 @@ test("275.5 bozza automatica cover/unfold e build v218",()=>{
   const tel=readFileSync(new URL("../mobile/telefono.js",import.meta.url),"utf8");
   assert.match(tel,/autosalvaBozzaLive/);assert.match(tel,/pagehide/);assert.match(tel,/visibilitychange/);assert.match(tel,/Bozza ritrovata/);
   const v=JSON.parse(readFileSync(new URL("../versione-android.json",import.meta.url),"utf8"));
-  assert.equal(v.build,"b2.35-sticker-corona-20261220");assert.equal(v.versionCode, 233);assert.match(v.apkUrl,/releases\/download\/v2\.33\//);
+  assert.equal(v.build,"b2.36-sticker-solo-pr-20261220");assert.equal(v.versionCode, 233);assert.match(v.apkUrl,/releases\/download\/v2\.33\//);
 });

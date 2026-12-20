@@ -15,14 +15,14 @@
  * numeri da comune/numeri-telefono.js (null + motivo quando il dato manca).
  */
 
-import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.34-cosa-fare-minimale-20261220";
-import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.34-cosa-fare-minimale-20261220";
-import { storicoCheckin, validaCodiceTelefono, schermateDaDocumenti } from "../comune/checkin-telefono.js?v=b2.34-cosa-fare-minimale-20261220";
-import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.34-cosa-fare-minimale-20261220";
-import { monta as montaAuto } from "./pubblica-auto.js?v=b2.34-cosa-fare-minimale-20261220";
+import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.36-sticker-solo-pr-20261220";
+import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.36-sticker-solo-pr-20261220";
+import { storicoCheckin, validaCodiceTelefono, schermateDaDocumenti } from "../comune/checkin-telefono.js?v=b2.36-sticker-solo-pr-20261220";
+import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.36-sticker-solo-pr-20261220";
+import { monta as montaAuto } from "./pubblica-auto.js?v=b2.36-sticker-solo-pr-20261220";
 /* Passo 79 — la diagnostica delle schede: legge i dati già in pagina e ricorda
  * (solo in memoria) ora e campi dell'ultima pubblicazione. Non scrive niente. */
-import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.34-cosa-fare-minimale-20261220";
+import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.36-sticker-solo-pr-20261220";
 
 const NOME_APP = "B";
 const TASTO_PRONTO = "Pubblica sul telefono";

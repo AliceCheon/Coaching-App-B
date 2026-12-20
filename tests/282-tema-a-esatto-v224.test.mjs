@@ -29,11 +29,11 @@ test("282.2 niente viola saturo v2.23 nel workout/pannello/tastiera", () => {
 
 test("282.3 OTA web sopra APK v2.23: build nuova, nativo 223 invariato", () => {
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build, "b2.35-sticker-corona-20261220");
+  assert.equal(v.build, "b2.36-sticker-solo-pr-20261220");
   assert.equal(v.versionCode, 233); assert.equal(v.versionCodeNativoRichiesto, 233);
   assert.match(v.apkUrl,/releases\/download\/v2\.33\//);
-  assert.match(leggi("app-config-b.js"), /build: "b2.35-sticker-corona-20261220"/);
+  assert.match(leggi("app-config-b.js"), /build: "b2.36-sticker-solo-pr-20261220"/);
   const m = JSON.parse(leggi("ota-manifest.json"));
-  assert.equal(m.build, "b2.35-sticker-corona-20261220"); assert.equal(m.versionCodeNativoMinimo, 233);
+  assert.equal(m.build, "b2.36-sticker-solo-pr-20261220"); assert.equal(m.versionCodeNativoMinimo, 233);
   assert.match(leggi("mobile/index.html"), /html\.schermo-cover #telefono\{width:100vw!important;height:100dvh!important/, "regola d'oro cover");
 });
