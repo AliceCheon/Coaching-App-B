@@ -63,3 +63,19 @@ test("292.6 Diva Bot giudica con la robottina vera, non emoji", () => {
   assert.ok(scheletri.includes("creaFigura(doc,"));
   assert.ok(!vista.includes("🤖"), "niente emoji robot nel giudizio");
 });
+
+import { righeAnelliDeboli } from "../desktop/checkin-telefono-pc.js";
+test("292.7 Anelli A Minimale: righe pulite dalle voci vere, etichette oneste", () => {
+  const righe = righeAnelliDeboli({ voci: ["ginocchia ogni tanto, schiena sempre"], distretti: [], nota: "" });
+  assert.deepEqual(righe, [
+    { nome: "Ginocchia ogni tanto", tag: "ricorrente" },
+    { nome: "Schiena sempre", tag: "ricorrente" }
+  ]);
+  assert.deepEqual(righeAnelliDeboli({ distretti: ["spalla destra"], voci: ["caviglia rigida"] }),
+    [{ nome: "Spalla destra", tag: "da sorvegliare" }, { nome: "Caviglia rigida", tag: "mobilità" }]);
+  const html = leggi("desktop/index.html"), js = leggi("desktop/checkin-telefono-pc.js");
+  assert.match(html, /dc-anelli-riga/);
+  assert.match(js, /Da sorvegliare/);
+  assert.match(js, /Aggiornato dal telefono/);
+  assert.doesNotMatch(js, /Distretto: /);
+});

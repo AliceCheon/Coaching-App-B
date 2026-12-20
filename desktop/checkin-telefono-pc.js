@@ -654,6 +654,34 @@ export function pittaFineBlocco(doc, elenco) {
  * già li aspetta: tile Dashboard, box in Salute e recupero con le classi
  * esistenti, pagina Integratori, righe Anamnesi in Dati cliente.
  * Grafica intatta: si riempiono solo valori e testi di stato. */
+/* v2.34 — Anelli Deboli, stile A Minimale elegante scelto da Alice:
+   righe pulite con pallino, nome e piccola etichetta a destra. Le voci
+   libere del telefono ("ginocchia ogni tanto, schiena sempre") si
+   separano in righe; l'etichetta si ricava solo dalle parole scritte
+   da lei, altrimenti resta onesta: "da sorvegliare". */
+export function righeAnelliDeboli(lim) {
+  const l = lim || {};
+  const pulisci = (v) => String(v == null ? "" : v).trim().replace(/\s+/g, " ");
+  const maiusc = (v) => v ? v.charAt(0).toUpperCase() + v.slice(1) : v;
+  const etichetta = (testo) => {
+    const t = testo.toLowerCase();
+    if (/dolore|fa male|fastidio|fitta|pizzica/.test(t)) return "dolore";
+    if (/mobilit|rigid|blocc|limitata|limitato/.test(t)) return "mobilità";
+    if (/controllo|instabil|cede|compenso|valgo|varo/.test(t)) return "controllo";
+    if (/sempre|ogni tanto|spesso|a volte/.test(t)) return "ricorrente";
+    return "da sorvegliare";
+  };
+  const righe = [];
+  (l.distretti || []).forEach((x) => { const v = pulisci(x); if (v) righe.push({ nome: maiusc(v), tag: etichetta(v) }); });
+  (l.voci || []).forEach((x) => {
+    pulisci(x).split(/[,;\n]+/).map(pulisci).filter(Boolean)
+      .forEach((v) => righe.push({ nome: maiusc(v), tag: etichetta(v) }));
+  });
+  const nota = pulisci(l.nota);
+  if (nota) righe.push({ nome: maiusc(nota), tag: "nota" });
+  return righe;
+}
+
 export function pittaSchermateTelefono(doc, elenco) {
   if (!doc || !doc.querySelector) return { pittato: false };
   const sch = schermateDaDocumenti(elenco || []);
@@ -823,13 +851,18 @@ export function pittaSchermateTelefono(doc, elenco) {
   const anelli = doc.querySelector("[data-anelli-deboli]");
   if (anelli && sch.limitazioni) {
     const lim = sch.limitazioni;
-    const voci = []
-      .concat((lim.distretti || []).map((x) => "Distretto: " + x))
-      .concat(lim.voci || [])
-      .concat(lim.nota ? ["Nota: " + lim.nota] : []);
-    anelli.innerHTML = voci.length
-      ? "<b>Dal telefono · " + esc(giornoBreve(lim.data)) + "</b>" + voci.map((x) => esc(x)).join("<br>")
-      : "<b>Nessuna limitazione dichiarata dal telefono</b>Lista vuota salvata il " + esc(giornoBreve(lim.data)) + ".";
+    const righeAnelli = righeAnelliDeboli(lim);
+    anelli.classList.add("dc-anelli");
+    anelli.innerHTML = righeAnelli.length
+      ? '<div class="dc-anelli-tit">Da sorvegliare</div>' +
+        righeAnelli.map((r, i) =>
+          '<div class="dc-anelli-riga"><span class="dc-anelli-dot d' + (i % 3) + '"></span>' +
+          "<b>" + esc(r.nome) + "</b><span>" + esc(r.tag) + "</span></div>").join("") +
+        '<div class="dc-anelli-foot">Aggiornato dal telefono · ' + esc(giornoBreve(lim.data)) +
+        " · Limitazioni e dolori</div>"
+      : '<div class="dc-anelli-tit">Da sorvegliare</div>' +
+        '<div class="dc-anelli-vuoto">Nessuna limitazione dichiarata dal telefono.</div>' +
+        '<div class="dc-anelli-foot">Lista vuota salvata il ' + esc(giornoBreve(lim.data)) + ".</div>";
     pittati += 1;
   }
   /* Dati cliente › Anamnesi: le risposte del telefono nelle righe esistenti. */
