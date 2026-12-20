@@ -17,7 +17,7 @@
  */
 
 import { CHIAVE_CODICE, leggiDettagli } from "../comune/checkin-telefono.js";
-import { leggiDalTelefono, appDiB, pittaPesoTelefono } from "./checkin-telefono-pc.js?v=b2.32-decisioni-feedback-20261219";
+import { leggiDalTelefono, appDiB, pittaPesoTelefono } from "./checkin-telefono-pc.js?v=b2.33-notifiche-20261220";
 import { attendiSessione, messaggioSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 
 /* Quanti documenti si leggono: uno per giorno. Con il limite di 40 una

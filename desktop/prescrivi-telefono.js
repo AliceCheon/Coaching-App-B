@@ -15,14 +15,14 @@
  * numeri da comune/numeri-telefono.js (null + motivo quando il dato manca).
  */
 
-import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.32-decisioni-feedback-20261219";
-import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.32-decisioni-feedback-20261219";
-import { storicoCheckin, validaCodiceTelefono, schermateDaDocumenti } from "../comune/checkin-telefono.js?v=b2.32-decisioni-feedback-20261219";
-import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.32-decisioni-feedback-20261219";
-import { monta as montaAuto } from "./pubblica-auto.js?v=b2.32-decisioni-feedback-20261219";
+import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.33-notifiche-20261220";
+import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.33-notifiche-20261220";
+import { storicoCheckin, validaCodiceTelefono, schermateDaDocumenti } from "../comune/checkin-telefono.js?v=b2.33-notifiche-20261220";
+import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.33-notifiche-20261220";
+import { monta as montaAuto } from "./pubblica-auto.js?v=b2.33-notifiche-20261220";
 /* Passo 79 — la diagnostica delle schede: legge i dati già in pagina e ricorda
  * (solo in memoria) ora e campi dell'ultima pubblicazione. Non scrive niente. */
-import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.32-decisioni-feedback-20261219";
+import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.33-notifiche-20261220";
 
 const NOME_APP = "B";
 const TASTO_PRONTO = "Pubblica sul telefono";

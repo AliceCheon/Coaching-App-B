@@ -40,8 +40,8 @@ test("289 tutte le pagine PC dentro guscio/main", () => {
     assert.ok(m.index > main && m.index < fineMain, m[1] + " fuori da main.area");
   }
   const manifest = JSON.parse(leggi("ota-manifest.json"));
-  assert.equal(manifest.build, "b2.32-decisioni-feedback-20261219");
-  assert.equal(manifest.versionCodeNativoMinimo, 228);
+  assert.equal(manifest.build, "b2.33-notifiche-20261220");
+  assert.equal(manifest.versionCodeNativoMinimo, 233);
 });
 
 test("289 Archivio Study Time Impostazioni hanno contenuto vero in main", () => {

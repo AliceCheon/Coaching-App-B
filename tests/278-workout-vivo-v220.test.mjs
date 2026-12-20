@@ -137,10 +137,10 @@ test("278.8 colori ESATTI Barbell Diva A chiaro/scuro + OTA v2.24 + cover intatt
   assert.match(html, /html\.schermo-cover #telefono\{width:100vw!important;height:100dvh!important/, "regola d'oro cover");
   assert.match(html, /\.spunta-serie\{width:38px;height:38px/);
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build, "b2.32-decisioni-feedback-20261219"); assert.equal(v.versionCode, 228); assert.match(v.apkUrl,/releases\/download\/v2\.28\//);
-  assert.match(leggi("android/app/build.gradle"), /versionCode 228/);
-  assert.match(leggi("android/app/build.gradle"), /versionName "2\.28"/);
-  assert.match(leggi("app-config-b.js"), /build: "b2.32-decisioni-feedback-20261219"/);
-  assert.match(leggi("mobile/sync.js"), /workout-vivo\.js\?v=b2.32-decisioni-feedback-20261219/);
+  assert.equal(v.build, "b2.33-notifiche-20261220"); assert.equal(v.versionCode, 233); assert.equal(v.apkUrl,"");
+  assert.match(leggi("android/app/build.gradle"), /versionCode 233/);
+  assert.match(leggi("android/app/build.gradle"), /versionName "2\.33"/);
+  assert.match(leggi("app-config-b.js"), /build: "b2.33-notifiche-20261220"/);
+  assert.match(leggi("mobile/sync.js"), /workout-vivo\.js\?v=b2.33-notifiche-20261220/);
   assert.match(leggi("mobile/telefono.js"), /BD_WORKOUT_VIVO\.suVista/);
 });

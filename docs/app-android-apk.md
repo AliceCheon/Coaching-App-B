@@ -565,9 +565,19 @@ Serve un APK v2.28 sopra v2.23 (permessi nativi nuovi, sola lettura, firma stabi
 
 
 ## v2.30 fix urgente PC + Fitdays Dashboard (proposta OTA, non unire senza ok Alice dopo anteprima)
-Build `b2.32-decisioni-feedback-20261219`, nativo minimo 228, nessun nuovo APK. Fix urgente: rimosso riferimento residuo `strumenti` in desktop/app-v31.js dopo cancellazione #programma-strumenti v2.27, causa «lettura non riuscita: strumenti is not defined» sul PC.
+Build `b2.33-notifiche-20261220`, nativo minimo 228, nessun nuovo APK. Fix urgente: rimosso riferimento residuo `strumenti` in desktop/app-v31.js dopo cancellazione #programma-strumenti v2.27, causa «lettura non riuscita: strumenti is not defined» sul PC.
 Diagnosi 19/12: composizione v2.28 era solo in Corpo; Dashboard peso leggeva solo numeri ripubblicati PC e storico pesate partiva solo entrando in Corpo, quindi pesata salvata/importata poteva restare trattino in home. Fix: storico caricato anche in Dashboard e ridisegno home al cambio, peso salute/cache come fallback immediato, card Composizione Fitdays visibile sotto metriche Dashboard e in Corpo, stato import/guida permessi esatta se manca. Nota Sparki: grafica PC non toccata; non rimuovere card/stato, Alice deve vedere dove arrivano i dati.
 
 ## v2.32 decisioni + feedback veri (proposta, non unire senza ok Alice dopo anteprima)
-Build `b2.32-decisioni-feedback-20261219`, nativo minimo 228, OTA sopra v2.28, nessun APK.
+Build `b2.33-notifiche-20261220`, nativo minimo 228, OTA sopra v2.28, nessun APK.
 «Cosa fare questa settimana» non è più «motore non attivo»: decisione onesta da check-in recenti + RPE ultime sedute + sedute 7 giorni, con confidenza e fonti (desktop/decisioni-feedback-pc.js, sola lettura, classi ck-* esistenti). Storico decisioni ricostruito per settimana dalle sedute registrate, dichiarato come ricostruzione. Feedback post-allenamento legge le sedute vere (feedback telefono pump/fatica/dolore/energia/RPE, journal importato, RPE serie), non più solo journal da backup (0 voci con 119 sedute). Nota Sparki: grafica PC non ridisegnata, solo agganci data-decisione-*/data-storico-decisioni in desktop/index.html.
+
+## v2.33 diagnosi notifiche (proposta, non unita)
+
+Alice il 20/12/2026 ha detto che i promemoria 11:00 e 14:30 non arrivano.
+La proposta aggiunge in Altro > Promemoria: diagnosi vera di permesso,
+notifiche attive, importanza canale Samsung, orari precisi, batteria libera,
+ultimo esito; prova immediata e prova programmata tra 1 minuto; scorciatoie
+a impostazioni notifiche/batteria. Serve APK v2.33 sopra v2.28 (nativo nuovo),
+login/dati intatti, niente disinstallare. Verifica solo su Z Flip7 di Alice.
+Nota per Sparki: grafica PC non toccata.
