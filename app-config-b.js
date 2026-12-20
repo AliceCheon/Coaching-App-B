@@ -7,7 +7,7 @@
  * - Nessun dato personale in questo file: solo identificativi di progetto.
  */
 window.BD_B = {
-  build: "b2.33-notifiche-20261220",
+  build: "b2.34-cosa-fare-minimale-20261220",
   versionCodeAndroid: 233,
   nomeAppAuth: "B",
   googleWebClientId: "411536425865-77roh93f79srmsi56u3d2s2dtj08furo.apps.googleusercontent.com", // pubblico OAuth Web, Firebase Console > Authentication > Google

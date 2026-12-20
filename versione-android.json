@@ -1,7 +1,7 @@
 {
-  "build": "b2.33-notifiche-20261220",
+  "build": "b2.34-cosa-fare-minimale-20261220",
   "versionCode": 233,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.33/barbell-diva-2.33-v233.apk",
-  "nota": "Release v2.33 firmata stabile notifiche: diagnosi permesso/canale/orari precisi/batteria Samsung + prova immediata e tra 1 minuto. Installare sopra v2.28 senza disinstallare, login/dati intatti; poi OTA web come sempre.",
+  "nota": "Proposta v2.34 Cosa fare Minimale elegante (scelta C di Alice): aggiornamento web OTA sopra v2.33, nessun nuovo APK, niente disinstallare.",
   "versionCodeNativoRichiesto": 233
 }

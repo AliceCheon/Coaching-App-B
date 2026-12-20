@@ -1,4 +1,4 @@
-/* Barbell Diva B — v2.32: «Cosa fare questa settimana», Storico decisioni e
+/* Barbell Diva B — v2.34: «Cosa fare questa settimana» in stile C Minimale elegante scelto da Alice (prima v2.32), Storico decisioni e
  * Feedback post-allenamento collegati ai dati veri.
  *
  * Prima: la card diceva «motore non attivo / Da costruire», lo Storico
@@ -104,23 +104,23 @@ export function decisioneSettimana(sedute, checkin, oggiISO) {
   const confidenza = ultimo && rpeMedio != null ? "alta" : (ultimo || rpeMedio != null ? "media" : "bassa");
   let titolo, testo;
   if (!ultimo && rpeMedio == null && !sedute7) {
-    titolo = "Dati insufficienti per decidere";
-    testo = "Nessun check-in recente e nessuna seduta con RPE: non invento un deload. Fai il check-in sul telefono o chiudi una seduta col feedback, e qui compare la proposta vera.";
+    titolo = "Mi mancano i tuoi segnali";
+    testo = "Nessun check-in recente e nessuna seduta con RPE: non invento niente. Fai il check-in sul telefono o chiudi una seduta col feedback, e qui compare la lettura vera.";
   } else if (ultimo && ((ultimo.energia != null && ultimo.energia <= 2) || (ultimo.stress != null && ultimo.stress >= 4))) {
-    titolo = "Alleggerisci: tecnica, non carico";
-    testo = "Il check-in recente dice recupero basso: questa settimana tieni la scheda ma non cercare carichi nuovi; se serve, togli una serie agli esercizi pesanti.";
+    titolo = "Oggi più leggera";
+    testo = "Il recupero è basso: tieni la scheda, tecnica pulita e niente carichi nuovi. Se serve, togli una serie agli esercizi pesanti.";
   } else if (ultimo && ultimo.doms != null && ultimo.doms >= 4) {
-    titolo = "DOMS alti: sposta o riduci";
+    titolo = "Recupero prima di tutto";
     testo = "DOMS " + ultimo.doms + "/5 nel check-in recente: sposta il distretto più indolenzito o togli una serie, poi rivaluta al prossimo check-in.";
   } else if (rpeMedio != null && rpeMedio >= 9) {
-    titolo = "RPE alto: mantieni, non spingere";
-    testo = "RPE medio " + itn(rpeMedio, 1) + " sulle ultime sedute: mantieni carichi e volume questa settimana, la progressione riparte quando l'RPE scende.";
+    titolo = "Mantieni, non forzare";
+    testo = "RPE medio " + itn(rpeMedio, 1) + " sulle ultime sedute: stessi carichi e volume questa settimana, la progressione riparte quando l'RPE scende.";
   } else if (sedute7 >= 3) {
-    titolo = "Avanti come da scheda";
-    testo = sedute7 + " sedute negli ultimi 7 giorni e nessun segnale di stop: progredisci come scritto in scheda.";
+    titolo = "Continua così";
+    testo = "La scheda sta funzionando: " + sedute7 + " sedute negli ultimi 7 giorni, nessun segnale di stop. Nessuna modifica necessaria questa settimana.";
   } else {
-    titolo = "Mantieni la scheda";
-    testo = "Nessun segnale che dica di fermarti: allenati come da scheda e registra feedback e check-in, così la prossima decisione è più precisa.";
+    titolo = "Continua così";
+    testo = "Nessun segnale che dica di fermarti. Registra feedback e check-in, così la prossima lettura è più precisa.";
   }
   return { titolo, testo, fonti, confidenza, rpeMedio, sedute7, ultimoCheckin: ultimo };
 }
@@ -140,8 +140,8 @@ export function storicoDecisioni(sedute) {
   return Array.from(perSettimana.entries()).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 6).map(([lunedi, lista]) => {
     const rpe = lista.map(rpeSeduta).filter(Boolean);
     const medio = rpe.length ? Math.round((rpe.reduce((a, r) => a + r.valore, 0) / rpe.length) * 10) / 10 : null;
-    const decisione = medio != null && medio >= 9 ? "mantenere / alleggerire (RPE alto)"
-      : lista.length >= 3 ? "avanti come da scheda" : "mantenere la scheda";
+    const decisione = medio != null && medio >= 9 ? "alleggerita"
+      : lista.length >= 3 ? "in rotta" : "regolare";
     return { settimanaDal: lunedi, sedute: lista.length, rpeMedio: medio, decisione };
   });
 }
@@ -184,10 +184,16 @@ export function pittaDecisioniFeedback(doc, dati) {
   const pill = doc.querySelector("[data-decisione-pill]");
   const nota = doc.querySelector("[data-decisione-nota]");
   const salute = doc.querySelector("[data-decisione-salute]");
-  if (tit) { tit.innerHTML = esc(dec.titolo) + " <span class=\"ck-tag\">confidenza " + esc(dec.confidenza) + "</span>"; pittati += 1; }
+  if (tit) { tit.innerHTML = "<span class=\"ck-fare-spark\">✦</span> " + esc(dec.titolo); pittati += 1; }
+  const pills = doc.querySelector("[data-decisione-pills]");
+  if (pills) {
+    pills.innerHTML = "<span class=\"ck-tag\">" + esc(dec.sedute7) + (dec.sedute7 === 1 ? " seduta" : " sedute") + " · 7 giorni</span>" +
+      "<span class=\"ck-tag\">confidenza " + esc(dec.confidenza) + "</span>" +
+      (dec.rpeMedio == null ? "" : "<span class=\"ck-tag\">RPE " + itn(dec.rpeMedio, 1) + "</span>");
+  }
   if (txt) { txt.textContent = dec.testo; pittati += 1; }
   if (pill) { pill.textContent = "dati veri"; pill.className = "ck-pill ok"; }
-  if (nota) nota.textContent = "Fonti: " + dec.fonti.join(" · ") + ". Proposta dai dati, la decisione resta tua.";
+  if (nota) nota.textContent = dec.fonti.join(" · ") + " — lettura dai tuoi dati, la decisione resta tua.";
   if (salute) salute.textContent = dec.ultimoCheckin
     ? "Readiness " + (dec.ultimoCheckin.energia == null ? "—" : dec.ultimoCheckin.energia + "/5") + " · " + dataIt(dec.ultimoCheckin.data)
     : "Readiness non registrato";
@@ -198,12 +204,11 @@ export function pittaDecisioniFeedback(doc, dati) {
     const righe = storicoDecisioni(sedute);
     storico.innerHTML = righe.length
       ? righe.map((r) =>
-        "<div class=\"ck-vuoto-c\" style=\"margin-bottom:8px\"><span class=\"ck-ic-vuoto\">✓</span><div><b>Settimana dal " +
-        esc(dataIt(r.settimanaDal)) + " — " + esc(r.decisione) + "</b><p>" + esc(r.sedute) +
-        (r.sedute === 1 ? " seduta" : " sedute") +
-        (r.rpeMedio == null ? " · RPE non registrato" : " · RPE medio " + itn(r.rpeMedio, 1)) +
-        "</p></div></div>").join("") +
-        "<p class=\"ck-piede-card\">Ricostruito dalle sedute registrate: non è un registro scritto dal coach, è la lettura dei dati di quelle settimane.</p>"
+        "<div class=\"ck-storico-riga\"><span class=\"ck-storico-data\">" + esc(dataIt(r.settimanaDal).slice(0, 5)) + "</span>" +
+        "<span class=\"ck-storico-meta\">" + esc(r.sedute) + (r.sedute === 1 ? " seduta" : " sedute") +
+        (r.rpeMedio == null ? "" : " · RPE " + itn(r.rpeMedio, 1)) + "</span>" +
+        "<span class=\"ck-storico-stato\">" + esc(r.decisione) + "</span></div>").join("") +
+        "<p class=\"ck-piede-card\">Dalle sedute registrate, settimana per settimana.</p>"
       : "<div class=\"ck-vuoto-c\"><span class=\"ck-ic-vuoto\">!</span><div><b>Nessuna seduta registrata</b>" +
         "<p>Lo storico nasce dalle sedute vere: appena ne chiudi una sul telefono, qui compare la settimana.</p></div></div>";
     pittati += 1;

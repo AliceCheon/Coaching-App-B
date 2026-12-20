@@ -32,6 +32,7 @@ import {
   recuperoScrittoValido, tempoScrittoValido } from "./tut-rec.js";
 import { tempoScheda, minutiSecondi } from "./tempo-scheda.js";
 import { giudizioDivaBot, metricheProgramma } from "./suggerimenti-diva.js";
+import { creaFigura } from "./diva-volto.js";
 import { schermateDaDocumenti, storicoCheckin } from "./checkin-telefono.js";
 
 import { nomePulito } from "./nome-pulito.js";
@@ -3578,11 +3579,11 @@ function analisi(doc, r) {
   return box;
 }
 
-/* Il tempo del v31 è una stima, e la formula è scritta nella riga stessa:
- * «S1 × serie × TUT + recuperi». I conti stanno in comune/tempo-scheda.js
- * (passo 103): la Pianificazione legge gli stessi numeri, e i due non possono
- * divergere. Se anche un solo numero manca, la riga dice «non registrato»:
- * una durata inventata sarebbe peggio di un buco. */
+/* Tempo attivo/totale: stima dichiarata (v2.34) da serie × rip × TUT +
+ * recuperi + 3 minuti di transizione fra esercizi; TUT/recupero mancanti
+ * stimati e dichiarati nella nota, mai «non registrato» se la scheda ha
+ * serie e ripetizioni. Conti in comune/tempo-scheda.js, gli stessi della
+ * Pianificazione. */
 
 function rigaTempo(doc, scheda) {
   const t = tempoScheda(scheda);
@@ -3593,7 +3594,10 @@ function rigaTempo(doc, scheda) {
   b.appendChild(n(doc, "b", "", t ? "~" + minutiSecondi(t.totale) : NON));
   box.appendChild(a);
   box.appendChild(b);
-  box.appendChild(n(doc, "span", "pr-tempo-n", "*stima da S1 × serie × TUT + recuperi"));
+  const stimati = t && t.assunti ? t.assunti.tut + t.assunti.recupero : 0;
+  box.appendChild(n(doc, "span", "pr-tempo-n",
+    "*stima da serie × rip × TUT + recuperi + 3′ tra esercizi" +
+    (stimati ? " · " + stimati + (stimati === 1 ? " valore mancante stimato" : " valori mancanti stimati") : "")));
   return box;
 }
 
@@ -3984,7 +3988,12 @@ function contenutoSuggerimenti(doc, scheda, r) {
       checkins: vivi.checkins, sedute: r.sedute || []
     });
     const testa = n(doc, "div", "bd-suggerimenti-testa");
-    testa.appendChild(n(doc, "div", "bd-diva-faccia", "🤖💜"));
+    /* v2.34: la robottina vera (diva-volto), non emoji; espressione dal voto. */
+    const faccia = n(doc, "div", "bd-diva-faccia");
+    const espr = giudizio.voto >= 7.5 ? "cele" : giudizio.voto >= 5.5 ? "focus" : "worried";
+    const figura = creaFigura(doc, espr);
+    if (figura) faccia.appendChild(figura);
+    testa.appendChild(faccia);
     const testi = n(doc, "div");
     testi.appendChild(n(doc, "h3", "", "Diva Bot giudica: " + String(giudizio.voto).replace(".", ",") + "/10"));
     testi.appendChild(n(doc, "p", "", giudizio.frase));

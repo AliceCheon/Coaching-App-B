@@ -1,17 +1,17 @@
 /* Barbell Diva B — quanto dura una scheda, un conto solo (passo 103).
  *
- * La formula è quella che il v31 scrive accanto al numero, e che questa app
- * usava già dentro la pagina Programma: «S1 × serie × TUT + recuperi».
- *   S1   le ripetizioni della settimana 1,
- *   TUT  i secondi di esecuzione per ripetizione,
- *   recuperi  quelli scritti, fra una serie e l'altra.
- * Se anche un solo numero manca, il conto restituisce `null`: una durata
- * inventata sarebbe peggio di un buco. La Pianificazione (passo 103) e la
- * pagina Programma leggono da qui, così i due numeri non possono divergere.
+ * Stima dichiarata (v2.34, richiesta Alice): serie × ripetizioni × TUT
+ * (attivo) + recuperi fra le serie + 3 minuti di transizione fra un
+ * esercizio e l'altro (totale). Il TUT a cadenza «2-0-2» vale la somma
+ * (4 secondi a ripetizione). Se TUT o recupero mancano non si scrive più
+ * «non registrato»: si stimano 3 secondi a ripetizione e 90 secondi di
+ * recupero, e il conto dichiara quanti valori ha stimato (`assunti`), così
+ * chi legge sa che è una stima e su cosa poggia. La Pianificazione e la
+ * pagina Programma leggono da qui, così i due numeri non divergono.
  */
 
 import { settimanePerTabella } from "./schede-v2.js";
-import { secondiRecupero, intervalloSecondi } from "./tut-rec.js";
+import { secondiRecupero, intervalloSecondi, separaTempo, separaRecupero } from "./tut-rec.js";
 
 export function minutiSecondi(secondi) {
   const s = Math.round(secondi);
@@ -26,27 +26,53 @@ export function secondiRecuperoStima(testo) {
   return secondiRecupero(testo);
 }
 
-/* Il tempo di una scheda: attivo (senza recuperi) e totale, in secondi.
- * `null` quando un numero manca, con la stessa severità del v31. */
+export const TRANSIZIONE_SECONDI = 180; /* 3 minuti fra un esercizio e l'altro */
+export const TUT_STIMATO_SECONDI = 3;    /* TUT mancante: secondi a ripetizione */
+export const RECUPERO_STIMATO_SECONDI = 90;
+
+/* Secondi a ripetizione dal TUT scritto: numero singolo («3») o cadenza
+ * («2-0-2» = 4), anche dentro una frase del coach. Null se manca. */
+export function secondiTut(testo) {
+  const valore = separaTempo(testo).valore;
+  if (valore) {
+    const parti = valore.split("-").map(Number);
+    if (parti.every((n) => Number.isFinite(n) && n >= 0)) {
+      const somma = parti.reduce((a, n) => a + n, 0);
+      if (somma > 0) return somma;
+    }
+  }
+  const n = Number(String(testo == null ? "" : testo).replace(",", "."));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/* Il tempo di una scheda: attivo (serie × rip × TUT) e totale (+ recuperi
+ * fra le serie + 3 minuti di transizione fra esercizi), in secondi.
+ * `assunti` conta i TUT/recuperi stimati perché mancanti. Null solo se la
+ * scheda non ha esercizi con serie e ripetizioni leggibili. */
 export function tempoScheda(scheda) {
+  const esercizi = ((scheda && scheda.esercizi) || []).filter(Boolean);
   let attivo = 0;
   let totale = 0;
-  let manca = false;
-  ((scheda && scheda.esercizi) || []).forEach((e) => {
+  let contati = 0;
+  const assunti = { tut: 0, recupero: 0 };
+  esercizi.forEach((e) => {
     const sett = (e.prescrizione && e.prescrizione.elencoSettimane) || [];
     const prima = settimanePerTabella(sett, 1)[0] || {};
-    const serie = Number(String(prima.serie == null ? "" : prima.serie).replace(",", "."));
+    const serie = Number((String(prima.serie == null ? "" : prima.serie).match(/\d+/) || [null])[0]);
     const rip = Number((String(prima.ripetizioni == null ? "" : prima.ripetizioni).match(/\d+/) || [null])[0]);
-    const tut = Number(String((e.prescrizione && e.prescrizione.tempo) || "").replace(",", "."));
-    const grezzoRec = String((e.prescrizione && e.prescrizione.recupero) || "");
-    const rec = !grezzoRec.trim() ? 0 : secondiRecuperoStima(grezzoRec);
-    if (!Number.isFinite(serie) || serie <= 0 || !Number.isFinite(rip) || rip <= 0 || !Number.isFinite(tut) || tut <= 0) { manca = true; return; }
-    if (rec == null || !Number.isFinite(rec)) { manca = true; return; }
+    if (!Number.isFinite(serie) || serie <= 0 || !Number.isFinite(rip) || rip <= 0) return;
+    let tut = secondiTut(e.prescrizione && e.prescrizione.tempo);
+    if (tut == null) { tut = TUT_STIMATO_SECONDI; assunti.tut += 1; }
+    const grezzoRec = separaRecupero(e.prescrizione && e.prescrizione.recupero).valore;
+    let rec = grezzoRec ? secondiRecuperoStima(grezzoRec) : null;
+    if (rec == null || !Number.isFinite(rec)) { rec = RECUPERO_STIMATO_SECONDI; assunti.recupero += 1; }
     attivo += serie * rip * tut;
     totale += serie * rip * tut + rec * Math.max(0, serie - 1);
+    contati += 1;
   });
-  if (manca || !attivo) return null;
-  return { attivo, totale };
+  if (!contati || !attivo) return null;
+  const transizioni = TRANSIZIONE_SECONDI * Math.max(0, contati - 1);
+  return { attivo, totale: totale + transizioni, transizioni, assunti, esercizi: contati };
 }
 
 /* La durata come la scrive la foto: ore e minuti, «01:15».
