@@ -40,7 +40,7 @@ test("289 tutte le pagine PC dentro guscio/main", () => {
     assert.ok(m.index > main && m.index < fineMain, m[1] + " fuori da main.area");
   }
   const manifest = JSON.parse(leggi("ota-manifest.json"));
-  assert.equal(manifest.build, "b2.34-cosa-fare-minimale-20261220");
+  assert.equal(manifest.build, "b2.35-sticker-corona-20261220");
   assert.equal(manifest.versionCodeNativoMinimo, 233);
 });
 

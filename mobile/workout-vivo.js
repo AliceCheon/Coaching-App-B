@@ -12,6 +12,7 @@
  */
 
 import { secondiRecupero, testoSecondi, suonaFine } from "./sessione.js";
+import { markupSticker } from "../comune/diva-sticker.js";
 
 const t = (v) => (v == null ? "" : String(v).trim());
 export const RECUPERO_SERIE_DEFAULT = 90; /* dichiarato in UI se la scheda non ha REC */
@@ -421,6 +422,7 @@ export function mostraPr(nome, record) {
   velo.innerHTML = '<div class="modal messaggio-atleta pr-carta"><div class="pr-fuochi" aria-hidden="true">' + fuochi + '</div>' +
     '<div class="messaggio-testa"><div class="bubble messaggio-fumetto">' + esc(fraseDiva("pr", giroFrase + 1)) + '</div>' +
     '<div class="bot messaggio-bot">' + botSvg("cele") + '</div></div>' +
+    '<div class="pr-sticker" aria-hidden="true">' + markupSticker("cele") + '</div>' +
     '<div class="eyebrow">🎆 Nuovo record personale</div>' +
     '<h3 style="font-size:22px">' + esc(nome) + '</h3>' +
     '<p class="messaggio-testo">' + esc(record && record.testo ? record.testo : "") + '</p>' +

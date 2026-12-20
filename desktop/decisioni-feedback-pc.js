@@ -14,6 +14,7 @@
  * esistenti ck-*), Sparki nota in docs/app-android-apk.md.
  */
 
+import { markupSticker } from "../comune/diva-sticker.js";
 const num = (v) => { if (v == null || v === "") return null; const n = Number(String(v).replace(",", ".")); return Number.isFinite(n) ? n : null; };
 const esc = (v) => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const itn = (n, d) => Number(n).toLocaleString("it-IT", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
@@ -185,6 +186,16 @@ export function pittaDecisioniFeedback(doc, dati) {
   const nota = doc.querySelector("[data-decisione-nota]");
   const salute = doc.querySelector("[data-decisione-salute]");
   if (tit) { tit.innerHTML = "<span class=\"ck-fare-spark\">✦</span> " + esc(dec.titolo); pittati += 1; }
+  /* Sticker corona (v2.35): sigillo della card, espressione dallo stato vero.
+     La Diva Bot originale resta protagonista nel giudizio e nel workout. */
+  const sticker = doc.querySelector("[data-decisione-sticker]");
+  if (sticker) {
+    const esp = dec.titolo === "Continua così" ? "happy"
+      : dec.titolo === "Oggi più leggera" ? "tired"
+      : dec.titolo === "Recupero prima di tutto" ? "worried"
+      : dec.titolo === "Mantieni, non forzare" ? "focus" : "idle";
+    sticker.innerHTML = markupSticker(esp);
+  }
   const pills = doc.querySelector("[data-decisione-pills]");
   if (pills) {
     pills.innerHTML = "<span class=\"ck-tag\">" + esc(dec.sedute7) + (dec.sedute7 === 1 ? " seduta" : " sedute") + " · 7 giorni</span>" +

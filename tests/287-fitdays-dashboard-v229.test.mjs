@@ -25,6 +25,6 @@ test("287.3 import salva peso/fonte in cache salute per Dashboard immediata",()=
   assert.match(tel,/pesoKg: d\.peso && d\.peso\.kg/);
   assert.match(tel,/pesoFonte: d\.salute && d\.salute\.pesoFonte/);
   const m=JSON.parse(leggi("ota-manifest.json"));
-  assert.equal(m.build,"b2.34-cosa-fare-minimale-20261220");
+  assert.equal(m.build,"b2.35-sticker-corona-20261220");
   assert.equal(m.versionCodeNativoMinimo,233);
 });

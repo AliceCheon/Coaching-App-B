@@ -34,10 +34,10 @@ test("292.3 storico righe pulite, stato breve",()=>{
 
 test("292.4 build v2.34 OTA sopra nativo 233",()=>{
   const v=JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build,"b2.34-cosa-fare-minimale-20261220");
+  assert.equal(v.build,"b2.35-sticker-corona-20261220");
   assert.equal(v.versionCode,233);
   assert.match(v.apkUrl,/releases\/download\/v2\.33\//);
-  assert.match(leggi("app-config-b.js"),/b2\.34-cosa-fare-minimale-20261220/);
+  assert.match(leggi("app-config-b.js"),/b2\.35-sticker-corona-20261220/);
 });
 
 test("292.5 tempo attivo/totale stimato: TUT cadenza, recuperi, transizioni 3′",()=>{
