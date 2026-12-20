@@ -18,13 +18,12 @@ test("293.1 sticker corona: tutte le espressioni dell'originale, corona e contor
   assert.match(markupSticker("boh"), /data-sticker-espressione="idle"/);
 });
 
-test("293.2 originale intatta e sticker solo aggiunta in PR e PC", () => {
+test("293.2 originale intatta e sticker solo aggiunta nel popup PR (v2.36: via dalla card Cosa fare)", () => {
   assert.match(markupFigura("cele"), /<svg/); // diva-volto non toccata
   const vivo = leggi("mobile/workout-vivo.js");
   assert.match(vivo, /botSvg\("cele"\)/); // originale nel fumetto PR
   assert.match(vivo, /markupSticker\("cele"\)/); // sticker sigillo
   const dec = leggi("desktop/decisioni-feedback-pc.js");
-  assert.match(dec, /data-decisione-sticker/);
-  assert.match(dec, /"Continua così" \? "happy"/);
-  assert.match(leggi("desktop/index.html"), /data-decisione-sticker/);
+  assert.doesNotMatch(dec, /data-decisione-sticker|markupSticker/);
+  assert.doesNotMatch(leggi("desktop/index.html"), /data-decisione-sticker|ck-sticker/);
 });

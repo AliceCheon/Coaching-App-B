@@ -587,3 +587,15 @@ Nota per Sparki: grafica PC non toccata.
 Build `b2.34-cosa-fare-minimale-20261220`, OTA web sopra APK v2.33 (nativo minimo 233), nessun nuovo APK/download/disinstallazione.
 Alice ha scelto C Minimale elegante: «✦ Continua così», pill sedute/confidenza/RPE, storico «Ultime settimane» a righe pulite; via «avanti come da scheda». Tempo attivo/totale: stima dichiarata da serie×rip×TUT (cadenza 2-0-2=4s) + recuperi + 3′ transizione tra esercizi; TUT/recupero mancanti stimati (3s / 90s) e dichiarati, non più «non registrato» se ci sono serie/rip. Suggerimenti: Diva Bot giudica con la robottina vera SVG (comune/diva-volto.js, espressione dal voto), non emoji; stessa figura nel giudizio scheletri.
 Nota per Sparki: grafica/layout PC non ridisegnati, solo classi ck-fare-*/ck-storico-* nella card esistente; mockup Anelli Deboli più carino preparato a parte, nessuna scelta ancora.
+
+## v2.35 sticker corona + v2.36 sticker solo popup PR (proposta, non unire senza ok Alice dopo anteprima)
+
+v2.35 (unita 20/12/2026): sticker corona Diva Bot con le 6 espressioni
+(comune/diva-sticker.js), Diva Bot originale resta protagonista.
+Alice poi ha detto che nella card PC «Cosa fare» lo sticker copriva le
+scritte: v2.36 lo toglie da quella card (desktop/index.html +
+desktop/decisioni-feedback-pc.js), resta solo nel popup PR del workout
+(mobile/workout-vivo.js). Build `b2.36-sticker-solo-pr-20261220`, OTA web
+sopra APK v2.33 (nativo minimo 233), nessun nuovo APK/download/disinstallazione.
+Nota per Sparki: grafica/layout PC non ridisegnati, rimossi solo div/CSS
+.ck-sticker dalla card; non rimettere lo sticker lì.
