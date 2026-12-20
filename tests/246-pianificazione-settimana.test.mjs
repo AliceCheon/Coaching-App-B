@@ -12,7 +12,7 @@
  *  246.2  i tre stati: completata, in programma, da confermare
  *  246.3  il giorno di riposo, e il riposo passato senza seduta
  *  246.4  le percentuali sommano 100
- *  246.5  durata assente = «non stimata», mai un numero inventato
+ *  246.5  durata stimata dichiarata (TUT/recuperi mancanti stimati, +3′ transizioni)
  *  246.6  la pagina: sette righe, i tre blocchi, la barra che riempie
  *  246.7  programma che non copre la settimana: la riga lo dice, niente stati
  *  246.8  «Vai al calendario» porta al Programma attivo
@@ -162,21 +162,21 @@ test("246.4 le percentuali sono intere e sommano 100", () => {
   assert.deepEqual(q, [14, 57, 29]);
 });
 
-test("246.5 senza i numeri la durata è «non stimata», mai un numero", () => {
+test("246.5 durata stimata dichiarata: transizioni e valori mancanti stimati", () => {
   assert.equal(durataOraria(null), null);
   assert.equal(durataOraria(0), null);
   assert.equal(durataOraria(75 * 60), "01:15");
   assert.equal(durataOraria(50 * 60 + 40), "00:51");
-  assert.equal(tempoScheda(A).totale, 5 * (4 * 10 * 3 + 90 * 3));
-  const senzaTempo = scheda("Z", "Senza tempo", "", 3, true);
-  assert.equal(tempoScheda(senzaTempo), null, "una scheda senza TUT non ha una durata");
+  assert.equal(tempoScheda(A).totale, 5 * (4 * 10 * 3 + 90 * 3) + 4 * 180); /* +3′ tra esercizi */
+  const senzaTempo = scheda("B", "Senza tempo", "", 3, true); /* codice B: è il martedì in rotazione */
+  assert.equal(tempoScheda(senzaTempo).assunti.tut, 3, "TUT mancante stimato e dichiarato");
+  assert.ok(tempoScheda(senzaTempo).totale > 0);
   const r = riepilogo({ schede: [A, senzaTempo, C, D] });
-  assert.equal(r.giorni[1].durataTesto, null, "la scheda senza numeri non porta una durata");
+  assert.equal(r.giorni[1].durataTesto, "00:26", "stima con TUT mancante dichiarato");
   const p = pagina(r);
   try {
-    assert.match(testo(p.doc, '[data-giorno="martedì"] .pz-durata'), /non stimata/);
-    assert.doesNotMatch(testo(p.doc, '[data-giorno="martedì"] .pz-durata'), /\d{2}:\d{2}/);
-    assert.equal(testo(p.doc, '[data-giorno="lunedì"] .pz-durata'), "00:33");
+    assert.equal(testo(p.doc, '[data-giorno="martedì"] .pz-durata'), "00:26");
+    assert.equal(testo(p.doc, '[data-giorno="lunedì"] .pz-durata'), "00:45");
   } finally { p.dom.window.close(); }
 });
 

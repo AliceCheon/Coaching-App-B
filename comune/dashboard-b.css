@@ -1565,7 +1565,7 @@ body[data-theme="light"] .cf-tok.giu{border-color:rgba(164,51,105,.35);backgroun
 .chchip.on{background:var(--purple,#a855f7);color:#fff;border-color:var(--purple,#a855f7)}
 .bd-suggerimenti-box{width:min(1040px,96vw);max-height:92vh;overflow:auto}
 .bd-suggerimenti-testa{display:flex;gap:16px;align-items:center;padding:16px;border:1px solid var(--linea);border-radius:16px;background:var(--surface2);margin-bottom:14px}
-.bd-diva-faccia{font-size:42px;line-height:1}
+.bd-diva-faccia{flex:0 0 auto;line-height:0}.bd-diva-faccia svg{width:92px;height:auto;display:block}
 .bd-suggerimenti-testa h3{margin:0 0 6px;font-size:26px}
 .bd-suggerimenti-grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .bd-voce-testa{display:flex;justify-content:space-between;gap:12px;align-items:start}

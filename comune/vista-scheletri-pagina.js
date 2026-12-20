@@ -19,6 +19,7 @@ import { scheletroDaCostruttore, messaggioNonSalvato, elencoScheletri } from "./
 import { fraseNuovoProgramma } from "./nuovo-programma-b.js";
 import { nomePulito } from "./nome-pulito.js";
 import { giudizioScheletro } from "./suggerimenti-diva.js";
+import { creaFigura } from "./diva-volto.js";
 
 function el(doc, tag, classe, testo) {
   const e = doc.createElement(tag);
@@ -346,6 +347,8 @@ export function montaPaginaScheletri(doc, servizi) {
       const giudizio = giudizioScheletro(stato, {});
       const box = el(doc, "div", "bd-sk-giudizio");
       box.setAttribute("data-giudizio-scheletro", String(giudizio.voto));
+      const figura = creaFigura(doc, giudizio.voto >= 7.5 ? "cele" : giudizio.voto >= 5.5 ? "focus" : "worried");
+      if (figura) { figura.setAttribute("style", "width:54px;height:auto;vertical-align:middle;margin-right:8px"); box.appendChild(figura); }
       box.appendChild(el(doc, "b", "", "Diva Bot: " + String(giudizio.voto).replace(".", ",") + "/10"));
       box.appendChild(el(doc, "span", "", " " + giudizio.frase));
       const dettagli = giudizio.voci.filter((v) => ["volume", "ordine", "dati"].includes(v.chiave))
