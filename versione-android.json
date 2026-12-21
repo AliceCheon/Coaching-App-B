@@ -1,7 +1,7 @@
 {
-  "build": "b2.37-notifiche-vere-20261221",
+  "build": "b2.38-passo107-progressioni",
   "versionCode": 237,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.37/barbell-diva-2.37-v237.apk",
-  "nota": "Release v2.37 firmata stabile notifiche vere: riarma al ritorno in app, diagnosi Non disturbare/per voce, recupero promemoria perso, prova vera check-in. Installare sopra v2.33 senza disinstallare, login/dati intatti; poi OTA web come sempre.",
+  "nota": "Bundle web b2.38 (Progressioni nella forma del mockup, intensità in RM): si applica via OTA sopra l'APK v2.37, nessuna nuova installazione, login e dati intatti.",
   "versionCodeNativoRichiesto": 237
 }

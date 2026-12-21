@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.37-notifiche-vere-20261221",
+ "build": "b2.38-passo107-progressioni",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "979c1c24c9de13f2292544f7976d88199a50c63c2dac86f029d1a9d3d8790ea6",
+ "hashBundle": "8f1b4532fb2be037882cd55cd8f9c0a09c89864037ca57c68040482dbb371444",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "c8f5f055d1592a537de63bab5eadc9e2b0bcc0f1f931d0b18612ceef34584c0a",
-   "bytes": 1267
+   "sha256": "1c43bfe87d73f76533fae7e2e26343fbbd17117e09f2380f0ab30fed71ffe4f1",
+   "bytes": 1265
   },
   {
    "path": "comune/accesso.js",
@@ -85,8 +85,8 @@
   {
    "path": "comune/checkin-telefono.js",
    "url": "comune/checkin-telefono.js",
-   "sha256": "827bdc9e5d84f82edcdf969789d28b754e5fa6fe689acf7060cc72cf5e5e1974",
-   "bytes": 26396
+   "sha256": "6b5056a8d0188b83687e80e83d6a1f3a540e4f27c69b4f94da9c29545cddae1d",
+   "bytes": 26394
   },
   {
    "path": "comune/ciambella-volume.js",
@@ -367,8 +367,8 @@
   {
    "path": "comune/numeri-telefono.js",
    "url": "comune/numeri-telefono.js",
-   "sha256": "8bb30c858cca8074476f11c09991657c70826087204c4ced72ed138c0ba59d2e",
-   "bytes": 37067
+   "sha256": "591f6332e924727f02d7fe94e3d24b053a00d2ced4cda8231b76a8145f35ebf2",
+   "bytes": 37061
   },
   {
    "path": "comune/nuovo-programma-b.js",
@@ -453,6 +453,12 @@
    "url": "comune/progressioni-custom-b.js",
    "sha256": "4a7ddb13f688ac77147498d77febb613fa5592ddbae183a41fdc79f2c03d31e4",
    "bytes": 14454
+  },
+  {
+   "path": "comune/progressioni-dati.js",
+   "url": "comune/progressioni-dati.js",
+   "sha256": "4bbb06ff38fa733313c0a4732e36cd746d805ba25645e8f2c33382e423292012",
+   "bytes": 18249
   },
   {
    "path": "comune/progressioni-libreria-b.js",
@@ -881,6 +887,12 @@
    "bytes": 11483
   },
   {
+   "path": "comune/vista-progressioni.js",
+   "url": "comune/vista-progressioni.js",
+   "sha256": "e7df414da3f5d3f16a83c213a1e51cd35a0971d31488e2b80ae57c8c774be24c",
+   "bytes": 18223
+  },
+  {
    "path": "comune/vista-reds.js",
    "url": "comune/vista-reds.js",
    "sha256": "dbe755c8fea28928b4a3a0aceac43807ceb146ad430da69eda219ff68ca306a3",
@@ -931,8 +943,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "66c83af05e745501ce69f9f833d01a04294b438707fa38ca29788a165e932160",
-   "bytes": 2729
+   "sha256": "2ab5f7eadb7230e63394609bb9634e9d74149003e9e5c956b64bf4633102b4b3",
+   "bytes": 2725
   },
   {
    "path": "mobile/accesso-google.js",
@@ -961,8 +973,8 @@
   {
    "path": "mobile/checkin-dettagli.js",
    "url": "mobile/checkin-dettagli.js",
-   "sha256": "0b399015520cf45eada4ee4f2d63bac0247282145bb34f86d2282be3ec467263",
-   "bytes": 23097
+   "sha256": "b5f1efe26702942b73ba5192cd122814aec7a5a092c7da810f3f008747a3a9ce",
+   "bytes": 23095
   },
   {
    "path": "mobile/ciclo.js",
@@ -979,8 +991,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "498d9ffa4e44bb3d3f6c3b4fc5894c31ac3cba47ec01b70a2a1aa6be1aae4730",
-   "bytes": 55474
+   "sha256": "72226c645ce8147328e66cfeec0405a97c20459117c5f2d489ebbf4dbfe8639e",
+   "bytes": 55466
   },
   {
    "path": "mobile/lettura.html",
@@ -1021,8 +1033,8 @@
   {
    "path": "mobile/prescrizione.js",
    "url": "mobile/prescrizione.js",
-   "sha256": "ee0154c9406f15d31910099f2aa60dcb1d4629f826ce1f99020c606e8389f4a8",
-   "bytes": 17227
+   "sha256": "a264cc24b00ff051b883407719357707ca52b6755b6d5742f2bd2652d29f3d7e",
+   "bytes": 17223
   },
   {
    "path": "mobile/sedute.js",
@@ -1045,8 +1057,8 @@
   {
    "path": "mobile/sync.js",
    "url": "mobile/sync.js",
-   "sha256": "44128a4a74e82caee43a4cdb8eddb7e88c6ba1a6c4d3fa238b07c9f51fefd2ae",
-   "bytes": 22202
+   "sha256": "da1e41d376a7f52d3a44d1950d39332748f9e8d4eb18ac46f2ef276c84138dd9",
+   "bytes": 22172
   },
   {
    "path": "mobile/telefono.js",

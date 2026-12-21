@@ -13,7 +13,7 @@
  * lo stato è «non registrato» e chi pitta lascia i trattini dove sono.
  */
 
-import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.37-notifiche-vere-20261221";
+import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.38-passo107-progressioni";
 
 export const CHIAVE_CODICE = "bd-b.v1.codiceTelefono";
 export const COLLEZIONE = "checkins";

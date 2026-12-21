@@ -67,8 +67,8 @@ test("260.5 Z Flip7 cover screen quasi quadrato riempie tutto, niente banda nera
 
 test("260.6 avvio APK va al file mobile/index.html, non alla cartella", () => {
   const script = leggi("scripts/prepara-android.mjs");
-  assert.match(script, /content="1; url=\.\/mobile\/index\.html\?v=b2.37-notifiche-vere-20261221"/);
-  assert.match(script, /location\.replace\("\.\/mobile\/index\.html\?v=b2.37-notifiche-vere-20261221"\)/);
+  assert.match(script, /content="1; url=\.\/mobile\/index\.html\?v=b2.38-passo107-progressioni"/);
+  assert.match(script, /location\.replace\("\.\/mobile\/index\.html\?v=b2.38-passo107-progressioni"\)/);
   assert.match(script, /Cache-Control" content="no-cache/);
   assert.doesNotMatch(script, /url=\.\/mobile\/"|location\.replace\("\.\/mobile\/"\)/);
 });
@@ -83,7 +83,7 @@ test("260.7 banner solo se versionCode pubblicato maggiore e link APK valido", (
   assert.equal(aggiornamentoDisponibile(undefined, { versionCode: 204, apkUrl: url }), false);
   const v = JSON.parse(leggi("versione-android.json"));
   assert.equal(v.versionCode, 237);
-  assert.equal(v.build, "b2.37-notifiche-vere-20261221");
+  assert.equal(v.build, "b2.38-passo107-progressioni");
   assert.equal(v.apkUrl,"");
   assert.equal(aggiornamentoDisponibile(233, v), false); // proposta v2.37: apkUrl vuoto finche Release non verificata
   assert.equal(aggiornamentoDisponibile(237, v), false);
@@ -96,7 +96,7 @@ test("260.8 intro APK BD rosa-viola come splash premium, senza bloccare avvio", 
   assert.match(script, /linear-gradient\(135deg,#ff4fa3,#a855f7\)/);
   assert.match(script, /BARBELL DIVA/);
   assert.match(script, /Lift\. Slay\. Repeat\./);
-  assert.match(script, /setTimeout\(function\(\)\{location\.replace\("\.\/mobile\/index\.html\?v=b2.37-notifiche-vere-20261221"\)\},650\)/);
+  assert.match(script, /setTimeout\(function\(\)\{location\.replace\("\.\/mobile\/index\.html\?v=b2.38-passo107-progressioni"\)\},650\)/);
   const splash = leggi("android/app/src/main/res/drawable/splash.xml");
   assert.match(splash, /splash_bd_sfondo/);
   assert.match(splash, /splash_bd_lettere/);
@@ -108,7 +108,7 @@ test("260.9 versione Android nuova a ogni APK e cache WebView svuotata al cambio
   const gradle = leggi("android/app/build.gradle");
   assert.match(gradle, /versionCode 237/);
   assert.match(gradle, /versionName "2\.37"/);
-  assert.match(leggi("app-config-b.js"), /build: "b2.37-notifiche-vere-20261221"/);
+  assert.match(leggi("app-config-b.js"), /build: "b2.38-passo107-progressioni"/);
   const main = leggi("android/app/src/main/java/it/barbelldiva/coaching/MainActivity.java");
   assert.match(main, /clearCache\(true\)/);
   assert.match(main, /versionCodeVista/);
@@ -147,6 +147,6 @@ test("260.11 firma stabile da segreti e login Google nativo con ripiego codice",
   assert.match(accesso, /Entra con Google/);
   assert.match(accesso, /credential-already-in-use/);
   assert.match(accesso, /signInWithCredential/);
-  assert.match(leggi("mobile/sync.js"), /accesso-google\.js\?v=b2.37-notifiche-vere-20261221/);
+  assert.match(leggi("mobile/sync.js"), /accesso-google\.js\?v=b2.38-passo107-progressioni/);
   assert.match(leggi("desktop/prescrivi-telefono.js"), /destinazioniGoogle/);
 });

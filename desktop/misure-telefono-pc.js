@@ -27,7 +27,7 @@
  */
 
 import { CHIAVE_CODICE, COLLEZIONE, SOTTO_CHECKIN, leggiDettagli } from "../comune/checkin-telefono.js";
-import { leggiDalTelefono, appDiB } from "./checkin-telefono-pc.js?v=b2.37-notifiche-vere-20261221";
+import { leggiDalTelefono, appDiB } from "./checkin-telefono-pc.js?v=b2.38-passo107-progressioni";
 import { attendiSessione, messaggioSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 
 /* I sette siti del telefono (`data-pl`) e i nomi del PC (`L7`). */
