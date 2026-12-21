@@ -213,13 +213,13 @@ test("285.6 Backup cloud completo: raccoglie tutto e dichiara i buchi", async ()
 
 test("285.7 build OTA v2.27 sopra APK v2.23", () => {
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build, "b2.36-sticker-solo-pr-20261220");
-  assert.equal(v.versionCode, 233);
-  assert.equal(v.versionCodeNativoRichiesto, 233);
-  assert.match(v.apkUrl,/releases\/download\/v2\.33\//);
+  assert.equal(v.build, "b2.37-notifiche-vere-20261221");
+  assert.equal(v.versionCode, 237);
+  assert.equal(v.versionCodeNativoRichiesto, 237);
+  assert.equal(v.apkUrl,"");
   const m = JSON.parse(leggi("ota-manifest.json"));
   assert.equal(m.build, v.build);
-  assert.equal(m.versionCodeNativoMinimo, 233);
+  assert.equal(m.versionCodeNativoMinimo, 237);
   assert.ok(m.file.some((f) => f.path === "mobile/backup-cloud.js"));
 });
 

@@ -16,7 +16,7 @@
  * che non si legge non diventa 0 e non si inventa nessun valore.
  */
 
-import { faseDaChiave } from "../comune/fase-alimentazione.js?v=b2.36-sticker-solo-pr-20261220";
+import { faseDaChiave } from "../comune/fase-alimentazione.js?v=b2.37-notifiche-vere-20261221";
 
 const NON = "—";
 

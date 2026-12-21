@@ -170,6 +170,10 @@ function rigaStatoPermesso(stato) {
   if (typeof stato.canaleImportanza === "number" && stato.canaleImportanza >= 0 && stato.canaleImportanza < 3) {
     return "Il canale «Promemoria della Diva» è silenzioso o bloccato in Samsung: apri le impostazioni notifiche e mettilo su Avvisi/sonoro.";
   }
+  if (stato.nonDisturbare) {
+    return "Non disturbare / Modalità Samsung attiva: può silenziare i promemoria anche con permesso e canale ok. " +
+      "Controlla la tendina e Impostazioni › Modalità e routine / Non disturbare, e le notifiche sulla schermata cover.";
+  }
   if (!stato.orariPrecisi) {
     return "Permesso dato, ma orari precisi non consentiti: Samsung può ritardare o saltare i promemoria. Premi «Consenti orari precisi in Android».";
   }
@@ -216,13 +220,36 @@ export async function montaNotifiche(opz) {
       if (!stato.nativo) diagnosiEl.textContent = "Diagnosi disponibile nell'app Android.";
       else {
         const siNo = (v) => v ? "sì" : "no";
-        const ultimo = stato.ultimoSuonato ? new Date(stato.ultimoSuonato).toLocaleString("it-IT") : "mai registrato";
-        diagnosiEl.textContent = "Diagnosi: permesso " + siNo(stato.permesso) +
-          " · notifiche attive " + siNo(stato.notificheAttive) +
-          " · canale " + (stato.canaleImportanza < 0 ? "da creare" : stato.canaleImportanza) +
-          " · orari precisi " + siNo(stato.orariPrecisi) +
-          " · batteria libera " + siNo(stato.batteriaLibera) +
-          " · ultimo esito: " + (stato.ultimoEsito || "nessuno") + " (" + ultimo + ")";
+        const quandoTesto = (ms) => ms ? new Date(ms).toLocaleString("it-IT") : "mai";
+        diagnosiEl.style.whiteSpace = "pre-line";
+        const righe = [
+          "Diagnosi: permesso " + siNo(stato.permesso) +
+            " · notifiche attive " + siNo(stato.notificheAttive) +
+            " · canale " + (stato.canaleImportanza < 0 ? "da creare" : stato.canaleImportanza) +
+            " · orari precisi " + siNo(stato.orariPrecisi) +
+            " · batteria libera " + siNo(stato.batteriaLibera),
+          "Non disturbare/Modalità: " + (stato.nonDisturbare ? "ATTIVO (può silenziare)" : "spento") +
+            " · canale aggira Non disturbare: " + siNo(stato.canaleBypassDnd) +
+            " · visibilità blocco/cover: " + (stato.canaleLockscreen === 1 ? "pubblica" : stato.canaleLockscreen === 0 ? "privata" : "segreta/assente") +
+            " · suono canale: " + siNo(stato.canaleSuono) +
+            " · in tendina ora: " + (typeof stato.inTendina === "number" ? stato.inTendina : "?")
+        ];
+        PROMEMORIA.forEach((voce) => {
+          const prossimo = stato.prossimi && stato.prossimi[voce.id] ? stato.prossimi[voce.id] : 0;
+          const piano = stato.pianificazione && stato.pianificazione[voce.id] ? stato.pianificazione[voce.id] : "mai pianificato";
+          const ultimo = stato.ultimi && stato.ultimi[voce.id] ? stato.ultimi[voce.id] : null;
+          righe.push(voce.titolo + ": prossimo allarme vero " +
+            (prossimo ? quandoTesto(prossimo) : "nessuno") +
+            " · " + piano +
+            " · ultimo: " + (ultimo && ultimo.esito ? ultimo.esito + " (" + quandoTesto(ultimo.quando) + ")" : "mai registrato"));
+        });
+        if (stato.ultimoProvaEsito) {
+          righe.push("Prova (separata dai veri): " + stato.ultimoProvaEsito + " (" + quandoTesto(stato.ultimoProvaQuando) + ")");
+        }
+        if (stato.ultimoProvaVeraEsito) {
+          righe.push("Prova vera check-in: " + stato.ultimoProvaVeraEsito + " (" + quandoTesto(stato.ultimoProvaVeraQuando) + ")");
+        }
+        diagnosiEl.textContent = righe.join("\n");
       }
     }
     return stato;
@@ -280,6 +307,14 @@ export async function montaNotifiche(opz) {
         } else if (diagnosiEl) diagnosiEl.textContent = "Prova disponibile solo nell'app Android aggiornata.";
         return;
       }
+      if (t && t.closest && t.closest("[data-notifiche-prova-vera]")) {
+        if (nativo && typeof nativo.provaVera === "function") {
+          await nativo.provaVera({ id: "checkin" }).catch(() => {});
+          if (diagnosiEl) diagnosiEl.textContent = "Prova VERA del check-in programmata tra 2 minuti: chiudi l'app e aspetta. L'allarme vero delle 11:00 resta intatto 🔔";
+          await dipingiStato();
+        } else if (diagnosiEl) diagnosiEl.textContent = "Prova vera disponibile solo nell'app Android aggiornata (v2.37).";
+        return;
+      }
       if (t && t.closest && t.closest("[data-notifiche-impostazioni]")) {
         if (nativo && typeof nativo.apriImpostazioniNotifiche === "function") await nativo.apriImpostazioniNotifiche().catch(() => {});
         return;
@@ -296,10 +331,20 @@ export async function montaNotifiche(opz) {
         await salva();
       }
     });
+    /* v2.37: ritorno dalle impostazioni Samsung (batteria/permessi/
+     * Non disturbare): risalva, riprogramma gli allarmi veri, recupera
+     * un eventuale perso di oggi e ridipinge la diagnosi vera. */
+    if (doc.addEventListener) {
+      doc.addEventListener("visibilitychange", async () => {
+        if (doc.hidden) return;
+        impostazioni = leggiImpostazioni(win);
+        await salva();
+      });
+    }
   }
 
   dipingiProssime();
-  await dipingiStato();
+  await salva();
   return { impostazioni };
 }
 
@@ -324,8 +369,13 @@ export async function avviaNotifiche(win) {
   await apriSezioneInAttesa(w);
   if (w.document && !w.__bdNotificheAscolto) {
     w.__bdNotificheAscolto = true;
-    w.document.addEventListener("visibilitychange", () => {
-      if (!w.document.hidden) apriSezioneInAttesa(w);
+    w.document.addEventListener("visibilitychange", async () => {
+      if (w.document.hidden) return;
+      /* v2.37: a ogni ritorno visibile si riarmano gli allarmi veri
+       * (copre cambio batteria/permessi in Samsung) e si recupera un
+       * promemoria perso oggi entro 3 ore, una tantum. */
+      await salvaImpostazioni(leggiImpostazioni(w), w).catch(() => {});
+      await apriSezioneInAttesa(w);
     });
   }
   return stato;

@@ -599,3 +599,38 @@ desktop/decisioni-feedback-pc.js), resta solo nel popup PR del workout
 sopra APK v2.33 (nativo minimo 233), nessun nuovo APK/download/disinstallazione.
 Nota per Sparki: grafica/layout PC non ridisegnati, rimossi solo div/CSS
 .ck-sticker dalla card; non rimettere lo sticker lì.
+
+## v2.37 notifiche vere (proposta, non unita, anteprima per Alice — 21/12/2026)
+
+Build `b2.37-notifiche-vere-20261221`, versionCode 237, versionName 2.37,
+nativo richiesto 237, `apkUrl` vuoto finché la Release firmata v2.37 non è
+verificata (niente banner verso un file inesistente). Serve APK v2.37 sopra
+v2.33 con firma stabile: login/dati intatti, mai disinstallare.
+
+Contesto: lunedì 21/12/2026 i promemoria veri 11:00 (check-in + peso) non
+sono arrivati sullo Z Flip7 di Alice; diagnosi v2.33 alle 11:38: permesso
+sì, notifiche attive sì, canale importanza 4, orari precisi sì, batteria
+libera NO, ultimo esito «prova 1 minuto mostrata» (notify() chiamato, non
+prova che Alice l'abbia vista). Anche dopo batteria senza restrizioni,
+nessuna notifica.
+
+Fix mirato: (1) `MainActivity.onResume` riprogramma gli allarmi e il JS al
+ritorno visibile risalva/riprogramma e ridipinge la diagnosi (ritorno da
+impostazioni batteria Samsung non era più un vicolo cieco); (2) diagnosi
+vera aggiuntiva: Non disturbare/Modalità (`currentInterruptionFilter`),
+canale bypass DND/lockscreen/suono, notifiche in tendina
+(`getActiveNotifications`), prossimo allarme persistito per voce con esito
+pianificazione per voce (errori dichiarati, non ingoiati), ultimo esito per
+voce non più sovrascritto dalla prova; (3) recupero una tantum del
+promemoria perso oggi entro 3 ore (dopo 90 s di grazia) all'apertura/
+ripresa, marcato id+data, dichiarato «Recuperato», senza duplicare se già
+mostrato o in tendina; (4) «Prova VERA check-in tra 2 minuti»: stessa
+voce/ricevitore/canale/allarme preciso, PendingIntent separato, allarme
+vero delle 11:00 non cancellato né riprogrammato; (5) visibilità notifica
+e canale `VISIBILITY_PUBLIC` (blocco/cover).
+
+Nota per Sparki: grafica/layout PC non toccati; Diva Bot originale resta
+protagonista, sticker solo popup PR; cover Z Flip7 piena senza banda nera
+(Proposta A intatta); popup solo «Avvia workout», back chiude popup/
+workout. Non unire senza ok esplicito di Alice dopo anteprima; verifica
+vera solo sul suo Z Flip7 (prova vera vista + un promemoria vero arrivato).

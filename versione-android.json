@@ -1,7 +1,7 @@
 {
-  "build": "b2.36-sticker-solo-pr-20261220",
-  "versionCode": 233,
-  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.33/barbell-diva-2.33-v233.apk",
-  "nota": "Proposta v2.36: sticker corona tolto dalla card Cosa fare (copriva le scritte), resta solo nel popup PR. OTA sopra v2.33, nessun nuovo APK.",
-  "versionCodeNativoRichiesto": 233
+  "build": "b2.37-notifiche-vere-20261221",
+  "versionCode": 237,
+  "apkUrl": "",
+  "nota": "Proposta v2.37 notifiche vere (non unita, anteprima per Alice): serve APK v2.37 sopra v2.33, firma stabile, niente disinstallare. apkUrl vuoto finche la Release firmata v2.37 non e verificata: niente banner verso un file inesistente.",
+  "versionCodeNativoRichiesto": 237
 }

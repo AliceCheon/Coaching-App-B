@@ -852,6 +852,7 @@ ${strip("happy", "Ti chiamo io, all'ora che scegli tu. Niente spam, promesso �
  <button class="btn sec" type="button" data-notifiche-precisi hidden>Consenti orari precisi in Android</button>
  <button class="btn" type="button" data-notifiche-prova>🔔 Prova notifica ora</button>
  <button class="btn sec" type="button" data-notifiche-prova-minuto>Prova tra 1 minuto (chiudi l'app)</button>
+ <button class="btn" type="button" data-notifiche-prova-vera>🔔 Prova VERA check-in tra 2 minuti (chiudi l'app)</button>
  <button class="btn sec" type="button" data-notifiche-impostazioni>Apri impostazioni notifiche Samsung</button>
  <button class="btn sec" type="button" data-notifiche-batteria>Controlla batteria Samsung</button>
  <div class="sub" data-notifiche-diagnosi role="status"></div>

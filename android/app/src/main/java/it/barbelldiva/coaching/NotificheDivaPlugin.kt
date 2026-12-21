@@ -33,9 +33,32 @@ class NotificheDivaPlugin : Plugin() {
         out.put("batteriaLibera", PromemoriaDiva.batteriaLibera(context))
         out.put("ultimoSuonato", PromemoriaDiva.ultimoSuonato(context))
         out.put("ultimoEsito", PromemoriaDiva.ultimoEsito(context))
+        /* Diagnosi vera v2.37: Non disturbare/Modalità, canale, tendina,
+         * prossimo allarme persistito ed esiti per voce. */
+        out.put("nonDisturbare", PromemoriaDiva.nonDisturbareAttivo(context))
+        out.put("filtroInterruzione", PromemoriaDiva.filtroInterruzione(context))
+        out.put("canaleBypassDnd", PromemoriaDiva.canaleBypassDnd(context))
+        out.put("canaleLockscreen", PromemoriaDiva.canaleLockscreen(context))
+        out.put("canaleSuono", PromemoriaDiva.canaleSuono(context))
+        val tendina = PromemoriaDiva.inTendina(context)
+        out.put("inTendina", tendina.size)
+        out.put("inTendinaId", tendina.joinToString(","))
         val prossimi = JSObject()
         PromemoriaDiva.prossimi(context).forEach { (id, quando) -> prossimi.put(id, quando) }
         out.put("prossimi", prossimi)
+        val pianificazione = JSObject()
+        PromemoriaDiva.pianificazioneEsiti(context).forEach { (id, esito) -> pianificazione.put(id, esito) }
+        out.put("pianificazione", pianificazione)
+        val ultimi = JSObject()
+        PromemoriaDiva.ultimiPerVoce(context).forEach { (id, coppia) ->
+            val riga = JSObject(); riga.put("quando", coppia.first); riga.put("esito", coppia.second)
+            ultimi.put(id, riga)
+        }
+        out.put("ultimi", ultimi)
+        val prova = PromemoriaDiva.ultimoProva(context)
+        out.put("ultimoProvaQuando", prova.first); out.put("ultimoProvaEsito", prova.second)
+        val provaVera = PromemoriaDiva.ultimoProvaVera(context, "checkin")
+        out.put("ultimoProvaVeraQuando", provaVera.first); out.put("ultimoProvaVeraEsito", provaVera.second)
         return out
     }
 
@@ -48,6 +71,14 @@ class NotificheDivaPlugin : Plugin() {
     @PluginMethod
     fun provaTraUnMinuto(call: PluginCall) {
         val quando = PromemoriaDiva.provaTraUnMinuto(context)
+        val out = statoJson(); out.put("quando", quando); call.resolve(out)
+    }
+
+    /* Prova VERA tra 2 minuti sulla voce scelta (default check-in):
+     * stesso percorso del promemoria vero, allarme vero intatto. */
+    @PluginMethod
+    fun provaVera(call: PluginCall) {
+        val quando = PromemoriaDiva.provaVeraTraDueMinuti(context, call.getString("id", "checkin"))
         val out = statoJson(); out.put("quando", quando); call.resolve(out)
     }
 
