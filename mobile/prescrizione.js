@@ -17,8 +17,8 @@
  * l'accesso e non crea sessioni.
  */
 
-import { codiceCorto, codiceLungo, istanteDi } from "../comune/checkin-telefono.js?v=b2.38-passo107-progressioni";
-import { COLLEZIONE, confrontoSettimana, testoPrescritto } from "../comune/prescrizione-giorno.js?v=b2.38-passo107-progressioni";
+import { codiceCorto, codiceLungo, istanteDi } from "../comune/checkin-telefono.js?v=b2.39-passo109-carico";
+import { COLLEZIONE, confrontoSettimana, testoPrescritto } from "../comune/prescrizione-giorno.js?v=b2.39-passo109-carico";
 
 const NON = "—";
 

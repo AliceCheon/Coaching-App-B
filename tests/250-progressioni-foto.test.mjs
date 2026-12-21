@@ -4,18 +4,20 @@
  * blocchi in cima con i mesi, sotto le barre del volume per settimana e la
  * linea dell'intensità, i separatori fra i blocchi, la legenda.
  *
- * Qui si fissano le tre regole del brief e le due cose che la pagina non deve
- * mai tornare a fare:
- *  1. l'intensità si legge dalle RIPETIZIONI (6, 8, 10, 12 RM): la percentuale
- *     di 1RM non compare in nessuna forma, né in pagina né in legenda né in un
- *     titolo. Le prove la cercano come testo e come sorgente;
+ * Dopo la prima pubblicazione Alice ha corretto due cose (21/12/2026), e qui
+ * sono fissate entrambe:
+ *  1. l'intensità è il CARICO: la media dei chili per serie delle sedute di
+ *     quella settimana. Le ripetizioni (RM) restano la prescrizione e si
+ *     vedono come contesto, non come linea; la percentuale del massimo non
+ *     compare in nessuna forma. Una settimana senza carichi interrompe la
+ *     linea;
  *  2. i blocchi sono quelli veri — i programmi letti con il loro nome e la loro
  *     data d'inizio — e una riga in pagina dice che i nomi dei mesocicli non
  *     sono nel dato;
  *  3. il volume è `contaSerieIntere`, lo stesso conto del Riepilogo volume:
- *     le settimane del blocco in corso escono identiche, non «quasi».
- * E la regola del disegno: una settimana senza ripetizioni INTERROMPE la linea
- * invece di farla scendere a zero.
+ *     le settimane del blocco in corso escono identiche, non «quasi»; e le
+ *     serie di un esercizio senza un gruppo riconosciuto NON si buttano più:
+ *     entrano nella settimana e nel totale in un secchio dichiarato.
  */
 
 import test from "node:test";
@@ -27,8 +29,9 @@ import { JSDOM } from "jsdom";
 
 import {
   numeroRipetizioni, ripetizioniDellaSettimana, rmPesato, settimaneDelBlocco,
-  blocchiDellaLinea, segmentiIntensita, scalaRM, scalaSerie, mesiDelBlocco,
-  periodoDellaLinea, FRASE_MESOCICLI, FRASE_RM, SETTIMANE_BLOCCO
+  blocchiDellaLinea, segmentiIntensita, scalaCarico, scalaSerie, mesiDelBlocco,
+  periodoDellaLinea, carichiDelBlocco, dataSeduta,
+  FRASE_MESOCICLI, FRASE_CARICO, FRASE_RM, SETTIMANE_BLOCCO
 } from "../comune/progressioni-dati.js";
 import { renderProgressioni } from "../comune/vista-progressioni.js";
 import { contaSerieIntere } from "../comune/serie-intere-b.js";
@@ -90,10 +93,30 @@ const BLOCCO_ATTIVO = {
       esercizio("Pressa", "quadricipiti", ottoSettimane(3, [10, 10, 8, 8, 6, 6, 10, 10], [4]))
     ]),
     scheda("B", [
-      esercizio("Hip thrust", "glutei", ottoSettimane(4, [12, 12, 10, 10, 10, 10, 12, 12], [4]))
+      esercizio("Hip thrust", "glutei", ottoSettimane(4, [12, 12, 10, 10, 10, 10, 12, 12], [4])),
+      /* Un nome che né la mappa né il catalogo conoscono e senza muscolo
+       * scritto: le sue serie devono finire nel secchio dichiarato, non
+       * sparire. */
+      esercizio("Movimento nuovo di Alice", "", ottoSettimane(2, [10, 10, 10, 10, 10, 10, 10, 10]))
     ])
   ]
 };
+
+/* Le sedute del Logbook, con i chili veri settimana per settimana. Il blocco in
+ * corso comincia il 26/10/2026: la settimana 4 (16-22/11) NON ha sedute, ed è
+ * lì che la linea dell'intensità deve interrompersi. Una serie a corpo libero
+ * (0 kg) e una senza carico scritto non entrano nella media. */
+const seduta = (d, kg, rip) => ({ d: d, ex: [{ np: "Squat", cs: kg == null ? [[null, rip]] : [[kg, rip], [kg, rip]] }] });
+const SEDUTE = [
+  seduta("10/09/2026", 70, 12), seduta("17/09/2026", 72, 12), seduta("24/09/2026", 74, 10),
+  seduta("01/10/2026", 76, 10), seduta("08/10/2026", 78, 8), seduta("15/10/2026", 80, 8),
+  seduta("27/10/2026", 84, 10), seduta("03/11/2026", 86, 10), seduta("10/11/2026", 88, 8),
+  /* la settimana 4 del blocco in corso resta senza sedute */
+  seduta("24/11/2026", 90, 6), seduta("01/12/2026", 92, 6), seduta("08/12/2026", 94, 10),
+  seduta("15/12/2026", 96, 10),
+  /* fuori da ogni blocco, una senza data: non si collocano, e si dichiarano */
+  seduta("01/07/2026", 60, 12), { d: "", ex: [{ np: "Squat", cs: [[70, 8]] }] }
+];
 
 /* Un blocco vecchio senza data d'inizio: sta sulla linea (le settimane si
  * contano), ma i mesi non si inventano. */
@@ -115,7 +138,8 @@ function paginaFinta(gruppi, opzioni) {
   const box = doc.getElementById("pv-vivo");
   const dati = renderProgressioni(doc, box, gruppi || GRUPPI, Object.assign({
     programma: "Full body dicembre",
-    settimanaCorrente: 7
+    settimanaCorrente: 7,
+    sedute: SEDUTE
   }, opzioni || {}));
   return { dom: dom, doc: doc, box: box, dati: dati };
 }
@@ -177,26 +201,35 @@ test("250.3 le serie per settimana sono le stesse del Riepilogo volume: contaSer
     "la vista somma le serie per conto suo: il volume deve venire dal conto");
 });
 
-test("250.4 una settimana senza ripetizioni interrompe la linea invece di farla scendere a zero", () => {
+test("250.4 una settimana senza carichi interrompe la linea invece di farla scendere a zero", () => {
   const blocco = settimaneDelBlocco(BLOCCO_ATTIVO.schede, { quante: 8 });
-  const senzaRip = blocco.settimane[3];
-  assert.equal(senzaRip.rm, null, "la settimana 4 non ha ripetizioni: la RM deve essere «non c'è», mai zero");
-  assert.ok(senzaRip.serie > 0, "le serie di quella settimana ci sono lo stesso");
+  const carichi = carichiDelBlocco(SEDUTE, { inizio: BLOCCO_ATTIVO.inizio, settimane: blocco.settimane });
+  assert.equal(carichi.settimane[3].kg, null, "la settimana 4 non ha sedute: il carico è «non c'è», mai zero");
+  assert.ok(blocco.settimane[3].serie > 0, "le serie prescritte di quella settimana ci sono lo stesso");
 
-  const segmenti = segmentiIntensita(blocco.settimane);
+  /* I segmenti della linea si calcolano sui carichi. */
+  const punti = blocco.settimane.map((s) => {
+    const c = carichi.settimane.find((x) => x.numero === s.numero);
+    return { numero: s.numero, kg: c ? c.kg : null };
+  });
+  const segmenti = segmentiIntensita(punti);
   assert.equal(segmenti.length, 2, "con un buco la linea deve essere fatta di due tratti: " + segmenti.length);
   assert.deepEqual(segmenti[0].map((p) => p.numero), [1, 2, 3], "il primo tratto arriva al buco");
   assert.deepEqual(segmenti[1].map((p) => p.numero), [5, 6, 7, 8], "il secondo tratto riparte dopo il buco");
 
-  /* E nella pagina: due tratti disegnati, nessun punto sullo zero. */
+  /* E nella pagina: la linea si spezza dove non ci sono carichi. I tratti sono
+   * tre perché i buchi sono due — il blocco senza data d'inizio (le sue sedute
+   * non si collocano) e la settimana 4 del blocco in corso. */
   const { box } = paginaFinta();
   const tratti = box.querySelectorAll("[data-linea]");
-  assert.equal(tratti.length, 2, "la pagina deve disegnare due tratti, non uno che scende a zero");
-  const punti = [...box.querySelectorAll("[data-punto]")].map((p) => p.getAttribute("data-punto"));
+  assert.equal(tratti.length, 3, "la pagina non spezza la linea dove i carichi mancano: " + tratti.length + " tratti");
+  const puntiPagina = [...box.querySelectorAll("[data-punto]")].map((p) => p.getAttribute("data-punto"));
+  /* Il blocco senza data d'inizio non può avere carichi: le sue otto colonne
+   * restano senza punto, e la pagina lo dichiara. */
+  assert.equal(puntiPagina.filter((x) => Number(x) <= 8).length, 0, "un blocco senza data d'inizio ha carichi inventati");
   /* Il buco cade sulla quarta settimana del blocco in corso: la ventesima
    * colonna della linea (due blocchi da otto prima, poi la quarta). */
-  assert.equal(punti.indexOf("20"), -1, "sulla settimana senza ripetizioni non c'è un punto");
-  /* Nessun punto sta sul fondo del grafico (la riga dello zero). */
+  assert.equal(puntiPagina.indexOf("20"), -1, "sulla settimana senza carichi non c'è un punto");
   const fondo = box.querySelector('[data-asse="serie"][data-valore="0"]');
   const yZero = Number(fondo.getAttribute("y"));
   [...box.querySelectorAll("[data-punto]")].forEach((p) => {
@@ -205,47 +238,101 @@ test("250.4 una settimana senza ripetizioni interrompe la linea invece di farla 
   });
   /* La pagina lo dice anche a parole. */
   assert.match(String(box.textContent), /interrompe/i, "la pagina non spiega che la linea si interrompe");
+  assert.match(String(box.querySelector("[data-settimane-senza-carico]").textContent), /carichi/i,
+    "la nota del buco non parla di carichi");
+});
+
+/* ======================================================================== */
+/* 3. l'intensità è il carico (kg), mai una percentuale                     */
+/* ======================================================================== */
+
+test("250.5 il carico di una settimana è la media dei kg per serie, e i chili a zero non tirano giù la linea", () => {
+  /* Due serie da 80 e una senza carico: la media è 80, non 53. */
+  const una = carichiDelBlocco([
+    { d: "01/12/2026", ex: [{ np: "Squat", cs: [[80, 8], [80, 8], [null, 8]] }] },
+    /* il corpo libero (0 kg) non è un carico leggero: resta fuori e si dichiara */
+    { d: "02/12/2026", ex: [{ np: "Trazioni", cs: [[0, 8]] }] }
+  ], { inizio: "2026-11-30", settimane: [{ numero: 1 }] });
+  assert.equal(una.settimane[0].kg, 80, "la media dei kg per serie non è quella giusta: " + una.settimane[0].kg);
+  assert.equal(una.settimane[0].serie, 2, "le serie senza carico non entrano nella media");
+  assert.equal(una.serieSenzaCarico, 2, "le serie senza carico e a corpo libero si dichiarano");
+
+  /* La seduta fuori dal blocco non entra; quella senza data si conta a parte. */
+  const fuori = carichiDelBlocco([
+    { d: "01/06/2026", ex: [{ np: "Squat", cs: [[120, 8]] }] },
+    { d: "", ex: [{ np: "Squat", cs: [[90, 8]] }] }
+  ], { inizio: "2026-11-30", settimane: [{ numero: 1 }] });
+  assert.equal(fuori.settimane[0].kg, null, "una seduta fuori dal blocco non entra in una settimana");
+  assert.equal(fuori.seduteSenzaData, 1, "una seduta senza data si dichiara");
+
+  /* Senza la data d'inizio le sedute non si collocano: kg null e il motivo. */
+  const senzaInizio = carichiDelBlocco(SEDUTE, { inizio: null, settimane: [{ numero: 1 }, { numero: 2 }] });
+  assert.equal(senzaInizio.settimane[0].kg, null);
+  assert.match(senzaInizio.motivo, /data d'inizio/, "manca il motivo quando il blocco non ha la data d'inizio");
+
+  /* Le date si leggono in tutti e due i modi dell'app. */
+  assert.ok(dataSeduta("01/12/2026") instanceof Date);
+  assert.ok(dataSeduta("2026-12-01") instanceof Date);
+  assert.equal(dataSeduta("non una data"), null);
+
+  /* La linea della pagina è fatta di chili veri, settimana per settimana. */
+  const { dati } = paginaFinta();
+  const chiuso = dati.blocchi.find((b) => b.nome === "Full body settembre");
+  assert.deepEqual(chiuso.carichi.settimane.map((s) => s.kg).slice(0, 3), [70, 72, 74],
+    "i carichi del blocco chiuso non sono quelli delle sedute: " + chiuso.carichi.settimane.map((s) => s.kg).join(","));
+  assert.equal(chiuso.carichi.motivo, null);
+});
+
+test("250.6 l'asse dell'intensità è in chili, e più carico sta più in alto", () => {
+  const { box } = paginaFinta();
+  const tacche = [...box.querySelectorAll('[data-asse="kg"]')];
+  assert.ok(tacche.length >= 3, "l'asse del carico deve avere le sue tacche: " + tacche.length);
+  const valore = (t) => Number(t.getAttribute("data-valore"));
+  const y = (t) => Number(t.getAttribute("y"));
+  /* L'asse è normale: la tacca più alta è il carico più alto. */
+  const ordinati = tacche.slice().sort((a, b) => valore(a) - valore(b));
+  assert.ok(y(ordinati[ordinati.length - 1]) < y(ordinati[0]),
+    "l'asse dei chili è rovesciato: il carico più alto deve stare in alto");
+  /* Le tacche sono chili veri, non ripetizioni. */
+  assert.ok(valore(ordinati[ordinati.length - 1]) >= 90, "la scala dei chili non arriva ai carichi veri: " + valore(ordinati[ordinati.length - 1]));
+  const scala = scalaCarico([60, 84, 96]);
+  assert.ok(scala.min <= 60 && scala.max >= 96, "la scala dei chili taglia i valori");
+  /* L'asse destro si chiama in chiaro, e dice kg. */
+  const testo = String(box.querySelector("svg").textContent);
+  assert.match(testo, /Intensit\u00e0 \(kg\)/, "l'asse dell'intensità non dice che sono kg: " + testo);
+});
+
+test("250.7 la percentuale del massimo non c'è e l'intensità non è più data dalle ripetizioni", () => {
+  const { box } = paginaFinta();
+  const testo = String(box.textContent) + " " + [...box.querySelectorAll("[title]")].map((x) => x.getAttribute("title")).join(" ");
+  assert.doesNotMatch(testo, /1RM|%1rm|% ?1rm/i, "la pagina nomina la percentuale di 1RM: " + testo.match(/.{0,40}(1RM).{0,40}/i));
+  assert.doesNotMatch(sorgenteConti, /1RM/i, "i conti nominano 1RM");
+  assert.doesNotMatch(sorgenteVista, /1RM/i, "la vista nomina 1RM");
+  /* La legenda dice kg, e non promette più una linea di ripetizioni. */
+  const legenda = box.querySelector("[data-legenda]").textContent;
+  assert.match(legenda, /Intensit\u00e0 \(kg/, "la legenda non dice che l'intensità è in kg: " + legenda);
+  assert.doesNotMatch(legenda, /RM/, "la legenda promette ancora le ripetizioni come intensità: " + legenda);
+  assert.match(legenda, /Volume \(serie\)/, "la legenda non dice che le barre sono serie: " + legenda);
+  /* Il piede del carico dice come si legge la linea. */
+  const piede = box.querySelector('[data-piede="carico"]').textContent;
+  assert.match(piede, /media dei chili per serie/i, "il piede non dice che l'intensità è la media dei kg per serie");
+  assert.equal(FRASE_CARICO.indexOf("1RM"), -1);
+  /* Le ripetizioni restano, ma come CONTESTO: una riga di prescrizione, non
+   * una linea. */
+  const contesto = box.querySelector("[data-prescrizione-rm]");
+  assert.ok(contesto, "manca la riga della prescrizione in RM");
+  assert.match(String(contesto.textContent), /Prescrizione/, "la riga delle RM non dice che è la prescrizione");
+  assert.match(String(contesto.textContent), /RM/);
+  assert.match(String(box.querySelector('[data-piede="rm"]').textContent), /prescrizione/i,
+    "il piede delle RM non dice che sono la prescrizione");
+  assert.equal(FRASE_RM.indexOf("1RM"), -1);
 });
 
 /* ======================================================================== */
 /* 3. l'intensità in RM, mai in %1RM                                        */
 /* ======================================================================== */
 
-test("250.5 l'asse dell'intensità è in RM e ha i numeri che scendono salendo", () => {
-  const { box } = paginaFinta();
-  const tacche = [...box.querySelectorAll('[data-asse="rm"]')];
-  assert.ok(tacche.length >= 3, "l'asse dell'intensità deve avere le sue tacche: " + tacche.length);
-  const valore = (t) => Number(t.getAttribute("data-valore"));
-  const y = (t) => Number(t.getAttribute("y"));
-  /* La tacca più in alto è il numero più basso (6 RM è più pesante di 12). */
-  const ordinati = tacche.slice().sort((a, b) => valore(a) - valore(b));
-  assert.ok(y(ordinati[0]) < y(ordinati[ordinati.length - 1]),
-    "l'asse è rovesciato: 6 RM deve stare in alto, 12 RM in basso");
-  /* Le tacche sono numeri di ripetizioni tondi intorno al prescritto. */
-  assert.ok(valore(ordinati[0]) >= 4 && valore(ordinati[0]) <= 10, "la scala delle ripetizioni parte da un numero vero: " + valore(ordinati[0]));
-  /* L'asse destro si chiama in chiaro. */
-  assert.match(String(box.querySelector("svg").textContent), /Intensit/, "l'asse dell'intensità non è intitolato");
-});
-
-test("250.6 la percentuale di 1RM non c'è, in nessuna forma: né in pagina, né in legenda, né in un titolo", () => {
-  const { box } = paginaFinta();
-  const testo = String(box.textContent) + " " + [...box.querySelectorAll("[title]")].map((x) => x.getAttribute("title")).join(" ");
-  assert.doesNotMatch(testo, /1RM|%1rm|% ?1rm/i, "la pagina nomina la percentuale di 1RM: " + testo.match(/.{0,40}(1RM).{0,40}/i));
-  assert.doesNotMatch(sorgenteConti, /1RM/i, "i conti nominano 1RM");
-  assert.doesNotMatch(sorgenteVista, /1RM/i, "la vista nomina 1RM");
-  /* La legenda dice RM, e il piede spiega come si legge. */
-  const legenda = box.querySelector("[data-legenda]").textContent;
-  assert.match(legenda, /Intensit\u00e0 \(RM\)/, "la legenda non dice che l'intensità è in RM: " + legenda);
-  assert.match(legenda, /Volume \(serie\)/, "la legenda non dice che le barre sono serie: " + legenda);
-  const piede = box.querySelector('[data-piede="rm"]').textContent;
-  assert.match(piede, /ripetizioni/, "il piede non dice che l'intensità sono le ripetizioni");
-  assert.match(piede, /6 RM/, "il piede non nomina le ripetizioni vere");
-  assert.equal(piede.indexOf("6 RM \u00e8 pi\u00f9 pesante di 12 RM") >= 0, true,
-    "il piede non spiega perché l'asse scende salendo");
-  assert.equal(FRASE_RM.indexOf("1RM"), -1);
-});
-
-test("250.7 le barre sono le serie di ogni settimana, con il numero sotto e il totale dichiarato", () => {
+test("250.8 le barre sono le serie di ogni settimana, con il numero sotto e il totale dichiarato", () => {
   const { box, dati } = paginaFinta();
   const colonne = [...box.querySelectorAll("[data-col]")];
   assert.equal(colonne.length, dati.quanteSettimane, "una colonna per settimana: " + colonne.length);
@@ -262,15 +349,15 @@ test("250.7 le barre sono le serie di ogni settimana, con il numero sotto e il t
   /* Le scale non si inventano un tetto tondo che nasconde il massimo. */
   const scala = scalaSerie(barre);
   assert.ok(scala.massimo >= Math.max.apply(null, barre), "il tetto dell'asse taglia il massimo");
-  const rm = scalaRM(dati.settimane.map((s) => s.rm));
-  assert.ok(rm.max >= 10, "la scala delle ripetizioni deve arrivare alle settimane vere: " + rm.max);
+  const kg = scalaCarico(dati.settimane.map((s) => s.kg));
+  assert.ok(kg.max >= 90, "la scala dei chili deve arrivare ai carichi veri: " + kg.max);
 });
 
 /* ======================================================================== */
 /* 4. i blocchi                                                             */
 /* ======================================================================== */
 
-test("250.8 i blocchi sono i programmi veri, con il nome, lo stato e i mesi dalla data d'inizio", () => {
+test("250.9 i blocchi sono i programmi veri, con il nome, lo stato e i mesi dalla data d'inizio", () => {
   const { box, dati } = paginaFinta();
   assert.equal(dati.blocchi.length, 3, "i tre blocchi di prova devono stare sulla linea");
   const pezzi = [...box.querySelectorAll("[data-blocco]")].map((x) => x.getAttribute("data-blocco"));
@@ -298,7 +385,7 @@ test("250.8 i blocchi sono i programmi veri, con il nome, lo stato e i mesi dall
   assert.ok(String(box.textContent).indexOf(FRASE_MESOCICLI) !== -1, "la frase sui mesocicli non è quella dichiarata");
 });
 
-test("250.9 la linea si ferma al tetto delle settimane e dice chi resta fuori", () => {
+test("250.10 la linea si ferma al tetto delle settimane e dice chi resta fuori", () => {
   const stretto = blocchiDellaLinea(GRUPPI, { settimaneMassime: 10 });
   assert.equal(stretto.blocchi.length, 1, "con dieci colonne ci sta un blocco solo: " + stretto.blocchi.length);
   assert.equal(stretto.blocchi[0].attivo, true, "quello che resta è sempre il blocco in corso");
@@ -315,7 +402,7 @@ test("250.9 la linea si ferma al tetto delle settimane e dice chi resta fuori", 
   assert.match(senzaSchede.fuori[0].motivo, /nessuna scheda/);
 });
 
-test("250.10 le settimane di un blocco sono al massimo otto, come le S1–S8 del Riepilogo", () => {
+test("250.11 le settimane di un blocco sono al massimo otto, come le S1–S8 del Riepilogo", () => {
   const lungo = settimaneDelBlocco(BLOCCO_ATTIVO.schede, { quante: 12 });
   assert.equal(lungo.quante, 8, "un blocco più lungo di otto settimane si legge su otto, come il Riepilogo");
   const corto = settimaneDelBlocco(BLOCCO_ATTIVO.schede, { quante: 5 });
@@ -336,7 +423,7 @@ test("250.10 le settimane di un blocco sono al massimo otto, come le S1–S8 del
 /* 5. la pagina: montaggio, vuoto, stile                                    */
 /* ======================================================================== */
 
-test("250.11 senza programmi la pagina dice perché è vuota e non inventa numeri", () => {
+test("250.12 senza programmi la pagina dice perché è vuota e non inventa numeri", () => {
   const { box, dati } = paginaFinta([], {});
   assert.equal(dati.blocchi.length, 0);
   const vuoto = box.querySelector("[data-pagina-vuota]");
@@ -346,7 +433,7 @@ test("250.11 senza programmi la pagina dice perché è vuota e non inventa numer
   assert.equal(box.querySelectorAll("[data-blocco]").length, 0, "senza blocchi non ci sono blocchi");
 });
 
-test("250.12 il punto di montaggio è nella tab Progressioni, sopra la libreria, e la libreria resta", () => {
+test("250.13 il punto di montaggio è nella tab Progressioni, sopra la libreria, e la libreria resta", () => {
   const inizio = pagina.indexOf('id="pag-progressioni"');
   assert.ok(inizio > 0, "manca la sezione Progressioni");
   const dopo = pagina.slice(inizio, inizio + 200000);
@@ -361,7 +448,7 @@ test("250.12 il punto di montaggio è nella tab Progressioni, sopra la libreria,
   assert.match(app, /BD_RIDISEGNA_PROGRESSIONI/, "l'app non lascia un modo per ridisegnare la pagina");
 });
 
-test("250.13 lo stile nuovo non scrive colori a mano e la pagina si stringe sotto i 760 px", () => {
+test("250.14 lo stile nuovo non scrive colori a mano e la pagina si stringe sotto i 760 px", () => {
   const inizio = pagina.indexOf("passo 107 · Progressioni nella forma della foto 13");
   assert.ok(inizio > 0, "manca il blocco di stile del passo 107");
   const blocco = pagina.slice(inizio, pagina.indexOf("</style>", inizio));
@@ -373,7 +460,27 @@ test("250.13 lo stile nuovo non scrive colori a mano e la pagina si stringe sott
   assert.match(blocco, /@media\(max-width:760px\)/, "manca la regola per la pagina stretta");
 });
 
-test("250.14 i conti non aprono letture proprie: usano le schede che la pagina ha già", () => {
+test("250.16 le serie senza gruppo riconosciuto contano nella barra e la pagina le dichiara", () => {
+  const { box, dati } = paginaFinta();
+  /* Il blocco in corso ha un esercizio che nessuno riconosce: 2 serie per otto
+   * settimane. Le barre devono portarle, e la pagina deve dirlo. */
+  assert.ok(dati.nonRiconosciuto.serie > 0, "il secchio delle serie senza gruppo è vuoto");
+  /* 2 serie per le prime quattro settimane e 3 per le ultime quattro (la
+   * scheda di prova sale dopo metà blocco): 20. */
+  assert.equal(dati.nonRiconosciuto.serie, 20, "le serie del secchio non sono quelle scritte nella scheda: " + dati.nonRiconosciuto.serie);
+  assert.deepEqual(dati.nonRiconosciuto.esercizi, ["Movimento nuovo di Alice"]);
+  /* Le barre sono il conto intero: nessuna settimana a zero quando c'è lavoro. */
+  const barre = [...box.querySelectorAll("[data-barra]")].map((b) => Number(b.getAttribute("data-barra")));
+  assert.equal(barre.filter((v) => v === 0).length, 0, "c'è una settimana a zero con del lavoro dentro: " + barre.join(","));
+  /* La nota dice quante serie, di quale esercizio e perché non sono in un distretto. */
+  const nota = box.querySelector("[data-non-riconosciuto]");
+  assert.ok(nota, "manca la nota delle serie senza gruppo");
+  assert.match(String(nota.textContent), /20/, "la nota non dice quante serie sono");
+  assert.match(String(nota.textContent), /Movimento nuovo di Alice/, "la nota non dice di quale esercizio");
+  assert.match(String(nota.textContent), /distretto no|non si inventa/i, "la nota non spiega perché non stanno in un distretto");
+});
+
+test("250.15 i conti non aprono letture proprie: usano le schede che la pagina ha già", () => {
   [sorgenteConti, sorgenteVista].forEach((sorgente) => {
     assert.doesNotMatch(sorgente, /firestore|getDocs|collection\(|onSnapshot|localStorage/i,
       "un modulo delle Progressioni apre una lettura sua");

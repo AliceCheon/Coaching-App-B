@@ -16,20 +16,20 @@
  */
 
 import { inizializzaAppB, authDi, firestoreDi, persistenzaLocale } from "../comune/firebase-client.js";
-import { righePerSettimana, scegliScheda } from "../comune/prescrizione-giorno.js?v=b2.38-passo107-progressioni";
+import { righePerSettimana, scegliScheda } from "../comune/prescrizione-giorno.js?v=b2.39-passo109-carico";
 import { nomePulito } from "../comune/nome-pulito.js";
 import { testoNastro } from "../comune/nastro-b.js";
 import { conteggioCatalogoB } from "../comune/catalogo-esercizi-b.js";
 import { entraConGoogle, ascoltaStato, esci, utenteGoogleValido, motivoAccessoPc } from "../comune/accesso.js";
 import { promemoriaAccesso, ricordaAccesso, dimenticaAccesso, testoEntra, testoNota, testoSpiegazione } from "../comune/promemoria-accesso.js";
 import { programmaAttivo } from "../comune/lettura-dati.js";
-import { leggiZonaBCompleta } from "../comune/lettura-b.js?v=b2.38-passo107-progressioni";
+import { leggiZonaBCompleta } from "../comune/lettura-b.js?v=b2.39-passo109-carico";
 import { leggiZonaB, leggiFotografia, scriviVoceRegistro, senzaUndefined, leggiScheletriB, leggiScheletroB, salvaScheletroConVersione, eliminaScheletroB } from "../comune/scritture-b.js";
 import { creaEditorSchede } from "../comune/editor-schede-b.js";
 import { elencoVecchie, unisciSenzaDoppioni } from "../comune/progressioni-libreria-b.js";
 import { ultimaAnnullabile } from "../comune/modifiche-b.js";
-import { riepilogoProgramma, schedePerProgramma, profiloProgramma } from "../comune/programma.js?v=b2.38-passo107-progressioni";
-import { schedePerPubblicazione } from "../comune/prescrizione-giorno.js?v=b2.38-passo107-progressioni";
+import { riepilogoProgramma, schedePerProgramma, profiloProgramma } from "../comune/programma.js?v=b2.39-passo109-carico";
+import { schedePerPubblicazione } from "../comune/prescrizione-giorno.js?v=b2.39-passo109-carico";
 import { riepilogoSettimana } from "../comune/pianificazione-settimana.js";
 import { renderPianificazione } from "../comune/vista-pianificazione.js";
 import { elencoScheletri, salvaScheletroCostruito } from "../comune/scheletri.js";
@@ -54,6 +54,9 @@ import { pianoCopiaProgramma, scriviProgrammaCopiato } from "../comune/salva-com
 import { seduteLogbook } from "../comune/logbook.js";
 import { avviaSeduteTelefono, conTelefono, leSedute as seduteTelefonoLette, pittaPillole as pilloleTelefono, ripetiConTelefono } from "./sedute-telefono-pc.js";
 import { renderCurvaForza } from "../comune/vista-curva-forza.js";
+import { datiCurve } from "../comune/curve-forza-dati.js";
+import { caricoSettimana, trendDistretti, pittaCarico, pittaTrend, pittaSonnoPassi, pittaDistrettiSpecializzazione } from "../comune/vista-dashboard-dati.js";
+import { schermateDaDocumenti } from "../comune/checkin-telefono.js";
 import { risolutoreDistretti } from "../comune/curve-forza-dati.js";
 import { collegaMonitorPeso } from "../comune/vista-monitor-peso.js";
 import { collegaMisure } from "../comune/vista-misure.js";
@@ -1080,17 +1083,28 @@ export async function avvia(doc, win) {
      * stessa di Dashboard e Overview. */
     const piazzaP = doc.querySelector("#pianificazione-viva");
     if (piazzaP) {
-      renderPianificazione(doc, piazzaP, riepilogoSettimana({
-        programma: rp.profilo && rp.profilo.presente ? rp.profilo.nome : "",
-        inizio: rp.profilo && rp.profilo.inizio,
-        durata: rp.profilo && rp.profilo.durata,
-        giorni: rp.profilo && rp.profilo.giorni,
-        schede: rp.schede,
-        rotazione: rp.rotazione && rp.rotazione.codici,
-        sedute: sedutePulite.sedute,
-        settimana: settimanaBlocco,
-        oggi: new Date()
-      }));
+      /* Passo 108 — le sedute sono quelle del Logbook PIÙ quelle registrate dal
+       * telefono (le uniche che Alice registra): senza il telefono la settimana
+       * risultava tutta «da confermare» e la pagina sembrava inventata. La
+       * stessa funzione ridisegna quando la lettura del telefono arriva. */
+      const disegnaPianificazione = (seduteVive) => {
+        const sedute = unisciSedutePubblicazione(Array.isArray(seduteVive) ? seduteVive : sedutePulite.sedute);
+        const daTelefono = Math.max(0, sedute.length - sedutePulite.sedute.length);
+        renderPianificazione(doc, piazzaP, riepilogoSettimana({
+          programma: rp.profilo && rp.profilo.presente ? rp.profilo.nome : "",
+          inizio: rp.profilo && rp.profilo.inizio,
+          durata: rp.profilo && rp.profilo.durata,
+          giorni: rp.profilo && rp.profilo.giorni,
+          schede: rp.schede,
+          rotazione: rp.rotazione && rp.rotazione.codici,
+          sedute: sedute,
+          daTelefono: daTelefono,
+          settimana: settimanaBlocco,
+          oggi: new Date()
+        }));
+      };
+      win.BD_RIDISEGNA_PIANIFICAZIONE = disegnaPianificazione;
+      disegnaPianificazione(null);
     }
     /* La Fase: se il campo del documento ripete il nome del programma, non è
      * una fase. Non lo mostro: il campo resta a «non registrato». La pagina
@@ -1521,6 +1535,10 @@ export async function avvia(doc, win) {
           pilloleTelefono(doc, conTel.sedute);
           if (typeof win.BD_RIDISEGNA_CURVE === "function") win.BD_RIDISEGNA_CURVE(conTel.sedute);
           if (typeof win.BD_RIDISEGNA_VOLUME === "function") win.BD_RIDISEGNA_VOLUME(conTel.sedute);
+          if (typeof win.BD_RIDISEGNA_PROGRESSIONI === "function") win.BD_RIDISEGNA_PROGRESSIONI(conTel.sedute);
+          if (typeof win.BD_RIDISEGNA_DASHBOARD === "function") win.BD_RIDISEGNA_DASHBOARD(conTel.sedute);
+          if (typeof win.BD_RIDISEGNA_PIANIFICAZIONE === "function") win.BD_RIDISEGNA_PIANIFICAZIONE(conTel.sedute);
+          win.BD_SEDUTE_VIVE = () => conTel.sedute;
         }
       });
     }
@@ -1663,9 +1681,12 @@ export async function avvia(doc, win) {
      * e montarle all'avvio sposta il montaggio del resto (l'accesso compreso) —
      * la lezione del passo 106. Chi apre la tab trova i dati già qui; se è già
      * aperta quando i dati arrivano, `__BD_APRI_PROGRESSIONI` la disegna. */
-    win.BD_RIDISEGNA_PROGRESSIONI = () => renderProgressioni(doc, doc.querySelector("#pv-vivo"), datiProgressioni(), {
+    win.BD_RIDISEGNA_PROGRESSIONI = (seduteProgressioni) => renderProgressioni(doc, doc.querySelector("#pv-vivo"), datiProgressioni(), {
       programma: rp.profilo && rp.profilo.presente ? nomePulito(rp.profilo.nome) : "",
-      settimanaCorrente: settimanaBlocco && settimanaBlocco.numero ? settimanaBlocco.numero : null
+      settimanaCorrente: settimanaBlocco && settimanaBlocco.numero ? settimanaBlocco.numero : null,
+      /* L'intensità sono i chili delle sedute: le stesse del Logbook, telefono
+       * compreso. Nessuna lettura nuova. */
+      sedute: Array.isArray(seduteProgressioni) ? seduteProgressioni : (lb.sedute || [])
     });
     if (typeof win.__BD_APRI_PROGRESSIONI === "function") {
       try { win.__BD_APRI_PROGRESSIONI(); } catch (eProg) { /* la tab resta com'è */ }
@@ -1724,6 +1745,40 @@ export async function avvia(doc, win) {
      * compreso; il disegno si può rifare quando la lettura arriva. */
     disegnaCurve(lb.sedute);
     win.BD_RIDISEGNA_CURVE = disegnaCurve;
+    /* Passo 108 — la Dashboard non ha più numeri scritti a mano: il carico
+     * della settimana e il trend per gruppo muscolare si contano dalle stesse
+     * sedute del Logbook (telefono compreso), e dove il dato non c'è la riga
+     * lo dice. Stesso conto delle Curve: nessuna lettura nuova. */
+    const pittaDashboardViva = (seduteVive) => {
+      try {
+        const curve = datiCurve(Array.isArray(seduteVive) ? seduteVive : lb.sedute, {
+          catalogo: win.BD_CATALOGO && win.BD_CATALOGO.length ? win.BD_CATALOGO : null,
+          categorie: win.BD_CATEGORIE || null,
+          alias: win.BD_ALIAS || null
+        });
+        pittaCarico(doc, caricoSettimana(curve));
+        pittaTrend(doc, trendDistretti(curve));
+      } catch (e) { /* la Dashboard resta com'è */ }
+      try { pittaSonnoPassi(doc, win.BD_TELEFONO_SCHERMATE || null); } catch (e) { /* idem */ }
+      try { pittaDistrettiSpecializzazione(doc, null); } catch (e) { /* idem */ }
+    };
+    win.BD_RIDISEGNA_DASHBOARD = pittaDashboardViva;
+    pittaDashboardViva(lb.sedute);
+    if (!win.__bdDashboardTelefono) {
+      win.__bdDashboardTelefono = true;
+      /* Il documento del giorno arriva dopo (check-in e sedute): quando c'è,
+       * la carta Sonno & passi e il carico si rifanno con i dati veri. */
+      win.addEventListener("bd-schermate-telefono", (ev) => {
+        try {
+          const elenco = ev && ev.detail && Array.isArray(ev.detail.elenco) ? ev.detail.elenco : [];
+          win.BD_TELEFONO_SCHERMATE = schermateDaDocumenti(elenco);
+        } catch (e) { win.BD_TELEFONO_SCHERMATE = null; }
+        try { pittaSonnoPassi(doc, win.BD_TELEFONO_SCHERMATE); } catch (e) { /* la carta resta com'è */ }
+        if (typeof win.BD_RIDISEGNA_DASHBOARD === "function") {
+          try { win.BD_RIDISEGNA_DASHBOARD(typeof win.BD_SEDUTE_VIVE === "function" ? win.BD_SEDUTE_VIVE() : null); } catch (e) { /* idem */ }
+        }
+      });
+    }
     /* Passo 49 — la pagina è piena: il fumetto della Diva si riposiziona dopo
      * il disegno (e si chiude se non c'è un posto libero) invece di restare
      * sopra la colonna della Lettura. Il richiamo c'è anche dentro

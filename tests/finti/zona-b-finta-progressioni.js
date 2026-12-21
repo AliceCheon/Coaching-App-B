@@ -6,10 +6,15 @@
  * tre blocchi sulla linea, con date d'inizio vere e otto settimane di
  * prescrizioni che scendono di ripetizioni e salgono di serie.
  *
- *  - «Full body settembre» (chiuso, 07/09/2026): 12 → 8 ripetizioni;
- *  - «Forza ottobre» (chiuso, 02/11/2026): 6 → 10 ripetizioni, con la
- *    settimana 5 senza ripetizioni scritti (il buco della linea si vede);
- *  - «Full body dicembre» (in corso, 30/11/2026): 10 → 6 → 12 ripetizioni.
+ *  - «Full body luglio-agosto» (chiuso, 06/07/2026): 12 → 8 ripetizioni;
+ *  - «Forza settembre-ottobre» (chiuso, 31/08/2026): 6 → 10 ripetizioni, con
+ *    la settimana 4 senza sedute (il buco della linea si vede);
+ *  - «Full body ottobre-dicembre» (in corso, 26/10/2026): 10 → 6 → 12
+ *    ripetizioni.
+ * Le sedute del Logbook hanno i chili veri settimana per settimana: l'intensità
+ * è il carico, quindi la linea si legge da lì. Nel blocco in corso c'è anche un
+ * esercizio che nessuno riconosce: le sue serie finiscono nel secchio
+ * dichiarato e la pagina lo dice.
  *
  * I numeri sono di prova, la pagina è quella vera.
  */
@@ -22,9 +27,9 @@
       rotation: ["A", "B"], createdAt: creato, updatedAt: creato
     };
   };
-  var META_SETTEMBRE = meta("prg-set", "Full body settembre", "2026-09-07", "2026-09-01T09:00:00.000Z", "completed");
-  var META_FORZA = meta("prg-forza", "Forza ottobre", "2026-11-02", "2026-10-26T09:00:00.000Z", "completed");
-  var META_DICEMBRE = meta("prg-dic", "Full body dicembre", "2026-11-30", "2026-11-23T09:00:00.000Z", "active");
+  var META_SETTEMBRE = meta("prg-set", "Full body luglio-agosto", "2026-07-06", "2026-06-29T09:00:00.000Z", "completed");
+  var META_FORZA = meta("prg-forza", "Forza settembre-ottobre", "2026-08-31", "2026-08-24T09:00:00.000Z", "completed");
+  var META_DICEMBRE = meta("prg-dic", "Full body ottobre-dicembre", "2026-10-26", "2026-10-19T09:00:00.000Z", "active");
   /* `reps: null` = la scheda non scrive le ripetizioni di quella settimana:
    * è il buco che deve interrompere la linea, non uno zero. */
   var settimana = function (n, serie, rip) {
@@ -86,19 +91,41 @@
         esercizio("d-b1", "Trazioni_assistite", "dorsali", 4, [8, 8, 6, 6, 6, 6, 8, 10]),
         esercizio("d-b2", "Pulley_basso", "centro schiena", 3, [10, 10, 8, 8, 8, 8, 10, 12]),
         esercizio("d-b3", "Hip_thrust", "glutei", 4, [10, 10, 8, 8, 8, 6, 10, 12]),
-        esercizio("d-b4", "Curl_manubri", "bicipiti", 3, [12, 12, 10, 10, 10, 10, 12, 12])
+        esercizio("d-b4", "Curl_manubri", "bicipiti", 3, [12, 12, 10, 10, 10, 10, 12, 12]),
+        esercizio("d-b5", "Movimento nuovo di Alice", "", 3, [10, 10, 10, 8, 8, 8, 10, 10])
       ])
     ],
     /* Poche sedute vere: la pagina del Volume e il Logbook le usano, e la
      * pagina delle Progressioni non le legge (le sue settimane vengono dalle
      * schede). Servono perché il resto dell'app si monti come sempre. */
-    sedute: [
-      { id: "sed-p1", dati: { session: { id: "sed-p1", dateInput: "2026-09-14", sessionCode: "A", week: 2, status: "completed", exercises: [{ name: "Panca_piana", sets: [{ kg: 52, reps: 12, rir: 2 }, { kg: 52, reps: 12 }] }], totalDurationSeconds: 3300 } } },
-      { id: "sed-p2", dati: { session: { id: "sed-p2", dateInput: "2026-10-05", sessionCode: "B", week: 5, status: "completed", exercises: [{ name: "Lat_machine", sets: [{ kg: 46, reps: 10, rir: 2 }, { kg: 46, reps: 10 }] }], totalDurationSeconds: 3120 } } },
-      { id: "sed-p3", dati: { session: { id: "sed-p3", dateInput: "2026-11-09", sessionCode: "A", week: 2, status: "completed", exercises: [{ name: "Squat", sets: [{ kg: 92, reps: 6, rir: 2 }, { kg: 92, reps: 6 }] }], totalDurationSeconds: 3540 } } },
-      { id: "sed-p4", dati: { session: { id: "sed-p4", dateInput: "2026-12-07", sessionCode: "A", week: 2, status: "completed", exercises: [{ name: "Squat", sets: [{ kg: 96, reps: 8, rir: 2 }, { kg: 96, reps: 8 }] }], totalDurationSeconds: 3720 } } },
-      { id: "sed-p5", dati: { session: { id: "sed-p5", dateInput: "2026-12-14", sessionCode: "B", week: 3, status: "completed", exercises: [{ name: "Trazioni_assistite", sets: [{ kg: 38, reps: 6, rir: 2 }] }], totalDurationSeconds: 3600 } } }
-    ],
+    /* Una seduta per settimana, con i chili che salgono. Il blocco «Forza»
+     * salta la settimana 4: la linea si interrompe lì. */
+    sedute: (function () {
+      var out = [];
+      var aggiungi = function (id, giorno, kg, rip) {
+        out.push({ id: id, dati: { session: {
+          id: id, dateInput: giorno, sessionCode: "A", week: 1, status: "completed",
+          exercises: [{ name: "Squat", sets: [{ kg: kg, reps: rip, rir: 2 }, { kg: kg, reps: rip, rir: 2 }, { kg: kg, reps: rip, rir: 1 }] }],
+          totalDurationSeconds: 3300
+        } } });
+      };
+      /* luglio-agosto (blocco chiuso): 8 settimane */
+      aggiungi("sed-p1", "2026-07-09", 70, 12); aggiungi("sed-p2", "2026-07-16", 72, 12);
+      aggiungi("sed-p3", "2026-07-23", 74, 10); aggiungi("sed-p4", "2026-07-30", 76, 10);
+      aggiungi("sed-p5", "2026-08-06", 78, 8); aggiungi("sed-p6", "2026-08-13", 80, 8);
+      aggiungi("sed-p7", "2026-08-20", 82, 8); aggiungi("sed-p8", "2026-08-27", 84, 8);
+      /* settembre-ottobre (chiuso): salta la settimana 4 */
+      aggiungi("sed-p9", "2026-09-03", 100, 6); aggiungi("sed-p10", "2026-09-10", 104, 6);
+      aggiungi("sed-p11", "2026-09-17", 108, 6);
+      aggiungi("sed-p12", "2026-10-01", 112, 8); aggiungi("sed-p13", "2026-10-08", 116, 8);
+      aggiungi("sed-p14", "2026-10-15", 120, 8); aggiungi("sed-p15", "2026-10-22", 124, 10);
+      /* ottobre-dicembre (in corso) */
+      aggiungi("sed-p16", "2026-10-29", 130, 10); aggiungi("sed-p17", "2026-11-05", 134, 10);
+      aggiungi("sed-p18", "2026-11-12", 138, 8); aggiungi("sed-p19", "2026-11-19", 142, 8);
+      aggiungi("sed-p20", "2026-11-26", 146, 6); aggiungi("sed-p21", "2026-12-03", 150, 6);
+      aggiungi("sed-p22", "2026-12-10", 154, 10); aggiungi("sed-p23", "2026-12-17", 158, 12);
+      return out;
+    })(),
     esclusioni: [],
     registro: [],
     progressioni: [],

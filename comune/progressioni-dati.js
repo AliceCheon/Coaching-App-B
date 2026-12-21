@@ -6,12 +6,13 @@
  *
  * TRE COSE CHE QUESTI CONTI NON FANNO, perché sono le tre regole del brief:
  *
- * 1. L'INTENSITÀ NON SI LEGGE IN PERCENTUALE DEL MASSIMO. Correzione di Alice: si legge
- *    dalle RIPETIZIONI (6, 8, 10, 12 RM). Qui non esiste nessuna formula che
- *    trasformi un carico in percentuale del massimo: il numero della settimana è il numero
- *    di ripetizioni prescritte dalla scheda, e basta. Se la scheda scrive un
- *    intervallo («8-10») la settimana vale il numero più basso (8 RM): è la
- *    ripetizione che devi fare almeno, quindi la più pesante delle due.
+ * 1. L'INTENSITÀ È IL CARICO. Correzione di Alice (21/12/2026, dopo la prima
+ *    pubblicazione): «l'intensità non è data dal numero di reps, ma dal
+ *    carico». La linea si calcola dai CHILI usati nelle sedute di quella
+ *    settimana (media dei kg per serie); le ripetizioni prescritte restano la
+ *    prescrizione e si mostrano come contesto, mai come linea. La percentuale
+ *    del massimo resta vietata: qui non esiste nessuna formula che trasformi un
+ *    carico in percentuale.
  * 2. I BLOCCHI SONO QUELLI VERI. L'app non ha mesocicli con un nome tipo
  *    «Ipertrofia 1» o «Peak»: in questo progetto un blocco è un PROGRAMMA
  *    (l'Archivio li chiama «I blocchi, chiusi e attivo»), quindi la linea mostra
@@ -174,6 +175,7 @@ export function settimaneDelBlocco(schede, opzioni) {
   return {
     quante: quante,
     settimane: settimane,
+    nonRiconosciuto: conto.nonRiconosciuto || { serie: 0, esercizi: [], settimane: [] },
     righeUtili: conto.righeUtili,
     righeConRipetizioni: righeConRipetizioni,
     settimaneConSerie: settimane.filter((s) => s.serie > 0).length,
@@ -267,6 +269,9 @@ export function blocchiDellaLinea(gruppi, opzioni) {
     if (!schede.length) { fuori.push({ nome: nome(g), motivo: "nessuna scheda letta" }); continue; }
     const conta = settimaneDelBlocco(schede, { quante: g.durata, esercizi: g.esercizi });
     if (!conta.settimaneConSerie) { fuori.push({ nome: nome(g), motivo: "nessuna serie scritta nelle schede" }); continue; }
+    /* L'intensità sono i CHILI delle sedute di quella settimana, non le
+     * ripetizioni: le sedute sono quelle del Logbook, già lette dalla pagina. */
+    const carichi = carichiDelBlocco(o.sedute, { inizio: g.inizio, settimane: conta.settimane });
     if (tenuti.length && colonne + conta.quante > limiti) { fuori.push({ nome: nome(g), motivo: "fuori dalle " + limiti + " settimane della linea" }); continue; }
     colonne += conta.quante;
     tenuti.unshift({
@@ -278,6 +283,9 @@ export function blocchiDellaLinea(gruppi, opzioni) {
       settimane: conta.settimane,
       righeUtili: conta.righeUtili,
       settimaneConRm: conta.settimaneConRm,
+      carichi: carichi,
+      nonRiconosciuto: conta.nonRiconosciuto || { serie: 0, esercizi: [], settimane: [] },
+      settimaneConCarico: carichi.settimane.filter((s) => s.kg != null).length,
       mesi: []
     });
   }
@@ -290,15 +298,28 @@ export function blocchiDellaLinea(gruppi, opzioni) {
     b.da = settimane.length + 1;
     b.a = settimane.length + b.settimane.length;
     b.settimane.forEach((s) => {
+      const carico = (b.carichi && b.carichi.settimane || []).find((c) => c.numero === s.numero) || null;
       settimane.push({
         numero: settimane.length + 1,
         blocco: ib,
         settimanaDelBlocco: s.numero,
         serie: s.serie,
         rm: s.rm,
+        kg: carico ? carico.kg : null,
+        serieConCarico: carico ? carico.serie : 0,
         esercizi: s.esercizi
       });
     });
+  });
+
+  /* Il secchio «gruppo non riconosciuto», sommato su tutti i blocchi della
+   * linea: la pagina lo dichiara con quante serie sono e di quali esercizi. */
+  const ignoto = { serie: 0, esercizi: [] };
+  tenuti.forEach((b) => {
+    const suo = b.nonRiconosciuto;
+    if (!suo || !(suo.serie > 0)) return;
+    ignoto.serie += suo.serie;
+    (suo.esercizi || []).forEach((n2) => { if (ignoto.esercizi.indexOf(n2) === -1) ignoto.esercizi.push(n2); });
   });
 
   return {
@@ -307,6 +328,8 @@ export function blocchiDellaLinea(gruppi, opzioni) {
     quanteSettimane: settimane.length,
     settimane: settimane,
     totaleSerie: settimane.reduce((a, s) => a + s.serie, 0),
+    nonRiconosciuto: ignoto,
+    settimaneConCarico: settimane.filter((s) => s.kg != null).length,
     attivo: tenuti.filter((b) => b.attivo)[0] || null
   };
 }
@@ -314,6 +337,85 @@ export function blocchiDellaLinea(gruppi, opzioni) {
 function nome(gruppo) {
   const t = String((gruppo && gruppo.nome) == null ? "" : gruppo.nome).trim();
   return t || "programma senza nome";
+}
+
+/* ---------- l'intensità: il carico delle sedute ---------------------------- */
+
+/* La data di una seduta del Logbook: «gg/mm/aaaa» (come la scrive l'app) o
+ * «aaaa-mm-gg». Qualunque altra cosa → null: una seduta senza data non si
+ * colloca in una settimana. */
+export function dataSeduta(valore) {
+  const testo = String(valore == null ? "" : valore).trim();
+  if (!testo) return null;
+  const ita = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(testo);
+  if (ita) {
+    const d = new Date(Date.UTC(Number(ita[3]), Number(ita[2]) - 1, Number(ita[1])));
+    return d.getUTCDate() === Number(ita[1]) && d.getUTCMonth() === Number(ita[2]) - 1 ? d : null;
+  }
+  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(testo);
+  if (iso) {
+    const d = new Date(Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3])));
+    return d.getUTCDate() === Number(iso[3]) && d.getUTCMonth() === Number(iso[2]) - 1 ? d : null;
+  }
+  return null;
+}
+
+/* Il carico di una settimana: la media dei kg per SERIE delle sedute che
+ * cadono in quella settimana del blocco (la settimana uno comincia alla data
+ * d'inizio). Le serie senza un carico scritto e quelle a corpo libero (0 kg)
+ * non entrano nella media e si dichiarano: uno zero tirerebbe giù la linea
+ * come se fosse un carico leggero.
+ *
+ * Senza la data d'inizio del blocco le sedute non si collocano: kg null per
+ * tutte le settimane e il motivo scritto. Una settimana senza sedute con un
+ * carico resta null: la linea si interrompe, non scende a zero. */
+export function carichiDelBlocco(sedute, blocco) {
+  const settimane = Array.isArray(blocco && blocco.settimane) ? blocco.settimane : [];
+  const inizio = dataInizio(blocco && blocco.inizio);
+  const esito = {
+    settimane: settimane.map((s) => ({ numero: s.numero, kg: null, serie: 0, sedute: 0 })),
+    motivo: null,
+    seduteSenzaData: 0,
+    serieSenzaCarico: 0
+  };
+  if (!inizio) {
+    esito.motivo = "il blocco non dichiara la data d'inizio: i carichi delle sedute non si collocano in una settimana";
+    return esito;
+  }
+  const elenco = Array.isArray(sedute) ? sedute : [];
+  const somme = settimane.map(() => ({ kg: 0, serie: 0, sedute: 0 }));
+  elenco.forEach((seduta) => {
+    if (!seduta || typeof seduta !== "object") return;
+    const data = dataSeduta(seduta.d != null ? seduta.d : seduta.dateInput);
+    if (!data) { esito.seduteSenzaData += 1; return; }
+    const giorni = Math.floor((data.getTime() - inizio.getTime()) / (7 * GIORNO));
+    if (giorni < 0 || giorni >= settimane.length) return;
+    const esercizi = Array.isArray(seduta.ex) ? seduta.ex : [];
+    let serieConCarico = 0;
+    esercizi.forEach((e) => {
+      const serie = Array.isArray(e && e.cs) ? e.cs : [];
+      serie.forEach((c) => {
+        if (!c) return;
+        const kg = numero(c[0]);
+        const rip = numero(c[1]);
+        if (rip == null || rip <= 0) return;
+        if (kg == null) { esito.serieSenzaCarico += 1; return; }
+        if (kg <= 0) { esito.serieSenzaCarico += 1; return; }
+        somme[giorni].kg += kg;
+        somme[giorni].serie += 1;
+        serieConCarico += 1;
+      });
+    });
+    if (serieConCarico) somme[giorni].sedute += 1;
+  });
+  esito.settimane = settimane.map((s, i) => ({
+    numero: s.numero,
+    /* la media dei kg per serie: un decimale */
+    kg: somme[i].serie ? Math.round((somme[i].kg / somme[i].serie) * 10) / 10 : null,
+    serie: somme[i].serie,
+    sedute: somme[i].sedute
+  }));
+  return esito;
 }
 
 /* ---------- la linea dell'intensità --------------------------------------- */
@@ -325,20 +427,42 @@ export function segmentiIntensita(settimane) {
   const segmenti = [];
   let corrente = [];
   (Array.isArray(settimane) ? settimane : []).forEach((s) => {
-    if (!s || s.rm == null) {
+    if (!s || s.kg == null) {
       if (corrente.length) segmenti.push(corrente);
       corrente = [];
       return;
     }
-    corrente.push({ numero: s.numero, rm: Number(s.rm) });
+    corrente.push({ numero: s.numero, kg: Number(s.kg) });
   });
   if (corrente.length) segmenti.push(corrente);
   return segmenti;
 }
 
-/* Le tacche dell'asse dell'intensità: numeri di ripetizioni tondi intorno a
- * quelli prescritti. L'asse si legge dal basso (più ripetizioni) all'alto (meno
- * ripetizioni): 12 RM è leggero, 6 RM è pesante. */
+/* Le tacche dell'asse del carico: chili tondi intorno a quelli veri, con lo
+ * zero solo se serve (una scala che parte da zero appiattisce la linea).
+ * L'asse è normale: più chili, più in alto. */
+export function scalaCarico(valori) {
+  const numeri = (Array.isArray(valori) ? valori : [])
+    .map((v) => Number(v))
+    .filter((v) => Number.isFinite(v) && v > 0);
+  if (!numeri.length) return { min: null, max: null, tacche: [] };
+  const massimo = Math.max.apply(null, numeri);
+  const minimo = Math.min.apply(null, numeri);
+  const passi = [2, 5, 10, 20, 25, 50, 100, 200];
+  let passo = passi[passi.length - 1];
+  for (let i = 0; i < passi.length; i += 1) {
+    if ((massimo - minimo) / passi[i] <= 3) { passo = passi[i]; break; }
+  }
+  let min = Math.floor(minimo / passo) * passo;
+  let max = Math.ceil(massimo / passo) * passo;
+  if (min === max) { max = min + passo; }
+  const tacche = [];
+  for (let v = min; v <= max + 0.001; v += passo) tacche.push(v);
+  return { min: min, max: max, tacche: tacche };
+}
+
+/* Le ripetizioni prescritte restano un contesto, non una linea: qui si
+ * leggono come numeri tondi per la riga di testo sotto il grafico. */
 export function scalaRM(valori) {
   const numeri = (Array.isArray(valori) ? valori : [])
     .map((v) => Number(v))
@@ -399,5 +523,8 @@ export function periodoDellaLinea(blocchi) {
 export const FRASE_MESOCICLI =
   "I nomi dei mesocicli (Ipertrofia 1, Peak) non sono nel dato: qui i blocchi sono i programmi letti, con il loro nome e le loro settimane.";
 
+export const FRASE_CARICO =
+  "L'intensità è il carico: la media dei chili per serie delle sedute di quella settimana. Le serie senza un carico scritto e quelle a corpo libero (0 kg) restano fuori dalla media.";
+
 export const FRASE_RM =
-  "L'intensità si legge dalle ripetizioni prescritte (6, 8, 10, 12 RM): quando la scheda scrive un intervallo vale il numero più basso, e l'asse ha i numeri che scendono salendo perché 6 RM è più pesante di 12 RM.";
+  "Le ripetizioni prescritte (6, 8, 10, 12 RM) sono la prescrizione della scheda, non l'intensità: stanno qui come contesto, e quando la scheda scrive un intervallo vale il numero più basso.";

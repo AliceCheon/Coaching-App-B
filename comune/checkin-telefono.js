@@ -13,7 +13,7 @@
  * lo stato è «non registrato» e chi pitta lascia i trattini dove sono.
  */
 
-import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.38-passo107-progressioni";
+import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.39-passo109-carico";
 
 export const CHIAVE_CODICE = "bd-b.v1.codiceTelefono";
 export const COLLEZIONE = "checkins";
@@ -258,6 +258,14 @@ export function schermateDaDocumenti(elenco) {
     ? { data: g.det.integratoriElenco.data || g.giorno, voci: g.det.integratoriElenco.voci } : null);
   const integratoriSpunte = ultimo((g) => g.det.integratoriSpunte && Array.isArray(g.det.integratoriSpunte.voci)
     ? { data: g.det.integratoriSpunte.data || g.giorno, voci: g.det.integratoriSpunte.voci } : null);
+  /* Passo 108 — il «dopo mangiato» (nutrizione): le sei voci 1-10 e la nota,
+   * uno per giorno. Fino a qui il PC le leggeva nel dettaglio ma nessuno le
+   * portava in pagina: la card di Alimentazione restava su «Nessuna risposta
+   * ancora» anche con le risposte salvate dal telefono. */
+  const nutrizioni = giorni
+    .filter((g) => g.det.nutrizione && typeof g.det.nutrizione === "object")
+    .map((g) => Object.assign({ data: g.det.nutrizione.data || g.giorno }, g.det.nutrizione))
+    .sort((a, b) => String(a.data).localeCompare(String(b.data)));
   return {
     passi,
     pesate,
@@ -276,6 +284,8 @@ export function schermateDaDocumenti(elenco) {
     integratori: integratoriElenco ? integratoriElenco.voci : null,
     integratoriElenco,
     integratoriSpunte,
+    nutrizione: nutrizioni.length ? nutrizioni[nutrizioni.length - 1] : null,
+    nutrizioni: nutrizioni,
     profilo: ultimo((g) => g.det.profilo ? Object.assign({ data: g.det.profilo.data || g.giorno }, g.det.profilo) : null),
     anamnesiTelefono: ultimo((g) => g.det.anamnesiTelefono ? Object.assign({ data: g.det.anamnesiTelefono.data || g.giorno }, g.det.anamnesiTelefono) : null),
     /* v2.26: vince l'ultima lista dichiarata, anche vuota (cancellata col

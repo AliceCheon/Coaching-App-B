@@ -28,7 +28,7 @@
 import { CHIAVE_CODICE, codiceCorto } from "../comune/checkin-telefono.js";
 import { nomePulito } from "../comune/nome-pulito.js";
 import { puoLeggere, attendiSessione, testoErrore } from "./lettura-sicura.js";
-import { appDiB } from "./checkin-telefono-pc.js?v=b2.38-passo107-progressioni";
+import { appDiB } from "./checkin-telefono-pc.js?v=b2.39-passo109-carico";
 
 export const COLLEZIONE = "seduteTelefono";
 export const SOTTO = "sedute";
@@ -335,6 +335,21 @@ export function esito() {
   return ultimoEsito;
 }
 
+/* Passo 108 — la sintesi per le pagine: quante sedute, ultima, e perché no.
+ * Così la pagina può dire «nessuna seduta registrata dal telefono» invece di
+ * un trattino muto. */
+export function sintesiSedute() {
+  const e = ultimoEsito;
+  if (!e) return { stato: "attesa", quante: 0, ultima: null, motivo: "sto leggendo le sedute dal telefono" };
+  const quante = Array.isArray(e.sedute) ? e.sedute.length : 0;
+  return {
+    stato: e.stato,
+    quante: quante,
+    ultima: quante ? String(e.sedute[0].data || "") : null,
+    motivo: e.motivo || (e.stato === "letto" ? "" : "nessuna seduta dal telefono")
+  };
+}
+
 /* La zona B e il telefono, insieme: la B si ricorda per i ridisegni. */
 export function conTelefono(seduteB) {
   zonaB = Array.isArray(seduteB) ? seduteB.slice() : [];
@@ -427,8 +442,20 @@ export function pittaCard(doc, esitoLetto) {
  * dopo la zona B) si legge subito; altrimenti si aspetta la sessione, come fa
  * il check-in. Quando la lettura arriva buona, si chiama `suLettura` una volta:
  * app-v31 ridisegna Logbook e Curve con le sedute trovate. */
+/* Passo 108 — un ponte solo, e si può richiamare: quando Alice salva o
+ * cambia il codice in Impostazioni, o quando la sessione arriva dopo, la
+ * lettura riparte da qui (stesse opzioni dell'avvio). */
+let ultimeOpzioni = null;
+export function rileggiSedute() {
+  if (!ultimeOpzioni) return null;
+  letturaFatta = "";
+  inCorso = null;
+  return avviaSeduteTelefono(ultimeOpzioni);
+}
+
 export async function avviaSeduteTelefono(opz) {
   const o = opz || {};
+  ultimeOpzioni = o;
   const doc = o.documento || (typeof document !== "undefined" ? document : null);
   const win = o.finestra || (typeof window !== "undefined" ? window : null);
   if (!doc || !win) return null;
@@ -449,6 +476,11 @@ export async function avviaSeduteTelefono(opz) {
   const esegui = async (utente) => {
     letturaFatta = chiave;
     const esitoLetto = await leggiSeduteTelefono({ sdk: sdk, utente: utente, codice: codice, sessioneDecisa: true, db: o.db });
+    /* Passo 108 — una lettura che NON riesce non blocca il ponte per sempre:
+     * si potrà rileggere (codice corretto, rete tornata, sessione arrivata).
+     * Prima `letturaFatta` restava scritta e la pagina non ci riprovava più:
+     * il Logbook restava vuoto senza dirlo. */
+    if (!esitoLetto || esitoLetto.stato === "errore") letturaFatta = "";
     memorizza(esitoLetto);
     try { pittaCard(doc, esitoLetto); } catch (e) { /* la card resta com'è */ }
     if (esitoLetto.stato === "letto" && typeof suLettura === "function") {
@@ -458,6 +490,15 @@ export async function avviaSeduteTelefono(opz) {
   };
 
   if (o.utente && puoLeggere(o.utente)) return esegui(o.utente);
+  /* Il codice appena salvato in Impostazioni: la lettura riparte con quello. */
+  if (!win.__bdSeduteCodiceAscolto) {
+    win.__bdSeduteCodiceAscolto = true;
+    win.addEventListener("bd-codice-telefono", () => {
+      letturaFatta = "";
+      inCorso = null;
+      try { rileggiSedute(); } catch (e) { /* si riprova al prossimo giro */ }
+    });
+  }
 
   inCorso = attendiSessione(
     (function () {

@@ -71,6 +71,13 @@ export function contaSerieIntere(righe, opzioni) {
   const mappa = Object.create(null);
   const mappaSecondi = Object.create(null);
   const secondari = Object.create(null);
+  /* PASSO 109 — il secchio dichiarato delle serie senza gruppo: prima una riga
+   * senza distretto riconosciuto veniva BUTTATA e la sua settimana restava a
+   * zero (le ripetizioni si leggevano lo stesso, ed è per questo che la linea
+   * c'era e la barra no). Ora le sue serie entrano nella settimana con il loro
+   * nome, e la pagina dice quante sono e di quali esercizi. */
+  const nonRiconosciuto = { serie: 0, esercizi: [] };
+  const settimaneNonRiconosciute = Object.create(null);
   /* Passo 94 — le coppie principale<-secondario, per dire DA DOVE arriva
    * ogni sinergico: la stessa serie vista dal lato del muscolo che la genera. */
   const coppie = Object.create(null);
@@ -106,14 +113,14 @@ export function contaSerieIntere(righe, opzioni) {
       if (!primari.length && Array.isArray(padre.primari)) primari = padre.primari.slice();
       if (!secondi.length && Array.isArray(padre.secondari)) secondi = padre.secondari.slice();
     }
-    if (!primari.length) {
-      if (!testoCampo(primoCampoNome(riga)) && !padre) { senzaNome += 1; return; }
-      senzaDistretto += 1;
-      return;
-    }
+    /* Una riga senza un nome è una riga che non sappiamo nemmeno leggere: resta
+     * fuori, dichiarata. Una riga CON un nome ma senza un gruppo riconosciuto
+     * non si butta: le sue serie vanno nel secchio «gruppo non riconosciuto». */
+    if (!primari.length && !testoCampo(primoCampoNome(riga)) && !padre) { senzaNome += 1; return; }
     if (!secondi.length) senzaSecondari += 1;
     const principale = String(primari[0] || "").trim();
-    if (!principale) { senzaDistretto += 1; return; }
+    const senzaGruppo = !principale;
+    if (senzaGruppo) senzaDistretto += 1;
 
     const suo = settimaneDellaRiga(riga);
     if (!suo.length) senzaSettimane += 1;
@@ -126,6 +133,13 @@ export function contaSerieIntere(righe, opzioni) {
       if (!settimane[n]) settimane[n] = cella();
       settimane[n].serie += serie;
       const nome = nomeRiga(riga, padre);
+      if (senzaGruppo) {
+        totale.serie += serie;
+        nonRiconosciuto.serie += serie;
+        settimaneNonRiconosciute[n] = (settimaneNonRiconosciute[n] || 0) + serie;
+        if (nome && nonRiconosciuto.esercizi.indexOf(nome) === -1) nonRiconosciuto.esercizi.push(nome);
+        continue;
+      }
       const c = cellaDistretto(principale);
       c.serie += serie;
       if (nome && c.esercizi.indexOf(nome) === -1) c.esercizi.push(nome);
@@ -228,6 +242,15 @@ export function contaSerieIntere(righe, opzioni) {
     secondari: secondariOrdinati,
     coppie: coppieOrdinate,
     serieSecondarie: secondariOrdinati.reduce((a, s) => a + s.serie, 0),
+    /* Le serie senza gruppo riconosciuto: entrano nelle settimane (barre e
+     * totali) e in nessun distretto. La pagina che le disegna DEVE dichiararle:
+     * il numero c'è, il gruppo no. */
+    nonRiconosciuto: {
+      serie: nonRiconosciuto.serie,
+      esercizi: nonRiconosciuto.esercizi.slice(),
+      settimane: Object.keys(settimaneNonRiconosciute).map(Number).sort((a, b) => a - b)
+        .map((n) => ({ numero: n, serie: settimaneNonRiconosciute[n] }))
+    },
     mediaSettimana,
     piuSettimana: piuSettimana ? { numero: piuSettimana.numero, serie: piuSettimana.serie } : null,
     settimaneContate: conLavoro.length,

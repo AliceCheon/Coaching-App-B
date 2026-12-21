@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.38-passo107-progressioni",
+ "build": "b2.39-passo109-carico",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "8f1b4532fb2be037882cd55cd8f9c0a09c89864037ca57c68040482dbb371444",
+ "hashBundle": "eff71cda6b5bec5a816b72847fa206f1e4e81e80b09d91f77a271d41a87b50c5",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "1c43bfe87d73f76533fae7e2e26343fbbd17117e09f2380f0ab30fed71ffe4f1",
-   "bytes": 1265
+   "sha256": "e467add02a9337872ecc5b2ce04726b554a38f3cc7b842eeddaf9578fd2fbf25",
+   "bytes": 1259
   },
   {
    "path": "comune/accesso.js",
@@ -85,8 +85,8 @@
   {
    "path": "comune/checkin-telefono.js",
    "url": "comune/checkin-telefono.js",
-   "sha256": "6b5056a8d0188b83687e80e83d6a1f3a540e4f27c69b4f94da9c29545cddae1d",
-   "bytes": 26394
+   "sha256": "99a41b6b32589bfd929d38e5e7e37805955f9909389afa4bbfa3fd71410bc06b",
+   "bytes": 27059
   },
   {
    "path": "comune/ciambella-volume.js",
@@ -115,8 +115,8 @@
   {
    "path": "comune/curve-forza-dati.js",
    "url": "comune/curve-forza-dati.js",
-   "sha256": "0ffa88cb4db3ed7f66e2649b7fcf964f5abc2e8bfe670a5e9f84a4d52a6b6990",
-   "bytes": 31358
+   "sha256": "aae09035a0b2bf7efd0fa107242f13386c2aeaf9f398cdcb869944dd239d35c2",
+   "bytes": 32736
   },
   {
    "path": "comune/dashboard-b.css",
@@ -367,8 +367,8 @@
   {
    "path": "comune/numeri-telefono.js",
    "url": "comune/numeri-telefono.js",
-   "sha256": "591f6332e924727f02d7fe94e3d24b053a00d2ced4cda8231b76a8145f35ebf2",
-   "bytes": 37061
+   "sha256": "447b6f9e4a473fe7c0db747d854741b9fdc1c1e13802bf0785cdb543ca6edf21",
+   "bytes": 37043
   },
   {
    "path": "comune/nuovo-programma-b.js",
@@ -403,8 +403,8 @@
   {
    "path": "comune/pianificazione-settimana.js",
    "url": "comune/pianificazione-settimana.js",
-   "sha256": "f8f8d7fbcd5e5689f9f7e319e2f490bdcdd157b28d99e72a1f76c4721a5315a8",
-   "bytes": 14895
+   "sha256": "f84bb7719e138e861ab496427d2db54bb95653dde7d9817b8bbb290225418213",
+   "bytes": 15113
   },
   {
    "path": "comune/pianificazione.js",
@@ -457,8 +457,8 @@
   {
    "path": "comune/progressioni-dati.js",
    "url": "comune/progressioni-dati.js",
-   "sha256": "4bbb06ff38fa733313c0a4732e36cd746d805ba25645e8f2c33382e423292012",
-   "bytes": 18249
+   "sha256": "ae9b43b8d90e1a72a9532ce4deac8b1cbeeeb73aee075530c4962cd6e4951f8e",
+   "bytes": 24129
   },
   {
    "path": "comune/progressioni-libreria-b.js",
@@ -727,8 +727,8 @@
   {
    "path": "comune/serie-intere-b.js",
    "url": "comune/serie-intere-b.js",
-   "sha256": "5d3110a3af250a81a5ca0718e846eba843b4199f4a44997174114992379b2eb8",
-   "bytes": 14763
+   "sha256": "74581925b789fd42c2fbf9febc8fe73192ee52b7e0d137afa59c22f05159722c",
+   "bytes": 16253
   },
   {
    "path": "comune/settimana-blocco.js",
@@ -829,8 +829,14 @@
   {
    "path": "comune/vista-curva-forza.js",
    "url": "comune/vista-curva-forza.js",
-   "sha256": "5001ecb4f84a859d6abfc9602a143af3febc685fca18fa3eaf4913f32291db51",
-   "bytes": 71107
+   "sha256": "05c2ec7ba2dcd9c4636f0bab19c3c82a74640bf61b327fbf4ed625865ad00f1b",
+   "bytes": 73081
+  },
+  {
+   "path": "comune/vista-dashboard-dati.js",
+   "url": "comune/vista-dashboard-dati.js",
+   "sha256": "2f5a611f0debf8e5e60fff77c5c8ad3dac5eea931fe12f10277b59c9d29d769e",
+   "bytes": 13680
   },
   {
    "path": "comune/vista-dashboard.js",
@@ -865,8 +871,8 @@
   {
    "path": "comune/vista-pianificazione.js",
    "url": "comune/vista-pianificazione.js",
-   "sha256": "d99960cfc2cd95658d3c6b2198ad706fb30f48d7cc1fdd2f493212bce6be36b2",
-   "bytes": 15439
+   "sha256": "b0be3bc10c6ba5b1bd4239ff8cf9f49a3446d2486839fcc1b29c4adf84a9bd08",
+   "bytes": 15878
   },
   {
    "path": "comune/vista-programma-consultabile.js",
@@ -877,8 +883,8 @@
   {
    "path": "comune/vista-programma.js",
    "url": "comune/vista-programma.js",
-   "sha256": "82848ad0bbe96d4343ff489b7276f3b892c2d17dcb402aa96ef4cd1d0e1be3a2",
-   "bytes": 251947
+   "sha256": "68bd1ae9b1a122b9a93a5679f9f8c40e300512ff62d79372eea809e8064468dc",
+   "bytes": 256893
   },
   {
    "path": "comune/vista-progressioni-pagina.js",
@@ -889,8 +895,8 @@
   {
    "path": "comune/vista-progressioni.js",
    "url": "comune/vista-progressioni.js",
-   "sha256": "e7df414da3f5d3f16a83c213a1e51cd35a0971d31488e2b80ae57c8c774be24c",
-   "bytes": 18223
+   "sha256": "67d0b7e93bb33f59ac2f18ca59ef98a2c15538feffd8104c7909ad5d9f83e7b5",
+   "bytes": 20717
   },
   {
    "path": "comune/vista-reds.js",
@@ -919,8 +925,8 @@
   {
    "path": "comune/vista-volume.js",
    "url": "comune/vista-volume.js",
-   "sha256": "794ed2ff9ee01b9265aef9cc979e790b0768ccc9f4c5666a325d62353b349d14",
-   "bytes": 49981
+   "sha256": "31b26eb8d304ae1c74d0b7499d11caa3b5691284bc145a2df8683e8b0aee5c9e",
+   "bytes": 51983
   },
   {
    "path": "comune/voci-vista.js",
@@ -943,8 +949,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "2ab5f7eadb7230e63394609bb9634e9d74149003e9e5c956b64bf4633102b4b3",
-   "bytes": 2725
+   "sha256": "c93ad49e55ee671375951b64f7b44bb77875a33ebeda02bd9127453753624e48",
+   "bytes": 2713
   },
   {
    "path": "mobile/accesso-google.js",
@@ -973,8 +979,8 @@
   {
    "path": "mobile/checkin-dettagli.js",
    "url": "mobile/checkin-dettagli.js",
-   "sha256": "b5f1efe26702942b73ba5192cd122814aec7a5a092c7da810f3f008747a3a9ce",
-   "bytes": 23095
+   "sha256": "800da91436bd903bc2e524e404cb6afe2296d9a87a4be752c2a5901d6768e074",
+   "bytes": 23089
   },
   {
    "path": "mobile/ciclo.js",
@@ -991,8 +997,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "72226c645ce8147328e66cfeec0405a97c20459117c5f2d489ebbf4dbfe8639e",
-   "bytes": 55466
+   "sha256": "2d4f71771346ae4e8afd678e8a6a510c73775f6894474f7fccd614ac2b4bdfc3",
+   "bytes": 55442
   },
   {
    "path": "mobile/lettura.html",
@@ -1033,8 +1039,8 @@
   {
    "path": "mobile/prescrizione.js",
    "url": "mobile/prescrizione.js",
-   "sha256": "a264cc24b00ff051b883407719357707ca52b6755b6d5742f2bd2652d29f3d7e",
-   "bytes": 17223
+   "sha256": "e83b803ba7c1de3bc79c3d021fb712b52acfbb7f2832fe959f2fb9ee68b78c1a",
+   "bytes": 17211
   },
   {
    "path": "mobile/sedute.js",
@@ -1057,8 +1063,8 @@
   {
    "path": "mobile/sync.js",
    "url": "mobile/sync.js",
-   "sha256": "da1e41d376a7f52d3a44d1950d39332748f9e8d4eb18ac46f2ef276c84138dd9",
-   "bytes": 22172
+   "sha256": "843065546a8637651126263bf5b7f3dbd330a6e343de4a15d6345563fd5ed315",
+   "bytes": 22082
   },
   {
    "path": "mobile/telefono.js",

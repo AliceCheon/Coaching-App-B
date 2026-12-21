@@ -220,6 +220,30 @@ export function datiTabellaVolume(conto, opzioni) {
     return mb - ma || b.totale - a.totale || a.distretto.localeCompare(b.distretto, "it");
   });
 
+  /* PASSO 109 — le serie senza gruppo riconosciuto: una riga sua, in fondo,
+   * dichiarata. Non è un distretto e non si mescola ai distretti; entra nel
+   * totale perché è lavoro che c'è. Nel modo «solo sinergici» non ha senso. */
+  const ignoto = conto && conto.nonRiconosciuto ? conto.nonRiconosciuto : null;
+  if (ignoto && ignoto.serie > 0 && modo !== "solo") {
+    const perS = Object.create(null);
+    (ignoto.settimane || []).forEach((x) => { perS[Number(x.numero)] = interoValore(x.serie); });
+    const celle = [];
+    let totaleIgnoto = 0;
+    for (let w = 1; w <= quante; w += 1) {
+      const serie = perS[w] || 0;
+      totaleIgnoto += serie;
+      celle.push({ numero: w, serie: serie, principale: serie, sinergico: 0 });
+    }
+    righe.push({
+      distretto: "Gruppo non riconosciuto",
+      celle: celle,
+      totale: totaleIgnoto,
+      media: media(totaleIgnoto),
+      nonRiconosciuto: true,
+      esercizi: (ignoto.esercizi || []).slice()
+    });
+  }
+
   const totaliCelle = [];
   let totale = 0;
   for (let w = 1; w <= quante; w += 1) {
@@ -381,10 +405,15 @@ function tabellaCompleta(doc, conto, quante, modo, onCambiaModo) {
 
   const tbody = n(doc, "tbody");
   dati.righe.forEach((r) => {
-    const tr = n(doc, "tr", "rv-tr");
-    tr.setAttribute("data-distretto", r.distretto);
+    const tr = n(doc, "tr", r.nonRiconosciuto ? "rv-tr rv-tr-ignoto" : "rv-tr");
+    tr.setAttribute("data-distretto", r.nonRiconosciuto ? "non-riconosciuto" : r.distretto);
     const th = n(doc, "th", "rv-tlab", r.distretto);
     th.setAttribute("scope", "row");
+    if (r.nonRiconosciuto) {
+      tr.setAttribute("data-riga-non-riconosciuto", String(r.totale));
+      th.title = "Esercizi senza un gruppo riconosciuto: " + (r.esercizi.length ? r.esercizi.join(", ") : "senza nome")
+        + ". Le serie entrano nel totale, non in un distretto: il gruppo non si mette a occhio.";
+    }
     tr.appendChild(th);
     r.celle.forEach((c) => {
       const mostra = modo === "anche" ? "entrambi" : (modo === "solo" ? "sinergico" : "principale");
@@ -421,6 +450,15 @@ function tabellaCompleta(doc, conto, quante, modo, onCambiaModo) {
   if (conto.righeSenzaSecondari) {
     card.appendChild(n(doc, "p", "rv-nota",
       "Gli esercizi senza i muscoli secondari scritti nella scheda non aggiungono niente: quelli mancano e basta, non si mettono a occhio."));
+  }
+  if (conto.nonRiconosciuto && conto.nonRiconosciuto.serie > 0) {
+    const nota = n(doc, "p", "rv-nota");
+    nota.setAttribute("data-non-riconosciuto", String(conto.nonRiconosciuto.serie));
+    nota.textContent = formattaNumero(conto.nonRiconosciuto.serie)
+      + (conto.nonRiconosciuto.serie === 1 ? " serie ha" : " serie hanno")
+      + " un esercizio senza gruppo riconosciuto (" + conto.nonRiconosciuto.esercizi.join(", ")
+      + "): contano nella settimana e nel totale, nella riga «Gruppo non riconosciuto»; in un distretto no, perché il gruppo non si inventa.";
+    card.appendChild(nota);
   }
   return card;
 }

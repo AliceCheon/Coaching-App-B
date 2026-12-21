@@ -29,11 +29,11 @@ test("282.2 niente viola saturo v2.23 nel workout/pannello/tastiera", () => {
 
 test("282.3 OTA web sopra APK v2.23: build nuova, nativo 223 invariato", () => {
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build, "b2.38-passo107-progressioni");
+  assert.equal(v.build, "b2.39-passo109-carico");
   assert.equal(v.versionCode, 237); assert.equal(v.versionCodeNativoRichiesto, 237);
   assert.equal(v.apkUrl,"");
-  assert.match(leggi("app-config-b.js"), /build: "b2.38-passo107-progressioni"/);
+  assert.match(leggi("app-config-b.js"), /build: "b2.39-passo109-carico"/);
   const m = JSON.parse(leggi("ota-manifest.json"));
-  assert.equal(m.build, "b2.38-passo107-progressioni"); assert.equal(m.versionCodeNativoMinimo, 237);
+  assert.equal(m.build, "b2.39-passo109-carico"); assert.equal(m.versionCodeNativoMinimo, 237);
   assert.match(leggi("mobile/index.html"), /html\.schermo-cover #telefono\{width:100vw!important;height:100dvh!important/, "regola d'oro cover");
 });

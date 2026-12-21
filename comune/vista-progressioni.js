@@ -24,8 +24,8 @@
  */
 
 import {
-  blocchiDellaLinea, segmentiIntensita, scalaRM, scalaSerie, periodoDellaLinea,
-  FRASE_MESOCICLI, FRASE_RM, SETTIMANE_BLOCCO
+  blocchiDellaLinea, segmentiIntensita, scalaCarico, scalaSerie, periodoDellaLinea,
+  FRASE_MESOCICLI, FRASE_CARICO, FRASE_RM, SETTIMANE_BLOCCO
 } from "./progressioni-dati.js";
 
 const LARGHEZZA = 960;
@@ -165,7 +165,7 @@ function grafico(doc, dati) {
   const largaColonna = quante ? (destra - sinistra) / quante : 0;
 
   const volume = scalaSerie(settimane.map((x) => x.serie));
-  const intensita = scalaRM(settimane.map((x) => x.rm));
+  const intensita = scalaCarico(settimane.map((x) => x.kg));
   const massimoSerie = volume.massimo || 1;
 
   const svg = s(doc, "svg", {
@@ -192,21 +192,21 @@ function grafico(doc, dati) {
 
   /* La linea dell'intensità vive in una fascia dentro il grafico (dal 10% al
    * 90% dell'altezza): il suo punto più basso non si appoggia sulla riga dello
-   * zero delle serie, che è un'altra grandezza. Il numero più basso di
-   * ripetizioni (6 RM) sta in alto, il più alto (12 RM) in basso. */
-  const yRm = (rm) => cima + piano * (0.10 + 0.80 * ((rm - intensita.min) / (intensita.max - intensita.min)));
+   * zero delle serie, che è un'altra grandezza. L'asse è quello dei chili:
+   * più carico, più in alto. */
+  const yCarico = (kg) => cima + piano * (0.10 + 0.80 * ((intensita.max - kg) / (intensita.max - intensita.min)));
 
-  /* Le tacche dell'intensità a destra: numeri di ripetizioni, dal più alto in
-   * basso al più basso in alto. Se l'asse non ha valori, resta muto. */
+  /* Le tacche dell'intensità a destra: chili. Se l'asse non ha valori, resta
+   * muto. */
   intensita.tacche.forEach((t) => {
-    const y = yRm(t);
+    const y = yCarico(t);
     svg.appendChild(s(doc, "line", {
       x1: destra, x2: destra + 6, y1: y, y2: y,
       stroke: "var(--lav)", "stroke-width": 1, opacity: 0.6
     }));
     svg.appendChild(s(doc, "text", {
       x: destra + 10, y: y + 4, "text-anchor": "start", class: "pv-asse-num rm",
-      "data-asse": "rm", "data-valore": String(t)
+      "data-asse": "kg", "data-valore": String(t)
     }, String(t)));
   });
 
@@ -234,7 +234,7 @@ function grafico(doc, dati) {
     });
     const titolo = s(doc, "title", {}, "Settimana " + due(sett.numero) + ": "
       + sett.serie + (sett.serie === 1 ? " serie" : " serie")
-      + (sett.rm != null ? " \u00b7 " + sett.rm + " RM" : " \u00b7 ripetizioni non registrate"));
+      + (sett.kg != null ? " \u00b7 " + numeroScritto(sett.kg) + " kg di carico medio" : " \u00b7 carichi non registrati"));
     barra.appendChild(titolo);
     gruppo.appendChild(barra);
     gruppo.appendChild(s(doc, "text", {
@@ -247,11 +247,11 @@ function grafico(doc, dati) {
   /* La linea dell'intensità: un tratto per ogni segmento continuo. Un buco nei
    * dati fa due tratti, non una discesa a zero. */
   const segmenti = segmentiIntensita(settimane);
-  const yDi = yRm;
+  const yDi = yCarico;
   segmenti.forEach((segmento, indice) => {
     const punti = segmento.map((p) => {
       const centro = sinistra + largaColonna * (p.numero - 0.5);
-      return centro.toFixed(2) + "," + yDi(p.rm).toFixed(2);
+      return centro.toFixed(2) + "," + yDi(p.kg).toFixed(2);
     });
     if (punti.length > 1) {
       svg.appendChild(s(doc, "polyline", {
@@ -263,10 +263,10 @@ function grafico(doc, dati) {
     segmento.forEach((p) => {
       const centro = sinistra + largaColonna * (p.numero - 0.5);
       const punto = s(doc, "circle", {
-        cx: centro, cy: yDi(p.rm), r: 3.1, fill: "var(--lav)", class: "pv-punto",
+        cx: centro, cy: yDi(p.kg), r: 3.1, fill: "var(--lav)", class: "pv-punto",
         "data-punto": String(p.numero)
       });
-      punto.appendChild(s(doc, "title", {}, "Settimana " + due(p.numero) + ": " + p.rm + " RM"));
+      punto.appendChild(s(doc, "title", {}, "Settimana " + due(p.numero) + ": " + numeroScritto(p.kg) + " kg di carico medio"));
       svg.appendChild(punto);
     });
   });
@@ -275,7 +275,7 @@ function grafico(doc, dati) {
   svg.appendChild(s(doc, "text", { x: sinistra, y: cima - 6, class: "pv-asse-tit" }, "Serie"));
   svg.appendChild(s(doc, "text", {
     x: destra, y: cima - 6, "text-anchor": "end", class: "pv-asse-tit"
-  }, "Intensit\u00e0 (RM)"));
+  }, "Intensit\u00e0 (kg)"));
   svg.appendChild(s(doc, "text", {
     x: (sinistra + destra) / 2, y: altezza - 6, "text-anchor": "middle", class: "pv-asse-tit"
   }, "Settimane"));
@@ -293,7 +293,7 @@ function legenda(doc) {
   const i = n(doc, "span", "pv-leg-voce");
   const tratto = n(doc, "i", "pv-leg-linea");
   i.appendChild(tratto);
-  i.appendChild(doc.createTextNode("Intensit\u00e0 (RM)"));
+  i.appendChild(doc.createTextNode("Intensit\u00e0 (kg per serie)"));
   riga.appendChild(i);
   return riga;
 }
@@ -305,7 +305,7 @@ function cartaGrafico(doc, dati) {
   const t = n(doc, "div");
   t.appendChild(n(doc, "h3", "", "Volume settimanale e intensit\u00e0"));
   t.appendChild(n(doc, "span", "pv-ch-sotto",
-    "Il volume sono le serie intere del Riepilogo volume; l'intensit\u00e0 sono le ripetizioni prescritte"));
+    "Il volume sono le serie intere del Riepilogo volume; l'intensit\u00e0 sono i chili delle sedute"));
   testa.appendChild(t);
   const somma = Number(dati.totaleSerie) || 0;
   testa.appendChild(n(doc, "span", "pv-tot", somma + (somma === 1 ? " serie in tutto" : " serie in tutto")));
@@ -314,10 +314,30 @@ function cartaGrafico(doc, dati) {
   card.appendChild(grafico(doc, dati));
   card.appendChild(legenda(doc));
 
+  /* La prescrizione: le ripetizioni restano il contesto, non la linea. */
+  const attivo = dati.attivo;
+  if (attivo && attivo.settimaneConRm) {
+    const contesto = n(doc, "p", "pv-contesto-rm");
+    contesto.setAttribute("data-prescrizione-rm", String(attivo.settimaneConRm));
+    contesto.appendChild(n(doc, "b", "", "Prescrizione della scheda, " + (attivo.attivo ? "blocco in corso" : "blocco") + ": "));
+    const valori = attivo.settimane
+      .filter((s) => s.rm != null)
+      .map((s) => "S" + s.numero + " " + s.rm + " RM")
+      .join(" \u00b7 ");
+    contesto.appendChild(doc.createTextNode(valori + "."));
+    card.appendChild(contesto);
+  }
+
   /* Le due regole che rendono leggibili i numeri, scritte dove si guardano. */
+  const notaCarico = n(doc, "p", "pv-nota");
+  notaCarico.setAttribute("data-piede", "carico");
+  notaCarico.appendChild(n(doc, "b", "", "L'intensit\u00e0 \u00e8 il carico:"));
+  notaCarico.appendChild(doc.createTextNode(" " + FRASE_CARICO));
+  card.appendChild(notaCarico);
+
   const notaRm = n(doc, "p", "pv-nota");
   notaRm.setAttribute("data-piede", "rm");
-  notaRm.appendChild(n(doc, "b", "", "L'intensit\u00e0 sono le ripetizioni:"));
+  notaRm.appendChild(n(doc, "b", "", "Le ripetizioni sono la prescrizione, non l\u2019intensit\u00e0:"));
   notaRm.appendChild(doc.createTextNode(" " + FRASE_RM));
   card.appendChild(notaRm);
 
@@ -327,13 +347,31 @@ function cartaGrafico(doc, dati) {
   notaVolume.appendChild(doc.createTextNode(" una serie conta una volta, intera, sul distretto principale dell'esercizio \u2014 lo stesso conto del Riepilogo volume, non un secondo conto."));
   card.appendChild(notaVolume);
 
-  const buchi = dati.settimane.filter((x) => x.rm == null).length;
+  /* Il secchio dichiarato: le serie di esercizi senza un gruppo riconosciuto.
+   * Entrano nella barra della settimana (mai una settimana a zero quando c'è
+   * lavoro), non in un distretto. Qui la pagina dice quante sono e di chi. */
+  if (dati.nonRiconosciuto && dati.nonRiconosciuto.serie > 0) {
+    const notaIgnoto = n(doc, "p", "pv-nota");
+    notaIgnoto.setAttribute("data-non-riconosciuto", String(dati.nonRiconosciuto.serie));
+    notaIgnoto.appendChild(n(doc, "b", "", "Serie senza gruppo riconosciuto: " + dati.nonRiconosciuto.serie + "."));
+    notaIgnoto.appendChild(doc.createTextNode(" Sono esercizi che la scheda non sa attribuire a un distretto ("
+      + dati.nonRiconosciuto.esercizi.join(", ")
+      + "): contano nella settimana e nel totale, in un distretto no, perché il gruppo non si inventa."));
+    card.appendChild(notaIgnoto);
+  }
+
+  const buchi = dati.settimane.filter((x) => x.kg == null).length;
   if (buchi) {
     const nota = n(doc, "p", "pv-nota");
-    nota.setAttribute("data-settimane-senza-rm", String(buchi));
-    nota.textContent = buchi === 1
-      ? "Una settimana non ha ripetizioni prescritte: la linea si interrompe l\u00ec, non scende a zero."
-      : buchi + " settimane non hanno ripetizioni prescritte: la linea si interrompe l\u00ec, non scende a zero.";
+    nota.setAttribute("data-settimane-senza-carico", String(buchi));
+    /* Passo 108 — Alice: «le sedute si registrano solo dal telefono», quindi se
+     * i chili non arrivano la linea è vuota perché manca il DATO, non perché il
+     * conto sbaglia. Con TUTTE le settimane senza carico lo si dice così. */
+    nota.textContent = buchi === dati.settimane.length
+      ? "Nessuna seduta registrata dal telefono: i carichi arrivano solo dalle sedute salvate sul telefono, quindi l'intensit\u00e0 resta vuota finché il ponte non le porta qui."
+      : (buchi === 1
+        ? "Una settimana non ha carichi registrati: la linea si interrompe l\u00ec, non scende a zero."
+        : buchi + " settimane non hanno carichi registrati: la linea si interrompe l\u00ec, non scende a zero.");
     card.appendChild(nota);
   }
   return card;
@@ -352,7 +390,10 @@ export function renderProgressioni(doc, contenitore, gruppi, opzioni) {
   const dati = blocchiDellaLinea(gruppi, {
     blocchiMassimi: o.blocchiMassimi,
     settimaneMassime: o.settimaneMassime,
-    esercizi: o.esercizi
+    esercizi: o.esercizi,
+    /* I carichi vengono dalle sedute del Logbook, le stesse che la pagina ha
+     * già letto per il volume: nessuna lettura nuova. */
+    sedute: Array.isArray(o.sedute) ? o.sedute : []
   });
   const programma = String(o.programma == null ? "" : o.programma).trim();
   const corrente = Number.isFinite(Number(o.settimanaCorrente)) && Number(o.settimanaCorrente) > 0
@@ -371,7 +412,7 @@ export function renderProgressioni(doc, contenitore, gruppi, opzioni) {
   titolo.appendChild(doc.createTextNode(" il blocco"));
   colonna.appendChild(titolo);
   colonna.appendChild(n(doc, "p", "v-testo",
-    "Le settimane del blocco, una accanto all\u2019altra: quante serie prescrive e con quante ripetizioni \u2014 il volume e l\u2019intensit\u00e0 che stai facendo."));
+    "Le settimane del blocco, una accanto all\u2019altra: quante serie prescrive e con quanto carico le hai fatte \u2014 il volume e l\u2019intensit\u00e0 che stai facendo."));
   const dove = n(doc, "div", "pv-contesto");
   dove.appendChild(n(doc, "span", "", programma ? "Programma \u00ab" + programma + "\u00bb" : "Nessun programma letto"));
   dove.appendChild(n(doc, "span", "pv-viso", "\u00b7"));

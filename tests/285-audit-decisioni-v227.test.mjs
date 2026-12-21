@@ -213,7 +213,7 @@ test("285.6 Backup cloud completo: raccoglie tutto e dichiara i buchi", async ()
 
 test("285.7 build OTA v2.27 sopra APK v2.23", () => {
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build, "b2.38-passo107-progressioni");
+  assert.equal(v.build, "b2.39-passo109-carico");
   assert.equal(v.versionCode, 237);
   assert.equal(v.versionCodeNativoRichiesto, 237);
   assert.equal(v.apkUrl,"");

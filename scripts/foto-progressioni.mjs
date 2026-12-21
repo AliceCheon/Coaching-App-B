@@ -88,7 +88,7 @@ const righe = await page.evaluate(() => {
     settimane: conta("[data-col]"),
     tratti: conta("[data-linea]"),
     punti: conta("[data-punto]"),
-    senzaRm: conta("[data-settimane-senza-rm]"),
+    senzaCarico: conta("[data-settimane-senza-carico]"), ignoto: conta("[data-non-riconosciuto]"),
     vuoto: conta("[data-pagina-vuota]")
   };
 });
