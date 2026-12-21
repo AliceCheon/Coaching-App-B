@@ -43,7 +43,7 @@ public class MainActivity extends BridgeActivity {
         ricordaSezioneNotifica(getIntent());
         // Promemoria v2.05: a ogni avvio gli allarmi si riallineano alle
         // impostazioni salvate (copre anche aggiornamento app e permessi nuovi).
-        try { PromemoriaDiva.INSTANCE.pianificaTutti(this); } catch (Exception ignored) {}
+        try { PromemoriaDiva.INSTANCE.pianificaTutti(this); PromemoriaDiva.INSTANCE.recuperoPersi(this); } catch (Exception ignored) {}
         EdgeToEdge.enable(this);
         registraGestoIndietro();
         try { if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE); } catch (Exception ignored) {}
@@ -51,7 +51,13 @@ public class MainActivity extends BridgeActivity {
         watchdogOta();
     }
 
-    @Override public void onResume() { super.onResume(); inPrimoPiano = true; }
+    @Override public void onResume() {
+        super.onResume(); inPrimoPiano = true;
+        // v2.37: ritorno da impostazioni Samsung (batteria/permessi) o
+        // riapertura: gli allarmi si riarmano e un promemoria perso oggi
+        // entro 3 ore viene recuperato una tantum, senza duplicati.
+        try { PromemoriaDiva.INSTANCE.pianificaTutti(this); PromemoriaDiva.INSTANCE.recuperoPersi(this); } catch (Exception ignored) {}
+    }
     @Override public void onPause() { inPrimoPiano = false; super.onPause(); }
 
     /* Se il bundle OTA attivo non conferma l'avvio entro 15 s in primo
