@@ -1,7 +1,7 @@
 {
   "build": "b2.37-notifiche-vere-20261221",
   "versionCode": 237,
-  "apkUrl": "",
-  "nota": "Proposta v2.37 notifiche vere (non unita, anteprima per Alice): serve APK v2.37 sopra v2.33, firma stabile, niente disinstallare. apkUrl vuoto finche la Release firmata v2.37 non e verificata: niente banner verso un file inesistente.",
+  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.37/barbell-diva-2.37-v237.apk",
+  "nota": "Release v2.37 firmata stabile notifiche vere: riarma al ritorno in app, diagnosi Non disturbare/per voce, recupero promemoria perso, prova vera check-in. Installare sopra v2.33 senza disinstallare, login/dati intatti; poi OTA web come sempre.",
   "versionCodeNativoRichiesto": 237
 }
