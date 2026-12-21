@@ -7606,9 +7606,11 @@ window.BD_DIVA_MIA=true;
  }
  var TEMPO=null;
  function mostra(esplicito){
+   /* Con la Diva del PC montata i suggerimenti veri (tab per tab) e la faccia
+    * sono suoi: qui si delega, altrimenti restano le voci statiche del v31. */
+   if(window.BD_DIVA_PC && typeof window.BD_DIVA_PC.mostraPagina==='function'){
+     window.BD_DIVA_PC.mostraPagina(esplicito===true); return; }
    var id=attiva(), v=VOCI[id]||VOCI['dashboard'];
-   /* Con la Diva del PC montata il consiglio e la faccia sono suoi; qui resta
-    * il fumetto vero e proprio: posizione, chiusura, pop. */
    if(!window.BD_DIVA_PC){ if(where) where.textContent=v[0];
      if(testo) testo.innerHTML='<b>'+v[0]+'.</b> '+v[1];
      mettiFaccia(v[2]); }
@@ -7625,6 +7627,8 @@ window.BD_DIVA_MIA=true;
  if(document.getElementById('dv-x')) document.getElementById('dv-x').addEventListener('click',function(e){
    e.stopPropagation(); bub.classList.add('off'); ricordaChiusa(true); });
  if(document.getElementById('dv-piu')) document.getElementById('dv-piu').addEventListener('click',function(){ tocco();
+   if(window.BD_DIVA_PC && typeof window.BD_DIVA_PC.prossimo==='function'){
+     window.BD_DIVA_PC.prossimo(); return; }
    var id=attiva(); var ordine=['dashboard','misure','curve-forza','study-time','programma-1','salute-recupero','nutrizione'];
    var i=ordine.indexOf(id); var nxt=ordine[(i+1)%ordine.length];
    if(i<0) nxt='dashboard';
@@ -7650,7 +7654,7 @@ window.BD_DIVA_MIA=true;
  }
  document.addEventListener('click',function(e){
    var v=e.target.closest&&e.target.closest('.voce[data-vista]');
-   if(v){ setTimeout(parla,120); setTimeout(function(){ if(!chiusaQui()) sistema(); },700); }
+   if(v){ setTimeout(parla,120); setTimeout(function(){ if(!chiusaQui()&&!window.BD_DIVA_PC) sistema(); },700); }
  },true);
  /* Passo 49 — la pagina curva richiama `sistema` dopo aver disegnato: senza,
   * il fumetto resta dove stava quando la pagina era vuota e copre le carte. */

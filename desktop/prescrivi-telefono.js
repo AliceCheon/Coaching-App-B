@@ -240,19 +240,21 @@ export async function pubblicaSettimana(opz) {
     messaggioAtleta: doc.messaggioAtleta || "",
     diagnostica: { schema: doc.diagnostica.schema, buildPc: doc.diagnostica.buildPc, destinazioni: doc.diagnostica.destinazioni }
   };
+  /* I numeri si lasciano in pagina SEMPRE, anche quando il pubblicatore
+   * automatico li chiede solo per confrontarli (`soloNumeri`): senza questo,
+   * a ogni avvio in cui nulla era cambiato la Diva restava senza check-in né
+   * sedute e parlava solo di dati mancanti. Nessuna lettura nuova. */
+  try {
+    if (typeof window !== "undefined" && doc && doc.numeri) {
+      window.BD_NUMERI = doc.numeri;
+      window.dispatchEvent(new CustomEvent("bd-numeri"));
+    }
+  } catch (_) { /* niente: la pubblicazione non dipende dalla Diva */ }
   if (o.soloNumeri) {
     return { ok: true, numeri: doc.numeri, contenuto, percorso: COLLEZIONE + "/" + destinazione, destinazioniGoogle, migrazione, soloNumeri: true };
   }
 
   try {
-        /* La Dashboard ha bisogno degli stessi numeri: li lascia in pagina invece di
-     * rileggerli (nessuna lettura nuova, nessuna scrittura nuova). */
-    try {
-      if (typeof window !== "undefined" && doc && doc.numeri) {
-        window.BD_NUMERI = doc.numeri;
-        window.dispatchEvent(new CustomEvent("bd-numeri"));
-      }
-    } catch (_) { /* niente: la pubblicazione non dipende dalla Diva */ }
     const destinazioniScrittura = destinazioniGoogle.length ? destinazioniGoogle : [destinazione].filter(Boolean);
     if (!destinazioniScrittura.length) throw new Error("nessuna destinazione telefono/Google");
     /* v2.12: Google prima e TUTTE le destinazioni tentate. Prima il vecchio

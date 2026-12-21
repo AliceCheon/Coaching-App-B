@@ -235,10 +235,13 @@ export function giudizioDivaBot(input) {
 
 export function giudizioScheletro(stato, telefono) {
   const gruppi = stato && Array.isArray(stato.schede) ? stato.schede : [];
+  /* Il costruttore tiene le righe in `righe` (nome, serie, distretto in `k`):
+   * leggere solo `esercizi` faceva giudicare «vuoto» ogni scheletro vero. */
+  const righeDi = (g) => (Array.isArray(g && g.esercizi) ? g.esercizi : (Array.isArray(g && g.righe) ? g.righe : []));
   const schede = gruppi.map((g, i) => ({
     codice: testo(g.lettera || String.fromCharCode(65 + i)),
-    esercizi: (Array.isArray(g.esercizi) ? g.esercizi : []).map((e) => ({
-      nome: e.nome, muscolo: e.gruppo || e.muscolo || g.gruppo,
+    esercizi: righeDi(g).map((e) => ({
+      nome: e.nome, muscolo: e.gruppo || e.muscolo || e.k || g.gruppo,
       prescrizione: { elencoSettimane: [{ serie: e.serie ?? 3, ripetizioni: e.reps || "8-10" }] }
     }))
   }));

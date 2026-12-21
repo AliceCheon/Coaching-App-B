@@ -2,7 +2,7 @@
  "schema": 1,
  "build": "b2.38-passo107-progressioni",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "8f1b4532fb2be037882cd55cd8f9c0a09c89864037ca57c68040482dbb371444",
+ "hashBundle": "6d1dd2a5a35a0de04ad9808b20ca08cdef6558cf28ebff018d164a0c699d3748",
  "file": [
   {
    "path": "app-config-b.js",
@@ -177,6 +177,12 @@
    "url": "comune/diva-suoni.js",
    "sha256": "7efa9a1fe7aef0f2c3cb2fa2a7e8af8a42ac6fe12896f98b2e1d2a07bed7ef40",
    "bytes": 5748
+  },
+  {
+   "path": "comune/diva-tab-suggerimenti.js",
+   "url": "comune/diva-tab-suggerimenti.js",
+   "sha256": "9bd4bac90085143870fc75704b9c72578d7c510103b72c2886680dfded2400a7",
+   "bytes": 26472
   },
   {
    "path": "comune/diva-volto.js",
@@ -751,8 +757,8 @@
   {
    "path": "comune/suggerimenti-diva.js",
    "url": "comune/suggerimenti-diva.js",
-   "sha256": "af0f45a4b2820a91d6e6006a8121af1942cb5302b3a2b28eeeaa6c546881d677",
-   "bytes": 15714
+   "sha256": "f63812fa08f1fc28a59fd4ed4f79b3bd5bc899839f58ad902bce9da21e7a44ef",
+   "bytes": 15964
   },
   {
    "path": "comune/tecniche-b.js",
@@ -877,8 +883,8 @@
   {
    "path": "comune/vista-programma.js",
    "url": "comune/vista-programma.js",
-   "sha256": "82848ad0bbe96d4343ff489b7276f3b892c2d17dcb402aa96ef4cd1d0e1be3a2",
-   "bytes": 251947
+   "sha256": "894a689ec46c6b5bc4d741a73873040ed7556579e8b24b71faad80beefab9634",
+   "bytes": 252137
   },
   {
    "path": "comune/vista-progressioni-pagina.js",
@@ -901,8 +907,8 @@
   {
    "path": "comune/vista-scheletri-pagina.js",
    "url": "comune/vista-scheletri-pagina.js",
-   "sha256": "870e1396450b3103a2712136f1c472c5efe697da2eaee09782241bec59702cc9",
-   "bytes": 27837
+   "sha256": "1c3c3c23ece78cb83c51cb0ea99bf001eb5a21be874eb1c44c31538cec131e21",
+   "bytes": 29046
   },
   {
    "path": "comune/vista-scheletri.js",

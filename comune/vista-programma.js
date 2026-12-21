@@ -3991,7 +3991,9 @@ function contenutoSuggerimenti(doc, scheda, r) {
     /* v2.34: la robottina vera (diva-volto), non emoji; espressione dal voto. */
     const faccia = n(doc, "div", "bd-diva-faccia");
     const espr = giudizio.voto >= 7.5 ? "cele" : giudizio.voto >= 5.5 ? "focus" : "worried";
-    const figura = creaFigura(doc, espr);
+    /* Mai due Diva Bot nella stessa schermata: se la flottante #bd-diva c'è,
+     * la protagonista è lei e qui resta solo il giudizio a parole. */
+    const figura = doc.getElementById("bd-diva") ? null : creaFigura(doc, espr);
     if (figura) faccia.appendChild(figura);
     testa.appendChild(faccia);
     const testi = n(doc, "div");
