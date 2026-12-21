@@ -301,12 +301,17 @@ test("246.10 niente seconda lettura: la tab riceve i dati che la pagina ha già 
   assert.doesNotMatch(VISTA, /firebase|getDocs|getDoc\(|collection\(|fetch\(/i, "la vista legge il cloud da sola");
   assert.match(APP, /riepilogoSettimana\(\{/);
   assert.doesNotMatch(APP, /riepilogoPianificazione\(sedutePulite/, "la pagina usa ancora il vecchio prospetto");
-  const i = APP.indexOf("renderPianificazione(doc, piazzaP, riepilogoSettimana({");
+  /* Passo 108 — la Pianificazione si disegna dentro una funzione (per poterla
+   * rifare quando arrivano le sedute del telefono), ma i dati sono sempre
+   * quelli già letti dalla pagina: nessuna lettura nuova. */
+  const i = APP.indexOf("const disegnaPianificazione = (seduteVive) => {");
   assert.ok(i > 0, "la Pianificazione non è montata con il riepilogo nuovo");
-  const blocco = APP.slice(i, i + 700);
-  for (const campo of ["schede: rp.schede", "rotazione: rp.rotazione", "sedute: sedutePulite.sedute", "settimana: settimanaBlocco"]) {
+  const blocco = APP.slice(i, i + 900);
+  for (const campo of ["schede: rp.schede", "rotazione: rp.rotazione", "settimana: settimanaBlocco", "sedute: sedute", "unisciSedutePubblicazione", "sedutePulite.sedute"]) {
     assert.ok(blocco.includes(campo), "manca " + campo + " nel passaggio dei dati");
   }
+  assert.ok(APP.indexOf("renderPianificazione(doc, piazzaP, riepilogoSettimana({") > i,
+    "la Pianificazione non è montata con il riepilogo nuovo");
   /* La sezione della pagina resta il solo punto di montaggio. */
   const sezione = HTML.slice(HTML.indexOf('<section class="voce-pag" id="pag-pianificazione">'), HTML.indexOf("</section>", HTML.indexOf('<section class="voce-pag" id="pag-pianificazione">')));
   assert.match(sezione, /id="pianificazione-viva"/);

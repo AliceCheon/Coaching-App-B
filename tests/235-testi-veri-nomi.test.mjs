@@ -47,8 +47,12 @@ const impostazioni = pagina.slice(iImp, jImp);
 test("235.1 la card «Sonno & passi» dice la verità: sonno sì, passi no", () => {
   assert.doesNotMatch(dashboard, /Ore di sonno e passi non arrivano da nessun sensore/, "la frase vecchia è ancora in pagina");
   assert.doesNotMatch(dashboard, /nel backup i campi esistono e sono vuoti/, "resta la frase sul backup vuoto");
-  assert.match(dashboard, /Le ore di sonno arrivano dal telefono/, "la card non dice più da dove arriva il sonno");
-  assert.match(dashboard, /I passi no: nessun sensore collegato e nessuna importazione/, "la card non dice che i passi non arrivano da nessun sensore");
+  /* Passo 108 — i passi ADESSO arrivano (orologio via Health Connect, dentro il
+   * documento del giorno): la vecchia frase «i passi no» era diventata falsa e
+   * la card ora dice da dove arrivano, o che non sono arrivati. */
+  assert.match(dashboard, /documento del giorno del telefono/, "la card non dice più da dove arrivano sonno e passi");
+  assert.match(dashboard, /Health Connect/, "la card non nomina più l'orologio");
+  assert.doesNotMatch(dashboard, /I passi no: nessun sensore collegato/, "la card dice ancora che i passi non arrivano");
   const i = dashboard.indexOf("Sonno &amp; passi");
   assert.ok(i > 0, "manca la card Sonno & passi");
   const card = dashboard.slice(i, dashboard.indexOf("</article>", i));

@@ -461,6 +461,15 @@ export function datiCurve(sedute, opzioni) {
   const conConfronto = esercizi.filter((e) => e.lavoroPct != null && e.prima && e.ultima);
   const lavoroPrima = conConfronto.reduce((a, e) => a + (e.prima.volume || 0), 0);
   const lavoroUltima = conConfronto.reduce((a, e) => a + (e.ultima.volume || 0), 0);
+  /* Passo 108 — il GIUDIZIO si fa sui CARICHI, non sul volume (parole di
+   * Alice: «dice che non sto migliorando ma basato su cosa? Se è solo basato
+   * sul volume in meno non va bene, perché in intensità si diminuisce il
+   * volume però si aumentano i carichi»). Qui si contano gli esercizi col
+   * carico salito, sceso e fermo (confronto fra la prima e l'ultima seduta,
+   * carico massimo) e quelli con la stima 1RM che sale o scende: la frase in
+   * pagina risponde su questi numeri, e il volume resta un dato in più. */
+  const conDeltaKg = conConfronto.filter((e) => e.delta != null);
+  const conE1rmDelta = esercizi.filter((e) => e.e1rmDelta != null);
   const lavoro = {
     prima: Math.round(lavoroPrima),
     ultima: Math.round(lavoroUltima),
@@ -468,6 +477,17 @@ export function datiCurve(sedute, opzioni) {
     eserciziConConfronto: conConfronto.length,
     migliorati: conConfronto.filter((e) => e.lavoroPct > 0.5).length,
     caricoSalito: conConfronto.filter((e) => e.delta != null && e.delta > 0).length,
+    /* I tre conti dei carichi: sono loro il metro del miglioramento. */
+    caricoGiu: conDeltaKg.filter((e) => e.delta < 0).length,
+    caricoFermo: conDeltaKg.filter((e) => e.delta === 0).length,
+    conCarico: conDeltaKg.length,
+    e1rmSu: conE1rmDelta.filter((e) => e.e1rmDelta > 0).length,
+    e1rmGiu: conE1rmDelta.filter((e) => e.e1rmDelta < 0).length,
+    conE1rm: conE1rmDelta.length,
+    /* «Meno volume, più carichi»: non è un peggioramento, e la frase lo dice. */
+    volumeGiuCarichiSu: lavoroPrima > 0
+      && arrotonda(((lavoroUltima - lavoroPrima) / lavoroPrima) * 100, 1) < -2
+      && conDeltaKg.filter((e) => e.delta > 0).length > conDeltaKg.filter((e) => e.delta < 0).length,
     settimane: Object.keys(perSettimana).length,
     sedute: conConfronto.length ? Math.max.apply(null, conConfronto.map((e) => e.punti.length)) : 0
   };

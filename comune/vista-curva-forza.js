@@ -34,7 +34,7 @@ const LINGUETTE = [
 
 /* Passo 53 — una riga sotto le linguette dice cosa risponde quella scheda. */
 const RIGA_TAB = {
-  miglioro: "Una curva sola: il lavoro che hai spostato in una settimana, e due numeri che dicono se sale.",
+  miglioro: "La risposta sui chili: se il carico sale, su quanti esercizi e di quanto. Il volume \u00e8 un numero in pi\u00f9, non il metro.",
   dove: "Esercizio per esercizio \u2014 o distretto per distretto \u2014 dove il lavoro \u00e8 cambiato davvero.",
   faccio: "La scheda di questa settimana accanto al Logbook, e in fondo una sola proposta."
 };
@@ -43,7 +43,7 @@ const RIGA_TAB = {
  * pagina non pu\u00f2 dire. Niente gergo: la guida pu\u00f2 nominarlo, la pagina no. */
 const PANNELLO = [
   ["Sto migliorando?",
-    "Misura il lavoro fatto: kg \u00d7 ripetizioni, cio\u00e8 la somma di tutte le serie con le ripetizioni scritte. La curva ha un punto per settimana (o per seduta, se le sedute non portano la settimana) e i due numeri confrontano la prima con l'ultima seduta di ogni esercizio."],
+    "La risposta si basa sui CARICHI: il massimo della prima e dell'ultima seduta di ogni esercizio, pi\u00f9 la stima 1RM. Non si basa sul volume: in una fase di intensit\u00e0 le serie calano mentre i chili salgono, e non \u00e8 un peggioramento. La curva qui sotto \u00e8 il lavoro (kg \u00d7 ripetizioni) e resta come numero in pi\u00f9, dichiarato."],
   ["Dove?",
     "Per esercizio confronta il carico nella fascia di ripetizioni che usi di pi\u00f9 e dice cosa \u00e8 cambiato: chili, ripetizioni, serie, lavoro. Per distretto conta quante serie arrivano al muscolo in una settimana, dirette e con gli aiuti, e le disegna sulla mappa del corpo."],
   ["Cosa faccio?",
@@ -434,22 +434,57 @@ function cardRm(doc, conto) {
   return riga3;
 }
 
+/* Passo 108 — la risposta in chiaro, rifatta sui CARICHI.
+ *
+ * Prima la frase nasceva dal LAVORO (kg × ripetizioni, cioè il volume):
+ * poteva dire «No, hai spostato il 12% di lavoro in meno» mentre i chili
+ * salivano. In una fase di intensità il volume scende e i carichi salgono:
+ * non è un peggioramento, ed è esattamente il caso che Alice ha visto.
+ *
+ * Adesso il verdetto si fa sui chili (carico massimo della prima e
+ * dell'ultima seduta di ogni esercizio) e sulla stima 1RM; il volume compare
+ * solo come numero in più, dichiarato. La frase dice sempre SU COSA si
+ * basa, e non dice mai «no» quando i carichi salgono.
+ */
 function fraseMiglioro(dati) {
   const l = dati.lavoro;
-  if (l.pct == null || !l.eserciziConConfronto) {
-    return "Non c'\u00e8 ancora un prima e un dopo: serve almeno un esercizio con i chili scritti in due sedute diverse.";
+  if (!l.conCarico || l.sedute < 2) {
+    return "Non c'è ancora un prima e un dopo sui <b>carichi</b>: serve almeno un esercizio con i chili scritti in due sedute diverse. "
+      + "Il miglioramento lo leggo dai chili (e dalla stima 1RM), non dal volume.";
   }
   const sett = l.settimane;
-  const quando = sett ? "in <b>" + sett + (sett === 1 ? " settimana" : " settimane") + "</b>" : "nelle tue sedute";
+  const quando = sett ? "in <b>" + sett + (sett === 1 ? " settimana" : " settimane") + "</b>" : "fra la prima e l'ultima seduta";
+  const su = l.caricoSalito;
+  const giu = l.caricoGiu;
+  const fermo = l.caricoFermo;
+  const con = l.conCarico;
+  const quanti = (n2) => (n2 === 1 ? "esercizio" : "esercizi");
+
+  /* Il metro, scritto nella frase: chili e stima 1RM. */
+  const metro = "Il metro sono i <b>chili</b>"
+    + (l.conE1rm ? " e la <b>stima 1RM</b> (" + l.e1rmSu + " su " + l.conE1rm + (l.e1rmSu === 1 ? " sale" : " salgono") + ")" : "")
+    + ", non il volume.";
+
+  /* Il volume in più, dichiarato e mai usato per il verdetto. */
   const pct = percentoTesto(l.pct);
-  const testa = l.pct > 2
-    ? "<b>S\u00ec</b>: " + quando + " hai spostato il <b>" + pct.replace("+", "") + " di lavoro in pi\u00f9</b>"
-    : l.pct < -2
-      ? "<b>No</b>: " + quando + " hai spostato il <b>" + pct.replace("\u2212", "") + " di lavoro in meno</b>"
-      : "<b>Pi\u00f9 o meno</b>: " + quando + " il lavoro \u00e8 cambiato di <b>" + pct + "</b>, cio\u00e8 poco";
-  const quanti = l.caricoSalito === 1 ? "esercizio" : "esercizi";
-  return testa + ", e il carico \u00e8 salito su <b>" + l.caricoSalito + "</b> " + quanti + " su <b>"
-    + l.eserciziConConfronto + "</b>.";
+  const volume = l.pct == null ? ""
+    : (l.volumeGiuCarichiSu
+      ? " Il volume è sceso del <b>" + percentoTesto(Math.abs(l.pct)).replace("+", "") + "</b>: con più carico si fanno meno serie, e questo <b>non è</b> un peggioramento."
+      : " Il volume è cambiato di <b>" + pct + "</b>.");
+
+  const saliti = "<b>" + su + "</b> " + quanti(su) + " su <b>" + con + "</b>";
+  if (su > giu) {
+    return "<b>Sì</b>: " + quando + " il carico è salito su " + saliti
+      + (giu ? " (sceso su " + giu + ", fermo su " + fermo + ")" : (fermo ? " (fermo su " + fermo + ")" : ""))
+      + ". " + metro + volume;
+  }
+  if (giu > su) {
+    return "<b>No</b>, sui carichi: " + quando + " il carico è sceso su <b>" + giu + "</b> " + quanti(giu)
+      + " su <b>" + con + "</b>" + (su ? " (salito su " + su + ")" : "") + ". " + metro + volume;
+  }
+  return "<b>Più o meno</b>: " + quando + " i carichi sono quasi fermi — salgono su " + su
+    + " " + quanti(su) + ", scendono su " + giu + ", restano uguali su " + fermo + " (su " + con + "). "
+    + metro + volume;
 }
 
 function linguettaMiglioro(doc, dati, stato, ridisegna) {
@@ -458,7 +493,7 @@ function linguettaMiglioro(doc, dati, stato, ridisegna) {
     box.appendChild(vuoto(doc, dati.conteggi.seriesenzaCarico
       ? "Nessun carico registrato: nel Logbook ci sono " + dati.conteggi.seriesenzaCarico
         + " serie senza peso, quindi non c'\u00e8 niente da disegnare. Appena scrivi i chili, la curva compare qui."
-      : "Nessuna seduta nel Logbook: quando registri una seduta con i carichi, qui compare la curva."));
+      : "Nessuna seduta registrata dal telefono: i carichi arrivano solo da l\u00ec (le sedute si registrano sul telefono), quindi senza sedute non c'\u00e8 niente da disegnare. Appena ne salvi una con i chili, la curva compare qui."));
     return box;
   }
 

@@ -342,6 +342,9 @@ export function riepilogoSettimana(opzioni) {
 
   return {
     programma: String(o.programma || "").trim(),
+    /* Passo 108 — quante sedute sono arrivate dal telefono: la pagina lo dice
+     * invece di far credere che il Logbook sia vuoto per scelta. */
+    daTelefono: Math.max(0, Math.round(Number(o.daTelefono) || 0)),
     prossima,
     settimane,
     settimana: sett,

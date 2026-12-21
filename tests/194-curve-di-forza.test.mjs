@@ -137,8 +137,11 @@ test("194.6 \u00abSto migliorando?\u00bb: la frase prima di tutto, una curva sol
   const frase = wrap.firstElementChild.textContent;
   assert.match(frase, /^S\u00ec/, "la risposta comincia con un s\u00ec, in chiaro");
   assert.match(frase, /4 settimane/, "quante settimane copre");
-  assert.match(frase, /\d+% di lavoro in pi\u00f9/, "quanto lavoro in pi\u00f9");
-  assert.match(frase, /carico \u00e8 salito su 1 esercizio su 2/, "e su quante prove il carico \u00e8 salito");
+  /* Passo 108 — il verdetto si fa sui carichi: la frase lo dice e non usa il
+   * volume come metro (il volume resta dichiarato come numero in pi\u00f9). */
+  assert.match(frase, /carico \u00e8 salito su 1 esercizio su 2/, "su quante prove il carico \u00e8 salito");
+  assert.match(frase, /chili/, "la frase dice su cosa si basa");
+  assert.match(frase, /Il volume \u00e8 cambiato di/, "il volume resta dichiarato, non usato per il verdetto");
 
   /* Passo 99b — la foto 16 mette nella stessa scheda anche la stima 1RM (un
    * grafico suo): la curva del LAVORO resta una sola. */

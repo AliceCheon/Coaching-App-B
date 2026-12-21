@@ -297,6 +297,10 @@ function note(doc, r) {
   else pezzi.push("Nessuna scheda da collocare: il programma attivo non ha schede leggibili.");
   pezzi.push("La durata è la stima che l'app fa già (S1 × serie × TUT + recuperi): se un numero manca, la riga dice «non stimata» invece di inventarlo.");
   if (r.settimana.coperta) pezzi.push("Riposo / Recupero è il giorno in cui il programma non mette una scheda: l'app non inventa un allenamento per riempirlo.");
+  /* Passo 108 — le sedute si registrano dal telefono: dire quante ne sono
+   * arrivate, e che senza il ponte il Logbook qui resta vuoto. */
+  if (r.daTelefono > 0) pezzi.push(r.daTelefono + (r.daTelefono === 1 ? " seduta arriva" : " sedute arrivano") + " dal telefono: contano come le altre.");
+  else pezzi.push("Nessuna seduta dal telefono: se le registri solo da lì, il Logbook qui resta vuoto finché il telefono non le manda.");
   pezzi.forEach((t) => c.appendChild(n(doc, "p", "pz-nota", t)));
   return c;
 }

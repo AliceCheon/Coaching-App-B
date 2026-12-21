@@ -338,6 +338,9 @@ export async function avvia(opz) {
       } catch (e) {
         scriviNota(doc, "Il codice non si salva su questo PC: " + testoErrore(e), "errore");
       }
+      /* Passo 108 — il ponte delle sedute ascolta questo evento: cambiando il
+       * codice non serve ricaricare la pagina perché parta la lettura giusta. */
+      try { win.dispatchEvent(new win.CustomEvent("bd-codice-telefono", { detail: { lungo: codice.length >= 20 } })); } catch (e) { /* niente */ }
       if (mostra) mostra.textContent = codice.length === 8
         ? "vecchio codice salvato: incolla il codice lungo dal telefono"
         : "codice lungo salvato";
@@ -476,13 +479,19 @@ export function pittaNutrizione(doc, elenco) {
   const vuoto = cassa.querySelector("[data-nut-vuoto]");
   const storico = cassa.querySelector("[data-nut-storico]");
   if (storico) storico.innerHTML = "";
+  const frase = cassa.querySelector("[data-nut-frase]");
   if (!righe.length) {
     if (corpo) corpo.setAttribute("hidden", "");
     if (vuoto) vuoto.removeAttribute("hidden");
+    /* Passo 108 — se non c'è la risposta si dice che non è arrivata (e da
+     * dove si scrive), invece di lasciare la frase generica: è un dato che
+     * manca, non una pagina rotta. */
+    if (frase) frase.textContent = "Nessuna risposta dal telefono: si compila in Alimentazione › Come ti senti dopo mangiato, e arriva qui appena la salvi.";
     return { pittato: true, quanti: 0 };
   }
   if (vuoto) vuoto.setAttribute("hidden", "");
   if (corpo) corpo.removeAttribute("hidden");
+  if (frase) frase.textContent = "Dal telefono, ultima risposta del " + giornoBreve(righe[0].giorno) + ".";
   const ultima = righe[0];
   const data = cassa.querySelector("[data-nut-data]");
   if (data) data.textContent = giornoBreve(ultima.giorno);
@@ -690,6 +699,22 @@ export function pittaSchermateTelefono(doc, elenco) {
   const ultimoPassi = sch.passi.length ? sch.passi[sch.passi.length - 1] : null;
   const al = sch.alimentazione;
   let pittati = 0;
+  /* Passo 108 — i numeri del telefono in un posto solo, per le pagine che li
+   * leggono quando ridisegnano (Overview atleta): sonno, passi, alimentazione,
+   * macro, pesate. Senza dati resta `null`: le pagine dicono «non arriva dal
+   * telefono» invece di mostrare uno zero. */
+  try {
+    const w = doc.defaultView;
+    if (w) w.BD_TELEFONO = {
+      sonno: sch.sonno || null,
+      passi: ultimoPassi || null,
+      alimentazione: al || null,
+      macro: sch.macro || null,
+      pesate: Array.isArray(sch.pesate) ? sch.pesate : [],
+      battitoRiposo: sch.battitoRiposo || null,
+      quando: new Date().toISOString()
+    };
+  } catch (e) { /* la pagina resta com'è */ }
   /* Tile Dashboard (Passi / Macro / Sonno): cercate per etichetta. */
   Array.from(doc.querySelectorAll(".ck-met")).forEach((tile) => {
     const etichetta = String((tile.querySelector(".ck-met-t span") || {}).textContent || "").trim();
@@ -1037,6 +1062,10 @@ export function pittaPesoTelefono(doc, elenco, finestra) {
   telefono.forEach((x) => { perData[x.data] = x; });
   const pesate = Object.keys(perData).sort().map((k) => perData[k]);
   const stato = P.leggiPeso({ pesate });
+  /* Passo 108 — le pesate unite (telefono + scheda) restano a disposizione
+   * delle altre pagine: l'Overview atleta conta la sua linea da qui, o
+   * resterebbe alle cinque pesate della scheda. */
+  try { win.BD_PESO_PESATE = pesate; } catch (e) { /* la pagina resta com'è */ }
   const profilo = win.__BDPESO_ULTIMO && win.__BDPESO_ULTIMO.profilo ? win.__BDPESO_ULTIMO.profilo : null;
   if (typeof win.BDPESO_PITTA === "function") win.BDPESO_PITTA(stato, profilo);
   return { pittato: true, telefono: telefono.length, pesate: pesate.length, stato: stato.stato };

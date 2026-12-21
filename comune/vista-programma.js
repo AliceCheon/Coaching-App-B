@@ -2514,6 +2514,79 @@ function anelloRipeti(doc) {
  * La scheda si modifica solo dal PC: il telefono la legge e la esegue, non la
  * edita, quindi qui non c'e' nessun gesto per il dito. */
 
+/* ---------- Passo 108 · l'ordine si vede subito ---------------------------
+ * Le frecce e il rilascio muovono la RIGA a schermo nello stesso istante; la
+ * scrittura del documento arriva dopo. Un blocco e' la riga piu' le sue figlie
+ * tecniche (tr.p8-tec): si spostano insieme, o le tecniche restano orfane. */
+function bloccoRiga(tr) {
+  const pezzi = [tr];
+  if (!tr) return pezzi;
+  let dopo = tr.nextSibling;
+  while (dopo && dopo.classList && dopo.classList.contains("p8-tec")) {
+    pezzi.push(dopo);
+    dopo = dopo.nextSibling;
+  }
+  return pezzi;
+}
+
+/* Porta la riga alla posizione `arrivo` fra le righe vive (0 = prima).
+ * Restituisce true se la pagina e' cambiata davvero. */
+function portaRigaA(tr, arrivo) {
+  if (!tr || !tr.parentNode) return false;
+  const corpo = tr.parentNode;
+  const vive = Array.prototype.slice.call(corpo.querySelectorAll("tr.p8-r:not(.p8-tec)"));
+  const da = vive.indexOf(tr);
+  if (da < 0) return false;
+  const a = Math.max(0, Math.min(vive.length - 1, Number(arrivo)));
+  if (!Number.isFinite(a) || a === da) return false;
+  const pezzi = bloccoRiga(tr);
+  pezzi.forEach((x) => { if (x.parentNode) x.parentNode.removeChild(x); });
+  const bersaglio = vive[a];
+  if (a > da) {
+    /* verso il basso: dopo il blocco della riga che ora sta in `a` */
+    const fine = bloccoRiga(bersaglio).pop();
+    const dopo = fine.nextSibling;
+    if (dopo && dopo.parentNode === corpo) pezzi.forEach((x) => corpo.insertBefore(x, dopo));
+    else pezzi.forEach((x) => corpo.appendChild(x));
+  } else {
+    pezzi.forEach((x) => corpo.insertBefore(x, bersaglio));
+  }
+  return true;
+}
+
+/* Lo spostamento di una posizione, con il blocco delle tecniche. */
+function muoviSubito(tr, verso) {
+  if (!tr || !tr.parentNode) return false;
+  const vive = Array.prototype.slice.call(tr.parentNode.querySelectorAll("tr.p8-r:not(.p8-tec)"));
+  const da = vive.indexOf(tr);
+  if (da < 0) return false;
+  return portaRigaA(tr, da + Number(verso));
+}
+
+/* Passo 108 — sposta a schermo, scrive dopo, e se la scrittura dice no la
+ * riga TORNA dov'era (con la riga di stato che lo dice, messa dall'app). Il
+ * ritorno serve quando la pagina non viene ridisegnata: nella app vera un
+ * rifiuto fa rileggere e ridisegnare, e la riga vecchia sparisce da sola. */
+function spostaConRitorno(tr, arrivo, invia) {
+  if (!tr || !tr.parentNode) return null;
+  const vive = Array.prototype.slice.call(tr.parentNode.querySelectorAll("tr.p8-r:not(.p8-tec)"));
+  const da = vive.indexOf(tr);
+  if (da < 0) return null;
+  const a = Math.max(0, Math.min(vive.length - 1, Number(arrivo)));
+  if (!Number.isFinite(a) || a === da) return null;
+  portaRigaA(tr, a);
+  const esito = typeof invia === "function" ? invia() : null;
+  const torna = () => {
+    if (!tr.parentNode) return;
+    portaRigaA(tr, da);
+    tr.setAttribute("data-spostamento", "rifiutato");
+  };
+  if (esito && typeof esito.then === "function") {
+    esito.then((r) => { if (r && r.ok === false) torna(); }, torna);
+  }
+  return esito;
+}
+
 function ordineRiga(doc, contesto) {
   const c = contesto || {};
   const mod = c.mod;
@@ -2526,11 +2599,18 @@ function ordineRiga(doc, contesto) {
     }, extra || {}));
   };
 
-  const maniglia = n(doc, "button", "p8-grip", "\u28ff");
-  maniglia.type = "button";
+  /* Passo 108 — la maniglia NON e' piu' un <button> con `draggable="false"`:
+   * un tasto dentro una riga trascinabile ferma il trascinamento di Chrome
+   * (da li' non parte nessun drag, ed e' il motivo per cui «il trascinamento
+   * no»). Ora e' uno span con role/tabindex, stesso disegno, e la riga si
+   * trascina davvero afferrandola. */
+  const maniglia = n(doc, "span", "p8-grip", "\u28ff");
+  maniglia.setAttribute("role", "button");
+  maniglia.setAttribute("tabindex", "0");
   maniglia.title = "trascina con il mouse per spostare la riga";
   maniglia.setAttribute("aria-label", "maniglia: trascina l'esercizio per spostarlo nella giornata (da tastiera usa le frecce)");
-  maniglia.setAttribute("draggable", "false");
+  maniglia.style.userSelect = "none";
+  maniglia.style.webkitUserSelect = "none";
   box.appendChild(maniglia);
 
   const frecce = n(doc, "span", "ese-ord-frecce");
@@ -2544,8 +2624,30 @@ function ordineRiga(doc, contesto) {
   });
   if (!(c.posizione > 0)) { su.disabled = true; su.setAttribute("aria-disabled", "true"); }
   if (!(c.posizione < c.quante - 1)) { giu.disabled = true; giu.setAttribute("aria-disabled", "true"); }
-  su.addEventListener("click", (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); chiedi({ verso: -1 }); });
-  giu.addEventListener("click", (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); chiedi({ verso: 1 }); });
+  /* Passo 108 — il clic sulla freccia muove la riga SUBITO a schermo (la
+   * scrittura sul documento parte dopo, in coda, e non blocca l'interfaccia):
+   * prima si aspettava la fine della scrittura e della rilettura, ed erano i
+   * quattro secondi che Alice vedeva. Se il salvataggio fallisce e' la
+   * rilettura a rimettere la riga al suo posto, con la riga di stato che lo
+   * dice. */
+  su.addEventListener("click", (ev) => {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    if (c.tr && c.tr.parentNode) {
+      const vive = Array.prototype.slice.call(c.tr.parentNode.querySelectorAll("tr.p8-r:not(.p8-tec)"));
+      spostaConRitorno(c.tr, vive.indexOf(c.tr) - 1, () => chiedi({ verso: -1 }));
+    } else {
+      chiedi({ verso: -1 });
+    }
+  });
+  giu.addEventListener("click", (ev) => {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    if (c.tr && c.tr.parentNode) {
+      const vive = Array.prototype.slice.call(c.tr.parentNode.querySelectorAll("tr.p8-r:not(.p8-tec)"));
+      spostaConRitorno(c.tr, vive.indexOf(c.tr) + 1, () => chiedi({ verso: 1 }));
+    } else {
+      chiedi({ verso: 1 });
+    }
+  });
   frecce.appendChild(su);
   frecce.appendChild(giu);
   box.appendChild(frecce);
@@ -2617,6 +2719,12 @@ function rendiTrascinabile(doc, contesto) {
   /* La riga diventa trascinabile SOLO mentre si tiene premuta la maniglia:
    * cosi' scegliere il testo nelle celle (che si scrivono) resta possibile e
    * il trascinamento non parte mai da un campo. */
+  /* Passo 108 — la riga si accende trascinabile gia' quando il mouse e' sulla
+   * maniglia (e resta accesa durante il gesto): dichiararlo solo dentro
+   * `mousedown` era troppo tardi per Chrome, che decide il trascinamento prima
+   * di quel gesto. Fuori dalla maniglia la riga torna normale, cosi' il testo
+   * nelle celle si sceglie ancora. */
+  maniglia.addEventListener("mouseenter", () => { tr.setAttribute("draggable", "true"); });
   maniglia.addEventListener("mousedown", () => {
     daManiglia = true;
     tr.setAttribute("draggable", "true");
@@ -2684,10 +2792,12 @@ function rendiTrascinabile(doc, contesto) {
     if (inserimento == null || da < 0) return;
     const arrivo = inserimento > da ? inserimento - 1 : inserimento;
     if (arrivo === da) return;
-    const esito = mosso.mod.onCambia({
+    /* Passo 108 — la riga e' gia' al posto nuovo a schermo: la scrittura
+     * arriva dopo. Se il salvataggio fallisce, la rilettura rimette la riga
+     * dov'era e la riga di stato lo dice. */
+    spostaConRitorno(mosso.tr, arrivo, () => mosso.mod.onCambia({
       idScheda: mosso.scheda.id, idEsercizio: mosso.e.id, esercizio: mosso.nome, campo: "sposta-riga", a: arrivo
-    });
-    if (esito && typeof esito.catch === "function") esito.catch(() => {});
+    }));
   });
 }
 
