@@ -15,15 +15,19 @@
  * Gli altri due consigli restano nella card della Dashboard (#db-consigli),
  * che ora è solo un elenco: niente robottina, niente fumetto.
  *
- * Da dove vengono i numeri, in ordine: window.BD_DIVA_DATI (snapshot intero),
- * poi window.BD_NUMERI (i numeri che il PC pubblica sul telefono). Se non c'è
- * niente, la Diva lo dice: studiosa, «mi servono ancora X check-in». Nessun
- * numero inventato, nemmeno per fare scena.
+ * Da dove vengono i numeri: window.BD_DIVA_DATI (per le prove), altrimenti i
+ * dati veri già in pagina — BD_NUMERI, i documenti del telefono, l'archivio
+ * Misure (BDM), le pesate (BDPesoB), la settimana (BD_SETTIMANA), lo scheletro
+ * in costruzione. I suggerimenti sono divisi TAB PER TAB (comune/
+ * diva-tab-suggerimenti.js): se una tab non ha niente da dire il fumetto non
+ * compare, e la faccia segue il contesto invece di restare sempre studiosa.
  */
 
 import { iniettaFacce, ETICHETTE_DIVA, ESPRESSIONI_DIVA } from "../comune/diva-facce.js";
 import { creaSuonatore } from "../comune/diva-suoni.js";
 import { consigli, segnaVisti } from "../comune/diva-consigli.js";
+import { suggerimentiDiPagina, espressioneDiPagina, chiavePg } from "../comune/diva-tab-suggerimenti.js";
+import { schermateDaDocumenti, storicoCheckin, leggiDettagli } from "../comune/checkin-telefono.js";
 
 const CHIAVE_VISTI = "bd.diva.visti";
 
@@ -89,6 +93,195 @@ export function snapshotDaNumeri(numeri, adesso) {
   }
   if (n.aderenza && typeof n.aderenza === "object") out.aderenza = n.aderenza;
   return out;
+}
+
+/* ---------- i dati veri per i suggerimenti, tab per tab ---------- */
+
+function numero(v) {
+  if (v == null || v === "") return null;
+  const n = typeof v === "string" ? Number(v.replace(",", ".")) : Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+/* I nomi delle pliche del telefono → nomi del PC (quelli di BDM). */
+const PL_PC = Object.freeze({
+  tricipite: "tricipite", sottoscapolare: "subscapolare", pettorale: "petto",
+  ascellare: "ascella", soprailiaca: "soprailiaca", addome: "addome", coscia: "coscia"
+});
+/* Circonferenze del telefono → chiavi del PC. */
+const CIRC_PC = Object.freeze({
+  collo: "collo", spalle: "spalle", torace: "torace",
+  braccio_rilassato: "braccioRil", braccio_contratto: "braccioCon",
+  avambraccio: "avambraccio", polso: "polso", vita: "vita",
+  fianchi: "fianchi", glutei: "glutei", coscia: "coscia",
+  radice_coscia_dx: "radiceDx", radice_coscia_sx: "radiceSx",
+  caviglia: "caviglia", polpaccio: "polpacci"
+});
+
+/* Le misure lette dai documenti del telefono (stessa forma di BDM: circ/pl7).
+ * Si usano solo quando l'archivio della page (`BDM`) non le ha ancora. */
+export function misureDaDocumenti(elenco) {
+  const fuori = [];
+  (Array.isArray(elenco) ? elenco : []).forEach(function (d) {
+    const dato = (d && d.dato) || d || {};
+    const det = leggiDettagli(dato);
+    const data = String(dato.data || dato.giorno || (d && d.id) || "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return;
+    const pl7 = {};
+    if (det.pliche && typeof det.pliche === "object") {
+      Object.keys(det.pliche).forEach(function (k) {
+        const tgt = PL_PC[String(k).toLowerCase()];
+        if (!tgt) return;
+        const grezzo = det.pliche[k];
+        const lista = (Array.isArray(grezzo) ? grezzo : grezzo == null ? [] : [grezzo])
+          .map(numero).filter(function (x) { return x != null && x > 0; });
+        if (lista.length) pl7[tgt] = lista;
+      });
+    }
+    const circ = {};
+    if (det.circonferenze && typeof det.circonferenze === "object") {
+      Object.keys(det.circonferenze).forEach(function (k) {
+        const tgt = CIRC_PC[String(k).toLowerCase()];
+        const v = numero(det.circonferenze[k]);
+        if (tgt && v != null) circ[tgt] = v;
+      });
+    }
+    if (!Object.keys(pl7).length && !Object.keys(circ).length) return;
+    fuori.push({ data: data, fonte: "telefono", pl7: pl7, circ: circ,
+      peso: det.peso && numero(det.peso.kg) != null ? numero(det.peso.kg) : null });
+  });
+  return fuori;
+}
+
+function checkinFlat(elenco) {
+  const visti = Object.create(null);
+  return (Array.isArray(elenco) ? elenco : [])
+    .map(function (c) {
+      if (!c) return null;
+      const v = c.valori || c;
+      const giorno = String(c.giorno || c.data || "").trim();
+      if (!giorno) return null;
+      const riga = {
+        giorno: giorno,
+        energia: numero(v.energia), sonno: numero(v.sonno), doms: numero(v.doms),
+        stress: numero(v.stress), fame: numero(v.fame)
+      };
+      return [riga.energia, riga.sonno, riga.doms, riga.stress, riga.fame].some(function (x) { return x != null; }) ? riga : null;
+    })
+    .filter(function (c) { if (!c || visti[c.giorno]) return false; visti[c.giorno] = true; return true; })
+    .sort(function (a, b) { return b.giorno.localeCompare(a.giorno); });
+}
+
+/** I dati veri della Diva a partire dai numeri del PC (e dai documenti del telefono). */
+export function datiDaNumeri(numeri, adesso, extra) {
+  const n = numeri && typeof numeri === "object" ? numeri : {};
+  const e = extra || {};
+  const documenti = Array.isArray(e.documenti) ? e.documenti : [];
+  const schermate = documenti.length ? schermateDaDocumenti(documenti) : null;
+
+  let checkin = [];
+  if (Array.isArray(n.storicoCheckin) && n.storicoCheckin.length) checkin = checkinFlat(n.storicoCheckin);
+  else if (documenti.length) checkin = checkinFlat(storicoCheckin(documenti, 14));
+  else if (n.checkin) checkin = checkinFlat([n.checkin]);
+
+  const sedute = seduteDaNumeri(n);
+
+  let pesate = [];
+  if (n.peso && Array.isArray(n.peso.giorni)) {
+    pesate = n.peso.giorni.map(function (p) {
+      return { data: String((p && (p.data || p.giorno)) || ""), kg: numero(p && p.kg) };
+    }).filter(function (p) { return /^\d{4}-\d{2}-\d{2}$/.test(p.data) && p.kg != null; });
+  }
+  if (!pesate.length && e.peso && Array.isArray(e.peso.pesate)) {
+    pesate = e.peso.pesate.map(function (p) {
+      return { data: String((p && (p.data || p.giorno)) || ""), kg: numero(p && p.kg) };
+    }).filter(function (p) { return /^\d{4}-\d{2}-\d{2}$/.test(p.data) && p.kg != null; });
+  }
+  pesate.sort(function (a, b) { return a.data.localeCompare(b.data); });
+
+  let sonno = null;
+  const salute = n.salute && typeof n.salute === "object" ? n.salute : null;
+  const schSonno = schermate && schermate.sonno ? schermate.sonno : null;
+  if (salute && numero(salute.oreSonno) != null) {
+    sonno = { oreSonno: numero(salute.oreSonno), qualita: numero(salute.qualitaSonno), data: salute.sonnoData || "" };
+  } else if (schSonno && numero(schSonno.oreSonno) != null) {
+    sonno = { oreSonno: numero(schSonno.oreSonno), qualita: numero(schSonno.qualita), data: schSonno.data || "" };
+  }
+
+  const fase = n.faseAlimentazione || (schermate && schermate.faseAlimentazione) || null;
+  const macro = n.macro || (schermate && schermate.macro) || null;
+  const alimentazione = n.alimentazione || (schermate && schermate.alimentazione) || null;
+
+  const elencoInt = Array.isArray(n.integratori) ? n.integratori
+    : (schermate && schermate.integratoriElenco && Array.isArray(schermate.integratoriElenco.voci) ? schermate.integratoriElenco.voci : null);
+  const spunteGrezze = n.integratoriSpunte || (schermate && schermate.integratoriSpunte) || null;
+  let spunte = null;
+  if (spunteGrezze && Array.isArray(spunteGrezze.voci)) {
+    spunte = { data: spunteGrezze.data || "", voci: spunteGrezze.voci };
+  } else if (Array.isArray(spunteGrezze)) {
+    spunte = { data: "", voci: spunteGrezze };
+  }
+
+  return {
+    adesso: adesso || new Date(),
+    checkin: checkin,
+    sedute: sedute,
+    peso: { pesate: pesate },
+    obiettivo: (n.atleta && n.atleta.obiettivo) || (n.profiloTelefono && n.profiloTelefono.obiettivo) || "",
+    allenamento: n.allenamento || null,
+    progresso: Array.isArray(n.progresso) ? n.progresso : [],
+    nutrizione: { fase: fase, macro: macro, alimentazione: alimentazione },
+    integratori: (elencoInt || spunte) ? { elenco: elencoInt || [], spunte: spunte } : null,
+    misure: Array.isArray(e.misure) ? e.misure : [],
+    sonno: sonno,
+    settimana: e.settimana || null,
+    scheletro: e.scheletro || null
+  };
+}
+
+/** Dati della Diva presi da quello che la pagina ha già in mano. */
+export function datiDaFinestra(win, adesso, opzioni) {
+  const o = opzioni || {};
+  const n = win && win.BD_NUMERI && typeof win.BD_NUMERI === "object" ? win.BD_NUMERI : null;
+  const documenti = Array.isArray(o.documenti) ? o.documenti
+    : (win && Array.isArray(win.BD_DIVA_DOCUMENTI) ? win.BD_DIVA_DOCUMENTI : []);
+  let misure = [];
+  try {
+    if (win && win.BDM && typeof win.BDM.all === "function") {
+      const tutto = win.BDM.all();
+      if (tutto && Array.isArray(tutto.sessioni)) misure = tutto.sessioni;
+    }
+  } catch (e) { /* senza archivio misure si usa quello dei documenti */ }
+  if (!misure.length && documenti.length) misure = misureDaDocumenti(documenti);
+  let peso = null;
+  try { if (win && win.BDPesoB && typeof win.BDPesoB.leggiPeso === "function") peso = win.BDPesoB.leggiPeso(); } catch (e) { /* niente */ }
+  let scheletro = null;
+  if (o.scheletro !== undefined) scheletro = o.scheletro;
+  else if (typeof globalThis !== "undefined" && typeof globalThis.BD_COSTRUTTORE_SCHELETRI === "function") {
+    try { scheletro = globalThis.BD_COSTRUTTORE_SCHELETRI(); } catch (e) { scheletro = null; }
+  }
+  return datiDaNumeri(n || {}, adesso, {
+    documenti: documenti,
+    misure: misure,
+    peso: peso,
+    settimana: o.settimana !== undefined ? o.settimana : (win && win.BD_SETTIMANA ? win.BD_SETTIMANA : null),
+    scheletro: scheletro
+  });
+}
+
+function datiDaSnapshot(s) {
+  const base = {
+    adesso: s && s.adesso ? s.adesso : new Date(),
+    checkin: checkinFlat(s && s.checkin),
+    sedute: Array.isArray(s && s.sedute) ? s.sedute : [],
+    carichi: s && s.carichi ? s.carichi : null,
+    dolori: s && s.dolori ? s.dolori : [],
+    aderenza: s && s.aderenza ? s.aderenza : null
+  };
+  ["peso", "allenamento", "progresso", "nutrizione", "integratori", "misure", "sonno", "settimana", "scheletro", "obiettivo"].forEach(function (k) {
+    if (s && s[k] !== undefined) base[k] = s[k];
+  });
+  return base;
 }
 
 function leggiVisti(win) {
@@ -175,6 +368,13 @@ function iniettaStile(doc) {
 
 /* ---------- la flottante ---------- */
 
+/* I testi dei dati non diventano mai markup: si mettono dentro con questa. */
+function fuggi(v) {
+  return String(v == null ? "" : v)
+    .split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;")
+    .split('"').join("&quot;").split("'").join("&#39;");
+}
+
 /**
  * Scrive il consiglio nella Diva flottante: fumetto, fonti, nome pagina, faccia.
  * Restituisce l'espressione usata (o null se la Diva non c'è).
@@ -189,8 +389,8 @@ export function parla(doc, consiglio, pagina) {
   if (testo) {
     const fonti = Array.isArray(consiglio.fonti) ? consiglio.fonti.filter(Boolean).join(" · ") : "";
     testo.innerHTML =
-      "<b>" + (ETICHETTE_DIVA[espressione] || espressione) + ".</b> " + consiglio.testo +
-      (fonti ? '<span class="dv-fonti">' + fonti + "</span>" : "");
+      "<b>" + fuggi(ETICHETTE_DIVA[espressione] || espressione) + ".</b> " + fuggi(consiglio.testo) +
+      (fonti ? '<span class="dv-fonti">' + fuggi(fonti) + "</span>" : "");
   }
   diva.setAttribute("data-faccia", espressione);
   return espressione;
@@ -260,41 +460,141 @@ export function monta(opzioni) {
   win.BD_SUONI_DIVA = suonatore; /* i due ponti del fumetto usano questo */
   const adesso = o.adesso || new Date();
 
-  function snapshot() {
-    if (o.snapshot) return o.snapshot;
-    if (win.BD_DIVA_DATI) return win.BD_DIVA_DATI;
-    if (win.BD_NUMERI) return snapshotDaNumeri(win.BD_NUMERI, adesso);
-    return { adesso: adesso, checkin: [], sedute: [] };
+  let documentiTelefono = Array.isArray(o.documenti) ? o.documenti
+    : (Array.isArray(win.BD_DIVA_DOCUMENTI) ? win.BD_DIVA_DOCUMENTI : []);
+
+  function paginaCorrente() {
+    const p = doc.querySelector(".voce-pag.on") || doc.querySelector(".voce-pag");
+    return chiavePg(p && p.id ? p.id : "dashboard");
   }
 
-  let elenco = consigli(snapshot());
+  function dati() {
+    if (o.dati) return o.dati;
+    if (win.BD_DIVA_DATI && typeof win.BD_DIVA_DATI === "object") return win.BD_DIVA_DATI;
+    if (o.snapshot) return datiDaSnapshot(o.snapshot);
+    return datiDaFinestra(win, adesso, { documenti: documentiTelefono });
+  }
+
+  function chiusaPerPagina(id) {
+    try { return win.sessionStorage.getItem("bd.diva.chiusa." + id) === "1"; } catch (e) { return false; }
+  }
+  function dimenticaChiusura(id) {
+    try { win.sessionStorage.removeItem("bd.diva.chiusa." + id); } catch (e) { /* niente */ }
+  }
+
+  let elenco = [];
   let corrente = 0;
   let faccia = null;
+  let paginaVista = null;
 
-  function mostra(indice, suona) {
-    if (!elenco.length) elenco = consigli(snapshot());
+  function mostraSuggerimento(suona) {
     if (!elenco.length) return false;
-    corrente = ((indice % elenco.length) + elenco.length) % elenco.length;
+    const id = paginaVista || paginaCorrente();
     const c = elenco[corrente];
-    const espressione = parla(doc, c, paginaDaId(doc));
-    coda(doc, elenco, corrente, function (i) { mostra(i, true); });
-    /* Il tono una volta sola, e solo se la faccia è cambiata davvero. */
+    const bub = doc.getElementById("dv-fumetto");
+    if (bub) bub.classList.remove("off");
+    const espressione = parla(doc, c, etichettaPagina(id));
+    const piu = doc.getElementById("dv-piu");
+    if (piu) {
+      if (elenco.length > 1) {
+        piu.style.display = "";
+        piu.textContent = "Un altro suggerimento (" + (corrente + 1) + " di " + elenco.length + ")";
+      } else {
+        piu.style.display = "none";
+      }
+    }
+    if (id === "dashboard") {
+      coda(doc, elenco, corrente, function (i) { corrente = i; mostraSuggerimento(true); });
+    }
+    if (win.BDDIVA && typeof win.BDDIVA.sistema === "function") {
+      try { win.BDDIVA.sistema(false); } catch (e) { /* la posizione resta quella del foglio */ }
+    }
     if (espressione && espressione !== faccia) {
       if (suona) suonatore.suona(espressione);
       faccia = espressione;
     }
-    return true;
+    return espressione;
+  }
+
+  function disegnaPagina(opzioniPagina) {
+    const op = opzioniPagina || {};
+    const esplicito = op.esplicito === true;
+    const id = paginaCorrente();
+    const etichetta = etichettaPagina(id);
+    if (esplicito) dimenticaChiusura(id);
+    if (id !== paginaVista) { paginaVista = id; corrente = 0; }
+    const d = dati();
+    elenco = suggerimentiDiPagina(id, d);
+    const where = doc.getElementById("dv-where");
+    if (where) where.textContent = etichetta;
+    const elencoDashboard = id === "dashboard" ? elenco : suggerimentiDiPagina("dashboard", d);
+    /* La card della Dashboard resta l'elenco dei consigli: c'è anche quando
+     * questa tab non ne ha (resta nascosta, nessun testo inventato). */
+    coda(doc, elencoDashboard, id === "dashboard" ? corrente : 0, function (i) {
+      if (id !== "dashboard") return;
+      corrente = i;
+      mostraSuggerimento(true);
+    });
+
+    const bub = doc.getElementById("dv-fumetto");
+    if (!elenco.length) {
+      /* Niente da dire su questa tab: il fumetto non compare. La faccia però
+       * segue il contesto (non resta più sempre studiosa). */
+      if (bub) bub.classList.add("off");
+      const esp = espressioneDiPagina(id, []);
+      diva.setAttribute("data-faccia", esp);
+      const piu = doc.getElementById("dv-piu");
+      if (piu) piu.style.display = "none";
+      const testoEl = doc.getElementById("dv-testo");
+      if (testoEl) {
+        const ripiego = elencoDashboard[0];
+        if (ripiego) {
+          const fonti = Array.isArray(ripiego.fonti) ? ripiego.fonti.filter(Boolean).join(" · ") : "";
+          testoEl.innerHTML = "<b>" + (ETICHETTE_DIVA[ripiego.espressione] || ripiego.espressione) + ".</b> " +
+            fuggi(ripiego.testo) + (fonti ? '<span class="dv-fonti">' + fuggi(fonti) + "</span>" : "");
+        } else {
+          testoEl.textContent = "";
+        }
+      }
+      if (op.suona && esp !== faccia) { suonatore.suona(esp); faccia = esp; }
+      return false;
+    }
+    if (!esplicito && chiusaPerPagina(id)) {
+      if (bub) bub.classList.add("off");
+      diva.setAttribute("data-faccia", espressioneDiPagina(id, elenco));
+      return false;
+    }
+    corrente = ((corrente % elenco.length) + elenco.length) % elenco.length;
+    return Boolean(mostraSuggerimento(op.suona === true));
+  }
+
+  function mostra(indice, suona) {
+    if (!elenco.length) {
+      elenco = suggerimentiDiPagina(paginaCorrente(), dati());
+      paginaVista = paginaCorrente();
+    }
+    if (!elenco.length) return false;
+    corrente = ((indice % elenco.length) + elenco.length) % elenco.length;
+    return Boolean(mostraSuggerimento(suona === true));
   }
 
   function prossimo() {
-    return mostra(corrente + 1, true);
+    if (elenco.length <= 1) return false;
+    corrente = (corrente + 1) % elenco.length;
+    return Boolean(mostraSuggerimento(true));
   }
 
   function aggiorna(nuovo) {
-    if (nuovo) o.snapshot = nuovo;
-    elenco = consigli(snapshot());
+    if (nuovo) {
+      if (o.dati) o.dati = nuovo;
+      else o.snapshot = nuovo;
+    }
     corrente = 0;
-    return mostra(0, false);
+    return disegnaPagina({ esplicito: false });
+  }
+
+  function mostraPagina(esplicito) {
+    return disegnaPagina({ esplicito: esplicito === true, suona: false });
   }
 
   /* Un solo tasto per la voce: lo stato è bd.diva.muto, dentro diva-suoni.js. */
@@ -313,34 +613,72 @@ export function monta(opzioni) {
       e.stopPropagation();
       suonatore.impostaVoce(suonatore.voceAccesa());
       aggiornaTasto();
-      if (suonatore.voceAccesa()) suonatore.suona(faccia || "studiosa");
+      if (suonatore.voceAccesa()) suonatore.suona(faccia || espressioneDiPagina(paginaCorrente(), []));
     });
   }
 
   /* Primo disegno: subito, senza suono (nessun gesto, nessun autoplay). */
-  mostra(0, false);
-  scriviVisti(win, segnaVisti(elenco, leggiVisti(win), adesso));
+  disegnaPagina({ esplicito: false, suona: false });
+  scriviVisti(win, segnaVisti(elenco.length ? elenco : suggerimentiDiPagina("dashboard", dati()), leggiVisti(win), adesso));
 
-  /* I numeri del PC arrivano dopo: quando ci sono, la Diva si rifà il trucco. */
-  ["bd-diva-dati", "bd-numeri"].forEach(function (evento) {
-    win.addEventListener(evento, function (e) {
-      aggiorna(e && e.detail ? e.detail : null);
-    });
+  /* I numeri, le sedute, i check-in e le misure arrivano dopo: quando ci
+   * sono, la Diva si rifà il trucco sulla tab in cui sei. */
+  win.addEventListener("bd-diva-dati", function (e) {
+    aggiorna(e && e.detail ? e.detail : null);
+  });
+  win.addEventListener("bd-schermate-telefono", function (e) {
+    if (e && e.detail && Array.isArray(e.detail.elenco)) {
+      documentiTelefono = e.detail.elenco;
+      win.BD_DIVA_DOCUMENTI = documentiTelefono;
+    }
+    aggiorna(null);
+  });
+  ["bd-numeri", "bd-sedute", "bd-settimana", "bd-peso-pc", "bd-misure-pc-salvate"].forEach(function (evento) {
+    win.addEventListener(evento, function () { aggiorna(null); });
   });
   [900, 2500, 6000].forEach(function (ms) {
     win.setTimeout(function () {
-      if (!o.snapshot && (win.BD_DIVA_DATI || win.BD_NUMERI)) aggiorna(null);
+      if (!o.snapshot && !o.dati && (win.BD_DIVA_DATI || win.BD_NUMERI || documentiTelefono.length)) aggiorna(null);
     }, ms);
   });
 
-  /* Cambio pagina: il nome in #dv-where deve seguirla, il consiglio resta. */
+  /* Cambio pagina: si ricalcolano i suggerimenti della tab nuova (e il nome
+   * in #dv-where). La voce del modulo decide se il fumetto si apre o no. */
   doc.addEventListener("click", function (e) {
     const voce = e.target && e.target.closest ? e.target.closest(".voce[data-vista]") : null;
     if (!voce) return;
-    win.setTimeout(function () { mostra(corrente, false); }, 520);
+    win.setTimeout(function () { disegnaPagina({ esplicito: false, suona: false }); }, 520);
   }, true);
+  /* Anche i cambi pagina fatti per codice (BDVAI dai rimandi interni) devono
+   * portare con sé la tab nuova: si avvolge una volta sola, senza cambiare
+   * il ritorno dell'originale. */
+  if (typeof win.BDVAI === "function" && !win.BDVAI.__conDiva) {
+    const vaiOriginale = win.BDVAI;
+    const conDiva = function () {
+      const esito = vaiOriginale.apply(this, arguments);
+      win.setTimeout(function () { disegnaPagina({ esplicito: false, suona: false }); }, 60);
+      return esito;
+    };
+    conDiva.__conDiva = true;
+    win.BDVAI = conDiva;
+  }
 
-  return { elenco: elenco, mostra: mostra, prossimo: prossimo, aggiorna: aggiorna, suonatore: suonatore };
+  return {
+    /* Per compatibilità l'elenco esposto è quello della tab; se la tab non
+     * ha niente da dire resta l'elenco della Dashboard (che è quello vecchio
+     * usato da chi leggeva solo il primo consiglio). Il fumetto però non si
+     * apre lo stesso: decide `elenco` interno. */
+    elenco: elenco.length ? elenco : suggerimentiDiPagina("dashboard", dati()),
+    mostra: mostra,
+    prossimo: prossimo,
+    aggiorna: aggiorna,
+    mostraPagina: mostraPagina,
+    visibile: function () {
+      const bub = doc.getElementById("dv-fumetto");
+      return Boolean(bub && !bub.classList.contains("off") && elenco.length);
+    },
+    suonatore: suonatore
+  };
 }
 
 if (typeof window !== "undefined" && window.document) {

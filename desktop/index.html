@@ -7607,9 +7607,11 @@ window.BD_DIVA_MIA=true;
  }
  var TEMPO=null;
  function mostra(esplicito){
+   /* Con la Diva del PC montata i suggerimenti veri (tab per tab) e la faccia
+    * sono suoi: qui si delega, altrimenti restano le voci statiche del v31. */
+   if(window.BD_DIVA_PC && typeof window.BD_DIVA_PC.mostraPagina==='function'){
+     window.BD_DIVA_PC.mostraPagina(esplicito===true); return; }
    var id=attiva(), v=VOCI[id]||VOCI['dashboard'];
-   /* Con la Diva del PC montata il consiglio e la faccia sono suoi; qui resta
-    * il fumetto vero e proprio: posizione, chiusura, pop. */
    if(!window.BD_DIVA_PC){ if(where) where.textContent=v[0];
      if(testo) testo.innerHTML='<b>'+v[0]+'.</b> '+v[1];
      mettiFaccia(v[2]); }
@@ -7626,6 +7628,8 @@ window.BD_DIVA_MIA=true;
  if(document.getElementById('dv-x')) document.getElementById('dv-x').addEventListener('click',function(e){
    e.stopPropagation(); bub.classList.add('off'); ricordaChiusa(true); });
  if(document.getElementById('dv-piu')) document.getElementById('dv-piu').addEventListener('click',function(){ tocco();
+   if(window.BD_DIVA_PC && typeof window.BD_DIVA_PC.prossimo==='function'){
+     window.BD_DIVA_PC.prossimo(); return; }
    var id=attiva(); var ordine=['dashboard','misure','curve-forza','study-time','programma-1','salute-recupero','nutrizione'];
    var i=ordine.indexOf(id); var nxt=ordine[(i+1)%ordine.length];
    if(i<0) nxt='dashboard';
@@ -7651,7 +7655,7 @@ window.BD_DIVA_MIA=true;
  }
  document.addEventListener('click',function(e){
    var v=e.target.closest&&e.target.closest('.voce[data-vista]');
-   if(v){ setTimeout(parla,120); setTimeout(function(){ if(!chiusaQui()) sistema(); },700); }
+   if(v){ setTimeout(parla,120); setTimeout(function(){ if(!chiusaQui()&&!window.BD_DIVA_PC) sistema(); },700); }
  },true);
  /* Passo 49 — la pagina curva richiama `sistema` dopo aver disegnato: senza,
   * il fumetto resta dove stava quando la pagina era vuota e copre le carte. */
@@ -12038,7 +12042,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b2.39-passo109-carico"></script>
+<script src="../app-config-b.js?v=b2.40-passo110-diva-bot-scheletri"></script>
 <script id="controllo-versione-pc">
 (function(){
   var corrente = window.BD_B && window.BD_B.build ? String(window.BD_B.build) : "";
@@ -12297,16 +12301,16 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b2.39-passo109-carico"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b2.39-passo109-carico"></script>
-<script type="module" src="./app-v31.js?v=b2.39-passo109-carico"></script>
-<script type="module" src="./diva-pc.js?v=b2.39-passo109-carico"></script>
-<script type="module" src="./importa-storico-a.js?v=b2.39-passo109-carico"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b2.39-passo109-carico"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b2.39-passo109-carico"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b2.39-passo109-carico"></script>
-<script type="module" src="./reset-bulk-cut-pc.js?v=b2.39-passo109-carico"></script>
-<script type="module" src="./decisioni-feedback-pc.js?v=b2.39-passo109-carico"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b2.40-passo110-diva-bot-scheletri"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b2.40-passo110-diva-bot-scheletri"></script>
+<script type="module" src="./app-v31.js?v=b2.40-passo110-diva-bot-scheletri"></script>
+<script type="module" src="./diva-pc.js?v=b2.40-passo110-diva-bot-scheletri"></script>
+<script type="module" src="./importa-storico-a.js?v=b2.40-passo110-diva-bot-scheletri"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b2.40-passo110-diva-bot-scheletri"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b2.40-passo110-diva-bot-scheletri"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b2.40-passo110-diva-bot-scheletri"></script>
+<script type="module" src="./reset-bulk-cut-pc.js?v=b2.40-passo110-diva-bot-scheletri"></script>
+<script type="module" src="./decisioni-feedback-pc.js?v=b2.40-passo110-diva-bot-scheletri"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i

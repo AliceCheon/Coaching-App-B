@@ -347,7 +347,8 @@ export function montaPaginaScheletri(doc, servizi) {
       const giudizio = giudizioScheletro(stato, {});
       const box = el(doc, "div", "bd-sk-giudizio");
       box.setAttribute("data-giudizio-scheletro", String(giudizio.voto));
-      const figura = creaFigura(doc, giudizio.voto >= 7.5 ? "cele" : giudizio.voto >= 5.5 ? "focus" : "worried");
+      /* La Diva flottante è già nella schermata: una sola Diva Bot alla volta. */
+      const figura = doc.getElementById("bd-diva") ? null : creaFigura(doc, giudizio.voto >= 7.5 ? "cele" : giudizio.voto >= 5.5 ? "focus" : "worried");
       if (figura) { figura.setAttribute("style", "width:54px;height:auto;vertical-align:middle;margin-right:8px"); box.appendChild(figura); }
       box.appendChild(el(doc, "b", "", "Diva Bot: " + String(giudizio.voto).replace(".", ",") + "/10"));
       box.appendChild(el(doc, "span", "", " " + giudizio.frase));
@@ -428,11 +429,23 @@ export function montaPaginaScheletri(doc, servizi) {
       .then(() => s.leggi())
       .then((elenco) => {
         if (mia !== versioneLettura) return -1;
+        /* La lettura è riuscita: il vecchio avviso di lettura spariva solo a
+         * parole. Qui si toglie davvero, altrimenti restava scritto «la
+         * raccolta non si legge» anche con gli scheletri a schermo. */
+        if (esitoRaccolta && esitoRaccolta.getAttribute("data-origine") !== "salvataggio") {
+          esitoRaccolta.textContent = "";
+          esitoRaccolta.className = "sk-esito";
+          esitoRaccolta.setAttribute("data-origine", "lettura");
+        }
         return disegna(elenco);
       }, (e) => {
         if (mia !== versioneLettura) return -1;
-        esitoRaccolta.className = "sk-esito on no";
-        esitoRaccolta.textContent = testoRifiuto(e && e.message);
+        const inAttesa = Boolean(e && (e.inAttesa === true || e.codice === "bd-in-attesa"));
+        esitoRaccolta.className = inAttesa ? "sk-esito on" : "sk-esito on no";
+        esitoRaccolta.textContent = inAttesa
+          ? "La raccolta sta arrivando: i dati del tuo account non sono ancora pronti su questo computer."
+          : testoRifiuto(e && e.message);
+        esitoRaccolta.setAttribute("data-origine", "lettura");
         return 0;
       });
   }
@@ -449,6 +462,7 @@ export function montaPaginaScheletri(doc, servizi) {
     if (!esito) return;
     esito.textContent = testo(txt);
     esito.className = "sk-esito on " + (ok ? "ok" : "no");
+    esito.setAttribute("data-origine", "salvataggio");
   };
 
   function statoCostruttore() {
@@ -473,7 +487,7 @@ export function montaPaginaScheletri(doc, servizi) {
         return;
       }
       if (typeof s.salva !== "function") {
-        scriviEsito(testo(s.nonCollegata) || "Non sei ancora collegata: entra con Google e riprova.", false);
+        scriviEsito(testo(s.nonCollegata) || "Non posso salvare: i dati del tuo account non sono ancora pronti su questo computer.", false);
         return;
       }
       /* Passo 39: se questo scheletro è stato riaperto dal suo elenco, il
@@ -495,6 +509,7 @@ export function montaPaginaScheletri(doc, servizi) {
           scriviEsito(salvato + " · lo trovi in «Miei scheletri»", true);
           esitoRaccolta.className = "sk-esito on ok";
           esitoRaccolta.textContent = salvato;
+          esitoRaccolta.setAttribute("data-origine", "salvataggio");
           return carica();
         })
         .then((n) => {
@@ -528,7 +543,7 @@ export function montaPaginaScheletri(doc, servizi) {
         return;
       }
       if (typeof s.creaProgramma !== "function") {
-        scriviEsito(testo(s.nonCollegata) || "Non sei ancora collegata: entra con Google e riprova.", false);
+        scriviEsito(testo(s.nonCollegata) || "Non posso creare il programma: i dati del tuo account non sono ancora pronti su questo computer.", false);
         return;
       }
       const attivo = typeof s.nomeAttivo === "function" ? testo(s.nomeAttivo()) : "";
@@ -577,8 +592,9 @@ export function montaPaginaScheletri(doc, servizi) {
    * inventa uno zero: lo dice quando serve, e ricarica dopo l'accesso. */
   if (typeof s.leggi === "function") carica();
   else if (esitoRaccolta) {
-    esitoRaccolta.className = "sk-esito on no";
-    esitoRaccolta.textContent = testo(s.nonCollegata) || "Non sei ancora collegata: entra con Google e riprova.";
+    esitoRaccolta.className = "sk-esito on";
+    esitoRaccolta.textContent = testo(s.nonCollegata) || "La raccolta non è ancora stata letta: mancano i dati del tuo account su questo computer.";
+    esitoRaccolta.setAttribute("data-origine", "lettura");
   }
   return { ricarica: carica, accendi: accendi };
 }

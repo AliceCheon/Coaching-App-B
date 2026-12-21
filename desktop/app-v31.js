@@ -16,20 +16,20 @@
  */
 
 import { inizializzaAppB, authDi, firestoreDi, persistenzaLocale } from "../comune/firebase-client.js";
-import { righePerSettimana, scegliScheda } from "../comune/prescrizione-giorno.js?v=b2.39-passo109-carico";
+import { righePerSettimana, scegliScheda } from "../comune/prescrizione-giorno.js?v=b2.40-passo110-diva-bot-scheletri";
 import { nomePulito } from "../comune/nome-pulito.js";
 import { testoNastro } from "../comune/nastro-b.js";
 import { conteggioCatalogoB } from "../comune/catalogo-esercizi-b.js";
 import { entraConGoogle, ascoltaStato, esci, utenteGoogleValido, motivoAccessoPc } from "../comune/accesso.js";
 import { promemoriaAccesso, ricordaAccesso, dimenticaAccesso, testoEntra, testoNota, testoSpiegazione } from "../comune/promemoria-accesso.js";
 import { programmaAttivo } from "../comune/lettura-dati.js";
-import { leggiZonaBCompleta } from "../comune/lettura-b.js?v=b2.39-passo109-carico";
+import { leggiZonaBCompleta } from "../comune/lettura-b.js?v=b2.40-passo110-diva-bot-scheletri";
 import { leggiZonaB, leggiFotografia, scriviVoceRegistro, senzaUndefined, leggiScheletriB, leggiScheletroB, salvaScheletroConVersione, eliminaScheletroB } from "../comune/scritture-b.js";
 import { creaEditorSchede } from "../comune/editor-schede-b.js";
 import { elencoVecchie, unisciSenzaDoppioni } from "../comune/progressioni-libreria-b.js";
 import { ultimaAnnullabile } from "../comune/modifiche-b.js";
-import { riepilogoProgramma, schedePerProgramma, profiloProgramma } from "../comune/programma.js?v=b2.39-passo109-carico";
-import { schedePerPubblicazione } from "../comune/prescrizione-giorno.js?v=b2.39-passo109-carico";
+import { riepilogoProgramma, schedePerProgramma, profiloProgramma } from "../comune/programma.js?v=b2.40-passo110-diva-bot-scheletri";
+import { schedePerPubblicazione } from "../comune/prescrizione-giorno.js?v=b2.40-passo110-diva-bot-scheletri";
 import { riepilogoSettimana } from "../comune/pianificazione-settimana.js";
 import { renderPianificazione } from "../comune/vista-pianificazione.js";
 import { elencoScheletri, salvaScheletroCostruito } from "../comune/scheletri.js";
@@ -2364,12 +2364,17 @@ if (typeof document !== "undefined") {
  * caricamento; lettura e scrittura arrivano dopo l'accesso, come l'anagrafica. */
 if (typeof document !== "undefined") {
   const collegaScheletri = () => {
+    const inAttesa = () => {
+      const e = new Error("la lettura della raccolta non è ancora pronta");
+      e.inAttesa = true;
+      return e;
+    };
     const pagina = montaPaginaScheletri(document, {
       costruttore: () => (typeof globalThis.BD_COSTRUTTORE_SCHELETRI === "function" ? globalThis.BD_COSTRUTTORE_SCHELETRI() : { schede: [] }),
-      leggi: () => (typeof globalThis.BD_LEGGI_SCHELETRI === "function" ? globalThis.BD_LEGGI_SCHELETRI() : Promise.reject(new Error("entra con Google per vedere la raccolta"))),
+      leggi: () => (typeof globalThis.BD_LEGGI_SCHELETRI === "function" ? globalThis.BD_LEGGI_SCHELETRI() : Promise.reject(inAttesa())),
       salva: (documento, opzioni) => {
         if (typeof globalThis.BD_SALVA_SCHELETRO !== "function") {
-          return Promise.reject(new Error("entra con Google e riprova"));
+          return Promise.reject(new Error("i dati del tuo account non sono ancora pronti"));
         }
         /* con un id, lo scheletro esistente si aggiorna invece di crearne uno nuovo */
         return globalThis.BD_SALVA_SCHELETRO(documento, opzioni);
@@ -2378,13 +2383,13 @@ if (typeof document !== "undefined") {
        * qui si passa solo la richiesta. */
       rinomina: (scheletro, nuovoNome) => {
         if (typeof globalThis.BD_RINOMINA_SCHELETRO !== "function") {
-          return Promise.reject(new Error("entra con Google e riprova"));
+          return Promise.reject(new Error("i dati del tuo account non sono ancora pronti"));
         }
         return globalThis.BD_RINOMINA_SCHELETRO(scheletro.id, nuovoNome);
       },
       elimina: (scheletro) => {
         if (typeof globalThis.BD_ELIMINA_SCHELETRO !== "function") {
-          return Promise.reject(new Error("entra con Google e riprova"));
+          return Promise.reject(new Error("i dati del tuo account non sono ancora pronti"));
         }
         return globalThis.BD_ELIMINA_SCHELETRO(scheletro.id);
       },
@@ -2396,7 +2401,7 @@ if (typeof document !== "undefined") {
       },
       creaProgramma: (documento, richiesta) => {
         if (typeof globalThis.BD_CREA_PROGRAMMA !== "function") {
-          return Promise.reject(new Error("entra con Google e riprova"));
+          return Promise.reject(new Error("i dati del tuo account non sono ancora pronti"));
         }
         return globalThis.BD_CREA_PROGRAMMA(documento, richiesta);
       },
@@ -2412,7 +2417,7 @@ if (typeof document !== "undefined") {
         const n = document.getElementById("nomeProgrammaAttivo");
         return n ? String(n.textContent || "").trim() : "";
       },
-      nonCollegata: "Non sei ancora collegata: entra con Google e la raccolta si legge."
+      nonCollegata: "La raccolta non è ancora stata letta: mancano i dati del tuo account su questo computer."
     });
     if (pagina) globalThis.BD_SCHELETRI_PAGINA = pagina;
   };

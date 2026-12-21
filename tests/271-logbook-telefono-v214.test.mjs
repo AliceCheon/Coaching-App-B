@@ -45,4 +45,4 @@ test("271.3 telefono sostituisce mockup ottobre e mostra tutte", () => {
   assert.doesNotMatch(testo,/Solo le ultime 5/);
   assert.equal(dom.window.document.querySelectorAll(".lg").length,119);
 });
-test("271.4 build v214 apkUrl vuoto",()=>{const v=JSON.parse(readFileSync(new URL("../versione-android.json",import.meta.url),"utf8"));assert.equal(v.build,"b2.39-passo109-carico");assert.equal(v.versionCode, 237);assert.equal(v.apkUrl,"");});
+test("271.4 build v214 apkUrl vuoto",()=>{const v=JSON.parse(readFileSync(new URL("../versione-android.json",import.meta.url),"utf8"));assert.equal(v.build,"b2.40-passo110-diva-bot-scheletri");assert.equal(v.versionCode, 237);assert.equal(v.apkUrl,"");});

@@ -28,7 +28,7 @@
 import { CHIAVE_CODICE, codiceCorto } from "../comune/checkin-telefono.js";
 import { nomePulito } from "../comune/nome-pulito.js";
 import { puoLeggere, attendiSessione, testoErrore } from "./lettura-sicura.js";
-import { appDiB } from "./checkin-telefono-pc.js?v=b2.39-passo109-carico";
+import { appDiB } from "./checkin-telefono-pc.js?v=b2.40-passo110-diva-bot-scheletri";
 
 export const COLLEZIONE = "seduteTelefono";
 export const SOTTO = "sedute";

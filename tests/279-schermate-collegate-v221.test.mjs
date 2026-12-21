@@ -181,7 +181,7 @@ test("279.9 Garmin auto aggiorna Dashboard e non sovrascrive pesata manuale", ()
 
 test("279.10 versione 2.23, apkUrl vuoto, cover intatta", () => {
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build, "b2.39-passo109-carico");
+  assert.equal(v.build, "b2.40-passo110-diva-bot-scheletri");
   assert.equal(v.versionCode, 237);
   assert.equal(v.apkUrl,"");
   assert.match(leggi("android/app/build.gradle"), /versionCode 237/);
