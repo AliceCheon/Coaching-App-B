@@ -45,6 +45,7 @@ import { collegaPiano } from "../comune/piano-vivo.js";
 import { pianiDalleSchede } from "../comune/piano-scheda.js";
 import { chiedeRilettura } from "../comune/ridisegno-b.js";
 import { renderVolume } from "../comune/vista-volume.js";
+import { renderProgressioni } from "../comune/vista-progressioni.js";
 import { renderSpecializzazione } from "../comune/vista-specializzazione.js";
 import { elencoArchivio, renderArchivio } from "../comune/vista-archivio.js";
 import { esportaProgramma } from "../comune/esporta-esercizi-b.js";
@@ -1607,6 +1608,68 @@ export async function avvia(doc, win) {
     /* Passo 104 — quando arrivano le sedute del telefono il registro si rifà,
      * come fanno le Curve: le sedute del telefono sono sedute vere. */
     win.BD_RIDISEGNA_VOLUME = disegnaVolume;
+    /* Passo 107 — «Progressioni» nella forma della foto 13: la linea dei blocchi
+     * con i mesi, le barre delle serie per settimana e la linea dell'intensità
+     * in RM. Il volume è lo stesso conto del Riepilogo volume, quindi il blocco
+     * in corso si conta sulle STESSE schede (`rp.schede`); i blocchi prima sono
+     * i programmi chiusi già letti (`schedeV2`), ognuno col suo nome e la sua
+     * data d'inizio — l'app un blocco lo chiama programma, e i mesocicli con un
+     * nome non sono nel dato. Nessuna lettura nuova: sono le stesse del Volume e
+     * dell'Archivio. L'intensità non passa da nessuna percentuale di 1RM: sono
+     * le ripetizioni prescritte. */
+    const gruppoProgramma = (p, attivoQ) => {
+      const profilo = profiloProgramma(p);
+      if (!profilo.presente) return null;
+      /* Il gruppo delle schede si cerca con la funzione tollerante di sempre
+       * (id nudo o id del documento): un programma senza schede resta fuori e
+       * la pagina dice perché. */
+      const cerca = schedePerProgramma(schedeV2, profilo).gruppo;
+      const sue = attivoQ && Array.isArray(rp.schede) && rp.schede.length
+        ? rp.schede
+        : (cerca && Array.isArray(cerca.schede) ? cerca.schede : []);
+      return {
+        id: profilo.id,
+        nome: nomePulito(profilo.nome),
+        inizio: profilo.inizio,
+        durata: profilo.durata,
+        attivo: attivoQ,
+        ordine: String(p.createdAt || p.created || profilo.aggiornato || ""),
+        schede: sue
+      };
+    };
+    const datiProgressioni = () => {
+      const elenco = Array.isArray(programmi.programmi) ? programmi.programmi : [];
+      const attivoId = attivo && attivo.programma ? String((rp.profilo && rp.profilo.id) || "") : "";
+      const gruppi = [];
+      let vistoAttivo = false;
+      elenco.forEach((p) => {
+        const profilo = profiloProgramma(p);
+        if (!profilo.presente || profilo.archiviato || profilo.bozza) return;
+        const attivoQ = attivoId !== "" && String(profilo.id || "") === attivoId;
+        if (attivoQ) vistoAttivo = true;
+        const g = gruppoProgramma(p, attivoQ);
+        if (g) gruppi.push(g);
+      });
+      /* Il blocco in corso c'è sempre: se l'elenco dei programmi non lo porta
+       * (una lettura a metà), si aggiunge con quello che la pagina ha in mano. */
+      if (!vistoAttivo && attivo && attivo.programma) {
+        const g = gruppoProgramma(attivo.programma, true);
+        if (g) gruppi.push(g);
+      }
+      return gruppi;
+    };
+    /* La tab si aggancia ALLA PRIMA APERTURA, non al caricamento: la pagina
+     * disegna un grafico e due carte che servono solo a chi guarda questa tab,
+     * e montarle all'avvio sposta il montaggio del resto (l'accesso compreso) —
+     * la lezione del passo 106. Chi apre la tab trova i dati già qui; se è già
+     * aperta quando i dati arrivano, `__BD_APRI_PROGRESSIONI` la disegna. */
+    win.BD_RIDISEGNA_PROGRESSIONI = () => renderProgressioni(doc, doc.querySelector("#pv-vivo"), datiProgressioni(), {
+      programma: rp.profilo && rp.profilo.presente ? nomePulito(rp.profilo.nome) : "",
+      settimanaCorrente: settimanaBlocco && settimanaBlocco.numero ? settimanaBlocco.numero : null
+    });
+    if (typeof win.__BD_APRI_PROGRESSIONI === "function") {
+      try { win.__BD_APRI_PROGRESSIONI(); } catch (eProg) { /* la tab resta com'è */ }
+    }
     /* Passo 94 — la ciambella del Quadro atleta sullo stesso conteggio del
      * Riepilogo volume: se i due numeri non coincidono è un difetto. */
     pitturaCiambella(doc, rp.schede, { quante: 8 });
@@ -2066,6 +2129,19 @@ if (typeof document !== "undefined" && typeof window !== "undefined") {
     return Boolean(window.BD_DATABASE);
   };
   window.__BD_APRI_DATABASE = apriDatabase;
+  /* Passo 107 — la stessa cosa per «Progressioni»: i conti e il disegno si
+   * fanno quando la tab si apre davvero (o quando i dati arrivano con la tab
+   * già aperta), non al caricamento della pagina. */
+  const apriProgressioni = () => {
+    if (window.BD_PROGRESSIONI) return true;
+    const sezione = document.getElementById("pag-progressioni");
+    if (!sezione || !sezione.classList.contains("on")) return false;
+    if (typeof window.BD_RIDISEGNA_PROGRESSIONI !== "function") return false;
+    try { window.BD_RIDISEGNA_PROGRESSIONI(); } catch (e) { return false; }
+    window.BD_PROGRESSIONI = true;
+    return true;
+  };
+  window.__BD_APRI_PROGRESSIONI = apriProgressioni;
   /* `BDVAI` è l'unico modo con cui la pagina cambia tab (la rotaia e i rimandi
    * interni passano tutti di lì): si aggancia l'apertura senza toccare la
    * funzione, e si ricorda l'originale per non incatenarsi due volte. */
@@ -2074,12 +2150,16 @@ if (typeof document !== "undefined" && typeof window !== "undefined") {
     const conDatabase = function (id) {
       const esito = vai.apply(this, arguments);
       try { if (String(id) === "database-esercizi") apriDatabase(); } catch (e) { /* niente */ }
+      try { if (String(id) === "progressioni") apriProgressioni(); } catch (e) { /* niente */ }
       return esito;
     };
     conDatabase.__conDatabase = true;
     window.BDVAI = conDatabase;
   }
-  const avvia = () => { try { apriDatabase(); } catch (e) { /* la tab resta com'è */ } };
+  const avvia = () => {
+    try { apriDatabase(); } catch (e) { /* la tab resta com'è */ }
+    try { apriProgressioni(); } catch (e) { /* la tab resta com'è */ }
+  };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", avvia);
   else avvia();
 }

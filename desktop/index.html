@@ -3829,9 +3829,53 @@ document.addEventListener('DOMContentLoaded',function(){
 </section>
 
     <section class="voce-pag" id="pag-progressioni">
+
+<div class="pv" id="pv-vivo"></div><style>/* passo 107 · Progressioni nella forma della foto 13 */
+.pv,#pv-vivo{display:block}
+.pv-wrap,.pv-wrap *{box-sizing:border-box}
+.pv-testa{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:14px}
+.pv-testa h2{font-size:30px;line-height:1.05;font-weight:900;margin:4px 0 6px;letter-spacing:-.02em}
+.pv-testa h2 i{font-style:italic;color:var(--lav)}
+.pv-contesto{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;font-size:11.5px;color:var(--muto);font-weight:700}
+.pv-viso{opacity:.5}
+.pv-card{background:var(--surface);border:1px solid var(--linea);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.pv-ch{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.pv-ch h3{font-size:14.5px;font-weight:900;margin:0}
+.pv-ch-sotto{display:block;font-size:11px;color:var(--muto);font-weight:700;margin-top:3px}
+.pv-tot{font-size:12px;font-weight:800;color:var(--sup-cornice-b);white-space:nowrap}
+.pv-linea{display:flex;align-items:stretch;position:relative;padding-left:14px}
+.pv-linea::before{content:"";position:absolute;left:0;top:50%;width:14px;height:2px;background:var(--purple);transform:translateY(-50%)}
+.pv-linea::after{content:"";position:absolute;right:-8px;top:50%;width:8px;height:2px;background:var(--purple);transform:translateY(-50%)}
+.pv-blocco{position:relative;min-width:0;border:1px solid var(--linea);border-radius:10px;background:var(--surface2);padding:9px 12px 8px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.pv-blocco.on{border-color:var(--pink);box-shadow:inset 0 0 0 1px var(--pink)}
+.pv-blocco-t{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
+.pv-blocco b{font-size:12.5px;font-weight:900;color:var(--testo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pv-blocco-stato{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muto);opacity:.85}
+.pv-blocco.on .pv-blocco-stato{color:var(--pink)}
+.pv-sep{width:12px;flex:0 0 12px;border-left:1px dashed var(--lav);opacity:.55}
+.pv-mesi{position:relative;height:14px;margin-top:8px}
+.pv-mese{position:absolute;top:0;font-size:9.5px;font-weight:800;letter-spacing:.08em;color:var(--muto);white-space:nowrap}
+.pv-mese.muto{font-style:italic;letter-spacing:0;opacity:.7}
+.pv-svg{display:block;width:100%;height:auto;margin-top:2px}
+.pv-tratta{stroke:var(--sup-cornice-b)}
+.pv-punto{fill:var(--sup-cornice-b)}
+.pv-divisore{stroke:var(--sup-cornice-b)}
+.pv-asse-num{fill:var(--muto);font-size:9.5px;font-weight:700;font-family:inherit}
+.pv-asse-num.rm{fill:var(--sup-cornice-b)}
+.pv-asse-tit{fill:var(--muto);font-size:9px;font-weight:800;letter-spacing:.12em}
+.pv-legenda{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin-top:8px}
+.pv-leg-voce{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;color:var(--muto)}
+.pv-leg-quad{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--pink)}
+.pv-leg-linea{display:inline-block;width:20px;height:2px;border-radius:2px;background:var(--sup-cornice-b)}
+.pv-nota{font-size:10.5px;line-height:1.55;color:var(--muto);margin:8px 0 0}
+.pv-nota b{color:var(--testo);font-weight:800}
+.pv-piede{font-size:10.5px;color:var(--muto);margin:2px 0 18px}
+.pv-vuoto{background:var(--surface);border:1px solid var(--linea);border-radius:14px;padding:14px 16px;font-size:12px;line-height:1.5;color:var(--muto)}
+@media(max-width:760px){.pv-testa{flex-direction:column}.pv-blocco b{font-size:11px}.pv-blocco{padding:7px 9px 6px}.pv-blocco-stato{font-size:8px;letter-spacing:.06em}.pv-mese{font-size:8.5px}.pv-sep{width:8px;flex:0 0 8px}}
+</style>
   <div class="pr-head">
     <div class="pr-occhiello">Libreria</div>
-    <h1>Progressioni</h1>
+    <h1>Le regole</h1>
     <p class="pr-sub">Le regole con cui le settimane salgono. Per applicare una progressione alla singola riga usa il tasto «Applica progressione» della riga stessa.</p>
   </div>
   <div class="pr-libbar">
