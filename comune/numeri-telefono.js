@@ -12,9 +12,9 @@
  * Object.create(null) e array con indexOf.
  */
 
-import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.40-passo110-diva-bot-scheletri";
-import { statoCiclo } from "./ciclo.js?v=b2.40-passo110-diva-bot-scheletri";
-import { nomeCanonico, normalizzaNome } from "./riconoscimento-esercizio.js?v=b2.40-passo110-diva-bot-scheletri";
+import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.41-workout-nota-storico-20261222";
+import { statoCiclo } from "./ciclo.js?v=b2.41-workout-nota-storico-20261222";
+import { nomeCanonico, normalizzaNome } from "./riconoscimento-esercizio.js?v=b2.41-workout-nota-storico-20261222";
 
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
 const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
@@ -259,6 +259,8 @@ export function logbookTelefonoDa(elenco, limite, adesso, programmi) {
       volume: volumeSeduta(c),
       fonte: fonteGrezza === "a-import" || /^a-/.test(id) ? "importata" : fonteGrezza === "telefono" || fonteGrezza === "app" ? "app" : fonteGrezza || null,
       programmaNome: nomeProgrammaSeduta(c, programmi),
+      programmaId: pulito(c.programId || c.programmaId || c.phaseId) || null,
+      fase: pulito(c.phase || c.fase) || null,
       garmin: (c.garmin && typeof c.garmin === "object") ? {
         durataMinuti: numero(c.garmin.durataMinuti), calorieAttive: numero(c.garmin.calorieAttive),
         battitoMedio: numero(c.garmin.battitoMedio), battitoMax: numero(c.garmin.battitoMax)
@@ -312,10 +314,14 @@ export function storicoEserciziTelefonoDa(elenco, limite, adesso) {
     eserciziSeduta(c).forEach((e)=>{
       const nomeGrezzo=pulito(e&&(e.name||e.nome||e.esercizio)); if(!nomeGrezzo)return;
       const nome=nomeCanonico(nomeGrezzo); const chiave=normalizzaNome(nome); if(!chiave)return;
-      const serie=serieStorico(e); if(!serie.length)return;
+      const serie=serieStorico(e);
+      const nota=pulito(e.userNote||e.nota||e.note||e.notes)||null;
+      /* v2.41 — la nota senza serie non si perde: l'occorrenza resta nello
+       * storico con la sua nota, anche se quel giorno non ha segnato numeri. */
+      if(!serie.length&&!nota)return;
       const chiaveOcc=[id,chiave].join("|"); if(viste[chiaveOcc])return; viste[chiaveOcc]=true;
       if(!per[chiave])per[chiave]={nome,occorrenze:[]};
-      per[chiave].occorrenze.push({giorno,codice:codiceSeduta(c)||"—",settimana:settimanaSeduta(s),serie,nota:pulito(e.userNote||e.nota||e.note)||null,fonte:/^a-/.test(id)||pulito(c.source||c.fonte).toLowerCase()==="a-import"?"importata":null});
+      per[chiave].occorrenze.push({giorno,codice:codiceSeduta(c)||"—",settimana:settimanaSeduta(s),serie,nota,fonte:/^a-/.test(id)||pulito(c.source||c.fonte).toLowerCase()==="a-import"?"importata":null});
     });
   });
   Object.keys(per).forEach((k)=>{per[k].occorrenze.sort((a,b)=>String(b.giorno).localeCompare(String(a.giorno)));per[k].totale=per[k].occorrenze.length;per[k].occorrenze=per[k].occorrenze.slice(0,max);});
@@ -382,7 +388,7 @@ export function settimanePerScheda(elenco, massimo, opzioni) {
     const stessoProgramma = !suoProgramma || suoProgramma === programmaId || alias.indexOf(suoProgramma) >= 0;
     const settimanaCalendario = inizio ? Math.floor((istante(giorno) - istante(inizio)) / 604800000) + 1 : null;
     const coerentePeriodo = dentroPeriodo && settimana === settimanaCalendario;
-    if (programmaId && !stessoProgramma && !(coerentePeriodo && (importataDaA || stessaFase || pulito(corpo.source).toLowerCase() === "app"))) return;
+    if (programmaId && !stessoProgramma && !(coerentePeriodo && (importataDaA || stessaFase || ["app", "telefono"].indexOf(pulito(corpo.source || corpo.fonte).toLowerCase()) >= 0))) return;
     if (inizio && !dentroPeriodo) return;
     if (!suoProgramma && !inizio) return;
     if (!(codice in per)) {

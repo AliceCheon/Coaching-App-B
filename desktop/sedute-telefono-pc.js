@@ -28,7 +28,7 @@
 import { CHIAVE_CODICE, codiceCorto } from "../comune/checkin-telefono.js";
 import { nomePulito } from "../comune/nome-pulito.js";
 import { puoLeggere, attendiSessione, testoErrore } from "./lettura-sicura.js";
-import { appDiB } from "./checkin-telefono-pc.js?v=b2.40-passo110-diva-bot-scheletri";
+import { appDiB } from "./checkin-telefono-pc.js?v=b2.41-workout-nota-storico-20261222";
 
 export const COLLEZIONE = "seduteTelefono";
 export const SOTTO = "sedute";
@@ -114,7 +114,9 @@ export function normalizzaSeduta(dato, id) {
         })
         .filter(Boolean)
     }))
-    .filter((e) => e.sets.length > 0);
+    /* v2.41 — la sola nota resta: esercizio senza serie ma con nota non
+     * si butta, altrimenti la nota sparisce prima dello storico. */
+    .filter((e) => e.sets.length > 0 || e.nota);
   if (!exercises.length) return null;
   const serie = exercises.reduce((a, e) => a + e.sets.length, 0);
   return {

@@ -432,6 +432,7 @@ function caricaSchede(forza) {
           if (esito.pubblicatoIl) DATI.pubblicatoIl = esito.pubblicatoIl;
           if (esito.diagnostica) DATI.diagnosticaPubblicazione = esito.diagnostica;
           S.imposta(esito);
+          aggiornaSchedaProssima();
           if (vista === "workout") vai("workout", false);
           risolvi(esito);
         })
@@ -446,6 +447,38 @@ function caricaSchede(forza) {
   });
 }
 
+/* v2.41 — la scheda prossima dall'ultima fatta (Alice: «il telefono deve
+ * rendersi conto di qual è stata l'ultima scheda che ho fatto»). Vince sulla
+ * scheda pubblicata dal PC se il Logbook dice altro: la settimana si apre
+ * con la A, ma dopo la A tocca alla B anche di lunedì. Un workout già
+ * iniziato non si sposta sotto le mani. */
+function aggiornaSchedaProssima() {
+  const M = window.BD_SCHEDA_PROSSIMA;
+  if (!M || typeof M.prossimaScheda !== "function") return null;
+  if (!Array.isArray(DATI.sedute) || DATI.esempio) return null;
+  const S = window.BD_SESSIONE;
+  const presenti = S && typeof S.schede === "function" ? S.schede() : [];
+  const esito = M.prossimaScheda({
+    sedute: DATI.sedute,
+    schede: presenti.length ? presenti : ["A", "B", "C", "D"],
+    programma: DATI.programma || null,
+    oggi: oggiISO()
+  });
+  if (!esito || !esito.scheda) return null;
+  DATI.schedaProssima = esito;
+  if (!stato.workoutIniziato) {
+    DATI.allenamento.scheda = esito.scheda;
+    if (S && typeof S.impostaConsigliata === "function") S.impostaConsigliata(esito.scheda);
+  }
+  return esito;
+}
+function testoSchedaProssima() {
+  const p = DATI.schedaProssima;
+  if (!p || !p.scheda) return "";
+  if (!p.ultima) return '<div class="sub" data-scheda-prossima>Si parte dalla scheda ' + p.scheda + ': nessuna seduta di questo programma ancora.</div>';
+  return '<div class="sub" data-scheda-prossima>Ultima fatta: scheda ' + p.ultima.codice + ' · ' + breve(p.ultima.giornoISO) + ' → oggi tocca alla <b>' + p.scheda + '</b></div>';
+}
+
 function workout() {
   const al = DATI.allenamento;
   return `
@@ -455,6 +488,7 @@ ${strip("idle", `Scheda ${al.scheda}, settimana ${al.settimana}: ti seguo io! �
 <div class="card"><div class="hd" style="padding:0">Progresso</div><div style="display:flex;flex-direction:column;gap:5px">
  ${DATI.progresso.map((l) => `<div class="pg">${pgRow(l)}</div>`).join("")}</div>
  ${legendaProgresso()}${avvisoGriglia()}
+ ${testoSchedaProssima()}
  <div class="sub" style="color:var(--green)">✓ Sei già sulla scheda/settimana consigliata (Scheda ${al.scheda} · S${al.settimana})</div></div>
 <div class="chips" data-scelta data-scelta-schede>${tastiSchede()}</div>
 <div class="sub" data-scheda-avviso>${avvisoScelta()}</div>
@@ -1205,6 +1239,8 @@ function applicaNumeri(n) {
   DATI.storicoEsercizi = n.storicoEserciziTelefono && typeof n.storicoEserciziTelefono === "object" ? n.storicoEserciziTelefono : {};
   DATI.logbookMeta = lb ? { totale: Number(lb.totale) || DATI.sedute.length, pubblicate: DATI.sedute.length, troncato: lb.troncato === true, ultima: lb.ultima || (ordinate[0] && ordinate[0].giorno) || null }
     : { totale: DATI.sedute.length, pubblicate: DATI.sedute.length, troncato: false, ultima: ordinate[0] && ordinate[0].giorno || null, ripiegoRecenti: true };
+  /* v2.41 — con il Logbook vero in mano, la prossima si ricalcola qui. */
+  aggiornaSchedaProssima();
   return true;
 }
 
@@ -2131,7 +2167,7 @@ function mostraStoricoEsercizio(){
   const occ=voce&&Array.isArray(voce.occorrenze)?voce.occorrenze:[];
   const righe=occ.length?occ.map(o=>{
     const serie=(o.serie||[]).map(x=>[x.kg!=null?String(x.kg).replace(".",",")+" kg":null,x.reps!=null?x.reps+" rep":null,x.rpe!=null?"RPE "+x.rpe:null,x.rir!=null?"RIR "+x.rir:null].filter(Boolean).join(" · ")).join("<br>");
-    return `<div class="card" style="margin:8px 0"><div class="ch"><b>${escHtml(breve(o.giorno))} ${escHtml(String(o.giorno||"").slice(0,4))}</b><span class="pill">Scheda ${escHtml(o.codice||"—")}${o.settimana?" · S"+escHtml(o.settimana):""}</span>${o.fonte?'<span class="pill">importata</span>':""}</div><div class="sub">${serie}</div>${o.nota?`<div class="sub">📝 ${escHtml(o.nota)}</div>`:""}</div>`;
+    return `<div class="card" style="margin:8px 0"><div class="ch"><b>${escHtml(breve(o.giorno))} ${escHtml(String(o.giorno||"").slice(0,4))}</b><span class="pill">Scheda ${escHtml(o.codice||"—")}${o.settimana?" · S"+escHtml(o.settimana):""}</span>${o.fonte?'<span class="pill">importata</span>':""}</div>${serie?`<div class="sub">${serie}</div>`:'<div class="sub">Nessuna serie segnata quel giorno.</div>'}${o.nota?`<div class="note" data-storico-nota>📝 <b>La tua nota</b> · ${escHtml(o.nota)}</div>`:""}</div>`;
   }).join(""):'<div class="card"><div class="sub">Nessuna occorrenza pubblicata dal PC per questo esercizio. Appena il PC sincronizza il Logbook, compare qui.</div></div>';
   const velo=document.createElement("div");velo.className="mo mo-messaggio";velo.setAttribute("data-storico-esercizio-modal","1");velo.setAttribute("role","dialog");velo.setAttribute("aria-modal","true");
   velo.innerHTML=`<div class="modal messaggio-atleta" style="max-height:88dvh;overflow:auto"><div class="messaggio-testa"><div class="bubble messaggio-fumetto">Ecco le ultime volte, diva 💜</div><div class="bot messaggio-bot">${bot("focus")}</div></div><div class="eyebrow">Storico esercizio</div><h3 style="font-size:20px">${escHtml(voce?voce.nome:nome)}</h3><div class="sub">${occ.length?occ.length+" occorrenze recenti"+(voce.totale>occ.length?" su "+voce.totale:""):""}</div>${righe}<button type="button" class="btn" data-storico-chiudi>Chiudi</button></div>`;
@@ -2755,6 +2791,6 @@ function segnaSedutaSalvata(esito) {
     } else if (giri > 50) clearInterval(attesa);
   }, 100);
 })();
-window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, applicaDettaglioSalvato, applicaCacheSchermate, esportaBackupLocale, contenutoLive, mostraConfermaUscitaLive, mostraStoricoEsercizio, mostraAnteprimaOggi, mostraConfermaCancellaSeduta, annullaCancellazioneSeduta, segnaOrarioSeduta, durataSedutaMinuti, inviaFeedbackSeduta, salvaBozzaLive, ripristinaBozzaLive, annullaLive, sincronizzaOra, caricaNumeri, caricaSchede, segnaSedutaSalvata, cellaGriglia: classeCella, schermate: Object.keys(SCHERME), vista: () => vista,
+window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, applicaDettaglioSalvato, applicaCacheSchermate, esportaBackupLocale, contenutoLive, mostraConfermaUscitaLive, mostraStoricoEsercizio, mostraAnteprimaOggi, aggiornaSchedaProssima, mostraConfermaCancellaSeduta, annullaCancellazioneSeduta, segnaOrarioSeduta, durataSedutaMinuti, inviaFeedbackSeduta, salvaBozzaLive, ripristinaBozzaLive, annullaLive, sincronizzaOra, caricaNumeri, caricaSchede, segnaSedutaSalvata, cellaGriglia: classeCella, schermate: Object.keys(SCHERME), vista: () => vista,
   botDiva: bot,
   splash: () => document.getElementById("premiumSplash"), chiudiSplash };

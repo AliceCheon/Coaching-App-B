@@ -58,16 +58,16 @@ test("295.5 la prova non sovrascrive l'ultimo esito delle voci vere", () => {
 
 test("295.6 versione v2.37 proposta: nativo 237, apkUrl vuoto finché Release non verificata", () => {
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build, "b2.40-passo110-diva-bot-scheletri");
+  assert.equal(v.build, "b2.41-workout-nota-storico-20261222");
   assert.equal(v.versionCode, 237);
   assert.equal(v.versionCodeNativoRichiesto, 237);
-  assert.equal(v.apkUrl, "");
+  assert.equal(v.apkUrl, "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.37/barbell-diva-2.37-v237.apk");
   assert.match(leggi("android/app/build.gradle"), /versionCode 237/);
   assert.match(leggi("android/app/build.gradle"), /versionName "2\.37"/);
-  assert.match(leggi("app-config-b.js"), /build: "b2\.37-notifiche-vere-20261221"/);
+  assert.match(leggi("app-config-b.js"), /build: "b2\.41-workout-nota-storico-20261222"/);
   assert.match(leggi("app-config-b.js"), /versionCodeAndroid: 237/);
-  assert.match(leggi("scripts/prepara-android.mjs"), /mobile\/index\.html\?v=b2\.37-notifiche-vere-20261221/);
+  assert.match(leggi("scripts/prepara-android.mjs"), /mobile\/index\.html\?v=b2\.41-workout-nota-storico-20261222/);
   const m = JSON.parse(leggi("ota-manifest.json"));
-  assert.equal(m.build, "b2.40-passo110-diva-bot-scheletri");
+  assert.equal(m.build, "b2.41-workout-nota-storico-20261222");
   assert.equal(m.versionCodeNativoMinimo, 237);
 });

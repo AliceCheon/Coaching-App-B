@@ -41,6 +41,10 @@ let stato = vuoto();
 /* Passo 78 — la scheda che si sta facendo adesso. Vive qui, in memoria: alla
  * riapertura dell'app si riparte da quella consigliata dal PC. */
 let schedaScelta = "";
+/* v2.41 — la prossima scheda calcolata sul telefono dall'ultima fatta
+ * (comune/scheda-prossima.js): vince sulla scheda pubblicata dal PC, che
+ * può restare indietro se il PC non ha ripubblicato dopo l'allenamento. */
+let consigliataTelefono = "";
 
 function vuoto() {
   return { esito: null, esercizi: [], corrente: 1, libero: true };
@@ -49,6 +53,7 @@ function vuoto() {
 export function azzera() {
   stato = vuoto();
   schedaScelta = "";
+  consigliataTelefono = "";
 }
 
 /* --- passo 78: quale scheda si sta facendo -------------------------------- */
@@ -62,9 +67,20 @@ export function schede() {
   return schedeDi(datiDi(stato.esito));
 }
 
-/* La scheda consigliata: quella della rotazione, com'è sempre stata. */
+/* La scheda consigliata: quella prossima dall'ultima fatta, calcolata sul
+ * telefono; senza quel conto, quella della rotazione pubblicata dal PC. */
 export function consigliata() {
+  if (consigliataTelefono && schede().indexOf(consigliataTelefono) >= 0) return consigliataTelefono;
   return String(datiDi(stato.esito).scheda || "").toUpperCase();
+}
+
+/* Il telefono dice qual è la prossima (ultima fatta → successiva). Se Alice
+ * non ha scelto a mano un'altra scheda, la Live si riallinea subito. */
+export function impostaConsigliata(codice) {
+  const cod = t(codice).toUpperCase();
+  consigliataTelefono = /^[A-Z]$/.test(cod) ? cod : "";
+  if (!schedaScelta && stato.esito) imposta(stato.esito);
+  return consigliata();
 }
 
 /* La scheda in corso: quella scelta, se è ancora nel programma; altrimenti la
@@ -121,7 +137,7 @@ export function imposta(esito) {
    * della rotazione. `stato.esito` resta il documento intero. */
   stato.esito = esito;
   if (schedaScelta && schedeDi(datiDi(esito)).indexOf(schedaScelta) < 0) schedaScelta = "";
-  const righe = elencoEsercizi(esitoPerScheda(esito, schedaScelta || String(datiDi(esito).scheda || "").toUpperCase()));
+  const righe = elencoEsercizi(esitoPerScheda(esito, scheda()));
   const vecchi = new Map(stato.esercizi.map((e) => [e.chiave, e]));
   const nuovi = righe.map((r, i) => {
     const nome = t(r.nome) || "Esercizio " + (i + 1);
@@ -416,7 +432,7 @@ export function htmlRecupero(opz) {
     '<div class="pills"><div data-nota-apri>✏️ Aggiungi nota</div>' +
     (libero ? "" : '<div data-sostituisci>🔄 Sostituisci</div>') + '</div>' +
     '<div' + (t(e && e.nota) ? "" : " hidden") + ' data-nota-campo>' +
-    '<textarea class="ta" data-nota readonly inputmode="none" placeholder="Nota su questo esercizio: va con la seduta">' + fuori(e ? e.nota : "") + '</textarea></div>' +
+    '<textarea class="ta" data-nota rows="3" enterkeyhint="done" autocapitalize="sentences" autocomplete="off" aria-label="Nota su questo esercizio" placeholder="Nota su questo esercizio: va con la seduta e la ritrovi nello storico">' + fuori(e ? e.nota : "") + '</textarea></div>' +
     bloccoSerieRecupero(disegno, libero ? "" : e.nome) +
     (libero ? "" : elencoSostituti(e.indice)) +
     '<div class="add" data-add-serie>+ Serie</div></div>';
@@ -494,7 +510,13 @@ function agganciaRecupero(piazza, o) {
     if (!campo) return;
     campo.hidden = !campo.hidden;
     const ta = campo.querySelector("[data-nota]");
-    /* v2.20: niente focus nativo (tastiera telefono): la nota si scrive con la tastiera in-app toccando il campo. */
+    /* v2.41 — la nota si scrive con la tastiera Samsung (scelta di Alice):
+     * focus nativo sul campo, che si porta in vista sopra la tastiera.
+     * Il tastierino numerico in-app resta solo per kg/rip/RPE/RIR. */
+    if (!campo.hidden && ta) {
+      try { ta.focus({ preventScroll: true }); } catch (e) { try { ta.focus(); } catch (e2) {} }
+      setTimeout(() => { try { ta.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} }, 250);
+    }
   });
 
   const tastoSerie = piazza.querySelector("[data-add-serie]");
@@ -595,6 +617,7 @@ if (typeof globalThis !== "undefined") {
     schede: schede,
     scheda: scheda,
     consigliata: consigliata,
+    impostaConsigliata: impostaConsigliata,
     scegli: scegli,
     esitoAttivo: esitoAttivo,
     NON_IN_PROGRAMMA: NON_IN_PROGRAMMA,

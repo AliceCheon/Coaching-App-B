@@ -8,6 +8,6 @@ test("288 PC lettura non cade su strumenti rimosso",()=>{
   assert.doesNotMatch(app,/querySelector\("#programma-strumenti"\)/);
   assert.match(leggi("desktop/index.html"),/rimosso su decisione Alice il blocco nascosto gigante #programma-strumenti/);
   const m=JSON.parse(leggi("ota-manifest.json"));
-  assert.equal(m.build,"b2.40-passo110-diva-bot-scheletri");
+  assert.equal(m.build,"b2.41-workout-nota-storico-20261222");
   assert.equal(m.versionCodeNativoMinimo,237);
 });
