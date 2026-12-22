@@ -1,7 +1,7 @@
 {
   "build": "b2.44-passo114-integratori-fasi-20261222",
   "versionCode": 245,
-  "apkUrl": "",
-  "nota": "APK v2.45 firmato stabile sopra v2.37, senza disinstallare: dentro c'e gia il bundle web b2.44 (workout v2.41, Archivio, Integratori) piu il fix OTA cache-bust, cosi Alice salta il download OTA che si e rotto nel deploy misto del 22/12. apkUrl da riempire solo dopo Release v2.45 verificata; login e dati intatti.",
+  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.45/barbell-diva-2.45-v245.apk",
+  "nota": "APK v2.45 firmato stabile sopra v2.37, senza disinstallare: dentro c'e gia il bundle web b2.44 (workout v2.41, Archivio, Integratori) piu il fix OTA cache-bust, cosi Alice salta il download OTA che si e rotto nel deploy misto del 22/12. Release v2.45 verificata; login e dati intatti.",
   "versionCodeNativoRichiesto": 245
 }
