@@ -26,6 +26,44 @@ function n(doc, tag, classe, testo) {
   return e;
 }
 
+
+/* L'icona del prodotto: la foto ne mette una per riga, in un quadratino rosa.
+ * Il tipo si deduce dal nome (le stesse parole che il telefono salva) e se non
+ * si capisce resta il barattolo generico: un'icona non è un dato. */
+const ICONE = {
+  shaker: ["M9 3h6l-1 3.5h-4z", "M8.2 6.5h7.6l-.9 12.1a3 3 0 0 1-3 2.9h-.1a3 3 0 0 1-3-2.9z", "M8.6 10.5h6.8"],
+  barattolo: ["M7 7h10v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z", "M6.2 3.5h11.6V7H6.2z", "M10 11h4"],
+  sole: ["M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z", "M12 2.5v1.8", "M12 19.7v1.8", "M2.5 12h1.8", "M19.7 12h1.8", "M5.2 5.2l1.3 1.3", "M17.5 17.5l1.3 1.3", "M18.8 5.2l-1.3 1.3", "M6.5 17.5l-1.3 1.3"],
+  pillola: ["M4 12a3.2 3.2 0 0 1 3.2-3.2h9.6a3.2 3.2 0 0 1 0 6.4H7.2A3.2 3.2 0 0 1 4 12z", "M12 8.8v6.4"],
+  tazza: ["M6 8.5h9.5v4.8a4.2 4.2 0 0 1-4.2 4.2H10.2A4.2 4.2 0 0 1 6 13.3z", "M15.5 9.6h1.9a2.1 2.1 0 0 1 0 4.2h-1.9", "M6 20h9.5"],
+  barattolo2: ["M9 3.5h6v2.2H9z", "M8.5 5.7h7v13.8a1.8 1.8 0 0 1-1.8 1.8h-3.4a1.8 1.8 0 0 1-1.8-1.8z", "M8.5 10h7"]
+};
+
+export function tipoIcona(nome) {
+  const t = String(nome || "").toLowerCase();
+  if (/prote|siero|whey|casein|isolat|protein/.test(t)) return "shaker";
+  if (/creatin/.test(t)) return "barattolo";
+  if (/vitamin|omega|d3|b12|multivit|acido folico/.test(t)) return "sole";
+  if (/magnes|zinco|potassi|calcio|ferro|bisglicin|citrat/.test(t)) return "pillola";
+  if (/caffein|pre-workout|preworkout|teanin|beta|guaran/.test(t)) return "tazza";
+  return "barattolo2";
+}
+
+function iconaProdotto(doc, nome) {
+  const SV = "http://www.w3.org/2000/svg";
+  const scatola = n(doc, "span", "in-icona");
+  scatola.setAttribute("aria-hidden", "true");
+  const svg = doc.createElementNS(SV, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  (ICONE[tipoIcona(nome)] || ICONE.barattolo2).forEach((d) => {
+    const p = doc.createElementNS(SV, "path");
+    p.setAttribute("d", d);
+    svg.appendChild(p);
+  });
+  scatola.appendChild(svg);
+  return scatola;
+}
+
 /* La data in gg/mm, come il resto dell'app. */
 export function giornoBreve(valore) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(valore || ""));
@@ -76,9 +114,8 @@ export function contoIntegratori(elenco, spunte, opzioni) {
       aderenza: caselle.length ? Math.round((presi / caselle.length) * 100) : null
     };
   });
-  /* I più costanti in cima; chi non ha ancora spunte in fondo. */
-  righe.sort((a, b) => (b.aderenza == null ? -1 : b.aderenza) - (a.aderenza == null ? -1 : a.aderenza)
-    || a.nome.localeCompare(b.nome, "it"));
+  /* L'ordine è quello dell'elenco (lo stesso che vede sul telefono): la foto
+   * non riordina le righe, e un elenco che si sposta da solo non si ritrova. */
   return {
     righe: righe,
     giorni: giorni,
@@ -88,39 +125,94 @@ export function contoIntegratori(elenco, spunte, opzioni) {
   };
 }
 
-/* Il disegno: tabella della foto, con la nota in fondo. Sola lettura — elenco
- * e spunte si scrivono dal telefono. */
+/* I mesi brevi come nella foto: «20 Mag – 26 Mag 2024». */
+const MESI = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"];
+
+function dataBreve(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+  return m ? Number(m[3]) + " " + MESI[Number(m[2]) - 1] : "";
+}
+
+export function periodoTesto(dal, al) {
+  const d = dataBreve(dal);
+  const a = dataBreve(al);
+  if (!d && !a) return "nessuna spunta salvata";
+  if (d === a) return d;
+  const anno = /^(\d{4})/.exec(String(al || "")) ? String(al).slice(0, 4) : "";
+  return (d ? d : a) + " \u2013 " + (a ? a : d) + (anno ? " " + anno : "");
+}
+
+/* L'icona del momento: sole per la mattina, luna per la sera, orologio per il
+ * resto. Nel disegno della foto è a sinistra del testo, non un dato. */
+export function tipoMomento(orario) {
+  const t = String(orario || "").toLowerCase();
+  if (/sera|notte|dormire|cena/.test(t)) return "luna";
+  if (/mattina|colazione|risveglio/.test(t)) return "sole";
+  return "orologio";
+}
+
+const ICONE_MOMENTO = {
+  sole: ["M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z", "M12 3v1.6", "M12 19.4V21", "M3 12h1.6", "M19.4 12H21", "M5.6 5.6l1.1 1.1", "M17.3 17.3l1.1 1.1", "M18.4 5.6l-1.1 1.1", "M6.7 17.3l-1.1 1.1"],
+  luna: ["M20 14.5A8 8 0 0 1 9.5 4 8.2 8.2 0 1 0 20 14.5z"],
+  orologio: ["M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z", "M12 7.5V12l3.2 2"]
+};
+
+function svg(doc, disegni, classe) {
+  const SV = "http://www.w3.org/2000/svg";
+  const s = doc.createElementNS(SV, "svg");
+  s.setAttribute("viewBox", "0 0 24 24");
+  if (classe) s.setAttribute("class", classe);
+  disegni.forEach((d) => {
+    const figlio = doc.createElementNS(SV, "path");
+    figlio.setAttribute("d", d);
+    s.appendChild(figlio);
+  });
+  return s;
+}
+
+/* Le finestre del tasto del periodo: la foto mostra un intervallo, e qui si
+ * cambia davvero (7 giorni, 14, 30) invece di fingere un calendario. */
+export const FINESTRE = [7, 14, 30];
+
+/* Il disegno: la foto 08 riga per riga — periodo in alto a destra, tabella con
+ * icona, dose, momento, giorni e aderenza, nota in fondo. Sola lettura. */
 export function renderIntegratori(doc, contenitore, opzioni) {
   if (!doc || !contenitore) return null;
   const o = opzioni && typeof opzioni === "object" ? opzioni : {};
-  const conto = contoIntegratori(o.elenco, o.spunte, { giorni: o.quantiGiorni == null ? 7 : o.quantiGiorni });
+  const quanti = Number(o.quantiGiorni) > 0 ? Number(o.quantiGiorni) : 7;
+  const conto = contoIntegratori(o.elenco, o.spunte, { giorni: quanti });
   contenitore.textContent = "";
 
   const testa = n(doc, "div", "in-testa");
   const colonna = n(doc, "div");
-  colonna.appendChild(n(doc, "div", "v-occhiello", "Alimentazione \u00b7 Integratori"));
-  const titolo = n(doc, "h2");
-  titolo.appendChild(doc.createTextNode("Cosa prendi, "));
-  titolo.appendChild(n(doc, "i", "", "e perch\u00e9"));
-  colonna.appendChild(titolo);
-  colonna.appendChild(n(doc, "p", "v-testo",
-    "L'elenco con dose e orario, e le spunte che salvi dal telefono. Non prescrivo niente: registro quello che decidi tu o il tuo medico."));
+  colonna.appendChild(n(doc, "h1", "in-tit", "Integratori"));
+  colonna.appendChild(n(doc, "p", "in-sub",
+    "Piano giornaliero dei tuoi integratori per supportare la performance e il recupero."));
   testa.appendChild(colonna);
 
-  /* Il periodo in alto a destra, come la foto: sono i giorni con una spunta. */
-  const periodo = n(doc, "div", "in-periodo");
+  /* Il periodo in alto a destra, tondo come la foto: tocca e cambia finestra. */
+  const periodo = n(doc, "button", "in-periodo");
+  periodo.setAttribute("type", "button");
   periodo.setAttribute("data-periodo-integratori", "1");
-  periodo.textContent = conto.dal
-    ? giornoBreve(conto.dal) + " \u2013 " + giornoBreve(conto.al) + (conto.quantiGiorni > conto.giorni.length
-      ? " \u00b7 ultimi " + conto.giorni.length + " giorni con spunta" : "")
-    : "nessuna spunta salvata";
+  periodo.appendChild(svg(doc, ["M4.5 6.5h15v13h-15z", "M4.5 10.5h15", "M8.5 4v3", "M15.5 4v3"], "in-cal"));
+  periodo.appendChild(n(doc, "span", "", periodoTesto(conto.dal, conto.al)));
+  periodo.appendChild(svg(doc, ["M8 10.5l4 4 4-4"], "in-freccia"));
+  periodo.addEventListener("click", () => {
+    const dopo = FINESTRE[(FINESTRE.indexOf(quanti) + 1) % FINESTRE.length] || 7;
+    renderIntegratori(doc, contenitore, Object.assign({}, o, { quantiGiorni: dopo }));
+  });
   testa.appendChild(periodo);
   contenitore.appendChild(testa);
 
   if (!conto.righe.length) {
-    const vuoto = n(doc, "div", "mk-nota");
-    vuoto.appendChild(n(doc, "span", "mk-nota-ic", "i"));
-    vuoto.appendChild(n(doc, "span", "", o.elencoVuoto || "Nessun integratore in lista. Si aggiunge dal telefono, in Alimentazione \u203a Integratori: qui arriva quando salvi l'elenco."));
+    const vuoto = n(doc, "div", "in-nota");
+    const ic = n(doc, "span", "in-nota-ic", "i");
+    vuoto.appendChild(ic);
+    const t = n(doc, "div");
+    t.appendChild(n(doc, "b", "", "Nessun integratore in lista."));
+    t.appendChild(n(doc, "span", "t", o.elencoVuoto
+      || "Si aggiunge dal telefono, in Alimentazione \u203a Integratori: qui arriva quando salvi l'elenco."));
+    vuoto.appendChild(t);
     contenitore.appendChild(vuoto);
     return conto;
   }
@@ -139,12 +231,15 @@ export function renderIntegratori(doc, contenitore, opzioni) {
     tr.setAttribute("data-integr", riga.nome);
 
     const prod = n(doc, "td", "in-prod");
-    const dentro = n(doc, "div");
+    prod.appendChild(iconaProdotto(doc, riga.nome));
+    const dentro = n(doc, "div", "in-nome");
     dentro.appendChild(n(doc, "b", "", riga.nome));
-    const sotto = [riga.note, riga.periodo ? "periodo " + riga.periodo : "", riga.scorta ? "scorta fino al " + giornoBreve(riga.scorta) : ""]
-      .filter(Boolean).join(" \u00b7 ");
+    const sotto = riga.note || (riga.scorta ? "scorta fino al " + giornoBreve(riga.scorta) : "");
     if (sotto) dentro.appendChild(n(doc, "em", "", sotto));
     prod.appendChild(dentro);
+    const altrove = [riga.periodo ? "periodo " + riga.periodo : "", riga.scorta ? "scorta fino al " + giornoBreve(riga.scorta) : ""]
+      .filter(Boolean).join(" \u00b7 ");
+    if (altrove) prod.title = altrove;
     tr.appendChild(prod);
 
     const dose = n(doc, "td", "in-dose");
@@ -154,7 +249,13 @@ export function renderIntegratori(doc, contenitore, opzioni) {
 
     const quando = n(doc, "td", "in-quando");
     quando.setAttribute("data-colonna", "momento");
-    quando.textContent = riga.orario || NON;
+    quando.appendChild(svg(doc, ICONE_MOMENTO[tipoMomento(riga.orario)], "in-mom"));
+    const testoQuando = n(doc, "div");
+    const pezzi = String(riga.orario || "").match(/^([^(]+?)\s*(\(.+\))?$/);
+    const principale = pezzi ? pezzi[1].trim() : String(riga.orario || "");
+    testoQuando.appendChild(n(doc, "span", "", principale || NON));
+    if (pezzi && pezzi[2]) testoQuando.appendChild(n(doc, "em", "", pezzi[2].trim()));
+    quando.appendChild(testoQuando);
     tr.appendChild(quando);
 
     const giorni = n(doc, "td", "in-giorni");
@@ -164,7 +265,7 @@ export function renderIntegratori(doc, contenitore, opzioni) {
       giorni.className += " in-manca";
     } else {
       giorni.appendChild(n(doc, "b", "", riga.giorni + (riga.giorni === 1 ? " giorno" : " giorni")));
-      giorni.appendChild(n(doc, "span", "", "con una spunta"));
+      giorni.appendChild(n(doc, "span", "", "su " + quanti));
     }
     tr.appendChild(giorni);
 
@@ -181,8 +282,7 @@ export function renderIntegratori(doc, contenitore, opzioni) {
         caselle.appendChild(casella);
       });
       aderenza.appendChild(caselle);
-      const numero = n(doc, "span", "in-num", riga.presi + "/" + riga.giorni);
-      aderenza.appendChild(numero);
+      aderenza.appendChild(n(doc, "span", "in-num", riga.presi + "/" + riga.giorni));
     }
     tr.appendChild(aderenza);
 
@@ -192,14 +292,14 @@ export function renderIntegratori(doc, contenitore, opzioni) {
   card.appendChild(tabella);
   contenitore.appendChild(card);
 
-  const nota = n(doc, "div", "mk-nota");
-  nota.appendChild(n(doc, "span", "mk-nota-ic", "i"));
-  const testo = n(doc, "span");
-  testo.appendChild(n(doc, "b", "", "La costanza \u00e8 la chiave. "));
-  testo.appendChild(doc.createTextNode(
+  const nota = n(doc, "div", "in-nota");
+  nota.appendChild(n(doc, "span", "in-nota-ic", "i"));
+  const testo = n(doc, "div");
+  testo.appendChild(n(doc, "b", "", "Consistenza \u00e8 la chiave."));
+  testo.appendChild(n(doc, "span", "t",
     conto.dal
-      ? "Ogni casella \u00e8 un giorno con una spunta salvata dal telefono, dal " + giornoBreve(conto.dal) + " al " + giornoBreve(conto.al)
-        + ". Un prodotto entrato in lista dopo vale solo per i giorni in cui c'era."
+      ? "Una casella per ogni giorno in cui quel prodotto era in lista e la spunta \u00e8 salvata, dal " + giornoBreve(conto.dal)
+        + " al " + giornoBreve(conto.al) + ": un prodotto entrato dopo vale solo per i suoi giorni."
       : "Le caselle compaiono quando salvi una spunta dal telefono: senza spunte non c'\u00e8 aderenza da mostrare, e non la invento."));
   nota.appendChild(testo);
   contenitore.appendChild(nota);

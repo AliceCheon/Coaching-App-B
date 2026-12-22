@@ -8,6 +8,6 @@ test("288 PC lettura non cade su strumenti rimosso",()=>{
   assert.doesNotMatch(app,/querySelector\("#programma-strumenti"\)/);
   assert.match(leggi("desktop/index.html"),/rimosso su decisione Alice il blocco nascosto gigante #programma-strumenti/);
   const m=JSON.parse(leggi("ota-manifest.json"));
-  assert.equal(m.build,"b2.43-passo113-integratori-20261222");
+  assert.equal(m.build,"b2.44-passo114-integratori-fasi-20261222");
   assert.equal(m.versionCodeNativoMinimo,237);
 });

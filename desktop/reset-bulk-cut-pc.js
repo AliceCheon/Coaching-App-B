@@ -19,8 +19,9 @@ import {
   schermateDaDocumenti,
   validaResetBulkCut
 } from "../comune/checkin-telefono.js";
-import { appDiB, leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.43-passo113-integratori-20261222";
+import { appDiB, leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.44-passo114-integratori-fasi-20261222";
 import { attendiSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
+import { renderGuidaFasi } from "../comune/guida-fasi.js";
 
 export const NOMI_FORMULA = { harris: "Harris-Benedict", mifflin: "Mifflin-St Jeor", katch: "Katch-McArdle" };
 export const NOMI_FASE = { cut: "Definizione", mant: "Mantenimento", bulk: "Crescita" };
@@ -142,6 +143,7 @@ export async function agganciaResetBulkCut(opz) {
   if (!doc || !win || !doc.querySelector("#pag-reset-bulk-cut")) return { stato: "assente" };
   if (win.__bdResetAgganciato) return { stato: "gia-agganciato" };
   win.__bdResetAgganciato = true;
+  try { osservaGuidaFasi(doc, win); } catch (e) { /* la guida non blocca la tab */ }
 
   let corrente = null;
   let contesto = null;
@@ -236,8 +238,39 @@ export async function agganciaResetBulkCut(opz) {
   }
 }
 
+/* La guida delle fasi (passo 114): legge il TDEE che il calcolatore ha
+ * appena scritto nella pagina e ridisegna le kcal di ogni fase. Non salva
+ * niente e non scegli la fase: solo lettura. */
+export function aggiornaGuidaFasi(doc) {
+  const box = doc && doc.querySelector ? doc.querySelector("#rb-guida") : null;
+  if (!box) return null;
+  const nodo = doc.querySelector("#tb-tdee");
+  const tdee = nodo ? Number(String(nodo.textContent || "").replace(/[^0-9]/g, "")) : NaN;
+  return renderGuidaFasi(doc, box, { tdee: Number.isFinite(tdee) && tdee > 0 ? tdee : null });
+}
+
+/* Il TDEE lo scrive il calcolatore quando ricalcola: qui si guarda quella
+ * casella e si ridisegna quando cambia (formula, attività, fase, dati). */
+export function osservaGuidaFasi(doc, win) {
+  if (!doc || !win) return false;
+  aggiornaGuidaFasi(doc);
+  const nodo = doc.querySelector("#tb-tdee");
+  if (!nodo || typeof win.MutationObserver !== "function") return false;
+  if (win.__bdGuidaOsservata) return true;
+  win.__bdGuidaOsservata = true;
+  let ultimo = String(nodo.textContent || "");
+  const os = new win.MutationObserver(() => {
+    const ora = String(nodo.textContent || "");
+    if (ora === ultimo) return;
+    ultimo = ora;
+    aggiornaGuidaFasi(doc);
+  });
+  os.observe(nodo, { childList: true, characterData: true, subtree: true });
+  return true;
+}
+
 if (typeof document !== "undefined" && typeof window !== "undefined") {
-  window.BD_RESET_PC = { agganciaResetBulkCut, applicaResetAllaPagina, salvaResetBulkCutCloud, statoResetDaPagina, testoResetSalvato };
+  window.BD_RESET_PC = { agganciaResetBulkCut, applicaResetAllaPagina, salvaResetBulkCutCloud, statoResetDaPagina, testoResetSalvato, aggiornaGuidaFasi, osservaGuidaFasi };
   if (document.querySelector("#pag-reset-bulk-cut")) {
     agganciaResetBulkCut({}).catch(() => {});
   }

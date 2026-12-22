@@ -15,7 +15,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 
-import { contoIntegratori, renderIntegratori, giorniConSpunte } from "../comune/vista-integratori.js";
+import { contoIntegratori, renderIntegratori, giorniConSpunte, periodoTesto, tipoMomento } from "../comune/vista-integratori.js";
 import { schermateDaDocumenti } from "../comune/checkin-telefono.js";
 
 const documento = () => new JSDOM("<!doctype html><body><div id=c></div></body>").window.document;
@@ -89,7 +89,7 @@ test("243.5 la tabella della foto, con le caselle e il totale", () => {
   assert.match(testo, /1\/1/, "aderenza del Magnesio");
   assert.equal(box.querySelectorAll(".in-caselle i").length, 3 + 3 + 1, "una casella per giorno in cui il prodotto era in lista");
   assert.equal(box.querySelectorAll(".in-caselle i.piena").length, 2 + 2 + 1);
-  assert.match(testo, /14\/12 – 16\/12/, "manca il periodo in alto: " + testo.slice(0, 80));
+  assert.match(testo, /14 Dic – 16 Dic/, "manca il periodo in alto: " + testo.slice(0, 80));
 });
 
 /* 243.6 — dose e momento mancanti si dichiarano, non si lasciano vuoti. */
@@ -122,4 +122,31 @@ test("243.8 le spunte di tutti i giorni arrivano al PC", () => {
   const sch = schermateDaDocumenti(documenti);
   assert.equal(sch.integratoriSpunteTutte.length, 3, "servono tutti i giorni per le caselle");
   assert.equal(sch.integratoriSpunte.data, "2026-12-16", "l'ultima spunta resta quella del giorno più recente");
+});
+
+/* 243.9 — il periodo si scrive come la foto: «16 Dic – 22 Dic 2026». */
+test("243.9 il periodo in alto, in chiaro", () => {
+  assert.equal(periodoTesto("2026-12-16", "2026-12-22"), "16 Dic \u2013 22 Dic 2026");
+  assert.equal(periodoTesto("2026-12-16", "2026-12-16"), "16 Dic");
+  assert.equal(periodoTesto(null, null), "nessuna spunta salvata");
+});
+
+/* 243.10 — l'icona del momento segue l'orario, e non inventa. */
+test("243.10 sole, luna o orologio dall'orario", () => {
+  assert.equal(tipoMomento("Dopo colazione"), "sole");
+  assert.equal(tipoMomento("Prima di dormire"), "luna");
+  assert.equal(tipoMomento("Post-allenamento (entro 30 min)"), "orologio");
+  assert.equal(tipoMomento(""), "orologio");
+});
+
+/* 243.11 — il tasto del periodo cambia davvero la finestra (7 → 14 → 30). */
+test("243.11 il periodo si allarga toccandolo", () => {
+  const doc = documento();
+  const box = doc.getElementById("c");
+  renderIntegratori(doc, box, { elenco: ELENCO, spunte: SPUNTE, quantiGiorni: 7 });
+  assert.match(String(box.textContent), /su 7/);
+  const tasto = box.querySelector("[data-periodo-integratori]");
+  assert.ok(tasto, "manca il tasto del periodo");
+  tasto.dispatchEvent(new (new JSDOM("").window.Event)("click"));
+  assert.match(String(box.textContent), /su 14/, "il tocco deve allargare la finestra");
 });
