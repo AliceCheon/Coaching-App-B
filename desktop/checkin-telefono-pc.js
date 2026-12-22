@@ -37,6 +37,7 @@ import {
 } from "../comune/checkin-telefono.js";
 import { renderIntegratori } from "../comune/vista-integratori.js";
 import { renderTabellaCheckin } from "../comune/checkin-tabella.js";
+import { pittaSchedaAnagrafica } from "../comune/vista-dati-cliente.js";
 import { attendiSessione, messaggioSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 
 const NOME_APP = "B";
@@ -825,6 +826,14 @@ export function pittaSchermateTelefono(doc, elenco) {
       quantiGiorni: 7
     });
     pittati += 1;
+  }
+  /* Passo 115 — Dati cliente: la Scheda anagrafica atleta (foto 02) legge il
+   * profilo che il telefono salva in Altro › I miei dati. */
+  if (doc.querySelector("[data-dc-anagrafica]")) {
+    try {
+      pittaSchedaAnagrafica(doc, sch.profilo || null);
+      pittati += 1;
+    } catch (e) { /* la scheda resta com'è */ }
   }
   /* Passo 114 — Dashboard: la tabella «Questionari di check-in» della foto 01
    * (già aggiunta in pagina; qui si riempie con i check-in veri letti). */
