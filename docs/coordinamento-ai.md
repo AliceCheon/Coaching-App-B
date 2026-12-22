@@ -31,7 +31,7 @@ tutto»). Regole semplici:
   ok Alice 22/12); poi build b2.42 passo112 di Sparki senza data ha
   bloccato l'OTA sul telefono (fermo a b2.37). Proposta
   `pallino/ota-build-data`: stessa b2.42 con data in coda
-  (`b2.43-passo113-integratori-20261222`) + confronto OTA tollerante
+  (`b2.44-passo114-dashboard-checkin-20261222`) + confronto OTA tollerante
   + testo Fitdays aggiornato. Anteprima per Alice, non unita.
 - **Genny/Sparki** — restyling PC (passi 107–112 su main fino a
   b2.42, 4f8cd8e). Se spinge oltre mentre la proposta Pallino è in

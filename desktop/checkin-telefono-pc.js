@@ -36,6 +36,7 @@ import {
   validaCodiceTelefono
 } from "../comune/checkin-telefono.js";
 import { renderIntegratori } from "../comune/vista-integratori.js";
+import { renderTabellaCheckin } from "../comune/checkin-tabella.js";
 import { attendiSessione, messaggioSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 
 const NOME_APP = "B";
@@ -824,6 +825,15 @@ export function pittaSchermateTelefono(doc, elenco) {
       quantiGiorni: 7
     });
     pittati += 1;
+  }
+  /* Passo 114 — Dashboard: la tabella «Questionari di check-in» della foto 01
+   * (già aggiunta in pagina; qui si riempie con i check-in veri letti). */
+  const boxQk = doc.querySelector("[data-qk-checkin]");
+  if (boxQk) {
+    try {
+      renderTabellaCheckin(doc, boxQk, elenco || []);
+      pittati += 1;
+    } catch (e) { /* la tabella resta com'è */ }
   }
   /* Dati cliente › Peso/LBM dal telefono/Fitdays: prima leggevano solo il
      registro manuale e restavano vecchi. Non scrive nel registro. */

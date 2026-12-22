@@ -1892,6 +1892,14 @@ document.addEventListener('DOMContentLoaded',function(){
           </div>
         </section>
 
+        <!-- ============ 1b · QUESTIONARI DI CHECK-IN (passo 114: la tabella della foto 01, solo aggiunta) ============ -->
+        <article class="ck-card qk-card" data-qk-card>
+          <header class="qk-testa"><h4>Questionari di check-in</h4><span class="ck-sub">dal check-in del telefono &middot; solo i giorni compilati</span></header>
+          <div class="qk-scroll" data-qk-checkin>
+            <p class="qk-vuoto">Nessun check-in dal telefono letto finora: la tabella si riempie quando compili il check-in nell'app (Home &rsaquo; Check-in di oggi). Il codice si incolla in Impostazioni &rsaquo; Dati dal telefono.</p>
+          </div>
+        </article>
+
         <!-- ============ 2 · STATO DI SINTESI ============ -->
         <div class="ck-sez"><svg class="ck-ic" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5L8 2l6 4.5V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/></svg><span>Stato di sintesi · i numeri che guidano la decisione</span></div>
 
@@ -4213,6 +4221,33 @@ body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-them
 
 
 
+/* ---- passo 114 · Dashboard: tabella «Questionari di check-in» della foto 01 ---- */
+.qk-card{padding:0;overflow:hidden}
+.qk-testa{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 16px 10px}
+.qk-testa h4{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:900;color:var(--testo)}
+.qk-testa .ck-sub{font-size:10.5px;color:var(--fioco)}
+.qk-scroll{overflow-x:auto}
+.qk-tab{width:100%;border-collapse:collapse;min-width:620px}
+.qk-tab thead th{text-align:left;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fioco);font-weight:800;padding:10px 16px 9px;border-bottom:1px solid var(--linea);white-space:nowrap}
+.qk-tab tbody td{padding:10px 16px;border-bottom:1px solid var(--linea);font-size:12.5px;color:var(--testo);vertical-align:middle}
+.qk-tab tbody tr:last-child td{border-bottom:0}
+.qk-giorno{font-weight:800;white-space:nowrap}
+.qk-cella{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.qk-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;background:var(--fioco);opacity:.55}
+.qk-dot.ok{background:var(--verde);opacity:1}
+.qk-dot.mid{background:var(--core);opacity:1}
+.qk-dot.low{background:var(--pink);opacity:1}
+.qk-ore{font-family:var(--mono);font-weight:700}
+.qk-none{color:var(--fioco)}
+.qk-td-punti{text-align:right;width:38px}
+.qk-punti{background:none;border:0;color:var(--fioco);font-size:17px;line-height:1;cursor:pointer;padding:3px 7px;border-radius:6px;font-family:inherit}
+.qk-punti:hover{color:var(--testo)}
+.qk-punti[aria-expanded="true"]{color:var(--pink)}
+.qk-det td{background:var(--bg);padding:0 16px 10px;border-bottom:1px solid var(--linea)}
+.qk-det-box{background:var(--surface2);border:1px solid var(--linea);border-radius:9px;padding:9px 11px;font-size:11px;color:var(--muto);line-height:1.6}
+.qk-det-box b{color:var(--testo)}
+.qk-vuoto{margin:0;padding:4px 16px 15px;font-size:11.5px;color:var(--muto);line-height:1.55}
+.qk-nota{margin:0;padding:10px 16px 13px;font-size:10.5px;color:var(--fioco);line-height:1.55;border-top:1px solid var(--linea)}
 /* ---- passo 113 · Integratori nella forma della foto 08 ---- */
 .in{display:flex;flex-direction:column;gap:12px}
 .in-testa{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -12219,7 +12254,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b2.43-passo113-integratori-20261222"></script>
+<script src="../app-config-b.js?v=b2.44-passo114-dashboard-checkin-20261222"></script>
 <script id="controllo-versione-pc">
 (function(){
   var corrente = window.BD_B && window.BD_B.build ? String(window.BD_B.build) : "";
@@ -12478,16 +12513,16 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b2.43-passo113-integratori-20261222"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b2.43-passo113-integratori-20261222"></script>
-<script type="module" src="./app-v31.js?v=b2.43-passo113-integratori-20261222"></script>
-<script type="module" src="./diva-pc.js?v=b2.43-passo113-integratori-20261222"></script>
-<script type="module" src="./importa-storico-a.js?v=b2.43-passo113-integratori-20261222"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b2.43-passo113-integratori-20261222"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b2.43-passo113-integratori-20261222"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b2.43-passo113-integratori-20261222"></script>
-<script type="module" src="./reset-bulk-cut-pc.js?v=b2.43-passo113-integratori-20261222"></script>
-<script type="module" src="./decisioni-feedback-pc.js?v=b2.43-passo113-integratori-20261222"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b2.44-passo114-dashboard-checkin-20261222"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b2.44-passo114-dashboard-checkin-20261222"></script>
+<script type="module" src="./app-v31.js?v=b2.44-passo114-dashboard-checkin-20261222"></script>
+<script type="module" src="./diva-pc.js?v=b2.44-passo114-dashboard-checkin-20261222"></script>
+<script type="module" src="./importa-storico-a.js?v=b2.44-passo114-dashboard-checkin-20261222"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b2.44-passo114-dashboard-checkin-20261222"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b2.44-passo114-dashboard-checkin-20261222"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b2.44-passo114-dashboard-checkin-20261222"></script>
+<script type="module" src="./reset-bulk-cut-pc.js?v=b2.44-passo114-dashboard-checkin-20261222"></script>
+<script type="module" src="./decisioni-feedback-pc.js?v=b2.44-passo114-dashboard-checkin-20261222"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i
