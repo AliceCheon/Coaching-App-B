@@ -114,7 +114,10 @@ test("148.6 Reset/Bulk/Cut: profilo pieno ma non confermato non mostra cifre", (
     assert.equal(testo(w, "#tb-bmr").trim(), "—");
     assert.equal(testo(w, "#tb-tdee").trim(), "—");
     assert.equal(testo(w, "#tb-target").trim(), "—");
-    assert.equal(testo(w, "#tb-fasi").trim(), "");
+    /* Passo 112 — vedi 147.9: la struttura resta, i numeri no. */
+    const fasi = testo(w, "#tb-fasi");
+    assert.match(fasi, /non calcolabile/);
+    assert.doesNotMatch(fasi, /\d{3,}\s*kcal/);
     assert.match(testo(w, "#tb-dati"), /Mancano/);
     assert.match(testo(w, "#tb-dati"), /altezza/);
     assert.match(testo(w, "#tb-dati"), /non si mostrano/);

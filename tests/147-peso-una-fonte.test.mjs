@@ -152,7 +152,13 @@ test("147.8 senza profilo Reset/Bulk/Cut non mostra cifre e nomina i campi", () 
     assert.match(dati, /altezza/);
     assert.match(dati, /età/);
     assert.match(dati, /5 pesate, l'ultima del 27\/10\/2026/);
-    assert.equal(testo(w, "#tb-fasi"), "");
+    /* Passo 112 — la struttura della foto 05 resta in pagina anche senza
+     * numeri: le tre fasi ci sono, le calorie dicono «non calcolabile» e
+     * nessuna cifra viene inventata. */
+    const fasi = testo(w, "#tb-fasi");
+    ["Definizione", "Mantenimento", "Crescita"].forEach((n) => assert.match(fasi, new RegExp(n)));
+    assert.match(fasi, /non calcolabile/);
+    assert.doesNotMatch(fasi, /\d{3,}\s*kcal/, "una cifra di calorie senza dati: " + fasi.slice(0, 200));
   } finally { w.close(); }
 });
 

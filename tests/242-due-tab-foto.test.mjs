@@ -1,0 +1,84 @@
+/* tests/242-due-tab-foto.test.mjs — passo 112 (21/12/2026)
+ *
+ * Due tab con la struttura della foto e i numeri dove ci sono:
+ *  - Overview atleta (foto 09): la striscia Peso · BMR · TDEE · Target. I
+ *    numeri sono quelli del calcolatore di Reset / Bulk / Cut: una cifra sola,
+ *    non un secondo conto. Se il profilo non è confermato la striscia dice
+ *    perché è vuota, non resta un trattino muto.
+ *  - Reset / Bulk / Cut (foto 05): la linea del tempo delle tre fasi e la
+ *    tabella Regime · Periodo · Kcal target · Peso obiettivo · Stato. Le date
+ *    delle fasi e il peso obiettivo non sono registrati, e la cella lo dice.
+ *
+ * Qui si controlla il legame in pagina (la struttura e chi la riempie): il
+ * comportamento del calcolatore è già coperto dai test 147 e 148, che ora
+ * leggono la struttura al posto del vuoto.
+ */
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const radice = join(dirname(fileURLToPath(import.meta.url)), "..");
+const pagina = readFileSync(join(radice, "desktop", "index.html"), "utf8");
+
+/* 242.1 — la striscia della foto 09, con i suoi quattro numeri. */
+test("242.1 Overview atleta: la striscia Peso, BMR, TDEE, Target", () => {
+  const i = pagina.indexOf('id="ov-spesa"');
+  assert.ok(i > 0, "manca la striscia della spesa energetica");
+  const blocco = pagina.slice(i, pagina.indexOf("</div>", pagina.indexOf("ov-sp-nota", i)));
+  ["ov-sp-peso", "ov-sp-bmr", "ov-sp-tdee", "ov-sp-target", "ov-sp-fase"].forEach((id) => {
+    assert.ok(blocco.includes('id="' + id + '"'), "manca " + id + " nella striscia");
+  });
+  /* La striscia sta nella pagina Overview, prima del blocco di sintesi. */
+  const inizio = pagina.indexOf('id="pag-overview-atleta"');
+  assert.ok(inizio > 0 && i > inizio, "la striscia non è dentro Overview atleta");
+  assert.ok(i < pagina.indexOf('id="ov-sint"'), "la striscia deve stare in cima");
+});
+
+/* 242.2 — le cifre sono quelle del calcolatore: la striscia legge, non rifà. */
+test("242.2 la striscia legge i numeri del calcolatore, non li ricalcola", () => {
+  assert.match(pagina, /if\(el\('ov-sp-bmr'\)\) el\('ov-sp-bmr'\)\.textContent = it\(Math\.round\(b\)\)/);
+  assert.match(pagina, /if\(el\('ov-sp-tdee'\)\) el\('ov-sp-tdee'\)\.textContent = it\(Math\.round\(t\)\)/);
+  assert.match(pagina, /if\(el\('ov-sp-target'\)\) el\('ov-sp-target'\)\.textContent = it\(Math\.round\(target\)\)/);
+  /* Un conto solo: nella pagina non c'è una seconda formula di Mifflin. */
+  const mifflin = pagina.match(/10\*w \+ 6\.25\*H - 5\*ETA/g) || [];
+  assert.equal(mifflin.length, 1, "la formula del BMR compare " + mifflin.length + " volte");
+});
+
+/* 242.3 — senza dati la striscia dice perché, e non inventa cifre. */
+test("242.3 senza i dati del profilo la striscia dice cosa manca", () => {
+  const i = pagina.indexOf("BMR, TDEE e target non si mostrano");
+  assert.ok(i > 0, "manca la frase che spiega perché la striscia è vuota");
+  const frase = pagina.slice(i, i + 220);
+  assert.match(frase, /MANCA|mancano/);
+});
+
+/* 242.4 — la tabella delle fasi è quella della foto 05. */
+test("242.4 Reset / Bulk / Cut: linea del tempo e tabella come la foto", () => {
+  ["Regime", "Periodo", "Kcal target", "Peso obiettivo", "Stato"].forEach((colonna) => {
+    assert.ok(pagina.includes("<th>" + colonna + "</th>"), "manca la colonna «" + colonna + "»");
+  });
+  assert.match(pagina, /class="rb-linea"/, "manca la linea del tempo");
+  assert.equal((pagina.match(/class="rb-nodo/g) || []).length, 1, "i nodi si costruiscono da FASI_TB, non a mano tre volte");
+  assert.match(pagina, /FASI_TB = \[/, "manca l'elenco delle tre fasi");
+  /* Le celle che non hanno un dato lo dicono. */
+  const i = pagina.indexOf("function fasiHtml");
+  const corpo = pagina.slice(i, pagina.indexOf("function render(){", i));
+  assert.match(corpo, /non registrato/, "le date mancanti non sono dichiarate");
+  assert.match(corpo, /non calcolabile/, "le calorie non calcolabili non sono dichiarate");
+  assert.match(corpo, /non scelta/, "lo stato delle fasi non scelte non è dichiarato");
+});
+
+/* 242.5 — nessun colore nuovo in questi due blocchi. */
+test("242.5 i due blocchi nuovi non inventano colori", () => {
+  const inizio = pagina.indexOf("passo 112 · Overview atleta");
+  assert.ok(inizio > 0, "manca il blocco di stile del passo 112");
+  const blocco = pagina.slice(inizio, pagina.indexOf("</style>", inizio));
+  const esadecimali = blocco.match(/#[0-9a-fA-F]{3,8}\b/g) || [];
+  assert.deepEqual(esadecimali, [], "colori scritti a mano: " + esadecimali.join(", "));
+  /* e i token che usa sono quelli di sempre */
+  assert.match(blocco, /var\(--pink\)/);
+  assert.match(blocco, /var\(--linea\)/);
+});

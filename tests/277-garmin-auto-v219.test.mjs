@@ -74,10 +74,10 @@ test("277.5 trigger nei tre momenti + plugin silenzioso + build v2.20",()=>{
  const kt=leggi("android/app/src/main/java/it/barbelldiva/coaching/HealthConnectDivaPlugin.kt");
  assert.match(kt,/getBoolean\("silenzioso"/);
  const v=JSON.parse(leggi("versione-android.json"));
- assert.equal(v.build,"b2.41-workout-nota-storico-20261222"); assert.equal(v.versionCode, 237); assert.equal(v.apkUrl,"https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.37/barbell-diva-2.37-v237.apk");
+ assert.equal(v.build,"b2.42-passo112-overview-reset"); assert.equal(v.versionCode, 237); assert.equal(v.apkUrl,"");
  assert.match(leggi("android/app/build.gradle"),/versionCode 237/);
  assert.match(leggi("android/app/build.gradle"),/versionName "2\.37"/);
- assert.match(leggi("app-config-b.js"),/b2.41-workout-nota-storico-20261222/);
+ assert.match(leggi("app-config-b.js"),/b2.42-passo112-overview-reset/);
  /* cover full-screen e Diva Bot intatti */
  assert.match(leggi("mobile/index.html"),/html\.schermo-cover #telefono\{width:100vw!important;height:100dvh!important/);
 });

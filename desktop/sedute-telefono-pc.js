@@ -28,7 +28,7 @@
 import { CHIAVE_CODICE, codiceCorto } from "../comune/checkin-telefono.js";
 import { nomePulito } from "../comune/nome-pulito.js";
 import { puoLeggere, attendiSessione, testoErrore } from "./lettura-sicura.js";
-import { appDiB } from "./checkin-telefono-pc.js?v=b2.41-workout-nota-storico-20261222";
+import { appDiB } from "./checkin-telefono-pc.js?v=b2.42-passo112-overview-reset";
 
 export const COLLEZIONE = "seduteTelefono";
 export const SOTTO = "sedute";
