@@ -34,7 +34,7 @@ test("292.3 storico righe pulite, stato breve",()=>{
 
 test("292.4 build v2.34 OTA sopra nativo 233",()=>{
   const v=JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build,"b2.52-passo122-overview-atleta-foto-20261222");
+  assert.equal(v.build,"b2.53-passo122b-fix-etichette-anagrafica-20261222");
   assert.equal(v.versionCode,237);
   assert.equal(v.apkUrl,"https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.37/barbell-diva-2.37-v237.apk");
   assert.match(leggi("app-config-b.js"),/b2\.41-workout-nota-storico-20261222/);

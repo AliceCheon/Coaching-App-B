@@ -24,9 +24,9 @@ export const CAMPI_ANAGRAFICA = Object.freeze({
   altezza: { etichetta: "Altezza (cm)", valori: null, tipo: "number" },
   peso: { etichetta: "Peso (kg)", valori: null, tipo: "number" },
   lbm: { etichetta: "LBM · Massa Magra (kg)", valori: null, tipo: "number" },
-  livello: { etichetta: "Livello", valori: null, tipo: "testo" },
+  livello: { etichetta: "Esperienza", valori: null, tipo: "testo" },
   "anni-allenamento": { etichetta: "Anni di allenamento", valori: null, tipo: "number" },
-  "sedute-settimana": { etichetta: "Sedute / settimana", valori: null, tipo: "number" },
+  "sedute-settimana": { etichetta: "Frequenza", valori: null, tipo: "number" },
   attrezzatura: { etichetta: "Attrezzatura", valori: null, tipo: "testo" },
   note: { etichetta: "Note Generali", valori: null, tipo: "testo-lungo" }
 });
@@ -40,9 +40,9 @@ const VALORI_SCRIVIBILI = [
   ["Altezza (cm)", "altezza", "number"],
   ["Peso (kg)", "peso", "number"],
   ["LBM · Massa Magra (kg)", "lbm", "number"],
-  ["Livello", "livello", "testo"],
+  ["Esperienza", "livello", "testo"],
   ["Anni di allenamento", "anni-allenamento", "number"],
-  ["Sedute / settimana", "sedute-settimana", "number"],
+  ["Frequenza", "sedute-settimana", "number"],
   ["Attrezzatura", "attrezzatura", "testo"],
 ];
 

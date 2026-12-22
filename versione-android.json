@@ -1,7 +1,7 @@
 {
-  "build": "b2.52-passo122-overview-atleta-foto-20261222",
+  "build": "b2.53-passo122b-fix-etichette-anagrafica-20261222",
   "versionCode": 237,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.37/barbell-diva-2.37-v237.apk",
-  "nota": "Bundle web b2.52 (Overview atleta nella forma della foto 09: riquadri con icone e Target Cut, calcolo del BMR con Mifflin-St Jeor in quattro riquadri, tabella del livello di attività col fattore TDEE): si applica via OTA sopra l'APK v2.37, nessuna nuova installazione, login e dati intatti.",
+  "nota": "Bundle web b2.53 (correzione: le etichette Esperienza e Frequenza della Scheda anagrafica tornano mappate in anagrafica-b.js; nessun cambio di contenuto rispetto a b2.52): si applica via OTA sopra l'APK v2.37, nessuna nuova installazione, login e dati intatti.",
   "versionCodeNativoRichiesto": 237
 }
