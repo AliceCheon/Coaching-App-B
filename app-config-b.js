@@ -8,7 +8,7 @@
  */
 window.BD_B = {
   build: "b2.44-passo114-integratori-fasi-20261222",
-  versionCodeAndroid: 237,
+  versionCodeAndroid: 245,
   nomeAppAuth: "B",
   googleWebClientId: "411536425865-77roh93f79srmsi56u3d2s2dtj08furo.apps.googleusercontent.com", // pubblico OAuth Web, Firebase Console > Authentication > Google
   prefissoChiavi: "bd-b.v1.",

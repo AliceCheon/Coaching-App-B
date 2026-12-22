@@ -23,6 +23,17 @@
 export const ORIGINE_OTA = "https://alicecheon.github.io/Coaching-App-B/";
 export const URL_MANIFEST = ORIGINE_OTA + "ota-manifest.json";
 export const URL_VERSIONE = ORIGINE_OTA + "versione-android.json";
+/* Pages/CDN può servire per qualche minuto il manifest VECCHIO mentre i
+ * file sono già nuovi (o viceversa) durante un deploy: il 22/12/2026 il
+ * telefono di Alice (b2.37) ha letto il manifest b2.42 (checkin-telefono
+ * 27076 byte) ma scaricato il file b2.43 già pubblicato (27494 byte):
+ * «byte diversi» e nessun aggiornamento. `cache: no-store` salta la cache
+ * del browser, NON quella CDN: serve un parametro che cambia a ogni
+ * controllo per manifest/versione, e un secondo tentativo con parametro
+ * nuovo per il singolo file che non torna. */
+export function urlConCacheBust(url, ora = Date.now()) {
+  return url + (url.includes("?") ? "&" : "?") + "cb=" + ora;
+}
 const ESTENSIONI = /\.(js|html|css|json|webmanifest|png|woff2|svg)$/;
 
 /* Percorso dentro il bundle: solo le zone note, niente risalite, niente
@@ -136,11 +147,29 @@ export async function scaricaBundle({ manifest, fetchFn, plugin, cryptoApi = glo
   try {
     let fatti = 0;
     for (const voce of manifest.file) {
-      const r = await fetchFn(ORIGINE_OTA + voce.url + "?v=" + manifest.build, { cache: "no-store" });
-      if (!r.ok) throw new Error("download fallito: " + voce.path);
-      const bytes = new Uint8Array(await r.arrayBuffer());
-      if (bytes.length !== Number(voce.bytes)) throw new Error("byte diversi per " + voce.path);
-      if ((await sha256Hex(bytes, cryptoApi)) !== voce.sha256) throw new Error("SHA-256 diverso per " + voce.path);
+      /* Due tentativi: il secondo con cache-bust nuovo, per il deploy
+       * misto manifest/file descritto sopra. Mai accettare byte/hash
+       * diversi: se non torna nemmeno al secondo, annulla tutto e
+       * dichiara attesi/arrivati, così l'errore in card è leggibile. */
+      let bytes = null, ultimoErrore = null;
+      for (let tentativo = 0; tentativo < 2 && !bytes; tentativo++) {
+        const url = ORIGINE_OTA + voce.url + "?v=" + manifest.build
+          + (tentativo ? "&cb=" + Date.now() : "");
+        const r = await fetchFn(url, { cache: "no-store" });
+        if (!r.ok) { ultimoErrore = new Error("download fallito: " + voce.path); continue; }
+        const arrivati = new Uint8Array(await r.arrayBuffer());
+        if (arrivati.length !== Number(voce.bytes)) {
+          ultimoErrore = new Error("byte diversi per " + voce.path
+            + " (attesi " + voce.bytes + ", arrivati " + arrivati.length + ")");
+          continue;
+        }
+        if ((await sha256Hex(arrivati, cryptoApi)) !== voce.sha256) {
+          ultimoErrore = new Error("SHA-256 diverso per " + voce.path);
+          continue;
+        }
+        bytes = arrivati;
+      }
+      if (!bytes) throw ultimoErrore || new Error("download fallito: " + voce.path);
       await plugin.scrivi({ build: manifest.build, path: voce.path, base64: base64Di(bytes) });
       fatti++;
       if (onProgresso) onProgresso(fatti, manifest.file.length);
@@ -208,13 +237,13 @@ export async function controllaAggiornamenti({ finestra = globalThis, documento 
     const versionCodeInstallato = Number(finestra.BD_B?.versionCodeAndroid);
     /* Banner APK: solo se serve un nativo nuovo. */
     try {
-      const rv = await finestra.fetch(URL_VERSIONE, { cache: "no-store" });
+      const rv = await finestra.fetch(urlConCacheBust(URL_VERSIONE), { cache: "no-store" });
       if (rv.ok) {
         const dati = await rv.json();
         if (aggiornamentoDisponibile(versionCodeInstallato, dati)) mostraBannerApk(finestra, documento, dati);
       }
     } catch { /* offline: nessun banner, nessun errore in faccia */ }
-    const r = await finestra.fetch(URL_MANIFEST, { cache: "no-store" });
+    const r = await finestra.fetch(urlConCacheBust(URL_MANIFEST), { cache: "no-store" });
     if (!r.ok) throw new Error("manifest non leggibile");
     const manifest = await r.json();
     const decisione = decidiAggiornamento({
@@ -240,6 +269,10 @@ export async function controllaAggiornamenti({ finestra = globalThis, documento 
       toast(documento, "Aggiornamento Barbell Diva pronto ✨ Si applica da solo alla prossima apertura: login, dati e bozze restano.");
     } else {
       await p.registraControllo({ esito: "errore", errore: esito.motivo }).catch(() => {});
+      /* Controllo chiesto da Alice: mai «non succede niente». Il motivo
+       * resta anche in card (Ultimo problema), il toast lo dice subito. */
+      if (forza) toast(documento, "Aggiornamento non arrivato: " + esito.motivo
+        + ". Riprova tra qualche minuto, i tuoi dati non sono stati toccati.");
     }
     await leggiStato(finestra); aggiornaCard(documento);
     return { ok: esito.ok, azione: esito.ok ? "in-attesa" : "errore", motivo: esito.motivo };

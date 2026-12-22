@@ -118,12 +118,12 @@ test("302.6 note nello storico: sola nota si salva, si pubblica, si legge", () =
 test("302.7 build b2.41 OTA sopra APK v2.37, apkUrl reale, manifest allineato", () => {
   const v = JSON.parse(leggi("versione-android.json"));
   assert.equal(v.build, "b2.44-passo114-integratori-fasi-20261222");
-  assert.equal(v.versionCode, 237);
-  assert.equal(v.versionCodeNativoRichiesto, 237);
-  assert.equal(v.apkUrl, "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.37/barbell-diva-2.37-v237.apk");
+  assert.equal(v.versionCode, 245);
+  assert.equal(v.versionCodeNativoRichiesto, 245);
+  assert.equal(v.apkUrl, "");
   assert.match(leggi("app-config-b.js"), /b2\.44-passo114-integratori-fasi-20261222/);
   const man = JSON.parse(leggi("ota-manifest.json"));
   assert.equal(man.build, v.build);
-  assert.equal(man.versionCodeNativoMinimo, 237);
+  assert.equal(man.versionCodeNativoMinimo, 245);
   assert.ok(man.file.some((f) => f.path === "comune/scheda-prossima.js"), "modulo prossima nel bundle OTA");
 });

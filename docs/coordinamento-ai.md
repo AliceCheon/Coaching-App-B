@@ -18,6 +18,14 @@ tutto»). Regole semplici:
   b2.38–b2.42 senza data hanno tenuto il telefono di Alice fermo a
   b2.37 per giorni («Controlla ora» diceva già aggiornato). Il parser
   nuovo accetta anche build senza data, ma la data resta la regola.
+- **Finestra OTA dopo un bump**: chi bumpa la build avvisa l'altro e
+  NESSUNO pusha su main finché Alice non conferma che l'aggiornamento è
+  arrivato sul telefono (o finché manifest Pages e file non sono
+  verificati coerenti). Il 22/12 le spinte ravvicinate (sblocco b2.42
+  12:09, Integratori b2.43 12:17–12:18, redirect PC 12:36) hanno fatto
+  leggere al telefono un manifest vecchio in cache CDN con i file già
+  nuovi: «byte diversi per comune/checkin-telefono.js» e telefono fermo
+  a b2.37. Non era lavoro cancellato: era deploy misto.
 - **Regole che non si rompono**: cover Z Flip7 piena senza banda nera,
   Diva Bot originale protagonista (sticker corona solo popup PR, mai
   sopra scritte/tasti), popup solo «Avvia workout», back chiude
@@ -27,13 +35,14 @@ tutto»). Regole semplici:
 
 ## In corso
 
-- **Pallino** — v2.41 workout unita sopra Archivio passo111 (PR #49,
-  ok Alice 22/12); poi build b2.42 passo112 di Sparki senza data ha
-  bloccato l'OTA sul telefono (fermo a b2.37). Proposta
-  `pallino/ota-build-data`: stessa b2.42 con data in coda
-  (`b2.43-passo113-integratori-20261222`) + confronto OTA tollerante
-  + testo Fitdays aggiornato. Anteprima per Alice, non unita.
-- **Genny/Sparki** — restyling PC (passi 107–112 su main fino a
-  b2.42, 4f8cd8e). Se spinge oltre mentre la proposta Pallino è in
-  anteprima, Pallino riallinea prima del merge; le sue prossime build
-  con data in coda, come sopra.
+- **Pallino** — proposta `pallino/ota-byte-diversi` riallineata sopra main caecdf5
+  (b2.44 passo114 di Sparki) + bump APK v2.45 (versionCode 245,
+  bundle web b2.44 gia dentro l'APK: Alice salta l'OTA rotto): manifest letto
+  con cache-bust, secondo tentativo con cache-bust per il file che non
+  torna, errore visibile sul «Controlla ora» manuale. apkUrl vuoto finche la Release v2.45 non e verificata, poi si riempie
+  in un secondo commit solo su versione-android.json. Anteprima per
+  Alice, non unita senza il suo ok esplicito.
+- **Genny/Sparki** — restyling PC (passo 114 Integratori/fasi su main,
+  b2.44 datata). FREEZE: niente push su main finche Alice non conferma
+  sul telefono l'APK v2.45 installato sopra la v2.37 (scheda B,
+  tastiera Samsung nelle note, niente Diva fluttuante).
