@@ -12,9 +12,9 @@
  * Object.create(null) e array con indexOf.
  */
 
-import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.57-passo126-import-storico-20261222";
-import { statoCiclo } from "./ciclo.js?v=b2.57-passo126-import-storico-20261222";
-import { nomeCanonico, normalizzaNome } from "./riconoscimento-esercizio.js?v=b2.57-passo126-import-storico-20261222";
+import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.58-passo127-misure-cliccabili-20261223";
+import { statoCiclo } from "./ciclo.js?v=b2.58-passo127-misure-cliccabili-20261223";
+import { nomeCanonico, normalizzaNome } from "./riconoscimento-esercizio.js?v=b2.58-passo127-misure-cliccabili-20261223";
 
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
 const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];

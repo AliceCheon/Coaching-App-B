@@ -117,7 +117,7 @@ test("302.6 note nello storico: sola nota si salva, si pubblica, si legge", () =
 
 test("302.7 build b2.41 OTA sopra APK v2.37, apkUrl reale, manifest allineato", () => {
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build, "b2.57-passo126-import-storico-20261222");
+  assert.equal(v.build, "b2.58-passo127-misure-cliccabili-20261223");
   assert.equal(v.versionCode, 245);
   assert.equal(v.versionCodeNativoRichiesto, 245);
   assert.match(v.apkUrl, /releases\/download\/v2\.45\/barbell-diva-2\.45-v245\.apk$/, "l'APK 2.45 pubblicato da Pallino deve essere linkato");

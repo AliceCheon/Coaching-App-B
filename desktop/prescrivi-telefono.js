@@ -15,14 +15,14 @@
  * numeri da comune/numeri-telefono.js (null + motivo quando il dato manca).
  */
 
-import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.57-passo126-import-storico-20261222";
-import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.57-passo126-import-storico-20261222";
-import { storicoCheckin, validaCodiceTelefono, schermateDaDocumenti } from "../comune/checkin-telefono.js?v=b2.57-passo126-import-storico-20261222";
-import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.57-passo126-import-storico-20261222";
-import { monta as montaAuto } from "./pubblica-auto.js?v=b2.57-passo126-import-storico-20261222";
+import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.58-passo127-misure-cliccabili-20261223";
+import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.58-passo127-misure-cliccabili-20261223";
+import { storicoCheckin, validaCodiceTelefono, schermateDaDocumenti } from "../comune/checkin-telefono.js?v=b2.58-passo127-misure-cliccabili-20261223";
+import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.58-passo127-misure-cliccabili-20261223";
+import { monta as montaAuto } from "./pubblica-auto.js?v=b2.58-passo127-misure-cliccabili-20261223";
 /* Passo 79 — la diagnostica delle schede: legge i dati già in pagina e ricorda
  * (solo in memoria) ora e campi dell'ultima pubblicazione. Non scrive niente. */
-import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.57-passo126-import-storico-20261222";
+import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.58-passo127-misure-cliccabili-20261223";
 
 const NOME_APP = "B";
 const TASTO_PRONTO = "Pubblica sul telefono";

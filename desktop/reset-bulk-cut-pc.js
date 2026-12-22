@@ -19,7 +19,7 @@ import {
   schermateDaDocumenti,
   validaResetBulkCut
 } from "../comune/checkin-telefono.js";
-import { appDiB, leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.57-passo126-import-storico-20261222";
+import { appDiB, leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.58-passo127-misure-cliccabili-20261223";
 import { attendiSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 import { renderGuidaFasi } from "../comune/guida-fasi.js";
 
