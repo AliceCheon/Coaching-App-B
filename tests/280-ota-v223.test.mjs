@@ -118,19 +118,19 @@ test("279.3 rollback: avvio mai confermato -> indietro da sola e build rifiutata
   const contenuti = contenutiBase();
   const manifest = await manifestFinto("b2.25-rotto-20261220", contenuti);
   const plugin = pluginFinto();
-  plugin.stato.buildAttiva = "b2.48-passo118-reset-bulk-cut-foto-20261222"; plugin.stato.confermata = true;
+  plugin.stato.buildAttiva = "b2.49-passo119-monitor-annuale-foto-20261222"; plugin.stato.confermata = true;
   await scaricaBundle({ manifest, fetchFn: fetchDa(contenuti), plugin });
   plugin.riapri(); // 1° avvio rotto: non conferma
   plugin.riapri(); // 2° avvio rotto
   assert.equal(plugin.stato.buildAttiva, "b2.25-rotto-20261220");
   plugin.riapri(); // oltre il limite: rollback automatico
-  assert.equal(plugin.stato.buildAttiva, "b2.48-passo118-reset-bulk-cut-foto-20261222");
+  assert.equal(plugin.stato.buildAttiva, "b2.49-passo119-monitor-annuale-foto-20261222");
   assert.equal(plugin.stato.buildRifiutata, "b2.25-rotto-20261220");
   // e non la riscarica in loop
   assert.equal(decidiAggiornamento(
     { buildCorrente: "b2.31-sync-identita-20261219", buildRifiutata: "b2.25-rotto-20261220", versionCodeInstallato: 222 },
     manifest).azione, "rifiutata");
-  assert.match(testoStatoOta(plugin.stato, "b2.48-passo118-reset-bulk-cut-foto-20261222"), /tornata indietro da sola/);
+  assert.match(testoStatoOta(plugin.stato, "b2.49-passo119-monitor-annuale-foto-20261222"), /tornata indietro da sola/);
 });
 
 test("279.4 sicurezza: solo percorsi bundle noti, niente fughe o codice arbitrario", async () => {
@@ -161,7 +161,7 @@ test("279.5 banner APK solo per nativo richiesto maggiore; web non basta", () =>
   assert.equal(aggiornamentoDisponibile(222,
     { versionCodeNativoRichiesto: 223, apkUrl: "" }), false);
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build, "b2.48-passo118-reset-bulk-cut-foto-20261222");
+  assert.equal(v.build, "b2.49-passo119-monitor-annuale-foto-20261222");
   assert.equal(v.versionCode, 237);
   assert.equal(v.versionCodeNativoRichiesto, 237);
   assert.equal(v.apkUrl,"https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.37/barbell-diva-2.37-v237.apk");
@@ -183,7 +183,7 @@ test("279.6 bundle che richiede nativo nuovo non si applica: serve APK", async (
 test("279.7 manifest reale: hash di ogni file tornano coi file del repo", async () => {
   const manifest = JSON.parse(leggi("ota-manifest.json"));
   assert.equal(manifestValido(manifest).ok, true, manifestValido(manifest).motivo);
-  assert.equal(manifest.build, "b2.48-passo118-reset-bulk-cut-foto-20261222");
+  assert.equal(manifest.build, "b2.49-passo119-monitor-annuale-foto-20261222");
   assert.equal(manifest.versionCodeNativoMinimo, 237);
   assert.ok(manifest.file.length >= 150, "file nel bundle: " + manifest.file.length);
   for (const voce of manifest.file) {
@@ -215,7 +215,7 @@ test("279.8 nativo: applica prima di super, watchdog, rollback, riverifica hash,
   assert.match(plugin, /getCanonicalPath/);
   assert.match(leggi("android/app/build.gradle"), /versionCode 237/);
   assert.match(leggi("android/app/build.gradle"), /versionName "2\.37"/);
-  assert.match(leggi("app-config-b.js"), /build: "b2.48-passo118-reset-bulk-cut-foto-20261222"/);
+  assert.match(leggi("app-config-b.js"), /build: "b2.49-passo119-monitor-annuale-foto-20261222"/);
   assert.match(leggi("app-config-b.js"), /versionCodeAndroid: 237/);
 });
 

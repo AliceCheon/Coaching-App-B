@@ -3175,20 +3175,60 @@ document.addEventListener('DOMContentLoaded',function(){
 </section>
 
     <section class="voce-pag" id="pag-monitor-annuale">
+  <!-- Passo 119 — Monitor annuale nella forma della foto 06: la griglia delle
+       sedute dell'anno (Lun–Dom × gen–dic) e i quattro numeri in fondo
+       (Streak, Settimana attuale, Sedute nell'anno, Migliore mese). Disegna
+       comune/vista-monitor-annuale.js dal logbook vero. -->
   <div class="p7-head">
-    <div class="p7-oc">Alimentazione &middot; Monitor annuale</div>
-    <h1>L&rsquo;anno <em>in una pagina</em></h1>
-    <p class="p7-sub">Dodici mesi per vedere la tendenza vera, non la settimana. Le pesate e le sedute sono quelle registrate: i mesi vuoti restano vuoti, non riempiti a stima.</p>
+    <h1>Monitor annuale</h1>
+    <p class="p7-sub">Panoramica delle tue sedute di allenamento durante l'anno.</p>
   </div>
-  <div class="p7-kpi" id="ma-kpi" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
-  <div class="p7-year" id="ma-year"></div>
-  <div class="p7-one" style="margin-top:12px">
-    <div class="p7-card"><h2>Peso medio per mese</h2><div id="ma-line"></div><div class="p7-legend" id="ma-leg"></div></div>
+  <div data-ma-monitor>
+    <section class="p7-card ma-griglia">
+      <div class="ma-gridwrap" data-ma-griglia-vivo>
+        <p class="p7-note2">Il logbook non è ancora stato letto: la griglia si riempie quando arrivano le sedute.</p>
+      </div>
+    </section>
+    <div class="ma-kpis">
+      <div class="ma-k" data-ma-k="streak" data-stato="vuoto">
+        <span class="ma-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-3.5 0-6-2.4-6-5.4 0-2.6 1.8-4 3-5.6.7-1 1.2-2 1.3-3 .8.5 1.7 1.4 2.2 2.5.6-.3 1-.8 1.3-1.3 1.4 1.3 4.2 3.9 4.2 7.4 0 3-2.5 5.4-6 5.4z"/><path d="M12 21c-1.6 0-2.8-1.2-2.8-2.7 0-1.5 1.3-2.2 2.8-4 1.5 1.8 2.8 2.5 2.8 4 0 1.5-1.2 2.7-2.8 2.7z"/></svg></span>
+        <div class="ma-t">
+          <span class="ma-l">Streak</span>
+          <div class="ma-v"><b data-ma-val>&mdash;</b></div>
+          <p class="ma-m" data-ma-motivo>logbook non ancora letto</p>
+        </div>
+      </div>
+      <div class="ma-k" data-ma-k="settimana" data-stato="vuoto">
+        <div class="ma-t">
+          <span class="ma-l">Settimana attuale</span>
+          <div class="ma-v"><b data-ma-val>&mdash;</b></div>
+          <div class="ma-barra" data-ma-barra><i style="width:0%"></i></div>
+          <p class="ma-m" data-ma-motivo>logbook non ancora letto</p>
+        </div>
+      </div>
+      <div class="ma-k" data-ma-k="anno" data-stato="vuoto">
+        <span class="ma-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5"/><path d="M8 13.5h2M14 13.5h2M8 17h2M14 17h2"/></svg></span>
+        <div class="ma-t">
+          <span class="ma-l">Sedute nell&rsquo;anno</span>
+          <div class="ma-v"><b data-ma-val>&mdash;</b></div>
+          <p class="ma-m" data-ma-motivo>logbook non ancora letto</p>
+        </div>
+      </div>
+      <div class="ma-k" data-ma-k="migliore" data-stato="vuoto">
+        <span class="ma-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4h9v4.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 5.5H4.5c0 2.5 1.3 4 3 4.2M16.5 5.5h3c0 2.5-1.3 4-3 4.2"/><path d="M12 13v3.5M8.5 20h7M9.5 16.5h5v3.5h-5z"/></svg></span>
+        <div class="ma-t">
+          <span class="ma-l">Migliore mese</span>
+          <div class="ma-v"><b data-ma-val>&mdash;</b></div>
+          <p class="ma-m" data-ma-motivo>logbook non ancora letto</p>
+        </div>
+      </div>
+    </div>
+    <div class="p7-note3"><b>Da dove vengono i numeri:</b> le sedute sono quelle del <b>logbook</b>, con la data che hanno davvero:
+    la griglia si accende solo nei giorni con una seduta registrata, e i mesi vuoti restano vuoti. Il totale della settimana
+    (&laquo;/ N&raquo;) &egrave; quello che dice il programma (gg/sett); senza quel dato il numero resta da solo.
+    I pesi stanno nella tab <b>Monitor peso</b>.</div>
   </div>
-  <div class="p7-note3"><b>Da dove vengono i numeri:</b> il peso dalle <b>pesate del telefono</b> e dalle rilevazioni della scheda della coach (<span data-peso-sommario>non ho ancora letto il peso</span>);
-  le sedute dal logbook (<span data-lb-kpi="sedute">…</span>, ultima <span data-lb-kpi="ultima">…</span>). Il dettaglio per singolo mese non &egrave; nel file, quindi la barra
-  delle sedute si accende solo nei mesi in cui una data &egrave; davvero registrata.</div>
-</section>
+
 
     <section class="voce-pag" id="pag-monitor-peso">
       <!-- Passo 101 — la tab ha la struttura della foto 07: andamento del peso
@@ -4346,6 +4386,30 @@ body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-them
 
 
 
+/* ---- passo 119 · Monitor annuale: la griglia delle sedute e i quattro numeri della foto 06 ---- */
+.ma-griglia{padding:16px 16px 12px}
+.ma-gridwrap{overflow-x:auto}
+.ma-mesi{display:grid;grid-template-columns:repeat(var(--ma-sett,53),10px);gap:2px;margin-left:32px;margin-bottom:5px;font-size:8.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--fioco);font-weight:800}
+.ma-corpo{display:flex;gap:5px;min-width:max-content}
+.ma-giorni{display:grid;grid-template-rows:repeat(7,10px);gap:2px;width:27px;font-size:8px;color:var(--fioco);font-weight:700;align-items:center}
+.ma-celle{display:grid;grid-template-columns:repeat(var(--ma-sett,53),10px);grid-template-rows:repeat(7,10px);gap:2px}
+.ma-c{width:10px;height:10px;border-radius:2px;display:block;background:var(--surface2);border:1px solid var(--linea)}
+.ma-c.l1{background:color-mix(in srgb,var(--pink) 58%,var(--surface));border-color:transparent}
+.ma-c.l2{background:var(--pink);border-color:var(--pink)}
+.ma-c.fuori{visibility:hidden}
+.ma-leg{margin:10px 0 0;font-size:10.5px;color:var(--fioco);line-height:1.5}
+.ma-kpis{display:flex;flex-wrap:wrap;background:var(--surface);border:1px solid var(--linea);border-radius:14px;padding:14px 4px;margin-top:12px}
+.ma-k{flex:1 1 200px;display:flex;gap:11px;align-items:flex-start;padding:4px 16px;min-width:0}
+.ma-k + .ma-k{border-left:1px solid var(--linea)}
+.ma-ic{width:42px;height:42px;border-radius:50%;border:1px solid var(--linea);color:var(--pink);display:grid;place-items:center;flex:none;background:var(--surface2)}
+.ma-t{min-width:0}
+.ma-l{display:block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fioco);font-weight:800}
+.ma-v{margin-top:2px}
+.ma-v b{font-family:var(--mono);font-size:25px;line-height:1.05;font-weight:800;color:var(--pink);word-break:break-word}
+.ma-m{margin:3px 0 0;font-size:10px;line-height:1.45;color:var(--fioco)}
+.ma-barra{height:6px;border-radius:4px;background:var(--surface2);border:1px solid var(--linea);margin:6px 0 4px;overflow:hidden;max-width:190px}
+.ma-barra i{display:block;height:100%;background:var(--pink);border-radius:3px}
+@media(max-width:720px){.ma-k{flex:1 1 100%}.ma-k + .ma-k{border-left:0;border-top:1px solid var(--linea);margin-top:8px;padding-top:12px}}
 /* ---- passo 118 · Reset / Bulk / Cut: titolo, card e nota della foto 05 ---- */
 .rb-testa h1{text-transform:uppercase;letter-spacing:.01em}
 .rb-blocco{margin-top:12px}
@@ -12457,7 +12521,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222"></script>
+<script src="../app-config-b.js?v=b2.49-passo119-monitor-annuale-foto-20261222"></script>
 <script id="controllo-versione-pc">
 (function(){
   var corrente = window.BD_B && window.BD_B.build ? String(window.BD_B.build) : "";
@@ -12716,16 +12780,16 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222"></script>
-<script type="module" src="./app-v31.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222"></script>
-<script type="module" src="./diva-pc.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222"></script>
-<script type="module" src="./importa-storico-a.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222"></script>
-<script type="module" src="./reset-bulk-cut-pc.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222"></script>
-<script type="module" src="./decisioni-feedback-pc.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b2.49-passo119-monitor-annuale-foto-20261222"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b2.49-passo119-monitor-annuale-foto-20261222"></script>
+<script type="module" src="./app-v31.js?v=b2.49-passo119-monitor-annuale-foto-20261222"></script>
+<script type="module" src="./diva-pc.js?v=b2.49-passo119-monitor-annuale-foto-20261222"></script>
+<script type="module" src="./importa-storico-a.js?v=b2.49-passo119-monitor-annuale-foto-20261222"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b2.49-passo119-monitor-annuale-foto-20261222"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b2.49-passo119-monitor-annuale-foto-20261222"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b2.49-passo119-monitor-annuale-foto-20261222"></script>
+<script type="module" src="./reset-bulk-cut-pc.js?v=b2.49-passo119-monitor-annuale-foto-20261222"></script>
+<script type="module" src="./decisioni-feedback-pc.js?v=b2.49-passo119-monitor-annuale-foto-20261222"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i
