@@ -1,7 +1,7 @@
 {
-  "build": "b2.51-passo121-integratori-titolo-nota-20261222",
+  "build": "b2.52-passo122-overview-atleta-foto-20261222",
   "versionCode": 237,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.37/barbell-diva-2.37-v237.apk",
-  "nota": "Bundle web b2.51 (Integratori: titolo INTEGRATORI con il sottotitolo della foto 08, periodo in pillola con calendario, icona del prodotto e nota «Consistenza è la chiave.»): si applica via OTA sopra l'APK v2.37, nessuna nuova installazione, login e dati intatti.",
+  "nota": "Bundle web b2.52 (Overview atleta nella forma della foto 09: riquadri con icone e Target Cut, calcolo del BMR con Mifflin-St Jeor in quattro riquadri, tabella del livello di attività col fattore TDEE): si applica via OTA sopra l'APK v2.37, nessuna nuova installazione, login e dati intatti.",
   "versionCodeNativoRichiesto": 237
 }

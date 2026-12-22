@@ -602,7 +602,7 @@ Nota per Sparki: grafica/layout PC non ridisegnati, rimossi solo div/CSS
 
 ## v2.37 notifiche vere (proposta, non unita, anteprima per Alice — 21/12/2026)
 
-Build `b2.51-passo121-integratori-titolo-nota-20261222`, versionCode 237, versionName 2.37,
+Build `b2.52-passo122-overview-atleta-foto-20261222`, versionCode 237, versionName 2.37,
 nativo richiesto 237, `apkUrl` vuoto finché la Release firmata v2.37 non è
 verificata (niente banner verso un file inesistente). Serve APK v2.37 sopra
 v2.33 con firma stabile: login/dati intatti, mai disinstallare.
