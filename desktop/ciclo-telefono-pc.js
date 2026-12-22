@@ -16,7 +16,7 @@
 import { statoCiclo, normalizza, testoCiclo, dataBreve, FASI, dataValida } from "../comune/ciclo.js";
 import { ruotaHtml, legendaHtml, eNeutra } from "../comune/ruota-ciclo.js";
 import { CHIAVE_CODICE, leggiDettagli } from "../comune/checkin-telefono.js";
-import { leggiDalTelefono, appDiB } from "./checkin-telefono-pc.js?v=b2.42-passo112-overview-reset";
+import { leggiDalTelefono, appDiB } from "./checkin-telefono-pc.js?v=b2.42-passo112-overview-reset-20261222";
 import { attendiSessione, messaggioSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 
 /* Quanti documenti si leggono: uno per giorno, e il ciclo si corregge di

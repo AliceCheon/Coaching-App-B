@@ -1,5 +1,5 @@
 {
-  "build": "b2.42-passo112-overview-reset",
+  "build": "b2.42-passo112-overview-reset-20261222",
   "versionCode": 237,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.37/barbell-diva-2.37-v237.apk",
   "nota": "Bundle web b2.42 (Overview atleta con la striscia Peso/BMR/TDEE/Target che legge i numeri del calcolatore; Reset / Bulk / Cut con la linea del tempo e la tabella delle tre fasi come la foto 05): si applica via OTA sopra l'APK v2.37, nessuna nuova installazione, login e dati intatti.",

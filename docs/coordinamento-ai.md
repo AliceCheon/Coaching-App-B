@@ -13,6 +13,11 @@ tutto»). Regole semplici:
   cambiamenti visivi. Nessuno dei due pubblica «a sorpresa».
 - **Build**: una sola stringa build per volta (`app-config-b.js`); chi
   bumpa aggiorna `?v=`, manifest OTA e `versione-android.json` insieme.
+  La build DEVE finire con la data `-AAAAMMGG`: il confronto OTA sui
+  telefoni già installati riconosce solo quel formato, e le build PC
+  b2.38–b2.42 senza data hanno tenuto il telefono di Alice fermo a
+  b2.37 per giorni («Controlla ora» diceva già aggiornato). Il parser
+  nuovo accetta anche build senza data, ma la data resta la regola.
 - **Regole che non si rompono**: cover Z Flip7 piena senza banda nera,
   Diva Bot originale protagonista (sticker corona solo popup PR, mai
   sopra scritte/tasti), popup solo «Avvia workout», back chiude
@@ -22,10 +27,13 @@ tutto»). Regole semplici:
 
 ## In corso
 
-- **Pallino** — ramo `pallino/workout-tastiera-storico-scheda`, da main
-  b2.40 (8e3bf49): note tastiera Samsung + tastierino numerico, note
-  nello storico, scheda prossima dall'ultima fatta, via Diva
-  fluttuante (fissa resta). Anteprima per Alice, non unito.
-- **Genny/Sparki** — restyling PC (passi 107–110 su main fino a b2.40).
-  Se spinge oltre b2.40 mentre la proposta Pallino è in anteprima,
-  Pallino riallinea prima del merge.
+- **Pallino** — v2.41 workout unita sopra Archivio passo111 (PR #49,
+  ok Alice 22/12); poi build b2.42 passo112 di Sparki senza data ha
+  bloccato l'OTA sul telefono (fermo a b2.37). Proposta
+  `pallino/ota-build-data`: stessa b2.42 con data in coda
+  (`b2.42-passo112-overview-reset-20261222`) + confronto OTA tollerante
+  + testo Fitdays aggiornato. Anteprima per Alice, non unita.
+- **Genny/Sparki** — restyling PC (passi 107–112 su main fino a
+  b2.42, 4f8cd8e). Se spinge oltre mentre la proposta Pallino è in
+  anteprima, Pallino riallinea prima del merge; le sue prossime build
+  con data in coda, come sopra.
