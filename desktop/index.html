@@ -4539,6 +4539,21 @@ body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-them
 .rb-gg{display:block;font-style:normal;font-size:10px;color:var(--fioco);font-weight:700;margin-top:1px}
 .rb-info{display:flex;align-items:flex-start;gap:9px;margin-top:12px;padding:10px 12px;border:1px solid var(--linea);border-radius:11px;background:var(--bg);font-size:10.8px;line-height:1.5;color:var(--muto)}
 .rb-info-ic{width:16px;height:16px;border-radius:50%;border:1px solid var(--lav);color:var(--lav);font-size:10px;font-weight:900;display:grid;place-items:center;flex:none;font-family:var(--mono)}
+/* La guida delle fasi (passo 114): quattro colonne leggibili nella tab
+ * ristretta — colonne a misura fissa, testo a capo invece che sovrapposto. */
+.gf-tab{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:2px 0 6px}
+.gf-tab th{text-align:left;font:800 10px/1.2 var(--ff);letter-spacing:.1em;text-transform:uppercase;color:var(--lav);padding:0 12px 8px}
+.gf-tab td{vertical-align:top;padding:9px 12px;border-top:1px solid var(--linea);font-size:10.8px;line-height:1.5;color:var(--muto);white-space:normal;overflow-wrap:anywhere}
+.gf-tab th:nth-child(1),.gf-tab td:nth-child(1){width:38%}
+.gf-tab th:nth-child(2),.gf-tab td:nth-child(2){width:19%}
+.gf-tab th:nth-child(3),.gf-tab td:nth-child(3){width:20%}
+.gf-tab th:nth-child(4),.gf-tab td:nth-child(4){width:23%}
+.gf-tab td.gf-fase b{display:block;color:var(--testo);font-size:11px}
+.gf-tab td.gf-fase em{display:block;font-style:normal;margin-top:2px;color:var(--muto);font-size:10.4px}
+.gf-tab td.gf-kcal b{display:block;color:var(--testo);white-space:nowrap}
+.gf-tab td.gf-kcal span{display:block;color:var(--fioco);font-size:10px}
+.gf-tab td.gf-durata b{display:block;color:var(--testo);font-size:10.6px}
+.gf-tab td.gf-durata span{display:block;color:var(--fioco);font-size:10px}
 @media(max-width:760px){.rb-carte{grid-template-columns:1fr}}
 /* ---- passo 116 · Salute e recupero: le quattro card e il Registro recupero della foto 03 ---- */
 .sr2{display:flex;flex-direction:column;gap:12px;margin:0 0 14px}
