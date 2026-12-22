@@ -57,10 +57,17 @@ export function manifestValido(m) {
   }
   return { ok: true };
 }
-/* Ordine delle build bMAJ.MIN-nome-AAAAMMGG: niente downgrade silenziosi. */
+/* Ordine delle build bMAJ.MIN-nome[-AAAAMMGG]: niente downgrade silenziosi.
+ * La data in coda è la convenzione (e lo sblocco per i telefoni vecchi),
+ * ma NON deve essere obbligatoria per riconoscere una build più nuova:
+ * le build PC b2.38–b2.42 di Sparki non l'avevano e il telefono, fermo a
+ * b2.37, rispondeva «già aggiornato» a ogni controllo (22/12/2026).
+ * Senza data vale 0: a parità di numero, la build datata è più nuova. */
 export function chiaveBuild(build) {
-  const m = /^b(\d+)\.(\d+)-.*-(\d{8})$/.exec(build || "");
-  return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+  const m = /^b(\d+)\.(\d+)(?:-.*)?$/.exec(build || "");
+  if (!m) return null;
+  const data = /-(\d{8})$/.exec(build || "");
+  return [Number(m[1]), Number(m[2]), data ? Number(data[1]) : 0];
 }
 export function buildPiuNuova(candidata, corrente) {
   const a = chiaveBuild(candidata), b = chiaveBuild(corrente);
