@@ -15,14 +15,14 @@
  * numeri da comune/numeri-telefono.js (null + motivo quando il dato manca).
  */
 
-import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.40-passo110-diva-bot-scheletri";
-import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.40-passo110-diva-bot-scheletri";
-import { storicoCheckin, validaCodiceTelefono, schermateDaDocumenti } from "../comune/checkin-telefono.js?v=b2.40-passo110-diva-bot-scheletri";
-import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.40-passo110-diva-bot-scheletri";
-import { monta as montaAuto } from "./pubblica-auto.js?v=b2.40-passo110-diva-bot-scheletri";
+import { COLLEZIONE, documentoPrescrizione } from "../comune/prescrizione-giorno.js?v=b2.41-passo111-archivio-foto";
+import { componiNumeri } from "../comune/numeri-telefono.js?v=b2.41-passo111-archivio-foto";
+import { storicoCheckin, validaCodiceTelefono, schermateDaDocumenti } from "../comune/checkin-telefono.js?v=b2.41-passo111-archivio-foto";
+import { leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.41-passo111-archivio-foto";
+import { monta as montaAuto } from "./pubblica-auto.js?v=b2.41-passo111-archivio-foto";
 /* Passo 79 — la diagnostica delle schede: legge i dati già in pagina e ricorda
  * (solo in memoria) ora e campi dell'ultima pubblicazione. Non scrive niente. */
-import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.40-passo110-diva-bot-scheletri";
+import { montaDiagnostica, ricordaPubblicazione } from "./diagnostica-schede.js?v=b2.41-passo111-archivio-foto";
 
 const NOME_APP = "B";
 const TASTO_PRONTO = "Pubblica sul telefono";

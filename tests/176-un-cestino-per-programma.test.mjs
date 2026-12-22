@@ -241,7 +241,7 @@ test("176.3 eliminato dall'Archivio: sparisce da Archivio e «Cambia», il docum
   await attendiFinche(() => !rigaCon(doc, "Blocco primavera"), 15000, "l'Archivio mostra ancora il programma eliminato");
   const rigaUso = rigaCon(doc, "Intensita ottobre-dicembre");
   assert.ok(rigaUso, "l'Archivio ha perso anche il programma in uso");
-  assert.match(String(rigaUso.querySelector("td.pg-tdnome").textContent || ""), /\(attiva\)/);
+  assert.equal(rigaUso.getAttribute("data-attivo"), "1", "la riga del programma in uso ha perso il suo segno");
   assert.equal(cella(rigaUso, "sedute"), "1", "il Logbook è stato toccato dall'eliminazione");
   assert.equal(cella(rigaUso, "ultima"), "26/10/2026");
 
@@ -288,8 +288,9 @@ test("176.4 il programma in uso non si elimina: cestino spento, nessuna conferma
   assert.equal(doc.querySelectorAll(".cestino-programma-modale").length, 0, "il cestino spento ha aperto la conferma");
   assert.equal(zona.datiDi("programmi", "program-v2-meta-prg-uso").eliminato, undefined, "il programma in uso è stato marcato");
   assert.equal(vociRegistro(zona, "elimina-programma").length, 0);
-  /* La riga c'è ancora, con «(attiva)»: non si resta senza programma. */
-  assert.match(String(riga.querySelector("td.pg-tdnome").textContent || ""), /\(attiva\)/);
+  /* La riga c'è ancora, marcata come attiva (passo 111: il segno è
+   * l'attributo data-attivo e la scritta «in corso», non più «(attiva)»). */
+  assert.equal(riga.getAttribute("data-attivo"), "1", "la riga del programma in uso ha perso il suo segno");
   await codaDi(zona);
 });
 

@@ -41,7 +41,7 @@ function righe() {
 
 function schermo() {
   const dom = new JSDOM("<!doctype html><html><body><section id=\"pag-archivio\">" +
-    "<table class=\"pg-tab\"><thead><tr><th>Programma</th><th>Schede</th><th>Esercizi</th><th>Serie</th><th>Sedute</th><th>Ultima</th></tr></thead>" +
+    "<table class=\"pg-tab\"><thead><tr><th>Programma</th><th>Periodo</th><th>Settimane</th><th>Sedute</th><th>Esito</th></tr></thead>" +
     "<tbody id=\"archivio-corpo\"></tbody></table>" +
     "<div class=\"v-tre\"><span data-lb-pg=\"sedute:Senza programma\">\u2026</span></div></section></body></html>");
   const doc = dom.window.document;
@@ -72,21 +72,38 @@ test("45.02 un programma senza schede leggibili scrive «non registrato», non u
   assert.equal(vuota.serie, null);
 });
 
-test("45.03 la tabella è quella del v31: sei colonne, attivo evidenziato, «non registrato» dove manca", () => {
+/* Passo 111 — la tabella ha la forma della foto 17: Programma (con focus),
+ * Periodo, Settimane, Sedute, Esito. I conti di schede/esercizi/serie non
+ * sono più colonne: restano nell'elenco (righe()) e servono al cestino. */
+test("45.03 la tabella è quella della foto 17: cinque colonne, attivo segnato, esito dichiarato", () => {
   const doc = schermo();
   const tab = doc.querySelector("table.pg-tab");
   const testa = Array.from(tab.querySelectorAll("thead th")).map((th) => th.textContent.trim());
-  assert.deepEqual(testa, ["Programma", "Schede", "Esercizi", "Serie", "Sedute", "Ultima"]);
+  assert.deepEqual(testa, ["Programma", "Periodo", "Settimane", "Sedute", "Esito"]);
   const righeTab = Array.from(tab.querySelectorAll("tbody tr"));
   assert.equal(righeTab.length, 2);
-  const celle = (tr) => Array.from(tr.querySelectorAll("td.pg-m")).map((td) => td.textContent);
-  assert.ok(righeTab[0].querySelector("td.pg-tdnome").textContent.includes("(attiva)"));
-  assert.ok(!righeTab[1].querySelector("td.pg-tdnome").textContent.includes("(attiva)"));
-  assert.deepEqual(celle(righeTab[0]), ["2", "3", "11", "non registrato", "non registrato"]);
-  assert.deepEqual(celle(righeTab[1]), ["1", "1", "3", "non registrato", "non registrato"]);
+  const cella = (tr, c) => {
+    const el = tr.querySelector('[data-colonna="' + c + '"]');
+    return el ? String(el.textContent || "").trim() : null;
+  };
+  assert.equal(righeTab[0].getAttribute("data-attivo"), "1", "il programma in uso non è segnato");
+  assert.equal(righeTab[1].getAttribute("data-attivo"), null);
+  /* Senza logbook letto la colonna Sedute dice che manca, non zero. */
+  assert.equal(cella(righeTab[0], "sedute"), "non registrato");
+  assert.equal(cella(righeTab[1], "sedute"), "non registrato");
+  /* L'esito: in corso per l'attivo, dichiaratamente mancante per l'altro. */
+  assert.equal(cella(righeTab[0], "esito"), "IN CORSOil blocco non è chiuso");
+  assert.equal(cella(righeTab[1], "esito"), "NON REGISTRATOla data di chiusura non è registrata");
+  /* Il focus: non dichiarato nei dati, e la riga non se lo inventa. */
+  assert.equal(cella(righeTab[0], "focus"), "Focus: non dichiarato");
   assert.ok(!doc.body.textContent.includes("_"), "nessun trattino basso a schermo");
   assert.ok(doc.body.textContent.includes("Intensita ottobre-dicembre"));
   assert.ok(doc.body.textContent.includes("Blocco precedente"));
+  /* I conti veri restano nell'elenco, dove li legge il cestino. */
+  const r = righe();
+  assert.equal(r[0].schede, 2);
+  assert.equal(r[0].esercizi, 3);
+  assert.equal(r[0].serie, 11);
 });
 
 test("45.04 la Nota del v31 non resta con i puntini: si dichiara «non registrato»", () => {
@@ -100,7 +117,7 @@ test("45.05 senza programmi letti la tabella lo dice, con una riga sola", () => 
   renderArchivio(doc, doc.getElementById("c"), { righe: [] });
   const tr = doc.querySelector("tbody tr");
   assert.equal(tr.children.length, 1);
-  assert.equal(tr.firstElementChild.colSpan, 6);
+  assert.equal(tr.firstElementChild.colSpan, 5);
   assert.ok(tr.textContent.includes("Nessun programma letto"));
 });
 

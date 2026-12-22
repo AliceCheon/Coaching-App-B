@@ -52,4 +52,4 @@ test("274.3 UI cestino/origine/anteprima oggi/back vuoto",async()=>{
  dom.window.BD_INDIETRO();assert.equal(dom.window.document.querySelector("[data-anteprima-oggi-modal]"),null);
  T.vai("live",false);assert.equal(dom.window.BD_INDIETRO(),true);assert.ok(dom.window.document.querySelector("[data-conferma-uscita-live]"));
 });
-test("274.4 build v217 apkUrl vuoto",()=>{const v=JSON.parse(readFileSync(new URL("../versione-android.json",import.meta.url),"utf8"));assert.equal(v.build,"b2.40-passo110-diva-bot-scheletri");assert.equal(v.versionCode, 237);assert.equal(v.apkUrl,"");});
+test("274.4 build v217 apkUrl vuoto",()=>{const v=JSON.parse(readFileSync(new URL("../versione-android.json",import.meta.url),"utf8"));assert.equal(v.build,"b2.41-passo111-archivio-foto");assert.equal(v.versionCode, 237);assert.equal(v.apkUrl,"");});

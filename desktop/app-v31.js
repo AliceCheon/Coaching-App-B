@@ -16,20 +16,20 @@
  */
 
 import { inizializzaAppB, authDi, firestoreDi, persistenzaLocale } from "../comune/firebase-client.js";
-import { righePerSettimana, scegliScheda } from "../comune/prescrizione-giorno.js?v=b2.40-passo110-diva-bot-scheletri";
+import { righePerSettimana, scegliScheda } from "../comune/prescrizione-giorno.js?v=b2.41-passo111-archivio-foto";
 import { nomePulito } from "../comune/nome-pulito.js";
 import { testoNastro } from "../comune/nastro-b.js";
 import { conteggioCatalogoB } from "../comune/catalogo-esercizi-b.js";
 import { entraConGoogle, ascoltaStato, esci, utenteGoogleValido, motivoAccessoPc } from "../comune/accesso.js";
 import { promemoriaAccesso, ricordaAccesso, dimenticaAccesso, testoEntra, testoNota, testoSpiegazione } from "../comune/promemoria-accesso.js";
 import { programmaAttivo } from "../comune/lettura-dati.js";
-import { leggiZonaBCompleta } from "../comune/lettura-b.js?v=b2.40-passo110-diva-bot-scheletri";
+import { leggiZonaBCompleta } from "../comune/lettura-b.js?v=b2.41-passo111-archivio-foto";
 import { leggiZonaB, leggiFotografia, scriviVoceRegistro, senzaUndefined, leggiScheletriB, leggiScheletroB, salvaScheletroConVersione, eliminaScheletroB } from "../comune/scritture-b.js";
 import { creaEditorSchede } from "../comune/editor-schede-b.js";
 import { elencoVecchie, unisciSenzaDoppioni } from "../comune/progressioni-libreria-b.js";
 import { ultimaAnnullabile } from "../comune/modifiche-b.js";
-import { riepilogoProgramma, schedePerProgramma, profiloProgramma } from "../comune/programma.js?v=b2.40-passo110-diva-bot-scheletri";
-import { schedePerPubblicazione } from "../comune/prescrizione-giorno.js?v=b2.40-passo110-diva-bot-scheletri";
+import { riepilogoProgramma, schedePerProgramma, profiloProgramma } from "../comune/programma.js?v=b2.41-passo111-archivio-foto";
+import { schedePerPubblicazione } from "../comune/prescrizione-giorno.js?v=b2.41-passo111-archivio-foto";
 import { riepilogoSettimana } from "../comune/pianificazione-settimana.js";
 import { renderPianificazione } from "../comune/vista-pianificazione.js";
 import { elencoScheletri, salvaScheletroCostruito } from "../comune/scheletri.js";
@@ -48,7 +48,7 @@ import { renderVolume } from "../comune/vista-volume.js";
 import { renderProgressioni } from "../comune/vista-progressioni.js";
 import { renderSpecializzazione } from "../comune/vista-specializzazione.js";
 import { elencoArchivio, renderArchivio } from "../comune/vista-archivio.js";
-import { esportaProgramma } from "../comune/esporta-esercizi-b.js";
+import { esportaProgramma, esportaArchivio } from "../comune/esporta-esercizi-b.js";
 import { apriConsultabile } from "../comune/vista-programma-consultabile.js";
 import { pianoCopiaProgramma, scriviProgrammaCopiato } from "../comune/salva-come-programma.js";
 import { seduteLogbook } from "../comune/logbook.js";
@@ -1549,8 +1549,23 @@ export async function avvia(doc, win) {
     if (corpoArchivio) {
       const gruppoInUso = attivo && attivo.programma
         ? schedePerProgramma(schedeV2, profiloProgramma(attivo.programma)).gruppo : null;
+      /* Passo 111 — la stessa lista serve alla tabella e al tasto «Esporta
+       * archivio» in testa: si calcola una volta sola. */
+      const righeArchivio = elencoArchivio(programmi.programmi || [], { attivoId: attivo ? String(attivo.programma.id || "") : "", schedeV2, sedute: lb.sedute });
+      const tastoArchivio = doc.getElementById("ar-esporta");
+      if (tastoArchivio && !tastoArchivio.dataset.legato) {
+        tastoArchivio.dataset.legato = "1";
+        tastoArchivio.addEventListener("click", () => {
+          const esito = esportaArchivio(doc, righeArchivio, { oggi: new Date() });
+          if (esito.ok === true) {
+            segnalaModifica("Archivio scaricato: " + esito.programmi + " programmi in un file · " + esito.nomeFile, "ok");
+          } else {
+            segnalaModifica(esito.motivo || "non ho potuto scaricare l'archivio", "errore");
+          }
+        });
+      }
       renderArchivio(doc, corpoArchivio, {
-        righe: elencoArchivio(programmi.programmi || [], { attivoId: attivo ? String(attivo.programma.id || "") : "", schedeV2, sedute: lb.sedute }),
+        righe: righeArchivio,
         apri: (riga) => apriConsultabile(doc, {
           programma: riga.programma,
           gruppo: riga.gruppo,

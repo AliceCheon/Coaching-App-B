@@ -301,7 +301,7 @@ test("172.4 nessun cestino per scheda; nell'Archivio un cestino per programma, c
   assert.equal(cestinoAltro.disabled, false, "il cestino del programma non in uso deve essere acceso");
   assert.match(String(cestinoAltro.getAttribute("aria-label")), /^elimina il programma «Blocco autunno»/,
     "l'aria-label del cestino non dice il nome del programma: " + JSON.stringify(cestinoAltro.getAttribute("aria-label")));
-  const rigaAttivo = cestini().map((b) => b.closest("tr")).find((tr) => String(tr.textContent || "").includes("(attiva)"));
+  const rigaAttivo = cestini().map((b) => b.closest("tr")).find((tr) => tr.getAttribute("data-attivo") === "1");
   const cestinoAttivo = rigaAttivo.querySelector(".pg-cestino");
   assert.equal(cestinoAttivo.disabled, true, "il cestino del programma in uso non deve poter scrivere");
   assert.match(String(cestinoAttivo.getAttribute("title")), /programma in uso/, "il cestino del programma in uso non dice perché è spento");
@@ -344,7 +344,7 @@ test("172.4 nessun cestino per scheda; nell'Archivio un cestino per programma, c
   /* (g) è sparito: dall'Archivio e dal pannello «Cambia» */
   await coda();
   await attendiFinche(() => !rigaAltro(), 15000, "l'Archivio mostra ancora il programma eliminato");
-  const rigaRimasta = [...doc.querySelectorAll("#archivio-corpo tr")].find((tr) => String(tr.textContent || "").includes("(attiva)"));
+  const rigaRimasta = [...doc.querySelectorAll("#archivio-corpo tr")].find((tr) => tr.getAttribute("data-attivo") === "1");
   assert.ok(rigaRimasta && String(rigaRimasta.textContent).includes("Programma in uso"),
     "l'Archivio ha perso anche il programma in uso");
   clic(dom.window, tastoCambia());

@@ -4202,6 +4202,55 @@ body[data-theme="light"] .db-foto td.cod,body[data-theme="light"] .db-foto .db-d
 body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-theme="light"] .db-btn{color:var(--text);border-color:var(--line)}
 
 
+
+/* ---- passo 111 · Archivio programmi nella forma della foto 17 ---- */
+.ar{display:flex;flex-direction:column;gap:12px}
+.ar-testa{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ar-esporta{white-space:nowrap}
+.ar-card{padding:6px 6px 2px}
+.ar-tab{width:100%;border-collapse:collapse;table-layout:fixed}
+.ar-tab th:nth-child(1),.ar-tab td:nth-child(1){width:44%}
+.ar-tab th:nth-child(2),.ar-tab td:nth-child(2){width:17%}
+.ar-tab th:nth-child(3),.ar-tab td:nth-child(3){width:13%}
+.ar-tab th:nth-child(4),.ar-tab td:nth-child(4){width:12%}
+.ar-tab th:nth-child(5),.ar-tab td:nth-child(5){width:15%}
+.ar-tab thead th{text-align:left;font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--fioco);font-weight:800;padding:12px 14px 10px;border-bottom:1px solid var(--linea)}
+.ar-tab thead th:nth-child(3),.ar-tab thead th:nth-child(4){text-align:right}
+.ar-tab tbody tr{border-bottom:1px solid var(--linea)}
+.ar-tab tbody tr:last-child{border-bottom:0}
+.ar-tab td{padding:14px;vertical-align:middle;font-size:12.5px;color:var(--testo)}
+.ar-col-p{vertical-align:middle}
+.ar-programma{display:flex;align-items:center;gap:12px;min-width:0}
+.ar-ic{width:38px;height:38px;border-radius:11px;border:1px solid var(--linea);display:grid;place-items:center;font-size:17px;flex:none;background:var(--card-2)}
+.ar-ic.on{border-color:rgba(255,79,163,.45);box-shadow:0 0 0 3px rgba(255,79,163,.08)}
+.ar-testo{flex:1 1 auto;min-width:0}
+.ar-testo b{display:block;font-size:13px;font-weight:900;letter-spacing:.02em;text-transform:uppercase;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-focus{display:block;font-size:10.5px;color:var(--muto);font-weight:700;margin-top:2px}
+.ar-azioni{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.ar-azioni .pg-guarda{font-size:10px;padding:4px 8px;white-space:nowrap}
+.ar-periodo{white-space:nowrap}
+.ar-cal{font-size:12px;margin-right:7px;opacity:.8}
+.ar-date{display:inline-flex;flex-direction:column;line-height:1.35;font-size:11.5px}
+.ar-date b{font-weight:700;color:var(--testo);font-family:var(--mono)}
+.ar-date i{font-style:normal;color:var(--fioco);font-size:10px}
+.ar-corso{font-style:normal;color:var(--pink);font-size:9.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+.ar-num{text-align:right;font-family:var(--mono);font-size:13px;font-weight:700;white-space:nowrap}
+.ar-esito{white-space:nowrap}
+.ar-pallino{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:1px}
+.ar-pallino.corso{background:var(--pink)}
+.ar-pallino.manca{background:var(--muto);opacity:.55}
+.ar-esito div{display:inline-block;vertical-align:middle}
+.ar-esito b{display:block;font-size:10.5px;letter-spacing:.1em;font-weight:900}
+.ar-esito span{display:block;font-size:10px;color:var(--muto);font-weight:600;margin-top:1px}
+.ar-vuoto{color:var(--muto);font-size:12px;padding:18px 14px}
+@media(max-width:900px){
+  .ar-tab thead{display:none}
+  .ar-tab tbody tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0}
+  .ar-tab td{padding:4px 12px;border:0}
+  .ar-col-p{grid-column:1}
+  .ar-periodo{grid-column:1}
+  .ar-num,.ar-esito{grid-column:2;text-align:right}
+}
 /* ---- passo 99 · Curve di forza: le tre stime e le tre card della foto 16 ---- */
 .cf-rm-leg{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-left:auto}
 .cf-rm-legv{display:inline-flex;align-items:center;gap:6px;font-size:9.5px;font-weight:800;letter-spacing:.08em;color:var(--muto)}
@@ -5370,31 +5419,36 @@ FASE DI CUT</pre></details>
     </section>
 
     <section class="voce-pag" id="pag-archivio">
-      <div class="v">
-        <div class="v-occhiello">Programmi · l'archivio</div>
+  <!-- Passo 111 — la tab nella forma della foto 17: una riga per programma con
+       icona, nome e focus; periodo, settimane, sedute ed esito. L'esito non ha
+       una data di chiusura nei documenti, quindi la riga dice che manca. -->
+  <div class="ar">
+    <div class="ar-testa">
+      <div>
+        <div class="v-occhiello">Programmi &middot; archivio</div>
         <h2>I blocchi, <i>chiusi e attivo</i></h2>
-        <p class="v-testo">Tutti i programmi del backup, attivo compreso: si leggono, non si modificano. Servono a capire cosa ha funzionato — e i numeri (schede, esercizi, serie, sedute, ultima) sono calcolati dai dati veri letti in sola lettura.</p>
-
-        <table class="pg-tab">
-          <thead><tr><th>Programma</th><th>Schede</th><th>Esercizi</th><th>Serie</th><th>Sedute</th><th>Ultima</th></tr></thead>
-          <tbody id="archivio-corpo"></tbody>
-        </table>
-
-        <div class="v-tre" style="margin-top:18px">
-          <div class="v-col"><h5>Nota</h5><ul>
-            <li>Le sedute del 2026 che non hanno un programma associato vengono dallo storico Excel, prima che l'app
-            registrasse il blocco. Restano fuori dalla tabella perché non so a quale programma appartengono.</li>
-          </ul></div>
-          <div class="v-col"><h5>Cosa manca</h5><ul class="no">
-            <li>La data di chiusura di ogni blocco</li>
-            <li>Il confronto fra i risultati di due blocchi</li>
-          </ul></div>
-          <div class="v-col"><h5>La regola</h5><ul>
-            <li>Un programma si archivia quando ne cominci un altro: non si cancella, altrimenti perdi la storia.</li>
-          </ul></div>
-        </div>
+        <p class="v-testo">Tutti i programmi del backup, attivo compreso: si leggono, non si modificano. Il periodo e le settimane si ricavano dalle date vere, le sedute dal logbook.</p>
       </div>
+      <button class="rv-btn ar-esporta" id="ar-esporta" type="button">Esporta archivio</button>
+    </div>
+
+    <section class="mk-card ar-card">
+      <table class="ar-tab">
+        <thead>
+          <tr>
+            <th>Programma</th><th>Periodo</th><th>Settimane</th><th>Sedute</th><th>Esito</th>
+          </tr>
+        </thead>
+        <tbody id="archivio-corpo"></tbody>
+      </table>
     </section>
+
+    <div class="mk-nota">
+      <span class="mk-nota-ic">i</span>
+      <span>L'esito della foto (<b>completato</b> o <b>interrotto</b>) vuole la data di chiusura di ogni blocco, che nessun documento registra: per questo la colonna dice che manca, invece di scrivere «completato» senza saperlo. Le sedute del 2026 senza programma associato restano fuori: non so a quale blocco appartengono.</span>
+    </div>
+  </div>
+</section>
   </main>
 </div>
 
@@ -12042,7 +12096,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b2.40-passo110-diva-bot-scheletri"></script>
+<script src="../app-config-b.js?v=b2.41-passo111-archivio-foto"></script>
 <script id="controllo-versione-pc">
 (function(){
   var corrente = window.BD_B && window.BD_B.build ? String(window.BD_B.build) : "";
@@ -12301,16 +12355,16 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b2.40-passo110-diva-bot-scheletri"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b2.40-passo110-diva-bot-scheletri"></script>
-<script type="module" src="./app-v31.js?v=b2.40-passo110-diva-bot-scheletri"></script>
-<script type="module" src="./diva-pc.js?v=b2.40-passo110-diva-bot-scheletri"></script>
-<script type="module" src="./importa-storico-a.js?v=b2.40-passo110-diva-bot-scheletri"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b2.40-passo110-diva-bot-scheletri"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b2.40-passo110-diva-bot-scheletri"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b2.40-passo110-diva-bot-scheletri"></script>
-<script type="module" src="./reset-bulk-cut-pc.js?v=b2.40-passo110-diva-bot-scheletri"></script>
-<script type="module" src="./decisioni-feedback-pc.js?v=b2.40-passo110-diva-bot-scheletri"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b2.41-passo111-archivio-foto"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b2.41-passo111-archivio-foto"></script>
+<script type="module" src="./app-v31.js?v=b2.41-passo111-archivio-foto"></script>
+<script type="module" src="./diva-pc.js?v=b2.41-passo111-archivio-foto"></script>
+<script type="module" src="./importa-storico-a.js?v=b2.41-passo111-archivio-foto"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b2.41-passo111-archivio-foto"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b2.41-passo111-archivio-foto"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b2.41-passo111-archivio-foto"></script>
+<script type="module" src="./reset-bulk-cut-pc.js?v=b2.41-passo111-archivio-foto"></script>
+<script type="module" src="./decisioni-feedback-pc.js?v=b2.41-passo111-archivio-foto"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i

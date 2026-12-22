@@ -1,7 +1,7 @@
 {
-  "build": "b2.40-passo110-diva-bot-scheletri",
+  "build": "b2.41-passo111-archivio-foto",
   "versionCode": 237,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.37/barbell-diva-2.37-v237.apk",
-  "nota": "Bundle web b2.40 (Diva Bot sul PC: suggerimenti veri tab per tab con la fonte ed espressioni per contesto; Scheletri legge la raccolta senza mandare all'accesso): si applica via OTA sopra l'APK v2.37, nessuna nuova installazione, login e dati intatti.",
+  "nota": "Bundle web b2.41 (Archivio programmi nella forma della foto 17: periodo e settimane dalle date vere, esito dichiarato quando la data di chiusura non c'è, «Esporta archivio» in un file solo): si applica via OTA sopra l'APK v2.37, nessuna nuova installazione, login e dati intatti.",
   "versionCodeNativoRichiesto": 237
 }

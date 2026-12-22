@@ -194,3 +194,38 @@ export function esportaProgramma(doc, programmaLetto, opzioni) {
   }
   return { ok: true, nomeFile: nomeFile, schede: dati.programma.schede.length, esercizi: dati.esercizi.length, dati: dati };
 }
+
+/* L'«Esporta archivio» della foto 17: un file solo con tutti i programmi
+ * dell'archivio, non uno per riga. Ogni programma entra nella stessa forma
+ * di `costruisciEsportazione` (schede, esercizi, legenda), così il file si
+ * legge come quello di un programma solo. I programmi che non sono stati
+ * letti restano fuori e il riassunto dice quanti: un archivio a metà non si
+ * presenta come completo. */
+export function esportaArchivio(doc, righe, opzioni) {
+  const o = opzioni || {};
+  const elenco = Array.isArray(righe) ? righe.filter((r) => r && r.gruppo) : [];
+  const programmi = [];
+  elenco.forEach((r) => {
+    const dati = costruisciEsportazione({ nome: r.nome, schede: r.gruppo.schede, archiviate: r.gruppo.archiviate }, o);
+    if (dati.esercizi.length) programmi.push(dati);
+  });
+  if (!programmi.length) {
+    return { ok: false, motivo: "non c'è nessun programma letto da esportare: l'archivio è vuoto o le schede non sono arrivate" };
+  }
+  const contenuto = JSON.stringify({
+    archivio: true,
+    esportatoIl: o.oggi instanceof Date && !Number.isNaN(o.oggi.getTime()) ? dataIso(o.oggi) : null,
+    programmi: programmi,
+    fuori: (Array.isArray(righe) ? righe.length : 0) - programmi.length,
+    legenda: {
+      programmi: "i programmi dell'archivio, ognuno nella forma dell'esportazione di un programma",
+      fuori: "quanti programmi non sono entrati perché le loro schede non erano state lette",
+      null: "un dato che l'app non ha: non è zero e non è una stringa vuota"
+    }
+  }, null, 2);
+  const nomeFile = "Archivio programmi Barbell Diva - " + dataIso(o.oggi instanceof Date ? o.oggi : new Date()) + ".json";
+  if (!scaricaTesto(doc, nomeFile, contenuto)) {
+    return { ok: false, motivo: "questo browser non permette di scaricare il file" };
+  }
+  return { ok: true, nomeFile: nomeFile, programmi: programmi.length };
+}

@@ -42,6 +42,37 @@ export function dataItaliana(valore) {
   return String(valore);
 }
 
+/* Quanti giorni passano fra due date aaaa-mm-gg. Zero se una delle due non si
+ * legge: qui non si indovina. */
+function giorniTra(a, b) {
+  /* Le date arrivano in tutte e due le forme: il programma dichiara
+   * aaaa-mm-gg, il logbook porta gg/mm/aaaa. Si leggono entrambe, se no il
+   * conto delle settimane varrebbe zero senza dirlo. */
+  const pezzi = (v) => {
+    const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || ""));
+    if (iso) return [Number(iso[1]), Number(iso[2]) - 1, Number(iso[3])];
+    const ita = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(v || ""));
+    if (ita) return [Number(ita[3]), Number(ita[2]) - 1, Number(ita[1])];
+    return null;
+  };
+  const x = pezzi(a);
+  const y = pezzi(b);
+  if (!x || !y) return 0;
+  const da = Date.UTC(x[0], x[1], x[2]);
+  const a2 = Date.UTC(y[0], y[1], y[2]);
+  return Math.max(0, Math.round((a2 - da) / 86400000));
+}
+
+/* La data di fine quando il programma dichiara solo la durata: inizio più
+ * settimane. È una data derivata, e chi la mostra lo dice. */
+function sommaSettimane(inizio, settimane) {
+  const x = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(inizio || ""));
+  if (!x) return "";
+  const d = new Date(Date.UTC(Number(x[1]), Number(x[2]) - 1, Number(x[3])));
+  d.setUTCDate(d.getUTCDate() + Math.round(Number(settimane) * 7) - 1);
+  return d.toISOString().slice(0, 10);
+}
+
 /* Le serie della settimana 1 di un esercizio, come numero leggibile. */
 function seriePrimaSettimana(esercizio) {
   const sett = (esercizio && esercizio.prescrizione && esercizio.prescrizione.elencoSettimane) || [];
@@ -129,11 +160,42 @@ export function elencoArchivio(programmi, opzioni) {
         serie: conti ? conti.serie : null,
         sedute: conto ? conto.numero : null,
         ultima: conto ? conto.ultima : null,
+        /* Passo 111 — la foto 17 chiede periodo, settimane e focus. I primi
+         * due si ricavano da due date vere (inizio dichiarato, ultima seduta
+         * del logbook) o dalla durata dichiarata; il focus è la fase del
+         * programma, se c'è. L'esito no: la data di chiusura non è registrata
+         * da nessuna parte, e una riga che dice «completato» senza saperlo è
+         * il numero inventato che qui non si scrive mai. */
+        inizio: profilo.inizio || "",
+        durata: Number.isFinite(Number(profilo.durata)) && Number(profilo.durata) > 0 ? Number(profilo.durata) : null,
+        focus: String(profilo.fase || "").trim(),
+        fine: null,
+        settimane: null,
+        esito: null,
         /* Il documento vero e le sue schede: la vista di sola lettura non
          * rilegge niente e non indovina niente. */
         programma: p,
         gruppo: cerca.gruppo
       };
+    })
+    .map((riga) => {
+      const inizio = riga.inizio || "";
+      /* La fine: se il programma è in corso non c'è, e la riga lo dice. Se è
+       * chiuso, la prova vera è l'ultima seduta del logbook; senza sedute ma
+       * con una durata dichiarata, la fine è inizio + durata, e la riga lo
+       * dichiara nel titolo («contata dalla durata»). Senza né l'una né
+       * l'altra resta null: «non registrato». */
+      const fine = riga.attivo ? ""
+        : (riga.ultima ? String(riga.ultima) : (inizio && riga.durata ? sommaSettimane(inizio, riga.durata) : ""));
+      const settimane = riga.durata != null ? riga.durata
+        : (inizio && fine ? Math.max(1, Math.round((giorniTra(inizio, fine)) / 7)) : null);
+      return Object.assign({}, riga, {
+        fine: fine,
+        fineDa: riga.attivo ? "corso" : (riga.ultima ? "logbook" : (fine ? "durata" : null)),
+        settimane: settimane,
+        settimaneDa: riga.durata != null ? "dichiarate" : (settimane != null ? "contate dal periodo" : null),
+        esito: riga.attivo ? "corso" : null
+      });
     })
     .sort((a, b) => b.creatoGrezzo.localeCompare(a.creatoGrezzo) || a.nome.localeCompare(b.nome) || a.id.localeCompare(b.id));
 }
@@ -155,8 +217,8 @@ export function renderArchivio(doc, contenitore, opzioni) {
   if (!righe.length) {
     const tr = doc.createElement("tr");
     const td = doc.createElement("td");
-    td.colSpan = 6;
-    td.className = "pg-tdnome";
+    td.colSpan = 5;
+    td.className = "pg-tdnome ar-vuoto";
     td.textContent = opz.letturaFallita
       ? "La lettura dei programmi non è riuscita: ricarica la pagina."
       : "Nessun programma letto.";
@@ -165,20 +227,49 @@ export function renderArchivio(doc, contenitore, opzioni) {
     return contenitore;
   }
 
+  /* L'icona della riga: la foto 17 ne ha una per programma. Non abbiamo un
+   * disegno per ciascuno e non lo inventiamo: l'emoji dice la fase del
+   * programma (crescita, definizione, mantenimento) e, quando la fase non è
+   * dichiarata, mostra il peso — che è il segno della palestra, non un dato. */
+  const iconaFase = (focus) => {
+    const f = String(focus || "").toLowerCase();
+    if (f.indexOf("bulk") > -1 || f.indexOf("crescita") > -1 || f.indexOf("ipertrofia") > -1) return "\u{1F4AA}";
+    if (f.indexOf("cut") > -1 || f.indexOf("defin") > -1 || f.indexOf("taglio") > -1) return "\u2702\uFE0F";
+    if (f.indexOf("mant") > -1 || f.indexOf("recomp") > -1) return "\u2696\uFE0F";
+    return "\u{1F3CB}\uFE0F";
+  };
+
   righe.forEach((riga) => {
     const tr = doc.createElement("tr");
+    tr.setAttribute("data-programma", String(riga.id || ""));
+    if (riga.attivo) tr.setAttribute("data-attivo", "1");
+
+    /* --- PROGRAMMA: icona, nome, focus, e i tasti della riga --- */
     const nome = doc.createElement("td");
-    nome.className = "pg-tdnome";
-    nome.appendChild(doc.createTextNode(nomePulito(riga.nome)));
-    if (riga.attivo) {
-      nome.appendChild(doc.createTextNode(" "));
-      const em = doc.createElement("em");
-      em.textContent = "(attiva)";
-      nome.appendChild(em);
-    }
-    /* Passo 42 — «Guarda»: apre il programma in sola lettura, senza attivarlo.
-     * Sulla riga del programma in uso non c'è: quello si legge già in
-     * Programmi, ed è la stessa regola del pannello «Cambia». */
+    nome.className = "pg-tdnome ar-col-p";
+    const dentro = doc.createElement("div");
+    dentro.className = "ar-programma";
+    const ic = doc.createElement("span");
+    ic.className = "ar-ic" + (riga.attivo ? " on" : "");
+    ic.textContent = iconaFase(riga.focus);
+    ic.setAttribute("aria-hidden", "true");
+    dentro.appendChild(ic);
+    const testo = doc.createElement("div");
+    testo.className = "ar-testo";
+    const b = doc.createElement("b");
+    b.textContent = nomePulito(riga.nome);
+    testo.appendChild(b);
+    const focus = doc.createElement("span");
+    focus.className = "ar-focus";
+    focus.setAttribute("data-colonna", "focus");
+    /* Il focus è la fase del programma: se non è dichiarata lo si dice, non
+     * si sceglie una parola al posto suo. */
+    focus.textContent = riga.focus ? "Focus: " + nomePulito(riga.focus) : "Focus: non dichiarato";
+    testo.appendChild(focus);
+    nome.appendChild(testo);
+
+    const azioni = doc.createElement("div");
+    azioni.className = "ar-azioni";
     if (!riga.attivo) {
       const apri = typeof opz.apri === "function" ? opz.apri : null;
       const guarda = doc.createElement("button");
@@ -193,13 +284,8 @@ export function renderArchivio(doc, contenitore, opzioni) {
         guarda.setAttribute("aria-disabled", "true");
         guarda.title = "spento: questa pagina non ha letto le schede dei programmi";
       }
-      nome.appendChild(doc.createTextNode(" "));
-      nome.appendChild(guarda);
+      azioni.appendChild(guarda);
     }
-    /* Passo 35 — «Esporta esercizi»: anche dall'Archivio, sulla riga del
-     * programma. Il file e' lo stesso di Programmi (tutte le schede del
-     * programma): cosi' Alice non deve prima aprirlo. Se le schede di quel
-     * programma non sono state lette, il tasto e' spento e dice perche'. */
     if (esporta) {
       const bottone = doc.createElement("button");
       bottone.type = "button";
@@ -218,13 +304,8 @@ export function renderArchivio(doc, contenitore, opzioni) {
         bottone.setAttribute("aria-label", "Esporta esercizi: scarica un file JSON con tutti gli esercizi delle schede del programma");
         bottone.addEventListener("click", () => esporta(riga));
       }
-      nome.appendChild(doc.createTextNode(" "));
-      nome.appendChild(bottone);
+      azioni.appendChild(bottone);
     }
-    /* Passo 25 — UN cestino per riga, accanto ai tasti del programma. Sul
-     * programma in uso è spento e dice perché (aprine un altro, poi eliminalo):
-     * non si resta senza programma attivo. Eliminando si marchia il documento,
-     * e il programma esce da tutte le viste. */
     if (elimina) {
       const cestino = pulsanteEliminaProgramma(doc, {
         nomeProgramma: nomePulito(riga.nome),
@@ -244,26 +325,93 @@ export function renderArchivio(doc, contenitore, opzioni) {
           });
         }
       });
-      nome.appendChild(doc.createTextNode(" "));
-      nome.appendChild(cestino);
+      azioni.appendChild(cestino);
     }
+    testo.appendChild(azioni);
+    dentro.appendChild(testo);
+    nome.appendChild(dentro);
     tr.appendChild(nome);
-    [["schede", riga.schede], ["esercizi", riga.esercizi], ["serie", riga.serie],
-     ["sedute", riga.sedute], ["ultima", riga.sedute === 0 ? "—" : riga.ultima]]
-      .forEach(([chiave, valore]) => {
-        const td = doc.createElement("td");
-        td.className = "pg-m";
-        td.setAttribute("data-colonna", chiave);
-        td.textContent = valore == null ? NON : String(valore);
-        if (chiave === "sedute" || chiave === "ultima") {
-          td.title = valore == null
-            ? "il logbook non è stato letto: nessun conto invece di uno zero finto"
-            : (riga.sedute === 0
-              ? "nessuna seduta del logbook porta una scheda di questo programma"
-              : "sedute del logbook con il codice di una scheda di questo programma");
-        }
-        tr.appendChild(td);
-      });
+
+    /* --- PERIODO: due date, come la foto. La fine è l'ultima seduta del
+     * logbook (prova vera); se manca ed è chiuso, la durata dichiarata; se il
+     * programma è in corso, la fine non c'è e la cella lo dice. --- */
+    const periodo = doc.createElement("td");
+    periodo.className = "ar-periodo";
+    periodo.setAttribute("data-colonna", "periodo");
+    const cal = doc.createElement("span");
+    cal.className = "ar-cal";
+    cal.textContent = "\u{1F4C5}";
+    cal.setAttribute("aria-hidden", "true");
+    periodo.appendChild(cal);
+    const date = doc.createElement("div");
+    date.className = "ar-date";
+    const da = doc.createElement("b");
+    da.textContent = riga.inizio ? dataItaliana(riga.inizio) : NON;
+    da.setAttribute("data-colonna", "inizio");
+    date.appendChild(da);
+    date.appendChild(doc.createElement("i")).textContent = "\u2014";
+    /* La seconda data è un fatto: l'ultima seduta del logbook. Se le sedute
+     * non ci sono ma il programma dichiara la durata, si mostra la fine
+     * contata da quella — dichiarata nel titolo. Se non c'è né l'una né
+     * l'altra, manca. */
+    const a2 = doc.createElement("b");
+    a2.setAttribute("data-colonna", "ultima");
+    a2.textContent = riga.ultima ? dataItaliana(riga.ultima)
+      : (riga.fine ? dataItaliana(riga.fine) : NON);
+    if (!riga.ultima && riga.fineDa === "durata") a2.title = "contata dalla durata dichiarata: non c'è una data di chiusura vera";
+    if (!riga.ultima && !riga.fine) a2.title = "il logbook non ha una seduta di questo programma, e nessuna data di chiusura è registrata";
+    date.appendChild(a2);
+    if (riga.attivo) {
+      const corso = doc.createElement("em");
+      corso.className = "ar-corso";
+      corso.textContent = "in corso";
+      date.appendChild(corso);
+    }
+    periodo.appendChild(date);
+    tr.appendChild(periodo);
+
+    /* --- SETTIMANE --- */
+    const sett = doc.createElement("td");
+    sett.className = "ar-num";
+    sett.setAttribute("data-colonna", "settimane");
+    sett.textContent = riga.settimane == null ? NON : String(riga.settimane);
+    if (riga.settimaneDa === "contate dal periodo") sett.title = "contate dal periodo: il programma non dichiara la durata";
+    if (riga.settimane == null) sett.title = "né la durata dichiarata né due date da cui contarle";
+    tr.appendChild(sett);
+
+    /* --- SEDUTE --- */
+    const sed = doc.createElement("td");
+    sed.className = "ar-num";
+    sed.setAttribute("data-colonna", "sedute");
+    sed.textContent = riga.sedute == null ? NON : String(riga.sedute);
+    sed.title = riga.sedute == null
+      ? "il logbook non è stato letto: nessun conto invece di uno zero finto"
+      : (riga.sedute === 0
+        ? "nessuna seduta del logbook porta una scheda di questo programma"
+        : "sedute del logbook con il codice di una scheda di questo programma");
+    tr.appendChild(sed);
+
+    /* --- ESITO: il mockup scrive COMPLETATO o INTERROTTO. La data di
+     * chiusura non è registrata da nessuna parte, quindi l'esito non si può
+     * dire: la cella scrive che manca, e il perché. --- */
+    const esito = doc.createElement("td");
+    esito.className = "ar-esito";
+    esito.setAttribute("data-colonna", "esito");
+    const pallino = doc.createElement("i");
+    pallino.className = "ar-pallino " + (riga.attivo ? "corso" : "manca");
+    esito.appendChild(pallino);
+    const colonnaEsito = doc.createElement("div");
+    const etichetta = doc.createElement("b");
+    etichetta.textContent = riga.attivo ? "IN CORSO" : "NON REGISTRATO";
+    colonnaEsito.appendChild(etichetta);
+    const sotto = doc.createElement("span");
+    sotto.textContent = riga.attivo
+      ? "il blocco non è chiuso"
+      : "la data di chiusura non è registrata";
+    colonnaEsito.appendChild(sotto);
+    esito.appendChild(colonnaEsito);
+    tr.appendChild(esito);
+
     contenitore.appendChild(tr);
   });
 

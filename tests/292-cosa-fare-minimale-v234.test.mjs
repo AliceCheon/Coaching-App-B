@@ -34,7 +34,7 @@ test("292.3 storico righe pulite, stato breve",()=>{
 
 test("292.4 build v2.34 OTA sopra nativo 233",()=>{
   const v=JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build,"b2.40-passo110-diva-bot-scheletri");
+  assert.equal(v.build,"b2.41-passo111-archivio-foto");
   assert.equal(v.versionCode,237);
   assert.equal(v.apkUrl,"");
   assert.match(leggi("app-config-b.js"),/b2\.37-notifiche-vere-20261221/);
