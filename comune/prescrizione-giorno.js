@@ -49,6 +49,11 @@ function giorno(s) {
 }
 function completata(s) {
   const c = corpo(s);
+  /* Cancellata dal Logbook: non conta come fatta, anche se lo status è
+   * rimasto «completed» (il cestino scrive deletedAt). */
+  const cancellata = testo(c.deletedAt || c.cancellataIl);
+  const completataIl = testo(c.completedAt || c.completataIl || c.finishedAt);
+  if (cancellata && !(completataIl && completataIl > cancellata)) return false;
   const stato = testo(c.status || c.stato).toLowerCase();
   if (["completed", "complete", "done", "finita", "finito", "completata", "completato", "closed", "chiusa"].includes(stato)) return true;
   if (["draft", "bozza", "planned", "programmata", "cancelled", "canceled", "annullata"].includes(stato)) return false;
@@ -79,22 +84,25 @@ export function scegliScheda(schede, sedute, opzioni) {
       const settimana = Number(c.week || c.settimana || c.actualWeek || c.plannedWeek);
       const settimanaCalendario = inizio ? Math.floor((new Date(quando) - new Date(inizio)) / 604800000) + 1 : null;
       const coerentePeriodo = dentroPeriodo && settimana === settimanaCalendario;
-      if (programmaId && suo && suo !== programmaId && alias.indexOf(suo) < 0 && !(coerentePeriodo && (importataDaA || stessaFase || testo(c.source) === "App"))) return false;
+      if (programmaId && suo && suo !== programmaId && alias.indexOf(suo) < 0 && !(coerentePeriodo && (importataDaA || stessaFase || ["app", "telefono"].indexOf(testo(c.source || c.fonte).toLowerCase()) >= 0))) return false;
       if (inizio && (quando < inizio || quando >= fine)) return false;
       return Boolean(suo || inizio);
     })
-    .sort((a, b) => giorno(a).localeCompare(giorno(b)))
+    .sort((a, b) => giorno(a).localeCompare(giorno(b)) || testo(corpo(a).completedAt || corpo(a).completataIl).localeCompare(testo(corpo(b).completedAt || corpo(b).completataIl)))
     .map((s) => { const c = corpo(s); return testo(c.sessionCode || c.codice || c.sc || c.scheda).toUpperCase().replace(/^S(\d+)$/, "$1"); })
     .filter(Boolean);
-  /* Il codice può arrivare come «A», «A1» o «1»: conta la lettera della scheda. */
-  const lettere = new Set(codici.map((c) => c.slice(-1)));
+  /* Il codice può arrivare come «A» o «A6»: conta la prima lettera.
+   * (Prima si prendeva l'ultimo carattere: «A6» diventava «6» e la scheda
+   * A non veniva mai riconosciuta come ultima fatta.) */
+  const letteraDi = (c) => (testo(c).toUpperCase().match(/^[A-Z]/) || [""])[0];
+  const lettere = new Set(codici.map(letteraDi).filter(Boolean));
   let ultima = "";
   for (let i = ultime.length - 1; i >= 0; i -= 1) {
-    const l = ultime[i].slice(-1);
+    const l = letteraDi(ultime[i]);
     if (lettere.has(l)) { ultima = l; break; }
   }
   if (!ultima) return { scheda: elenco[0], motivo: "prima scheda della rotazione", next: true };
-  const indice = codici.findIndex((c) => c.slice(-1) === ultima);
+  const indice = codici.findIndex((c) => letteraDi(c) === ultima);
   const dopo = elenco[(indice + 1) % elenco.length];
   return { scheda: dopo, motivo: "dopo la scheda " + ultima + ", tocca alla " + testo(dopo.codice), next: true };
 }

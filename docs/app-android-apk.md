@@ -602,7 +602,7 @@ Nota per Sparki: grafica/layout PC non ridisegnati, rimossi solo div/CSS
 
 ## v2.37 notifiche vere (proposta, non unita, anteprima per Alice — 21/12/2026)
 
-Build `b2.41-passo111-archivio-foto`, versionCode 237, versionName 2.37,
+Build `b2.42-workout-nota-storico-20261222`, versionCode 237, versionName 2.37,
 nativo richiesto 237, `apkUrl` vuoto finché la Release firmata v2.37 non è
 verificata (niente banner verso un file inesistente). Serve APK v2.37 sopra
 v2.33 con firma stabile: login/dati intatti, mai disinstallare.
@@ -634,3 +634,29 @@ protagonista, sticker solo popup PR; cover Z Flip7 piena senza banda nera
 (Proposta A intatta); popup solo «Avvia workout», back chiude popup/
 workout. Non unire senza ok esplicito di Alice dopo anteprima; verifica
 vera solo sul suo Z Flip7 (prova vera vista + un promemoria vero arrivato).
+
+## v2.41 workout: tastiera note, storico, scheda prossima (proposta, anteprima per Alice — 22/12/2026)
+
+Ramo `pallino/workout-tastiera-storico-scheda`, partito da main
+`b2.42-workout-nota-storico-20261222` (Sparki/Genny sul PC). OTA web sopra
+APK v2.37 (nativo 237), nessun nuovo APK/download/disinstallazione,
+login/dati/bozze intatti. NON unire senza ok esplicito di Alice dopo
+l'anteprima; verifica vera solo sul suo Z Flip7.
+
+Pacchetto confermato da Alice: (1) note esercizio con tastiera Samsung
+(campo nativo, in vista sopra la tastiera), tastierino numerico in-app
+resta per kg/rip/RPE/RIR; (2) note nello storico esercizio, anche la sola
+nota senza serie (salvataggio → lettura PC → pubblicazione → schermata);
+(3) scheda prossima dall'ultima fatta davvero: la settimana si apre con
+la A, dopo la A tocca alla B anche di lunedì (causa D: le sedute dal
+telefono con `source: telefono` erano escluse dal conto PC; ora contano,
+e il telefono ricalcola dal Logbook con motivo visibile in Workout);
+(4) via la Diva Bot fluttuante/spostabile, resta la Diva fissa della
+striscia che dice le frasi e gli avvisi. Diva Bot originale protagonista,
+sticker corona solo popup PR, cover piena senza banda nera, popup solo
+«Avvia workout», back chiude prima dell'app.
+
+Nota per Sparki/Genny: grafica/layout PC non toccati (solo `?v=` di
+versione e la lettura sedute che tiene la sola nota). Coordinamento in
+`docs/coordinamento-ai.md`: chi tocca cosa, da quale main, merge solo con
+ok di Alice.

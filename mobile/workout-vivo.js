@@ -1,9 +1,9 @@
-/* Barbell Diva · telefono — v2.20 «workout vivo» (richieste dopo la prova in
- * palestra): spunta «fatto» per serie con timer recupero automatico,
- * metronomo TUT vero, tastiera numerica in-app (niente tastiera del
- * telefono sui kg/reps/RPE/RIR, note leggibili mentre scrive), Diva Bot
- * attiva e spostabile durante l'allenamento, popup PR con fuochi
- * d'artificio, «Condividi allenamento» vero.
+/* Barbell Diva · telefono — v2.20 «workout vivo» + v2.41 (scelte di Alice):
+ * spunta «fatto» per serie con timer recupero automatico, metronomo TUT
+ * vero, tastierino numerico in-app per kg/rip/RPE/RIR, note con la
+ * tastiera Samsung, Diva Bot fissa nella striscia (niente fluttuante),
+ * popup PR con fuochi d'artificio e sticker corona, «Condividi
+ * allenamento» vero.
  *
  * Vive accanto a telefono.js (che non importa): si aggancia con listener
  * propri in cattura per i tasti che prima erano finti (data-salva
@@ -199,91 +199,35 @@ function toastVivo(msg) {
   clearTimeout(n._tm); n._tm = setTimeout(() => n.classList.remove("on"), 3000);
 }
 
-/* --- Diva Bot spostabile -------------------------------------------------- */
-const CHIAVE_POS_DIVA = "bd-b.v1.divaPos";
-let divaEl = null, giroFrase = 0, timerFrasi = null;
-function posDivaSalvata() {
-  try { const p = JSON.parse(localStorage.getItem(CHIAVE_POS_DIVA) || "null"); if (p && isFinite(p.x) && isFinite(p.y)) return p; } catch (e) {}
-  return null;
-}
-export function limitaPosDiva(x, y, larghezza, altezza, wEl, hEl) {
-  return {
-    x: Math.max(4, Math.min(Math.max(4, larghezza - wEl - 4), x)),
-    y: Math.max(4, Math.min(Math.max(4, altezza - hEl - 72), y)) /* mai sopra la nav */
-  };
-}
-function piazzaDiva() {
-  if (!divaEl) return;
-  const box = telefonoEl(); if (!box) return;
-  const p = posDivaSalvata();
-  const r = box.getBoundingClientRect();
-  const w = divaEl.offsetWidth || 220, h = divaEl.offsetHeight || 84;
-  const pos = p
-    ? limitaPosDiva(p.x * r.width, p.y * r.height, r.width, r.height, w, h)
-    : limitaPosDiva(r.width - w - 8, r.height - h - 84, r.width, r.height, w, h);
-  divaEl.style.left = pos.x + "px"; divaEl.style.top = pos.y + "px";
-  divaEl.style.right = "auto"; divaEl.style.bottom = "auto";
-}
+/* --- Diva Bot fissa --------------------------------------------------------
+ * v2.41 (scelta di Alice): via la Diva fluttuante/spostabile, che copriva
+ * serie e tasti ed era la seconda Diva nella stessa schermata. Resta la
+ * Diva fissa della striscia in alto (.strip): le frasi contestuali e gli
+ * avvisi (fine recupero) scrivono lì, con la sua espressione. Se la
+ * striscia non c'è in quella vista, la frase arriva come toast: nessun
+ * avviso si perde. */
+let giroFrase = 0, timerFrasi = null;
 export function parlaDiva(contesto, frase) {
-  if (!divaEl) montaDiva();
-  if (!divaEl) return false;
   giroFrase += 1;
-  const bolla = divaEl.querySelector("[data-diva-frase]");
-  if (bolla) bolla.textContent = frase || fraseDiva(contesto, giroFrase);
-  const bot = divaEl.querySelector("[data-diva-bot]");
-  if (bot) bot.innerHTML = botSvg(contesto === "pr" || contesto === "serie" ? "happy" : contesto === "recupero" ? "idle" : "focus");
-  divaEl.classList.remove("diva-pop", "diva-solo-bot"); void divaEl.offsetWidth; divaEl.classList.add("diva-pop");
-  /* Il fumetto si ritira dopo 7s: resta solo la robottina, così non copre
-   * spunte e pulsanti critici; alla prossima frase ricompare. */
-  clearTimeout(divaEl._nascondi);
-  divaEl._nascondi = setTimeout(() => { if (divaEl) { divaEl.classList.add("diva-solo-bot"); piazzaDiva(); } }, 7000);
+  const testo = frase || fraseDiva(contesto, giroFrase);
+  const d = doc();
+  const striscia = d ? d.querySelector("#schermo .strip") : null;
+  if (striscia) {
+    const bolla = striscia.querySelector(".sb");
+    if (bolla) { bolla.textContent = testo; bolla.setAttribute("role", "status"); bolla.setAttribute("aria-live", "polite"); }
+    const bot = striscia.querySelector(".sbt");
+    if (bot) bot.innerHTML = botSvg(contesto === "pr" || contesto === "serie" ? "happy" : contesto === "recupero" ? "idle" : "focus");
+    striscia.setAttribute("data-diva-fissa", contesto || "inizio");
+    return true;
+  }
+  toastVivo(testo);
   return true;
-}
-function montaDiva() {
-  const d = doc(); const box = telefonoEl();
-  if (!d || !box) return null;
-  if (divaEl && divaEl.isConnected) { piazzaDiva(); return divaEl; }
-  divaEl = d.createElement("div");
-  divaEl.className = "diva-viva";
-  divaEl.setAttribute("data-diva-viva", "1");
-  divaEl.innerHTML = '<div class="diva-bolla" data-diva-frase role="status" aria-live="polite"></div>' +
-    '<div class="diva-bot" data-diva-bot title="Trascinami dove vuoi" aria-label="Diva Bot: trascina per spostarla">' + botSvg("focus") + '</div>';
-  box.appendChild(divaEl);
-  /* drag touch+mouse con Pointer Events; posizione ricordata in frazioni
-   * dello schermo, così cover→aperto non la perde fuori campo. */
-  let drag = null;
-  divaEl.addEventListener("pointerdown", (ev) => {
-    const r = divaEl.getBoundingClientRect();
-    drag = { dx: ev.clientX - r.left, dy: ev.clientY - r.top, mosso: false };
-    try { divaEl.setPointerCapture(ev.pointerId); } catch (e) {}
-  });
-  divaEl.addEventListener("pointermove", (ev) => {
-    if (!drag) return;
-    const boxR = telefonoEl().getBoundingClientRect();
-    const pos = limitaPosDiva(ev.clientX - boxR.left - drag.dx, ev.clientY - boxR.top - drag.dy,
-      boxR.width, boxR.height, divaEl.offsetWidth, divaEl.offsetHeight);
-    if (Math.abs(ev.movementX || 0) + Math.abs(ev.movementY || 0) > 0) drag.mosso = true;
-    divaEl.style.left = pos.x + "px"; divaEl.style.top = pos.y + "px";
-  });
-  const fineDrag = () => {
-    if (!drag) return;
-    const boxR = telefonoEl().getBoundingClientRect();
-    try {
-      localStorage.setItem(CHIAVE_POS_DIVA, JSON.stringify({
-        x: (parseFloat(divaEl.style.left) || 0) / Math.max(1, boxR.width),
-        y: (parseFloat(divaEl.style.top) || 0) / Math.max(1, boxR.height)
-      }));
-    } catch (e) {}
-    drag = null;
-  };
-  divaEl.addEventListener("pointerup", fineDrag);
-  divaEl.addEventListener("pointercancel", fineDrag);
-  piazzaDiva();
-  return divaEl;
 }
 function smontaDiva() {
   if (timerFrasi) { clearInterval(timerFrasi); timerFrasi = null; }
-  if (divaEl) { divaEl.remove(); divaEl = null; }
+  /* Una copia vecchia in cache potrebbe averla montata: si toglie. */
+  const d = doc();
+  if (d) d.querySelectorAll("[data-diva-viva]").forEach((n) => n.remove());
 }
 
 /* --- pannello timer recupero serie + metronomo ---------------------------- */
@@ -292,14 +236,6 @@ function chiudiPannello() {
   if (timerSerie) { clearInterval(timerSerie); timerSerie = null; }
   fermaMetronomo();
   if (pannello) { pannello.remove(); pannello = null; }
-}
-/* Pannello/tastiera in basso non devono coprire la Diva: sale sopra. */
-function sollevaDiva(sopraEl) {
-  if (!divaEl || !sopraEl) return;
-  const boxR = telefonoEl().getBoundingClientRect();
-  const r = sopraEl.getBoundingClientRect();
-  const y = r.top - boxR.top - (divaEl.offsetHeight || 84) - 8;
-  if (y > 70) divaEl.style.top = y + "px";
 }
 function apriPannello(html) {
   const d = doc(); const box = telefonoEl();
@@ -310,7 +246,6 @@ function apriPannello(html) {
   pannello.setAttribute("data-vivo-pannello", "1");
   pannello.innerHTML = html;
   box.appendChild(pannello);
-  sollevaDiva(pannello);
   return pannello;
 }
 
@@ -442,7 +377,7 @@ export function chiudiPr() {
 }
 
 /* --- tastiera in-app ------------------------------------------------------ */
-let tastiera = null; /* {el, input, campo, tipo:'numeri'|'testo'} */
+let tastiera = null; /* {el, input, campo, tipo:'numeri'} — solo numeri: le note vanno con la tastiera Samsung */
 export function tastieraAperta() { return !!tastiera; }
 export function chiudiTastiera() {
   if (!tastiera) return false;
@@ -482,7 +417,6 @@ function apriTastieraNumeri(input) {
     '<div class="row"><button type="button" class="btn sec" data-tasto-prossimo>Prossimo campo ›</button>' +
     '<button type="button" class="btn" data-tasto-fatto>✓ Fatto</button></div>';
   box.appendChild(el);
-  sollevaDiva(el);
   tastiera = { el, input, campo, tipo: "numeri" };
   const schermo = d.getElementById("schermo");
   if (schermo) schermo.classList.add("con-tastiera");
@@ -502,49 +436,6 @@ function apriTastieraNumeri(input) {
     aggiornaCampo(input);
   });
 }
-/* Note: tastiera lettere compatta con anteprima grande in testa — il testo
- * si legge mentre si scrive e il campo resta sopra la tastiera (layout
- * spostato con .con-tastiera), niente tastiera del telefono a coprire. */
-function apriTastieraTesto(input) {
-  const d = doc(); const box = telefonoEl();
-  if (!d || !box) return;
-  chiudiTastiera();
-  const el = d.createElement("div");
-  el.className = "tastiera-viva tastiera-testo";
-  el.setAttribute("data-tastiera-viva", "nota");
-  const righe = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
-  el.innerHTML =
-    '<div class="tastiera-testa"><span>📝 Nota</span>' +
-    '<button type="button" class="vivo-x" data-tasto-chiudi aria-label="Chiudi tastiera">✕</button></div>' +
-    '<div class="tastiera-anteprima" data-tastiera-valore>' + esc(input.value || "scrivi la nota…") + '</div>' +
-    righe.map((r) => '<div class="tastiera-riga">' + r.split("").map((k) =>
-      '<button type="button" data-lettera="' + k + '">' + k + '</button>').join("") + '</div>').join("") +
-    '<div class="tastiera-riga"><button type="button" data-lettera=" " style="flex:3">spazio</button>' +
-    '<button type="button" data-lettera="cancella">⌫</button>' +
-    '<button type="button" data-lettera="punto">.</button>' +
-    '<button type="button" class="tastiera-ok" data-tasto-fatto>✓ Fatto</button></div>';
-  box.appendChild(el);
-  sollevaDiva(el);
-  tastiera = { el, input, campo: "nota", tipo: "testo" };
-  const schermo = d.getElementById("schermo");
-  if (schermo) schermo.classList.add("con-tastiera");
-  try { input.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
-  el.addEventListener("click", (ev) => {
-    const b = ev.target.closest("[data-lettera],[data-tasto-chiudi],[data-tasto-fatto]");
-    if (!b) return;
-    ev.preventDefault();
-    if (b.hasAttribute("data-tasto-chiudi") || b.hasAttribute("data-tasto-fatto")) { chiudiTastiera(); return; }
-    const k = b.dataset.lettera;
-    if (k === "cancella") input.value = String(input.value || "").slice(0, -1);
-    else if (k === "punto") input.value = String(input.value || "") + ".";
-    else input.value = String(input.value || "") + k;
-    const anteprima = el.querySelector("[data-tastiera-valore]");
-    if (anteprima) anteprima.textContent = input.value || "scrivi la nota…";
-    aggiornaCampo(input);
-    if (anteprima) anteprima.textContent = input.value || "scrivi la nota…";
-  });
-}
-
 /* --- spunta serie --------------------------------------------------------- */
 function suSpunta(bottone) {
   const S = sessione();
@@ -597,7 +488,7 @@ async function suCondividi() {
 /* --- agganci globali ------------------------------------------------------ */
 export function suVista(vista) {
   if (["live", "recupero", "salva"].indexOf(vista) >= 0) {
-    montaDiva();
+    smontaDiva(); /* via eventuali fluttuanti di copie vecchie */
     const S = sessione();
     parlaDiva(contestoDiva(S && S.snapshot ? S.snapshot() : null));
     if (timerFrasi) clearInterval(timerFrasi);
@@ -619,8 +510,16 @@ if (typeof document !== "undefined") {
     if (spunta) { ev.preventDefault(); ev.stopPropagation(); suSpunta(spunta); return; }
     const campo = target.closest("[data-ls]");
     if (campo) { ev.preventDefault(); apriTastieraNumeri(campo); return; }
+    if (target.closest("[data-nota-apri]")) chiudiTastiera(); /* nota = tastiera Samsung */
     const nota = target.closest("[data-nota]");
-    if (nota && nota.tagName === "TEXTAREA") { ev.preventDefault(); apriTastieraTesto(nota); return; }
+    if (nota && nota.tagName === "TEXTAREA") {
+      /* v2.41 — nota con la tastiera Samsung: niente preventDefault, il
+       * campo prende il focus nativo; si chiude solo il tastierino numerico
+       * in-app se era aperto, e il campo si porta in vista. */
+      chiudiTastiera();
+      setTimeout(() => { try { nota.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} }, 250);
+      return;
+    }
     const salva = target.closest("[data-salva]");
     if (salva && salva.dataset.salva === "metronomo") { ev.preventDefault(); ev.stopPropagation(); avviaMetronomo({ avviaSubito: false }); return; }
     if (salva && salva.dataset.salva === "condividi allenamento") { ev.preventDefault(); ev.stopPropagation(); suCondividi(); return; }
@@ -630,7 +529,13 @@ if (typeof document !== "undefined") {
       avviaTimerSerie({ riga: e ? e.riga : null }); return;
     }
   }, true);
-  window.addEventListener("resize", () => { if (divaEl) piazzaDiva(); });
+  /* Tastiera Samsung aperta/chiusa: la nota resta in vista sopra di lei. */
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", () => {
+    const attiva = document.activeElement;
+    if (attiva && attiva.matches && attiva.matches("[data-nota]")) {
+      try { attiva.scrollIntoView({ block: "center" }); } catch (e) {}
+    }
+  });
 }
 
 /* Il modulo arriva dopo il primo disegno: se siamo già in Live, la Diva

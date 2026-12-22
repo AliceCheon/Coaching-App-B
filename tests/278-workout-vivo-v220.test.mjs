@@ -1,7 +1,7 @@
 import test from "node:test"; import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fasiTut, durataRecuperoSerie, meglioStorico, eRecord, testoRiepilogo,
-  condividiTesto, fraseDiva, contestoDiva, applicaTasto, limitaPosDiva,
+  condividiTesto, fraseDiva, contestoDiva, applicaTasto,
   RECUPERO_SERIE_DEFAULT } from "../mobile/workout-vivo.js";
 import { rigaSerieHtml, righePerSchermo } from "../mobile/live-scheda.js";
 import * as S from "../mobile/sessione.js";
@@ -56,7 +56,7 @@ test("278.3 metronomo TUT: fasi dalla scheda, default dichiarato, start/stop", (
   assert.match(leggi("mobile/sessione.js"), /AudioContext/, "bip");
 });
 
-test("278.4 tastiera in-app: readonly/inputmode none, logica tasti, note, back", () => {
+test("278.4 tastierino numerico in-app, nota tastiera Samsung (v2.41), back", () => {
   const html = rigaSerieHtml(1, { kg: "", rip: "" }, false);
   assert.equal((html.match(/inputmode="none" readonly/g) || []).length, 4, "kg/rip/RPE/RIR");
   assert.equal(applicaTasto("8", "2", "kg"), "82");
@@ -67,9 +67,12 @@ test("278.4 tastiera in-app: readonly/inputmode none, logica tasti, note, back",
   assert.equal(applicaTasto("85", "cancella", "kg"), "8");
   assert.equal(applicaTasto("85", "svuota", "kg"), "");
   const src = leggi("mobile/workout-vivo.js");
-  assert.match(src, /data-tastiera-viva/); assert.match(src, /tastiera-anteprima/, "nota leggibile mentre scrive");
+  assert.match(src, /data-tastiera-viva/);
   assert.match(src, /con-tastiera/, "layout spostato, campo non coperto");
-  assert.match(leggi("mobile/sessione.js"), /data-nota readonly inputmode="none"/);
+  /* v2.41 scelta Alice: nota con tastiera Samsung, niente tastiera lettere. */
+  assert.doesNotMatch(src, /apriTastieraTesto|tastiera-testo/);
+  assert.match(leggi("mobile/sessione.js"), /<textarea class="ta" data-nota rows="3"/);
+  assert.doesNotMatch(leggi("mobile/sessione.js"), /data-nota readonly/);
   const tel = leggi("mobile/telefono.js");
   assert.match(tel, /tastieraAperta\(\)\) \{ WV\.chiudiTastiera\(\)/, "back chiude tastiera prima di uscire");
 });
@@ -92,19 +95,17 @@ test("278.5 condividi vero: riepilogo, share, fallback appunti onesto", async ()
   assert.equal(ann.annullato, true);
 });
 
-test("278.6 Diva Bot: frasi contestuali, drag limitato, posizione ricordata", () => {
+test("278.6 Diva Bot fissa: frasi contestuali, niente fluttuante (v2.41)", () => {
   for (const c of ["inizio", "serie", "recupero", "meta", "ultimo", "pr"])
     assert.ok(fraseDiva(c, 0).length > 10, c);
   assert.notEqual(fraseDiva("serie", 0), fraseDiva("serie", 1), "rotazione");
   assert.equal(contestoDiva({ corrente: 1, esercizi: [{}, {}, {}] }), "inizio");
   assert.equal(contestoDiva({ corrente: 2, esercizi: [{}, {}, {}] }), "meta");
   assert.equal(contestoDiva({ corrente: 3, esercizi: [{}, {}, {}] }), "ultimo");
-  const pos = limitaPosDiva(9999, 9999, 474, 524, 248, 84);
-  assert.ok(pos.x + 248 <= 474 && pos.y + 84 <= 524 - 68, "mai fuori schermo né sopra nav");
   const src = leggi("mobile/workout-vivo.js");
-  assert.match(src, /pointerdown/); assert.match(src, /pointermove/);
-  assert.match(src, /bd-b\.v1\.divaPos/, "posizione ricordata");
-  assert.match(src, /data-diva-frase/);
+  assert.doesNotMatch(src, /className = "diva-viva"|pointerdown|bd-b\.v1\.divaPos/, "via fluttuante");
+  assert.match(src, /#schermo \.strip/, "parla la Diva fissa");
+  assert.match(src, /data-diva-fissa/);
 });
 
 test("278.7 PR: rilevazione vs storico, una volta per esercizio/seduta, fuochi", () => {
@@ -137,10 +138,10 @@ test("278.8 colori ESATTI Barbell Diva A chiaro/scuro + OTA v2.24 + cover intatt
   assert.match(html, /html\.schermo-cover #telefono\{width:100vw!important;height:100dvh!important/, "regola d'oro cover");
   assert.match(html, /\.spunta-serie\{width:38px;height:38px/);
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build, "b2.41-passo111-archivio-foto"); assert.equal(v.versionCode, 237); assert.equal(v.apkUrl,"");
+  assert.equal(v.build, "b2.42-workout-nota-storico-20261222"); assert.equal(v.versionCode, 237); assert.equal(v.apkUrl,"https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.37/barbell-diva-2.37-v237.apk");
   assert.match(leggi("android/app/build.gradle"), /versionCode 237/);
   assert.match(leggi("android/app/build.gradle"), /versionName "2\.37"/);
-  assert.match(leggi("app-config-b.js"), /build: "b2.41-passo111-archivio-foto"/);
-  assert.match(leggi("mobile/sync.js"), /workout-vivo\.js\?v=b2.41-passo111-archivio-foto/);
+  assert.match(leggi("app-config-b.js"), /build: "b2.42-workout-nota-storico-20261222"/);
+  assert.match(leggi("mobile/sync.js"), /workout-vivo\.js\?v=b2.42-workout-nota-storico-20261222/);
   assert.match(leggi("mobile/telefono.js"), /BD_WORKOUT_VIVO\.suVista/);
 });
