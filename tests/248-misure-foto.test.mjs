@@ -207,8 +207,8 @@ test("248.4 la somma è delle sette pieghe, e una somma parziale lo dichiara", (
 
 /* ---------- 248.5 · la sagoma accende, e dice dove non può -------------- */
 test("248.5 la sagoma accende i distretti con una misura, e non quelli senza pezzo", () => {
-  assert.equal(DISTRETTI.length, 15, "i distretti dell'archivio sono quindici");
-  assert.equal(PLICHE.length, 7, "le pieghe sono sette");
+  assert.equal(DISTRETTI.length, 13, "i distretti della foto 04 sono tredici (DX/SX comprese)");
+  assert.equal(PLICHE.length, 7, "le pieghe in archivio sono sette");
 
   const accesi = distrettiAccesi({ circ: { spalle: 46, torace: 87, vita: 76, fianchi: 103, coscia: 58, polpacci: 36, collo: 33, avambraccio: 24 } });
   assert.deepEqual(Object.keys(accesi).sort(), ["A", "G", "P", "Q", "S", "Z"],
@@ -220,7 +220,7 @@ test("248.5 la sagoma accende i distretti con una misura, e non quelli senza pez
 
   /* Gli stessi distretti che il resto dell'app dichiara senza forma. */
   const senza = distrettiSenzaForma();
-  assert.deepEqual(senza, ["Collo", "Braccio rilassato", "Braccio contratto", "Avambraccio", "Polso", "Caviglia"]);
+  assert.deepEqual(senza, ["Collo", "Braccio DX", "Braccio SX", "Avambraccio DX", "Avambraccio SX"]);
   SENZA_FORMA.forEach((codice) => assert.equal(Object.prototype.hasOwnProperty.call(FORME, codice), false));
 
   /* I distretti presenti nell'archivio: chi non è mai stato misurato non ha
@@ -311,7 +311,7 @@ test("248.8 una misura che manca è un trattino, mai zero", () => {
   /* La vita c'è a gennaio, manca a febbraio: la riga resta, il valore è un trattino. */
   assert.equal(doc.querySelector('[data-distretto="vita"] .mv-val').textContent, "\u2014");
   assert.equal(doc.querySelector('[data-distretto="vita"] .mv-delta').textContent.trim(), "\u2014");
-  assert.equal(doc.querySelectorAll("[data-distretto]").length, 2, "le righe sono i distretti dell'archivio: collo e vita");
+  assert.equal(doc.querySelectorAll("[data-distretto]").length, 13, "le righe sono le tredici della foto: il dato che manca resta col trattino");
   assert.equal(doc.querySelector('[data-distretto="collo"] .mv-val').textContent, "33,0");
 
   /* Nessuna riga porta uno zero al posto di un dato mancante. */
@@ -332,24 +332,32 @@ test("248.8 una misura che manca è un trattino, mai zero", () => {
 });
 
 /* ---------- 248.9 · la riga evidenziata della plicometria -------------- */
-test("248.9 la riga della somma è evidenziata e dice che è delle sette", () => {
+test("248.9 la riga della somma è evidenziata e dice che è delle quattro della foto", () => {
   const { doc } = documento();
   renderMisure(doc, doc.querySelector("#mv-vivo"), { sessioni: SESSIONI }, {});
   const riga = doc.querySelector("[data-somma]");
   assert.ok(riga.classList.contains("mv-somma"), "la riga della somma non è evidenziata");
-  assert.equal(TITOLO_SOMMA, "Somma 7 pliche");
-  assert.match(String(riga.textContent).toUpperCase(), /SOMMA 7 PLICHE/, "non dice che la somma è delle sette");
-  assert.equal(riga.querySelector(".mv-val").textContent, "89,0", "la somma delle sette pieghe");
-  assert.equal(doc.querySelectorAll("[data-piega]").length, 7, "le pieghe in tabella sono sette");
-  assert.match(doc.querySelector('[data-blocco="plicometria"]').textContent, /sette/i);
+  assert.equal(TITOLO_SOMMA, "Somma 4 pieghe");
+  assert.match(String(riga.textContent).toUpperCase(), /SOMMA 4 PIEGHE/, "non dice che la somma è delle quattro");
+  /* petto 8 + addome 19 + coscia 18 + tricipite 8 = 53 */
+  assert.equal(riga.querySelector(".mv-val").textContent, "53,0", "la somma delle quattro pieghe della foto");
+  assert.deepEqual(doc.querySelectorAll("[data-piega]").length, 4, "le pieghe in tabella sono le quattro della foto");
+  assert.match(doc.querySelector('[data-blocco="plicometria"]').textContent, /quattro/i);
+  assert.match(doc.querySelector('[data-blocco="plicometria"]').textContent, /ascella/i, "le altre tre pieghe si nominano nel piede");
+  /* le tredici righe delle circonferenze e il trattino sulle DX/SX senza lato */
+  assert.equal(doc.querySelectorAll("[data-distretto]").length, 13);
+  assert.equal(doc.querySelector('[data-distretto="collo"] .mv-val').textContent, "33,0");
+  assert.equal(doc.querySelector('[data-distretto="braccioDx"] .mv-val').textContent, "—");
+  assert.equal(doc.querySelector('[data-distretto="polpaccioDx"] .mv-val').textContent, "—");
+  assert.match(doc.querySelector('[data-distretto="polpaccioDx"] .mv-val').title, /senza lato/);
 
   /* Somma parziale: si vede, ma dichiara quanti siti sono. */
   const parziale = documento();
   renderMisure(parziale.doc, parziale.doc.querySelector("#mv-vivo"), {
-    sessioni: [{ data: "2026-05-05", pl7: CINQUE }]
+    sessioni: [{ data: "2026-05-05", pl7: { petto: [8, 9, 8], addome: [19, 20, 19] } }]
   }, {});
   const riga2 = parziale.doc.querySelector("[data-somma]");
-  assert.match(String(riga2.textContent), /5 siti su 7/, "la somma a cinque siti non dice quanti sono");
+  assert.match(String(riga2.textContent), /2 siti su 4/, "la somma parziale non dice quanti siti sono");
 });
 
 /* ---------- 248.10 · solo i nostri colori, e il tema chiaro si legge ---- */

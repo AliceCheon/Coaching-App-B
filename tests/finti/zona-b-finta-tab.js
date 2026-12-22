@@ -22,6 +22,62 @@
     { nome: "Vitamina D3", dose: "2000 UI", orario: "Dopo colazione", periodo: "", scorta: "", note: "con un pasto" },
     { nome: "Magnesio", dose: "200 mg", orario: "Prima di dormire", periodo: "", scorta: "", note: "" }
   ];
+  /* Passo 114 — check-in di prova per Dashboard, Salute e Integratori: sette
+   * giorni (15-21 dicembre) con voti 1-5 e ore di sonno, più le spunte degli
+   * integratori sui giorni del passo 113 e il profilo del telefono. */
+  var CK_PROVA = [
+    { g: "2026-12-15", v: { energia: 5, sonno: 4, doms: 1, stress: 2, fame: 5 }, ore: 7.5 },
+    { g: "2026-12-16", v: { energia: 3, sonno: 3, doms: 3, stress: 3, fame: 3 }, ore: 7.0 },
+    { g: "2026-12-17", v: { energia: 1, sonno: 1, doms: 5, stress: 5, fame: 1 }, ore: 5.0 },
+    { g: "2026-12-18", v: { energia: 2, sonno: 2, doms: 4, stress: 4, fame: 2 }, ore: 6.0 },
+    { g: "2026-12-19", v: { energia: 4, sonno: 3, doms: 3, stress: 3, fame: 2 }, ore: 6.5 },
+    { g: "2026-12-20", v: { energia: 5, sonno: 5, doms: 1, stress: 1, fame: 5 }, ore: 8.0 },
+    { g: "2026-12-21", v: { energia: 5, sonno: 5, doms: 1, stress: 1, fame: 5 }, ore: 7.5 }
+  ];
+  var CK_DOCS = {};
+  CK_PROVA.forEach(function (x) {
+    var d = { data: x.g, uid: "alice-prova", aggiornato: x.g + "T07:30:00.000Z", "dettagli.oreSonno": x.ore };
+    Object.keys(x.v).forEach(function (k) { d[k] = x.v[k]; });
+    CK_DOCS[x.g] = d;
+  });
+  GIORNI_INT.forEach(function (g, i) {
+    var d = CK_DOCS[g] || (CK_DOCS[g] = { data: g, uid: "alice-prova", aggiornato: g + "T06:30:00.000Z" });
+    d["dettagli.integratoriSpunte"] = {
+      data: g,
+      voci: ELENCO_INT.map(function (x, j) {
+        var preso = j === 0 ? true : j === 1 ? i !== 2 : i !== 1;
+        return { nome: x.nome, preso: preso };
+      })
+    };
+  });
+  CK_DOCS["2026-12-17"]["dettagli.integratoriElenco"] = { data: "2026-12-17", voci: ELENCO_INT };
+  /* Passo 117 — due rilevazioni di misure del telefono (15 e 21 dicembre):
+   * circonferenze senza lato (come le salva l'app) e sette pieghe. */
+  CK_DOCS["2026-12-15"]["dettagli.circonferenze"] = {
+    collo: 33.5, spalle: 50, torace: 88, braccio_rilassato: 30.5, braccio_contratto: 32,
+    avambraccio: 24, polso: 14.5, vita: 77, fianchi: 103, glutei: 98, coscia: 57,
+    radice_coscia_dx: 62, radice_coscia_sx: 61.5, caviglia: 22.5, polpaccio: 38
+  };
+  CK_DOCS["2026-12-15"]["dettagli.pliche"] = {
+    pettorale: [10, 10, 9], addome: [15, 15, 14], coscia: [16, 16, 15], tricipite: [12, 12, 11],
+    ascellare: [9, 9, 8], sottoscapolare: [11, 11, 10], soprailiaca: [11, 10, 10]
+  };
+  CK_DOCS["2026-12-21"]["dettagli.circonferenze"] = {
+    collo: 33, spalle: 51, torace: 87.5, braccio_rilassato: 31, braccio_contratto: 32.5,
+    avambraccio: 24, polso: 14, vita: 76, fianchi: 102, glutei: 97, coscia: 56.5,
+    radice_coscia_dx: 61, radice_coscia_sx: 60.5, caviglia: 22, polpaccio: 37.5
+  };
+  CK_DOCS["2026-12-21"]["dettagli.pliche"] = {
+    pettorale: [9, 9, 8], addome: [14, 14, 13], coscia: [15, 15, 14], tricipite: [11, 11, 10],
+    ascellare: [9, 8, 8], sottoscapolare: [10, 10, 9], soprailiaca: [10, 10, 9]
+  };
+  CK_DOCS["2026-12-21"]["dettagli.profilo"] = {
+    data: "2026-12-21", nome: "Alice", cognome: "Clemente", eta: 31, altezza_cm: 165, peso_kg: 67.7,
+    sesso: "Donna", obiettivo: "Dimagrimento", livello: "Intermedio", seduteSettimana: 5,
+    attrezzatura: "Palestra completa", anniAllenamento: 3
+  };
+  var CHECKINS = Object.keys(CK_DOCS).sort().map(function (g) { return { id: g, dati: CK_DOCS[g] }; });
+
   var zona = {
     radice: { quando: "2026-12-10T09:00:00.000Z", fonte: "dati di prova dello scatto" },
     programmi: [{ id: "program-v2-meta-prg-tab", dati: { programMeta: META } }],
@@ -77,7 +133,7 @@
       { id: "sed-8", dati: { session: { id: "sed-8", dateInput: "2026-12-07", sessionCode: "B", week: 8, status: "completed", journal: { energy: 3, rpe: 9.5, mood: "stanco", note: "" }, exercises: [{ name: "Panca_piana", note: "Ultima serie con fermo in basso", sets: [{ kg: 77.5, reps: 5, rpe: 9, rir: 1 }, { kg: 77.5, reps: 5, rpe: 9.5, rir: 1 }, { kg: 77.5, reps: 4, rpe: 10, rir: 0 }] }, { name: "Lento_avanti", sets: [{ kg: 44, reps: 8, rpe: 9, rir: 1 }, { kg: 44, reps: 8 }, { kg: 44, reps: 8 }] }, { name: "Squat", sets: [{ kg: 77.5, reps: 5, rpe: 9.5, rir: 0 }, { kg: 77.5, reps: 5 }, { kg: 77.5, reps: 5 }] }, { name: "Trazioni_assistite", sets: [{ kg: 57.5, reps: 5, rpe: 9, rir: 1 }, { kg: 57.5, reps: 5 }, { kg: 57.5, reps: 5 }] }] } } }
     ],
     esclusioni: [],
-    checkins: [],
+    checkins: CHECKINS,
     registro: [],
     progressioni: []
   };
@@ -195,8 +251,44 @@
       collection: function (sotto) { return collezioneFinta(String(sotto)); }
     };
   };
+  /* Passo 114 — la raccolta dei check-in: il PC la legge in sola lettura
+   * (storico vecchio `checkins/{giorno}` e nuovo `checkins/{uid}/giorni`). */
+  var elencoCheckin = function (uid) {
+    var docs = [];
+    (zona.checkins || []).forEach(function (d) {
+      var dato = d.dati || {};
+      if (uid && String(dato.uid || "") !== String(uid)) return;
+      docs.push({ id: String(d.id), data: function () { return copia(dato); } });
+    });
+    docs.sort(function (a, b) { return String(b.data().aggiornato || "").localeCompare(String(a.data().aggiornato || "")); });
+    return docs;
+  };
+  var queryCheckin = function (uid) {
+    var q = {
+      orderBy: function () { return q; },
+      limit: function () { return q; },
+      get: function () {
+        inVolo += 1;
+        return attesa(LETTURA).then(function () { inVolo -= 1; return { docs: elencoCheckin(uid) }; });
+      },
+      doc: function (id) {
+        return {
+          collection: function () { return queryCheckin(String(id)); },
+          get: function () {
+            return attesa(LETTURA).then(function () {
+              var trov = (zona.checkins || []).filter(function (d) { return String(d.id) === String(id); })[0];
+              return trov ? { exists: true, data: function () { return copia(trov.dati); } } : { exists: false, data: function () { return null; } };
+            });
+          },
+          set: function () { return Promise.reject(new Error("il finto non scrive i check-in")); }
+        };
+      }
+    };
+    return q;
+  };
   var db = {
     collection: function (nome) {
+      if (nome === "checkins") return queryCheckin(null);
       if (nome !== "bdB_atleti") throw new Error("fuori dalla zona B: " + nome);
       return { doc: function (uid) { return docRadice(String(uid)); } };
     }

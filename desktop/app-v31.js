@@ -16,20 +16,20 @@
  */
 
 import { inizializzaAppB, authDi, firestoreDi, persistenzaLocale } from "../comune/firebase-client.js";
-import { righePerSettimana, scegliScheda } from "../comune/prescrizione-giorno.js?v=b2.44-passo114-integratori-fasi-20261222";
+import { righePerSettimana, scegliScheda } from "../comune/prescrizione-giorno.js?v=b2.53-passo122b-fix-etichette-anagrafica-20261222";
 import { nomePulito } from "../comune/nome-pulito.js";
 import { testoNastro } from "../comune/nastro-b.js";
 import { conteggioCatalogoB } from "../comune/catalogo-esercizi-b.js";
 import { entraConGoogle, ascoltaStato, esci, utenteGoogleValido, motivoAccessoPc } from "../comune/accesso.js";
 import { promemoriaAccesso, ricordaAccesso, dimenticaAccesso, testoEntra, testoNota, testoSpiegazione } from "../comune/promemoria-accesso.js";
 import { programmaAttivo } from "../comune/lettura-dati.js";
-import { leggiZonaBCompleta } from "../comune/lettura-b.js?v=b2.44-passo114-integratori-fasi-20261222";
+import { leggiZonaBCompleta } from "../comune/lettura-b.js?v=b2.53-passo122b-fix-etichette-anagrafica-20261222";
 import { leggiZonaB, leggiFotografia, scriviVoceRegistro, senzaUndefined, leggiScheletriB, leggiScheletroB, salvaScheletroConVersione, eliminaScheletroB } from "../comune/scritture-b.js";
 import { creaEditorSchede } from "../comune/editor-schede-b.js";
 import { elencoVecchie, unisciSenzaDoppioni } from "../comune/progressioni-libreria-b.js";
 import { ultimaAnnullabile } from "../comune/modifiche-b.js";
-import { riepilogoProgramma, schedePerProgramma, profiloProgramma } from "../comune/programma.js?v=b2.44-passo114-integratori-fasi-20261222";
-import { schedePerPubblicazione } from "../comune/prescrizione-giorno.js?v=b2.44-passo114-integratori-fasi-20261222";
+import { riepilogoProgramma, schedePerProgramma, profiloProgramma } from "../comune/programma.js?v=b2.53-passo122b-fix-etichette-anagrafica-20261222";
+import { schedePerPubblicazione } from "../comune/prescrizione-giorno.js?v=b2.53-passo122b-fix-etichette-anagrafica-20261222";
 import { riepilogoSettimana } from "../comune/pianificazione-settimana.js";
 import { renderPianificazione } from "../comune/vista-pianificazione.js";
 import { elencoScheletri, salvaScheletroCostruito } from "../comune/scheletri.js";
@@ -60,6 +60,7 @@ import { schermateDaDocumenti } from "../comune/checkin-telefono.js";
 import { risolutoreDistretti } from "../comune/curve-forza-dati.js";
 import { collegaMonitorPeso } from "../comune/vista-monitor-peso.js";
 import { collegaMisure } from "../comune/vista-misure.js";
+import { collegaMonitorAnnuale } from "../comune/vista-monitor-annuale.js";
 import { collegaDatabaseEsercizi } from "../comune/vista-database-esercizi.js";
 import { montaEditorCatalogo, pubblicaCatalogo, leggiEserciziCustom, documentoConEsercizi } from "../comune/esercizi-custom-b.js";
 import { contaUsi } from "../comune/doppioni-b.js";
@@ -2243,6 +2244,8 @@ if (typeof document !== "undefined" && typeof window !== "undefined") {
 if (typeof document !== "undefined" && typeof window !== "undefined") {
   const collegaMisureTelefono = () => {
     try { collegaMisure(window); } catch (e) { /* la tab resta com'è */ }
+    /* Passo 119 — Monitor annuale: griglia e quattro numeri dal logbook. */
+    try { collegaMonitorAnnuale(window); } catch (e) { /* la tab resta com'è */ }
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", collegaMisureTelefono);
   else collegaMisureTelefono();

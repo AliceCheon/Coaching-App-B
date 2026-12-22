@@ -50,14 +50,13 @@ test("158.2 media e conteggi non si inventano niente", () => {
   assert.equal(scarto[0].media, 71);
 });
 
-test("158.3 le medie per mese non si perdono: le conta Monitor annuale (passo 102)", () => {
-  /* Passo 102 — la tabella della foto 07 è una sola: i pannelli Pesate/Mesi
-   * sono usciti dalla pagina. I mesi restano, nella carta «Peso medio per
-   * mese» di Monitor annuale, e il conto è sempre perMese (158.1/158.2). */
+test("158.3 i pannelli Pesate/Mesi non tornano; i conti per mese restano nel modulo del peso", () => {
+  /* Passo 102: la tabella della foto 07 è una sola, i pannelli Pesate/Mesi
+   * sono usciti. Passo 119: Monitor annuale torna alla foto 06 (sedute), e i
+   * conti per mese restano in comune/peso-b.js (158.1/158.2). */
   assert.equal(/class="mp-pane/.test(pagina), false, "sono rimasti i pannelli Pesate/Mesi");
-  assert.match(pagina, /P\.perMese\(st\)/, "il pittore di Monitor annuale non usa più perMese");
-  const ma = new JSDOM(pagina, { runScripts: "outside-only" }).window.document.getElementById("ma-kpi");
-  assert.ok(ma, "manca la carta dei mesi di Monitor annuale");
+  const ma = new JSDOM(pagina, { runScripts: "outside-only" }).window.document.querySelector("[data-ma-monitor]");
+  assert.ok(ma, "manca il blocco nuovo di Monitor annuale");
 });
 
 test("158.4 la regola delle linguette non schiaccia più le tabelle", () => {

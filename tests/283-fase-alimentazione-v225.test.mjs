@@ -23,10 +23,14 @@ const doc = (html) => new JSDOM(html).window.document;
 const OGGI = () => new Date(2026, 11, 19, 10, 30);
 
 test("283.1 elenco fasi = le tre del PC, nessuna inventata", () => {
+  /* Passo 118 — sul PC i nomi visibili sono quelli della foto 05 (Reset, Cut,
+   * Bulk, le stesse chiavi cut/mant/bulk); il telefono conserva i suoi nomi
+   * finché Alice non decide tra i due elenchi. */
   assert.deepEqual(FASI_ALIMENTAZIONE.map((f) => [f.k, f.nome]),
     [["cut", "Definizione"], ["mant", "Mantenimento"], ["bulk", "Crescita"]]);
   const pc = leggi("desktop/index.html");
-  for (const f of FASI_ALIMENTAZIONE) assert.match(pc, new RegExp("n:'" + f.nome + "'"), f.nome + " sul PC");
+  for (const n of ["Reset", "Cut", "Bulk"]) assert.match(pc, new RegExp("n:'" + n + "'"), n + " sul PC");
+  for (const f of FASI_ALIMENTAZIONE) assert.match(pc, new RegExp("k:'" + f.k + "'"), f.k + " sul PC");
   assert.equal(validaFaseAlimentazione({ k: "mini-cut" }), null);
   assert.equal(validaFaseAlimentazione({ k: "peak" }), null);
   assert.equal(validaFaseAlimentazione({ k: "reset" }), null);

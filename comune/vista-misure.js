@@ -29,7 +29,11 @@ import { figura, accendi } from "./sagoma-corpo.js";
 import {
   DISTRETTI,
   PLICHE,
+  PLICHE_FOTO,
   TITOLO_SOMMA,
+  sommaQuattro,
+  deltaSommaQuattro,
+  misureSenzaLato,
   rilevazioni,
   deltaCirc,
   serieTendenza,
@@ -235,13 +239,7 @@ function bloccoCirconferenze(doc, elenco, scelta) {
   const c = card(doc, "circonferenze", "Misure circonferenziali", "cm");
   if (!elenco.length) {
     c.appendChild(n(doc, "p", "mv-vuoto",
-      "Nessuna rilevazione in archivio. Le misure arrivano dal telefono (Corpo › Misure) o si scrivono e si importano qui sotto."));
-    return c;
-  }
-  const presenti = distrettiPresenti(elenco);
-  if (!presenti.length) {
-    c.appendChild(n(doc, "p", "mv-vuoto",
-      "Le rilevazioni in archivio hanno le pieghe ma nessuna circonferenza: nessuna riga da mostrare."));
+      "Nessuna rilevazione in archivio. Le misure arrivano dal telefono (Corpo \u203a Misure) o si scrivono e si importano qui sotto."));
     return c;
   }
   const { tab, tbody } = tabella(doc, "circonferenze", [
@@ -251,7 +249,9 @@ function bloccoCirconferenze(doc, elenco, scelta) {
     { testo: "Tendenza", larghezza: 84 },
     { testo: "Data", classe: "mv-num", larghezza: 96 }
   ]);
-  presenti.forEach((d) => {
+  /* Passo 117 — le tredici righe della foto 04, anche quelle che l'archivio
+   * non ha: il trattino dice che il dato non c'è, non si salta la riga. */
+  DISTRETTI.forEach((d) => {
     const r = deltaCirc(elenco, scelta, d.chiave);
     const tr = doc.createElement("tr");
     tr.setAttribute("data-distretto", d.chiave);
@@ -260,7 +260,15 @@ function bloccoCirconferenze(doc, elenco, scelta) {
     nome.appendChild(n(doc, "span", "mv-nome-t", d.nome));
     tr.appendChild(nome);
     const val = n(doc, "td", "mv-val", testoNumero(r.valore));
-    if (r.valore == null) val.classList.add("vuoto");
+    if (r.valore == null) {
+      val.classList.add("vuoto");
+      const senza = d.senzaLato || [];
+      const presenti = senza.length ? misureSenzaLato(elenco[scelta], d) : [];
+      val.title = presenti.length
+        ? "il telefono registra " + presenti.map((x) => x.nome.toLowerCase() + " " + testoNumero(x.valore)).join(", ") +
+          " senza lato: non si sa da che lato, la riga resta un trattino"
+        : "nessuna misura di " + d.nome + " in questa rilevazione";
+    }
     tr.appendChild(val);
     tr.appendChild(cellaDelta(doc, r.delta, r.verso));
     tr.appendChild(cellaTendenza(doc, serieTendenza(elenco, scelta, d.chiave)));
@@ -268,17 +276,29 @@ function bloccoCirconferenze(doc, elenco, scelta) {
     tbody.appendChild(tr);
   });
   c.appendChild(tab);
+  /* Le misure senza lato: il valore vero c'è, ma non si attribuisce a DX o SX. */
+  const senza = DISTRETTI
+    .filter((d) => (d.senzaLato || []).length && r0(d, elenco[scelta]))
+    .filter((d) => d.chiave.slice(-2) === "DX")
+    .map((d) => misureSenzaLato(elenco[scelta], d)
+      .map((x) => x.nome.toLowerCase() + " " + testoNumero(x.valore)).join(", "))
+    .filter(Boolean);
   c.appendChild(n(doc, "p", "mv-piede-blocco",
-    "Il delta è la differenza con la rilevazione precedente; la tendenza sono le ultime rilevazioni che hanno quel distretto."));
+    "Il delta è la differenza con la rilevazione precedente; la tendenza sono le ultime rilevazioni che hanno quel distretto. " +
+    (senza.length ? "Il telefono registra senza lato (DX/SX): " + senza.join("; ") + " \u2014 quelle righe restano col trattino." : "")));
   return c;
 }
 
-/* ---------- blocco 2: la plicometria (sette pieghe, non quattro) ---------- */
+function r0(d, sess) {
+  return (d.senzaLato || []).some((k) => sess && sess.circ && sess.circ[k] != null);
+}
+
+/* ---------- blocco 2: la plicometria (le quattro pieghe della foto, passo 117) ---------- */
 function bloccoPlicometria(doc, elenco, scelta) {
-  const c = card(doc, "plicometria", "Plicometria", "mm · sette pieghe");
+  const c = card(doc, "plicometria", "Plicometria", "mm \u00b7 quattro pieghe");
   if (!elenco.length) {
     c.appendChild(n(doc, "p", "mv-vuoto",
-      "Nessuna rilevazione in archivio. Le pieghe arrivano dal telefono (Corpo › Pliche) o si scrivono e si importano qui sotto."));
+      "Nessuna rilevazione in archivio. Le pieghe arrivano dal telefono (Corpo \u203a Pliche) o si scrivono e si importano qui sotto."));
     return c;
   }
   const sess = elenco[scelta];
@@ -289,7 +309,7 @@ function bloccoPlicometria(doc, elenco, scelta) {
     { testo: "Data", classe: "mv-num", larghezza: 96 }
   ]);
   let quante = 0;
-  PLICHE.forEach((p) => {
+  PLICHE_FOTO.forEach((p) => {
     const ora = medianaPlica(sess, p.chiave);
     if (ora != null) quante += 1;
     const prima = scelta > 0 ? medianaPlica(elenco[scelta - 1], p.chiave) : null;
@@ -312,17 +332,16 @@ function bloccoPlicometria(doc, elenco, scelta) {
     tr.appendChild(n(doc, "td", "mv-data-cella", dataGiorno(sess.data)));
     tbody.appendChild(tr);
   });
-  /* La riga evidenziata: la somma delle SETTE pieghe (la foto ne somma
-   * quattro; il nostro dato è a sette e non si torna indietro). */
-  const somma = sommaPliche(sess);
-  const dSomma = deltaSomma(elenco, scelta);
+  /* La riga evidenziata: la somma delle QUATTRO pieghe della foto. */
+  const somma = sommaQuattro(sess);
+  const dSomma = deltaSommaQuattro(elenco, scelta);
   const trs = doc.createElement("tr");
   trs.className = "mv-somma";
   trs.setAttribute("data-somma", "1");
   const cellaNome = n(doc, "td", "mv-nome");
   cellaNome.appendChild(n(doc, "span", "mv-nome-t", TITOLO_SOMMA.toUpperCase()));
   if (somma && !somma.completo) {
-    cellaNome.appendChild(n(doc, "em", "mv-somma-parziale", somma.quanti + " siti su " + PLICHE.length));
+    cellaNome.appendChild(n(doc, "em", "mv-somma-parziale", somma.quanti + " siti su " + PLICHE_FOTO.length));
   }
   trs.appendChild(cellaNome);
   const cellaSomma = n(doc, "td", "mv-val", somma ? testoNumero(somma.somma) : TRATTINO);
@@ -332,10 +351,19 @@ function bloccoPlicometria(doc, elenco, scelta) {
   trs.appendChild(n(doc, "td", "mv-data-cella", dataGiorno(sess.data)));
   tbody.appendChild(trs);
   c.appendChild(tab);
-  c.appendChild(n(doc, "p", "mv-piede-blocco",
-    quante
-      ? "La somma è delle sette pieghe (Jackson-Pollock a 7 siti); il delta confronta due somme complete."
-      : "Questa rilevazione non ha pieghe: le righe restano con il trattino, la somma non si inventa."));
+  /* Le altre tre pieghe del telefono: ci sono in archivio, la foto ne mostra
+   * quattro. Si nominano col loro valore, e la somma a 7 resta dichiarata. */
+  const altre = PLICHE.filter((p) => !PLICHE_FOTO.some((f) => f.chiave === p.chiave));
+  const presenti = altre.map((p) => ({ nome: p.nome, valore: medianaPlica(sess, p.chiave) })).filter((x) => x.valore != null);
+  const sette = sommaPliche(sess);
+  let piede = quante
+    ? "La somma \u00e8 delle quattro pieghe della foto (pettorale, addominale, coscia, tricipite); il delta confronta due somme complete."
+    : "Questa rilevazione non ha le pieghe della foto: le righe restano con il trattino, la somma non si inventa.";
+  if (presenti.length) {
+    piede += " Il telefono registra anche " + presenti.map((x) => x.nome.toLowerCase() + " " + testoNumero(x.valore)).join(", ") +
+      (sette && sette.completo ? " (somma delle 7 = " + testoNumero(sette.somma) + " mm)." : ".");
+  }
+  c.appendChild(n(doc, "p", "mv-piede-blocco", piede));
   return c;
 }
 
@@ -414,8 +442,8 @@ export function renderMisure(doc, contenitore, stato, opzioni) {
   /* La seconda differenza dalla foto, scritta dove si legge: le nostre pieghe
    * sono sette, e le righe sono quelle che si misurano davvero. */
   contenitore.appendChild(n(doc, "p", "mv-piede2",
-    "Le pliche sono sette (la somma è quella delle sette). Il telefono registra una misura per braccio, avambraccio, coscia e polpaccio: " +
-    "la riga è una, non due con lo stesso numero."));
+    "La plicometria mostra le quattro pieghe della foto; il telefono ne registra sette, e le altre tre sono nominate sotto la tabella. " +
+    "Le righe DX e SX restano col trattino perché il telefono registra braccio, avambraccio, coscia e polpaccio senza lato (la misura senza lato è in \u00abMisure corporee\u00bb qui sotto)."));
 
   contenitore.setAttribute("data-rilevazioni", String(elenco.length));
   contenitore.setAttribute("data-scelta", sess ? sess.data : "");

@@ -16,7 +16,7 @@
  * che non si legge non diventa 0 e non si inventa nessun valore.
  */
 
-import { faseDaChiave } from "../comune/fase-alimentazione.js?v=b2.44-passo114-integratori-fasi-20261222";
+import { faseDaChiave } from "../comune/fase-alimentazione.js?v=b2.53-passo122b-fix-etichette-anagrafica-20261222";
 
 const NON = "—";
 

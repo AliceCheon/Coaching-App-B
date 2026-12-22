@@ -94,17 +94,13 @@ test("148.4 il KPI del peso in Overview si ridipinge con il resto", () => {
   } finally { w.close(); }
 });
 
-test("148.5 Monitor annuale: errore, vuoto e una pesata sola dicono cose diverse", () => {
+test("148.5 Monitor annuale parla di sedute, non di pesi (passo 119)", () => {
   const { w } = pagina();
   try {
-    w.BDPESO_PITTA(P.leggiPeso({ errore: "permission-denied" }));
-    assert.match(testo(w, "#ma-year"), /non ho potuto leggere/);
-    assert.doesNotMatch(testo(w, "#ma-year"), /nessuna pesata registrata/);
-    w.BDPESO_PITTA(P.leggiPeso({ pesate: [] }));
-    assert.match(testo(w, "#ma-year"), /nessuna pesata registrata/);
     w.BDPESO_PITTA(P.leggiPeso({ pesate: UNA }));
-    assert.match(testo(w, "#ma-kpi"), /1 pesata letta/);
-    assert.doesNotMatch(testo(w, "#ma-kpi"), /1 pesate lette/);
+    assert.equal(w.document.querySelector("#ma-kpi"), null, "la vecchia riga delle pesate è rimasta in Monitor annuale");
+    assert.equal(w.document.querySelector("#ma-year"), null, "il vecchio riquadro per anno è rimasto in Monitor annuale");
+    assert.ok(w.document.querySelector("[data-ma-monitor]"), "manca il blocco nuovo di Monitor annuale");
   } finally { w.close(); }
 });
 

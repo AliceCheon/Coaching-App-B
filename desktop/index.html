@@ -1892,6 +1892,14 @@ document.addEventListener('DOMContentLoaded',function(){
           </div>
         </section>
 
+        <!-- ============ 1b · QUESTIONARI DI CHECK-IN (passo 114: la tabella della foto 01, solo aggiunta) ============ -->
+        <article class="ck-card qk-card" data-qk-card>
+          <header class="qk-testa"><h4>Questionari di check-in</h4><span class="ck-sub">dal check-in del telefono &middot; solo i giorni compilati</span></header>
+          <div class="qk-scroll" data-qk-checkin>
+            <p class="qk-vuoto">Nessun check-in dal telefono letto finora: la tabella si riempie quando compili il check-in nell'app (Home &rsaquo; Check-in di oggi). Il codice si incolla in Impostazioni &rsaquo; Dati dal telefono.</p>
+          </div>
+        </article>
+
         <!-- ============ 2 · STATO DI SINTESI ============ -->
         <div class="ck-sez"><svg class="ck-ic" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5L8 2l6 4.5V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/></svg><span>Stato di sintesi · i numeri che guidano la decisione</span></div>
 
@@ -1971,7 +1979,7 @@ document.addEventListener('DOMContentLoaded',function(){
           <article class="ck-card ck-rimando" data-ck-rimando data-vai="salute-recupero" role="button" tabindex="0" style="cursor:pointer">
             <header class="ck-h"><div><h4>Questionario settimanale</h4>
               <p data-ck-rimando-frase>ultimo compilato dal telefono</p></div><span class="ck-data" data-ck-rimando-data>—</span></header>
-            <p class="ck-piede-card">Le risposte complete, lo storico e il check-in di oggi sono in <b>Salute &amp; recupero</b>. <em>Apri →</em></p>
+            <p class="ck-piede-card">Le risposte complete, lo storico e il check-in di oggi sono in <b>Salute e recupero</b>. <em>Apri →</em></p>
           </article>
         </div>
 
@@ -2089,6 +2097,73 @@ document.addEventListener('DOMContentLoaded',function(){
   
     
     <section class="voce-pag" id="pag-dati-cliente">
+<!-- Passo 115 — la tab Dati cliente nella forma della foto 02: titolo, «Torna alla lista»
+         e la Scheda anagrafica atleta, letta dal profilo del telefono. Le schede
+         di dettaglio e l'anamnesi restano sotto, come prima. -->
+<div class="dcp" data-dc-scheda>
+  <div class="dcp-testa">
+    <h1>Dati cliente</h1>
+    <button class="dcp-torna" type="button" data-vai="dashboard" title="In questa app c'è una sola atleta: Torna alla lista riporta alla Dashboard">
+      <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3.5L5 8l4.5 4.5"/></svg>
+      Torna alla lista
+    </button>
+  </div>
+  <section class="dcp-card">
+    <header class="dcp-ch">
+      <span class="dcp-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.2-4 4-6 7.5-6s6.3 2 7.5 6"/></svg></span>
+      <div>
+        <h2>Scheda anagrafica atleta</h2>
+        <p>Informazioni generali e obiettivi del cliente</p>
+      </div>
+    </header>
+    <div class="dcp-righe" data-dc-anagrafica>
+      <div class="dcp-r" data-dc-riga="eta">
+        <span class="dcp-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5"/><path d="M8 13.5h2M14 13.5h2M8 17h2M14 17h2"/></svg></span>
+        <span class="dcp-lab">Età</span>
+        <span class="dcp-val vuoto" data-dc-val>&mdash;</span>
+        <em class="dcp-motivo" data-dc-motivo>profilo del telefono non ancora arrivato</em>
+      </div>
+      <div class="dcp-r" data-dc-riga="altezza">
+        <span class="dcp-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8.5 6.5L12 3l3.5 3.5M8.5 17.5L12 21l3.5-3.5"/><path d="M17 8h3M17 16h3"/></svg></span>
+        <span class="dcp-lab">Altezza</span>
+        <span class="dcp-val vuoto" data-dc-val>&mdash;</span>
+        <em class="dcp-motivo" data-dc-motivo>profilo del telefono non ancora arrivato</em>
+      </div>
+      <div class="dcp-r" data-dc-riga="pesoRiferimento">
+        <span class="dcp-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M7 14.5l3-3 2.5 2 4-4"/><circle cx="12" cy="9.5" r="0.9"/></svg></span>
+        <span class="dcp-lab">Peso di riferimento</span>
+        <span class="dcp-val vuoto" data-dc-val>&mdash;</span>
+        <em class="dcp-motivo" data-dc-motivo>profilo del telefono non ancora arrivato</em>
+      </div>
+      <div class="dcp-r" data-dc-riga="esperienza">
+        <span class="dcp-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4h9v4.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 5.5H4.5c0 2.5 1.3 4 3 4.2M16.5 5.5h3c0 2.5-1.3 4-3 4.2"/><path d="M12 13v3.5M8.5 20h7M9.5 16.5h5v3.5h-5z"/></svg></span>
+        <span class="dcp-lab">Esperienza</span>
+        <span class="dcp-val vuoto" data-dc-val>&mdash;</span>
+        <em class="dcp-motivo" data-dc-motivo>profilo del telefono non ancora arrivato</em>
+      </div>
+      <div class="dcp-r" data-dc-riga="obiettivo">
+        <span class="dcp-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></span>
+        <span class="dcp-lab">Obiettivo</span>
+        <span class="dcp-val vuoto" data-dc-val>&mdash;</span>
+        <em class="dcp-motivo" data-dc-motivo>profilo del telefono non ancora arrivato</em>
+      </div>
+      <div class="dcp-r" data-dc-riga="frequenza">
+        <span class="dcp-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5"/><path d="M8.5 14.5l2.5 2.5 4.5-4.5"/></svg></span>
+        <span class="dcp-lab">Frequenza</span>
+        <span class="dcp-val vuoto" data-dc-val>&mdash;</span>
+        <em class="dcp-motivo" data-dc-motivo>profilo del telefono non ancora arrivato</em>
+      </div>
+      <div class="dcp-r" data-dc-riga="attrezzatura">
+        <span class="dcp-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12h3M18.5 12h3M6.5 7.5v9M17.5 7.5v9M6.5 12h11"/><rect x="4.5" y="6" width="2" height="12" rx="0.8"/><rect x="17.5" y="6" width="2" height="12" rx="0.8"/></svg></span>
+        <span class="dcp-lab">Attrezzatura</span>
+        <span class="dcp-val vuoto" data-dc-val>&mdash;</span>
+        <em class="dcp-motivo" data-dc-motivo>profilo del telefono non ancora arrivato</em>
+      </div>
+    </div>
+    <p class="dcp-nota" data-dc-anagrafica-nota>Il profilo del telefono non è ancora arrivato: si compila in Altro &rsaquo; I miei dati e arriva qui da solo. Finché non arriva, i campi restano un trattino.</p>
+  </section>
+</div>
+
 <div class="dc-pag">
   <div class="dc-head">
     <div class="dc-av">—</div>
@@ -2150,7 +2225,7 @@ document.addEventListener('DOMContentLoaded',function(){
         <h3>Profilo atleta <span>dal backup</span></h3>
         <p class="dc-sub">Il resto dell'anagrafica atleta, senza aggiungere niente.</p>
         <div class="dc-riga">
-          <div class="dc-f"><label class="dc-lbl">Livello</label><div class="dc-val vuoto">—</div><div class="dc-nota">level vuoto</div></div> <div class="dc-f"><label class="dc-lbl">Anni di allenamento</label><div class="dc-val vuoto">—</div><div class="dc-nota">trainingYears: null</div></div> <div class="dc-f"><label class="dc-lbl">Sedute / settimana</label><div class="dc-val vuoto">—</div><div class="dc-nota">weeklySessions: null</div></div> <div class="dc-f"><label class="dc-lbl">Attrezzatura</label><div class="dc-val">Palestra completa</div><div class="dc-nota">equipment.preset · "palestra completa"</div></div>
+          <div class="dc-f"><label class="dc-lbl">Esperienza</label><div class="dc-val vuoto">—</div><div class="dc-nota">level vuoto</div></div> <div class="dc-f"><label class="dc-lbl">Anni di allenamento</label><div class="dc-val vuoto">—</div><div class="dc-nota">trainingYears: null</div></div> <div class="dc-f"><label class="dc-lbl">Frequenza</label><div class="dc-val vuoto">—</div><div class="dc-nota">weeklySessions: null</div></div> <div class="dc-f"><label class="dc-lbl">Attrezzatura</label><div class="dc-val">Palestra completa</div><div class="dc-nota">equipment.preset · "palestra completa"</div></div>
         </div>
       </div>
 
@@ -2209,10 +2284,61 @@ document.addEventListener('DOMContentLoaded',function(){
   <div class="ms-head">
    <div>
     <div class="v-occhiello">Alimentazione · Sonno, stress, segnali</div>
-    <h2>Salute <i>&amp; recupero</i></h2>
+    <h2>Salute <i>e recupero</i></h2>
     <div class="sr-who"><b>atleta</b> · <span data-sr-ck>check-in non ancora letto</span> · <span data-sr-note>diario non ancora letto</span></div>
    </div>
    <div class="ms-top"><span class="ms-badge carta"><i></i>Dal telefono, dal diario e dal questionario</span></div>
+  </div>
+
+  <!-- Passo 116 — Salute e recupero nella forma della foto 03: le quattro card
+       (Sonno media, Stress, Giorni riposo, Mobilità) e il Registro recupero,
+       dai check-in veri e dal logbook. Le scatole di prima restano sotto. -->
+  <div class="sr2" data-sr-salute>
+   <div class="sr2-cards">
+   <div class="sr2-c" data-sr-card="sonno" data-stato="vuoto">
+    <span class="sr2-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span>
+    <div class="sr2-corpo">
+     <span class="sr2-l">Sonno media</span>
+     <div class="sr2-v"><b data-sr-card-v>&mdash;</b><em data-sr-card-u>h</em></div>
+     <p class="sr2-m" data-sr-card-m>nessuna ora di sonno nei check-in</p>
+    </div>
+   </div>
+   <div class="sr2-c" data-sr-card="stress" data-stato="vuoto">
+    <span class="sr2-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5c-3 0-5 2-5 4.5 0 1 .4 1.7 1 2.3-.7.3-1.3 1-1.3 2.2 0 2 2.2 3.5 5.3 3.5s5.3-1.5 5.3-3.5c0-1.2-.6-1.9-1.3-2.2.6-.6 1-1.3 1-2.3 0-2.5-2-4.5-5-4.5z"/><path d="M10 8.5c.5-1 1.2-1.5 2-1.5M9.5 13h5"/></svg></span>
+    <div class="sr2-corpo">
+     <span class="sr2-l">Stress</span>
+     <div class="sr2-v"><b data-sr-card-v>&mdash;</b><em data-sr-card-u>/5</em></div>
+     <p class="sr2-m" data-sr-card-m>nessun voto stress nei check-in</p>
+    </div>
+   </div>
+   <div class="sr2-c" data-sr-card="riposo" data-stato="vuoto">
+    <span class="sr2-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17V7M3 17h18M7 17v-4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v4"/><circle cx="7.5" cy="10.5" r="1.7"/></svg></span>
+    <div class="sr2-corpo">
+     <span class="sr2-l">Giorni riposo</span>
+     <div class="sr2-v"><b data-sr-card-v>&mdash;</b><em data-sr-card-u></em></div>
+     <p class="sr2-m" data-sr-card-m>logbook non ancora letto</p>
+    </div>
+   </div>
+   <div class="sr2-c" data-sr-card="mobilita" data-stato="vuoto">
+    <span class="sr2-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><path d="M12 8v5M12 10l4-2M12 10l-4-1M12 13l3 5M12 13l-3 5"/></svg></span>
+    <div class="sr2-corpo">
+     <span class="sr2-l">Mobilità</span>
+     <div class="sr2-v"><b data-sr-card-v>&mdash;</b><em data-sr-card-u>/5</em></div>
+     <p class="sr2-m" data-sr-card-m>il check-in non chiede la mobilità: i cinque segnali sono energia, sonno, DOMS, stress, fame</p>
+    </div>
+   </div>
+   </div>
+   <section class="mk-card sr2-reg">
+    <h4 class="sr2-tit">Registro recupero</h4>
+    <div class="sr2-tabwrap">
+     <table class="sr2-tab">
+      <thead><tr><th>Data</th><th>Sonno (h)</th><th>Stress (1-5)</th><th>Dolori articolari</th><th>Nota</th></tr></thead>
+      <tbody data-sr-reg-righe></tbody>
+     </table>
+     <p class="sr2-vuoto" data-sr-reg-vuoto>Nessun check-in dal telefono: il registro si riempie quando compili il check-in nell&rsquo;app. Il codice si incolla in Impostazioni &rsaquo; Dati dal telefono.</p>
+    </div>
+    <p class="sr2-piede">Sonno = ore di sonno del check-in; stress e dolori articolari = i voti 1-5 del check-in (DOMS per i dolori); la nota &egrave; quella del check-in o del diario della seduta di quel giorno, se c&rsquo;&egrave;.</p>
+   </section>
   </div>
 
   <div class="sr-box">
@@ -2989,11 +3115,18 @@ document.addEventListener('DOMContentLoaded',function(){
 
 
 <section class="voce-pag" id="pag-reset-bulk-cut">
-  <div class="p7-head">
-    <div class="p7-oc">Alimentazione &middot; Reset / Bulk / Cut</div>
-    <h1>Le tre <em>direzioni</em></h1>
-    <p class="p7-sub">Il fabbisogno calorico calcolato sui tuoi dati, poi le tre fasi: mantenimento, crescita, definizione. Ti servono a leggere <b>in che direzione stai andando</b>, non a prescrivere niente.</p>
+  <!-- Passo 118 — la tab nella forma della foto 05: titolo, linea del tempo con
+       le tre fasi, tabella Regime · Periodo · Kcal target · Peso obiettivo ·
+       Stato e la nota in fondo. Il calcolatore (BMR/TDEE, formula, attività)
+       resta sotto, con gli stessi id. -->
+  <div class="p7-head rb-testa">
+    <h1>RESET / <em>BULK</em> / CUT</h1>
+    <p class="p7-sub">Il percorso periodizzato per costruire, definire e superare i tuoi limiti.</p>
   </div>
+  <div class="p7-one rb-blocco">
+    <div class="p7-card"><div id="tb-fasi"></div></div>
+  </div>
+  <div class="p7-oc rb-oc">Calcolatore &middot; BMR, TDEE e fabbisogno</div>
   <div class="p7-tdee">
     <div class="p7-tcard"><div class="p7-lab">BMR</div>
       <div class="tv" id="tb-bmr">&mdash;</div><div class="tu">kcal/giorno (riposo)</div></div>
@@ -3012,9 +3145,9 @@ document.addEventListener('DOMContentLoaded',function(){
   </div>
 
   <div class="p7-one" style="margin-top:12px">
-    <div class="p7-card"><h2>Le tre fasi &middot; dove sei</h2>
-      <div id="tb-fasi"></div>
-      <div class="p7-note2" style="margin-top:10px" data-fase-alim-pc>Nel backup non c&rsquo;&egrave; nessuna fase registrata: le cifre sono il calcolo, non una scelta fatta. La fase si sceglie dal telefono, in <b>Alimentazione &rsaquo; Fase</b>.</div>
+    <div class="p7-card">
+      <h2>Fase registrata dal telefono</h2>
+      <div class="p7-note2" data-fase-alim-pc>Nel backup non c&rsquo;&egrave; nessuna fase registrata: le cifre sono il calcolo, non una scelta fatta. La fase si sceglie dal telefono, in <b>Alimentazione &rsaquo; Fase</b>.</div>
     </div>
   </div>
 
@@ -3052,19 +3185,59 @@ document.addEventListener('DOMContentLoaded',function(){
 </section>
 
     <section class="voce-pag" id="pag-monitor-annuale">
+  <!-- Passo 119 — Monitor annuale nella forma della foto 06: la griglia delle
+       sedute dell'anno (Lun–Dom × gen–dic) e i quattro numeri in fondo
+       (Streak, Settimana attuale, Sedute nell'anno, Migliore mese). Disegna
+       comune/vista-monitor-annuale.js dal logbook vero. -->
   <div class="p7-head">
-    <div class="p7-oc">Alimentazione &middot; Monitor annuale</div>
-    <h1>L&rsquo;anno <em>in una pagina</em></h1>
-    <p class="p7-sub">Dodici mesi per vedere la tendenza vera, non la settimana. Le pesate e le sedute sono quelle registrate: i mesi vuoti restano vuoti, non riempiti a stima.</p>
+    <h1>Monitor annuale</h1>
+    <p class="p7-sub">Panoramica delle tue sedute di allenamento durante l'anno.</p>
   </div>
-  <div class="p7-kpi" id="ma-kpi" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
-  <div class="p7-year" id="ma-year"></div>
-  <div class="p7-one" style="margin-top:12px">
-    <div class="p7-card"><h2>Peso medio per mese</h2><div id="ma-line"></div><div class="p7-legend" id="ma-leg"></div></div>
+  <div data-ma-monitor>
+    <section class="p7-card ma-griglia">
+      <div class="ma-gridwrap" data-ma-griglia-vivo>
+        <p class="p7-note2">Il logbook non è ancora stato letto: la griglia si riempie quando arrivano le sedute.</p>
+      </div>
+    </section>
+    <div class="ma-kpis">
+      <div class="ma-k" data-ma-k="streak" data-stato="vuoto">
+        <span class="ma-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-3.5 0-6-2.4-6-5.4 0-2.6 1.8-4 3-5.6.7-1 1.2-2 1.3-3 .8.5 1.7 1.4 2.2 2.5.6-.3 1-.8 1.3-1.3 1.4 1.3 4.2 3.9 4.2 7.4 0 3-2.5 5.4-6 5.4z"/><path d="M12 21c-1.6 0-2.8-1.2-2.8-2.7 0-1.5 1.3-2.2 2.8-4 1.5 1.8 2.8 2.5 2.8 4 0 1.5-1.2 2.7-2.8 2.7z"/></svg></span>
+        <div class="ma-t">
+          <span class="ma-l">Streak</span>
+          <div class="ma-v"><b data-ma-val>&mdash;</b></div>
+          <p class="ma-m" data-ma-motivo>logbook non ancora letto</p>
+        </div>
+      </div>
+      <div class="ma-k" data-ma-k="settimana" data-stato="vuoto">
+        <div class="ma-t">
+          <span class="ma-l">Settimana attuale</span>
+          <div class="ma-v"><b data-ma-val>&mdash;</b></div>
+          <div class="ma-barra" data-ma-barra><i style="width:0%"></i></div>
+          <p class="ma-m" data-ma-motivo>logbook non ancora letto</p>
+        </div>
+      </div>
+      <div class="ma-k" data-ma-k="anno" data-stato="vuoto">
+        <span class="ma-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5"/><path d="M8 13.5h2M14 13.5h2M8 17h2M14 17h2"/></svg></span>
+        <div class="ma-t">
+          <span class="ma-l">Sedute nell&rsquo;anno</span>
+          <div class="ma-v"><b data-ma-val>&mdash;</b></div>
+          <p class="ma-m" data-ma-motivo>logbook non ancora letto</p>
+        </div>
+      </div>
+      <div class="ma-k" data-ma-k="migliore" data-stato="vuoto">
+        <span class="ma-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4h9v4.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 5.5H4.5c0 2.5 1.3 4 3 4.2M16.5 5.5h3c0 2.5-1.3 4-3 4.2"/><path d="M12 13v3.5M8.5 20h7M9.5 16.5h5v3.5h-5z"/></svg></span>
+        <div class="ma-t">
+          <span class="ma-l">Migliore mese</span>
+          <div class="ma-v"><b data-ma-val>&mdash;</b></div>
+          <p class="ma-m" data-ma-motivo>logbook non ancora letto</p>
+        </div>
+      </div>
+    </div>
+    <div class="p7-note3"><b>Da dove vengono i numeri:</b> le sedute sono quelle del <b>logbook</b>, con la data che hanno davvero:
+    la griglia si accende solo nei giorni con una seduta registrata, e i mesi vuoti restano vuoti. Il totale della settimana
+    (&laquo;/ N&raquo;) &egrave; quello che dice il programma (gg/sett); senza quel dato il numero resta da solo.
+    I pesi stanno nella tab <b>Monitor peso</b>.</div>
   </div>
-  <div class="p7-note3"><b>Da dove vengono i numeri:</b> il peso dalle <b>pesate del telefono</b> e dalle rilevazioni della scheda della coach (<span data-peso-sommario>non ho ancora letto il peso</span>);
-  le sedute dal logbook (<span data-lb-kpi="sedute">…</span>, ultima <span data-lb-kpi="ultima">…</span>). Il dettaglio per singolo mese non &egrave; nel file, quindi la barra
-  delle sedute si accende solo nei mesi in cui una data &egrave; davvero registrata.</div>
 </section>
 
     <section class="voce-pag" id="pag-monitor-peso">
@@ -3084,21 +3257,76 @@ document.addEventListener('DOMContentLoaded',function(){
     </section>
 
     <section class="voce-pag" id="pag-overview-atleta">
-  <div class="p7-head">
-    <div class="p7-oc">Programmi &middot; Overview atleta</div>
-    <h1>Tutto <em>insieme</em></h1>
-    <p class="p7-sub">Programma attivo, settimana corrente, aderenza, carico e ultime sedute in una schermata sola. Ogni numero qui sotto &egrave; calcolato dai dati che ci sono davvero nel file: dove il dato manca, lo dice invece di inventarlo.</p>
+  <!-- Passo 122 — Overview atleta nella forma della foto 09: titolo, i quattro
+       riquadri con le icone (Peso, BMR, TDEE, Target Cut), il calcolo del BMR
+       con Mifflin-St Jeor e la tabella del livello di attività. I numeri sono
+       quelli del calcolatore di Reset / Bulk / Cut: qui si leggono. -->
+  <div class="p7-head ov-testa">
+    <h1>Overview atleta</h1>
   </div>
-  <!-- Passo 112 — la striscia della foto 09: peso, BMR, TDEE, target in cima.
-       I numeri sono quelli del calcolatore di Reset / Bulk / Cut (un conto
-       solo): qui si leggono, non si rifanno. -->
   <div class="ov-spesa" id="ov-spesa">
-    <div class="ov-s"><span>Peso</span><b id="ov-sp-peso">&mdash;</b><em>ultima pesata</em></div>
-    <div class="ov-s"><span>BMR</span><b id="ov-sp-bmr">&mdash;</b><em>kcal a riposo</em></div>
-    <div class="ov-s"><span>TDEE</span><b id="ov-sp-tdee">&mdash;</b><em>kcal al giorno</em></div>
-    <div class="ov-s"><span>Target</span><b id="ov-sp-target">&mdash;</b><em id="ov-sp-fase">fase</em></div>
+    <div class="ov-s">
+      <span class="ov-ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1.5 12H3.5z"/><circle cx="12" cy="6" r="2.2"/></svg></span>
+      <div class="ov-s-t"><span class="ov-l">Peso</span><div class="ov-v"><b id="ov-sp-peso">&mdash;</b><em>kg</em></div></div>
+    </div>
+    <div class="ov-s">
+      <span class="ov-ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-3.5 0-6-2.4-6-5.4 0-2.6 1.8-4 3-5.6.7-1 1.2-2 1.3-3 .8.5 1.7 1.4 2.2 2.5.6-.3 1-.8 1.3-1.3 1.4 1.3 4.2 3.9 4.2 7.4 0 3-2.5 5.4-6 5.4z"/><path d="M12 21c-1.6 0-2.8-1.2-2.8-2.7 0-1.5 1.3-2.2 2.8-4 1.5 1.8 2.8 2.5 2.8 4 0 1.5-1.2 2.7-2.8 2.7z"/></svg></span>
+      <div class="ov-s-t"><span class="ov-l">BMR</span><div class="ov-v"><b id="ov-sp-bmr">&mdash;</b><em>kcal</em></div></div>
+    </div>
+    <div class="ov-s">
+      <span class="ov-ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2.5L5 13h5.5l-1 8.5L18 11h-5.5z"/></svg></span>
+      <div class="ov-s-t"><span class="ov-l">TDEE</span><div class="ov-v"><b id="ov-sp-tdee">&mdash;</b><em>kcal</em></div></div>
+    </div>
+    <div class="ov-s">
+      <span class="ov-ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></span>
+      <div class="ov-s-t"><span class="ov-l">Target Cut</span><div class="ov-v"><b id="ov-sp-target">&mdash;</b><em>kcal</em></div><span class="ov-f" id="ov-sp-fase">fase</span></div>
+    </div>
     <div class="ov-sp-nota" id="ov-sp-nota">Il conto è quello di Reset / Bulk / Cut.</div>
   </div>
+
+  <section class="ov-sez" id="ov-bmr">
+    <h2 id="ov-bmr-tit">Calcolo BMR &ndash; formula di Mifflin St Jeor (donne)</h2>
+    <div class="ov-bmr">
+      <div class="ov-step">
+        <span class="ov-num">1</span>
+        <span class="ov-snome">Input</span>
+        <ul class="ov-in">
+          <li><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1.5 12H3.5z"/><circle cx="12" cy="6" r="2.2"/></svg><b id="ov-bmr-peso">&mdash;</b></li>
+          <li><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8.5 6.5L12 3l3.5 3.5M8.5 17.5L12 21l3.5-3.5"/><path d="M17 8h3M17 16h3"/></svg><b id="ov-bmr-altezza">&mdash;</b></li>
+          <li><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5"/><path d="M8 13.5h2M14 13.5h2M8 17h2M14 17h2"/></svg><b id="ov-bmr-eta">&mdash;</b></li>
+        </ul>
+      </div>
+      <span class="ov-freccia" aria-hidden="true">&rarr;</span>
+      <div class="ov-step">
+        <span class="ov-num">2</span>
+        <span class="ov-snome">Costante Mifflin</span>
+        <div class="ov-cost"><span id="ov-bmr-cost-nome">Per donne:</span><b id="ov-bmr-cost-val">&mdash;</b></div>
+      </div>
+      <span class="ov-freccia" aria-hidden="true">&rarr;</span>
+      <div class="ov-step ov-step-calc">
+        <span class="ov-num">3</span>
+        <span class="ov-snome">Calcolo</span>
+        <div class="ov-formula" id="ov-bmr-formula">BMR = (10 × peso) + (6,25 × altezza) − (5 × età) − 161</div>
+        <div class="ov-sost" id="ov-bmr-sost">&mdash;</div>
+      </div>
+      <span class="ov-freccia" aria-hidden="true">&rarr;</span>
+      <div class="ov-step ov-step-ris">
+        <span class="ov-num">4</span>
+        <span class="ov-snome">Risultato</span>
+        <span class="ov-ris-l">BMR</span>
+        <div class="ov-ris"><b id="ov-bmr-ris">&mdash;</b><em>kcal</em></div>
+      </div>
+    </div>
+    <p class="ov-bmr-nota" id="ov-bmr-nota"></p>
+  </section>
+
+  <section class="ov-sez" id="ov-tdee">
+    <h2>Livello di attività e fattore TDEE</h2>
+    <table class="ov-att">
+      <thead><tr><th></th><th>Livello di attività</th><th>Descrizione</th><th>Fattore</th></tr></thead>
+      <tbody id="ov-tdee-righe"></tbody>
+    </table>
+  </section>
   <div class="p7-sint">
     <div class="t"><b>Stato di sintesi</b><span id="ov-sint">calcolo dai dati del file&hellip;</span></div>
     <div class="p7-donut" id="ov-d1">
@@ -4223,6 +4451,168 @@ body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-them
 
 
 
+/* ---- passo 122 · Overview atleta: riquadri con icone, calcolo BMR e tabella TDEE della foto 09 ---- */
+.ov-testa h1{text-transform:uppercase;letter-spacing:.01em}
+.ov-s{display:flex;align-items:center;gap:11px}
+.ov-ic{width:40px;height:40px;border-radius:50%;border:1px solid var(--linea);color:var(--pink);display:grid;place-items:center;flex:none;background:var(--surface2)}
+.ov-s-t{min-width:0}
+.ov-l{display:block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fioco);font-weight:800;margin-bottom:3px}
+.ov-v{display:flex;align-items:baseline;gap:4px}
+.ov-v b{font-family:var(--mono);font-size:21px;font-weight:800;color:var(--testo);line-height:1.1}
+.ov-v em{font-style:normal;font-size:10px;color:var(--fioco);font-weight:700}
+.ov-f{display:block;font-size:9.5px;color:var(--fioco);font-weight:700;margin-top:2px}
+.ov-sez{background:var(--surface);border:1px solid var(--linea);border-radius:16px;padding:15px 16px;margin:0 0 14px}
+.ov-sez>h2{margin:0 0 13px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:900;color:var(--testo)}
+.ov-bmr{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.ov-step{flex:1 1 150px;min-width:0;background:var(--bg);border:1px solid var(--linea);border-radius:13px;padding:12px 13px;display:flex;flex-direction:column;gap:8px}
+.ov-step-calc{flex:1.5 1 220px}
+.ov-num{width:22px;height:22px;border-radius:50%;background:var(--pink);color:var(--bg);font-family:var(--mono);font-size:11px;font-weight:800;display:grid;place-items:center}
+.ov-snome{font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--fioco);font-weight:800}
+.ov-in{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.ov-in li{display:flex;align-items:center;gap:8px;color:var(--muto)}
+.ov-in li svg{color:var(--pink);flex:none}
+.ov-in li b{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--testo)}
+.ov-cost{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muto);font-weight:600}
+.ov-cost b{font-family:var(--mono);font-size:17px;color:var(--testo);font-weight:800}
+.ov-formula{font-family:var(--mono);font-size:10.5px;line-height:1.7;color:var(--muto)}
+.ov-sost{margin-top:auto;padding-top:8px;border-top:1px solid var(--linea);font-family:var(--mono);font-size:10.5px;line-height:1.6;color:var(--testo);overflow-wrap:anywhere}
+.ov-freccia{display:grid;place-items:center;color:var(--fioco);font-size:15px;flex:none}
+.ov-step-ris{align-items:flex-start}
+.ov-ris-l{font-size:10.5px;font-weight:800;color:var(--muto);letter-spacing:.06em}
+.ov-ris{display:flex;align-items:baseline;gap:5px;margin-top:4px}
+.ov-ris b{font-family:var(--mono);font-size:24px;font-weight:800;color:var(--pink);line-height:1.05}
+.ov-ris em{font-style:normal;font-size:10.5px;color:var(--fioco);font-weight:700}
+.ov-bmr-nota{margin:10px 0 0;font-size:10.5px;color:var(--fioco);line-height:1.5}
+.ov-bmr-nota:empty{display:none}
+.ov-att{width:100%;border-collapse:collapse}
+.ov-att thead th{text-align:left;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fioco);font-weight:800;padding:0 10px 8px;border-bottom:1px solid var(--linea)}
+.ov-att thead th:last-child,.ov-att-f{text-align:right}
+.ov-att thead th:first-child{width:34px}
+.ov-att td{padding:10px;border-bottom:1px solid var(--linea);font-size:12px;color:var(--testo);vertical-align:middle}
+.ov-att tr:last-child td{border-bottom:0}
+.ov-att-r{cursor:pointer}
+.ov-att-r.on td{background:color-mix(in srgb,var(--pink) 12%,var(--bg))}
+.ov-att-n{font-size:10.5px;font-weight:900;letter-spacing:.08em;color:var(--testo);white-space:nowrap}
+.ov-att-r.on .ov-att-n{color:var(--pink)}
+.ov-att-d{color:var(--muto);font-size:11.5px}
+.ov-att-f{font-family:var(--mono);font-weight:800;font-size:12.5px;white-space:nowrap}
+.ov-att-r.on .ov-att-f{color:var(--pink)}
+.ov-radio{width:14px;height:14px;border-radius:50%;border:1.6px solid var(--fioco);display:inline-block;vertical-align:-2px}
+.ov-radio.on{border-color:var(--pink);box-shadow:inset 0 0 0 3px var(--bg);background:var(--pink)}
+@media(max-width:860px){.ov-freccia{display:none}.ov-step{flex:1 1 100%}.ov-att-d{display:none}}
+/* ---- passo 119 · Monitor annuale: la griglia delle sedute e i quattro numeri della foto 06 ---- */
+.ma-griglia{padding:16px 16px 12px}
+.ma-gridwrap{overflow-x:auto}
+.ma-mesi{display:grid;grid-template-columns:repeat(var(--ma-sett,53),10px);gap:2px;margin-left:32px;margin-bottom:5px;font-size:8.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--fioco);font-weight:800}
+.ma-corpo{display:flex;gap:5px;min-width:max-content}
+.ma-giorni{display:grid;grid-template-rows:repeat(7,10px);gap:2px;width:27px;font-size:8px;color:var(--fioco);font-weight:700;align-items:center}
+.ma-celle{display:grid;grid-template-columns:repeat(var(--ma-sett,53),10px);grid-template-rows:repeat(7,10px);gap:2px}
+.ma-c{width:10px;height:10px;border-radius:2px;display:block;background:var(--surface2);border:1px solid var(--linea)}
+.ma-c.l1{background:color-mix(in srgb,var(--pink) 58%,var(--surface));border-color:transparent}
+.ma-c.l2{background:var(--pink);border-color:var(--pink)}
+.ma-c.fuori{visibility:hidden}
+.ma-leg{margin:10px 0 0;font-size:10.5px;color:var(--fioco);line-height:1.5}
+.ma-kpis{display:flex;flex-wrap:wrap;background:var(--surface);border:1px solid var(--linea);border-radius:14px;padding:14px 4px;margin-top:12px}
+.ma-k{flex:1 1 200px;display:flex;gap:11px;align-items:flex-start;padding:4px 16px;min-width:0}
+.ma-k + .ma-k{border-left:1px solid var(--linea)}
+.ma-ic{width:42px;height:42px;border-radius:50%;border:1px solid var(--linea);color:var(--pink);display:grid;place-items:center;flex:none;background:var(--surface2)}
+.ma-t{min-width:0}
+.ma-l{display:block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fioco);font-weight:800}
+.ma-v{margin-top:2px}
+.ma-v b{font-family:var(--mono);font-size:25px;line-height:1.05;font-weight:800;color:var(--pink);word-break:break-word}
+.ma-m{margin:3px 0 0;font-size:10px;line-height:1.45;color:var(--fioco)}
+.ma-barra{height:6px;border-radius:4px;background:var(--surface2);border:1px solid var(--linea);margin:6px 0 4px;overflow:hidden;max-width:190px}
+.ma-barra i{display:block;height:100%;background:var(--pink);border-radius:3px}
+@media(max-width:720px){.ma-k{flex:1 1 100%}.ma-k + .ma-k{border-left:0;border-top:1px solid var(--linea);margin-top:8px;padding-top:12px}}
+/* ---- passo 118 · Reset / Bulk / Cut: titolo, card e nota della foto 05 ---- */
+.rb-testa h1{text-transform:uppercase;letter-spacing:.01em}
+.rb-blocco{margin-top:12px}
+.rb-oc{margin:16px 0 8px;color:var(--lav);font:800 10px/1 var(--ff);letter-spacing:.12em;text-transform:uppercase}
+.rb-carte{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.rb-carta{border:1px solid var(--linea);border-radius:12px;padding:11px 13px;background:var(--bg);display:flex;flex-direction:column;gap:4px;min-width:0}
+.rb-carta.on{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 12%,var(--bg))}
+.rb-carta>b{font-size:10.5px;letter-spacing:.09em;font-weight:900;color:var(--testo)}
+.rb-carta.on>b{color:var(--pink)}
+.rb-carta-r{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muto);font-weight:700}
+.rb-carta-r svg{flex:none;opacity:.8}
+.rb-periodo{white-space:nowrap}
+.rb-gg{display:block;font-style:normal;font-size:10px;color:var(--fioco);font-weight:700;margin-top:1px}
+.rb-info{display:flex;align-items:flex-start;gap:9px;margin-top:12px;padding:10px 12px;border:1px solid var(--linea);border-radius:11px;background:var(--bg);font-size:10.8px;line-height:1.5;color:var(--muto)}
+.rb-info-ic{width:16px;height:16px;border-radius:50%;border:1px solid var(--lav);color:var(--lav);font-size:10px;font-weight:900;display:grid;place-items:center;flex:none;font-family:var(--mono)}
+@media(max-width:760px){.rb-carte{grid-template-columns:1fr}}
+/* ---- passo 116 · Salute e recupero: le quattro card e il Registro recupero della foto 03 ---- */
+.sr2{display:flex;flex-direction:column;gap:12px;margin:0 0 14px}
+.sr2-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sr2-c{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--linea);border-radius:14px;padding:14px 15px;min-width:0}
+.sr2-ico{width:46px;height:46px;border-radius:50%;border:1px solid var(--linea);color:var(--lav);display:grid;place-items:center;flex:none;background:var(--surface2)}
+.sr2-corpo{min-width:0}
+.sr2-l{display:block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fioco);font-weight:800}
+.sr2-v{display:flex;align-items:baseline;gap:4px;margin-top:2px}
+.sr2-v b{font-family:var(--mono);font-size:25px;line-height:1.05;font-weight:800;color:var(--pink)}
+.sr2-v em{font-style:normal;font-size:11px;color:var(--fioco);font-weight:700}
+.sr2-m{margin:3px 0 0;font-size:10px;line-height:1.4;color:var(--fioco);overflow-wrap:anywhere}
+.sr2-reg{padding:14px 16px}
+.sr2-tit{margin:0 0 10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:900;color:var(--testo)}
+.sr2-tabwrap{overflow-x:auto}
+.sr2-tab{width:100%;border-collapse:collapse;min-width:620px}
+.sr2-tab thead th{text-align:left;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fioco);font-weight:800;padding:0 10px 8px;border-bottom:1px solid var(--linea);white-space:nowrap}
+.sr2-tab tbody td{padding:10px;border-bottom:1px solid var(--linea);font-size:12.5px;color:var(--testo);vertical-align:top}
+.sr2-tab tbody tr:last-child td{border-bottom:0}
+.sr2-data{font-family:var(--mono);font-size:11.5px;white-space:nowrap}
+.sr2-vuoto-c{color:var(--fioco)}
+.sr2-nota{font-size:12px;color:var(--muto);line-height:1.5}
+.sr2-vuoto{margin:0;padding:10px 2px 0;font-size:11.5px;color:var(--muto);line-height:1.55}
+.sr2-piede{margin:10px 0 0;padding-top:9px;border-top:1px solid var(--linea);font-size:10.5px;color:var(--fioco);line-height:1.55}
+@media(max-width:1000px){.sr2-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.sr2-cards{grid-template-columns:1fr}}
+/* ---- passo 115 · Dati cliente: la Scheda anagrafica atleta della foto 02 ---- */
+.dcp{margin:0 0 16px}
+.dcp-testa{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.dcp-testa h1{font-size:30px;line-height:1;font-weight:900;letter-spacing:.02em;text-transform:uppercase;color:var(--testo);margin:0;padding-bottom:10px;border-bottom:2px solid var(--pink);display:inline-block}
+.dcp-torna{display:inline-flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--linea);color:var(--testo);font-family:inherit;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;padding:10px 15px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.dcp-torna:hover{border-color:var(--pink);color:var(--pink)}
+.dcp-card{background:var(--surface);border:1px solid var(--linea);border-radius:16px;padding:16px 18px;overflow:hidden}
+.dcp-ch{display:flex;align-items:center;gap:13px;margin-bottom:12px}
+.dcp-ico{width:46px;height:46px;border-radius:50%;border:1px solid color-mix(in srgb,var(--pink) 55%,transparent);color:var(--pink);display:grid;place-items:center;flex:none}
+.dcp-ch h2{font-size:15.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:var(--testo);margin:0}
+.dcp-ch p{font-size:11.5px;color:var(--muto);margin:3px 0 0}
+.dcp-righe{border-top:1px solid var(--linea)}
+.dcp-r{display:grid;grid-template-columns:30px 190px minmax(0,1fr) minmax(0,1.4fr);gap:8px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--linea)}
+.dcp-r:last-child{border-bottom:0}
+.dcp-ic{width:22px;height:22px;color:var(--pink);display:grid;place-items:center}
+.dcp-lab{font-size:11px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:var(--testo)}
+.dcp-val{font-size:13px;font-weight:700;color:var(--testo)}
+.dcp-val.vuoto{color:var(--fioco)}
+.dcp-motivo{font-style:normal;font-size:10.5px;color:var(--fioco);line-height:1.4}
+.dcp-nota{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--linea);font-size:10.5px;color:var(--fioco);line-height:1.55}
+@media(max-width:760px){.dcp-r{grid-template-columns:24px 1fr;gap:4px 8px}.dcp-val,.dcp-motivo{grid-column:2}}
+/* ---- passo 114 · Dashboard: tabella «Questionari di check-in» della foto 01 ---- */
+.qk-card{padding:0;overflow:hidden}
+.qk-testa{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 16px 10px}
+.qk-testa h4{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:900;color:var(--testo)}
+.qk-testa .ck-sub{font-size:10.5px;color:var(--fioco)}
+.qk-scroll{overflow-x:auto}
+.qk-tab{width:100%;border-collapse:collapse;min-width:620px}
+.qk-tab thead th{text-align:left;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fioco);font-weight:800;padding:10px 16px 9px;border-bottom:1px solid var(--linea);white-space:nowrap}
+.qk-tab tbody td{padding:10px 16px;border-bottom:1px solid var(--linea);font-size:12.5px;color:var(--testo);vertical-align:middle}
+.qk-tab tbody tr:last-child td{border-bottom:0}
+.qk-giorno{font-weight:800;white-space:nowrap}
+.qk-cella{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.qk-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;background:var(--fioco);opacity:.55}
+.qk-dot.ok{background:var(--verde);opacity:1}
+.qk-dot.mid{background:var(--core);opacity:1}
+.qk-dot.low{background:var(--pink);opacity:1}
+.qk-ore{font-family:var(--mono);font-weight:700}
+.qk-none{color:var(--fioco)}
+.qk-td-punti{text-align:right;width:38px}
+.qk-punti{background:none;border:0;color:var(--fioco);font-size:17px;line-height:1;cursor:pointer;padding:3px 7px;border-radius:6px;font-family:inherit}
+.qk-punti:hover{color:var(--testo)}
+.qk-punti[aria-expanded="true"]{color:var(--pink)}
+.qk-det td{background:var(--bg);padding:0 16px 10px;border-bottom:1px solid var(--linea)}
+.qk-det-box{background:var(--surface2);border:1px solid var(--linea);border-radius:9px;padding:9px 11px;font-size:11px;color:var(--muto);line-height:1.6}
+.qk-det-box b{color:var(--testo)}
+.qk-vuoto{margin:0;padding:4px 16px 15px;font-size:11.5px;color:var(--muto);line-height:1.55}
+.qk-nota{margin:0;padding:10px 16px 13px;font-size:10.5px;color:var(--fioco);line-height:1.55;border-top:1px solid var(--linea)}
 /* ---- passo 113 · Integratori nella forma della foto 08 ---- */
 .in{display:flex;flex-direction:column;gap:14px}
 .in-testa{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap}
@@ -4306,9 +4696,7 @@ body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-them
 .ov-spesa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
 @media(max-width:900px){.ov-spesa{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ov-s{background:var(--surface);border:1px solid var(--linea);border-radius:13px;padding:11px 13px;min-width:0}
-.ov-s>span{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.11em;color:var(--fioco);font-weight:800;margin-bottom:5px}
-.ov-s>b{display:block;font-family:var(--mono);font-size:19px;font-weight:800;color:var(--testo);line-height:1.15}
-.ov-s>em{display:block;font-style:normal;font-size:9.5px;color:var(--fioco);margin-top:4px;font-weight:700}
+/* Passo 122 — la striscia ha le icone e il contenuto raggruppato in .ov-s-t. */
 .ov-sp-nota{grid-column:1/-1;font-size:10.5px;color:var(--muto);font-weight:600;padding:0 2px}
 /* ---- passo 111 · Archivio programmi nella forma della foto 17 ---- */
 .ar{display:flex;flex-direction:column;gap:12px}
@@ -7248,7 +7636,7 @@ setTimeout(function(){
  * riquadri) e tabella delle ultime pesate con delta e media. Solo token:
  * nessun colore nuovo. */
 .pw{display:flex;flex-direction:column;gap:16px}
-.pw-testa{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.pw-testa{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-right:52px}
 .pw-testa-t{min-width:0}
 .pw-testa h2{font-size:30px;line-height:1.05;font-weight:900;margin:4px 0 6px;letter-spacing:-.02em}
 .pw-testa h2 i{font-style:italic;color:var(--lav)}
@@ -7258,22 +7646,24 @@ setTimeout(function(){
 .pw-badge i{width:7px;height:7px;border-radius:50%;background:var(--fioco);display:block}
 .pw-fi{font-size:11px;color:var(--fioco);min-width:0;overflow-wrap:anywhere}
 .pw-filtri{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.pw-sel{background:var(--surface);border:1px solid var(--linea);border-radius:9px;color:var(--testo);font-family:var(--mono);font-size:11.5px;font-weight:700;padding:8px 10px;outline:none;cursor:pointer}
-.pw-periodo{font-family:var(--mono);font-size:11px;color:var(--muto)}
+.pw-data-pill{display:inline-flex;align-items:center;gap:8px;max-width:100%;background:var(--surface);border:1px solid var(--linea);border-radius:11px;padding:7px 10px;color:var(--muto)}
+.pw-data-pill>svg{flex:none;color:var(--lav)}
+.pw-sel{background:transparent;border:0;color:var(--testo);font-family:var(--mono);font-size:11px;font-weight:700;padding:0;outline:none;cursor:pointer;max-width:150px}
+.pw-periodo{font-family:var(--mono);font-size:11px;color:var(--testo);white-space:nowrap}
 .pw-card{background:var(--surface);border:1px solid var(--linea);border-radius:16px;padding:14px 16px;min-width:0}
-.pw-ch{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
-.pw-ch h4{margin:0;font-size:12.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+.pw-ch{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.pw-ch-sx{min-width:0}
+.pw-ch h4{margin:0 0 6px;font-size:12.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
 .pw-ch span{font-size:10px;color:var(--fioco);font-weight:700}
 .pw-leg{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .pw-legv{display:inline-flex;align-items:center;gap:7px;font-size:9.5px;font-weight:800;letter-spacing:.06em;color:var(--muto);text-transform:uppercase}
 .pw-legv i{width:15px;height:3px;border-radius:2px;display:inline-block;flex:none}
 .pw-legv i.linea-peso{background:var(--pink)}
 .pw-legv i.linea-obiettivo{height:0;border-top:2px dashed var(--verde);background:none;width:15px}
-.pw-corpo{display:grid;grid-template-columns:minmax(0,1fr) 252px;gap:14px;align-items:start}
-@media(max-width:980px){.pw-corpo{grid-template-columns:1fr}}
+.pw-corpo{display:block}
 .pw-grafico{min-width:0}
-.pw-kpi{display:flex;flex-direction:column;gap:10px}
-.pw-k{background:var(--surface2);border:1px solid var(--linea);border-radius:13px;padding:11px 13px;display:flex;flex-direction:column;gap:3px}
+.pw-kpi{display:flex;flex-direction:row;gap:10px;flex:none}
+.pw-k{background:var(--surface2);border:1px solid var(--linea);border-radius:13px;padding:9px 12px;display:flex;flex-direction:column;gap:2px;min-width:132px}
 .pw-kl{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--fioco);font-weight:800}
 .pw-kv{font-family:var(--mono);font-size:23px;font-weight:800;color:var(--testo);line-height:1.1}
 .pw-kv small{font-size:11px;font-weight:800;color:var(--muto)}
@@ -7300,7 +7690,7 @@ setTimeout(function(){
  * delta scende nel testo (come i tasti del passo 99). Sempre solo token. */
 body[data-theme="light"] .pw-c3.giu{color:color-mix(in srgb, var(--verde) 52%, var(--testo))}
 body[data-theme="light"] .pw-c3.su{color:color-mix(in srgb, var(--pink) 76%, var(--testo))}
-@media(max-width:720px){.pw-stato{display:block}.pw-stato>*{display:block;margin-bottom:5px}.pw-th,.pw-tr{grid-template-columns:minmax(0,1fr) 62px 70px 88px;gap:6px;font-size:11px;padding:6px 4px}.pw-testa h2{font-size:24px}}
+@media(max-width:720px){.pw-stato{display:block}.pw-stato>*{display:block;margin-bottom:5px}.pw-th,.pw-tr{grid-template-columns:minmax(0,1fr) 62px 70px 88px;gap:6px;font-size:11px;padding:6px 4px}.pw-testa h2{font-size:24px}.pw-testa{padding-right:0}.pw-kpi{flex-wrap:wrap}.pw-k{flex:1 1 130px}}
 
 /* ---------- Salute e recupero ---------- */
 #pag-salute-recupero .sr-box{background:var(--surface);border:1px solid var(--linea);border-radius:14px;padding:16px 18px}
@@ -7424,7 +7814,7 @@ body[data-theme="light"] .pw-c3.su{color:color-mix(in srgb, var(--pink) 76%, var
   "pag-archivio":[["L'archivio è memoria.","Quando un blocco funziona, rileggilo prima di scriverne un altro: la ricetta era già lì."]]
  };
   var GEN=[["Ci sono.","Questa parte è ancora da riempire: i numeri arriveranno dai tuoi dati, non dalla mia fantasia."],["Sezione vuota, coscienza pulita.","Preferisco un trattino a un numero inventato."]];
- var LABEL={"pag-dashboard":"Dashboard","pag-dati-cliente":"Dati cliente","pag-salute-recupero":"Salute & recupero","pag-misure":"Misure & plicometria","pag-reset-bulk-cut":"Reset / Bulk / Cut","pag-monitor-annuale":"Monitor annuale","pag-monitor-peso":"Monitor peso","pag-integratori":"Integratori","pag-overview-atleta":"Overview atleta","pag-pianificazione":"Pianificazione","pag-database-esercizi":"Database esercizi","pag-scheletri":"Scheletri","pag-progressioni":"Progressioni","pag-programma-1":"Programma attivo · in corso","pag-programma-2":"Programma 2","pag-programma-3":"Programma 3","pag-riepilogo-volume":"Riepilogo volume","pag-specializzazione":"Specializzazione","pag-curve-forza":"Curve di forza","pag-programma-corsa":"Programma corsa","pag-archivio":"Archivio programmi","pag-study-time":"Study time"};
+ var LABEL={"pag-dashboard":"Dashboard","pag-dati-cliente":"Dati cliente","pag-salute-recupero":"Salute e recupero","pag-misure":"Misure & plicometria","pag-reset-bulk-cut":"Reset / Bulk / Cut","pag-monitor-annuale":"Monitor annuale","pag-monitor-peso":"Monitor peso","pag-integratori":"Integratori","pag-overview-atleta":"Overview atleta","pag-pianificazione":"Pianificazione","pag-database-esercizi":"Database esercizi","pag-scheletri":"Scheletri","pag-progressioni":"Progressioni","pag-programma-1":"Programma attivo · in corso","pag-programma-2":"Programma 2","pag-programma-3":"Programma 3","pag-riepilogo-volume":"Riepilogo volume","pag-specializzazione":"Specializzazione","pag-curve-forza":"Curve di forza","pag-programma-corsa":"Programma corsa","pag-archivio":"Archivio programmi","pag-study-time":"Study time"};
  var SVG='<svg class="diva-bot" viewBox="0 0 240 260" aria-hidden="true" focusable="false">'+
  '<g class="diva-bot-antenna"><path d="M120 49V31" fill="none" stroke="#c7b8d8" stroke-width="7" stroke-linecap="round"/><path d="M120 29c-13-15-30 4 0 23 30-19 13-38 0-23Z" fill="#ff72c2" stroke="#ffe1f4" stroke-width="3"/></g>'+
  '<g class="diva-bot-arm diva-bot-arm-left"><circle class="diva-bot-joint" cx="68" cy="177" r="13"/><path class="diva-bot-shell" d="M64 171c-17 1-27 13-28 29-1 12 7 20 17 17 9-3 13-15 16-30Z"/><circle class="diva-bot-joint" cx="47" cy="211" r="10"/></g>'+
@@ -10988,10 +11378,12 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
      * cima e la tabella REGIME · PERIODO · KCAL TARGET · PESO OBIETTIVO ·
      * STATO. Le date e il peso obiettivo non sono registrati da nessuna parte,
      * quindi la cella lo dice: si accendono quando quel dato esisterà. */
+    /* Passo 118 — i nomi della foto 05: RESET / CUT / BULK (le chiavi
+     * interne restano cut/mant/bulk: le scelte salvate non cambiano). */
     var FASI_TB = [
-      {k:'cut', n:'Definizione', quota:0.80, d:'−20% sul TDEE'},
-      {k:'mant', n:'Mantenimento', quota:1, d:'il fabbisogno'},
-      {k:'bulk', n:'Crescita', quota:1.10, d:'+10% sul TDEE'}
+      {k:'mant', n:'Reset', quota:1, d:'il fabbisogno'},
+      {k:'cut', n:'Cut', quota:0.80, d:'−20% sul TDEE'},
+      {k:'bulk', n:'Bulk', quota:1.10, d:'+10% sul TDEE'}
     ];
     function fasiHtml(t0, scelta){
       /* I nodi si costruiscono in un posto solo: acceso quello scelto, spenti
@@ -10999,27 +11391,93 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
       var linea = FASI_TB.map(function(f){
         var on = scelta != null && f.k === scelta;
         return '<div class="rb-nodo' + (on ? ' on' : '') + '"' + (scelta == null ? '' : ' data-fase="' + f.k + '"') + '>' +
-          '<i></i><b>' + f.n.toUpperCase() + '</b>' +
-          '<span>' + (on ? 'in corso' : 'non scelta') + '</span></div>';
+          '<i></i><b>' + (f.k === 'cut' && on ? 'CUT IN CORSO' : f.n.toUpperCase()) + '</b></div>';
+      }).join('');
+      /* Le tre card della linea del tempo: nome, date e durata. Le date e la
+       * durata delle fasi non sono registrate da nessuna parte, quindi la card
+       * lo dice invece di riempirsi con un numero inventato. */
+      var carte = FASI_TB.map(function(f){
+        var on = scelta != null && f.k === scelta;
+        return '<div class="rb-carta' + (on ? ' on' : '') + '">' +
+          '<b>' + f.n.toUpperCase() + (on ? ' IN CORSO' : '') + '</b>' +
+          '<span class="rb-carta-r"><svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg> date non registrate</span>' +
+          '<span class="rb-carta-r">— giorni</span></div>';
       }).join('');
       var righe = FASI_TB.map(function(f){
         var kcal = t0 == null ? null : Math.round(t0 * f.quota);
-        return '<tr class="rb-riga' + (f.k === scelta ? ' on' : '') + '" data-fase="' + f.k + '">' +
-          '<td><i class="rb-p ' + (f.k === scelta ? 'on' : '') + '"></i><b>' + f.n + '</b><em>' + f.d + '</em></td>' +
-          '<td class="rb-nonreg" title="la data di inizio di questa fase non è registrata">non registrato</td>' +
+        var on = f.k === scelta;
+        return '<tr class="rb-riga' + (on ? ' on' : '') + '" data-fase="' + f.k + '">' +
+          '<td><i class="rb-p ' + (on ? 'on' : '') + '"></i><b>' + f.n + '</b><em>' + f.d + '</em></td>' +
+          '<td class="rb-periodo"><span class="rb-nonreg" title="la data di inizio e di fine di questa fase non sono registrate">date non registrate</span><em class="rb-gg">— giorni</em></td>' +
           '<td class="rb-num">' + (kcal == null ? '<span class="rb-nonreg">non calcolabile</span>' : it(kcal) + ' <small>kcal</small>') + '</td>' +
-          '<td class="rb-nonreg" title="il peso obiettivo non è scritto da nessuna parte: non lo invento">non registrato</td>' +
-          '<td>' + (f.k === scelta ? '<span class="rb-stato on">in corso</span>' : '<span class="rb-stato">non scelta</span>') + '</td>' +
+          '<td class="rb-nonreg" title="il peso obiettivo non è scritto da nessuna parte: non lo invento">— <em class="rb-gg">non registrato</em></td>' +
+          '<td>' + (on
+            ? '<span class="rb-stato on">in corso</span>'
+            : '<span class="rb-stato" title="senza date non si sa se è completata o in programma">—</span>') + '</td>' +
           '</tr>';
       }).join('');
       return '<div class="rb">' +
         '<div class="rb-linea">' + linea + '</div>' +
+        '<div class="rb-carte">' + carte + '</div>' +
         '<table class="rb-tab"><thead><tr><th>Regime</th><th>Periodo</th><th>Kcal target</th><th>Peso obiettivo</th><th>Stato</th></tr></thead>' +
         '<tbody>' + righe + '</tbody></table>' +
-        '<p class="rb-nota">' + (t0 == null
-          ? 'Le calorie non si calcolano finché mancano i dati del profilo (altezza, età, sesso) o il peso: senza quelli sarebbero numeri inventati. La struttura è questa, i numeri si accendono quando i dati ci sono.'
-          : 'Le calorie sono quelle di questa pagina, calcolate sul tuo TDEE. La linea del tempo della foto ha le date e il peso obiettivo: qui non ci sono, e la cella lo dice invece di riempirsi con un numero inventato.') + '</p>' +
+        (t0 == null
+          ? '<p class="rb-nota">Le calorie non si calcolano finché mancano i dati del profilo (altezza, età, sesso) o il peso: senza quelli sarebbero numeri inventati. La struttura è questa, i numeri si accendono quando i dati ci sono.</p>'
+          : '') +
+        '<div class="rb-info"><span class="rb-info-ic">i</span><span>Le date e le calorie possono essere soggette a modifiche in base ai tuoi progressi, feedback e adattamenti del piano.</span></div>' +
         '</div>';
+    }
+    /* Passo 122 — le due sezioni della foto 09: il calcolo del BMR con
+     * Mifflin-St Jeor e la tabella del livello di attività col fattore TDEE.
+     * Stessi numeri del calcolatore: qui si mostrano, non si rifanno. */
+    var ATT_OV = [
+      {k:1.2,  n:'Sedentario', d:'Poco o nessun esercizio, lavoro sedentario'},
+      {k:1.375,n:'Leggermente attivo', d:'Esercizio leggero 1–3 giorni a settimana'},
+      {k:1.55, n:'Moderatamente attivo', d:'Esercizio moderato 3–5 giorni a settimana'},
+      {k:1.725,n:'Molto attivo', d:'Esercizio intenso 6–7 giorni a settimana'}
+    ];
+    function pittaAttivita(att){
+      var tb = el('ov-tdee-righe'); if(!tb) return;
+      var righe = ATT_OV.slice();
+      if(att != null && !righe.some(function(a){ return a.k === att; })) righe.push({k:att, n:'Extra attivo', d:'lavoro fisico intenso'});
+      tb.innerHTML = righe.map(function(a){
+        var on = att != null && a.k === att;
+        return '<tr class="ov-att-r' + (on ? ' on' : '') + '" data-att="' + a.k + '">' +
+          '<td><i class="ov-radio' + (on ? ' on' : '') + '"></i></td>' +
+          '<td class="ov-att-n">' + a.n.toUpperCase() + '</td>' +
+          '<td class="ov-att-d">' + a.d + '</td>' +
+          '<td class="ov-att-f">' + a.k.toFixed(3).replace('.', ',') + '</td></tr>';
+      }).join('');
+    }
+    function pittaBmrOverview(bm){
+      var sesso = SESSO;
+      var pv = el('ov-bmr-peso'), av = el('ov-bmr-altezza'), ev = el('ov-bmr-eta');
+      if(pv) pv.textContent = PESO != null ? it(PESO, 1) + ' kg' : '—';
+      if(av) av.textContent = H != null ? H + ' cm' : '—';
+      if(ev) ev.textContent = ETA != null ? ETA + ' anni' : '—';
+      var tit = el('ov-bmr-tit');
+      if(tit) tit.textContent = 'Calcolo BMR – formula di Mifflin St Jeor (' +
+        (sesso === 'd' ? 'donne' : sesso === 'u' ? 'uomini' : 'sesso non registrato') + ')';
+      var nome = el('ov-bmr-cost-nome'), cval = el('ov-bmr-cost-val');
+      if(nome) nome.textContent = sesso === 'u' ? 'Per uomini:' : 'Per donne:';
+      if(cval) cval.textContent = sesso === 'u' ? '+ 5' : (sesso === 'd' ? '− 161' : '—');
+      var form = el('ov-bmr-formula'), sost = el('ov-bmr-sost'), ris = el('ov-bmr-ris'), nota = el('ov-bmr-nota');
+      var manca = [];
+      if(PESO == null) manca.push('peso');
+      if(H == null) manca.push('altezza');
+      if(ETA == null) manca.push('età');
+      if(sesso !== 'd' && sesso !== 'u') manca.push('sesso');
+      if(form) form.textContent = 'BMR = (10 × peso) + (6,25 × altezza) − (5 × età) ' + (sesso === 'u' ? '+ 5' : '− 161');
+      if(bm == null || manca.length){
+        if(sost) sost.textContent = '—';
+        if(ris) ris.textContent = '—';
+        if(nota) nota.textContent = 'Non si calcola: ' + (manca.length ? 'mancano ' + manca.join(', ') : 'profilo non confermato') + '. Senza quei dati il conto sarebbe inventato.';
+        return;
+      }
+      if(sost) sost.textContent = '= (10 × ' + it(PESO, 1) + ') + (6,25 × ' + H + ') − (5 × ' + ETA + ') ' +
+        (sesso === 'u' ? '+ 5' : '− 161') + ' = ' + it(Math.round(bm)) + ' kcal';
+      if(ris) ris.textContent = it(Math.round(bm));
+      if(nota) nota.textContent = '';
     }
     P_PROF = window.BDPesoB ? window.BDPesoB.leggiProfilo(window.__BDPROFILO_ANAGRAFICA || null) : P_PROF;
     H = P_PROF.confermato ? P_PROF.altezza : null;
@@ -11041,8 +11499,10 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
     if(el('ov-sp-bmr')) el('ov-sp-bmr').textContent = '—';
     if(el('ov-sp-tdee')) el('ov-sp-tdee').textContent = '—';
     if(el('ov-sp-target')) el('ov-sp-target').textContent = '—';
-    if(el('ov-sp-peso')) el('ov-sp-peso').textContent = PESO ? it(PESO,1) + ' kg' : '—';
+    if(el('ov-sp-peso')) el('ov-sp-peso').textContent = PESO ? it(PESO,1) : '—';
     if(el('ov-sp-fase')) el('ov-sp-fase').textContent = 'non calcolabile';
+    pittaBmrOverview(null);
+    pittaAttivita(null);
     if(el('ov-sp-nota')) el('ov-sp-nota').textContent = 'BMR, TDEE e target non si mostrano: ' + (MANCA.length ? 'mancano ' + MANCA.join(', ') : 'il profilo non è confermato') + '. Peso ' + P_TESTO + '.';
     if(el('tb-attsel')) el('tb-attsel').textContent = 'non calcolabile';
     if(el('tb-tphase')) el('tb-tphase').textContent = '—';
@@ -11089,8 +11549,10 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
       if(el('ov-sp-bmr')) el('ov-sp-bmr').textContent = it(Math.round(b));
       if(el('ov-sp-tdee')) el('ov-sp-tdee').textContent = it(Math.round(t));
       if(el('ov-sp-target')) el('ov-sp-target').textContent = it(Math.round(target));
-      if(el('ov-sp-peso')) el('ov-sp-peso').textContent = PESO ? it(PESO,1) + ' kg' : '—';
+      if(el('ov-sp-peso')) el('ov-sp-peso').textContent = PESO ? it(PESO,1) : '—';
       if(el('ov-sp-fase')) el('ov-sp-fase').textContent = fase === 'cut' ? 'definizione −20%' : fase === 'bulk' ? 'crescita +10%' : 'mantenimento';
+      pittaBmrOverview(bmr('mifflin'));
+      pittaAttivita(stato.att);
       if(el('ov-sp-nota')) el('ov-sp-nota').textContent = 'Calcolati in Reset / Bulk / Cut con i tuoi dati: peso ' + (PESO ? it(PESO,1) : '—') + ' kg, altezza ' + H + ' cm, ' + ETA + ' anni, ' + (SESSO === 'd' ? 'donna' : 'uomo') + '.';
       var a = ATT.filter(function(x){ return x.k === stato.att; })[0];
       el('tb-attsel').textContent = 'kcal/giorno · ' + a.n.toLowerCase();
@@ -11140,6 +11602,15 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
       }).join('');
       var tt = bmr(stato.formula) * stato.att;
       el('tb-fasi').innerHTML = fasiHtml(tt, fase);
+    }
+    if(el('ov-tdee-righe') && !el('ov-tdee-righe').__bdAgganciato){
+      el('ov-tdee-righe').__bdAgganciato = true;
+      el('ov-tdee-righe').addEventListener('click', function(e){
+        var r = e.target && e.target.closest ? e.target.closest('[data-att]') : null;
+        if(!r) return;
+        stato.att = parseFloat(r.getAttribute('data-att'));
+        if(isFinite(stato.att)){ rebuild(); render(); }
+      });
     }
     render();
   }
@@ -12244,7 +12715,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b2.44-passo114-integratori-fasi-20261222"></script>
+<script src="../app-config-b.js?v=b2.53-passo122b-fix-etichette-anagrafica-20261222"></script>
 <script id="controllo-versione-pc">
 (function(){
   var corrente = window.BD_B && window.BD_B.build ? String(window.BD_B.build) : "";
@@ -12503,16 +12974,16 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b2.44-passo114-integratori-fasi-20261222"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b2.44-passo114-integratori-fasi-20261222"></script>
-<script type="module" src="./app-v31.js?v=b2.44-passo114-integratori-fasi-20261222"></script>
-<script type="module" src="./diva-pc.js?v=b2.44-passo114-integratori-fasi-20261222"></script>
-<script type="module" src="./importa-storico-a.js?v=b2.44-passo114-integratori-fasi-20261222"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b2.44-passo114-integratori-fasi-20261222"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b2.44-passo114-integratori-fasi-20261222"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b2.44-passo114-integratori-fasi-20261222"></script>
-<script type="module" src="./reset-bulk-cut-pc.js?v=b2.44-passo114-integratori-fasi-20261222"></script>
-<script type="module" src="./decisioni-feedback-pc.js?v=b2.44-passo114-integratori-fasi-20261222"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b2.53-passo122b-fix-etichette-anagrafica-20261222"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b2.53-passo122b-fix-etichette-anagrafica-20261222"></script>
+<script type="module" src="./app-v31.js?v=b2.53-passo122b-fix-etichette-anagrafica-20261222"></script>
+<script type="module" src="./diva-pc.js?v=b2.53-passo122b-fix-etichette-anagrafica-20261222"></script>
+<script type="module" src="./importa-storico-a.js?v=b2.53-passo122b-fix-etichette-anagrafica-20261222"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b2.53-passo122b-fix-etichette-anagrafica-20261222"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b2.53-passo122b-fix-etichette-anagrafica-20261222"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b2.53-passo122b-fix-etichette-anagrafica-20261222"></script>
+<script type="module" src="./reset-bulk-cut-pc.js?v=b2.53-passo122b-fix-etichette-anagrafica-20261222"></script>
+<script type="module" src="./decisioni-feedback-pc.js?v=b2.53-passo122b-fix-etichette-anagrafica-20261222"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i
