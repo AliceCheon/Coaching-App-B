@@ -40,7 +40,7 @@ test("289 tutte le pagine PC dentro guscio/main", () => {
     assert.ok(m.index > main && m.index < fineMain, m[1] + " fuori da main.area");
   }
   const manifest = JSON.parse(leggi("ota-manifest.json"));
-  assert.equal(manifest.build, "b2.53-passo122b-fix-etichette-anagrafica-20261222");
+  assert.equal(manifest.build, "b2.54-passo123-merge-9tab-20261222");
   assert.equal(manifest.versionCodeNativoMinimo, 237);
 });
 

@@ -19,7 +19,7 @@ import {
   schermateDaDocumenti,
   validaResetBulkCut
 } from "../comune/checkin-telefono.js";
-import { appDiB, leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.53-passo122b-fix-etichette-anagrafica-20261222";
+import { appDiB, leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.54-passo123-merge-9tab-20261222";
 import { attendiSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 import { renderGuidaFasi } from "../comune/guida-fasi.js";
 

@@ -117,7 +117,7 @@ test("302.6 note nello storico: sola nota si salva, si pubblica, si legge", () =
 
 test("302.7 build b2.41 OTA sopra APK v2.37, apkUrl reale, manifest allineato", () => {
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build, "b2.44-passo114-integratori-fasi-20261222");
+  assert.equal(v.build, "b2.54-passo123-merge-9tab-20261222");
   assert.equal(v.versionCode, 245);
   assert.equal(v.versionCodeNativoRichiesto, 245);
   assert.equal(v.apkUrl, "");

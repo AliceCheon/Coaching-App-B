@@ -111,7 +111,7 @@ test("310.4 senza profilo le sezioni ci sono, ma i numeri sono trattini col moti
 test("310.5 lo stile nuovo non scrive colori a mano", () => {
   const i = sorgente.indexOf("passo 122 · Overview atleta");
   assert.ok(i > 0);
-  const blocco = sorgente.slice(i, sorgente.indexOf("passo 121 · Integratori", i));
+  const blocco = sorgente.slice(i, sorgente.indexOf("passo 119 · Monitor annuale", i));
   const hex = blocco.match(/#[0-9a-fA-F]{3,8}\b/g) || [];
   assert.deepEqual(hex, []);
   assert.match(blocco, /var\(--pink\)/);

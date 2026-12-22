@@ -13,7 +13,7 @@
  * lo stato è «non registrato» e chi pitta lascia i trattini dove sono.
  */
 
-import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.53-passo122b-fix-etichette-anagrafica-20261222";
+import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.54-passo123-merge-9tab-20261222";
 
 export const CHIAVE_CODICE = "bd-b.v1.codiceTelefono";
 export const COLLEZIONE = "checkins";
