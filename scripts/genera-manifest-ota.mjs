@@ -30,6 +30,19 @@ const riga = (chiave) => (config.split("\n").filter((r) => r.trim().indexOf(chia
 const build = (riga("build:").split('"')[1] || "").trim();
 const versionCode = Number((riga("versionCodeAndroid:").split(":")[1] || "").replace(/[^0-9]/g, ""));
 if (!build || !versionCode) throw new Error("build/versionCodeAndroid mancanti in app-config-b.js");
+/* Finché il bundle web non usa niente di nativo che l'APK vecchio non ha, il
+ * minimo nativo può stare più basso dell'APK pubblicato: versione-android.json
+ * lo dichiara (`versionCodeNativoMinimo`) e così Alice riceve le correzioni web
+ * anche restando sull'APK che ha già, senza reinstallare. Senza il campo vale
+ * il versionCodeAndroid, come prima. */
+function numeroMinimoNativo() {
+  try {
+    const dati = JSON.parse(readFileSync(join(radice, "versione-android.json"), "utf8"));
+    const n = Number(dati.versionCodeNativoMinimo);
+    if (Number.isFinite(n) && n > 0 && n <= versionCode) return n;
+  } catch (e) { /* niente file: si usa il versionCodeAndroid */ }
+  return versionCode;
+}
 
 const sha256 = (buf) => hash("sha256", buf, "hex");
 const voci = [];
@@ -61,7 +74,7 @@ const manifest = {
   /* Versione nativa minima per applicare questo bundle web: se un domani
    * il web richiede un plugin nativo nuovo, qui sale il numero e l'app
    * vecchia mostra il banner APK invece di applicare un bundle rotto. */
-  versionCodeNativoMinimo: versionCode,
+  versionCodeNativoMinimo: numeroMinimoNativo(),
   hashBundle,
   file: voci,
   nota: "Bundle web Barbell Diva: scaricato e verificato (SHA-256) dall'app Android da alicecheon.github.io, applicato alla riapertura, rollback automatico se l'avvio non si conferma. Rigenerare con scripts/genera-manifest-ota.mjs a ogni bump.",

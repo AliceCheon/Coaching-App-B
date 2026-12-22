@@ -16,7 +16,7 @@
  * che non si legge non diventa 0 e non si inventa nessun valore.
  */
 
-import { faseDaChiave } from "../comune/fase-alimentazione.js?v=b2.55-passo124-seduta-ripresa-20261222";
+import { faseDaChiave } from "../comune/fase-alimentazione.js?v=b2.56-passo125-ota-vecchio-apk-20261222";
 
 const NON = "—";
 

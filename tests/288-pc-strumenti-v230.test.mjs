@@ -8,6 +8,6 @@ test("288 PC lettura non cade su strumenti rimosso",()=>{
   assert.doesNotMatch(app,/querySelector\("#programma-strumenti"\)/);
   assert.match(leggi("desktop/index.html"),/rimosso su decisione Alice il blocco nascosto gigante #programma-strumenti/);
   const m=JSON.parse(leggi("ota-manifest.json"));
-  assert.equal(m.build,"b2.55-passo124-seduta-ripresa-20261222");
+  assert.equal(m.build,"b2.56-passo125-ota-vecchio-apk-20261222");
   assert.equal(m.versionCodeNativoMinimo,237);
 });

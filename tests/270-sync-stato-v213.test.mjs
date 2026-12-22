@@ -15,7 +15,7 @@ test("270.1 screenshot: merge stale purga con sovrascrittura completa, verifica 
  const db={collection:()=>({doc:id=>({async set(doc,opt){docs.set(id,opt&&opt.merge?mergeProfondo(docs.get(id),structuredClone(doc)):structuredClone(doc));},async get(){return{exists:docs.has(id),data:()=>docs.get(id)};}})})};
  const app={name:"B",firestore:()=>db,auth:()=>({currentUser:{uid:GOOGLE}})};
  const sdk={apps:[app],app:()=>app,firestore:{FieldValue:{serverTimestamp:()=>new Date()}}};
- const esito=await pubblicaSettimana({sdk,db,codice:CODICE,uid:GOOGLE,dati,build:"b2.55-passo124-seduta-ripresa-20261222",adesso:new Date("2026-12-18T13:42:00Z")});
+ const esito=await pubblicaSettimana({sdk,db,codice:CODICE,uid:GOOGLE,dati,build:"b2.56-passo125-ota-vecchio-apk-20261222",adesso:new Date("2026-12-18T13:42:00Z")});
  assert.equal(esito.ok,true,esito.motivo);
  assert.deepEqual(esito.esitiDestinazioni.map(x=>[x.tipo,x.ok]),[["google",true],["codice",true]]);
  assert.deepEqual(docs.get(GOOGLE).numeri.allenamento.settimaneFatte,{A:[1],B:[1],C:[1]});

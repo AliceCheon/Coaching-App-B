@@ -27,7 +27,7 @@
  */
 
 import { CHIAVE_CODICE, COLLEZIONE, SOTTO_CHECKIN, leggiDettagli } from "../comune/checkin-telefono.js";
-import { leggiDalTelefono, appDiB } from "./checkin-telefono-pc.js?v=b2.55-passo124-seduta-ripresa-20261222";
+import { leggiDalTelefono, appDiB } from "./checkin-telefono-pc.js?v=b2.56-passo125-ota-vecchio-apk-20261222";
 import { attendiSessione, messaggioSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 
 /* I sette siti del telefono (`data-pl`) e i nomi del PC (`L7`). */

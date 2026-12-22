@@ -19,6 +19,6 @@ test("291.3 schermata prova e diagnosi visibili",()=>{
 });
 test("291.4 versione nativa 233 apkUrl Release v2.33",()=>{
  const v=JSON.parse(leggi("versione-android.json"));
- assert.equal(v.build,"b2.55-passo124-seduta-ripresa-20261222"); assert.equal(v.versionCode,237); assert.equal(v.apkUrl,"");
+ assert.equal(v.build,"b2.56-passo125-ota-vecchio-apk-20261222"); assert.equal(v.versionCode,237); assert.equal(v.apkUrl,"");
  assert.match(leggi("android/app/build.gradle"),/versionCode 237/);
 });

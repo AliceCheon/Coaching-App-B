@@ -1,7 +1,8 @@
 {
-  "build": "b2.55-passo124-seduta-ripresa-20261222",
+  "build": "b2.56-passo125-ota-vecchio-apk-20261222",
   "versionCode": 245,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.45/barbell-diva-2.45-v245.apk",
-  "nota": "Bundle web b2.55 (seduta che non si azzera più aprendo il telefono: la bozza di oggi lasciata a seduta aperta si riprende da sola al riavvio della pagina, serie e note comprese): si applica via OTA sopra l'APK v2.45, nessuna nuova installazione, login e dati intatti.",
-  "versionCodeNativoRichiesto": 245
+  "nota": "Bundle web b2.56 (seduta ripresa dopo la riapertura + tutte le tab PC): si applica via OTA anche sull'APK v2.37 gia installato — il bundle non chiede niente di nativo che il 2.37 non abbia — cosi Alice non deve reinstallare niente. L'APK v2.45 resta pubblicato per chi vuole la parte nativa nuova.",
+  "versionCodeNativoRichiesto": 245,
+  "versionCodeNativoMinimo": 237
 }
