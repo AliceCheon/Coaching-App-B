@@ -117,7 +117,7 @@ test("302.6 note nello storico: sola nota si salva, si pubblica, si legge", () =
 
 test("302.7 build b2.41 OTA sopra APK v2.37, apkUrl reale, manifest allineato", () => {
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build, "b2.46-passo116-salute-recupero-foto-20261222");
+  assert.equal(v.build, "b2.47-passo117-misure-13-righe-4-pieghe-20261222");
   assert.equal(v.versionCode, 237);
   assert.equal(v.versionCodeNativoRichiesto, 237);
   assert.equal(v.apkUrl, "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.37/barbell-diva-2.37-v237.apk");

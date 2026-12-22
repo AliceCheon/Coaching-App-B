@@ -46,18 +46,16 @@ export const DISTRETTI = [
   { chiave: "collo", nome: "Collo", forma: null },
   { chiave: "spalle", nome: "Spalle", forma: "S" },
   { chiave: "torace", nome: "Petto", forma: "P" },
-  { chiave: "braccioRil", nome: "Braccio rilassato", forma: null },
-  { chiave: "braccioCon", nome: "Braccio contratto", forma: null },
-  { chiave: "avambraccio", nome: "Avambraccio", forma: null },
-  { chiave: "polso", nome: "Polso", forma: null },
+  { chiave: "braccioDx", nome: "Braccio DX", forma: null, senzaLato: ["braccioRil", "braccioCon"] },
+  { chiave: "braccioSx", nome: "Braccio SX", forma: null, senzaLato: ["braccioRil", "braccioCon"] },
+  { chiave: "avambraccioDx", nome: "Avambraccio DX", forma: null, senzaLato: ["avambraccio"] },
+  { chiave: "avambraccioSx", nome: "Avambraccio SX", forma: null, senzaLato: ["avambraccio"] },
   { chiave: "vita", nome: "Vita", forma: "A" },
   { chiave: "fianchi", nome: "Fianchi", forma: "G" },
-  { chiave: "glutei", nome: "Glutei", forma: "G" },
-  { chiave: "coscia", nome: "Coscia", forma: "Q" },
-  { chiave: "radiceDx", nome: "Radice coscia DX", forma: "Q" },
-  { chiave: "radiceSx", nome: "Radice coscia SX", forma: "Q" },
-  { chiave: "caviglia", nome: "Caviglia", forma: null },
-  { chiave: "polpacci", nome: "Polpaccio", forma: "Z" }
+  { chiave: "cosciaDx", nome: "Coscia DX", forma: "Q", senzaLato: ["coscia"] },
+  { chiave: "cosciaSx", nome: "Coscia SX", forma: "Q", senzaLato: ["coscia"] },
+  { chiave: "polpaccioDx", nome: "Polpaccio DX", forma: "Z", senzaLato: ["polpacci"] },
+  { chiave: "polpaccioSx", nome: "Polpaccio SX", forma: "Z", senzaLato: ["polpacci"] }
 ];
 
 /* Le sette pieghe: le stesse chiavi di `dettagli.pliche` una volta tradotte
@@ -73,8 +71,21 @@ export const PLICHE = [
   { chiave: "coscia", nome: "Coscia" }
 ];
 
+/* Passo 117 — le quattro pieghe della foto 04, con i nomi della foto. Sono
+ * quattro delle sette: le altre tre (ascella, subscapolare, soprailiaca)
+ * restano nell'archivio e si nominano nel piede della tabella. */
+export const PLICHE_FOTO = [
+  { chiave: "petto", nome: "Pettorale" },
+  { chiave: "addome", nome: "Addominale" },
+  { chiave: "coscia", nome: "Coscia" },
+  { chiave: "tricipite", nome: "Tricipite" }
+];
+
 /* La riga evidenziata della plicometria: il nome lo legge anche la prova. */
-export const TITOLO_SOMMA = "Somma 7 pliche";
+export const TITOLO_SOMMA = "Somma 4 pieghe";
+
+/* La somma delle sette: serve al resto dell'app (i suggerimenti della Diva). */
+export const TITOLO_SOMMA_7 = "Somma 7 pliche";
 
 /* Quanti punti al massimo nella mini-linea della tendenza. */
 export const PUNTI_TENDENZA = 8;
@@ -238,6 +249,56 @@ export function deltaSomma(elenco, indice) {
   };
 }
 
+/* Passo 117 — la somma delle QUATTRO pieghe della foto (pettorale,
+ * addominale, coscia, tricipite): completa solo con tutte e quattro. Il dato
+ * delle sette resta intero in archivio e nel piede della tabella. */
+export function sommaQuattro(sessione) {
+  let totale = 0;
+  let quanti = 0;
+  const siti = {};
+  PLICHE_FOTO.forEach((p) => {
+    const v = medianaPlica(sessione, p.chiave);
+    if (v == null) return;
+    siti[p.chiave] = v;
+    totale += v;
+    quanti += 1;
+  });
+  if (!quanti) return null;
+  return {
+    somma: Math.round(totale * 10) / 10,
+    quanti,
+    completo: quanti === PLICHE_FOTO.length,
+    siti
+  };
+}
+
+/* Il delta della somma delle quattro: solo fra due somme complete. */
+export function deltaSommaQuattro(elenco, indice) {
+  const ora = sommaQuattro(elenco && elenco[indice]);
+  if (!ora) return { somma: null, delta: null, verso: null };
+  const prima = indice > 0 ? sommaQuattro(elenco[indice - 1]) : null;
+  if (!prima || !ora.completo || !prima.completo) {
+    return { somma: ora.somma, completo: ora.completo, quanti: ora.quanti, delta: null, verso: null };
+  }
+  const d = Math.round((ora.somma - prima.somma) * 10) / 10;
+  return {
+    somma: ora.somma,
+    completo: ora.completo,
+    quanti: ora.quanti,
+    delta: d,
+    verso: d > 0.049 ? "su" : d < -0.049 ? "giu" : "pari"
+  };
+}
+
+/* Passo 117 — una riga ha una misura? Per le righe DX/SX, che il telefono non
+ * registra, si guarda anche la misura senza lato dello stesso distretto: la
+ * sagoma è per gruppo muscolare e sa accendere il gruppo anche senza lato. */
+export function haMisura(sessione, d) {
+  if (!d) return false;
+  if (valoreCirc(sessione, d.chiave) != null) return true;
+  return (d.senzaLato || []).some((k) => valoreCirc(sessione, k) != null);
+}
+
 /* I distretti che hanno una misura in questa rilevazione, come li vuole
  * `accendi()` di comune/sagoma-corpo.js: { S: "sopra", P: "sopra", ... }.
  * Solo uno stato (acceso/rosa): qui il colore non è una fascia di volume, è
@@ -246,7 +307,7 @@ export function distrettiAccesi(sessione) {
   const accesi = {};
   DISTRETTI.forEach((d) => {
     if (!d.forma) return;
-    if (valoreCirc(sessione, d.chiave) == null) return;
+    if (!haMisura(sessione, d)) return;
     accesi[d.forma] = "sopra";
   });
   return accesi;
@@ -255,7 +316,7 @@ export function distrettiAccesi(sessione) {
 /* I distretti che nella rilevazione NON hanno una misura: la pagina li nomina
  * invece di lasciare righe mute. */
 export function distrettiSenzaMisura(sessione) {
-  return DISTRETTI.filter((d) => valoreCirc(sessione, d.chiave) == null).map((d) => d.nome);
+  return DISTRETTI.filter((d) => !haMisura(sessione, d)).map((d) => d.nome);
 }
 
 /* I distretti che il disegno non sa accendere (niente pezzo nel corpo): la
@@ -271,5 +332,19 @@ export function distrettiSenzaForma() {
  * misurato, e la pagina non inventa una riga per lui. */
 export function distrettiPresenti(elenco) {
   const el = Array.isArray(elenco) ? elenco : [];
-  return DISTRETTI.filter((d) => el.some((s) => valoreCirc(s, d.chiave) != null));
+  return DISTRETTI.filter((d) => el.some((s) => valoreCirc(s, d.chiave) != null || (d.senzaLato || []).some((k) => valoreCirc(s, k) != null)));
 }
+
+/* Le misure senza lato (braccio rilassato/contratto, avambraccio, coscia,
+ * polpacci) che il telefono registra e la foto non divide in DX/SX. */
+export function misureSenzaLato(sessione, d) {
+  const fuori = [];
+  (d && d.senzaLato || []).forEach((k) => {
+    const v = valoreCirc(sessione, k);
+    if (v == null) return;
+    fuori.push({ chiave: k, valore: v, nome: NOMI_SENZA_LATO[k] || k });
+  });
+  return fuori;
+}
+
+const NOMI_SENZA_LATO = { braccioRil: "Braccio rilassato", braccioCon: "Braccio contratto", avambraccio: "Avambraccio", coscia: "Coscia", polpacci: "Polpaccio" };

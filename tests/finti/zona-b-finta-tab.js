@@ -51,6 +51,26 @@
     };
   });
   CK_DOCS["2026-12-17"]["dettagli.integratoriElenco"] = { data: "2026-12-17", voci: ELENCO_INT };
+  /* Passo 117 — due rilevazioni di misure del telefono (15 e 21 dicembre):
+   * circonferenze senza lato (come le salva l'app) e sette pieghe. */
+  CK_DOCS["2026-12-15"]["dettagli.circonferenze"] = {
+    collo: 33.5, spalle: 50, torace: 88, braccio_rilassato: 30.5, braccio_contratto: 32,
+    avambraccio: 24, polso: 14.5, vita: 77, fianchi: 103, glutei: 98, coscia: 57,
+    radice_coscia_dx: 62, radice_coscia_sx: 61.5, caviglia: 22.5, polpaccio: 38
+  };
+  CK_DOCS["2026-12-15"]["dettagli.pliche"] = {
+    pettorale: [10, 10, 9], addome: [15, 15, 14], coscia: [16, 16, 15], tricipite: [12, 12, 11],
+    ascellare: [9, 9, 8], sottoscapolare: [11, 11, 10], soprailiaca: [11, 10, 10]
+  };
+  CK_DOCS["2026-12-21"]["dettagli.circonferenze"] = {
+    collo: 33, spalle: 51, torace: 87.5, braccio_rilassato: 31, braccio_contratto: 32.5,
+    avambraccio: 24, polso: 14, vita: 76, fianchi: 102, glutei: 97, coscia: 56.5,
+    radice_coscia_dx: 61, radice_coscia_sx: 60.5, caviglia: 22, polpaccio: 37.5
+  };
+  CK_DOCS["2026-12-21"]["dettagli.pliche"] = {
+    pettorale: [9, 9, 8], addome: [14, 14, 13], coscia: [15, 15, 14], tricipite: [11, 11, 10],
+    ascellare: [9, 8, 8], sottoscapolare: [10, 10, 9], soprailiaca: [10, 10, 9]
+  };
   CK_DOCS["2026-12-21"]["dettagli.profilo"] = {
     data: "2026-12-21", nome: "Alice", cognome: "Clemente", eta: 31, altezza_cm: 165, peso_kg: 67.7,
     sesso: "Donna", obiettivo: "Dimagrimento", livello: "Intermedio", seduteSettimana: 5,
