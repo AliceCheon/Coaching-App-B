@@ -157,7 +157,7 @@ test("279.8 PC mostra: tile Dashboard, box Salute, Integratori, Anamnesi", () =>
     <article class="ck-met"><div class="ck-met-t"><span>Passi</span></div><div class="ck-met-v">—</div><div class="ck-met-u">passi<span class="ck-met-n">nessuna misura</span></div></article>
     <article class="ck-met"><div class="ck-met-t"><span>Macro</span></div><div class="ck-met-v">—</div><div class="ck-met-u">kcal<span class="ck-met-n">fuori perimetro</span></div></article>
     <div class="sr-box"><p data-sr-telefono>check-in</p></div>
-    <section id="pag-integratori"><div class="v-stato">niente</div></section>
+    <section id="pag-integratori"><div class="in" id="int-vivo"></div></section>
     <div data-pan="anamnesi"><div class="dc-f"><label class="dc-lbl">Com'è strutturata la giornata</label><div class="dc-val vuoto">—</div></div></div>`);
   const esito = pittaSchermateTelefono(d, DOCUMENTI);
   assert.equal(esito.pittato, true);
@@ -167,7 +167,11 @@ test("279.8 PC mostra: tile Dashboard, box Salute, Integratori, Anamnesi", () =>
   assert.match(tile[2], /1950/);
   assert.match(d.querySelector("[data-telefono-schermate]").textContent, /Alimentazione.*1950 kcal/);
   assert.match(d.querySelector("[data-telefono-schermate]").textContent, /Integratori.*Creatina/);
-  assert.match(d.querySelector("#pag-integratori .v-stato").textContent, /Creatina.*✓/);
+  /* Passo 113 — la pagina Integratori ha la tabella della foto 08: il
+   * prodotto e la dose si leggono in #int-vivo. */
+  const tabella = d.querySelector("#int-vivo").textContent;
+  assert.match(tabella, /Creatina/);
+  assert.match(tabella, /5 g/);
   assert.equal(d.querySelector('[data-pan="anamnesi"] .dc-val').textContent, "Lavoro e palestra");
 });
 
