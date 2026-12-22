@@ -74,106 +74,81 @@ async function conPagina(prova, larghezza) {
   }
 }
 
-/* ---------- 181.1 · «Svuota archivio» chiede conferma -------------------- */
+/* ---------- 181.1 · Misure: il blocco non c'è più, la tab sì ------------ */
 
-test("181.1 «Svuota archivio» apre una conferma, dice quante sessioni escono e non tocca B", async () => {
+/* Passo 127 — Alice (22/12, messaggio 24197831): «rimuovi registra, importa,
+ * storico perché non serve visto che i dati arrivano dal telefono e c'è già la
+ * parte alta della pagina». Questa prova la fa girare in un browser vero: il
+ * blocco non c'è, l'archivio della pagina sì, e la tab nella forma della foto
+ * mostra quello che arriva (con le zone della sagoma che si cliccano). */
+test("181.1 Misure: via «registra / importa / storico», la tab mostra i dati e le zone si cliccano", async () => {
   await conPagina(async (page) => {
     const prima = await page.evaluate(() => {
       window.BDVAI("misure");
       window.BDM.ingest([
-        { data: "2026-10-01", peso: 61.2, circ: { vita: 72, fianchi: 98, torace: 88 }, pl7: { tricipite: [12, 14, 13], addome: [18, 19, 17] } },
+        { data: "2026-10-01", peso: 61.2, circ: { vita: 72, fianchi: 98, torace: 88, braccioRil: 30 }, pl7: { tricipite: [12, 14, 13], addome: [18, 19, 17] } },
         { data: "2026-10-15", peso: 61.8, circ: { vita: 71, coscia: 56 }, pl7: { addome: [17, 18, 18] } },
         { data: "2026-11-01", peso: 62.1, circ: { vita: 70 }, pl7: {} }
       ], { fonte: "prova 181" });
+      window.BDM.render();
       return {
         sessioni: window.BDM.all().sessioni.length,
-        storico: document.querySelectorAll("#ms-stor .ms-storr").length,
+        nodi: ["ms-reset", "ms-reset-conf", "ms-stor", "ms-in", "ms-import", "ms-rows", "ms-copy", "ms-save"].filter((id) => document.getElementById(id)),
+        titolo: (document.getElementById("pag-misure").textContent || "").indexOf("Registra, importa, storico") >= 0,
+        righe: [...document.querySelectorAll("#mv-vivo [data-distretto]")].map((r) => r.getAttribute("data-distretto")),
+        scelta: document.getElementById("mv-vivo").getAttribute("data-scelta"),
         b: window.localStorage.getItem("bd-b-finta-v1")
       };
     });
     assert.equal(prima.sessioni, 3, "le tre sessioni di prova non sono entrate nell'archivio");
-    await page.waitForTimeout(200);
+    assert.deepEqual(prima.nodi, [], "il blocco «registra / importa / storico» è ancora in pagina: " + prima.nodi.join(", "));
+    assert.equal(prima.titolo, false, "il titolo del blocco rimosso è ancora nella tab");
 
-    /* Primo clic: non si cancella niente, si apre la conferma. */
-    await page.evaluate(() => document.getElementById("ms-reset").click());
-    await page.waitForTimeout(200);
-    const dialogo = await page.evaluate(() => {
-      const d = document.querySelector("#ms-reset-conf .pr-conf");
-      if (!d) return null;
+    /* La tab mostra le misure vere dell'ultima rilevazione, e le righe sono
+     * quelle che hanno un dato nello storico (non le tredici della foto). */
+    assert.equal(prima.scelta, "2026-11-01", "la tab non si è fermata sull'ultima rilevazione");
+    assert.deepEqual(prima.righe, ["torace", "braccioRil", "vita", "fianchi", "coscia"],
+      "le righe della tabella non sono le misure con un dato, nell'ordine della foto: " + prima.righe.join(", "));
+    assert.equal(prima.b, null, "la pagina ha scritto su B senza che nessuno glielo chiedesse");
+
+    /* Il clic su una zona della sagoma: la riga si evidenzia e arriva in vista. */
+    const zona = await page.evaluate(() => {
+      const m = document.querySelector('#mv-vivo [data-sagome] .sg-m[data-cod="A"]');
+      if (!m) return { c: false };
+      return { c: m.classList.contains("sg-m-clic"), tab: m.getAttribute("tabindex"), ruolo: m.getAttribute("role") };
+    });
+    assert.ok(zona.c, "la zona accesa della vita non è cliccabile");
+    assert.equal(zona.tab, "0", "la zona accesa non si raggiunge con Tab");
+    assert.equal(zona.ruolo, "button", "la zona accesa non è un tasto");
+
+    await page.locator('#mv-vivo [data-sagome] .sg-m[data-cod="A"]').click({ force: true });
+    await page.waitForTimeout(250);
+    const dopoClic = await page.evaluate(() => {
+      const riga = document.querySelector('#mv-vivo [data-distretto="vita"]');
+      const r = riga.getBoundingClientRect();
       return {
-        ruolo: d.getAttribute("role"),
-        aria: d.getAttribute("aria-label"),
-        testo: (d.textContent || "").replace(/\s+/g, " ").trim(),
-        tasti: [...d.querySelectorAll("button")].map((b) => (b.textContent || "").trim()),
-        focus: document.activeElement ? (document.activeElement.textContent || "").trim() : "",
-        sessioni: window.BDM.all().sessioni.length,
-        storico: document.querySelectorAll("#ms-stor .ms-storr").length
+        scelta: riga.classList.contains("mv-riga-scelta"),
+        segnata: riga.getAttribute("data-scelta-riga"),
+        zona: document.querySelector('#mv-vivo [data-sagome] .sg-m[data-cod="A"]').classList.contains("sg-m-scelto"),
+        inVista: r.top >= 0 && r.bottom <= window.innerHeight + 1
       };
     });
-    assert.ok(dialogo, "il clic su «Svuota archivio» ha cancellato senza chiedere: nessuna conferma");
-    assert.equal(dialogo.ruolo, "dialog", "la conferma non è un riquadro dichiarato (role=dialog)");
-    assert.match(dialogo.testo, /Svuota l'archivio locale\?/i, "la conferma non dice cosa sta per succedere");
-    assert.match(dialogo.testo, /3 sessioni/, "la conferma non dice QUANTE sessioni escono: " + dialogo.testo);
-    assert.match(dialogo.testo, /misure corporee/, "la conferma non dice quante misure escono: " + dialogo.testo);
-    assert.match(dialogo.testo, /pliche/, "la conferma non dice quante pliche escono: " + dialogo.testo);
-    assert.match(dialogo.testo, /B/, "la conferma non dice niente dei dati su B: " + dialogo.testo);
-    assert.match(dialogo.testo, /non si toccano/, "la conferma non dice che B non si tocca: " + dialogo.testo);
-    assert.match(dialogo.testo, /in questo browser/, "la conferma non dice che è solo la copia locale: " + dialogo.testo);
-    assert.deepEqual(dialogo.tasti, ["Annulla", "Svuota l'archivio"],
-      "i tasti non sono quelli delle altre conferme della pagina: " + JSON.stringify(dialogo.tasti));
-    assert.equal(dialogo.focus, "Annulla", "il fuoco non parte da «Annulla»: Invio non deve confermare");
-    assert.equal(dialogo.sessioni, 3, "le sessioni sono sparite prima del sì");
-    assert.equal(dialogo.storico, prima.storico, "lo storico è cambiato prima del sì");
+    assert.equal(dopoClic.scelta, true, "il clic sulla zona non ha evidenziato la riga della vita");
+    assert.equal(dopoClic.segnata, "1");
+    assert.equal(dopoClic.zona, true, "la zona non resta segnata dopo il clic");
+    assert.ok(dopoClic.inVista, "la riga selezionata non è stata portata in vista");
 
-    /* Annulla: non cambia niente. */
-    await page.evaluate(() => {
-      const d = document.querySelector("#ms-reset-conf .pr-conf");
-      d.querySelector("button").click();
+    /* Una zona spenta non è un bottone: niente Tab, niente role. */
+    const spenta = await page.evaluate(() => {
+      const m = document.querySelector('#mv-vivo [data-sagome] .sg-m[data-cod="D"]');
+      return m ? { tab: m.getAttribute("tabindex"), ruolo: m.getAttribute("role"), aria: m.getAttribute("aria-hidden") } : null;
     });
-    await page.waitForTimeout(200);
-    const annullato = await page.evaluate(() => ({
-      sessioni: window.BDM.all().sessioni.length,
-      dialogo: Boolean(document.querySelector("#ms-reset-conf .pr-conf")),
-      esito: (document.getElementById("ms-out").textContent || "").trim()
-    }));
-    assert.equal(annullato.sessioni, 3, "«Annulla» ha svuotato lo stesso");
-    assert.equal(annullato.dialogo, false, "«Annulla» non ha chiuso la conferma");
-    assert.equal(annullato.esito, "", "«Annulla» ha scritto un esito: non deve cambiare niente");
-
-    /* Conferma: svuota come dichiarato, e lo dice. */
-    await page.evaluate(() => document.getElementById("ms-reset").click());
-    await page.waitForTimeout(200);
-    await page.evaluate(() => {
-      const d = document.querySelector("#ms-reset-conf .pr-conf");
-      d.querySelectorAll("button")[1].click();
-    });
-    await page.waitForTimeout(300);
-    const dopo = await page.evaluate(() => ({
-      sessioni: window.BDM.all().sessioni.length,
-      storico: document.querySelectorAll("#ms-stor .ms-storr").length,
-      esito: (document.getElementById("ms-out").textContent || "").trim(),
-      dialogo: Boolean(document.querySelector("#ms-reset-conf .pr-conf")),
-      b: window.localStorage.getItem("bd-b-finta-v1")
-    }));
-    assert.equal(dopo.sessioni, 0, "confermando l'archivio non si è svuotato");
-    assert.equal(dopo.storico, 0, "lo storico mostra ancora le sessioni");
-    assert.equal(dopo.dialogo, false, "la conferma è rimasta aperta dopo il sì");
-    assert.match(dopo.esito, /3 sessioni tolte/i, "l'esito non dice quante sessioni sono uscite: " + dopo.esito);
-    assert.match(dopo.esito, /B non sono stati toccati/i, "l'esito non dice che B è intatto: " + dopo.esito);
-    /* Niente è stato scritto verso B: la memoria del finto Firestore è la
-     * stessa di prima (le sessioni stavano solo nel localStorage della pagina). */
-    assert.equal(dopo.b, prima.b, "«Svuota archivio» ha scritto anche su B");
-
-    /* Archivio già vuoto: lo dice, senza aprire una conferma vuota. */
-    await page.evaluate(() => document.getElementById("ms-reset").click());
-    await page.waitForTimeout(200);
-    const vuoto = await page.evaluate(() => ({
-      dialogo: Boolean(document.querySelector("#ms-reset-conf .pr-conf")),
-      testo: (document.getElementById("ms-reset-conf").textContent || "").trim()
-    }));
-    assert.equal(vuoto.dialogo, false, "con l'archivio vuoto si apre lo stesso una conferma");
-    assert.match(vuoto.testo, /già vuoto/i, "con l'archivio vuoto non viene detto: " + vuoto.testo);
-  });
+    if (spenta) {
+      assert.equal(spenta.tab, null, "una zona spenta sta nel giro del Tab");
+      assert.equal(spenta.ruolo, null, "una zona spenta è un bottone finto");
+      assert.equal(spenta.aria, "true");
+    }
+  }, 1360);
 });
 
 /* ---------- 181.2 · il cestino spento si vede spento --------------------- */

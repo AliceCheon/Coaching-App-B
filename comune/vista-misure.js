@@ -20,6 +20,24 @@
  * in tabella con la loro riga — la legenda lo dice, non si accende il muscolo
  * sbagliato.
  *
+ * PASSO 127 (22/12/2026, le quattro cose di Alice):
+ *  1. LE RIGHE SONO QUELLE CHE SI MISURANO. «Braccio rilassato» e «Braccio
+ *     contratto» hanno la loro riga (prima c'erano solo Braccio DX/SX, sempre
+ *     col trattino), e così avambraccio, coscia, polpaccio: una riga sola per
+ *     misura, col nome della misura, perché il telefono la registra senza lato.
+ *  2. LE RIGHE VUOTE NON SI MOSTRANO. Una riga senza NESSUN valore in tutto lo
+ *     storico non sta in tabella (il filtro è `distrettiPresenti`, che guarda
+ *     tutte le rilevazioni, non solo quella scelta): una misura che c'è a marzo
+ *     e manca oggi resta, col trattino di oggi.
+ *  3. LE ZONE DELLA SAGOMA SI CLICCANO. Un clic (o Tab + Invio) su una zona
+ *     accesa seleziona la riga della tabella che le corrisponde, la evidenzia e
+ *     la porta in vista; la zona resta segnata. Solo le zone che hanno una
+ *     misura in quella rilevazione sono cliccabili: una zona spenta non è un
+ *     bottone finto, e i distretti senza pezzo nel disegno (collo, braccia,
+ *     avambraccio, polso, caviglia) non diventano bottoni.
+ *  4. IL BLOCCO «REGISTRA / IMPORTA / STORICO» NON C'È PIÙ. I dati arrivano dal
+ *     telefono e questa vista li mostra: la pagina non ha più il modulo sotto.
+ *
  * I conti stanno in `comune/misure-rilevazioni.js`: qui c'è solo il disegno.
  * Lo stato arriva dall'archivio della pagina (`window.BDM`, lo script della
  * tab), quindi non c'è nessuna lettura nuova.
@@ -27,22 +45,20 @@
 
 import { figura, accendi } from "./sagoma-corpo.js";
 import {
-  DISTRETTI,
   PLICHE,
   PLICHE_FOTO,
   TITOLO_SOMMA,
   sommaQuattro,
   deltaSommaQuattro,
-  misureSenzaLato,
   rilevazioni,
   deltaCirc,
   serieTendenza,
   medianaPlica,
   sommaPliche,
-  deltaSomma,
   distrettiAccesi,
   distrettiPresenti,
   distrettiSenzaForma,
+  righeDiForma,
   dataGiorno,
   dataLunga,
   testoNumero
@@ -235,11 +251,18 @@ function tabella(doc, chiave, colonne) {
 }
 
 /* ---------- blocco 1: le misure circonferenziali ------------------------- */
-function bloccoCirconferenze(doc, elenco, scelta) {
+function bloccoCirconferenze(doc, elenco, scelta, righe) {
   const c = card(doc, "circonferenze", "Misure circonferenziali", "cm");
   if (!elenco.length) {
     c.appendChild(n(doc, "p", "mv-vuoto",
-      "Nessuna rilevazione in archivio. Le misure arrivano dal telefono (Corpo \u203a Misure) o si scrivono e si importano qui sotto."));
+      "Nessuna rilevazione in archivio. Le misure arrivano dal telefono (Corpo \u203a Misure)."));
+    return c;
+  }
+  if (!righe.length) {
+    /* Ci sono rilevazioni ma senza circonferenze (solo pliche): la tabella non
+     * si disegna con righe di trattini, si dice che è vuota. */
+    c.appendChild(n(doc, "p", "mv-vuoto",
+      "Le rilevazioni in archivio non hanno circonferenze: la tabella resta vuota invece di mostrare righe di trattini."));
     return c;
   }
   const { tab, tbody } = tabella(doc, "circonferenze", [
@@ -249,12 +272,18 @@ function bloccoCirconferenze(doc, elenco, scelta) {
     { testo: "Tendenza", larghezza: 84 },
     { testo: "Data", classe: "mv-num", larghezza: 96 }
   ]);
-  /* Passo 117 — le tredici righe della foto 04, anche quelle che l'archivio
-   * non ha: il trattino dice che il dato non c'è, non si salta la riga. */
-  DISTRETTI.forEach((d) => {
+  /* Passo 127 — le righe sono quelle che hanno almeno un valore in tutto lo
+   * storico (`righe` arriva da `distrettiPresenti`): «Braccio rilassato» e
+   * «Braccio contratto» hanno la loro riga coi numeri veri, e le righe che non
+   * hanno mai un dato non stanno in tabella. Nella data scelta una riga può
+   * comunque essere un trattino: la misura c'è nello storico, non quel giorno. */
+  righe.forEach((d) => {
     const r = deltaCirc(elenco, scelta, d.chiave);
     const tr = doc.createElement("tr");
     tr.setAttribute("data-distretto", d.chiave);
+    /* La forma serve al clic sulla sagoma: la zona sa quale riga portare in
+     * vista. Un distretto senza pezzo nel disegno non ha `data-forma`. */
+    if (d.forma) tr.setAttribute("data-forma", d.forma);
     const nome = n(doc, "td", "mv-nome");
     nome.appendChild(pallino(doc, r.verso));
     nome.appendChild(n(doc, "span", "mv-nome-t", d.nome));
@@ -262,12 +291,7 @@ function bloccoCirconferenze(doc, elenco, scelta) {
     const val = n(doc, "td", "mv-val", testoNumero(r.valore));
     if (r.valore == null) {
       val.classList.add("vuoto");
-      const senza = d.senzaLato || [];
-      const presenti = senza.length ? misureSenzaLato(elenco[scelta], d) : [];
-      val.title = presenti.length
-        ? "il telefono registra " + presenti.map((x) => x.nome.toLowerCase() + " " + testoNumero(x.valore)).join(", ") +
-          " senza lato: non si sa da che lato, la riga resta un trattino"
-        : "nessuna misura di " + d.nome + " in questa rilevazione";
+      val.title = "nessuna misura di " + d.nome + " in questa rilevazione";
     }
     tr.appendChild(val);
     tr.appendChild(cellaDelta(doc, r.delta, r.verso));
@@ -276,21 +300,11 @@ function bloccoCirconferenze(doc, elenco, scelta) {
     tbody.appendChild(tr);
   });
   c.appendChild(tab);
-  /* Le misure senza lato: il valore vero c'è, ma non si attribuisce a DX o SX. */
-  const senza = DISTRETTI
-    .filter((d) => (d.senzaLato || []).length && r0(d, elenco[scelta]))
-    .filter((d) => d.chiave.slice(-2) === "DX")
-    .map((d) => misureSenzaLato(elenco[scelta], d)
-      .map((x) => x.nome.toLowerCase() + " " + testoNumero(x.valore)).join(", "))
-    .filter(Boolean);
   c.appendChild(n(doc, "p", "mv-piede-blocco",
     "Il delta è la differenza con la rilevazione precedente; la tendenza sono le ultime rilevazioni che hanno quel distretto. " +
-    (senza.length ? "Il telefono registra senza lato (DX/SX): " + senza.join("; ") + " \u2014 quelle righe restano col trattino." : "")));
+    "Le misure che il telefono registra senza lato (braccio rilassato e contratto, avambraccio, coscia, polpaccio) hanno una riga sola, col nome della misura. " +
+    "Una misura che non compare in nessuna rilevazione non ha una riga: la tabella mostra solo quello che è stato misurato."));
   return c;
-}
-
-function r0(d, sess) {
-  return (d.senzaLato || []).some((k) => sess && sess.circ && sess.circ[k] != null);
 }
 
 /* ---------- blocco 2: la plicometria (le quattro pieghe della foto, passo 117) ---------- */
@@ -298,7 +312,7 @@ function bloccoPlicometria(doc, elenco, scelta) {
   const c = card(doc, "plicometria", "Plicometria", "mm \u00b7 quattro pieghe");
   if (!elenco.length) {
     c.appendChild(n(doc, "p", "mv-vuoto",
-      "Nessuna rilevazione in archivio. Le pieghe arrivano dal telefono (Corpo \u203a Pliche) o si scrivono e si importano qui sotto."));
+      "Nessuna rilevazione in archivio. Le pieghe arrivano dal telefono (Corpo \u203a Pliche)."));
     return c;
   }
   const sess = elenco[scelta];
@@ -368,7 +382,8 @@ function bloccoPlicometria(doc, elenco, scelta) {
 }
 
 /* ---------- blocco 3: le due sagome, con i distretti accesi -------------- */
-function bloccoSagoma(doc, sess) {
+function bloccoSagoma(doc, sess, o) {
+  const opz = o && typeof o === "object" ? o : {};
   const c = n(doc, "div", "rv-card mv-card mv-card-sagoma");
   c.setAttribute("data-blocco", "sagoma");
   const ch = n(doc, "div", "mv-ch");
@@ -376,12 +391,20 @@ function bloccoSagoma(doc, sess) {
   ch.appendChild(n(doc, "span", "mv-ch-sotto", sess ? dataLunga(sess.data) : "nessuna rilevazione"));
   c.appendChild(ch);
 
+  /* Passo 127 — le zone si cliccano. `apribile` esiste solo se chi disegna sa
+   * cosa fare del clic (`o.seleziona`): senza, la figura resta quella di prima
+   * — nessun bottone finto. `accendi` accende solo le zone con una misura in
+   * questa rilevazione e solo quelle entrano nel giro del Tab: una zona spenta
+   * non è un tasto, un distretto senza pezzo nel disegno non è una zona. */
+  const cliccabile = typeof opz.seleziona === "function";
   const tela = n(doc, "div", "mv-sagome");
   tela.setAttribute("data-sagome", "1");
   ["fronte", "retro"].forEach((vista) => {
     tela.appendChild(figura(doc, vista, {
       larghezza: 146,
-      etichetta: vista === "retro" ? "DIETRO" : "FRONTE"
+      etichetta: vista === "retro" ? "DIETRO" : "FRONTE",
+      apribile: cliccabile ? (codice) => opz.seleziona(codice) : null,
+      etichettaZona: typeof opz.etichettaZona === "function" ? opz.etichettaZona : null
     }));
   });
   c.appendChild(tela);
@@ -389,6 +412,7 @@ function bloccoSagoma(doc, sess) {
   const accesi = distrettiAccesi(sess);
   accendi(tela, accesi);
   tela.setAttribute("data-accesi", Object.keys(accesi).sort().join(","));
+  tela.setAttribute("data-cliccabile", cliccabile ? "1" : "");
 
   const legenda = n(doc, "div", "mv-legenda");
   const voce = n(doc, "span", "mv-voce");
@@ -402,12 +426,17 @@ function bloccoSagoma(doc, sess) {
 
   /* Una riga sola: cosa resta spento e perché, e quale pezzo è il più vicino al
    * distretto misurato. Il disegno ha gruppi muscolari, non metri da sarta:
-   * dirlo qui è meglio che accendere il muscolo sbagliato. */
-  const senzaForma = distrettiSenzaForma();
-  c.appendChild(n(doc, "p", "mv-nota-sagoma",
-    "Restano spenti i distretti che in questa rilevazione non hanno una misura e quelli che nel disegno non hanno un pezzo — " +
-    senzaForma.join(", ") + " — che però restano in tabella. " +
-    "Il pezzo acceso è il più vicino al distretto misurato: vita → addominali, fianchi → glutei, coscia → quadricipiti, polpaccio → polpacci."));
+   * dirlo qui è meglio che accendere il muscolo sbagliato. Passo 127 — si
+   * nominano solo le righe che la tabella mostra davvero, e si dice che le zone
+   * accese si cliccano (le zone senza pezzo non lo diventano). */
+  const senzaForma = distrettiSenzaForma(Array.isArray(opz.righe) ? opz.righe : null);
+  let nota = "Restano spenti i distretti che in questa rilevazione non hanno una misura";
+  if (senzaForma.length) {
+    nota += " e quelli che nel disegno non hanno un pezzo — " + senzaForma.join(", ") + " — che però restano in tabella";
+  }
+  nota += ". Le zone accese si possono cliccare: portano alla riga della tabella e la evidenziano. " +
+    "Il pezzo acceso è il più vicino al distretto misurato: vita → addominali, fianchi e glutei → glutei, coscia → quadricipiti, polpaccio → polpacci.";
+  c.appendChild(n(doc, "p", "mv-nota-sagoma", nota));
   return c;
 }
 
@@ -422,16 +451,55 @@ export function renderMisure(doc, contenitore, stato, opzioni) {
     scelta = Number.isInteger(o.scelta) && o.scelta >= 0 && o.scelta < elenco.length ? o.scelta : elenco.length - 1;
   }
   const sess = scelta >= 0 ? elenco[scelta] : null;
+  /* Passo 127 — le righe della tabella: solo le misure che hanno almeno un
+   * valore in tutto lo storico. Vuoto quando l'archivio è vuoto. */
+  const righe = elenco.length ? distrettiPresenti(elenco) : [];
 
   contenitore.textContent = "";
   contenitore.appendChild(testata(doc, elenco, scelta, o));
 
+  /* Passo 127 — il clic su una zona della sagoma. Si lavora sul DOM già
+   * disegnato, senza ridisegnare: la riga prende la classe che la evidenzia
+   * (`mv-riga-scelta`), la zona resta segnata (`sg-m-scelto`) e la riga si
+   * porta in vista. Se un distretto non ha una riga in tabella (non è mai
+   * stato misurato) non succede niente: non c'è niente da mostrare. */
+  const seleziona = (codice) => {
+    const candidate = righeDiForma(righe, codice, sess);
+    if (!candidate.length) return null;
+    const chiave = candidate[0].chiave;
+    const tr = contenitore.querySelector('[data-distretto="' + chiave + '"]');
+    if (!tr) return null;
+    contenitore.querySelectorAll("[data-distretto]").forEach((r) => {
+      r.classList.remove("mv-riga-scelta");
+      r.removeAttribute("data-scelta-riga");
+    });
+    tr.classList.add("mv-riga-scelta");
+    tr.setAttribute("data-scelta-riga", "1");
+    contenitore.querySelectorAll("[data-sagome] .sg-m").forEach((m) => {
+      m.classList.remove("sg-m-scelto");
+      if (m.getAttribute("data-cod") === String(codice)) m.classList.add("sg-m-scelto");
+    });
+    if (typeof tr.scrollIntoView === "function") {
+      try { tr.scrollIntoView({ block: "center" }); } catch (e) { /* la riga è comunque evidenziata */ }
+    }
+    return tr;
+  };
+
   const blocchi = n(doc, "div", "mv-blocchi");
   const sinistra = n(doc, "div", "mv-sinistra");
-  sinistra.appendChild(bloccoCirconferenze(doc, elenco, scelta));
+  sinistra.appendChild(bloccoCirconferenze(doc, elenco, scelta, righe));
   sinistra.appendChild(bloccoPlicometria(doc, elenco, scelta));
   blocchi.appendChild(sinistra);
-  blocchi.appendChild(bloccoSagoma(doc, sess));
+  blocchi.appendChild(bloccoSagoma(doc, sess, {
+    righe,
+    seleziona,
+    /* L'etichetta della zona dice dove porta (il lettore di schermo legge la
+     * riga, non il nome del muscolo). */
+    etichettaZona: (codice, nome) => {
+      const prima = righeDiForma(righe, codice, sess)[0];
+      return "Porta alla riga di " + (prima ? prima.nome : nome);
+    }
+  }));
   contenitore.appendChild(blocchi);
 
   /* La riga della foto, identica: i delta sono rispetto alla rilevazione
@@ -443,17 +511,17 @@ export function renderMisure(doc, contenitore, stato, opzioni) {
    * sono sette, e le righe sono quelle che si misurano davvero. */
   contenitore.appendChild(n(doc, "p", "mv-piede2",
     "La plicometria mostra le quattro pieghe della foto; il telefono ne registra sette, e le altre tre sono nominate sotto la tabella. " +
-    "Le righe DX e SX restano col trattino perché il telefono registra braccio, avambraccio, coscia e polpaccio senza lato (la misura senza lato è in \u00abMisure corporee\u00bb qui sotto)."));
+    "Le misure senza lato (braccio rilassato e contratto, avambraccio, coscia, polpaccio) hanno una riga sola: il telefono non registra DX e SX, e non si scrive lo stesso numero sotto due lati."));
 
   contenitore.setAttribute("data-rilevazioni", String(elenco.length));
   contenitore.setAttribute("data-scelta", sess ? sess.data : "");
-  return { elenco, scelta, sessione: sess };
+  return { elenco, scelta, sessione: sess, righe };
 }
 
 /* L'aggancio della pagina: legge l'archivio della tab (`window.BDM`) e
  * disegna. Si chiama qui al caricamento e da `window.BD_MISURE.pitta()` ogni
- * volta che l'archivio cambia (arrivano le pieghe del telefono, si importa un
- * file, si salva dal modulo). */
+ * volta che l'archivio cambia (arrivano le misure del telefono: passo 127, il
+ * PC non ha più il modulo che le scriveva a mano). */
 export function collegaMisure(win, opzioni) {
   const w = win && win.document ? win : (typeof window !== "undefined" ? window : null);
   if (!w || !w.document) return null;
@@ -462,9 +530,8 @@ export function collegaMisure(win, opzioni) {
   if (!contenitore) return null;
   const base = opzioni && typeof opzioni === "object" ? opzioni : {};
   /* `eraUltima`: l'utente stava guardando la rilevazione più recente. Se ne
-   * arriva una nuova (si salva dal modulo, si importa un file, il telefono
-   * manda il giorno) la scelta lo segue; se invece si era spostato indietro a
-   * guardare una data vecchia, resta lì. */
+   * arriva una nuova (il telefono manda il giorno) la scelta la segue; se invece
+   * si era spostato indietro a guardare una data vecchia, resta lì. */
   const memoria = { data: null, eraUltima: true };
 
   const leggi = () => {

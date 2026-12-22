@@ -139,8 +139,12 @@ export function figura(doc, vista, opzioni) {
    * pezzo e' gia' un'area vera, e con tabindex e' anche un tasto (Alice,
    * 14/12: «ogni singolo muscolo cliccabile», da mouse, da tastiera e col
    * dito). Chi non ha una forma nel disegno non e' qui: la sua riga
-   * nell'elenco fa lo stesso lavoro. */
+   * nell'elenco fa lo stesso lavoro.
+   * Passo 127 — `etichettaZona(codice, nome)` cambia il testo letto dal
+   * lettore di schermo: nella tab Misure la zona non apre un pannello, porta
+   * alla riga della tabella. Senza, resta l'etichetta di sempre. */
   const apribile = typeof o.apribile === "function" ? o.apribile : null;
+  const etichettaZona = typeof o.etichettaZona === "function" ? o.etichettaZona : null;
   Object.keys(dati.distretti).forEach((nome) => {
     const p = dati.distretti[nome];
     const codice = Object.keys(FORME).find((c) => FORME[c].vista === vista && FORME[c].nome === nome);
@@ -157,7 +161,7 @@ export function figura(doc, vista, opzioni) {
     if (apribile) {
       m.className = "sg-m sg-m-clic";
       m.setAttribute("role", "button");
-      m.setAttribute("aria-label", "Apri i numeri di " + nome);
+      m.setAttribute("aria-label", etichettaZona ? etichettaZona(codice, nome) : "Apri i numeri di " + nome);
       const apri = () => { apribile(codice, nome); };
       m.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); apri(); };
       m.onkeydown = (ev) => {
@@ -246,9 +250,12 @@ export function accendi(tela, accesi) {
       m.classList.remove("on", "sopra", "linea", "sotto");
       m.removeAttribute("src");
       /* Un muscolo spento non sta nella pagina: non deve stare nemmeno nel
-       * giro del Tab (Tab + Invio vale solo dove c'e' qualcosa da aprire). */
+       * giro del Tab (Tab + Invio vale solo dove c'e' qualcosa da aprire), e
+       * non e' nemmeno un tasto per il lettore di schermo (passo 127: una zona
+       * spenta non deve diventare un bottone finto). */
       if (cliccabile) {
         m.removeAttribute("tabindex");
+        m.removeAttribute("role");
         m.setAttribute("aria-hidden", "true");
       }
       return;
@@ -258,6 +265,7 @@ export function accendi(tela, accesi) {
     m.classList.add("on", stato);
     if (cliccabile) {
       m.setAttribute("tabindex", "0");
+      m.setAttribute("role", "button");
       m.setAttribute("aria-hidden", "false");
     }
     quanti += 1;

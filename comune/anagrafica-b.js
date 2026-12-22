@@ -244,7 +244,9 @@ export function mostraNomeAtleta(doc, nome) {
   const dcAv = doc.querySelector("#pag-dati-cliente .dc-av");
   if (dcAv) dcAv.textContent = inizialiAtleta(pulito);
 
-  ["#pag-salute-recupero .sr-who b", "#pag-misure .ms-who b", "#pag-monitor-peso .mp-who b"].forEach((sel) => {
+  /* Passo 127 — la tab Misure non ha più la testata «atleta · …» (il blocco
+   * «registra / importa / storico» è stato tolto): il nome resta dove c'è. */
+  ["#pag-salute-recupero .sr-who b", "#pag-monitor-peso .mp-who b"].forEach((sel) => {
     const b = doc.querySelector(sel);
     if (b) b.textContent = scritto;
   });

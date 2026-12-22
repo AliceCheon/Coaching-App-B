@@ -230,12 +230,18 @@ export async function salvaSessioniMisureCloud(opz) {
   };
 }
 
-/* La riga di stato nella linguetta «Ingresso dati»: dice cosa sta succedendo
- * senza promettere niente. Se il nodo non c'è (prove, pagina vecchia), tace. */
+/* La riga di stato: dice cosa sta succedendo senza promettere niente. Passo 127
+ * — il blocco «registra / importa / storico» non c'è più: la riga vive sotto la
+ * tab (`#mv-stato`), vuota e nascosta finché non ha qualcosa da dire, così una
+ * tab vuota ha comunque il suo perché. Se il nodo non c'è (prove, pagina
+ * vecchia), tace. */
 function scriviStato(doc, testo) {
-  const n = doc && doc.querySelector ? doc.querySelector("#ms-telefono-stato") : null;
-  if (n) n.textContent = testo;
-  return !!n;
+  if (!doc || !doc.querySelector) return false;
+  const n = doc.querySelector("#mv-stato") || doc.querySelector("#ms-telefono-stato");
+  if (!n) return false;
+  n.textContent = testo;
+  if (n.removeAttribute) n.removeAttribute("hidden");
+  return true;
 }
 
 /* Aspetta che la pagina delle Misure abbia esposto la sua presa: lo script
@@ -260,7 +266,9 @@ export async function agganciaMisure(opz) {
   const doc = o.documento || (typeof document !== "undefined" ? document : null);
   const win = o.finestra || (typeof window !== "undefined" ? window : null);
   if (!doc || !win) return { stato: "errore", motivo: "pagina non disponibile" };
-  if (!doc.querySelector("#ms-stor") && !doc.querySelector("#ms-telefono-stato")) return { stato: "assente" };
+  /* La tab delle Misure c'è se c'è la vista (passo 127: il blocco di prima non
+   * c'è più, la vista è il segno che siamo sulla pagina giusta). */
+  if (!doc.querySelector("#mv-vivo") && !doc.querySelector("#mv-stato")) return { stato: "assente" };
 
   const bdm = await attendiBDM(win, o.entroBDM);
   if (!bdm) {
@@ -351,7 +359,7 @@ export async function agganciaMisure(opz) {
 
 if (typeof document !== "undefined" && typeof window !== "undefined") {
   window.BD_MISURE_PC = { agganciaMisure, sessioniPliche, mm, cm, circonferenzeDi, SITI, CHIAVI_CIRC, dettagliDaSessionePc, salvaSessioneMisureCloud, salvaSessioniMisureCloud };
-  if (document.querySelector("#ms-stor")) {
+  if (document.querySelector("#mv-vivo")) {
     agganciaMisure({}).catch(() => {});
   }
 }

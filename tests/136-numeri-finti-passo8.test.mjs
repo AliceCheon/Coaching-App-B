@@ -51,7 +51,14 @@ test("136.4 Misure: via il seme demo e la scritta delle cinque sessioni", () => 
   assert.doesNotMatch(pagina, /5 sessioni dalla scheda della coach/, "la scritta se n'e` andata");
   assert.doesNotMatch(pagina, /178 cm &middot; 31 anni/, "altezza ed eta` scritte a mano se ne sono andate");
   const s = sezione("pag-misure");
-  assert.match(s, /nessuna misura &egrave; arrivata dall'app telefono/, "al loro posto lo stato dichiarato");
+  /* Passo 127 — la riga «nessuna misura è arrivata dall'app telefono» stava
+   * nel blocco «registra / importa / storico», che non c'è più. Lo stato
+   * dichiarato ora è doppio: la tab vuota dice «Nessuna rilevazione in
+   * archivio» (comune/vista-misure.js) e la riga del ponte dice perché. */
+  assert.match(s, /<div class="mv" id="mv-vivo"><\/div>/, "manca il punto di montaggio della tab");
+  assert.match(s, /id="mv-stato"/, "manca la riga di stato del ponte");
+  const vista = readFileSync(join(radice, "comune", "vista-misure.js"), "utf8");
+  assert.match(vista, /Nessuna rilevazione in archivio/, "la tab vuota non dichiara di essere vuota");
 });
 
 test("136.5 Dashboard: via readiness 72, il titolo e le chips fissi", () => {

@@ -34,6 +34,7 @@ import {
   righePliche
 } from "../mobile/storico-misure.js";
 import { cancellaDettaglio } from "../mobile/sync.js";
+import { collegaMisure } from "../comune/vista-misure.js";
 
 const radice = join(dirname(fileURLToPath(import.meta.url)), "..");
 const telefono = readFileSync(join(radice, "mobile", "telefono.js"), "utf8");
@@ -123,10 +124,17 @@ function scriptMisure() {
 function paginaMisure() {
   const dom = new JSDOM(HTML_PC, { runScripts: "outside-only", url: "http://localhost/desktop/index.html", virtualConsole: new VirtualConsole() });
   dom.window.eval(scriptMisure());
+  /* Passo 127 — la tab si disegna con comune/vista-misure.js: nell'app la monta
+   * app-v31.js, qui la si monta a mano (la pagina intera vuole l'SDK). */
+  collegaMisure(dom.window);
   return dom.window;
 }
 
 /* I sette siti come li scrive il telefono (`dettagli.pliche`). */
+const SETTE_TELEFONO_PC = {
+  petto: [7, 7, 8], ascella: [10, 10, 11], tricipite: [8, 9, 8], subscapolare: [12, 13, 12],
+  addome: [19, 20, 19], soprailiaca: [14, 13, 14], coscia: [18, 17, 18]
+};
 const SETTE_TELEFONO = {
   tricipite: [8, 9, 8],
   sottoscapolare: [12, 13, 12],
@@ -260,70 +268,55 @@ test("235.5 il PC legge la sessione del telefono e ne calcola la somma", () => {
   assert.equal(somma.somma, 88, "la somma dei sette siti non torna");
   assert.equal(somma.quanti, 7);
 
-  /* Entra nella pagina come una sessione vera: storico, KPI, fonte. */
+  /* Entra nella pagina come una sessione vera. Passo 127 — il PC non ha più
+   * le linguette col modulo e lo storico: quello che si controlla è l'archivio
+   * (la fonte della tab) e la tab nella forma della foto, che mostra la
+   * rilevazione e da dove arriva. */
   w.BDM.daTelefono([sess]);
-  const doc = w.document;
-  assert.match(doc.getElementById("ms-stor").textContent, /09\/12\/2026/);
-  assert.match(doc.getElementById("ms-stor").textContent, /88/);
-  assert.match(doc.getElementById("ms-stor").textContent, /telefono/, "la riga non dice da dove arriva");
-  assert.equal(doc.getElementById("ms-n").textContent, "1");
-  assert.match(doc.getElementById("ms-chi").textContent, /1 sessione dal telefono, ultima il 09\/12\/2026/);
+  const tutto = w.BDM.all();
+  assert.equal(tutto.sessioni.length, 1);
+  assert.equal(tutto.sessioni[0].data, "2026-12-09");
+  assert.equal(tutto.sessioni[0].fonte, "telefono", "la riga non dice da dove arriva");
+  assert.equal(tutto.sessioni[0].peso, 63.4, "il peso del giorno non è arrivato con la sessione");
+  const cont = w.document.querySelector("#mv-vivo");
+  assert.equal(cont.getAttribute("data-scelta"), "2026-12-09", "la tab non mostra la rilevazione arrivata");
+  assert.equal(cont.querySelector('[data-tabella="plicometria"] [data-piega="petto"] .mv-val').textContent, "7,0",
+    "la plica del petto non è quella del telefono");
   w.close();
 });
 
 test("235.6 senza età, sesso o siti completi il PC dice perché e non stima", () => {
   const w = paginaMisure();
-  const doc = w.document;
   w.BDM.daTelefono([{ data: "2026-12-09", fonte: "telefono", pliche7: { tricipite: [8, 9, 8], addome: [19, 20, 19] }, peso: 63.4 }]);
+  const sessione = w.BDM.all().sessioni[0];
 
-  /* Somma parziale: si vede, ma dichiara quanti siti sono. */
-  const riga = doc.getElementById("ms-stor").textContent.replace(/\s+/g, " ");
-  assert.match(riga, /2 siti/, "la somma parziale non dice quanti siti sono");
-  assert.doesNotMatch(riga, /\d+(?:[.,]\d+)? %/, "la pagina ha stimato la % di grasso senza i sette siti");
+  /* Passo 127 — il PC non ha più lo storico che stampava la somma parziale:
+   * i conti sono quelli dell'archivio, e sono gli stessi di prima. */
+  const somma = w.BDM.somma7(sessione);
+  assert.equal(somma.completo, false, "due siti non sono la somma delle sette");
+  assert.equal(somma.quanti, 2);
 
-  /* Il perché, scritto sotto la tabella. */
-  const perche = doc.getElementById("ms-perche").textContent;
+  /* Il perché, con i nomi dei siti che mancano (nessuna % inventata). */
+  const perche = w.BDM.testoPerche(sessione);
   assert.match(perche, /mancano 5 siti/, "non dice quanti siti mancano: " + perche);
   assert.match(perche, /Petto/, "non dice quali siti mancano: " + perche);
   assert.match(perche, /Ascella/, "non dice quali siti mancano: " + perche);
   assert.match(perche, /manca l'età/);
   assert.match(perche, /manca il sesso/);
-  assert.match(perche, /linguetta «Pliche 3»/, "non dice dove si dichiarano età e sesso");
+  assert.match(perche, /scheda del telefono/, "non dice da dove arrivano età e sesso: " + perche);
+  /* Senza età e sesso la formula non dà niente: null, non un numero. */
+  assert.equal(w.BDM.calc7(sessione.pl7, { eta: null, sesso: null }), null,
+    "la pagina ha stimato la % di grasso senza età e sesso");
 
-  /* I sette siti e l'età ci sono, il sesso no: la % non si stima lo stesso
-   * (il sesso mancante non diventa «uomo»). */
-  const senzaSesso = paginaMisure();
-  senzaSesso.BDM.daTelefono([{ data: "2026-12-09", fonte: "telefono", pliche7: SETTE_TELEFONO, peso: 63.4 }]);
-  const sdoc = senzaSesso.document;
-  sdoc.getElementById("p7-eta").value = "31";
-  sdoc.getElementById("p7-eta").dispatchEvent(new senzaSesso.Event("input", { bubbles: true }));
-  const rigaSenza = sdoc.getElementById("ms-stor").textContent.replace(/\s+/g, " ");
-  assert.doesNotMatch(rigaSenza, /\d+(?:[.,]\d+)? %/, "ha stimato la % di grasso senza il sesso: " + rigaSenza);
-  assert.match(sdoc.getElementById("ms-perche").textContent, /manca il sesso/);
-  senzaSesso.close();
-
-  /* Con età e sesso dichiarati la stima c'è, ed è la formula, non un numero a caso. */
-  doc.getElementById("p7-eta").value = "31";
-  doc.getElementById("p7-eta").dispatchEvent(new w.Event("input", { bubbles: true }));
-  doc.getElementById("p7-sesso").value = "d";
-  doc.getElementById("p7-sesso").dispatchEvent(new w.Event("change", { bubbles: true }));
-  const completo = paginaMisure();
-  completo.BDM.daTelefono([{ data: "2026-12-09", fonte: "telefono", pliche7: SETTE_TELEFONO, peso: 63.4 }]);
-  const cdoc = completo.document;
-  cdoc.getElementById("p7-eta").value = "31";
-  cdoc.getElementById("p7-eta").dispatchEvent(new completo.Event("input", { bubbles: true }));
-  cdoc.getElementById("p7-sesso").value = "d";
-  cdoc.getElementById("p7-sesso").dispatchEvent(new completo.Event("change", { bubbles: true }));
-  const somma = 88;
-  const bd = 1.097 - 0.00046971 * somma + 0.00000056 * somma * somma - 0.00012828 * 31;
-  const atteso = ((495 / bd) - 450).toFixed(1);
-  const testoRiga = cdoc.getElementById("ms-stor").textContent.replace(/\s+/g, " ");
-  assert.ok(testoRiga.indexOf(atteso) >= 0, "la % di grasso non è quella della formula: attesa " + atteso + " in «" + testoRiga + "»");
-  assert.match(testoRiga, /kg/, "manca la massa magra");
-  assert.equal(completo.BDM.all().config.sesso, "d", "il sesso dichiarato non resta nella pagina");
-  assert.equal(completo.BDM.all().config.eta, 31, "l'età dichiarata non resta nella pagina");
+  /* Con i sette siti, l'età e il sesso la stima c'è, ed è la formula. */
+  const sommaSette = 88;
+  const bd = 1.097 - 0.00046971 * sommaSette + 0.00000056 * sommaSette * sommaSette - 0.00012828 * 31;
+  const atteso = (495 / bd) - 450;
+  const conto = w.BDM.calc7(SETTE_TELEFONO_PC, { eta: 31, sesso: "d" });
+  assert.ok(conto, "con i sette siti, età e sesso la stima deve esserci");
+  assert.equal(conto.somma, sommaSette);
+  assert.ok(Math.abs(conto.bf - atteso) < 0.05, "la % di grasso non è quella della formula: attesa " + atteso.toFixed(1) + ", letta " + conto.bf);
   w.close();
-  completo.close();
 });
 
 test("235.7 una plica cancellata sul telefono non resta nel PC", () => {

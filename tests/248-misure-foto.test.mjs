@@ -207,8 +207,16 @@ test("248.4 la somma è delle sette pieghe, e una somma parziale lo dichiara", (
 
 /* ---------- 248.5 · la sagoma accende, e dice dove non può -------------- */
 test("248.5 la sagoma accende i distretti con una misura, e non quelli senza pezzo", () => {
-  assert.equal(DISTRETTI.length, 13, "i distretti della foto 04 sono tredici (DX/SX comprese)");
+  /* Passo 127 — le righe sono tutte le misure che il telefono sa registrare
+   * (comprese quelle senza lato, che ora hanno una riga propria: braccio
+   * rilassato e contratto, avambraccio, coscia, polpaccio). In tabella però
+   * finisce solo chi ha un dato: vedi `distrettiPresenti`. */
+  assert.ok(DISTRETTI.length >= 13, "i distretti della foto 04 restano in elenco");
   assert.equal(PLICHE.length, 7, "le pieghe in archivio sono sette");
+  const perChiave = DISTRETTI.reduce((acc, d) => { acc[d.chiave] = d; return acc; }, {});
+  assert.equal(perChiave.braccioRil.nome, "Braccio rilassato");
+  assert.equal(perChiave.braccioCon.nome, "Braccio contratto");
+  ["avambraccio", "coscia", "polpacci"].forEach((k) => assert.ok(perChiave[k], "manca la riga " + k));
 
   const accesi = distrettiAccesi({ circ: { spalle: 46, torace: 87, vita: 76, fianchi: 103, coscia: 58, polpacci: 36, collo: 33, avambraccio: 24 } });
   assert.deepEqual(Object.keys(accesi).sort(), ["A", "G", "P", "Q", "S", "Z"],
@@ -220,14 +228,19 @@ test("248.5 la sagoma accende i distretti con una misura, e non quelli senza pez
 
   /* Gli stessi distretti che il resto dell'app dichiara senza forma. */
   const senza = distrettiSenzaForma();
-  assert.deepEqual(senza, ["Collo", "Braccio DX", "Braccio SX", "Avambraccio DX", "Avambraccio SX"]);
+  ["Collo", "Braccio rilassato", "Braccio contratto", "Avambraccio", "Polso", "Caviglia"].forEach((nome) => {
+    assert.ok(senza.indexOf(nome) >= 0, "«" + nome + "» non è dichiarato senza forma");
+  });
+  assert.equal(senza.length, DISTRETTI.filter((d) => !d.forma).length);
   SENZA_FORMA.forEach((codice) => assert.equal(Object.prototype.hasOwnProperty.call(FORME, codice), false));
 
   /* I distretti presenti nell'archivio: chi non è mai stato misurato non ha
    * una riga vuota in tabella. */
   const presenti = distrettiPresenti(rilevazioni(SESSIONI)).map((d) => d.chiave);
   assert.ok(presenti.indexOf("collo") >= 0 && presenti.indexOf("vita") >= 0);
+  assert.ok(presenti.indexOf("radiceDx") >= 0, "la radice coscia DX è misurata: la sua riga c'è");
   assert.equal(presenti.indexOf("glutei"), -1, "i glutei non sono mai stati misurati: nessuna riga");
+  assert.equal(presenti.indexOf("braccioRil"), -1, "il braccio rilassato non c'è in queste rilevazioni: nessuna riga vuota");
 });
 
 /* ---------- 248.6 · il selettore della data cambia i numeri ------------- */
@@ -282,22 +295,28 @@ test("248.6 il selettore della data cambia i numeri della tabella", () => {
   win.close();
 });
 
-/* ---------- 248.7 · la pagina: punto di montaggio e nodi di sempre ------ */
-test("248.7 la pagina ha il posto per la vista, e i nodi di prima restano", () => {
+/* ---------- 248.7 · la pagina: punto di montaggio, niente blocco di prima --- */
+test("248.7 la pagina ha il posto per la vista e il blocco «registra / importa / storico» non c'è più", () => {
   const i = HTML.indexOf('<section class="voce-pag" id="pag-misure">');
   const j = HTML.indexOf('<section class="voce-pag" id="pag-reset-bulk-cut">');
   assert.ok(i > 0 && j > i, "la sezione Misure non si trova");
   const sezione = HTML.slice(i, j);
   assert.match(sezione, /<div class="mv" id="mv-vivo"><\/div>/, "manca il punto di montaggio della vista");
-  ["ms-stor", "ms-chi", "ms-src", "ms-reset", "ms-reset-conf", "ms-rows", "p7-siti", "ms-in"].forEach((id) => {
-    assert.match(sezione, new RegExp('id="' + id + '"'), "la tab ha perso #" + id);
+  /* Passo 127 — Alice: «rimuovi registra, importa, storico perché non serve:
+   * i dati arrivano dal telefono e c'è già la parte alta della pagina». */
+  ["ms-rows", "ms-stor", "ms-in", "ms-import", "ms-import-esito", "ms-copy", "ms-reset", "ms-reset-conf", "ms-save", "p7-siti", "ms-chi", "ms-src", "p7-date"].forEach((id) => {
+    assert.equal(sezione.indexOf('id="' + id + '"'), -1, "la tab ha ancora il nodo #" + id + " del blocco rimosso");
   });
-  assert.match(sezione, /nessuna misura &egrave; arrivata dall'app telefono/, "la riga di stato dichiarata se n'è andata");
+  assert.equal(sezione.indexOf('class="ms"'), -1, "il blocco «registra / importa / storico» è ancora in pagina");
+  /* Resta la riga di stato del ponte: una tab vuota deve poter dire perché. */
+  assert.match(sezione, /<p class="mv-stato" id="mv-stato" role="status" hidden><\/p>/, "manca la riga di stato del ponte");
   /* Il titolo della pagina ora è quello della vista: non ce n'è un secondo. */
   assert.equal((sezione.match(/<h2>Misure/g) || []).length, 0, "resta il vecchio titolo accanto a quello della vista");
   assert.match(APP, /import \{ collegaMisure \} from "\.\.\/comune\/vista-misure\.js"/, "app-v31 non importa la vista");
   assert.match(APP, /collegaMisure\(window\)/, "app-v31 non monta la vista");
+  /* L'archivio resta la fonte della vista, e la vista si ridipinge da sola. */
   assert.match(sezione, /window\.BD_MISURE\.pitta\(\)/, "lo script della tab non ridipinge la vista quando l'archivio cambia");
+  assert.match(sezione, /window\.BDM=API/, "l'archivio delle misure non è più esposto alla pagina");
 });
 
 /* ---------- 248.8 · una misura che manca è un trattino, mai 0 ----------- */
@@ -311,7 +330,10 @@ test("248.8 una misura che manca è un trattino, mai zero", () => {
   /* La vita c'è a gennaio, manca a febbraio: la riga resta, il valore è un trattino. */
   assert.equal(doc.querySelector('[data-distretto="vita"] .mv-val').textContent, "\u2014");
   assert.equal(doc.querySelector('[data-distretto="vita"] .mv-delta').textContent.trim(), "\u2014");
-  assert.equal(doc.querySelectorAll("[data-distretto]").length, 13, "le righe sono le tredici della foto: il dato che manca resta col trattino");
+  /* Passo 127 — in tabella stanno solo le due misure che hanno un dato nello
+   * storico (collo e vita): il trattino è di febbraio, non di una riga mai
+   * misurata. */
+  assert.equal(doc.querySelectorAll("[data-distretto]").length, 2, "le righe sono quelle con un dato nello storico, non le tredici della foto");
   assert.equal(doc.querySelector('[data-distretto="collo"] .mv-val').textContent, "33,0");
 
   /* Nessuna riga porta uno zero al posto di un dato mancante. */
@@ -344,12 +366,12 @@ test("248.9 la riga della somma è evidenziata e dice che è delle quattro della
   assert.deepEqual(doc.querySelectorAll("[data-piega]").length, 4, "le pieghe in tabella sono le quattro della foto");
   assert.match(doc.querySelector('[data-blocco="plicometria"]').textContent, /quattro/i);
   assert.match(doc.querySelector('[data-blocco="plicometria"]').textContent, /ascella/i, "le altre tre pieghe si nominano nel piede");
-  /* le tredici righe delle circonferenze e il trattino sulle DX/SX senza lato */
-  assert.equal(doc.querySelectorAll("[data-distretto]").length, 13);
+  /* Passo 127 — una riga per misura che ha un dato: niente più «Braccio DX/SX»
+   * sempre col trattino, e la riga del polpaccio porta il numero vero. */
+  assert.equal(doc.querySelectorAll("[data-distretto]").length, 7, "le righe sono le misure che hanno un dato in queste tre rilevazioni");
   assert.equal(doc.querySelector('[data-distretto="collo"] .mv-val').textContent, "33,0");
-  assert.equal(doc.querySelector('[data-distretto="braccioDx"] .mv-val').textContent, "—");
-  assert.equal(doc.querySelector('[data-distretto="polpaccioDx"] .mv-val').textContent, "—");
-  assert.match(doc.querySelector('[data-distretto="polpaccioDx"] .mv-val').title, /senza lato/);
+  assert.equal(doc.querySelector('[data-distretto="braccioDx"]'), null, "la riga «Braccio DX» non ha mai un dato: non sta in tabella");
+  assert.equal(doc.querySelector('[data-distretto="polpacci"] .mv-val').textContent, "36,0", "il polpaccio ha la sua riga, col numero del telefono");
 
   /* Somma parziale: si vede, ma dichiara quanti siti sono. */
   const parziale = documento();

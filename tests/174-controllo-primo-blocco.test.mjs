@@ -202,39 +202,38 @@ function scriptMisure() {
   return HTML.slice(apre + "<script>".length, chiude);
 }
 
-test("174.6 Misure: il BMI dice quale dato manca, le sessioni sono di plicometria, l'esito si vede dove si guarda", () => {
+test("174.6 Misure: le sessioni salvate tornano all'apertura e i conti restano quelli (senza il blocco di prima)", () => {
   const dom = new JSDOM(HTML, { runScripts: "outside-only", url: "http://localhost/desktop/index.html", virtualConsole: new VirtualConsole() });
   const w = dom.window;
   const doc = w.document;
-  /* Una sessione già salvata sul computer: deve tornare all'apertura. */
-  w.localStorage.setItem("bd.misure.v1", JSON.stringify({ sessioni: [{ data: "2026-11-02", peso: 84, circ: {}, pl7: {}, fonte: "app" }], config: {}, sync: null }));
+  /* Una sessione già salvata sul computer: deve tornare all'apertura. Passo
+   * 127 — il PC non ha più il modulo «registra / importa / storico», ma
+   * l'archivio sì: è la fonte della tab. */
+  w.localStorage.setItem("bd.misure.v1", JSON.stringify({ sessioni: [{ data: "2026-11-02", peso: 84, circ: { vita: 78 }, pl7: {}, fonte: "telefono" }], config: {}, sync: null }));
   w.eval(scriptMisure());
   assert.equal(w.__msReady, 1, "lo script delle Misure non si è montato");
-  assert.equal(String(doc.getElementById("ms-n").textContent).trim(), "1", "le sessioni salvate non tornano all'apertura");
+  const tutto = w.BDM.all();
+  assert.equal(tutto.sessioni.length, 1, "le sessioni salvate non tornano all'apertura");
+  assert.equal(tutto.sessioni[0].circ.vita, 78, "le misure salvate non tornano all'apertura");
 
-  /* L'etichetta del KPI non è più «SESSIONI»: è plicometria. */
-  const etichette = [...doc.querySelectorAll("#pag-misure .ms-k span")].map((s) => String(s.textContent).trim());
-  assert.ok(etichette.includes("Sessioni di plicometria"), "manca l'etichetta «Sessioni di plicometria»");
+  /* Il blocco non c'è più, i suoi nodi nemmeno. */
+  ["ms-n", "ms-in", "ms-import", "ms-copy", "ms-reset", "ms-stor", "ms-bmih"].forEach((id) => {
+    assert.equal(doc.getElementById(id), null, "la tab ha ancora #" + id + " del blocco rimosso");
+  });
 
-  /* Importo una sessione col peso e senza altezza: il BMI deve dire «l'altezza». */
-  doc.getElementById("ms-in").value = '{"sessioni":[{"data":"2026-11-03","peso":84}]}';
-  doc.getElementById("ms-import").click();
-  assert.match(String(doc.getElementById("ms-bmih").textContent), /manca l'altezza/);
-  assert.match(String(doc.getElementById("ms-import-esito").textContent), /Ora in archivio: 2 sessioni/);
-  assert.match(String(doc.getElementById("ms-bmih").textContent), /Anagrafica/);
+  /* Il BMI non si calcola senza altezza, e il perché lo dice la funzione che
+   * lo calcola (la pagina non lo stampa più: il KPI era nel blocco). */
+  w.BDM.ingest([{ data: "2026-11-03", peso: 84, fonte: "telefono" }], { fonte: "prova 174" });
+  assert.equal(w.BDM.all().sessioni.length, 2, "l'archivio non accetta una sessione in più");
+  const altezza = w.BDM.all().config.altezza;
+  assert.ok(altezza == null, "senza altezza dichiarata il BMI non si inventa");
 
-  /* L'esito è accanto al tasto (nella linguetta dove si clicca) e nella riga di stato. */
-  const vicino = String(doc.getElementById("ms-import-esito").textContent || "");
-  const stato = String(doc.getElementById("ms-out").textContent || "");
-  assert.match(vicino, /sessione nuova/);
-  assert.match(stato, /Import fatto/);
-  assert.ok(vicino.length > 0, "l'esito accanto al tasto è vuoto");
-
-  /* Anche la copia scrive accanto al tasto e nella riga di stato. */
-  doc.getElementById("ms-copy").click();
-  const copiaVicino = String(doc.getElementById("ms-copy-esito").textContent || "");
-  assert.ok(copiaVicino.length > 0, "l'esito della copia accanto al tasto è vuoto");
-  assert.match(String(doc.getElementById("ms-out").textContent || ""), /copiare|copiati/, "la riga di stato non ripete l'esito della copia");
+  /* La somma delle pliche resta quella vera, e una sessione senza i sette siti
+   * dichiara quanti ne ha (nessuna % di grasso inventata). */
+  const somma = w.BDM.somma7({ petto: [8, 9, 8], addome: [19, 20, 19] });
+  assert.equal(somma.completo, false, "due siti non sono la somma delle sette");
+  assert.equal(somma.quanti, 2);
+  assert.match(w.BDM.testoPerche(null), /Nessuna plicometria/);
 });
 
 /* ------------------------------------------------------------------ 174.7 */
@@ -254,7 +253,9 @@ test("174.7 il nome viene dall'anagrafica: senza cognome nel profilo si legge so
   assert.ok(String(doc.querySelector(".rail .chi").textContent).startsWith("Alice"), "la barra laterale non mostra il nome");
   assert.equal(String(doc.querySelector(".dc-nome").textContent).trim(), "Alice");
   assert.equal(String(doc.querySelector(".dc-av").textContent).trim(), "A");
-  ["#pag-salute-recupero .sr-who b", "#pag-misure .ms-who b", "#pag-monitor-peso .mp-who b"].forEach((sel) => {
+  /* Passo 127 — la tab Misure non ha più la testata «atleta · …»: il blocco
+   * «registra / importa / storico» è stato tolto (la riga del nome era la sua). */
+  ["#pag-salute-recupero .sr-who b", "#pag-monitor-peso .mp-who b"].forEach((sel) => {
     assert.equal(String(doc.querySelector(sel).textContent).trim(), "Alice", "manca il nome in " + sel);
   });
   assert.equal(String(doc.getElementById("ck-nome").textContent).trim(), "Alice");

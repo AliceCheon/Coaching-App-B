@@ -11,20 +11,19 @@
  *   - il telefono, nei documenti `checkins/{AAAA-MM-GG}`: `dettagli.circonferenze`
  *     (le chiavi della schermata Corpo › Misure) e `dettagli.pliche` (le sette
  *     pieghe, in mm, con le tre prese per sito);
- *   - quello che si scrive dal PC nella tab (le quindici righe del modulo);
- *   - quello che si importa (JSON o righe «Vita 78», «Petto 8/9/8»).
- * Tutte e tre le strade finiscono nello stesso archivio (`bd.misure.v1`, vedi
- * lo script della pagina): qui si legge solo quello.
+ *   - l'archivio che la pagina tiene in `localStorage` (`bd.misure.v1`), che il
+ *     ponte del telefono riempie a ogni apertura (vedi lo script della tab).
+ * Il PC non ha più il modulo «registra / importa / storico»: le misure si
+ * scrivono solo dal telefono, e qui si legge quello che arriva.
  *
  * LE DUE DIFFERENZE DALLA FOTO, DICHIARATE E NON INVENTATE:
  *  1. LE PIEGHE SONO SETTE. La foto ne mostra quattro e somma quelle; le nostre
- *     sono sette e la somma è quella delle sette (Jackson-Pollock a 7 siti).
- *     La riga evidenziata lo scrive: «Somma 7 pliche».
+ *     sono sette (Jackson-Pollock a 7 siti) e la tabella mostra le quattro della
+ *     foto, nominando le altre nel piede.
  *  2. LE RIGHE SONO QUELLE CHE SI MISURANO. La foto divide braccio,
  *     avambraccio, coscia e polpaccio in DX e SX; il telefono registra UNA
- *     misura per distretto (e la radice coscia solo a destra, più polso,
- *     caviglia e glutei che la foto non ha). Non si scrive lo stesso numero
- *     sotto due lati diversi: la riga è una, e la pagina lo dice nel piede.
+ *     misura per distretto. Non si scrive lo stesso numero sotto due lati
+ *     diversi: la riga è una sola, col nome della misura (passo 127).
  *
  * REGOLE DI SEMPRE:
  *  - una misura che non c'è non diventa 0: resta `null`, e la pagina scrive «—»;
@@ -32,30 +31,50 @@
  *    se quella rilevazione non ha la misura, il delta è un trattino, non il
  *    salto su una data più vecchia;
  *  - la tendenza si disegna da due punti in su;
- *  - la somma delle pieghe si dichiara completa solo con tutti e sette i siti.
+ *  - la somma delle pieghe si dichiara completa solo con tutti e sette i siti;
+ *  - PASSO 127 — una riga che non ha NESSUN valore in tutto lo storico non sta
+ *    in tabella (prima le tredici righe della foto c'erano sempre, mezze vuote:
+ *    Alice, 22/12, «togli quelle in più che non hanno dati, quelle vuote, non
+ *    servono»). Il filtro guarda lo storico intero, non la data scelta: una
+ *    misura che c'è a marzo e manca oggi resta, col trattino di oggi.
  */
 
 /* I distretti delle circonferenze, nell'ordine in cui si leggono nella foto.
  * `chiave` è la chiave dell'archivio (le stesse di `normSess` nello script
- * della pagina): collo, spalle, torace, braccioRil, braccioCon, avambraccio,
- * polso, vita, fianchi, glutei, coscia, radiceDx, radiceSx, caviglia, polpacci.
- * `forma` è il codice che `comune/sagoma-corpo.js` sa accendere, quando c'è:
- * il disegno ha gruppi muscolari, non metri da sarta, quindi per alcuni
- * distretti il pezzo acceso è quello più vicino e la pagina lo dichiara. */
+ * della pagina), `nome` è l'etichetta della tabella.
+ * `forma` è il codice che `comune/sagoma-corpo.js` sa accendere (e cliccare),
+ * quando c'è: il disegno ha gruppi muscolari, non metri da sarta, quindi per
+ * alcuni distretti il pezzo acceso è quello più vicino e la pagina lo dichiara.
+ *
+ * Le misure che il telefono registra SENZA LATO (braccio rilassato e contratto,
+ * avambraccio, coscia, polpaccio) hanno una riga sola, col nome della misura.
+ * Le righe DX/SX restano in elenco solo per i distretti che il telefono manda
+ * davvero divisi (la radice coscia): se non hanno dati, il filtro le toglie
+ * come tutte le altre righe vuote. */
 export const DISTRETTI = [
   { chiave: "collo", nome: "Collo", forma: null },
   { chiave: "spalle", nome: "Spalle", forma: "S" },
   { chiave: "torace", nome: "Petto", forma: "P" },
-  { chiave: "braccioDx", nome: "Braccio DX", forma: null, senzaLato: ["braccioRil", "braccioCon"] },
-  { chiave: "braccioSx", nome: "Braccio SX", forma: null, senzaLato: ["braccioRil", "braccioCon"] },
-  { chiave: "avambraccioDx", nome: "Avambraccio DX", forma: null, senzaLato: ["avambraccio"] },
-  { chiave: "avambraccioSx", nome: "Avambraccio SX", forma: null, senzaLato: ["avambraccio"] },
+  { chiave: "braccioRil", nome: "Braccio rilassato", forma: null },
+  { chiave: "braccioCon", nome: "Braccio contratto", forma: null },
+  { chiave: "braccioDx", nome: "Braccio DX", forma: null },
+  { chiave: "braccioSx", nome: "Braccio SX", forma: null },
+  { chiave: "avambraccio", nome: "Avambraccio", forma: null },
+  { chiave: "avambraccioDx", nome: "Avambraccio DX", forma: null },
+  { chiave: "avambraccioSx", nome: "Avambraccio SX", forma: null },
+  { chiave: "polso", nome: "Polso", forma: null },
   { chiave: "vita", nome: "Vita", forma: "A" },
   { chiave: "fianchi", nome: "Fianchi", forma: "G" },
-  { chiave: "cosciaDx", nome: "Coscia DX", forma: "Q", senzaLato: ["coscia"] },
-  { chiave: "cosciaSx", nome: "Coscia SX", forma: "Q", senzaLato: ["coscia"] },
-  { chiave: "polpaccioDx", nome: "Polpaccio DX", forma: "Z", senzaLato: ["polpacci"] },
-  { chiave: "polpaccioSx", nome: "Polpaccio SX", forma: "Z", senzaLato: ["polpacci"] }
+  { chiave: "glutei", nome: "Glutei", forma: "G" },
+  { chiave: "coscia", nome: "Coscia", forma: "Q" },
+  { chiave: "cosciaDx", nome: "Coscia DX", forma: "Q" },
+  { chiave: "cosciaSx", nome: "Coscia SX", forma: "Q" },
+  { chiave: "radiceDx", nome: "Radice coscia DX", forma: null },
+  { chiave: "radiceSx", nome: "Radice coscia SX", forma: null },
+  { chiave: "caviglia", nome: "Caviglia", forma: null },
+  { chiave: "polpacci", nome: "Polpaccio", forma: "Z" },
+  { chiave: "polpaccioDx", nome: "Polpaccio DX", forma: "Z" },
+  { chiave: "polpaccioSx", nome: "Polpaccio SX", forma: "Z" }
 ];
 
 /* Le sette pieghe: le stesse chiavi di `dettagli.pliche` una volta tradotte
@@ -290,13 +309,12 @@ export function deltaSommaQuattro(elenco, indice) {
   };
 }
 
-/* Passo 117 — una riga ha una misura? Per le righe DX/SX, che il telefono non
- * registra, si guarda anche la misura senza lato dello stesso distretto: la
- * sagoma è per gruppo muscolare e sa accendere il gruppo anche senza lato. */
+/* Passo 127 — una riga ha una misura in QUESTA rilevazione? Ogni riga è una
+ * misura sola, quindi si guarda la sua chiave e basta: niente più prestiti
+ * dalla misura senza lato (che ora ha una riga sua). */
 export function haMisura(sessione, d) {
   if (!d) return false;
-  if (valoreCirc(sessione, d.chiave) != null) return true;
-  return (d.senzaLato || []).some((k) => valoreCirc(sessione, k) != null);
+  return valoreCirc(sessione, d.chiave) != null;
 }
 
 /* I distretti che hanno una misura in questa rilevazione, come li vuole
@@ -321,30 +339,32 @@ export function distrettiSenzaMisura(sessione) {
 
 /* I distretti che il disegno non sa accendere (niente pezzo nel corpo): la
  * legenda della sagoma li nomina, così il lettore non cerca un colore che non
- * c'è. */
-export function distrettiSenzaForma() {
-  return DISTRETTI.filter((d) => !d.forma).map((d) => d.nome);
+ * c'è. Passo 127 — accetta le righe che la tabella mostra davvero: i nomi di
+ * una riga che non sta in tabella non servono a nessuno. */
+export function distrettiSenzaForma(righe) {
+  const elenco = Array.isArray(righe) ? righe : DISTRETTI;
+  return elenco.filter((d) => !d.forma).map((d) => d.nome);
 }
 
 /* I distretti presenti nell'archivio, nell'ordine della foto: una riga per
  * ogni distretto che almeno una volta è stato misurato. Un distretto che non
  * compare in nessuna rilevazione non è una riga vuota: non è mai stato
- * misurato, e la pagina non inventa una riga per lui. */
+ * misurato, e la pagina non inventa una riga per lui (passo 127: lo stesso
+ * filtro toglie le righe che il telefono non riempie mai, vedi Alice 22/12). */
 export function distrettiPresenti(elenco) {
   const el = Array.isArray(elenco) ? elenco : [];
-  return DISTRETTI.filter((d) => el.some((s) => valoreCirc(s, d.chiave) != null || (d.senzaLato || []).some((k) => valoreCirc(s, k) != null)));
+  return DISTRETTI.filter((d) => el.some((s) => valoreCirc(s, d.chiave) != null));
 }
 
-/* Le misure senza lato (braccio rilassato/contratto, avambraccio, coscia,
- * polpacci) che il telefono registra e la foto non divide in DX/SX. */
-export function misureSenzaLato(sessione, d) {
-  const fuori = [];
-  (d && d.senzaLato || []).forEach((k) => {
-    const v = valoreCirc(sessione, k);
-    if (v == null) return;
-    fuori.push({ chiave: k, valore: v, nome: NOMI_SENZA_LATO[k] || k });
-  });
-  return fuori;
+/* Passo 127 — le righe della tabella che accendono una zona della sagoma:
+ * la zona cliccata deve sapere quale riga portare in vista. Con più righe
+ * sulla stessa forma (fianchi e glutei sono entrambi «G») si guarda prima
+ * quella che una misura ce l'ha in questa rilevazione. */
+export function righeDiForma(righe, codice, sessione) {
+  const c = String(codice == null ? "" : codice).trim();
+  const conForma = (Array.isArray(righe) ? righe : DISTRETTI).filter((d) => d.forma === c);
+  if (!conForma.length) return [];
+  if (!sessione) return conForma;
+  const conMisura = conForma.filter((d) => valoreCirc(sessione, d.chiave) != null);
+  return conMisura.length ? conMisura.concat(conForma.filter((d) => conMisura.indexOf(d) === -1)) : conForma;
 }
-
-const NOMI_SENZA_LATO = { braccioRil: "Braccio rilassato", braccioCon: "Braccio contratto", avambraccio: "Avambraccio", coscia: "Coscia", polpacci: "Polpaccio" };
