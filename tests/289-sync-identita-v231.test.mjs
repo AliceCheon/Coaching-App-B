@@ -40,7 +40,7 @@ test("289 tutte le pagine PC dentro guscio/main", () => {
     assert.ok(m.index > main && m.index < fineMain, m[1] + " fuori da main.area");
   }
   const manifest = JSON.parse(leggi("ota-manifest.json"));
-  assert.equal(manifest.build, "b2.41-passo111-archivio-foto");
+  assert.equal(manifest.build, "b2.41-workout-nota-storico-20261222");
   assert.equal(manifest.versionCodeNativoMinimo, 237);
 });
 

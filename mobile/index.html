@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#070817" id="colore-barra">
 <title>Barbell Diva · telefono</title>
 <link rel="icon" href="data:,">
@@ -559,18 +559,9 @@ html.schermo-cover .nav div{min-height:52px;pointer-events:auto!important}
 .sr-fatta .in{background:rgba(123,224,168,.22);border-color:rgba(123,224,168,.6)}
 .sr-fatta>span:first-child{color:#7be0a8}
 #schermo.con-tastiera{padding-bottom:calc(46dvh + 76px)!important}
-/* Diva Bot viva e spostabile */
-.diva-viva{position:absolute;z-index:35;display:flex;align-items:flex-end;gap:6px;width:min(248px,72vw);
- touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-.diva-viva:active{cursor:grabbing}
-.diva-bolla{flex:1 1 auto;min-width:0;background:var(--bubble);color:var(--bubbleTxt);border:2px solid var(--bubbleB);
- border-radius:16px 16px 4px 16px;padding:8px 10px;font-size:12.5px;font-weight:750;line-height:1.35;
- box-shadow:0 8px 22px #0006;pointer-events:none}
-.diva-viva.diva-solo-bot{width:auto}.diva-viva.diva-solo-bot .diva-bolla{display:none}
-.diva-bot{flex:0 0 62px;width:62px;filter:drop-shadow(0 6px 10px #0007)}
-.diva-bot svg{display:block;width:100%;height:auto;overflow:visible}
-@keyframes divaPop{0%{transform:scale(.94)}55%{transform:scale(1.04)}100%{transform:scale(1)}}
-.diva-viva.diva-pop{animation:divaPop .38s ease}
+/* v2.41 — nota con tastiera Samsung: campo grande, mai coperto. */
+textarea.ta[data-nota]{min-height:76px;scroll-margin-bottom:46dvh;font-size:16px;line-height:1.45}
+/* v2.41 — niente Diva fluttuante: resta la Diva fissa della striscia. */
 /* pannello timer serie / metronomo */
 .vivo-pannello{position:absolute;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:36;
  background:linear-gradient(150deg,var(--raised),var(--surface));border:1px solid var(--line);
@@ -598,15 +589,8 @@ html.schermo-cover .nav div{min-height:52px;pointer-events:auto!important}
 .tastiera-griglia{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .tastiera-griglia button{min-height:52px;border-radius:14px;border:1px solid var(--line);
  background:var(--chip);color:var(--text);font:900 24px inherit;cursor:pointer;touch-action:manipulation}
-.tastiera-griglia button:active,.tastiera-passi button:active,.tastiera-riga button:active{background:#ff4fa3}
+.tastiera-griglia button:active,.tastiera-passi button:active{background:#ff4fa3}
 .tastiera-griglia button:disabled{opacity:.3}
-.tastiera-anteprima{min-height:52px;border-radius:14px;background:var(--field);
- border:1.5px solid var(--pink);padding:10px 12px;font-size:17px;font-weight:750;line-height:1.35;color:var(--text);
- overflow-wrap:anywhere;max-height:96px;overflow-y:auto}
-.tastiera-riga{display:flex;gap:5px}
-.tastiera-riga button{flex:1;min-height:46px;border-radius:11px;border:1px solid var(--line);
- background:var(--chip);color:var(--text);font:850 16px inherit;cursor:pointer;touch-action:manipulation;padding:0}
-.tastiera-riga button.tastiera-ok{background:linear-gradient(100deg,#ff4fa3,#a855f7);color:#fff8fd;flex:1.6}
 /* popup PR fuochi d'artificio */
 .pr-velo{z-index:50!important}.pr-carta{position:relative;overflow:hidden}
 .pr-fuochi{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -617,9 +601,8 @@ html.schermo-cover .nav div{min-height:52px;pointer-events:auto!important}
 html.schermo-cover .tastiera-griglia button{min-height:44px;font-size:21px}
 html.schermo-cover .tastiera-passi button{min-height:36px}
 html.schermo-cover .tastiera-testa b{font-size:24px}
-html.schermo-cover .tastiera-riga button{min-height:40px}
 /* Chiaro e scuro: stesse regole qui sopra, cambiano solo i token A. */
-@media (prefers-reduced-motion:reduce){.pr-fuochi i,.diva-viva.diva-pop{animation:none}}
+@media (prefers-reduced-motion:reduce){.pr-fuochi i{animation:none}}
 </style>
 
 </head>
@@ -633,7 +616,7 @@ html.schermo-cover .tastiera-riga button{min-height:40px}
 <!-- Splash di avvio (passo 57): la stessa del PC, qui a tutto schermo
      (barra in basso compresa). Sparisce da sola quando la schermata è pronta. -->
 <div id="premiumSplash" role="status" aria-live="polite"><div class="premium-splash-card"><div class="premium-monogram" aria-hidden="true">BD</div><h2>BARBELL DIVA</h2><p>Lift. Slay. Repeat.</p><small>Loading your empire…</small><div class="premium-loader" aria-hidden="true"></div></div></div>
-<script src="../app-config-b.js?v=b2.41-passo111-archivio-foto"></script>
+<script src="../app-config-b.js?v=b2.41-workout-nota-storico-20261222"></script>
 <!-- Passo 60: l'SDK compat che il PC usa già. La sessione è anonima e resta
      sul telefono (setPersistence local): niente OAuth Google nella WebView. -->
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -642,8 +625,8 @@ html.schermo-cover .tastiera-riga button{min-height:40px}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="./telefono.js?v=b2.41-passo111-archivio-foto"></script>
-<script type="module" src="./sync.js?v=b2.41-passo111-archivio-foto"></script>
-<script type="module" src="./aggiornamento.js?v=b2.41-passo111-archivio-foto"></script>
+<script src="./telefono.js?v=b2.41-workout-nota-storico-20261222"></script>
+<script type="module" src="./sync.js?v=b2.41-workout-nota-storico-20261222"></script>
+<script type="module" src="./aggiornamento.js?v=b2.41-workout-nota-storico-20261222"></script>
 </body>
 </html>

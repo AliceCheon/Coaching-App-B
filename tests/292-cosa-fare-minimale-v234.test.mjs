@@ -34,10 +34,10 @@ test("292.3 storico righe pulite, stato breve",()=>{
 
 test("292.4 build v2.34 OTA sopra nativo 233",()=>{
   const v=JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build,"b2.41-passo111-archivio-foto");
+  assert.equal(v.build,"b2.41-workout-nota-storico-20261222");
   assert.equal(v.versionCode,237);
-  assert.equal(v.apkUrl,"");
-  assert.match(leggi("app-config-b.js"),/b2\.37-notifiche-vere-20261221/);
+  assert.equal(v.apkUrl,"https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.37/barbell-diva-2.37-v237.apk");
+  assert.match(leggi("app-config-b.js"),/b2\.41-workout-nota-storico-20261222/);
 });
 
 test("292.5 tempo attivo/totale stimato: TUT cadenza, recuperi, transizioni 3′",()=>{

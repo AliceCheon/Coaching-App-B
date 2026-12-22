@@ -160,7 +160,9 @@ export function leggiSeduta(doc, quaderno, sessione) {
         serie.push(voce);
       }
     });
-    if (serie.length) esercizi.push(conNota({ name: nome, block: BLOCCO_NOME[nome] || (bl.dataset.blocco || ""), sets: serie }));
+    /* v2.41 — anche la sola nota si salva: senza serie l'esercizio resta
+     * nella seduta con la sua nota, e la ritrovi nello storico. */
+    if (serie.length || note.has(nome)) esercizi.push(conNota({ name: nome, block: BLOCCO_NOME[nome] || (bl.dataset.blocco || ""), sets: serie }));
   });
 
   /* i blocchi che la pagina non ha più (schermata «Salva») vengono dal quaderno */
@@ -180,7 +182,7 @@ export function leggiSeduta(doc, quaderno, sessione) {
         serie.push(voce);
       }
     });
-    if (serie.length) esercizi.push(conNota({ name: nome, block: BLOCCO_NOME[nome] || "", sets: serie }));
+    if (serie.length || note.has(nome)) esercizi.push(conNota({ name: nome, block: BLOCCO_NOME[nome] || "", sets: serie }));
   });
 
   /* v2.17: unione snapshot sessione + quaderno + DOM. Prima lo snapshot
@@ -200,7 +202,7 @@ export function leggiSeduta(doc, quaderno, sessione) {
         serie.push(voce);
       }
     });
-    if (serie.length) { esercizi.push(conNota({ name: nome, block: "", sets: serie })); fatti.add(nome); }
+    if (serie.length || note.has(nome)) { esercizi.push(conNota({ name: nome, block: "", sets: serie })); fatti.add(nome); }
   });
   if (!esercizi.length) return null;
   const serie = esercizi.reduce((a, e) => a + e.sets.length, 0);
