@@ -35,6 +35,7 @@ import {
   ultimoCheckin,
   validaCodiceTelefono
 } from "../comune/checkin-telefono.js";
+import { renderIntegratori } from "../comune/vista-integratori.js";
 import { attendiSessione, messaggioSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 
 const NOME_APP = "B";
@@ -808,51 +809,21 @@ export function pittaSchermateTelefono(doc, elenco) {
       righe.map(([k, v]) => '<p class="sr-legend" style="margin:8px 0 0"><b>' + esc(k) + ":</b> " + esc(v) + "</p>").join("");
     pittati += righe.length;
   }
-  /* v2.27 — Pagina Integratori collegata davvero: elenco e spunte salvati
-   * dal telefono riempiono anche le colonne «Cosa ho già / Cosa manca»
-   * (prima restavano «Nessun dato / Tutto» anche con l'elenco vero).
-   * Sola lettura qui: elenco e spunte si modificano dal telefono. */
+  /* v2.27 + passo 113 — Pagina Integratori: la tabella della foto 08 letta
+   * dall'elenco e dalle spunte che il telefono salva in Alimentazione. Prima
+   * qui si riempivano le due colonne «Cosa ho già / Cosa manca»; ora la tab
+   * ha la forma della foto e la disegna un modulo solo, così i due lettori non
+   * possono dare due numeri diversi. Sola lettura: si scrive dal telefono. */
   const paginaInt = doc.querySelector("#pag-integratori");
-  if (paginaInt) {
+  const boxInt = paginaInt ? paginaInt.querySelector("#int-vivo") : null;
+  if (paginaInt && boxInt) {
     const elencoInt = Array.isArray(sch.integratori) ? sch.integratori.filter((x) => x && x.nome) : [];
-    const colonne = paginaInt.querySelectorAll(".v-tre .v-col ul");
-    const listaHo = colonne[1] || null;
-    const listaManca = colonne[2] || null;
-    const statoInt = paginaInt.querySelector(".v-stato");
-    const dettaglioInt = (x) => [x.nome, x.dose, x.orario, x.periodo,
-      x.scorta ? "scorta fino al " + x.scorta : "", x.note].filter(Boolean).join(" · ");
-    if (elencoInt.length) {
-      if (listaHo) {
-        listaHo.innerHTML = elencoInt.map((x) => "<li>" + esc(dettaglioInt(x)) + "</li>").join("") +
-          (sch.integratoriSpunte ? "<li>Spunte del " + esc(giornoBreve(sch.integratoriSpunte.data)) + ": " +
-            esc(sch.integratoriSpunte.voci.map((v) => v.nome + (v.preso ? " ✓" : " —")).join(" · ")) + "</li>" : "");
-        pittati += 1;
-      }
-      const mancanti = [];
-      elencoInt.forEach((x) => {
-        const campi = [["dose", x.dose], ["orario", x.orario], ["periodo", x.periodo], ["fine scorta", x.scorta]]
-          .filter((c) => !c[1]).map((c) => c[0]);
-        if (campi.length) mancanti.push(x.nome + ": manca " + campi.join(", "));
-      });
-      if (!sch.integratoriSpunte) mancanti.push("Spunte di oggi non ancora salvate dal telefono");
-      if (listaManca) {
-        listaManca.innerHTML = mancanti.length
-          ? mancanti.map((t) => "<li>" + esc(t) + "</li>").join("")
-          : "<li>Niente: elenco completo e spunte presenti</li>";
-        pittati += 1;
-      }
-      if (statoInt) {
-        statoInt.textContent = "Dal telefono: " + elencoInt.map(dettaglioInt).join(" | ") +
-          (sch.integratoriSpunte ? ". Spunte del " + giornoBreve(sch.integratoriSpunte.data) + ": " +
-            sch.integratoriSpunte.voci.map((v) => v.nome + (v.preso ? " ✓" : " —")).join(" · ") : ". Spunte non ancora salvate") +
-          ". Elenco e spunte si modificano dal telefono (Alimentazione › Integratori); qui sono in sola lettura.";
-        pittati += 1;
-      }
-    } else {
-      if (listaHo) listaHo.innerHTML = "<li>Nessun elenco salvato dal telefono</li>";
-      if (listaManca) listaManca.innerHTML = "<li>Elenco integratori: salvalo dal telefono in Alimentazione › Integratori</li>";
-      if (statoInt) statoInt.textContent = "Nessun integratore registrato: salvali dal telefono in Alimentazione › Integratori e compariranno qui da soli. Non prescrivo niente: registro quello che decidi tu o il tuo medico.";
-    }
+    renderIntegratori(doc, boxInt, {
+      elenco: elencoInt,
+      spunte: Array.isArray(sch.integratoriSpunteTutte) ? sch.integratoriSpunteTutte : [],
+      quantiGiorni: 7
+    });
+    pittati += 1;
   }
   /* Dati cliente › Peso/LBM dal telefono/Fitdays: prima leggevano solo il
      registro manuale e restavano vecchi. Non scrive nel registro. */

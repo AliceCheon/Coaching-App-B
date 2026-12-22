@@ -863,6 +863,12 @@
    "bytes": 27151
   },
   {
+   "path": "comune/vista-integratori.js",
+   "url": "comune/vista-integratori.js",
+   "sha256": "3534ca425510339e83a4aee3ef84cdb1e9d758488cf74a7aa12f9349d6a29c5a",
+   "bytes": 9093
+  },
+  {
    "path": "comune/vista-misure.js",
    "url": "comune/vista-misure.js",
    "sha256": "c55681aa73414ff75ff689b9f5a2ef27c9cf6758f3d5c258bb01eaff7cf0306a",

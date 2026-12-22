@@ -3066,17 +3066,11 @@ document.addEventListener('DOMContentLoaded',function(){
     </section>
 
 <section class="voce-pag" id="pag-integratori">
-      <div class="v">
-        <div class="v-occhiello">Alimentazione · Integratori</div>
-        <h2>Cosa prendi, <i>e perché</i></h2>
-        <p class="v-testo">L'elenco degli integratori con dose, orario e motivo. Non prescrivo niente: registro quello che decidi tu o il tuo medico.</p>
-        <div class="v-tre">
-          <div class="v-col"><h5>Cosa ci va</h5><ul>            <li>Nome, dose, orario</li>            <li>Periodo di assunzione</li>            <li>Note e tolleranza</li>            <li>Promemoria fine scorta</li></ul></div>
-          <div class="v-col"><h5>Cosa ho già</h5><ul class="ok">            <li>Nessun dato</li></ul></div>
-          <div class="v-col"><h5>Cosa manca</h5><ul class="no">            <li>Tutto — e resta fuori dal mio perimetro prescriverli</li></ul></div>
-        </div>
-        <div class="v-stato">Cosa conterr&agrave;: nome, dose, orario, periodo, note e l&rsquo;avviso di fine scorta. La tabella si compila quando ci sono gli integratori da registrare: qui non c&rsquo;&egrave; ancora niente, e non lo invento.</div>
-      </div>
+      <!-- Passo 113 — la tab nella forma della foto 08: prodotto, dose, momento,
+           giorni e aderenza con una casella per giorno. La disegna
+           comune/vista-integratori.js con l'elenco e le spunte che il telefono
+           salva in Alimentazione. Sola lettura: si scrive dal telefono. -->
+      <div class="in" id="int-vivo"></div>
     </section>
 
     <section class="voce-pag" id="pag-overview-atleta">
@@ -4218,6 +4212,37 @@ body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-them
 
 
 
+
+/* ---- passo 113 · Integratori nella forma della foto 08 ---- */
+.in{display:flex;flex-direction:column;gap:12px}
+.in-testa{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.in-periodo{font-size:11px;font-weight:800;color:var(--muto);border:1px solid var(--linea);border-radius:11px;padding:8px 12px;white-space:nowrap;background:var(--card-2)}
+.in-card{padding:4px 6px 2px}
+.in-tab{width:100%;border-collapse:collapse;table-layout:fixed}
+.in-tab th{text-align:left;font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--fioco);font-weight:800;padding:14px 14px 10px;border-bottom:1px solid var(--linea)}
+.in-tab th:nth-child(1){width:34%}
+.in-tab th:nth-child(2){width:13%}
+.in-tab th:nth-child(3){width:20%}
+.in-tab th:nth-child(4){width:13%}
+.in-tab td{padding:14px;border-bottom:1px solid var(--linea);font-size:12.5px;color:var(--testo);vertical-align:middle}
+.in-tab tr:last-child td{border-bottom:0}
+.in-prod b{display:block;font-size:13.5px;font-weight:900}
+.in-prod em{display:block;font-style:normal;font-size:10.5px;color:var(--muto);margin-top:2px;font-weight:600}
+.in-dose{font-family:var(--mono);font-weight:800;white-space:nowrap}
+.in-quando{color:var(--testo);font-weight:700}
+.in-giorni b{display:block;font-weight:800;font-size:12.5px}
+.in-giorni span{display:block;font-size:10.5px;color:var(--muto);font-weight:600}
+.in-manca{color:var(--muto);font-style:italic;font-size:11px}
+.in-ader{white-space:nowrap}
+.in-caselle{display:inline-flex;gap:4px;margin-right:10px;vertical-align:middle}
+.in-caselle i{width:13px;height:11px;border-radius:3px;background:var(--card-2);border:1px solid var(--linea);display:block}
+.in-caselle i.piena{background:var(--pink);border-color:var(--pink)}
+.in-num{font-family:var(--mono);font-weight:800;font-size:13px;color:var(--testo)}
+@media(max-width:820px){
+  .in-tab th:nth-child(2),.in-tab td:nth-child(2),.in-tab th:nth-child(4),.in-tab td:nth-child(4){display:none}
+  .in-tab th:nth-child(1){width:46%}
+  .in-tab th:nth-child(3){width:26%}
+}
 /* ---- passo 112 · Reset / Bulk / Cut: linea del tempo e tabella della foto 05 ---- */
 .rb-linea{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:4px 0 14px;position:relative}
 .rb-nodo{position:relative;text-align:center;cursor:pointer;padding-top:18px}

@@ -14,6 +14,14 @@
   /* Le schede di una settimana intera: i distretti ci sono tutti, cosi' la
    * pagina Specializzazione ha qualcosa da mettere in fila e la figura ha
    * gruppi sia sopra sia sotto la media. */
+
+  /* Passo 113 — quattro giorni di spunte per la tab Integratori. */
+  var GIORNI_INT = ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17"];
+  var ELENCO_INT = [
+    { nome: "Creatina monoidrato", dose: "5 g", orario: "Dopo colazione", periodo: "ottobre-dicembre", scorta: "2027-01-31", note: "micronizzata" },
+    { nome: "Vitamina D3", dose: "2000 UI", orario: "Dopo colazione", periodo: "", scorta: "", note: "con un pasto" },
+    { nome: "Magnesio", dose: "200 mg", orario: "Prima di dormire", periodo: "", scorta: "", note: "" }
+  ];
   var zona = {
     radice: { quando: "2026-12-10T09:00:00.000Z", fonte: "dati di prova dello scatto" },
     programmi: [{ id: "program-v2-meta-prg-tab", dati: { programMeta: META } }],
@@ -69,6 +77,7 @@
       { id: "sed-8", dati: { session: { id: "sed-8", dateInput: "2026-12-07", sessionCode: "B", week: 8, status: "completed", journal: { energy: 3, rpe: 9.5, mood: "stanco", note: "" }, exercises: [{ name: "Panca_piana", note: "Ultima serie con fermo in basso", sets: [{ kg: 77.5, reps: 5, rpe: 9, rir: 1 }, { kg: 77.5, reps: 5, rpe: 9.5, rir: 1 }, { kg: 77.5, reps: 4, rpe: 10, rir: 0 }] }, { name: "Lento_avanti", sets: [{ kg: 44, reps: 8, rpe: 9, rir: 1 }, { kg: 44, reps: 8 }, { kg: 44, reps: 8 }] }, { name: "Squat", sets: [{ kg: 77.5, reps: 5, rpe: 9.5, rir: 0 }, { kg: 77.5, reps: 5 }, { kg: 77.5, reps: 5 }] }, { name: "Trazioni_assistite", sets: [{ kg: 57.5, reps: 5, rpe: 9, rir: 1 }, { kg: 57.5, reps: 5 }, { kg: 57.5, reps: 5 }] }] } } }
     ],
     esclusioni: [],
+    checkins: [],
     registro: [],
     progressioni: []
   };

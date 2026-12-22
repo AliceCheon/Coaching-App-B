@@ -60,12 +60,12 @@ test("285.1 Dashboard: niente 0/4 fisso né Dormito bene fisso", () => {
   assert.match(tel, /data-dashboard-allenamenti/);
 });
 
-test("285.2 Integratori PC: colonne riempite da elenco e spunte veri", () => {
-  const dom = new JSDOM(`<section id="pag-integratori"><div class="v-tre">
-    <div class="v-col"><h5>Cosa ci va</h5><ul><li>Nome</li></ul></div>
-    <div class="v-col"><h5>Cosa ho già</h5><ul class="ok"><li>Nessun dato</li></ul></div>
-    <div class="v-col"><h5>Cosa manca</h5><ul class="no"><li>Tutto</li></ul></div></div>
-    <div class="v-stato">vecchio</div></section>
+/* Passo 113 — la pagina Integratori non ha più le tre colonne «Cosa ci va /
+ * Cosa ho già / Cosa manca»: ha la tabella della foto 08 (prodotto, dose,
+ * momento, giorni, aderenza con una casella per giorno), disegnata da
+ * comune/vista-integratori.js con lo stesso elenco e le stesse spunte. */
+test("285.2 Integratori PC: la tabella si riempie con elenco e spunte veri", () => {
+  const dom = new JSDOM(`<section id="pag-integratori"><div class="in" id="int-vivo"></div></section>
     <div data-sr-telefono></div>`);
   const esito = pittaSchermateTelefono(dom.window.document, [{
     id: "2026-12-19",
@@ -79,10 +79,15 @@ test("285.2 Integratori PC: colonne riempite da elenco e spunte veri", () => {
       ] }
     } }
   }]);
-  const testo = dom.window.document.querySelector("#pag-integratori").textContent;
-  assert.match(testo, /Creatina · 5 g · mattina/);
-  assert.match(testo, /Spunte del 19\/12\/2026: Creatina ✓ · Vitamina D —/);
-  assert.match(testo, /Vitamina D: manca dose, orario, periodo, fine scorta/);
+  const pagina = dom.window.document.querySelector("#pag-integratori");
+  const testo = pagina.textContent;
+  assert.match(testo, /Creatina/, "manca il prodotto");
+  assert.match(testo, /5 g/, "manca la dose");
+  assert.match(testo, /mattina/, "manca il momento");
+  assert.match(testo, /1\/1/, "l'aderenza della Creatina non è 1/1: " + testo.slice(0, 200));
+  assert.match(testo, /0\/1/, "l'aderenza della Vitamina D non è 0/1");
+  assert.equal(pagina.querySelectorAll(".in-caselle i.piena").length, 1, "una sola casella piena");
+  assert.equal(pagina.querySelectorAll(".in-tab tbody tr").length, 2, "una riga per prodotto");
   assert.doesNotMatch(testo, /Nessun dato/);
   assert.ok(esito.quanti > 0);
 });

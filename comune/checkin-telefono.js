@@ -258,6 +258,11 @@ export function schermateDaDocumenti(elenco) {
     ? { data: g.det.integratoriElenco.data || g.giorno, voci: g.det.integratoriElenco.voci } : null);
   const integratoriSpunte = ultimo((g) => g.det.integratoriSpunte && Array.isArray(g.det.integratoriSpunte.voci)
     ? { data: g.det.integratoriSpunte.data || g.giorno, voci: g.det.integratoriSpunte.voci } : null);
+  /* Passo 113 — tutte le spunte, non solo l'ultima: l'aderenza della foto 08
+   * è una casella per giorno, e con una sola giornata non si disegna. */
+  const integratoriSpunteTutte = giorni
+    .filter((g) => g.det.integratoriSpunte && Array.isArray(g.det.integratoriSpunte.voci))
+    .map((g) => ({ data: g.det.integratoriSpunte.data || g.giorno, voci: g.det.integratoriSpunte.voci }));
   /* Passo 108 — il «dopo mangiato» (nutrizione): le sei voci 1-10 e la nota,
    * uno per giorno. Fino a qui il PC le leggeva nel dettaglio ma nessuno le
    * portava in pagina: la card di Alimentazione restava su «Nessuna risposta
@@ -284,6 +289,7 @@ export function schermateDaDocumenti(elenco) {
     integratori: integratoriElenco ? integratoriElenco.voci : null,
     integratoriElenco,
     integratoriSpunte,
+    integratoriSpunteTutte,
     nutrizione: nutrizioni.length ? nutrizioni[nutrizioni.length - 1] : null,
     nutrizioni: nutrizioni,
     profilo: ultimo((g) => g.det.profilo ? Object.assign({ data: g.det.profilo.data || g.giorno }, g.det.profilo) : null),
