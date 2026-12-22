@@ -19,7 +19,7 @@
  * browser non lo permette resta il riquadro selezionabile.
  */
 
-import { schedePerPubblicazione, righePerSettimana } from "../comune/prescrizione-giorno.js?v=b2.47-passo117-misure-13-righe-4-pieghe-20261222";
+import { schedePerPubblicazione, righePerSettimana } from "../comune/prescrizione-giorno.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222";
 
 const VUOTO = "—";
 /* L'ordine con cui si leggono i campi scritti: prima quelli che dicono cosa è

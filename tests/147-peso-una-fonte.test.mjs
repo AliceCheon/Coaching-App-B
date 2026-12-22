@@ -156,7 +156,7 @@ test("147.8 senza profilo Reset/Bulk/Cut non mostra cifre e nomina i campi", () 
      * numeri: le tre fasi ci sono, le calorie dicono «non calcolabile» e
      * nessuna cifra viene inventata. */
     const fasi = testo(w, "#tb-fasi");
-    ["Definizione", "Mantenimento", "Crescita"].forEach((n) => assert.match(fasi, new RegExp(n)));
+    ["Reset", "Cut", "Bulk"].forEach((n) => assert.match(fasi, new RegExp(n)));
     assert.match(fasi, /non calcolabile/);
     assert.doesNotMatch(fasi, /\d{3,}\s*kcal/, "una cifra di calorie senza dati: " + fasi.slice(0, 200));
   } finally { w.close(); }

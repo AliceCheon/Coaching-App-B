@@ -68,7 +68,7 @@ test("242.4 Reset / Bulk / Cut: linea del tempo e tabella come la foto", () => {
   const corpo = pagina.slice(i, pagina.indexOf("function render(){", i));
   assert.match(corpo, /non registrato/, "le date mancanti non sono dichiarate");
   assert.match(corpo, /non calcolabile/, "le calorie non calcolabili non sono dichiarate");
-  assert.match(corpo, /non scelta/, "lo stato delle fasi non scelte non è dichiarato");
+  assert.match(corpo, /date non registrate/, "le date mancanti delle fasi non sono dichiarate");
 });
 
 /* 242.5 — nessun colore nuovo in questi due blocchi. */

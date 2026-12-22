@@ -1,7 +1,7 @@
 {
-  "build": "b2.47-passo117-misure-13-righe-4-pieghe-20261222",
+  "build": "b2.48-passo118-reset-bulk-cut-foto-20261222",
   "versionCode": 237,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.37/barbell-diva-2.37-v237.apk",
-  "nota": "Bundle web b2.47 (Misure & plicometria: le 13 righe DX/SX e le 4 pieghe con SOMMA 4 PIEGHE della foto 04; dove il telefono non ha il lato resta il trattino col motivo): si applica via OTA sopra l'APK v2.37, nessuna installazione nuova, login e dati intatti.",
+  "nota": "Bundle web b2.48 (Reset / Bulk / Cut nella forma della foto 05: titolo, linea del tempo con le tre card, tabella e nota in fondo; le date mancanti restano col trattino): si applica via OTA sopra l'APK v2.37, nessuna nuova installazione, login e dati intatti.",
   "versionCodeNativoRichiesto": 237
 }

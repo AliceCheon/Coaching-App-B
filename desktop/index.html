@@ -3115,11 +3115,18 @@ document.addEventListener('DOMContentLoaded',function(){
 
 
 <section class="voce-pag" id="pag-reset-bulk-cut">
-  <div class="p7-head">
-    <div class="p7-oc">Alimentazione &middot; Reset / Bulk / Cut</div>
-    <h1>Le tre <em>direzioni</em></h1>
-    <p class="p7-sub">Il fabbisogno calorico calcolato sui tuoi dati, poi le tre fasi: mantenimento, crescita, definizione. Ti servono a leggere <b>in che direzione stai andando</b>, non a prescrivere niente.</p>
+  <!-- Passo 118 — la tab nella forma della foto 05: titolo, linea del tempo con
+       le tre fasi, tabella Regime · Periodo · Kcal target · Peso obiettivo ·
+       Stato e la nota in fondo. Il calcolatore (BMR/TDEE, formula, attività)
+       resta sotto, con gli stessi id. -->
+  <div class="p7-head rb-testa">
+    <h1>RESET / <em>BULK</em> / CUT</h1>
+    <p class="p7-sub">Il percorso periodizzato per costruire, definire e superare i tuoi limiti.</p>
   </div>
+  <div class="p7-one rb-blocco">
+    <div class="p7-card"><div id="tb-fasi"></div></div>
+  </div>
+  <div class="p7-oc rb-oc">Calcolatore &middot; BMR, TDEE e fabbisogno</div>
   <div class="p7-tdee">
     <div class="p7-tcard"><div class="p7-lab">BMR</div>
       <div class="tv" id="tb-bmr">&mdash;</div><div class="tu">kcal/giorno (riposo)</div></div>
@@ -3138,9 +3145,9 @@ document.addEventListener('DOMContentLoaded',function(){
   </div>
 
   <div class="p7-one" style="margin-top:12px">
-    <div class="p7-card"><h2>Le tre fasi &middot; dove sei</h2>
-      <div id="tb-fasi"></div>
-      <div class="p7-note2" style="margin-top:10px" data-fase-alim-pc>Nel backup non c&rsquo;&egrave; nessuna fase registrata: le cifre sono il calcolo, non una scelta fatta. La fase si sceglie dal telefono, in <b>Alimentazione &rsaquo; Fase</b>.</div>
+    <div class="p7-card">
+      <h2>Fase registrata dal telefono</h2>
+      <div class="p7-note2" data-fase-alim-pc>Nel backup non c&rsquo;&egrave; nessuna fase registrata: le cifre sono il calcolo, non una scelta fatta. La fase si sceglie dal telefono, in <b>Alimentazione &rsaquo; Fase</b>.</div>
     </div>
   </div>
 
@@ -4339,6 +4346,22 @@ body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-them
 
 
 
+/* ---- passo 118 · Reset / Bulk / Cut: titolo, card e nota della foto 05 ---- */
+.rb-testa h1{text-transform:uppercase;letter-spacing:.01em}
+.rb-blocco{margin-top:12px}
+.rb-oc{margin:16px 0 8px;color:var(--lav);font:800 10px/1 var(--ff);letter-spacing:.12em;text-transform:uppercase}
+.rb-carte{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.rb-carta{border:1px solid var(--linea);border-radius:12px;padding:11px 13px;background:var(--bg);display:flex;flex-direction:column;gap:4px;min-width:0}
+.rb-carta.on{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 12%,var(--bg))}
+.rb-carta>b{font-size:10.5px;letter-spacing:.09em;font-weight:900;color:var(--testo)}
+.rb-carta.on>b{color:var(--pink)}
+.rb-carta-r{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muto);font-weight:700}
+.rb-carta-r svg{flex:none;opacity:.8}
+.rb-periodo{white-space:nowrap}
+.rb-gg{display:block;font-style:normal;font-size:10px;color:var(--fioco);font-weight:700;margin-top:1px}
+.rb-info{display:flex;align-items:flex-start;gap:9px;margin-top:12px;padding:10px 12px;border:1px solid var(--linea);border-radius:11px;background:var(--bg);font-size:10.8px;line-height:1.5;color:var(--muto)}
+.rb-info-ic{width:16px;height:16px;border-radius:50%;border:1px solid var(--lav);color:var(--lav);font-size:10px;font-weight:900;display:grid;place-items:center;flex:none;font-family:var(--mono)}
+@media(max-width:760px){.rb-carte{grid-template-columns:1fr}}
 /* ---- passo 116 · Salute e recupero: le quattro card e il Registro recupero della foto 03 ---- */
 .sr2{display:flex;flex-direction:column;gap:12px;margin:0 0 14px}
 .sr2-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -11162,10 +11185,12 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
      * cima e la tabella REGIME · PERIODO · KCAL TARGET · PESO OBIETTIVO ·
      * STATO. Le date e il peso obiettivo non sono registrati da nessuna parte,
      * quindi la cella lo dice: si accendono quando quel dato esisterà. */
+    /* Passo 118 — i nomi della foto 05: RESET / CUT / BULK (le chiavi
+     * interne restano cut/mant/bulk: le scelte salvate non cambiano). */
     var FASI_TB = [
-      {k:'cut', n:'Definizione', quota:0.80, d:'−20% sul TDEE'},
-      {k:'mant', n:'Mantenimento', quota:1, d:'il fabbisogno'},
-      {k:'bulk', n:'Crescita', quota:1.10, d:'+10% sul TDEE'}
+      {k:'mant', n:'Reset', quota:1, d:'il fabbisogno'},
+      {k:'cut', n:'Cut', quota:0.80, d:'−20% sul TDEE'},
+      {k:'bulk', n:'Bulk', quota:1.10, d:'+10% sul TDEE'}
     ];
     function fasiHtml(t0, scelta){
       /* I nodi si costruiscono in un posto solo: acceso quello scelto, spenti
@@ -11173,26 +11198,40 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
       var linea = FASI_TB.map(function(f){
         var on = scelta != null && f.k === scelta;
         return '<div class="rb-nodo' + (on ? ' on' : '') + '"' + (scelta == null ? '' : ' data-fase="' + f.k + '"') + '>' +
-          '<i></i><b>' + f.n.toUpperCase() + '</b>' +
-          '<span>' + (on ? 'in corso' : 'non scelta') + '</span></div>';
+          '<i></i><b>' + (f.k === 'cut' && on ? 'CUT IN CORSO' : f.n.toUpperCase()) + '</b></div>';
+      }).join('');
+      /* Le tre card della linea del tempo: nome, date e durata. Le date e la
+       * durata delle fasi non sono registrate da nessuna parte, quindi la card
+       * lo dice invece di riempirsi con un numero inventato. */
+      var carte = FASI_TB.map(function(f){
+        var on = scelta != null && f.k === scelta;
+        return '<div class="rb-carta' + (on ? ' on' : '') + '">' +
+          '<b>' + f.n.toUpperCase() + (on ? ' IN CORSO' : '') + '</b>' +
+          '<span class="rb-carta-r"><svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg> date non registrate</span>' +
+          '<span class="rb-carta-r">— giorni</span></div>';
       }).join('');
       var righe = FASI_TB.map(function(f){
         var kcal = t0 == null ? null : Math.round(t0 * f.quota);
-        return '<tr class="rb-riga' + (f.k === scelta ? ' on' : '') + '" data-fase="' + f.k + '">' +
-          '<td><i class="rb-p ' + (f.k === scelta ? 'on' : '') + '"></i><b>' + f.n + '</b><em>' + f.d + '</em></td>' +
-          '<td class="rb-nonreg" title="la data di inizio di questa fase non è registrata">non registrato</td>' +
+        var on = f.k === scelta;
+        return '<tr class="rb-riga' + (on ? ' on' : '') + '" data-fase="' + f.k + '">' +
+          '<td><i class="rb-p ' + (on ? 'on' : '') + '"></i><b>' + f.n + '</b><em>' + f.d + '</em></td>' +
+          '<td class="rb-periodo"><span class="rb-nonreg" title="la data di inizio e di fine di questa fase non sono registrate">date non registrate</span><em class="rb-gg">— giorni</em></td>' +
           '<td class="rb-num">' + (kcal == null ? '<span class="rb-nonreg">non calcolabile</span>' : it(kcal) + ' <small>kcal</small>') + '</td>' +
-          '<td class="rb-nonreg" title="il peso obiettivo non è scritto da nessuna parte: non lo invento">non registrato</td>' +
-          '<td>' + (f.k === scelta ? '<span class="rb-stato on">in corso</span>' : '<span class="rb-stato">non scelta</span>') + '</td>' +
+          '<td class="rb-nonreg" title="il peso obiettivo non è scritto da nessuna parte: non lo invento">— <em class="rb-gg">non registrato</em></td>' +
+          '<td>' + (on
+            ? '<span class="rb-stato on">in corso</span>'
+            : '<span class="rb-stato" title="senza date non si sa se è completata o in programma">—</span>') + '</td>' +
           '</tr>';
       }).join('');
       return '<div class="rb">' +
         '<div class="rb-linea">' + linea + '</div>' +
+        '<div class="rb-carte">' + carte + '</div>' +
         '<table class="rb-tab"><thead><tr><th>Regime</th><th>Periodo</th><th>Kcal target</th><th>Peso obiettivo</th><th>Stato</th></tr></thead>' +
         '<tbody>' + righe + '</tbody></table>' +
-        '<p class="rb-nota">' + (t0 == null
-          ? 'Le calorie non si calcolano finché mancano i dati del profilo (altezza, età, sesso) o il peso: senza quelli sarebbero numeri inventati. La struttura è questa, i numeri si accendono quando i dati ci sono.'
-          : 'Le calorie sono quelle di questa pagina, calcolate sul tuo TDEE. La linea del tempo della foto ha le date e il peso obiettivo: qui non ci sono, e la cella lo dice invece di riempirsi con un numero inventato.') + '</p>' +
+        (t0 == null
+          ? '<p class="rb-nota">Le calorie non si calcolano finché mancano i dati del profilo (altezza, età, sesso) o il peso: senza quelli sarebbero numeri inventati. La struttura è questa, i numeri si accendono quando i dati ci sono.</p>'
+          : '') +
+        '<div class="rb-info"><span class="rb-info-ic">i</span><span>Le date e le calorie possono essere soggette a modifiche in base ai tuoi progressi, feedback e adattamenti del piano.</span></div>' +
         '</div>';
     }
     P_PROF = window.BDPesoB ? window.BDPesoB.leggiProfilo(window.__BDPROFILO_ANAGRAFICA || null) : P_PROF;
@@ -12418,7 +12457,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b2.47-passo117-misure-13-righe-4-pieghe-20261222"></script>
+<script src="../app-config-b.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222"></script>
 <script id="controllo-versione-pc">
 (function(){
   var corrente = window.BD_B && window.BD_B.build ? String(window.BD_B.build) : "";
@@ -12677,16 +12716,16 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b2.47-passo117-misure-13-righe-4-pieghe-20261222"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b2.47-passo117-misure-13-righe-4-pieghe-20261222"></script>
-<script type="module" src="./app-v31.js?v=b2.47-passo117-misure-13-righe-4-pieghe-20261222"></script>
-<script type="module" src="./diva-pc.js?v=b2.47-passo117-misure-13-righe-4-pieghe-20261222"></script>
-<script type="module" src="./importa-storico-a.js?v=b2.47-passo117-misure-13-righe-4-pieghe-20261222"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b2.47-passo117-misure-13-righe-4-pieghe-20261222"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b2.47-passo117-misure-13-righe-4-pieghe-20261222"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b2.47-passo117-misure-13-righe-4-pieghe-20261222"></script>
-<script type="module" src="./reset-bulk-cut-pc.js?v=b2.47-passo117-misure-13-righe-4-pieghe-20261222"></script>
-<script type="module" src="./decisioni-feedback-pc.js?v=b2.47-passo117-misure-13-righe-4-pieghe-20261222"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222"></script>
+<script type="module" src="./app-v31.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222"></script>
+<script type="module" src="./diva-pc.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222"></script>
+<script type="module" src="./importa-storico-a.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222"></script>
+<script type="module" src="./reset-bulk-cut-pc.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222"></script>
+<script type="module" src="./decisioni-feedback-pc.js?v=b2.48-passo118-reset-bulk-cut-foto-20261222"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i

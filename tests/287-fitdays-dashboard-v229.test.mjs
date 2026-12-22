@@ -25,6 +25,6 @@ test("287.3 import salva peso/fonte in cache salute per Dashboard immediata",()=
   assert.match(tel,/pesoKg: d\.peso && d\.peso\.kg/);
   assert.match(tel,/pesoFonte: d\.salute && d\.salute\.pesoFonte/);
   const m=JSON.parse(leggi("ota-manifest.json"));
-  assert.equal(m.build,"b2.47-passo117-misure-13-righe-4-pieghe-20261222");
+  assert.equal(m.build,"b2.48-passo118-reset-bulk-cut-foto-20261222");
   assert.equal(m.versionCodeNativoMinimo,237);
 });
