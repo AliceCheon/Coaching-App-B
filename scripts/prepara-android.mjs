@@ -40,7 +40,7 @@ writeFileSync(join(out, "index.html"), `<!DOCTYPE html>
 <title>Barbell Diva</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="refresh" content="1; url=./mobile/index.html?v=b2.54-passo123-merge-9tab-20261222">
+<meta http-equiv="refresh" content="1; url=./mobile/index.html?v=b2.55-passo124-seduta-ripresa-20261222">
 <style>
 html,body{height:100%;margin:0}
 body{display:flex;align-items:center;justify-content:center;overflow:hidden;padding:clamp(16px,4vmin,48px);box-sizing:border-box;
@@ -60,7 +60,7 @@ small{color:rgba(255,247,252,.78);display:block;margin-bottom:clamp(10px,1.6vmin
 @media (prefers-reduced-motion:reduce){.loader::after{animation:none;width:100%}}
 </style></head><body>
 <main class="card" role="status" aria-live="polite"><div class="monogram" aria-hidden="true">BD</div><h1>BARBELL DIVA</h1><p>Lift. Slay. Repeat.</p><small>Loading your empire…</small><div class="loader" aria-hidden="true"></div></main>
-<script>setTimeout(function(){location.replace("./mobile/index.html?v=b2.54-passo123-merge-9tab-20261222")},650)</script>
+<script>setTimeout(function(){location.replace("./mobile/index.html?v=b2.55-passo124-seduta-ripresa-20261222")},650)</script>
 </body></html>
 `);
 for (const p of ["index.html", "mobile/index.html", "mobile/health-connect.js", "mobile/accesso-google.js", "comune/checkin-telefono.js", "app-config-b.js"]) {

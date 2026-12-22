@@ -117,11 +117,11 @@ test("302.6 note nello storico: sola nota si salva, si pubblica, si legge", () =
 
 test("302.7 build b2.41 OTA sopra APK v2.37, apkUrl reale, manifest allineato", () => {
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build, "b2.54-passo123-merge-9tab-20261222");
+  assert.equal(v.build, "b2.55-passo124-seduta-ripresa-20261222");
   assert.equal(v.versionCode, 245);
   assert.equal(v.versionCodeNativoRichiesto, 245);
-  assert.equal(v.apkUrl, "");
-  assert.match(leggi("app-config-b.js"), /b2\.44-passo114-integratori-fasi-20261222/);
+  assert.match(v.apkUrl, /releases\/download\/v2\.45\/barbell-diva-2\.45-v245\.apk$/, "l'APK 2.45 pubblicato da Pallino deve essere linkato");
+  assert.match(leggi("app-config-b.js"), /b2\.55-passo124-seduta-ripresa-20261222/);
   const man = JSON.parse(leggi("ota-manifest.json"));
   assert.equal(man.build, v.build);
   assert.equal(man.versionCodeNativoMinimo, 245);

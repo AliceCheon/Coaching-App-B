@@ -1479,7 +1479,9 @@ function vai(id, conStoria = true) {
   agganciaSync();
   agganciaSchede();
   if (vista === "casa" || vista === "corpo" || vista === "circonferenze" || vista === "pliche") attendiStorico();
-  if (vista === "workout") { caricaSchede(); caricaNumeri(); }
+  if (vista === "workout") { caricaSchede(); caricaNumeri();
+/* v2.55 — se la seduta era aperta quando la pagina si è ricaricata, si rientra. */
+setTimeout(() => riprendiBozzaAllAvvio(false), 600); }
   if (vista === "notifiche") {
     let giriN = 0;
     const attendiN = setInterval(() => {
@@ -2576,7 +2578,14 @@ function salvaBozzaLive() {
   const c = contenutoLive();
   const iniziato = stato.workoutIniziato || ["live","recupero","salva"].indexOf(vista) >= 0;
   if (!c.haContenuto && !iniziato) return false;
-  const bozza = { giorno: oggiISO(), scheda: DATI.allenamento.scheda, settimana: DATI.allenamento.settimana, salvataIl: new Date().toISOString(), snapshot: c.snap };
+  const bozza = {
+    giorno: oggiISO(), scheda: DATI.allenamento.scheda, settimana: DATI.allenamento.settimana,
+    salvataIl: new Date().toISOString(), snapshot: c.snap,
+    /* v2.55 — dice se la seduta era ancora aperta: dopo una ricarica (cover →
+     * schermo intero) si riprende da sola solo questa, non una bozza lasciata
+     * apposta scegliendo «salva bozza ed esci». */
+    inCorso: iniziato
+  };
   try { localStorage.setItem(CHIAVE_BOZZA_LIVE, JSON.stringify(bozza)); return true; } catch (e) { return false; }
 }
 function cancellaBozzaLive() { try { localStorage.removeItem(CHIAVE_BOZZA_LIVE); } catch (e) {} }
@@ -2613,6 +2622,31 @@ function ripristinaBozzaLive() {
   if (applicati > 0 || (b.snapshot.esercizi || []).some(e => String(e.nota || "").trim())) toast("💜 Bozza ripristinata: serie e note sono tornate");
   return true;
 }
+/* v2.55 — ripresa a ogni avvio. Con il telefono chiuso la seduta gira sullo
+ * schermo esterno Samsung: all'apertura la WebView si ricrea, la pagina si
+ * ricarica e la Live riparte dalla casa. Se c'è una bozza di oggi lasciata a
+ * seduta aperta, si rientra nella Live e `ripristinaBozzaLive` rimette serie e
+ * note. Le regole (giorno uguale, `inCorso`, qualcosa dentro) stanno in
+ * mobile/bozza-live.js, montata da sync.js su `window.BD_BOZZA_LIVE`: se il
+ * modulo non è arrivato si riprova una volta, senza riprendere a metà. */
+function riprendiBozzaAllAvvio(giaRiprovato) {
+  if (["live", "recupero", "salva"].indexOf(vista) >= 0) return false;
+  const M = window.BD_BOZZA_LIVE;
+  if (!M || typeof M.bozzaValidaPerRipresa !== "function") {
+    if (!giaRiprovato) setTimeout(() => riprendiBozzaAllAvvio(true), 400);
+    return false;
+  }
+  const b = bozzaLiveSalvata();
+  const esito = M.bozzaValidaPerRipresa(b, oggiISO());
+  if (!esito || !esito.ok) return false;
+  if (b.scheda) DATI.allenamento.scheda = String(b.scheda);
+  if (Number(b.settimana) > 0) DATI.allenamento.settimana = Number(b.settimana);
+  stato.workoutIniziato = true;
+  vai("live");
+  toast("\ud83d\udc9c Seduta ripresa: " + M.etichettaBozza(b));
+  return true;
+}
+
 function annullaLive() {
   cancellaBozzaLive();
   if (window.BD_SESSIONE && window.BD_SESSIONE.svuotaValori) window.BD_SESSIONE.svuotaValori();
@@ -2652,6 +2686,11 @@ function mostraConfermaUscitaLive(destinazione) {
     if (scelta === "resta") { chiudiConfermaUscitaLive(); return; }
     if (scelta === "bozza") {
       if (!salvaBozzaLive()) { carta.querySelector("[data-uscita-live-stato]").textContent = "Bozza non salvata: memoria del telefono non disponibile. Resta qui o annulla consapevolmente."; return; }
+      /* Uscita scelta: la bozza resta sul telefono ma non riapre da sola. */
+      try {
+        const b = bozzaLiveSalvata();
+        if (b) { b.inCorso = false; localStorage.setItem(CHIAVE_BOZZA_LIVE, JSON.stringify(b)); }
+      } catch (e) {}
       stato.workoutIniziato=false; chiudiConfermaUscitaLive(); toast("💜 Bozza salvata sul telefono"); vai(destinazione || "workout"); return;
     }
     annullaLive(); stato.workoutIniziato=false; chiudiConfermaUscitaLive(); toast("Allenamento annullato: serie e note cancellate"); vai(destinazione || "workout");
@@ -2791,6 +2830,6 @@ function segnaSedutaSalvata(esito) {
     } else if (giri > 50) clearInterval(attesa);
   }, 100);
 })();
-window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, applicaDettaglioSalvato, applicaCacheSchermate, esportaBackupLocale, contenutoLive, mostraConfermaUscitaLive, mostraStoricoEsercizio, mostraAnteprimaOggi, aggiornaSchedaProssima, mostraConfermaCancellaSeduta, annullaCancellazioneSeduta, segnaOrarioSeduta, durataSedutaMinuti, inviaFeedbackSeduta, salvaBozzaLive, ripristinaBozzaLive, annullaLive, sincronizzaOra, caricaNumeri, caricaSchede, segnaSedutaSalvata, cellaGriglia: classeCella, schermate: Object.keys(SCHERME), vista: () => vista,
+window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, applicaDettaglioSalvato, applicaCacheSchermate, esportaBackupLocale, contenutoLive, mostraConfermaUscitaLive, mostraStoricoEsercizio, mostraAnteprimaOggi, aggiornaSchedaProssima, mostraConfermaCancellaSeduta, annullaCancellazioneSeduta, segnaOrarioSeduta, durataSedutaMinuti, inviaFeedbackSeduta, salvaBozzaLive, ripristinaBozzaLive, riprendiBozzaAllAvvio, annullaLive, sincronizzaOra, caricaNumeri, caricaSchede, segnaSedutaSalvata, cellaGriglia: classeCella, schermate: Object.keys(SCHERME), vista: () => vista,
   botDiva: bot,
   splash: () => document.getElementById("premiumSplash"), chiudiSplash };
