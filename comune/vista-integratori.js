@@ -98,22 +98,39 @@ export function renderIntegratori(doc, contenitore, opzioni) {
 
   const testa = n(doc, "div", "in-testa");
   const colonna = n(doc, "div");
-  colonna.appendChild(n(doc, "div", "v-occhiello", "Alimentazione \u00b7 Integratori"));
-  const titolo = n(doc, "h2");
-  titolo.appendChild(doc.createTextNode("Cosa prendi, "));
-  titolo.appendChild(n(doc, "i", "", "e perch\u00e9"));
+  /* Passo 121 — il titolo della foto 08: INTEGRATORI e il suo sottotitolo. */
+  const titolo = n(doc, "h2", "in-titolo", "Integratori");
   colonna.appendChild(titolo);
   colonna.appendChild(n(doc, "p", "v-testo",
-    "L'elenco con dose e orario, e le spunte che salvi dal telefono. Non prescrivo niente: registro quello che decidi tu o il tuo medico."));
+    "Piano giornaliero dei tuoi integratori per supportare la performance e il recupero."));
   testa.appendChild(colonna);
 
-  /* Il periodo in alto a destra, come la foto: sono i giorni con una spunta. */
+  /* Il periodo in alto a destra, come la foto: una pillola con il calendario,
+   * e sono i giorni con una spunta salvata. */
   const periodo = n(doc, "div", "in-periodo");
   periodo.setAttribute("data-periodo-integratori", "1");
-  periodo.textContent = conto.dal
+  const cal = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
+  cal.setAttribute("viewBox", "0 0 16 16");
+  cal.setAttribute("width", "13");
+  cal.setAttribute("height", "13");
+  cal.setAttribute("fill", "none");
+  cal.setAttribute("stroke", "currentColor");
+  cal.setAttribute("stroke-width", "1.4");
+  cal.setAttribute("stroke-linecap", "round");
+  cal.setAttribute("stroke-linejoin", "round");
+  cal.setAttribute("aria-hidden", "true");
+  const calRect = doc.createElementNS("http://www.w3.org/2000/svg", "rect");
+  calRect.setAttribute("x", "2.5"); calRect.setAttribute("y", "3.5");
+  calRect.setAttribute("width", "11"); calRect.setAttribute("height", "10"); calRect.setAttribute("rx", "1.5");
+  cal.appendChild(calRect);
+  const calSegni = doc.createElementNS("http://www.w3.org/2000/svg", "path");
+  calSegni.setAttribute("d", "M2.5 6.5h11M5.5 2v3M10.5 2v3");
+  cal.appendChild(calSegni);
+  periodo.appendChild(cal);
+  periodo.appendChild(n(doc, "span", "", conto.dal
     ? giornoBreve(conto.dal) + " \u2013 " + giornoBreve(conto.al) + (conto.quantiGiorni > conto.giorni.length
       ? " \u00b7 ultimi " + conto.giorni.length + " giorni con spunta" : "")
-    : "nessuna spunta salvata";
+    : "nessuna spunta salvata"));
   testa.appendChild(periodo);
   contenitore.appendChild(testa);
 
@@ -139,7 +156,12 @@ export function renderIntegratori(doc, contenitore, opzioni) {
     tr.setAttribute("data-integr", riga.nome);
 
     const prod = n(doc, "td", "in-prod");
-    const dentro = n(doc, "div");
+    const dentro = n(doc, "div", "in-prod-t");
+    /* L'icona della foto: una pastiglia nel riquadro tondo (decorativa). */
+    const ico = n(doc, "span", "in-ico");
+    ico.setAttribute("aria-hidden", "true");
+    ico.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="4" width="9" height="16" rx="4.5"/><path d="M7.5 12h9"/></svg>';
+    prod.appendChild(ico);
     dentro.appendChild(n(doc, "b", "", riga.nome));
     const sotto = [riga.note, riga.periodo ? "periodo " + riga.periodo : "", riga.scorta ? "scorta fino al " + giornoBreve(riga.scorta) : ""]
       .filter(Boolean).join(" \u00b7 ");
@@ -195,12 +217,18 @@ export function renderIntegratori(doc, contenitore, opzioni) {
   const nota = n(doc, "div", "mk-nota");
   nota.appendChild(n(doc, "span", "mk-nota-ic", "i"));
   const testo = n(doc, "span");
-  testo.appendChild(n(doc, "b", "", "La costanza \u00e8 la chiave. "));
-  testo.appendChild(doc.createTextNode(
+  /* Passo 121 — la nota della foto 08: «Consistenza è la chiave. Segui il piano
+   * con costanza...»; sotto, in piccolo, da dove vengono le caselle. */
+  testo.appendChild(n(doc, "b", "", "Consistenza \u00e8 la chiave. "));
+  testo.appendChild(doc.createTextNode("Segui il piano con costanza per ottenere i massimi benefici dai tuoi integratori."));
+  const fonte = n(doc, "span", "in-fonte",
     conto.dal
       ? "Ogni casella \u00e8 un giorno con una spunta salvata dal telefono, dal " + giornoBreve(conto.dal) + " al " + giornoBreve(conto.al)
-        + ". Un prodotto entrato in lista dopo vale solo per i giorni in cui c'era."
-      : "Le caselle compaiono quando salvi una spunta dal telefono: senza spunte non c'\u00e8 aderenza da mostrare, e non la invento."));
+        + ". Un prodotto entrato in lista dopo vale solo per i giorni in cui c'era. L'elenco e le spunte vengono dal telefono (Alimentazione \u203a Integratori): non prescrivo niente."
+      : "Le caselle compaiono quando salvi una spunta dal telefono: senza spunte non c'\u00e8 aderenza da mostrare, e non la invento. L'elenco e le spunte vengono dal telefono (Alimentazione \u203a Integratori): non prescrivo niente.");
+  fonte.style.display = "block";
+  fonte.style.marginTop = "4px";
+  testo.appendChild(fonte);
   nota.appendChild(testo);
   contenitore.appendChild(nota);
   return conto;

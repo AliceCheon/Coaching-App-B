@@ -28,7 +28,7 @@
 import { CHIAVE_CODICE, codiceCorto } from "../comune/checkin-telefono.js";
 import { nomePulito } from "../comune/nome-pulito.js";
 import { puoLeggere, attendiSessione, testoErrore } from "./lettura-sicura.js";
-import { appDiB } from "./checkin-telefono-pc.js?v=b2.50-passo120-monitor-peso-foto-20261222";
+import { appDiB } from "./checkin-telefono-pc.js?v=b2.51-passo121-integratori-titolo-nota-20261222";
 
 export const COLLEZIONE = "seduteTelefono";
 export const SOTTO = "sedute";
