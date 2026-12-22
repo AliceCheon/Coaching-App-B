@@ -1,7 +1,7 @@
 {
-  "build": "b2.45-passo115-dati-cliente-scheda-20261222",
+  "build": "b2.46-passo116-salute-recupero-foto-20261222",
   "versionCode": 237,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.37/barbell-diva-2.37-v237.apk",
-  "nota": "Bundle web b2.45 (Dati cliente: Scheda anagrafica atleta della foto 02, letta dal profilo del telefono; Torna alla lista): si applica via OTA sopra l'APK v2.37, nessuna nuova installazione, login e dati intatti.",
+  "nota": "Bundle web b2.46 (Salute e recupero nella forma della foto 03: quattro card e Registro recupero dai check-in veri e dal logbook): si applica via OTA sopra l'APK v2.37, nessuna nuova installazione, login e dati intatti.",
   "versionCodeNativoRichiesto": 237
 }

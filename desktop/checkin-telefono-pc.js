@@ -38,6 +38,7 @@ import {
 import { renderIntegratori } from "../comune/vista-integratori.js";
 import { renderTabellaCheckin } from "../comune/checkin-tabella.js";
 import { pittaSchedaAnagrafica } from "../comune/vista-dati-cliente.js";
+import { pittaSaluteRecupero } from "../comune/vista-salute-recupero.js";
 import { attendiSessione, messaggioSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 
 const NOME_APP = "B";
@@ -826,6 +827,32 @@ export function pittaSchermateTelefono(doc, elenco) {
       quantiGiorni: 7
     });
     pittati += 1;
+  }
+  /* Passo 116 — Salute e recupero: le quattro card e il Registro recupero
+   * della foto 03. Il logbook (per i giorni di riposo e le note delle sedute)
+   * può arrivare dopo: al suo arrivo il blocco si ridipinge. */
+  if (doc.querySelector("[data-sr-salute]")) {
+    const seduteLogbook = () => {
+      const w = doc.defaultView;
+      const LB = w && w.BD_LB;
+      return LB && Array.isArray(LB.sedute) && (LB.fonte || LB.sedute.length) ? LB.sedute : null;
+    };
+    try {
+      pittaSaluteRecupero(doc, elenco || [], { sedute: seduteLogbook(), oggi: new Date() });
+      pittati += 1;
+      const w = doc.defaultView;
+      if (w && typeof w.addEventListener === "function") {
+        w.__BD_SALUTE_ELENCO = elenco || [];
+        if (!w.__BD_SALUTE_AGGANCIATO) {
+          w.__BD_SALUTE_AGGANCIATO = true;
+          const rifai = () => {
+            try { pittaSaluteRecupero(doc, w.__BD_SALUTE_ELENCO || [], { sedute: seduteLogbook(), oggi: new Date() }); } catch (e) { /* niente */ }
+          };
+          w.addEventListener("bd-sedute", rifai);
+          w.addEventListener("bd-settimana", rifai);
+        }
+      }
+    } catch (e) { /* il blocco resta com'è */ }
   }
   /* Passo 115 — Dati cliente: la Scheda anagrafica atleta (foto 02) legge il
    * profilo che il telefono salva in Altro › I miei dati. */

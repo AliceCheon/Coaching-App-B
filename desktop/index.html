@@ -1979,7 +1979,7 @@ document.addEventListener('DOMContentLoaded',function(){
           <article class="ck-card ck-rimando" data-ck-rimando data-vai="salute-recupero" role="button" tabindex="0" style="cursor:pointer">
             <header class="ck-h"><div><h4>Questionario settimanale</h4>
               <p data-ck-rimando-frase>ultimo compilato dal telefono</p></div><span class="ck-data" data-ck-rimando-data>—</span></header>
-            <p class="ck-piede-card">Le risposte complete, lo storico e il check-in di oggi sono in <b>Salute &amp; recupero</b>. <em>Apri →</em></p>
+            <p class="ck-piede-card">Le risposte complete, lo storico e il check-in di oggi sono in <b>Salute e recupero</b>. <em>Apri →</em></p>
           </article>
         </div>
 
@@ -2284,10 +2284,61 @@ document.addEventListener('DOMContentLoaded',function(){
   <div class="ms-head">
    <div>
     <div class="v-occhiello">Alimentazione · Sonno, stress, segnali</div>
-    <h2>Salute <i>&amp; recupero</i></h2>
+    <h2>Salute <i>e recupero</i></h2>
     <div class="sr-who"><b>atleta</b> · <span data-sr-ck>check-in non ancora letto</span> · <span data-sr-note>diario non ancora letto</span></div>
    </div>
    <div class="ms-top"><span class="ms-badge carta"><i></i>Dal telefono, dal diario e dal questionario</span></div>
+  </div>
+
+  <!-- Passo 116 — Salute e recupero nella forma della foto 03: le quattro card
+       (Sonno media, Stress, Giorni riposo, Mobilità) e il Registro recupero,
+       dai check-in veri e dal logbook. Le scatole di prima restano sotto. -->
+  <div class="sr2" data-sr-salute>
+   <div class="sr2-cards">
+   <div class="sr2-c" data-sr-card="sonno" data-stato="vuoto">
+    <span class="sr2-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span>
+    <div class="sr2-corpo">
+     <span class="sr2-l">Sonno media</span>
+     <div class="sr2-v"><b data-sr-card-v>&mdash;</b><em data-sr-card-u>h</em></div>
+     <p class="sr2-m" data-sr-card-m>nessuna ora di sonno nei check-in</p>
+    </div>
+   </div>
+   <div class="sr2-c" data-sr-card="stress" data-stato="vuoto">
+    <span class="sr2-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5c-3 0-5 2-5 4.5 0 1 .4 1.7 1 2.3-.7.3-1.3 1-1.3 2.2 0 2 2.2 3.5 5.3 3.5s5.3-1.5 5.3-3.5c0-1.2-.6-1.9-1.3-2.2.6-.6 1-1.3 1-2.3 0-2.5-2-4.5-5-4.5z"/><path d="M10 8.5c.5-1 1.2-1.5 2-1.5M9.5 13h5"/></svg></span>
+    <div class="sr2-corpo">
+     <span class="sr2-l">Stress</span>
+     <div class="sr2-v"><b data-sr-card-v>&mdash;</b><em data-sr-card-u>/5</em></div>
+     <p class="sr2-m" data-sr-card-m>nessun voto stress nei check-in</p>
+    </div>
+   </div>
+   <div class="sr2-c" data-sr-card="riposo" data-stato="vuoto">
+    <span class="sr2-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17V7M3 17h18M7 17v-4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v4"/><circle cx="7.5" cy="10.5" r="1.7"/></svg></span>
+    <div class="sr2-corpo">
+     <span class="sr2-l">Giorni riposo</span>
+     <div class="sr2-v"><b data-sr-card-v>&mdash;</b><em data-sr-card-u></em></div>
+     <p class="sr2-m" data-sr-card-m>logbook non ancora letto</p>
+    </div>
+   </div>
+   <div class="sr2-c" data-sr-card="mobilita" data-stato="vuoto">
+    <span class="sr2-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><path d="M12 8v5M12 10l4-2M12 10l-4-1M12 13l3 5M12 13l-3 5"/></svg></span>
+    <div class="sr2-corpo">
+     <span class="sr2-l">Mobilità</span>
+     <div class="sr2-v"><b data-sr-card-v>&mdash;</b><em data-sr-card-u>/5</em></div>
+     <p class="sr2-m" data-sr-card-m>il check-in non chiede la mobilità: i cinque segnali sono energia, sonno, DOMS, stress, fame</p>
+    </div>
+   </div>
+   </div>
+   <section class="mk-card sr2-reg">
+    <h4 class="sr2-tit">Registro recupero</h4>
+    <div class="sr2-tabwrap">
+     <table class="sr2-tab">
+      <thead><tr><th>Data</th><th>Sonno (h)</th><th>Stress (1-5)</th><th>Dolori articolari</th><th>Nota</th></tr></thead>
+      <tbody data-sr-reg-righe></tbody>
+     </table>
+     <p class="sr2-vuoto" data-sr-reg-vuoto>Nessun check-in dal telefono: il registro si riempie quando compili il check-in nell&rsquo;app. Il codice si incolla in Impostazioni &rsaquo; Dati dal telefono.</p>
+    </div>
+    <p class="sr2-piede">Sonno = ore di sonno del check-in; stress e dolori articolari = i voti 1-5 del check-in (DOMS per i dolori); la nota &egrave; quella del check-in o del diario della seduta di quel giorno, se c&rsquo;&egrave;.</p>
+   </section>
   </div>
 
   <div class="sr-box">
@@ -4288,6 +4339,31 @@ body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-them
 
 
 
+/* ---- passo 116 · Salute e recupero: le quattro card e il Registro recupero della foto 03 ---- */
+.sr2{display:flex;flex-direction:column;gap:12px;margin:0 0 14px}
+.sr2-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sr2-c{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--linea);border-radius:14px;padding:14px 15px;min-width:0}
+.sr2-ico{width:46px;height:46px;border-radius:50%;border:1px solid var(--linea);color:var(--lav);display:grid;place-items:center;flex:none;background:var(--surface2)}
+.sr2-corpo{min-width:0}
+.sr2-l{display:block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fioco);font-weight:800}
+.sr2-v{display:flex;align-items:baseline;gap:4px;margin-top:2px}
+.sr2-v b{font-family:var(--mono);font-size:25px;line-height:1.05;font-weight:800;color:var(--pink)}
+.sr2-v em{font-style:normal;font-size:11px;color:var(--fioco);font-weight:700}
+.sr2-m{margin:3px 0 0;font-size:10px;line-height:1.4;color:var(--fioco);overflow-wrap:anywhere}
+.sr2-reg{padding:14px 16px}
+.sr2-tit{margin:0 0 10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:900;color:var(--testo)}
+.sr2-tabwrap{overflow-x:auto}
+.sr2-tab{width:100%;border-collapse:collapse;min-width:620px}
+.sr2-tab thead th{text-align:left;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fioco);font-weight:800;padding:0 10px 8px;border-bottom:1px solid var(--linea);white-space:nowrap}
+.sr2-tab tbody td{padding:10px;border-bottom:1px solid var(--linea);font-size:12.5px;color:var(--testo);vertical-align:top}
+.sr2-tab tbody tr:last-child td{border-bottom:0}
+.sr2-data{font-family:var(--mono);font-size:11.5px;white-space:nowrap}
+.sr2-vuoto-c{color:var(--fioco)}
+.sr2-nota{font-size:12px;color:var(--muto);line-height:1.5}
+.sr2-vuoto{margin:0;padding:10px 2px 0;font-size:11.5px;color:var(--muto);line-height:1.55}
+.sr2-piede{margin:10px 0 0;padding-top:9px;border-top:1px solid var(--linea);font-size:10.5px;color:var(--fioco);line-height:1.55}
+@media(max-width:1000px){.sr2-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.sr2-cards{grid-template-columns:1fr}}
 /* ---- passo 115 · Dati cliente: la Scheda anagrafica atleta della foto 02 ---- */
 .dcp{margin:0 0 16px}
 .dcp-testa{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -7522,7 +7598,7 @@ body[data-theme="light"] .pw-c3.su{color:color-mix(in srgb, var(--pink) 76%, var
   "pag-archivio":[["L'archivio è memoria.","Quando un blocco funziona, rileggilo prima di scriverne un altro: la ricetta era già lì."]]
  };
   var GEN=[["Ci sono.","Questa parte è ancora da riempire: i numeri arriveranno dai tuoi dati, non dalla mia fantasia."],["Sezione vuota, coscienza pulita.","Preferisco un trattino a un numero inventato."]];
- var LABEL={"pag-dashboard":"Dashboard","pag-dati-cliente":"Dati cliente","pag-salute-recupero":"Salute & recupero","pag-misure":"Misure & plicometria","pag-reset-bulk-cut":"Reset / Bulk / Cut","pag-monitor-annuale":"Monitor annuale","pag-monitor-peso":"Monitor peso","pag-integratori":"Integratori","pag-overview-atleta":"Overview atleta","pag-pianificazione":"Pianificazione","pag-database-esercizi":"Database esercizi","pag-scheletri":"Scheletri","pag-progressioni":"Progressioni","pag-programma-1":"Programma attivo · in corso","pag-programma-2":"Programma 2","pag-programma-3":"Programma 3","pag-riepilogo-volume":"Riepilogo volume","pag-specializzazione":"Specializzazione","pag-curve-forza":"Curve di forza","pag-programma-corsa":"Programma corsa","pag-archivio":"Archivio programmi","pag-study-time":"Study time"};
+ var LABEL={"pag-dashboard":"Dashboard","pag-dati-cliente":"Dati cliente","pag-salute-recupero":"Salute e recupero","pag-misure":"Misure & plicometria","pag-reset-bulk-cut":"Reset / Bulk / Cut","pag-monitor-annuale":"Monitor annuale","pag-monitor-peso":"Monitor peso","pag-integratori":"Integratori","pag-overview-atleta":"Overview atleta","pag-pianificazione":"Pianificazione","pag-database-esercizi":"Database esercizi","pag-scheletri":"Scheletri","pag-progressioni":"Progressioni","pag-programma-1":"Programma attivo · in corso","pag-programma-2":"Programma 2","pag-programma-3":"Programma 3","pag-riepilogo-volume":"Riepilogo volume","pag-specializzazione":"Specializzazione","pag-curve-forza":"Curve di forza","pag-programma-corsa":"Programma corsa","pag-archivio":"Archivio programmi","pag-study-time":"Study time"};
  var SVG='<svg class="diva-bot" viewBox="0 0 240 260" aria-hidden="true" focusable="false">'+
  '<g class="diva-bot-antenna"><path d="M120 49V31" fill="none" stroke="#c7b8d8" stroke-width="7" stroke-linecap="round"/><path d="M120 29c-13-15-30 4 0 23 30-19 13-38 0-23Z" fill="#ff72c2" stroke="#ffe1f4" stroke-width="3"/></g>'+
  '<g class="diva-bot-arm diva-bot-arm-left"><circle class="diva-bot-joint" cx="68" cy="177" r="13"/><path class="diva-bot-shell" d="M64 171c-17 1-27 13-28 29-1 12 7 20 17 17 9-3 13-15 16-30Z"/><circle class="diva-bot-joint" cx="47" cy="211" r="10"/></g>'+
@@ -12342,7 +12418,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b2.45-passo115-dati-cliente-scheda-20261222"></script>
+<script src="../app-config-b.js?v=b2.46-passo116-salute-recupero-foto-20261222"></script>
 <script id="controllo-versione-pc">
 (function(){
   var corrente = window.BD_B && window.BD_B.build ? String(window.BD_B.build) : "";
@@ -12601,16 +12677,16 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b2.45-passo115-dati-cliente-scheda-20261222"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b2.45-passo115-dati-cliente-scheda-20261222"></script>
-<script type="module" src="./app-v31.js?v=b2.45-passo115-dati-cliente-scheda-20261222"></script>
-<script type="module" src="./diva-pc.js?v=b2.45-passo115-dati-cliente-scheda-20261222"></script>
-<script type="module" src="./importa-storico-a.js?v=b2.45-passo115-dati-cliente-scheda-20261222"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b2.45-passo115-dati-cliente-scheda-20261222"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b2.45-passo115-dati-cliente-scheda-20261222"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b2.45-passo115-dati-cliente-scheda-20261222"></script>
-<script type="module" src="./reset-bulk-cut-pc.js?v=b2.45-passo115-dati-cliente-scheda-20261222"></script>
-<script type="module" src="./decisioni-feedback-pc.js?v=b2.45-passo115-dati-cliente-scheda-20261222"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b2.46-passo116-salute-recupero-foto-20261222"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b2.46-passo116-salute-recupero-foto-20261222"></script>
+<script type="module" src="./app-v31.js?v=b2.46-passo116-salute-recupero-foto-20261222"></script>
+<script type="module" src="./diva-pc.js?v=b2.46-passo116-salute-recupero-foto-20261222"></script>
+<script type="module" src="./importa-storico-a.js?v=b2.46-passo116-salute-recupero-foto-20261222"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b2.46-passo116-salute-recupero-foto-20261222"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b2.46-passo116-salute-recupero-foto-20261222"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b2.46-passo116-salute-recupero-foto-20261222"></script>
+<script type="module" src="./reset-bulk-cut-pc.js?v=b2.46-passo116-salute-recupero-foto-20261222"></script>
+<script type="module" src="./decisioni-feedback-pc.js?v=b2.46-passo116-salute-recupero-foto-20261222"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i

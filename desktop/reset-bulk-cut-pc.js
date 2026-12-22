@@ -19,7 +19,7 @@ import {
   schermateDaDocumenti,
   validaResetBulkCut
 } from "../comune/checkin-telefono.js";
-import { appDiB, leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.45-passo115-dati-cliente-scheda-20261222";
+import { appDiB, leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.46-passo116-salute-recupero-foto-20261222";
 import { attendiSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 
 export const NOMI_FORMULA = { harris: "Harris-Benedict", mifflin: "Mifflin-St Jeor", katch: "Katch-McArdle" };
