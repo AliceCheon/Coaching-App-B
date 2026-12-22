@@ -316,6 +316,9 @@ export function renderMonitorPeso(doc, contenitore, opzioni) {
   colonna.appendChild(riga);
   testa.appendChild(colonna);
 
+  /* Passo 120 — il periodo in alto a destra sta in una pillola sola con il
+   * calendario e il selettore, come la foto 07; e la testata lascia spazio al
+   * tasto fluttuante in alto a destra, così non lo copre. */
   const filtri = n(doc, "div", "pw-filtri");
   const periodo = ritaglia(pesate, memoria.intervallo);
   const etichettaPeriodo = n(doc, "span", "pw-periodo");
@@ -336,15 +339,38 @@ export function renderMonitorPeso(doc, contenitore, opzioni) {
     memoria.intervallo = sel.value;
     renderMonitorPeso(doc, contenitore, Object.assign({}, o, { memoria }));
   };
-  filtri.appendChild(sel);
-  filtri.appendChild(etichettaPeriodo);
+  const pillola = n(doc, "div", "pw-data-pill");
+  const cal = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
+  cal.setAttribute("viewBox", "0 0 16 16");
+  cal.setAttribute("width", "13");
+  cal.setAttribute("height", "13");
+  cal.setAttribute("fill", "none");
+  cal.setAttribute("stroke", "currentColor");
+  cal.setAttribute("stroke-width", "1.4");
+  cal.setAttribute("stroke-linecap", "round");
+  cal.setAttribute("stroke-linejoin", "round");
+  cal.setAttribute("aria-hidden", "true");
+  const contorno = doc.createElementNS("http://www.w3.org/2000/svg", "rect");
+  contorno.setAttribute("x", "2.5"); contorno.setAttribute("y", "3.5");
+  contorno.setAttribute("width", "11"); contorno.setAttribute("height", "10"); contorno.setAttribute("rx", "1.5");
+  cal.appendChild(contorno);
+  const segni = doc.createElementNS("http://www.w3.org/2000/svg", "path");
+  segni.setAttribute("d", "M2.5 6.5h11M5.5 2v3M10.5 2v3");
+  cal.appendChild(segni);
+  pillola.appendChild(cal);
+  pillola.appendChild(etichettaPeriodo);
+  pillola.appendChild(sel);
+  filtri.appendChild(pillola);
   testa.appendChild(filtri);
   contenitore.appendChild(testa);
 
   /* ---- la carta grande ---- */
   const carta = n(doc, "section", "pw-card");
   const ch = n(doc, "div", "pw-ch");
-  ch.appendChild(n(doc, "h4", "", "Andamento peso medio settimanale"));
+  /* Passo 120 — titolo e legenda a sinistra, i due riquadri (Ultima media 7
+   * giorni · Obiettivo) affiancati in alto a destra, come la foto 07. */
+  const chSx = n(doc, "div", "pw-ch-sx");
+  chSx.appendChild(n(doc, "h4", "", "Andamento peso medio settimanale"));
   const leg = n(doc, "div", "pw-leg");
   leg.setAttribute("data-pw-legenda", obiettivo == null ? "senza-obiettivo" : "con-obiettivo");
   const vocePeso = n(doc, "span", "pw-legv");
@@ -357,14 +383,16 @@ export function renderMonitorPeso(doc, contenitore, opzioni) {
     voceOb.appendChild(doc.createTextNode("Obiettivo"));
     leg.appendChild(voceOb);
   }
-  ch.appendChild(leg);
+  chSx.appendChild(leg);
+  ch.appendChild(chSx);
+  const kpi = n(doc, "div", "pw-kpi");
+  kpi.id = "mp-kpi";
+  ch.appendChild(kpi);
   carta.appendChild(ch);
 
   const corpo = n(doc, "div", "pw-corpo");
   const grafico = n(doc, "div", "pw-grafico");
   grafico.id = "mp-chart";
-  const kpi = n(doc, "div", "pw-kpi");
-  kpi.id = "mp-kpi";
 
   /* La serie con la media a sette giorni e il ritaglio al periodo valgono per
    * tutte e due le carte: si calcolano una volta sola. */
@@ -400,7 +428,6 @@ export function renderMonitorPeso(doc, contenitore, opzioni) {
       obiettivo == null ? "assente" : "obiettivo"));
   }
   corpo.appendChild(grafico);
-  corpo.appendChild(kpi);
   carta.appendChild(corpo);
   if (letto) {
     const nota = n(doc, "p", "pw-nota",

@@ -218,7 +218,7 @@ test("285.6 Backup cloud completo: raccoglie tutto e dichiara i buchi", async ()
 
 test("285.7 build OTA v2.27 sopra APK v2.23", () => {
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build, "b2.49-passo119-monitor-annuale-foto-20261222");
+  assert.equal(v.build, "b2.50-passo120-monitor-peso-foto-20261222");
   assert.equal(v.versionCode, 237);
   assert.equal(v.versionCodeNativoRichiesto, 237);
   assert.equal(v.apkUrl,"https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.37/barbell-diva-2.37-v237.apk");

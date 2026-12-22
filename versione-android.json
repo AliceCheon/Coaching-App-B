@@ -1,7 +1,7 @@
 {
-  "build": "b2.49-passo119-monitor-annuale-foto-20261222",
+  "build": "b2.50-passo120-monitor-peso-foto-20261222",
   "versionCode": 237,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.37/barbell-diva-2.37-v237.apk",
-  "nota": "Bundle web b2.49 (Monitor annuale nella forma della foto 06: griglia delle sedute Lun–Dom × gen–dic e i quattro numeri Streak, Settimana attuale, Sedute nell'anno, Migliore mese; dal logbook vero): si applica via OTA sopra l'APK v2.37, nessuna nuova installazione, login e dati intatti.",
+  "nota": "Bundle web b2.50 (Monitor peso nella forma della foto 07: riquadri affiancati in alto a destra, legenda a sinistra, periodo in pillola; la sezione Monitor annuale chiusa bene): si applica via OTA sopra l'APK v2.37, nessuna nuova installazione, login e dati intatti.",
   "versionCodeNativoRichiesto": 237
 }
