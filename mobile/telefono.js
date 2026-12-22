@@ -722,7 +722,8 @@ ${corpoTab(1)}
 <div class="card"><div class="fld"><label>Data</label><input type="date" id="circData" class="in" aria-label="Data delle circonferenze"></div>
  <div class="g2">${[["collo", "🧣 Collo"], ["spalle", "🤷 Spalle"], ["torace", "🫁 Torace"], ["braccio_rilassato", "💪 Braccio rilassato"], ["braccio_contratto", "💪 Braccio contratto"], ["avambraccio", "🦾 Avambraccio"], ["polso", "⌚ Polso"], ["vita", "📏 Vita"], ["fianchi", "📐 Fianchi"], ["glutei", "🍑 Glutei"], ["coscia", "🦵 Coscia"], ["radice_coscia_dx", "🦵 Radice coscia DX"], ["radice_coscia_sx", "🦵 Radice coscia SX"], ["caviglia", "🦶 Caviglia"], ["polpaccio", "🦵 Polpaccio"]].map((r) => `<div class="fld"><label>${r[1]} (cm)</label><input type="text" inputmode="decimal" class="in" data-cm="${r[0]}" placeholder="cm" aria-label="${r[1]}"></div>`).join("")}</div>
  <div class="sub">📏 Metro Bluetooth Fitdays: Health Connect non ha un tipo «circonferenze», quindi il metro non può mandarle da solo qui. I campi sono già pronti: copia i cm da Fitdays e salva, arrivano sul PC. Se Fitdays aggiungerà un export, lo colleghiamo senza cambiare questi campi.</div><button class="btn" data-salva="circonferenze">Salva circonferenze</button><div class="sub" data-circ-stato role="status" aria-live="polite"></div></div>
-<div class="hd">● Storico misure</div>
+ <div class="card" data-import-storico><div class="ch"><h3>📥 Storico dei mesi scorsi</h3><span class="pill${importStoricoFatto() ? " ok" : ""}" data-import-pill>${importStoricoFatto() ? "importato" : "dal file"}</span></div><div class="sub" data-import-stato role="status" aria-live="polite">${testoImportStorico()}</div><button class="btn sec" type="button" data-import-incluso>Importa le date del mio Excel</button><button class="btn sec" type="button" data-import-file>Scegli un file CSV</button><input type="file" accept=".csv,text/csv,text/plain" data-import-input hidden><div class="sub">Una riga per data, la data per prima: entrano peso (kg), circonferenze (cm) e pliche (mm). Le date che ci sono già non si sovrascrivono, e un numero che non si legge non diventa zero: resta fuori e te lo dico.</div></div>
+ <div class="hd">● Storico misure</div>
 <div class="card" data-storico-circ>${storicoCircHTML()}</div>`;
 
 const pliche = () => `
@@ -1869,6 +1870,79 @@ function storicoPlicheHTML() {
   return S.righePliche(S.istantanea(window, DATI.peso).pliche);
 }
 
+/* Passo 126 — lo storico dei mesi scorsi (l'Excel di Alice e qualunque CSV con
+ * una data per riga): le due righe della card leggono la memoria
+ * dell'importatore (`bd.import.storico.v1`), così dopo la prima volta si legge
+ * quando è entrato e quante date, senza rifare niente. */
+function importStoricoFatto() {
+  const I = window.BD_IMPORT_STORICO;
+  if (!I || typeof I.stato !== "function") return false;
+  const s = I.stato(window);
+  return !!(s && s.fatto);
+}
+
+function testoImportStorico() {
+  const I = window.BD_IMPORT_STORICO;
+  /* Il modulo si carica dopo di noi (è un module, come sync.js): finché non
+   * c'è, la riga parla di cosa entra — non di un guasto che non c'è. */
+  if (!I || typeof I.testoStato !== "function") return "Qui entrano le date del tuo Excel: peso (kg), circonferenze (cm) e pliche (mm), una riga per data.";
+  try { return I.testoStato(window); } catch (e) { return ""; }
+}
+
+/* L'import vero: un giro di date, con la scrittura di sync.js. Il risultato
+ * resta scritto nella card (date, campi, valori lasciati i suoi) e lo storico
+ * si ridisegna, senza riaprire la pagina. */
+function importaStorico(promessa, tasto) {
+  const stato = document.querySelector("[data-import-stato]");
+  const I = window.BD_IMPORT_STORICO;
+  if (tasto) tasto.disabled = true;
+  if (stato) { stato.className = "sub"; stato.textContent = "Sto importando… una data per volta, non chiudere."; }
+  Promise.resolve(promessa).then((esito) => {
+    if (tasto) tasto.disabled = false;
+    if (stato) {
+      stato.className = "sub";
+      stato.textContent = I && typeof I.testoEsito === "function"
+        ? I.testoEsito(esito)
+        : (esito && esito.ok ? "✓ importato" : "Non importato: " + ((esito && esito.motivo) || "errore sconosciuto"));
+    }
+    const pill = document.querySelector("[data-import-pill]");
+    if (pill && esito && esito.ok) { pill.className = "pill ok"; pill.textContent = "importato"; }
+    if (!esito || !esito.ok) { toast("Import non riuscito: " + ((esito && esito.motivo) || "errore sconosciuto")); return; }
+    toast("📥 " + (esito.scritte || 0) + (esito.scritte === 1 ? " data importata" : " date importate") + " · arrivano al PC");
+    disegnaStorico();
+    caricaStorico(true);
+  }).catch((e) => {
+    if (tasto) tasto.disabled = false;
+    if (stato) stato.textContent = "Import non riuscito: " + ((e && e.message) || "errore sconosciuto");
+  });
+}
+
+/* Il file scelto a mano: si legge come testo e passa dallo stesso lettore. */
+function importaStoricoDaFile(file) {
+  const I = window.BD_IMPORT_STORICO;
+  if (!I) return;
+  if (!file) return;
+  const lettore = new FileReader();
+  lettore.onload = () => importaStorico(I.importa({ testo: String(lettore.result || ""), finestra: window }), null);
+  lettore.onerror = () => {
+    const stato = document.querySelector("[data-import-stato]");
+    if (stato) stato.textContent = "Il file non si legge: scegli un CSV.";
+  };
+  lettore.readAsText(file);
+}
+
+/* Dopo l'import che parte da solo all'apertura: card e storico si
+ * aggiornano senza chiedere niente ad Alice (`window.BD_IMPORT_STORICO.auto`
+ * chiama questa). */
+function aggiornaDopoImport() {
+  disegnaStorico();
+  caricaStorico(true);
+  const pill = document.querySelector("[data-import-pill]");
+  if (pill) { pill.className = "pill ok"; pill.textContent = "importato"; }
+  const stato = document.querySelector("[data-import-stato]");
+  if (stato) stato.textContent = testoImportStorico();
+}
+
 function disegnaStorico() {
   const S = window.BD_STORICO;
   if (!S) return;
@@ -2477,7 +2551,6 @@ function tocco(e) {
 
   const pesoTasto = t.closest("[data-peso-salva]");
   if (pesoTasto) { salvaPesoVera(pesoTasto); return; }
-
   /* Passo 94 — il tasto delle circonferenze porta l'aggancio di sempre
    * (`data-salva="circonferenze"`): qui smette di essere finto e salva. */
   const circoTasto = t.closest('[data-salva="circonferenze"]');
@@ -2487,6 +2560,21 @@ function tocco(e) {
    * (`data-salva="pliche"`): qui smette di essere finto e salva. */
   const plicheTasto = t.closest('[data-salva="pliche"]');
   if (plicheTasto) { salvaPlicheVera(plicheTasto); return; }
+
+  /* Passo 126 — lo storico dei mesi scorsi: le date dell'Excel incluso
+   * nell'app, o un CSV scelto a mano. Stessa scrittura dei tasti qui sopra. */
+  const importIncluso = t.closest("[data-import-incluso]");
+  if (importIncluso) {
+    const I = window.BD_IMPORT_STORICO;
+    if (!I || typeof I.importaIncluso !== "function") { toast("Import non collegato: riapri la pagina"); return; }
+    importaStorico(I.importaIncluso({ finestra: window }), importIncluso);
+    return;
+  }
+  if (t.closest("[data-import-file]")) {
+    const campo = document.querySelector("[data-import-input]");
+    if (campo) campo.click();
+    return;
+  }
 
   /* Il cestino dello storico: chiede, poi cancella davvero. */
   const cestinoPeso = t.closest("[data-peso-cancella]");
@@ -2521,6 +2609,9 @@ document.addEventListener("click", tocco);
 document.addEventListener("change", (e) => {
   const file = e.target && e.target.closest ? e.target.closest("[data-backup-file]") : null;
   if (file && file.files && file.files[0]) importaBackupLocale(file.files[0]);
+  /* Passo 126 — il CSV dello storico delle misure. */
+  const storico = e.target && e.target.closest ? e.target.closest("[data-import-input]") : null;
+  if (storico && storico.files && storico.files[0]) importaStoricoDaFile(storico.files[0]);
 });
 window.addEventListener("hashchange", daHash);
 window.addEventListener("popstate", daHash);
@@ -2830,6 +2921,6 @@ function segnaSedutaSalvata(esito) {
     } else if (giri > 50) clearInterval(attesa);
   }, 100);
 })();
-window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, applicaDettaglioSalvato, applicaCacheSchermate, esportaBackupLocale, contenutoLive, mostraConfermaUscitaLive, mostraStoricoEsercizio, mostraAnteprimaOggi, aggiornaSchedaProssima, mostraConfermaCancellaSeduta, annullaCancellazioneSeduta, segnaOrarioSeduta, durataSedutaMinuti, inviaFeedbackSeduta, salvaBozzaLive, ripristinaBozzaLive, riprendiBozzaAllAvvio, annullaLive, sincronizzaOra, caricaNumeri, caricaSchede, segnaSedutaSalvata, cellaGriglia: classeCella, schermate: Object.keys(SCHERME), vista: () => vista,
+window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, applicaDettaglioSalvato, applicaCacheSchermate, esportaBackupLocale, contenutoLive, mostraConfermaUscitaLive, mostraStoricoEsercizio, mostraAnteprimaOggi, aggiornaSchedaProssima, mostraConfermaCancellaSeduta, annullaCancellazioneSeduta, segnaOrarioSeduta, durataSedutaMinuti, inviaFeedbackSeduta, salvaBozzaLive, ripristinaBozzaLive, riprendiBozzaAllAvvio, annullaLive, sincronizzaOra, caricaNumeri, caricaSchede, segnaSedutaSalvata, aggiornaDopoImport, cellaGriglia: classeCella, schermate: Object.keys(SCHERME), vista: () => vista,
   botDiva: bot,
   splash: () => document.getElementById("premiumSplash"), chiudiSplash };
