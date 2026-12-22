@@ -82,11 +82,11 @@ test("260.7 banner solo se versionCode pubblicato maggiore e link APK valido", (
   assert.equal(aggiornamentoDisponibile(204, { versionCode: 204 }), false);
   assert.equal(aggiornamentoDisponibile(undefined, { versionCode: 204, apkUrl: url }), false);
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.versionCode, 237);
+  assert.equal(v.versionCode, 245);
   assert.equal(v.build, "b2.44-passo114-integratori-fasi-20261222");
   assert.equal(v.apkUrl,"");
-  assert.equal(aggiornamentoDisponibile(233, v), false); // proposta v2.37: apkUrl vuoto finche Release non verificata
-  assert.equal(aggiornamentoDisponibile(237, v), false);
+  assert.equal(aggiornamentoDisponibile(237, v), false); // proposta v2.45: apkUrl vuoto finche Release non verificata
+  assert.equal(aggiornamentoDisponibile(245, v), false);
   assert.match(leggi("mobile/aggiornamento.js"), /BD_B\?\.versionCodeAndroid/);
 });
 
@@ -106,7 +106,7 @@ test("260.8 intro APK BD rosa-viola come splash premium, senza bloccare avvio", 
 
 test("260.9 versione Android nuova a ogni APK e cache WebView svuotata al cambio versione", () => {
   const gradle = leggi("android/app/build.gradle");
-  assert.match(gradle, /versionCode 237/);
+  assert.match(gradle, /versionCode 245/);
   assert.match(gradle, /versionName "2\.37"/);
   assert.match(leggi("app-config-b.js"), /build: "b2.44-passo114-integratori-fasi-20261222"/);
   const main = leggi("android/app/src/main/java/it/barbelldiva/coaching/MainActivity.java");

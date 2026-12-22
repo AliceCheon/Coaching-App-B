@@ -162,11 +162,11 @@ test("279.5 banner APK solo per nativo richiesto maggiore; web non basta", () =>
     { versionCodeNativoRichiesto: 223, apkUrl: "" }), false);
   const v = JSON.parse(leggi("versione-android.json"));
   assert.equal(v.build, "b2.44-passo114-integratori-fasi-20261222");
-  assert.equal(v.versionCode, 237);
-  assert.equal(v.versionCodeNativoRichiesto, 237);
-  assert.equal(v.apkUrl,"https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.37/barbell-diva-2.37-v237.apk");
-  assert.equal(aggiornamentoDisponibile(233, v), true); // v2.37 rilasciata: chi è sotto 237 vede il banner verso l'APK reale
-  assert.equal(aggiornamentoDisponibile(237, v), false);
+  assert.equal(v.versionCode, 245);
+  assert.equal(v.versionCodeNativoRichiesto, 245);
+  assert.equal(v.apkUrl,"");
+  assert.equal(aggiornamentoDisponibile(245, v), false); // v2.45 in proposta: banner solo dopo Release verificata e apkUrl reale
+  assert.equal(aggiornamentoDisponibile(245, v), false);
 });
 
 test("279.6 bundle che richiede nativo nuovo non si applica: serve APK", async () => {
@@ -184,7 +184,7 @@ test("279.7 manifest reale: hash di ogni file tornano coi file del repo", async 
   const manifest = JSON.parse(leggi("ota-manifest.json"));
   assert.equal(manifestValido(manifest).ok, true, manifestValido(manifest).motivo);
   assert.equal(manifest.build, "b2.44-passo114-integratori-fasi-20261222");
-  assert.equal(manifest.versionCodeNativoMinimo, 237);
+  assert.equal(manifest.versionCodeNativoMinimo, 245);
   assert.ok(manifest.file.length >= 150, "file nel bundle: " + manifest.file.length);
   for (const voce of manifest.file) {
     const contenuto = readFileSync(join(radice, voce.url));
@@ -213,10 +213,10 @@ test("279.8 nativo: applica prima di super, watchdog, rollback, riverifica hash,
   const plugin = leggi("android/app/src/main/java/it/barbelldiva/coaching/OtaDivaPlugin.java");
   assert.match(plugin, /OtaDiva\.sha256\(f\)\.equals/); // riverifica nativa su disco
   assert.match(plugin, /getCanonicalPath/);
-  assert.match(leggi("android/app/build.gradle"), /versionCode 237/);
+  assert.match(leggi("android/app/build.gradle"), /versionCode 245/);
   assert.match(leggi("android/app/build.gradle"), /versionName "2\.37"/);
   assert.match(leggi("app-config-b.js"), /build: "b2.44-passo114-integratori-fasi-20261222"/);
-  assert.match(leggi("app-config-b.js"), /versionCodeAndroid: 237/);
+  assert.match(leggi("app-config-b.js"), /versionCodeAndroid: 245/);
 });
 
 test("279.9 stato visibile in Altro + conferma avvio + cover intatta", () => {

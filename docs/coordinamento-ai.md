@@ -35,13 +35,14 @@ tutto»). Regole semplici:
 
 ## In corso
 
-- **Pallino** — proposta `pallino/ota-byte-diversi` da main 626a6a1
-  (b2.43 passo113 di Sparki + redirect pc/index.html): manifest letto
+- **Pallino** — proposta `pallino/ota-byte-diversi` riallineata sopra main caecdf5
+  (b2.44 passo114 di Sparki) + bump APK v2.45 (versionCode 245,
+  bundle web b2.44 gia dentro l'APK: Alice salta l'OTA rotto): manifest letto
   con cache-bust, secondo tentativo con cache-bust per il file che non
-  torna, errore visibile sul «Controlla ora» manuale. NESSUN bump build
-  in questa proposta: il bump lo fa chi mergea, dopo l'ok di Alice e
-  con la finestra OTA qui sopra. Anteprima per Alice, non unita.
-- **Genny/Sparki** — restyling PC (passo 113 Integratori su main,
-  b2.43 datata: grazie, la convenzione data ha funzionato). Mentre la
-  proposta Pallino è in anteprima: niente push su main senza avvisare,
-  così Alice riesce a ricevere b2.43 sul telefono fermo a b2.37.
+  torna, errore visibile sul «Controlla ora» manuale. apkUrl vuoto finche la Release v2.45 non e verificata, poi si riempie
+  in un secondo commit solo su versione-android.json. Anteprima per
+  Alice, non unita senza il suo ok esplicito.
+- **Genny/Sparki** — restyling PC (passo 114 Integratori/fasi su main,
+  b2.44 datata). FREEZE: niente push su main finche Alice non conferma
+  sul telefono l'APK v2.45 installato sopra la v2.37 (scheda B,
+  tastiera Samsung nelle note, niente Diva fluttuante).

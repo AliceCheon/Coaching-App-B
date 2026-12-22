@@ -1,13 +1,13 @@
 {
  "schema": 1,
  "build": "b2.44-passo114-integratori-fasi-20261222",
- "versionCodeNativoMinimo": 237,
- "hashBundle": "3f28982bcc6ec7b554fcae919be2234aaf420ba3670e67c3bc9460e6605ea259",
+ "versionCodeNativoMinimo": 245,
+ "hashBundle": "650461baa9f525c173b3035644934f9f41023c8da343934b0282cd87aa6cc617",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "47b7077e6ce56118c9b85d7b44966d270d869f92af3c1157e70aa15ff76670c8",
+   "sha256": "e1941b9a73bea97c242218759eb9a064c58ba7388cb3139ad18764a00b4d7151",
    "bytes": 1278
   },
   {
@@ -985,8 +985,8 @@
   {
    "path": "mobile/aggiornamento.js",
    "url": "mobile/aggiornamento.js",
-   "sha256": "ad4b1f65a2bb278c5584d7d4a2960f8dc9de40d75fcd7cbc2728fd249e629879",
-   "bytes": 17341
+   "sha256": "16c4e3b5fa7eaa7263700bfb76ceabbccd693cc67920085516b0afc77d5d4ef4",
+   "bytes": 19183
   },
   {
    "path": "mobile/app.js",
