@@ -140,8 +140,8 @@ export function storicoDecisioni(sedute) {
   return Array.from(perSettimana.entries()).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 6).map(([lunedi, lista]) => {
     const rpe = lista.map(rpeSeduta).filter(Boolean);
     const medio = rpe.length ? Math.round((rpe.reduce((a, r) => a + r.valore, 0) / rpe.length) * 10) / 10 : null;
-    const decisione = medio != null && medio >= 9 ? "alleggerita"
-      : lista.length >= 3 ? "in rotta" : "regolare";
+    const decisione = medio != null && medio >= 9 ? "RPE alto"
+      : lista.length >= 3 ? "3+ sedute" : "poche sedute";
     return { settimanaDal: lunedi, sedute: lista.length, rpeMedio: medio, decisione };
   });
 }
@@ -194,7 +194,16 @@ export function pittaDecisioniFeedback(doc, dati) {
       (dec.rpeMedio == null ? "" : "<span class=\"ck-tag\">RPE " + itn(dec.rpeMedio, 1) + "</span>");
   }
   if (txt) { txt.textContent = dec.testo; pittati += 1; }
-  if (pill) { pill.textContent = "dati veri"; pill.className = "ck-pill ok"; }
+  if (pill) {
+    const insufficienti = dec.confidenza === "bassa" && !dec.ultimoCheckin && dec.rpeMedio == null && !dec.sedute7;
+    pill.textContent = insufficienti ? "dati insufficienti" : "dati veri";
+    pill.className = insufficienti ? "ck-pill mute" : "ck-pill ok";
+  }
+  const pillFeedback = doc.querySelector("[data-feedback-pill]");
+  if (pillFeedback) {
+    pillFeedback.textContent = voci.length ? "dati veri" : "nessun feedback";
+    pillFeedback.className = voci.length ? "ck-pill ok" : "ck-pill mute";
+  }
   if (nota) nota.textContent = dec.fonti.join(" · ") + " — lettura dai tuoi dati, la decisione resta tua.";
   if (salute) salute.textContent = dec.ultimoCheckin
     ? "Readiness " + (dec.ultimoCheckin.energia == null ? "—" : dec.ultimoCheckin.energia + "/5") + " · " + dataIt(dec.ultimoCheckin.data)

@@ -1,4 +1,4 @@
-/* Barbell Diva B - PASSO 6b: la carta «Rischio strutturale (RED-S)».
+/* Barbell Diva B - PASSO 6b: la carta «Carico sulle articolazioni» (prima RED-S, rinominata su scelta Alice 23/12).
  *
  * Riempe UNA carta sola della Dashboard (#pag-dashboard .ck-red) dentro
  * desktop/index.html: il numero grande (media delle percentuali), la riga
@@ -51,6 +51,49 @@ function notaAnamnesi(doc, carta, dove, dichiarate) {
   return riga;
 }
 
+/* Scelta Alice 23/12: nella card, il consiglio della Diva su dolori e
+ * rischi strutturali — riposo, scheda, volume — solo dai dati veri del
+ * conto (articolazioni dichiarate in anamnesi, sopra soglia, più caricata).
+ * Nessun dato = nessun consiglio inventato. */
+export function consiglioDivaCarico(riepilogo, dichiarate) {
+  const dich = Array.isArray(dichiarate) ? dichiarate.filter(Boolean) : [];
+  if (!riepilogo || riepilogo.leggibile !== true) {
+    return dich.length
+      ? "Consiglio Diva Bot: hai dichiarato " + dich.join(", ") + " in anamnesi. Finché il carico non si calcola, su quelle articolazioni tieni il volume basso e il riposo pieno."
+      : null;
+  }
+  const sopra = Array.isArray(riepilogo.sopraCento) ? riepilogo.sopraCento : [];
+  const dolenti = dich.filter((a) => sopra.indexOf(a) !== -1);
+  if (dolenti.length) {
+    return "Consiglio Diva Bot: " + dolenti.join(", ") + " è dichiarata in anamnesi e sopra la soglia di partenza: questa settimana togli volume lì, sposta o sostituisci l'esercizio che la carica e lascia un giorno di riposo in più prima di ricaricarla.";
+  }
+  if (sopra.length) {
+    return "Consiglio Diva Bot: sopra la soglia di partenza c'è " + sopra.join(", ") + ": non aggiungere volume lì questa settimana; se fa male, scrivilo in Anamnesi e la scheda si alleggerisce su quell'articolazione.";
+  }
+  if (dich.length) {
+    return "Consiglio Diva Bot: " + dich.join(", ") + " dichiarata in anamnesi e sotto soglia: così va bene, mantieni volume e riposo come sono e segnala subito se il dolore torna.";
+  }
+  const piu = riepilogo.piuCaricata;
+  return piu && !riepilogo.tutteAZero
+    ? "Consiglio Diva Bot: nessuna articolazione sopra soglia e nessuna dichiarata in anamnesi. La più caricata è " + piu.articolazione + ": tienila d'occhio se compaiono dolori."
+    : null;
+}
+
+function pittaConsiglioDiva(doc, carta, riepilogo, dichiarate) {
+  if (!doc || !carta) return;
+  let nodo = carta.querySelector("[data-diva-carico]");
+  const testo = consiglioDivaCarico(riepilogo, dichiarate);
+  if (!nodo && testo) {
+    nodo = doc.createElement("p");
+    nodo.className = "ck-piede-card";
+    nodo.setAttribute("data-diva-carico", "");
+    carta.appendChild(nodo);
+  }
+  if (nodo) {
+    nodo.textContent = testo || "Consiglio Diva Bot: arriva quando il carico è calcolato dai tuoi dati.";
+  }
+}
+
 export function riempiRischioStrutturale(doc, schede, opzioni) {
   const o = opzioni && typeof opzioni === "object" ? opzioni : {};
   const carta = doc.querySelector("#pag-dashboard .ck-red");
@@ -61,6 +104,16 @@ export function riempiRischioStrutturale(doc, schede, opzioni) {
   const nota = carta.querySelector("[data-reds-nota]");
   const classifica = carta.querySelector("[data-reds-classifica]");
   const dichiarate = Array.isArray(o.dichiarate) ? o.dichiarate : [];
+  /* Audit Dashboard 23/12: via barra senza valore e righe sempre uguali;
+   * il numero grande è in serie, non un punteggio da 0. */
+  const barraFinta = carta.querySelector(".ck-red-bar");
+  if (barraFinta) barraFinta.hidden = true;
+  carta.querySelectorAll(".ck-dove-r").forEach((riga) => {
+    const t = riga.textContent || "";
+    if (t.includes("Distretti in specializzazione") || t.includes("Volume oltre il massimo")) riga.hidden = true;
+  });
+  const sottotitolo = carta.querySelector("header p");
+  if (sottotitolo) sottotitolo.textContent = "Serie della settimana sulla struttura più caricata, dal programma scritto.";
 
   const elenco = (Array.isArray(schede) ? schede : (schede && typeof schede === "object" ? [schede] : []))
     .filter((x) => x && typeof x === "object");
@@ -87,6 +140,7 @@ export function riempiRischioStrutturale(doc, schede, opzioni) {
     /* PASSO 14 — anche quando la carta non sa calcolare, da dove vengono le
      * articolazioni segnate lo dice lo stesso. */
     notaAnamnesi(doc, carta, "reds", dichiarate);
+    pittaConsiglioDiva(doc, carta, riepilogo, dichiarate);
     return riepilogo;
   }
 
@@ -158,6 +212,7 @@ export function riempiRischioStrutturale(doc, schede, opzioni) {
     });
   }
   notaAnamnesi(doc, carta, "reds", dichiarate);
+  pittaConsiglioDiva(doc, carta, riepilogo, dichiarate);
 
   /* PASSO 6c-fix-3 — i numeri veri della mappatura dei nomi, cosi' in un colpo
    * si vede se il problema sono i nomi. I nomi passano da nomePulito perche'
@@ -343,9 +398,9 @@ function aperturaCalcolo(riepilogo, elenco, o) {
 /* PASSO 6h — la carta «Stress allenamento»: le otto articolazioni.
  *
  * Riceve il riepilogo GIA' calcolato da stressSettimana: nessun secondo conto,
- * quindi gli stessi numeri della carta RED-S. Otto righe, dalla piu' caricata
+ * quindi gli stessi numeri della carta Carico sulle articolazioni. Otto righe, dalla piu' caricata
  * alla meno, con la tacca della soglia di partenza solo dove la struttura la
- * passa. Se il riepilogo non e' leggibile la carta dice il motivo, come il RED-S.
+ * passa. Se il riepilogo non e' leggibile la carta dice il motivo, come il Carico sulle articolazioni.
  */
 export function riempiStressArticolazioni(doc, riepilogo, opzioni) {
   const o = opzioni && typeof opzioni === "object" ? opzioni : {};
@@ -430,7 +485,7 @@ export function riempiStressArticolazioni(doc, riepilogo, opzioni) {
     : "";
   aggiorna(nota, aperturaCalcolo(riepilogo, elenco, o)
     + " Le otto articolazioni, dalla pi\u00f9 caricata alla meno: le serie sono le stesse"
-    + " della carta Rischio strutturale, un conto solo."
+    + " della carta Carico sulle articolazioni, un conto solo."
     + (riepilogo.tutteAZero === true ? " Nessun esercizio letto ha dato punti." : sopra));
   carta.setAttribute("data-stress", "calcolato");
   return riepilogo;

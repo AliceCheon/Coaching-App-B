@@ -25,6 +25,7 @@ import {
   COLLEZIONE,
   etichettaQuando,
   identitaTelefono,
+  istanteDi,
   leggiDettagli,
   pittaRecupero,
   pittaSalute,
@@ -279,6 +280,7 @@ export async function avvia(opz) {
       let p = { recupero: { readiness: "—", sonno: "—" } };
       try { p = pittaDaCheckin(doc, esito.checkin, adesso()); } catch (e) { p = { recupero: { readiness: "—", sonno: "—" } }; }
       try { pittaSchermateTelefono(doc, esito.elenco || []); } catch (e) { /* la pagina resta com'è */ }
+      try { pittaFineBlocco(doc, esito.elenco || []); } catch (e) { /* la pagina resta com'è */ }
       try { win.dispatchEvent(new win.CustomEvent("bd-schermate-telefono", { detail: { uid: esito.uid || null, elenco: esito.elenco || [] } })); } catch (e) { /* niente */ }
       scriviNota(doc, "Check-in letto · " + etichettaQuando(esito.checkin.quando, adesso()) +
         " · readiness " + p.recupero.readiness + "/5 · sonno " + p.recupero.sonno + "/5" +
@@ -568,14 +570,54 @@ export function pittaFineBlocco(doc, elenco) {
       return { quando: dato.aggiornato || q.data || dato.data || "", giorno: String(dato.data || dato.giorno || ""), q };
     })
     .filter(Boolean)
-    .sort((a, b) => String(b.quando || "").localeCompare(String(a.quando || "")));
+    /* Audit Dashboard 23/12: `aggiornato` è un Timestamp Firestore, non una
+       stringa: ordinarlo come testo metteva i questionari a caso. Vince la
+       data del questionario, poi l'istante di scrittura vero. */
+    .sort((a, b) => {
+      const da = String((a.q && a.q.data) || a.giorno || "");
+      const db = String((b.q && b.q.data) || b.giorno || "");
+      if (da !== db) return db.localeCompare(da);
+      const ta = istanteDi(a.quando); const tb = istanteDi(b.quando);
+      return (tb ? tb.getTime() : 0) - (ta ? ta.getTime() : 0);
+    });
 
   const ultimoQ = conQuestionario[0] || null;
   if (rimando) {
     const rd = doc.querySelector("[data-ck-rimando-data]");
     const rf = doc.querySelector("[data-ck-rimando-frase]");
     if (rd) rd.textContent = ultimoQ ? giornoBreve(ultimoQ.q.data || ultimoQ.giorno) : "—";
-    if (rf) rf.textContent = ultimoQ ? "ultimo compilato dal telefono" : "nessun questionario dal telefono";
+    if (rf) rf.textContent = ultimoQ
+      ? "ultimo compilato dal telefono · " + conQuestionario.length + (conQuestionario.length === 1 ? " in tutto" : " in tutto")
+      : "nessun questionario arrivato dal telefono";
+    /* Scelta Alice 23/12: card pulita e ordinata — le risposte principali
+       in righe, non solo la data. Solo valori veri, niente inventato. */
+    const righe = doc.querySelector("[data-ck-rimando-righe]");
+    if (righe) {
+      righe.innerHTML = "";
+      const q = ultimoQ ? ultimoQ.q : null;
+      const voci = q ? [
+        ["Stress", q.voti && q.voti.q11 != null ? q.voti.q11 + "/10" : null],
+        ["Qualità sonno", q.voti && q.voti.q13 != null ? q.voti.q13 + "/10" : null],
+        ["Affaticamento programma", q.voti && q.voti.q9 != null ? q.voti.q9 + "/10" : null],
+        ["Muscoli più affaticati", q.aperte && q.aperte.q1 ? String(q.aperte.q1) : null],
+        ["Nota", q.nota ? String(q.nota) : null]
+      ].filter((v) => v[1]) : [];
+      if (!voci.length) {
+        const r = doc.createElement("div");
+        r.className = "ck-pw";
+        const et = doc.createElement("span");
+        et.textContent = q ? "Compilato senza risposte principali" : "Compilalo sul telefono: Altro › Questionario";
+        r.appendChild(et);
+        righe.appendChild(r);
+      }
+      voci.forEach(([etichetta, valore]) => {
+        const r = doc.createElement("div");
+        r.className = "ck-pw";
+        const et = doc.createElement("span"); et.textContent = etichetta;
+        const b = doc.createElement("b"); b.textContent = valore;
+        r.appendChild(et); r.appendChild(b); righe.appendChild(r);
+      });
+    }
   }
 
   const corpo = doc.querySelector("[data-ck-fine-parole]");
@@ -729,6 +771,9 @@ export function pittaSchermateTelefono(doc, elenco) {
       valore.textContent = ultimoPassi.passi.toLocaleString("it-IT");
       if (nota) nota.textContent = "passi · " + giornoBreve(ultimoPassi.data) + " · dal telefono/Garmin";
       pittati += 1;
+    }
+    if (etichetta === "Macro" && !(al && al.mangiate != null) && nota) {
+      nota.textContent = "non arrivato dal telefono";
     }
     if (etichetta === "Macro" && al && al.mangiate != null) {
       valore.textContent = String(Math.round(al.mangiate));
@@ -1027,8 +1072,11 @@ export async function agganciaQuestionari(opz) {
    * documenti letti, anche quando il check-in di oggi con i cinque segnali non
    * c'è: un giorno con il solo questionario (o la sola nutrizione) è un dato
    * vero e non deve sparire dalla pagina. */
+  /* Audit Dashboard 23/12: anche con elenco vuoto la card questionario va
+     dipinta, altrimenti resta sulla frase d'attesa del markup e sembra che
+     il questionario non arrivi mai. */
+  try { pittaFineBlocco(doc, (esito && esito.elenco) || []); } catch (e) { /* la pagina resta com'è */ }
   if (esito && Array.isArray(esito.elenco) && esito.elenco.length) {
-    try { pittaFineBlocco(doc, esito.elenco); } catch (e) { /* la pagina resta com'è */ }
     try { pittaStoricoCheckin(doc, esito.elenco); } catch (e) { /* la pagina resta com'è */ }
     try { pittaNutrizione(doc, esito.elenco); } catch (e) { /* la pagina resta com'è */ }
     try { pittaPesoTelefono(doc, esito.elenco, win); } catch (e) { /* la pagina resta com'è */ }

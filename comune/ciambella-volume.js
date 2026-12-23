@@ -58,7 +58,23 @@ export function pitturaDaConto(doc, conto, opzioni) {
   const periodo = doc.querySelector("[data-ck-vol-periodo]");
   const nota = doc.querySelector("[data-ck-vol-nota]");
   const radar = doc.querySelector("[data-ck-vol-radar]");
-  const spec = doc.querySelector("[data-ck-vol-spec]");
+  /* Audit Dashboard 23/12: la Specializzazione è la sua card, non il Trend.
+   * Prima il pittore scriveva in [data-ck-vol-spec], che nel markup stava
+   * dentro «Trend gruppi muscolari»: le due card si sovrascrivevano e la
+   * Specializzazione restava con le righe fisse del markup. */
+  const spec = (() => {
+    const diretta = doc.querySelector("[data-ck-specializzazione]");
+    if (diretta) return diretta;
+    const titoli = doc.querySelectorAll("h4");
+    for (const h of titoli) {
+      if ((h.textContent || "").trim() === "Specializzazione") {
+        const card = h.closest ? h.closest("article") : null;
+        const box = card && card.querySelector(".ck-spec");
+        if (box) return box;
+      }
+    }
+    return doc.querySelector("[data-ck-vol-spec]");
+  })();
 
   if (!distretti.length) {
     card.setAttribute("data-ck-vol-stato", "vuoto");
@@ -71,7 +87,7 @@ export function pitturaDaConto(doc, conto, opzioni) {
         ? "Nessun distretto riconosciuto nelle schede: il conto non lo invento."
         : "Nessuna scheda con esercizi leggibili: non c'è volume da contare.";
     }
-    if (spec) spec.textContent = "";
+    if (spec) spec.innerHTML = "<p class=\"ck-piede-card\">Nessun volume da contare: la specializzazione non si inventa.</p>";
     return { pittato: false, motivo: "niente da contare", conto: conto };
   }
 
@@ -147,7 +163,7 @@ export function pitturaDaConto(doc, conto, opzioni) {
       riga.className = "ck-riga";
       const badge = doc.createElement("span");
       badge.className = "ck-badge";
-      badge.textContent = ["S", "S", "S"][i] || "S";
+      badge.textContent = (f.distretto || "?").slice(0, 1).toUpperCase();
       const nome = doc.createElement("span");
       nome.className = "ck-nome";
       nome.textContent = f.distretto;
@@ -158,7 +174,7 @@ export function pitturaDaConto(doc, conto, opzioni) {
       barra.appendChild(i2);
       const num = doc.createElement("span");
       num.className = "ck-num";
-      num.textContent = virgola(media(f.serie, settimane));
+      num.textContent = virgola(media(f.serie, settimane)) + " ser/sett";
       riga.appendChild(badge); riga.appendChild(nome); riga.appendChild(barra); riga.appendChild(num);
       spec.appendChild(riga);
     });

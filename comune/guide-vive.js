@@ -11,7 +11,7 @@ export const GUIDE_VIVE = [
     dopo: ".dc-head",
     html: "<b>A cosa servono queste linguette.</b> Anagrafica e Anamnesi le compili tu, e restano scritte nel tuo profilo: "
       + "in Anamnesi, sotto «Patologie o infortuni», basta scrivere a parole dove ti fa male — «lombalgia cronica, fastidio al ginocchio destro» — "
-      + "che le articolazioni si ricavano da sole e compaiono nelle carte Stress e RED-S. "
+      + "che le articolazioni si ricavano da sole e compaiono nella carta Carico sulle articolazioni. "
       + "<b>Biofeedback</b> e <b>Questionari</b> invece non hanno niente da compilare qui: aspettano i dati del check-in dal telefono, e finché non arrivano dicono cosa manca."
   },
   {
@@ -39,8 +39,10 @@ export const GUIDE_VIVE = [
     selettore: ".ck-guida",
     id: "ck-guida-box",
     dopo: ".ck-top",
-    html: "<b>Come si legge la Dashboard.</b> <i>Readiness</i>: i cinque segnali del check-in di oggi; se il check-in non è arrivato restano cinque trattini, e la pagina lo dice. "
-      + "<i>RED-S</i> e <i>Stress</i> leggono le tue schede e l'anamnesi: le articolazioni dichiarate portano il segno «dichiarata». "
+    html: "<b>Come si legge la Dashboard.</b> <i>Readiness</i>: l'energia del check-in, con i cinque segnali nelle chip; se il check-in non è arrivato restano i trattini, e la pagina lo dice. "
+      + "<i>Carico sulle articolazioni</i> legge le tue schede e l'anamnesi: le articolazioni dichiarate portano il segno «dichiarata», e da lì apri l'Anamnesi. "
+      + "<i>Cosa fare questa settimana</i> è una lettura dai tuoi dati (check-in, RPE, sedute): la decisione resta tua. "
+      + "<i>Quadro atleta</i>: la ciambella è il volume programmato per distretto e la Specializzazione sono i tre distretti che ne prendono di più; «Apri analisi completa» porta alla pagina Specializzazione. "
       + "Quello che arriva dal telefono è dichiarato come tale: se manca, non si inventa."
   }
 ];
@@ -49,8 +51,10 @@ export const GUIDE_VIVE = [
 /* Le guide che nascono dai moduli (Dashboard, Overview, Pianificazione): il tasto
  * lo crea la vista, il testo sta qui. La chiave sta in `data-guida`. */
 export const TESTI_GUIDA = {
-  dashboard: "<b>Come si legge la Dashboard.</b> <i>Readiness</i>: i cinque segnali del check-in di oggi; se il check-in non è arrivato restano cinque trattini, e la pagina lo dice. "
-    + "<i>RED-S</i> e <i>Stress</i> leggono le tue schede e l'anamnesi: le articolazioni dichiarate portano il segno «dichiarata». "
+  dashboard: "<b>Come si legge la Dashboard.</b> <i>Readiness</i>: l'energia del check-in, con i cinque segnali nelle chip; se il check-in non è arrivato restano i trattini, e la pagina lo dice. "
+    + "<i>Carico sulle articolazioni</i> legge le tue schede e l'anamnesi: le articolazioni dichiarate portano il segno «dichiarata», e da lì apri l'Anamnesi. "
+    + "<i>Cosa fare questa settimana</i> è una lettura dai tuoi dati (check-in, RPE, sedute): la decisione resta tua. "
+    + "<i>Quadro atleta</i>: la ciambella è il volume programmato per distretto e la Specializzazione sono i tre distretti che ne prendono di più; «Apri analisi completa» porta alla pagina Specializzazione. "
     + "Quello che arriva dal telefono è dichiarato come tale: se manca, non si inventa.",
   overview: "<b>Come si legge l'Overview.</b> Aderenza e carico vengono dal logbook: le sedute che hai registrato davvero, non quelle previste. "
     + "Se in una finestra non c'è nessuna seduta, la pagina dice «non registrato» invece di scrivere 0%: uno zero vorrebbe dire «non ti sei allenata», ed è un'altra cosa.",

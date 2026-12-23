@@ -173,7 +173,7 @@ export function pittaCarico(doc, conto) {
  * sul distretto che sale di più e il piede che dice su cosa si basa. */
 export function pittaTrend(doc, trend) {
   if (!doc || typeof doc.querySelector !== "function") return { pittato: false };
-  const cassa = doc.querySelector("[data-ck-vol-spec]");
+  const cassa = doc.querySelector("[data-ck-trend]") || doc.querySelector("[data-ck-vol-spec]");
   if (!cassa) return { pittato: false };
   const pill = doc.querySelector("[data-ck-trend-pill]");
   const piede = doc.querySelector("[data-ck-trend-piede]");

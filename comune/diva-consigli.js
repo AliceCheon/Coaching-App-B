@@ -163,13 +163,22 @@ function regolaDolore(s) {
         if (n) candidate.push(n);
       }
     });
-    if (!candidate.length) continue;
+    if (!candidate.length) {
+      /* Scelta Alice 23/12: anche senza un esercizio da nominare, il dolore
+         dichiarato merita il consiglio su riposo e volume. */
+      return {
+        espressione: "concentrata",
+        gravita: "attenzione",
+        testo: limita("Hai dichiarato " + dolore.distretto + ": questa settimana volume basso lì, un giorno di riposo in più prima di ricaricare e la scheda si alleggerisce su quell'articolazione."),
+        fonti: ["dolore " + dolore.distretto + " · dichiarato in anamnesi/telefono"]
+      };
+    }
     const nome = candidate[0];
     return {
       espressione: "arrabbiata",
       gravita: "stop",
       testo: limita("Hai segnalato dolore a " + dolore.distretto + " e la scheda carica ancora " + nome +
-        ": oggi quello lo sostituiamo, senza discutere."),
+        ": oggi quello lo sostituiamo, togliamo volume lì e lasciamo riposare, senza discutere."),
       fonti: ["dolore " + dolore.distretto + " · dichiarato", "scheda attiva · " + nome]
     };
   }
@@ -440,7 +449,13 @@ export function consigli(snapshot) {
   const s = normalizza(snapshot);
   /* Passo 71 — basta un check-in e una seduta. Sotto, il messaggio dei dati
    * mancanti: con zero non c'è niente da leggere, e la Diva lo dice. */
-  if (s.checkin.length < SOGLIA_CHECKIN || s.sedute.length < SOGLIA_SEDUTE) return [regolaInsufficiente(s)];
+  /* Scelta Alice 23/12: un dolore dichiarato parla anche senza check-in
+     recenti — riposo e volume non aspettano la soglia. */
+  if (s.checkin.length < SOGLIA_CHECKIN || s.sedute.length < SOGLIA_SEDUTE) {
+    const dolore = regolaDolore(s);
+    if (dolore) return [Object.assign({ regola: "dolore", chiave: "dolore" }, dolore)];
+    return [regolaInsufficiente(s)];
+  }
 
   const trovati = [];
   const giaMessi = Object.create(null);
