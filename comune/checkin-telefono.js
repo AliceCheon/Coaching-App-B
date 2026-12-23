@@ -82,10 +82,17 @@ export function unisciDocumentiCheckin(nuovi, vecchi, uid) {
     const dato = {};
     ordinati.forEach((x) => {
       Object.keys(x.dato || {}).forEach((k) => {
-        if (k === "dettagli" && x.dato[k] && typeof x.dato[k] === "object") {
-          dato.dettagli = Object.assign({}, dato.dettagli || {}, x.dato[k]);
-        } else if (x.dato[k] !== undefined && x.dato[k] !== null) dato[k] = x.dato[k];
+        if (k === "dettagli" || k.indexOf("dettagli.") === 0) return;
+        if (x.dato[k] !== undefined && x.dato[k] !== null) dato[k] = x.dato[k];
       });
+      /* Audit Dashboard 23/12 (questionario che non arrivava): i dettagli
+         esistono in due forme, mappa annidata e chiave puntata
+         (`dettagli.questionario`). Unendole solo come mappa, un questionario
+         nuovo in forma puntata restava sotto quello vecchio annidato e il PC
+         mostrava il vecchio (o niente). Qui si normalizza con dettagliGrezzi
+         e, campo per campo, vince il documento più recente. */
+      const det = dettagliGrezzi(x.dato);
+      if (Object.keys(det).length) dato.dettagli = Object.assign({}, dato.dettagli || {}, det);
     });
     perGiorno[g] = { id: g, dato };
   };

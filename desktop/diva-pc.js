@@ -222,10 +222,21 @@ export function datiDaNumeri(numeri, adesso, extra) {
     spunte = { data: "", voci: spunteGrezze };
   }
 
+  /* Scelta Alice 23/12: i dolori/limitazioni dichiarati (telefono e
+     anamnesi) devono arrivare alla Diva, altrimenti la sua regola sul
+     dolore non scatta mai e nessun consiglio parla di riposo/volume. */
+  const lim = (schermate && schermate.limitazioni) || n.limitazioniTelefono || null;
+  const dolori = [];
+  if (lim && typeof lim === "object") {
+    (Array.isArray(lim.distretti) ? lim.distretti : []).forEach((d) => { if (d) dolori.push({ distretto: String(d), quando: lim.data || null }); });
+    (Array.isArray(lim.voci) ? lim.voci : []).forEach((d) => { if (d) dolori.push({ distretto: String(d), quando: lim.data || null }); });
+  }
+
   return {
     adesso: adesso || new Date(),
     checkin: checkin,
     sedute: sedute,
+    dolori: dolori,
     peso: { pesate: pesate },
     obiettivo: (n.atleta && n.atleta.obiettivo) || (n.profiloTelefono && n.profiloTelefono.obiettivo) || "",
     allenamento: n.allenamento || null,
