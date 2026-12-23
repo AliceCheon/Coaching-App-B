@@ -1,8 +1,8 @@
 {
-  "build": "b2.62-passo131-dashboard-font-radar-20261223",
+  "build": "b2.63-passo132-dashboard-bolla-c-font-chic-20261223",
   "versionCode": 245,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.45/barbell-diva-2.45-v245.apk",
-  "nota": "Bundle web b2.62 (Dashboard: font unico, dimensioni armoniose, radar volume di ritorno, ok Alice): si applica via OTA o con l'APK ricompilato dal workflow sulla release v2.45.",
+  "nota": "Bundle web b2.63 (Dashboard: bolla C con Diva originale, font chic più piccolo, via frase in alto, ok Alice): si applica via OTA o con l'APK ricompilato dal workflow sulla release v2.45.",
   "versionCodeNativoRichiesto": 245,
   "versionCodeNativoMinimo": 237
 }
