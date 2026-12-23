@@ -196,12 +196,12 @@ export function pittaDecisioniFeedback(doc, dati) {
   if (txt) { txt.textContent = dec.testo; pittati += 1; }
   if (pill) {
     const insufficienti = dec.confidenza === "bassa" && !dec.ultimoCheckin && dec.rpeMedio == null && !dec.sedute7;
-    pill.textContent = insufficienti ? "dati insufficienti" : "dati veri";
+    pill.textContent = insufficienti ? "dati insufficienti" : "aggiornata";
     pill.className = insufficienti ? "ck-pill mute" : "ck-pill ok";
   }
   const pillFeedback = doc.querySelector("[data-feedback-pill]");
   if (pillFeedback) {
-    pillFeedback.textContent = voci.length ? "dati veri" : "nessun feedback";
+    pillFeedback.textContent = voci.length ? "aggiornato" : "nessun feedback";
     pillFeedback.className = voci.length ? "ck-pill ok" : "ck-pill mute";
   }
   if (nota) nota.textContent = dec.fonti.join(" · ") + " — lettura dai tuoi dati, la decisione resta tua.";

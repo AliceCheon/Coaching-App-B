@@ -1740,26 +1740,51 @@ html[data-theme="light"] .skp-conf{background-color:#FFFFFF;color:#281738;border
 .skp-esito[data-ok="si"]{color:#7ee0a8}
 </style>
 <style id="dashboard-restyling-mix-ab">
-/* Restyling Dashboard Mix A+B scelto da Alice 23/12: solo aspetto, id e pittori invariati. */
+/* Restyling Dashboard Mix A+B scelto da Alice 23/12, corretto su suo screenshot:
+ * un solo font in tutta la Dashboard (Nunito Sans, quello di «Trend gruppi
+ * muscolari»), dimensioni armoniose, niente Georgia enorme. Solo aspetto. */
 body{background:linear-gradient(135deg,#070817 0%,#2a0b35 58%,#3d0f42 100%) fixed!important}
-#pag-dashboard{font-size:18px;line-height:1.55;max-width:1540px;margin:0 auto;padding:8px 10px 48px}
-#pag-dashboard .ck-sez{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#ff8fc0;font-weight:900;margin:42px 0 14px}
-#pag-dashboard .ck-card{background:rgba(21,21,47,.88);border:1px solid rgba(168,85,247,.38);border-radius:28px;padding:30px;box-shadow:0 22px 55px rgba(0,0,0,.22)}
-#pag-dashboard .ck-h{font-family:Georgia,serif;font-size:34px;line-height:1.12}
-#pag-dashboard .ck-frase,#pag-dashboard .ck-fare-tit{font-size:24px;line-height:1.45}
-#pag-dashboard .db-diva{border-radius:28px;padding:28px;background:linear-gradient(120deg,rgba(61,15,66,.94),rgba(21,21,47,.92));border:1px solid rgba(255,79,163,.7)}
-#pag-dashboard .db-robot{width:128px}
-#pag-dashboard .db-titolo{font-size:27px;line-height:1.4}
-#pag-dashboard .db-balloon p{font-size:19px;line-height:1.55}
-#pag-dashboard .ck-met{border-radius:24px;padding:24px;min-height:150px}
-#pag-dashboard .ck-met-v{font-size:42px;line-height:1.08}
-#pag-dashboard .ck-met-t,#pag-dashboard .ck-met-u{font-size:17px}
-#pag-dashboard .ck-chip{font-size:17px;padding:10px 15px;border-radius:999px}
-#pag-dashboard .ck-pill{font-size:15px;padding:7px 13px}
-#pag-dashboard .ck-red-num{font-size:64px}
-#pag-dashboard .ck-link,#pag-dashboard .ck-fare-link{font-size:18px;font-weight:850}
-#pag-dashboard table{font-size:18px}
-@media(max-width:900px){#pag-dashboard{font-size:17px}#pag-dashboard .ck-card{padding:22px}#pag-dashboard .ck-h{font-size:29px}}
+#pag-dashboard{font-family:var(--ff);font-size:16px;line-height:1.55;max-width:1540px;margin:0 auto;padding:8px 10px 48px}
+#pag-dashboard *{font-family:var(--ff)!important}
+#pag-dashboard .ck-sez{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#ff8fc0;font-weight:900;margin:38px 0 14px}
+#pag-dashboard .ck-card{background:rgba(21,21,47,.88);border:1px solid rgba(168,85,247,.38);border-radius:24px;padding:26px;box-shadow:0 22px 55px rgba(0,0,0,.22)}
+#pag-dashboard .ck-testa h2{font-size:30px;line-height:1.15}
+#pag-dashboard .ck-testa p{font-size:15px}
+#pag-dashboard .ck-h h4,#pag-dashboard .ck-card>header h4,#pag-dashboard .ck-ready-testa h3{font-size:19px;line-height:1.25;font-weight:800}
+#pag-dashboard .ck-sub,#pag-dashboard .ck-card>header p{font-size:14px}
+#pag-dashboard .ck-frase,#pag-dashboard .ck-fare-tit{font-size:18px;line-height:1.5}
+#pag-dashboard .db-diva{border-radius:24px;padding:26px;background:linear-gradient(120deg,rgba(61,15,66,.94),rgba(21,21,47,.92));border:1px solid rgba(255,79,163,.7)}
+#pag-dashboard .db-robot{width:112px}
+#pag-dashboard .db-titolo{font-size:20px;line-height:1.4}
+#pag-dashboard .db-balloon p{font-size:16px;line-height:1.55}
+#pag-dashboard .ck-met{border-radius:22px;padding:22px;min-height:132px}
+#pag-dashboard .ck-met-v{font-size:34px;line-height:1.1;font-weight:800}
+#pag-dashboard .ck-met-t,#pag-dashboard .ck-met-u{font-size:15px}
+#pag-dashboard .ck-chip{font-size:15px;padding:9px 14px;border-radius:999px}
+#pag-dashboard .ck-pill{font-size:13px;padding:6px 12px}
+#pag-dashboard .ck-red-num b{font-size:40px;font-weight:800}
+#pag-dashboard .ck-link,#pag-dashboard .ck-fare-link{font-size:16px;font-weight:800}
+#pag-dashboard table{font-size:16px}
+#pag-dashboard .ck-piede-card,#pag-dashboard .ck-avviso,#pag-dashboard .ck-fare-d{font-size:14.5px;line-height:1.55}
+#pag-dashboard .ck-legend{font-size:14px;gap:7px 14px}
+#pag-dashboard .ck-legend b{font-size:14px}
+#pag-dashboard .ck-legend .ser,#pag-dashboard .ck-legend .pct{font-size:13.5px}
+#pag-dashboard .ck-riga{font-size:15px;gap:10px;margin-bottom:10px}
+#pag-dashboard .ck-num{font-size:13.5px;width:74px}
+#pag-dashboard .ck-red-r{font-size:14px;grid-template-columns:150px 1fr 76px;gap:12px}
+#pag-dashboard .ck-red-rs{font-size:12px}
+#pag-dashboard .ck-red-rv{font-size:13.5px}
+#pag-dashboard .ck-dove-r,#pag-dashboard .ck-dove-r b{font-size:14.5px}
+#pag-dashboard .ck-storico-meta,#pag-dashboard .ck-giorn li,#pag-dashboard .ck-jb,#pag-dashboard .ck-jm{font-size:14.5px}
+#pag-dashboard .ck-ready-nota p,#pag-dashboard .ck-legenda-scala{font-size:14px;line-height:1.55}
+/* Quadro atleta: Volume + Radar + Specializzazione, niente spazio vuoto */
+#pag-dashboard .ck-griglia{grid-template-columns:minmax(0,1fr) 330px}
+#pag-dashboard .ck-centro{grid-template-columns:minmax(0,1fr) 330px}
+#pag-dashboard .ck-centro .ck-legend{grid-template-columns:1fr 1fr}
+#pag-dashboard .ck-radar svg{width:100%;max-width:330px;height:auto}
+#pag-dashboard .ck-etichette text{font-size:10.5px;fill:var(--muto)}
+@media(max-width:1240px){#pag-dashboard .ck-centro{grid-template-columns:1fr}}
+@media(max-width:900px){#pag-dashboard{font-size:15.5px}#pag-dashboard .ck-card{padding:20px}#pag-dashboard .ck-testa h2{font-size:26px}}
 </style>
 </head>
 <button id="bd-tema" type="button" title="Tema chiaro / scuro" aria-label="Cambia tema">💡</button>
@@ -1854,9 +1879,9 @@ document.addEventListener('DOMContentLoaded',function(){
     </div>
 
     <div class="piede-rail">
-      <span class="pallino"></span><b>Anteprima sui tuoi dati veri</b><br>
+      <span class="pallino"></span><b>Barbell Diva B</b><br>
       <span data-lb-ante>…</span><br>
-      <span style="display:inline-block;margin-top:7px;color:#8A6FA8">Versione B &middot; in prova sui tuoi dati</span>
+      <span style="display:inline-block;margin-top:7px;color:#8A6FA8">Versione B</span>
     </div>
   </nav>
 
@@ -1864,7 +1889,6 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="nastro">
       <b>Dashboard</b><span class="sep">/</span>
       <span>Readiness, carico, questionari, quadro atleta</span>
-      <span class="sep">/</span><span class="ok">dati veri · nessun numero inventato</span>
       <span class="fr" style="margin-left:auto;" id="fr-nastro"></span>
     </div>
 
@@ -2028,8 +2052,42 @@ document.addEventListener('DOMContentLoaded',function(){
                 </div>
                 <ul class="ck-legend" data-ck-vol-legenda></ul>
               </div>
-              <p class="ck-piede-card">Pieno = serie dirette dell'esercizio sul suo distretto. Fette e legenda sono calcolate dal programma attivo e dal catalogo normalizzato: niente fette scritte a mano.
-              Qui conto solo le dirette; le indirette si leggono in Riepilogo volume.</p>
+              <p class="ck-piede-card">Pieno = serie dirette dell'esercizio sul suo distretto. Fette e legenda sono calcolate dal programma attivo e dal catalogo normalizzato. Qui conto solo le dirette; le indirette si leggono in Riepilogo volume.</p>
+            </article>
+            <article class="ck-card" data-ck-radar-card>
+              <header><h4>Radar volume</h4>
+                <p>serie per distretto, in proporzione</p></header>
+              <div class="ck-radar">
+                <svg viewBox="-34 0 260 192" role="img" aria-label="Radar del volume per distretto">
+                  <g class="ck-rete">
+                    <polygon points="96.0,34.0 132.4,45.8 155.0,76.8 155.0,115.2 132.4,146.2 96.0,158.0 59.6,146.2 37.0,115.2 37.0,76.8 59.6,45.8"/>
+                    <polygon points="96.0,50.0 123.0,58.8 139.7,81.8 139.7,110.2 123.0,133.2 96.0,142.0 69.0,133.2 52.3,110.2 52.3,81.8 69.0,58.8"/>
+                    <polygon points="96.0,65.0 114.2,70.9 125.5,86.4 125.5,105.6 114.2,121.1 96.0,127.0 77.8,121.1 66.5,105.6 66.5,86.4 77.8,70.9"/>
+                    <polygon points="96.0,81.0 104.8,83.9 110.3,91.4 110.3,100.6 104.8,108.1 96.0,111.0 87.2,108.1 81.7,100.6 81.7,91.4 87.2,83.9"/>
+                  </g>
+                  <g class="ck-assi">
+                    <line x1="96" y1="96" x2="96.0" y2="34.0"/><line x1="96" y1="96" x2="132.4" y2="45.8"/>
+                    <line x1="96" y1="96" x2="155.0" y2="76.8"/><line x1="96" y1="96" x2="155.0" y2="115.2"/>
+                    <line x1="96" y1="96" x2="132.4" y2="146.2"/><line x1="96" y1="96" x2="96.0" y2="158.0"/>
+                    <line x1="96" y1="96" x2="59.6" y2="146.2"/><line x1="96" y1="96" x2="37.0" y2="115.2"/>
+                    <line x1="96" y1="96" x2="37.0" y2="76.8"/><line x1="96" y1="96" x2="59.6" y2="45.8"/>
+                  </g>
+                  <polygon class="ck-area" data-ck-vol-radar points="96,96 96,96 96,96 96,96 96,96 96,96 96,96 96,96 96,96 96,96"/>
+                  <g class="ck-etichette">
+                    <text x="96.0" y="23.0" text-anchor="middle">Spalle</text>
+                    <text x="140.7" y="37.5" text-anchor="start">Quadricipiti</text>
+                    <text x="168.3" y="75.5" text-anchor="start">Femorali</text>
+                    <text x="168.3" y="122.5" text-anchor="start">Bicipiti</text>
+                    <text x="140.7" y="160.5" text-anchor="start">Tricipiti</text>
+                    <text x="96.0" y="175.0" text-anchor="middle">Glutei</text>
+                    <text x="51.3" y="160.5" text-anchor="end">Polpacci</text>
+                    <text x="23.7" y="122.5" text-anchor="end">Petto</text>
+                    <text x="23.7" y="75.5" text-anchor="end">Dorsali</text>
+                    <text x="51.3" y="37.5" text-anchor="end">Centro schiena</text>
+                  </g>
+                </svg>
+              </div>
+              <p class="ck-piede-card">Stessa ripartizione della ciambella: più la punta è lontana dal centro, più volume prende quel distretto.</p>
             </article>
           </div>
           <aside class="ck-destra">
@@ -9861,7 +9919,7 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
       var i2, a2 = document.querySelectorAll('[data-lb-ante]');
       for (i2 = 0; i2 < a2.length; i2++) a2[i2].textContent = (this.fonte || 'nessuna seduta letta') + ' · ' + this.sedute.length + (this.sedute.length === 1 ? ' seduta registrata' : ' sedute registrate');
       var f2 = el('lb-piede');
-      if (f2) f2.textContent = (this.fonte ? 'dati veri · ' + this.fonte : 'nessuna seduta letta') + ' · ' + this.sedute.length + (this.sedute.length === 1 ? ' seduta' : ' sedute') + ' · ultima ' + (this.sedute[0] ? this.sedute[0].d : '—') + ' · catalogo ' + (window.BD_LB_EXCAT ? Object.keys(BD_LB_EXCAT).length : '—') + ' esercizi';
+      if (f2) f2.textContent = (this.fonte ? this.fonte : 'nessuna seduta letta') + ' · ' + this.sedute.length + (this.sedute.length === 1 ? ' seduta' : ' sedute') + ' · ultima ' + (this.sedute[0] ? this.sedute[0].d : '—') + ' · catalogo ' + (window.BD_LB_EXCAT ? Object.keys(BD_LB_EXCAT).length : '—') + ' esercizi';
       var k2 = document.querySelectorAll('[data-lb-kpi]');
       for (i2 = 0; i2 < k2.length; i2++) { var kk = k2[i2].getAttribute('data-lb-kpi'); k2[i2].textContent = kk === 'ultima' ? (this.sedute[0] ? this.sedute[0].d : '…') : String(this.sedute.length); }
       var li = el('lb-lista');
