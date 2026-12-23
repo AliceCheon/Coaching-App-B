@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.59-passo128-audit-dashboard-20261223",
+ "build": "b2.60-passo129-dashboard-screenshot-20261223",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "649e07f809b3a83d8d12214e3b8ec0fcf36de6dab53b5cc6e8553ddc73622339",
+ "hashBundle": "9307d39c69cc35b423c64256f52606526228a42e31b0fcf0fb99f7b5c320d709",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "4cc8634c4d04d521e529006209271b2748ccf2d7a265834a1a369cb7d92aae00",
-   "bytes": 1277
+   "sha256": "4fc7e605394f847a3e9c8367bcdae89e3e4fa1bfddca6723afa0d5bf9ea66b26",
+   "bytes": 1282
   },
   {
    "path": "comune/accesso.js",
@@ -163,8 +163,8 @@
   {
    "path": "comune/diva-consigli.js",
    "url": "comune/diva-consigli.js",
-   "sha256": "f908092fec60b1ee8fb811b44803cc8b6af85fb54815fd07c63c8ee5dc514a55",
-   "bytes": 19586
+   "sha256": "1da310fc35d94594a485063df811b40f5d54c58ec7bb77ef0009cc094af25ee4",
+   "bytes": 19934
   },
   {
    "path": "comune/diva-facce.js",
@@ -841,8 +841,8 @@
   {
    "path": "comune/vista-anamnesi.js",
    "url": "comune/vista-anamnesi.js",
-   "sha256": "3afc86bd3314eb82d4b90857b6ba5bcb65c16398a7f2a79a2ed1271b49d30487",
-   "bytes": 16601
+   "sha256": "ef2031c8d0309ffbc058d69a970d7541ee53e97e6530bac9800fb9696ba653fc",
+   "bytes": 18382
   },
   {
    "path": "comune/vista-archivio.js",
@@ -943,8 +943,8 @@
   {
    "path": "comune/vista-reds.js",
    "url": "comune/vista-reds.js",
-   "sha256": "2efac112cd1e6ee2d4a3774906b567b3b8b089877469892c576bd22822c91900",
-   "bytes": 26083
+   "sha256": "308c9054451a06c7cf307cadf2cf597e70e5021072e0c19115eb506644858ef8",
+   "bytes": 26754
   },
   {
    "path": "comune/vista-salute-recupero.js",
@@ -997,8 +997,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "096e5a15c940b09cd15dcbc0b306e76fe8157dabf398fa0142ed388835dc7353",
-   "bytes": 2749
+   "sha256": "c1f66545036beb8310ec5f04144314a79ae842bae919c2bea9e9d9c605258cf5",
+   "bytes": 2759
   },
   {
    "path": "mobile/accesso-google.js",
@@ -1057,8 +1057,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "6d8c4a4904651e5e1bf0e5b5f21463c891ba41fd7a4400b93fdd71a719f43742",
-   "bytes": 54187
+   "sha256": "aa1d9431e1576ee62adb545a9a37d9f6c93cd35a2779f70778b524c694b803d0",
+   "bytes": 54202
   },
   {
    "path": "mobile/lettura.html",
