@@ -17,7 +17,7 @@ assert.match(diva, /db-diva-carta-c/);
 assert.match(diva, /#dv-ava svg\.diva-bot/);
 assert.match(diva, /cloneNode\(true\)/);
 assert.doesNotMatch(diva, /🤖/);
-assert.match(diva, /Vedi consigli/); assert.match(diva, /Anamnesi/); assert.match(diva, /Carico articolazioni/);
+assert.match(diva, /Altro consiglio/); assert.match(diva, /Anamnesi/); assert.match(diva, /Carico articolazioni/);
 // Via frase/striscia in alto
 assert.match(diva, /Readiness, carico, questionari, quadro atleta/);
 assert.match(html, /Radar volume/); assert.match(html, /data-ck-vol-radar/);
