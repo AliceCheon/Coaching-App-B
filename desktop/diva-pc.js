@@ -363,8 +363,24 @@ const CSS =
   "#pag-dashboard .ck-h h4{font-size:18px!important}" +
   "#pag-dashboard .ck-frase{font-size:17px!important}" +
   ".db-diva-carta-c{display:flex;gap:20px;align-items:center;background:linear-gradient(90deg,rgba(80,25,82,.92),rgba(24,20,58,.92));border:1px solid rgba(255,79,163,.65);border-radius:18px;padding:18px 22px;margin:0 0 16px}" +
-  ".db-diva-originale{flex:0 0 92px;width:92px;height:100px;display:grid;place-items:center}" +
-  ".db-diva-originale svg{width:92px;height:100px;overflow:visible}" +
+  ".db-diva-originale{flex:0 0 136px;width:136px;height:118px;display:grid;place-items:center}" +
+  ".db-diva-originale svg{width:136px;height:118px;overflow:visible}" +
+  /* Alice 23/12: solo faccia, piu grande, niente corpo e niente nero in alto. */ +
+  ".db-diva-originale .diva-bot-body,.db-diva-originale .diva-bot-arm,.db-diva-originale .diva-bot-barbell{display:none}" +
+  /* Il clone sta fuori da #bd-diva: senza questi colori il corpo nasce nero
+     e le sette facce si vedono tutte insieme (screenshot Alice 23/12). */
+  ".db-diva-originale .diva-bot-shell{fill:#fdfbff;stroke:#b9a6d0;stroke-width:3}" +
+  ".db-diva-originale .diva-bot-joint{fill:#efe6f7;stroke:#b9a6d0;stroke-width:3}" +
+  ".db-diva-originale .diva-bot-screen{fill:#3a2144}" +
+  ".db-diva-originale .diva-bot-screen-glint{fill:#6b3a7d;opacity:.45}" +
+  ".db-diva-originale .diva-bot-heart-shape{fill:#ff72c2}" +
+  ".db-diva-originale .diva-bot-face{display:block}" +
+  ".db-diva-originale .diva-bot-face>g{display:none}" +
+  ".db-diva-originale[data-faccia=\"felice\"] .diva-bot-face-felice,.db-diva-originale[data-faccia=\"arrabbiata\"] .diva-bot-face-arrabbiata,.db-diva-originale[data-faccia=\"assonnata\"] .diva-bot-face-assonnata,.db-diva-originale[data-faccia=\"triste\"] .diva-bot-face-triste,.db-diva-originale[data-faccia=\"carica\"] .diva-bot-face-carica,.db-diva-originale[data-faccia=\"studiosa\"] .diva-bot-face-studiosa,.db-diva-originale[data-faccia=\"concentrata\"] .diva-bot-face-concentrata{display:block}" +
+  ".db-diva-originale .fs{fill:none;stroke:#ff9ad5;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}" +
+  ".db-diva-originale .fp{fill:#ff9ad5}.db-diva-originale .fr{fill:none;stroke:#ff9ad5;stroke-width:4}" +
+  ".db-diva-originale .gu{fill:#ff72c2;opacity:.55}.db-diva-originale .sc{fill:none;stroke:#ffd36e;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}" +
+  ".db-diva-originale .zz{fill:#ff72c2;font:800 20px sans-serif}" +
   ".db-diva-testi{min-width:0;flex:1}" +
   ".db-diva-kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#ffb3d3;font-weight:bold}" +
   ".db-diva-frase{font-size:21px;line-height:1.35;margin:5px 0 12px}" +
@@ -445,7 +461,15 @@ export function coda(doc, elenco, corrente, suScegli) {
   figura.className = "db-diva-originale";
   figura.setAttribute("aria-hidden", "true");
   const originale = doc.querySelector("#dv-ava svg.diva-bot, #bd-diva svg.diva-bot");
-  if (originale) figura.appendChild(originale.cloneNode(true));
+  if (originale) {
+    const clone = originale.cloneNode(true);
+    clone.setAttribute("viewBox", "18 0 204 180"); /* solo testa/faccia originale */
+    clone.classList.add("db-diva-solo-faccia");
+    figura.appendChild(clone);
+  }
+  iniettaFacce(figura); /* se il clone nasce prima dell'iniezione, la faccia c'e' lo stesso */
+  figura.setAttribute("data-faccia",
+    consiglio && ESPRESSIONI_DIVA.indexOf(consiglio.espressione) >= 0 ? consiglio.espressione : "studiosa");
   const testi = doc.createElement("div");
   testi.className = "db-diva-testi";
   const kicker = doc.createElement("div");
@@ -462,11 +486,14 @@ export function coda(doc, elenco, corrente, suScegli) {
     b.addEventListener("click", function (e) { e.stopPropagation(); fn(); });
     azioni.appendChild(b);
   }
-  azione("Vedi consigli", function () {
-    if (elenco.length > 1) suScegli((corrente + 1) % elenco.length);
-    const bub = doc.getElementById("dv-fumetto");
-    if (bub) bub.classList.remove("off");
-  });
+  /* Niente tasto che promette un "di piu'" che non c'e' (Alice 23/12):
+     * con un solo consiglio il tasto non compare; con piu' consigli dice
+     * quanti sono e passa visibilmente al prossimo nella bolla. */
+  if (elenco.length > 1) {
+    azione("Altro consiglio (" + (corrente + 1) + " di " + elenco.length + ")", function () {
+      suScegli((corrente + 1) % elenco.length);
+    });
+  }
   azione("Anamnesi", function () {
     const nodi = Array.from(doc.querySelectorAll("#pag-dashboard button, #pag-dashboard a"));
     const rimando = nodi.find(function (n) { return /dolori e articolazioni dichiarate|dolori e carico/i.test(n.textContent || ""); });
@@ -624,7 +651,20 @@ export function monta(opzioni) {
     }
     if (!esplicito && chiusaPerPagina(id)) {
       if (bub) bub.classList.add("off");
-      diva.setAttribute("data-faccia", espressioneDiPagina(id, elenco));
+      /* Anche da chiuso il fumetto deve gia' contenere il consiglio vero e
+       * il tasto giusto: riaprendolo non deve restare il testo statico con
+       * "Clicca qui per saperne di piu'" che non porta da nessuna parte. */
+      corrente = ((corrente % elenco.length) + elenco.length) % elenco.length;
+      parla(doc, elenco[corrente], etichetta);
+      const piuChiuso = doc.getElementById("dv-piu");
+      if (piuChiuso) {
+        if (elenco.length > 1) {
+          piuChiuso.style.display = "";
+          piuChiuso.textContent = "Un altro suggerimento (" + (corrente + 1) + " di " + elenco.length + ")";
+        } else {
+          piuChiuso.style.display = "none";
+        }
+      }
       return false;
     }
     corrente = ((corrente % elenco.length) + elenco.length) % elenco.length;
