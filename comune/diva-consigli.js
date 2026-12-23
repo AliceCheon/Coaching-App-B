@@ -46,9 +46,14 @@ function giornoBreve(d) {
 function limita(testo) {
   const t = String(testo == null ? "" : testo).replace(/\s+/g, " ").trim();
   if (t.length <= LIMITE_TESTO) return t;
-  const tagliato = t.slice(0, LIMITE_TESTO + 1);
-  const spazio = tagliato.lastIndexOf(" ");
-  return (spazio > 60 ? tagliato.slice(0, spazio) : t.slice(0, LIMITE_TESTO)).trim();
+  /* Screenshot Alice 23/12: il consiglio finiva a metà frase («…e la»).
+   * Mai un taglio a metà: o la frase intera ci sta, o si chiude all'ultima
+   * frase completa; se non ce n'è una, taglio di parola con «…» dichiarato. */
+  const entro = t.slice(0, LIMITE_TESTO);
+  const fineFrase = Math.max(entro.lastIndexOf(". "), entro.lastIndexOf("! "), entro.lastIndexOf("? "));
+  if (fineFrase > 60) return entro.slice(0, fineFrase + 1).trim();
+  const spazio = entro.lastIndexOf(" ");
+  return (spazio > 60 ? entro.slice(0, spazio) : entro.slice(0, LIMITE_TESTO - 1)).trim() + "…";
 }
 
 /* ---------- lettura dello snapshot ---------- */
@@ -169,7 +174,7 @@ function regolaDolore(s) {
       return {
         espressione: "concentrata",
         gravita: "attenzione",
-        testo: limita("Hai dichiarato " + dolore.distretto + ": questa settimana volume basso lì, un giorno di riposo in più prima di ricaricare e la scheda si alleggerisce su quell'articolazione."),
+        testo: limita("Hai dichiarato " + dolore.distretto + ": volume basso lì e un giorno di riposo in più prima di ricaricare."),
         fonti: ["dolore " + dolore.distretto + " · dichiarato in anamnesi/telefono"]
       };
     }
