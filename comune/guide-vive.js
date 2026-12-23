@@ -9,10 +9,12 @@ export const GUIDE_VIVE = [
     selettore: ".dc-guida",
     id: "dc-guida-box",
     dopo: ".dc-head",
-    html: "<b>A cosa servono queste linguette.</b> Anagrafica e Anamnesi le compili tu, e restano scritte nel tuo profilo: "
-      + "in Anamnesi, sotto «Patologie o infortuni», basta scrivere a parole dove ti fa male — «lombalgia cronica, fastidio al ginocchio destro» — "
-      + "che le articolazioni si ricavano da sole e compaiono nella carta Carico sulle articolazioni. "
-      + "<b>Biofeedback</b> e <b>Questionari</b> invece non hanno niente da compilare qui: aspettano i dati del check-in dal telefono, e finché non arrivano dicono cosa manca."
+    html: "<b>Due linguette: Anagrafica e Anamnesi.</b> In cima, la scheda anagrafica è quella del telefono (Altro › I miei dati) e comanda lei: "
+      + "età, altezza, esperienza, obiettivo, frequenza e attrezzatura si cambiano dal telefono e arrivano qui da soli. "
+      + "In <b>Anagrafica</b> dal PC restano solo gli altri dati della cliente: sesso, cognome e note generali; peso e massa magra sono in sola lettura dal telefono/Fitdays. "
+      + "In <b>Anamnesi</b> clicca un campo per scriverlo: le risposte del telefono arrivano qui, e se correggi dal PC vale la risposta più recente, con origine e data scritte accanto. "
+      + "Dolori e limitazioni stanno in un posto solo, in Salute: telefono e «Patologie o infortuni» alimentano insieme Carico sulle articolazioni e i consigli della Diva. "
+      + "«Esercizi visti al check» lo scrivi tu dal PC."
   },
   {
     selettore: "#db-guida",

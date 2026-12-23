@@ -1,10 +1,17 @@
 /* Barbell Diva B — il quaderno: l'anamnesi si scrive (passo 29).
  *
  * Alice: «rendi scrivibile l'anamnesi così diventa il mio quaderno».
- * Finora dei quattordici campi se ne scriveva uno solo, «Patologie o
- * infortuni» (che ha il suo modulo, perché da lì si ricavano le articolazioni).
- * Qui ci sono gli altri: stile di vita, intolleranze, farmaci, rapporto col
- * cibo, integratori, allenamento.
+ * «Patologie o infortuni» ha il suo modulo (da lì si ricavano le
+ * articolazioni); qui ci sono gli altri: stile di vita, alimentazione,
+ * intolleranze, farmaci, integratori, allenamento — «Esercizi visti al
+ * check» compreso, che scrive Alice dal PC (scelta 23/12/2026).
+ *
+ * Telefono e PC scrivono in due posti (check-in del telefono, registro del
+ * PC): la regola scelta è «vince il più recente, con origine e data
+ * visibili» (risolviAnamnesi). Una correzione dal PC non sparisce più alla
+ * ricarica coperta in silenzio dal telefono, e viceversa. Eccezione:
+ * «Esercizi visti al check» è roba da coach: se il PC l'ha scritto, il
+ * telefono non lo copre mai.
  *
  * Dove finiscono: nel registro della zona B, come ogni altra dichiarazione —
  * `tipo: "anamnesi-campo"`, `campo: <chiave>`, con prima, dopo e versioni.
@@ -17,22 +24,71 @@
  */
 
 export const CAMPI_QUADERNO = Object.freeze([
-  { chiave: "giornata", etichetta: "Com'è strutturata la giornata", blocco: "Stile di vita", righe: 3 },
-  { chiave: "sonno", etichetta: "Come dormi e quante ore", blocco: "Stile di vita", righe: 2 },
-  { chiave: "orari-allenamento", etichetta: "Quando e quanto puoi allenarti", blocco: "Stile di vita", righe: 2 },
-  { chiave: "cibi-preferiti", etichetta: "Alimenti che ti piace mangiare", blocco: "Stile di vita", righe: 2 },
-  { chiave: "piano-alimentare", etichetta: "Piano alimentare attuale / cosa mangi", blocco: "Stile di vita", righe: 3 },
-  { chiave: "intolleranze", etichetta: "Intolleranze / allergie", blocco: "Salute", righe: 2, dentroAvviso: true },
-  { chiave: "farmaci", etichetta: "Assunzione di farmaci", blocco: "Salute", righe: 2, dentroAvviso: true },
-  { chiave: "rapporto-cibo", etichetta: "Rapporto con il cibo", blocco: "Rapporto con il cibo", righe: 2 },
-  { chiave: "macro-preferiti", etichetta: "Macronutriente / alimenti preferiti", blocco: "Rapporto con il cibo", righe: 2 },
-  { chiave: "grasso-dove", etichetta: "Punto dove accumuli grasso", blocco: "Rapporto con il cibo", righe: 1 },
-  { chiave: "integratori-usa", etichetta: "Utilizzi integratori? Se sì quali", blocco: "Integratori", righe: 2 },
-  { chiave: "integratori-dosi", etichetta: "Integratori e dosi attuali", blocco: "Integratori", righe: 2 },
-  { chiave: "esercizi-no", etichetta: "Esercizi che non ti piace fare", blocco: "Allenamento", righe: 2 },
-  { chiave: "esercizi-si", etichetta: "Esercizi che ami fare", blocco: "Allenamento", righe: 2 },
-  { chiave: "esercizi-difficili", etichetta: "Esercizio in cui trovi più difficoltà", blocco: "Allenamento", righe: 2 }
+  { chiave: "giornata", etichetta: "Com'è strutturata la giornata", blocco: "Stile di vita", righe: 3, telefono: "giornata" },
+  { chiave: "sonno", etichetta: "Come dormi e quante ore", blocco: "Stile di vita", righe: 2, telefono: "sonno_vita" },
+  { chiave: "orari-allenamento", etichetta: "Quando e quanto puoi allenarti", blocco: "Stile di vita", righe: 2, telefono: "disponibilita" },
+  { chiave: "descriviti", etichetta: "Descriviti come persona", blocco: "Stile di vita", righe: 3, telefono: "descriviti" },
+  { chiave: "cibi-preferiti", etichetta: "Alimenti che ti piace mangiare", blocco: "Alimentazione", righe: 2, telefono: "alimenti_preferiti" },
+  { chiave: "piano-alimentare", etichetta: "Piano alimentare attuale / cosa mangi", blocco: "Alimentazione", righe: 3, telefono: "piano_alimentare" },
+  { chiave: "rapporto-cibo", etichetta: "Rapporto con il cibo", blocco: "Alimentazione", righe: 2, telefono: "rapporto_cibo" },
+  { chiave: "macro-preferiti", etichetta: "Macro preferite", blocco: "Alimentazione", righe: 2, telefono: "macro_preferite" },
+  { chiave: "grasso-dove", etichetta: "Punto dove accumuli grasso", blocco: "Alimentazione", righe: 1, telefono: "accumulo_grasso" },
+  { chiave: "intolleranze", etichetta: "Intolleranze / allergie", blocco: "Salute", righe: 2, dentroAvviso: true, telefono: "intolleranze" },
+  { chiave: "farmaci", etichetta: "Assunzione di farmaci", blocco: "Salute", righe: 2, dentroAvviso: true, telefono: "farmaci" },
+  { chiave: "integratori-dosi", etichetta: "Integratori e dosi attuali", blocco: "Integratori", righe: 2, telefono: "integratori_attuali" },
+  { chiave: "esercizi-no", etichetta: "Esercizi che non ti piace fare", blocco: "Allenamento", righe: 2, telefono: "esercizi_no" },
+  { chiave: "esercizi-si", etichetta: "Esercizi che ami fare", blocco: "Allenamento", righe: 2, telefono: "esercizi_amati" },
+  { chiave: "esercizi-difficili", etichetta: "Esercizio in cui trovi più difficoltà", blocco: "Allenamento", righe: 2, telefono: "esercizi_difficili" },
+  { chiave: "esercizi-check", etichetta: "Esercizi visti al check", blocco: "Allenamento", righe: 3, telefono: "esercizi_check", pcComanda: true }
 ]);
+
+/* La mappa etichetta PC → risposta del telefono, una sola: la usa chi
+ * dipinge le risposte del telefono, così un'etichetta rinominata non
+ * scollega più un campo in silenzio (era successo a «Piano alimentare»). */
+export const MAPPA_ANAMNESI_TELEFONO = Object.freeze(Object.fromEntries(
+  CAMPI_QUADERNO.filter((c) => c.telefono).map((c) => [c.etichetta, c.telefono])
+));
+
+/* «Vince il più recente, con origine e data visibili.»
+ * `statoPc` è quadernoDalRegistro (chiave → {valore, quando});
+ * `anamnesiTelefono` è {data, risposte} del check-in del telefono.
+ * Ritorna chiave → {valore, quando, origine: "PC"|"telefono"}.
+ * A parità di data vince il PC (la correzione fatta guardando la pagina).
+ * «Esercizi visti al check»: se il PC l'ha scritto vince sempre lui. */
+export function risolviAnamnesi(statoPc, anamnesiTelefono) {
+  const pc = statoPc && typeof statoPc === "object" ? statoPc : {};
+  const tel = anamnesiTelefono && typeof anamnesiTelefono === "object" ? anamnesiTelefono : null;
+  const risposte = tel && tel.risposte && typeof tel.risposte === "object" ? tel.risposte : {};
+  const dataTel = tel ? testo(tel.data) : "";
+  const esito = {};
+  for (const campo of CAMPI_QUADERNO) {
+    const daPc = pc[campo.chiave];
+    const valorePc = daPc ? testo(daPc.valore) : "";
+    const quandoPc = daPc ? testo(daPc.quando) : "";
+    const valoreTel = campo.telefono ? testo(risposte[campo.telefono]) : "";
+    if (campo.pcComanda && valorePc) {
+      esito[campo.chiave] = { valore: valorePc, quando: quandoPc || null, origine: "PC" };
+    } else if (valorePc && valoreTel) {
+      esito[campo.chiave] = quandoPc >= dataTel
+        ? { valore: valorePc, quando: quandoPc || null, origine: "PC" }
+        : { valore: valoreTel, quando: dataTel || null, origine: "telefono" };
+    } else if (valorePc) {
+      esito[campo.chiave] = { valore: valorePc, quando: quandoPc || null, origine: "PC" };
+    } else if (valoreTel) {
+      esito[campo.chiave] = { valore: valoreTel, quando: dataTel || null, origine: "telefono" };
+    }
+  }
+  return esito;
+}
+
+/* «dal telefono · 23/12/2026» / «dal PC · 23/12/2026»: l'origine si legge. */
+export function testoOrigine(voce) {
+  if (!voce || !voce.valore) return "";
+  const quando = testo(voce.quando);
+  const data = /^\d{4}-\d{2}-\d{2}/.test(quando) ? quando.slice(0, 10).split("-").reverse().join("/") : "";
+  const da = voce.origine === "telefono" ? "dal telefono" : "dal PC";
+  return data ? da + " · " + data : da;
+}
 
 const TIPO = "anamnesi-campo";
 
@@ -132,6 +188,22 @@ export function mostraQuaderno(doc, stato) {
     nodo.textContent = v && v.valore ? v.valore : "—";
     nodo.classList.toggle("vuoto", !(v && v.valore));
     if (v && v.valore) nodo.title = "un tocco per modificare";
+    /* Origine e data visibili accanto al valore: chi ha vinto si legge. */
+    let origine = riga.querySelector("[data-dc-origine]");
+    const testoO = testoOrigine(v);
+    if (testoO) {
+      if (!origine) {
+        origine = doc.createElement("div");
+        origine.className = "dc-nota";
+        origine.setAttribute("data-dc-origine", "");
+        riga.appendChild(origine);
+      }
+      origine.textContent = testoO;
+      origine.hidden = false;
+    } else if (origine) {
+      origine.textContent = "";
+      origine.hidden = true;
+    }
     mostrati += 1;
   }
   return mostrati;
@@ -153,7 +225,11 @@ export function montaQuaderno(doc, opzioni) {
     esitoEl.setAttribute("role", "status");
     carta.appendChild(esitoEl);
   }
-  const scriviEsito = (t) => { esitoEl.textContent = t; };
+  /* La conferma sta vicino al campo salvato, non in fondo alla pagina. */
+  const scriviEsito = (t, vicino) => {
+    if (vicino && vicino.appendChild && esitoEl.parentNode !== vicino) vicino.appendChild(esitoEl);
+    esitoEl.textContent = t;
+  };
 
   const stato = o.stato || quadernoDalRegistro(o.registro);
   const annodati = [];
@@ -201,20 +277,20 @@ export function montaQuaderno(doc, opzioni) {
       tasti.remove();
     };
 
-    annulla.addEventListener("click", () => { chiudi(); scriviEsito("Modifica annullata: non ho scritto niente."); });
+    annulla.addEventListener("click", () => { chiudi(); scriviEsito("Modifica annullata: non ho scritto niente.", riga); });
     salva.addEventListener("click", () => {
       const dopo = testo(area.value);
-      if (dopo === prima) { chiudi(); scriviEsito("Il testo è identico: non ho scritto niente."); return; }
-      scriviEsito("Sto salvando «" + campo.etichetta + "»…");
+      if (dopo === prima) { chiudi(); scriviEsito("Il testo è identico: non ho scritto niente.", riga); return; }
+      scriviEsito("Sto salvando «" + campo.etichetta + "»…", riga);
       let esito = null;
-      try { esito = o.onSalva ? o.onSalva(campo.chiave, dopo, prima) : null; } catch (e) { scriviEsito("Non ho salvato: " + ((e && e.message) || "errore")); return; }
+      try { esito = o.onSalva ? o.onSalva(campo.chiave, dopo, prima) : null; } catch (e) { scriviEsito("Non ho salvato: " + ((e && e.message) || "errore"), riga); return; }
       const fatto = () => {
-        stato[campo.chiave] = { valore: dopo, quando: new Date().toISOString() };
+        stato[campo.chiave] = { valore: dopo, quando: new Date().toISOString(), origine: "PC" };
         chiudi();
         disegna();
-        scriviEsito("Salvato: «" + campo.etichetta + "» — " + (dopo.length > 40 ? dopo.slice(0, 40) + "…" : dopo));
+        scriviEsito("Salvato: «" + campo.etichetta + "» — " + (dopo.length > 40 ? dopo.slice(0, 40) + "…" : dopo), riga);
       };
-      if (esito && typeof esito.then === "function") esito.then((ok) => { if (ok === false) scriviEsito("Non ho salvato: il valore non è passato."); else fatto(); }, (e) => scriviEsito("Non ho salvato: " + ((e && e.message) || "errore")));
+      if (esito && typeof esito.then === "function") esito.then((ok) => { if (ok === false) scriviEsito("Non ho salvato: il valore non è passato.", riga); else fatto(); }, (e) => scriviEsito("Non ho salvato: " + ((e && e.message) || "errore"), riga));
       else fatto();
     });
   };

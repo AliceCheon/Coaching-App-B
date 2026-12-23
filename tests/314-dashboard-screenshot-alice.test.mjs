@@ -60,7 +60,7 @@ test("314.3 riepilogo articolazioni in cima all'Anamnesi", () => {
     {});
   const box = doc.querySelector("[data-anamnesi-riepilogo]");
   assert.ok(box, "riepilogo presente");
-  assert.match(box.textContent, /Articolazioni dichiarate: ginocchio, colonna lombare/);
+  assert.match(box.textContent, /Dolori e limitazioni: ginocchio, colonna lombare/ /* 23/12: dolori un posto solo */);
   assert.equal(doc.querySelector('[data-pan="anamnesi"]').firstElementChild, box,
     "il riepilogo è la prima cosa del pannello");
   assert.ok(pagina.includes("data-anamnesi-riepilogo"), "il rimando scorre fino al riepilogo");

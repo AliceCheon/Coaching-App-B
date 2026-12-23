@@ -231,6 +231,11 @@ export function datiDaNumeri(numeri, adesso, extra) {
     (Array.isArray(lim.distretti) ? lim.distretti : []).forEach((d) => { if (d) dolori.push({ distretto: String(d), quando: lim.data || null }); });
     (Array.isArray(lim.voci) ? lim.voci : []).forEach((d) => { if (d) dolori.push({ distretto: String(d), quando: lim.data || null }); });
   }
+  /* Dolori un posto solo (23/12): anche le patologie dichiarate in
+   * anamnesi dal telefono arrivano alla Diva, non solo le limitazioni. */
+  const anamTel = (schermate && schermate.anamnesiTelefono) || n.anamnesiTelefono || null;
+  const patologieTel = anamTel && anamTel.risposte ? String(anamTel.risposte.patologie || "").trim() : "";
+  if (patologieTel) dolori.push({ distretto: patologieTel, quando: anamTel.data || null });
 
   return {
     adesso: adesso || new Date(),
@@ -443,17 +448,6 @@ export function coda(doc, elenco, corrente, suScegli) {
   iniettaStile(doc);
   const carta = doc.getElementById("db-diva-carta");
   if (!carta) return null;
-  /* Via la striscia/frase in alto della Dashboard. */
-  doc.querySelectorAll("#pag-dashboard span, #pag-dashboard div").forEach(function (n) {
-    if (n.children.length === 0 && /Readiness, carico, questionari, quadro atleta/.test(n.textContent || "")) {
-      let barra = n;
-      for (let i = 0; i < 4 && barra.parentElement; i++) {
-        barra = barra.parentElement;
-        if (/Dashboard/.test(barra.textContent || "") && /ultima seduta/.test(barra.textContent || "")) break;
-      }
-      barra.hidden = true;
-    }
-  });
   carta.hidden = false;
   carta.innerHTML = "";
   const consiglio = elenco[corrente] || elenco[0] || null;

@@ -3,8 +3,10 @@
  *  152.1  le voci del registro si leggono: l'ultima per campo vince
  *  152.2  una voce ben formata: tipo, campo, prima, dopo, versioni che avanzano
  *  152.3  niente scritture inutili: valore vuoto o identico non produce voce
- *  152.4  la pagina vera: i tasti del sesso, della lingua e dell'obiettivo
- *         scrivono; «Riporta il cognome» scrive il cognome e aggiorna la riga
+ *  152.4  la pagina vera: i tasti del sesso scrivono; il banner corto del
+ *         cognome scrive il cognome dell'account e aggiorna la riga
+ *         (23/12/2026: lingua/obiettivo/età/altezza dal PC sono usciti,
+ *         il telefono comanda)
  *  152.5  se la scrittura fallisce, la pagina NON mostra il valore scelto
  */
 
@@ -24,25 +26,25 @@ const voce = (campo, dopo, quando) => ({ tipo: "dati-anagrafica", campo, prima: 
 test("152.1 l'ultima voce per campo vince", () => {
   const letto = anagraficaDalRegistro([
     voce("sesso", "Donna", "2026-11-20T10:00:00.000Z"),
-    voce("lingua", "Italiano", "2026-11-21T10:00:00.000Z"),
+    voce("cognome", "Clemente", "2026-11-21T10:00:00.000Z"),
     voce("sesso", "Uomo", "2026-11-24T10:00:00.000Z"),
     { tipo: "dichiarazione-anamnesi", campo: "anamnesi-lite", dopo: "lombalgia" }
   ]);
   assert.equal(letto.sesso.valore, "Uomo");
-  assert.equal(letto.lingua.valore, "Italiano");
+  assert.equal(letto.cognome.valore, "Clemente");
   assert.equal(letto.anamnesi, undefined, "non deve leggere tipi che non sono suoi");
 });
 
 test("152.2 una voce ben formata, con le versioni che avanzano", () => {
-  const e = voceAnagrafica({ campo: "obiettivo", prima: "Mantenimento", dopo: "Aumento Massa", quando: "2026-11-25T11:00:00.000Z", versionePrima: 2 });
+  const e = voceAnagrafica({ campo: "sesso", prima: "Uomo", dopo: "Donna", quando: "2026-11-25T11:00:00.000Z", versionePrima: 2 });
   assert.equal(e.ok, true);
   assert.equal(e.voce.tipo, "dati-anagrafica");
-  assert.equal(e.voce.campo, "obiettivo");
-  assert.equal(e.voce.prima, "Mantenimento");
-  assert.equal(e.voce.dopo, "Aumento Massa");
+  assert.equal(e.voce.campo, "sesso");
+  assert.equal(e.voce.prima, "Uomo");
+  assert.equal(e.voce.dopo, "Donna");
   assert.equal(e.voce.versionePrima, 2);
   assert.equal(e.voce.versioneDopo, 3);
-  assert.equal(versioneDi([voce("obiettivo", "x"), voce("obiettivo", "y"), voce("sesso", "Donna")], "obiettivo"), 2);
+  assert.equal(versioneDi([voce("sesso", "x"), voce("sesso", "y"), voce("cognome", "Clemente")], "sesso"), 2);
 });
 
 test("152.3 niente voci inutili", () => {
@@ -56,7 +58,7 @@ function pagina() {
   return dom.window.document;
 }
 
-test("152.4 la pagina vera: i tre gruppi scrivono, e il cognome pure", async () => {
+test("152.4 la pagina vera: il sesso scrive, e il cognome pure", async () => {
   const doc = pagina();
   const scritte = [];
   /* PASSO 19 — il cognome ora si prende dall'ACCOUNT in uso: qui l'account
@@ -66,7 +68,7 @@ test("152.4 la pagina vera: i tre gruppi scrivono, e il cognome pure", async () 
     account: { displayName: "Alice Clemente" },
     onCambia: (campo, valore, prima) => { scritte.push([campo, valore, prima]); return Promise.resolve(true); }
   });
-  for (const chiave of ["cognome", "lingua", "obiettivo", "sesso", "eta", "altezza", "peso", "lbm", "data-nascita", "note", "livello", "anni-allenamento", "sedute-settimana", "attrezzatura"]) {
+  for (const chiave of ["cognome", "sesso", "note"]) {
     assert.equal(montati.includes(chiave), true, "manca il campo " + chiave);
   }
 
@@ -79,24 +81,11 @@ test("152.4 la pagina vera: i tre gruppi scrivono, e il cognome pure", async () 
   assert.equal(scritte.some(([c, v]) => c === "sesso" && v === "Uomo"), true, "il sesso non è stato scritto");
   assert.equal(uomo.getAttribute("aria-pressed"), "true");
 
-  /* lingua */
-  const gruppoLingua = [...doc.querySelectorAll(".dc-seg")].find((g) => [...g.querySelectorAll("button")].some((b) => b.textContent.trim() === "English"));
-  const inglese = [...gruppoLingua.querySelectorAll("button")].find((b) => b.textContent.trim() === "English");
-  inglese.click();
-  await new Promise((r) => setTimeout(r, 10));
-  assert.equal(scritte.some(([c, v]) => c === "lingua" && v === "English"), true, "la lingua non è stata scritta");
-
-  /* obiettivo */
-  const gruppoObiettivo = [...doc.querySelectorAll(".dc-seg")].find((g) => [...g.querySelectorAll("button")].some((b) => b.textContent.trim() === "Dimagrimento"));
-  const dimagrimento = [...gruppoObiettivo.querySelectorAll("button")].find((b) => b.textContent.trim() === "Dimagrimento");
-  dimagrimento.click();
-  await new Promise((r) => setTimeout(r, 10));
-  assert.equal(scritte.some(([c, v]) => c === "obiettivo" && v === "Dimagrimento"), true, "l'obiettivo non è stato scritto");
-
   /* cognome: il banner c'è (campo vuoto, account con cognome) e scrive il
    * cognome dell'account; poi sparisce, non resta spento a dire «riportato». */
   const bottoneCognome = doc.querySelector("#dc-banner-cognome button");
-  assert.ok(bottoneCognome, "manca il tasto «Riporta il cognome»");
+  assert.ok(bottoneCognome, "manca il tasto del banner cognome");
+  assert.match(doc.querySelector("#dc-banner-cognome p").textContent, /Cognome mancante: usare .Clemente.\?/, "banner corto col cognome vero dell'account");
   bottoneCognome.click();
   await new Promise((r) => setTimeout(r, 10));
   assert.equal(scritte.some(([c, v]) => c === "cognome" && v === "Clemente"), true, "il cognome non è stato scritto");
@@ -124,7 +113,7 @@ test("152.5 se la scrittura fallisce la pagina non finge", async () => {
 });
 
 test("152.6 i campi dichiarati sono quelli che la pagina mostra", () => {
-  const attesi = ["altezza", "cognome", "data-nascita", "eta", "lbm", "lingua", "note", "obiettivo", "peso", "sesso", "livello", "anni-allenamento", "sedute-settimana", "attrezzatura"];
+  const attesi = ["cognome", "note", "sesso"];
   assert.deepEqual(Object.keys(CAMPI_ANAGRAFICA).sort(), attesi.sort());
 });
 
@@ -133,16 +122,15 @@ test("152.7 i riquadri col trattino si aprono e salvano", async () => {
   const scritte = [];
   montaAnagrafica(doc, { stato: {}, onCambia: (campo, valore, prima) => { scritte.push([campo, valore, prima]); return Promise.resolve(true); } });
   const riga = [...doc.querySelectorAll('[data-pan="anagrafica"] .dc-f')].find((f) => {
-    const l = f.querySelector(".dc-lbl"); return l && l.textContent.trim() === "Età";
+    const l = f.querySelector(".dc-lbl"); return l && l.textContent.trim() === "Cognome";
   });
-  assert.ok(riga, "manca il riquadro dell'età");
+  assert.ok(riga, "manca il riquadro del cognome");
   riga.querySelector(".dc-val").click();
   const casella = riga.querySelector("input");
-  assert.ok(casella, "il tocco sull'età non apre la casella");
-  assert.equal(casella.type, "number", "l'età deve essere un numero");
-  casella.value = "31";
+  assert.ok(casella, "il tocco sul cognome non apre la casella");
+  casella.value = "Clemente";
   [...riga.querySelectorAll("button")].find((b) => b.textContent.trim() === "Salva").click();
   await new Promise((r) => setTimeout(r, 20));
-  assert.deepEqual(scritte[0], ["eta", "31", ""]);
-  assert.equal(riga.querySelector(".dc-val").textContent, "31", "la riga non mostra il valore salvato");
+  assert.deepEqual(scritte[0], ["cognome", "Clemente", ""]);
+  assert.equal(riga.querySelector(".dc-val").textContent, "Clemente", "la riga non mostra il valore salvato");
 });

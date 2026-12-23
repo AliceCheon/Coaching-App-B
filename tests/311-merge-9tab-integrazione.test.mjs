@@ -29,11 +29,11 @@ test("311.2 le altre otto tab sono quelle del mio ramo", () => {
   const pag = leggi("desktop/index.html");
   const ck = leggi("desktop/checkin-telefono-pc.js");
   assert.match(ck, /import \{ renderTabellaCheckin \} from "\.\.\/comune\/checkin-tabella\.js"/);
-  assert.match(ck, /import \{ pittaSchedaAnagrafica \} from "\.\.\/comune\/vista-dati-cliente\.js"/);
+  assert.match(ck, /import \{ pittaSchedaAnagrafica, aggiornaProfiloCalcoli \} from "\.\.\/comune\/vista-dati-cliente\.js"/); /* 23/12: profilo unico per i calcoli */
   assert.match(ck, /import \{ pittaSaluteRecupero \} from "\.\.\/comune\/vista-salute-recupero\.js"/);
   assert.match(leggi("desktop/app-v31.js"), /import \{ collegaMonitorAnnuale \} from "\.\.\/comune\/vista-monitor-annuale\.js"/);
   assert.match(pag, /data-dc-scheda/);
-  assert.match(pag, /Torna alla lista/);
+  assert.match(pag, /Scheda anagrafica atleta/); /* 23/12: il tasto di ritorno è uscito, la scheda resta */
   assert.match(pag, /data-sr-salute/);
   assert.match(pag, /Registro recupero/);
   assert.match(pag, /data-ma-monitor/);

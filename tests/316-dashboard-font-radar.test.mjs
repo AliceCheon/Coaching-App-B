@@ -18,8 +18,10 @@ assert.match(diva, /#dv-ava svg\.diva-bot/);
 assert.match(diva, /cloneNode\(true\)/);
 assert.doesNotMatch(diva, /🤖/);
 assert.match(diva, /Altro consiglio/); assert.match(diva, /Anamnesi/); assert.match(diva, /Carico articolazioni/);
-// Via frase/striscia in alto
-assert.match(diva, /Readiness, carico, questionari, quadro atleta/);
+// Via frase/striscia in alto da tutte le pagine PC (Alice 23/12)
+assert.doesNotMatch(html, /Readiness, carico, questionari, quadro atleta/);
+assert.doesNotMatch(diva, /Readiness, carico, questionari, quadro atleta/);
+assert.doesNotMatch(html, /class="nastro"|id="fr-nastro"/);
 assert.match(html, /Radar volume/); assert.match(html, /data-ck-vol-radar/);
 assert.match(ciambella, /querySelector\("\[data-ck-vol-radar\]"\)/);
 console.log('316 dashboard font chic, bolla C Diva originale ok');
