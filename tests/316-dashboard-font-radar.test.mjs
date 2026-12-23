@@ -3,21 +3,23 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../desktop/index.html', import.meta.url), 'utf8');
 const decisioni = readFileSync(new URL('../desktop/decisioni-feedback-pc.js', import.meta.url), 'utf8');
 const ciambella = readFileSync(new URL('../comune/ciambella-volume.js', import.meta.url), 'utf8');
-// Frasi «dati veri / nessun numero inventato» via dalle parti visibili
+const diva = readFileSync(new URL('../desktop/diva-pc.js', import.meta.url), 'utf8');
 assert.doesNotMatch(html, /dati veri · nessun numero inventato/);
 assert.doesNotMatch(html, /Anteprima sui tuoi dati veri/);
 assert.doesNotMatch(decisioni, /"dati veri"/);
-// Font nuovo chic in tutta la Dashboard: Georgia, quello del logo «Barbell Diva»
 assert.match(html, /--font-chic:Georgia,'Times New Roman',serif/);
 assert.match(html, /#pag-dashboard \*\{font-family:var\(--font-chic\)!important\}/);
-assert.doesNotMatch(html, /#pag-dashboard \*\{font-family:var\(--ff\)!important\}/);
-// Dimensioni armoniose: titoli card 19, frase 18, niente 34/42 enormi
-assert.match(html, /\.ck-h h4[^{]*\{font-size:19px/);
-assert.match(html, /\.ck-frase[^{]*\{font-size:18px/);
-assert.doesNotMatch(html, /#pag-dashboard \.ck-h\{font-family:Georgia,serif;font-size:34px/);
-// Radar volume di ritorno nel Quadro atleta, collegato al pittore vero
-assert.match(html, /Radar volume/);
-assert.match(html, /data-ck-vol-radar/);
+// Font leggermente piu piccolo, sito serio vero
+assert.match(diva, /#pag-dashboard\{font-size:15px\}/);
+assert.match(diva, /\.ck-frase\{font-size:17px!important\}/);
+// Bolla C: Diva originale clonata dall'SVG vero, niente emoji robot
+assert.match(diva, /db-diva-carta-c/);
+assert.match(diva, /#dv-ava svg\.diva-bot/);
+assert.match(diva, /cloneNode\(true\)/);
+assert.doesNotMatch(diva, /🤖/);
+assert.match(diva, /Vedi consigli/); assert.match(diva, /Anamnesi/); assert.match(diva, /Carico articolazioni/);
+// Via frase/striscia in alto
+assert.match(diva, /Readiness, carico, questionari, quadro atleta/);
+assert.match(html, /Radar volume/); assert.match(html, /data-ck-vol-radar/);
 assert.match(ciambella, /querySelector\("\[data-ck-vol-radar\]"\)/);
-assert.match(html, /\.ck-centro\{grid-template-columns:minmax\(0,1fr\) 330px\}/);
-console.log('316 dashboard font e radar ok');
+console.log('316 dashboard font chic, bolla C Diva originale ok');
