@@ -730,6 +730,9 @@ export function pittaSchermateTelefono(doc, elenco) {
       if (nota) nota.textContent = "passi · " + giornoBreve(ultimoPassi.data) + " · dal telefono/Garmin";
       pittati += 1;
     }
+    if (etichetta === "Macro" && !(al && al.mangiate != null) && nota) {
+      nota.textContent = "non arrivato dal telefono";
+    }
     if (etichetta === "Macro" && al && al.mangiate != null) {
       valore.textContent = String(Math.round(al.mangiate));
       if (nota) nota.textContent = "kcal · " + giornoBreve(al.data) +

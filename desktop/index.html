@@ -1857,7 +1857,7 @@ document.addEventListener('DOMContentLoaded',function(){
         <div class="ck-testa">
           <div>
             <h2>Benvenuta, <i id="ck-nome">atleta</i>!</h2>
-            <p>Dashboard principale <span class="sep">/</span> <span id="ck-programma-nome">Intensità ottobre-dicembre</span> <span class="sep">/</span> <span id="ck-settimana">settimana non ancora calcolata</span></p>
+            <p><span id="ck-programma-nome">programma non ancora letto</span> <span class="sep">/</span> <span id="ck-settimana">settimana non ancora calcolata</span></p>
           </div>
           <button class="ck-guida" type="button"><svg class="ck-ic" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M8 7v4M8 5.2v.1"/></svg> Guida Dashboard</button>
         </div>
@@ -1875,10 +1875,10 @@ document.addEventListener('DOMContentLoaded',function(){
           </div>
           <div>
             <div class="ck-ready-testa">
-              <h3>Readiness media <span class="ck-slash">—</span> <b>non registrato</b></h3>
+              <h3>Readiness (energia) <span class="ck-slash">—</span> <b>non registrato</b></h3>
               <span class="ck-ok"><i></i>SEGNALI NON LETTI · <em>nessuna media calcolata</em></span>
             </div>
-            <p class="ck-frase">Il check-in di oggi non &egrave; stato letto: senza i cinque segnali non calcolo una media.</p>
+            <p class="ck-frase">Il check-in non &egrave; stato letto: senza energia non calcolo la Readiness.</p>
             <p class="ck-legenda-scala"><b>Come leggerlo:</b>
               <span class="v-low">1-2 basso → prima il recupero</span> <span class="sep">|</span>
               <span class="v-mid">3 medio → mantieni carico e recupero</span> <span class="sep">|</span>
@@ -1886,9 +1886,7 @@ document.addEventListener('DOMContentLoaded',function(){
             <div class="ck-chips"><span class="ck-chip"><em>Energia</em><b>&mdash;</b></span><span class="ck-chip"><em>Sonno</em><b>&mdash;</b></span><span class="ck-chip"><em>DOMS</em><b>&mdash;</b></span><span class="ck-chip"><em>Stress</em><b>&mdash;</b></span><span class="ck-chip"><em>Fame</em><b>&mdash;</b></span></div>
           </div>
           <div class="ck-ready-nota">
-            <p><b>Da dove viene.</b> L'energia del check-in di oggi, sulla scala 1-5 (1-2 basso, 3 medio, 4-5 buono).</p>
-            <p>Non è la Readiness pesata del piano G3, che vuole sei segnali: questa è la media delle
-            cinque voci del check-in.</p>
+            <p><b>Da dove viene.</b> L'energia del check-in, sulla scala 1-5 (1-2 basso, 3 medio, 4-5 buono). I cinque segnali sono nelle chip qui sopra.</p>
           </div>
         </section>
 
@@ -1896,20 +1894,20 @@ document.addEventListener('DOMContentLoaded',function(){
         <article class="ck-card qk-card" data-qk-card>
           <header class="qk-testa"><h4>Questionari di check-in</h4><span class="ck-sub">dal check-in del telefono &middot; solo i giorni compilati</span></header>
           <div class="qk-scroll" data-qk-checkin>
-            <p class="qk-vuoto">Nessun check-in dal telefono letto finora: la tabella si riempie quando compili il check-in nell'app (Home &rsaquo; Check-in di oggi). Il codice si incolla in Impostazioni &rsaquo; Dati dal telefono.</p>
+            <p class="qk-vuoto">Nessun check-in dal telefono letto finora: la tabella si riempie quando compili il check-in nell'app (Home &rsaquo; Check-in di oggi).</p>
           </div>
         </article>
 
         <!-- ============ 2 · STATO DI SINTESI ============ -->
-        <div class="ck-sez"><svg class="ck-ic" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5L8 2l6 4.5V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/></svg><span>Stato di sintesi · i numeri che guidano la decisione</span></div>
+        <div class="ck-sez"><svg class="ck-ic" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5L8 2l6 4.5V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/></svg><span>Stato di sintesi</span></div>
 
-        <div class="ck-mets">            <article class="ck-met"><div class="ck-met-t"><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8l1.5 8.5a1 1 0 0 1-1 1.2H3.5a1 1 0 0 1-1-1.2z"/><circle cx="8" cy="4" r="1.6"/></svg><span>Peso</span></div><div class="ck-met-v" id="ck-peso-v">—</div><div class="ck-met-u">kg<span class="ck-met-n" id="ck-peso-n">non ho ancora letto il peso</span></div></article>            <article class="ck-met"><div class="ck-met-t"><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 10.5A5.5 5.5 0 0 1 5 3.2a5.5 5.5 0 1 0 7.5 7.3z"/></svg><span>Sonno</span></div><div class="ck-met-v" id="ck-sonno-v">—</div><div class="ck-met-u">h<span class="ck-met-n" id="ck-sonno-n">nessuna durata registrata</span></div></article>                        <article class="ck-met"><div class="ck-met-t"><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5c1 .8 1.2 2.2.8 3.6-.3 1-1.3 1.4-2 .8-.8-.8-.6-2.4 0-3.4"/><path d="M4 9.5c1.6-.4 2.6.6 2.6 2 0 1-.6 1.6-1.6 1.6-1.2 0-1.6-2-1-3.6z"/><path d="M11 5c.8.6.9 1.8.6 2.9-.2.8-1 1-1.6.6-.6-.6-.5-1.9 0-2.7"/></svg><span>Passi</span></div><div class="ck-met-v">—</div><div class="ck-met-u">passi<span class="ck-met-n">nessuna misura</span></div></article>            <article class="ck-met"><div class="ck-met-t"><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v5a2 2 0 0 0 4 0V2"/><path d="M6 7v7"/><path d="M11.5 2c-1 1.5-1 4 0 5.5V14"/></svg><span>Macro</span></div><div class="ck-met-v">—</div><div class="ck-met-u">kcal<span class="ck-met-n">fuori perimetro (nutrizione)</span></div></article>            <article class="ck-met" data-ck-met="carico"><div class="ck-met-t"><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5v6M14 5v6M4.5 3.5v9M11.5 3.5v9M4.5 8h7"/></svg><span>Carico</span></div><div class="ck-met-v">&mdash;</div><div class="ck-met-u">kg·rip / sett.<span class="ck-met-n">calcolo dal Logbook&hellip;</span></div><svg class="ck-spark" viewBox="0 0 170 34" preserveAspectRatio="none" aria-hidden="true"></svg></article></div>
+        <div class="ck-mets">            <article class="ck-met"><div class="ck-met-t"><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8l1.5 8.5a1 1 0 0 1-1 1.2H3.5a1 1 0 0 1-1-1.2z"/><circle cx="8" cy="4" r="1.6"/></svg><span>Peso</span></div><div class="ck-met-v" id="ck-peso-v">—</div><div class="ck-met-u">kg<span class="ck-met-n" id="ck-peso-n">non ho ancora letto il peso</span></div></article>            <article class="ck-met"><div class="ck-met-t"><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 10.5A5.5 5.5 0 0 1 5 3.2a5.5 5.5 0 1 0 7.5 7.3z"/></svg><span>Sonno</span></div><div class="ck-met-v" id="ck-sonno-v">—</div><div class="ck-met-u">h<span class="ck-met-n" id="ck-sonno-n">nessuna durata registrata</span></div></article>                        <article class="ck-met"><div class="ck-met-t"><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5c1 .8 1.2 2.2.8 3.6-.3 1-1.3 1.4-2 .8-.8-.8-.6-2.4 0-3.4"/><path d="M4 9.5c1.6-.4 2.6.6 2.6 2 0 1-.6 1.6-1.6 1.6-1.2 0-1.6-2-1-3.6z"/><path d="M11 5c.8.6.9 1.8.6 2.9-.2.8-1 1-1.6.6-.6-.6-.5-1.9 0-2.7"/></svg><span>Passi</span></div><div class="ck-met-v">—</div><div class="ck-met-u">passi<span class="ck-met-n">nessuna misura</span></div></article>            <article class="ck-met"><div class="ck-met-t"><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v5a2 2 0 0 0 4 0V2"/><path d="M6 7v7"/><path d="M11.5 2c-1 1.5-1 4 0 5.5V14"/></svg><span>Macro</span></div><div class="ck-met-v">—</div><div class="ck-met-u">kcal<span class="ck-met-n">non arrivato dal telefono</span></div></article>            <article class="ck-met" data-ck-met="carico"><div class="ck-met-t"><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5v6M14 5v6M4.5 3.5v9M11.5 3.5v9M4.5 8h7"/></svg><span>Carico</span></div><div class="ck-met-v">&mdash;</div><div class="ck-met-u">kg·rip / sett.<span class="ck-met-n">calcolo dal Logbook&hellip;</span></div><svg class="ck-spark" viewBox="0 0 170 34" preserveAspectRatio="none" aria-hidden="true"></svg></article></div>
 
         <!-- ============ 3 · TREND + CICLO ============ -->
         <div class="ck-due">
           <article class="ck-card">
             <header class="ck-h"><h4><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12l4-4.5 3 2.2L14 4"/><path d="M10.5 4H14v3.5"/></svg> Trend gruppi muscolari <span class="ck-sub">· curva di forza</span></h4><span class="ck-pill mute" data-ck-trend-pill>calcolo&hellip;</span></header>
-            <div class="ck-spec" data-ck-vol-spec><p class="ck-piede-card">Leggo i carichi del Logbook…</p></div>
+            <div class="ck-spec" data-ck-trend><p class="ck-piede-card">Leggo i carichi del Logbook…</p></div>
             <p class="ck-piede-card" data-ck-trend-piede>Confronto fra il miglior carico della prima metà e quello della seconda metà delle sedute, per distretto: si calcola dal Logbook, telefono compreso.</p>
           </article>
           <article class="ck-card" data-ciclo-card>
@@ -1927,7 +1925,7 @@ document.addEventListener('DOMContentLoaded',function(){
               <p class="ck-ciclo-frase" data-ciclo-frase>&mdash;</p>
               <p class="ck-piede-card" data-ciclo-piede>Dal telefono.</p>
             </div>
-            <p class="ck-piede-card" data-ciclo-nota>La data d'inizio si registra dal telefono, card «Ciclo» della Dashboard.</p>
+            <p class="ck-piede-card" data-ciclo-nota>La data d'inizio si registra dal telefono, nella card Ciclo della Home dell'app.</p>
           </article>
         </div>
 
@@ -1956,17 +1954,14 @@ document.addEventListener('DOMContentLoaded',function(){
 
         <article class="ck-card ck-red">
           <header class="ck-h"><div><h4>Rischio strutturale (RED-S) <span class="ck-sub">· dal programma scritto</span></h4>
-            <p>Quanto il programma stressa le strutture del corpo (0 = leggero).</p></div></header>
+            <p>Serie della settimana sulla struttura più caricata, dal programma scritto.</p></div></header>
           <div class="ck-red-corpo">
             <div class="ck-red-num"><b data-reds-num>—</b><span class="ck-pill mute" data-reds-stato>non calcolabile</span></div>
-            <div class="ck-red-bar"><i></i><em></em></div>
+            
           </div>
           <div class="ck-red-cla" data-reds-classifica></div>
           <div class="ck-dove">
             <div class="ck-dove-t">Da dove nasce</div>
-            <div class="ck-dove-r"><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l5 2v4.5c0 3-2.2 4.8-5 5.5-2.8-.7-5-2.5-5-5.5V4z"/><path d="M6 7.8l1.5 1.5L10.5 6"/></svg> <span>Articolazione più sollecitata</span><b class="mute" data-reds-piu>mappa articolare assente</b></div>
-            <div class="ck-dove-r"><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.5"/><circle cx="8" cy="8" r=".6"/></svg> <span>Distretti in specializzazione</span><b class="mute" data-ck-spec-distretti>non calcolato da questa carta: si legge in Specializzazione</b></div>
-            <div class="ck-dove-r"><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5v6M14 5v6M4.5 3.5v9M11.5 3.5v9M4.5 8h7"/></svg> <span>Volume oltre il massimo (MRV)</span><b class="mute">MRV non definiti</b></div>
           </div>
           <div class="ck-avviso"><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5l6 10.5H2z"/><path d="M8 6.5v3M8 11.4v.1"/></svg> <span data-reds-nota>Si calcola sulla scheda attiva con due cose che il backup non ha: l'articolazione di ogni esercizio
             e la tolleranza di recupero per articolazione. Se la scheda non è leggibile, qui c'è il motivo invece di uno zero.</span></div>
@@ -1988,8 +1983,8 @@ document.addEventListener('DOMContentLoaded',function(){
 
         <div class="ck-due">
           <article class="ck-card ck-fare">
-            <header class="ck-h"><h4><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.5"/><circle cx="8" cy="8" r=".6"/></svg> Cosa fare questa settimana</h4><span class="ck-pill ok" data-decisione-pill>dati veri</span></header>
-            <div class="ck-fare-tit" data-decisione-titolo><span class="ck-fare-spark">✦</span> Continua così</div>
+            <header class="ck-h"><h4><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.5"/><circle cx="8" cy="8" r=".6"/></svg> Cosa fare questa settimana</h4><span class="ck-pill mute" data-decisione-pill>in attesa dei dati</span></header>
+            <div class="ck-fare-tit" data-decisione-titolo><span class="ck-fare-spark">✦</span> Lettura in arrivo</div>
             <div class="ck-fare-pills" data-decisione-pills></div>
             <p class="ck-fare-d" data-decisione-testo>La lettura dai tuoi dati arriva qui: check-in, RPE e sedute della settimana.</p>
             <div class="ck-fare-link" data-vai="riepilogo-volume" role="button" tabindex="0"><svg class="ck-ic" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h8M4 8h8M4 11.5h5"/></svg> DA ANALISI <b>rischio strutturale</b> <em>Apri →</em></div>
@@ -2014,7 +2009,7 @@ document.addEventListener('DOMContentLoaded',function(){
         <article class="ck-card">
           <header class="ck-h"><div><h4>Feedback post-allenamento <span class="ck-sub">· dal diario</span></h4>
             <p id="ck-fed-p"></p></div>
-            <span class="ck-pill ok">dati veri</span></header>
+            <span class="ck-pill mute" data-feedback-pill>in attesa dei dati</span></header>
           <ul class="ck-giorn" id="ck-giorn"></ul>
         </article>
 
@@ -2027,16 +2022,16 @@ document.addEventListener('DOMContentLoaded',function(){
               <header><h4>Volume <span class="ck-slash">—</span> <span data-ck-vol-periodo>S1–S8</span></h4>
                 <p data-ck-vol-nota>serie per settimana · solo serie dirette</p></header>
               <div class="ck-vol">
-                <div class="ck-ciambella" data-ck-vol-torta style="background:conic-gradient(#FF4FA3 0.00% 21.43%, #A855F7 21.43% 34.52%, #C9A7FF 34.52% 46.43%, #7BE0A8 46.43% 57.14%, #FFE066 57.14% 67.86%, #F08A5D 67.86% 76.19%, #5CC8E0 76.19% 83.33%, #E06CD8 83.33% 90.48%, #9AA7FF 90.48% 92.86%, #8FD3A8 92.86% 95.24%, #C77DFF 95.24% 97.62%, #F2B5D4 97.62% 100.00%)">
-                  <div class="ck-ciambella-dentro"><b data-ck-vol-centro>84</b><span data-ck-vol-udm>serie</span></div>
+                <div class="ck-ciambella" data-ck-vol-torta>
+                  <div class="ck-ciambella-dentro"><b data-ck-vol-centro>—</b><span data-ck-vol-udm>nessun dato</span></div>
                 </div>
-                <ul class="ck-legend" data-ck-vol-legenda>              <li><span class="pt" style="background:#FF4FA3"></span><b>Spalle</b><span class="ser">18</span><span class="pct">21%</span></li>              <li><span class="pt" style="background:#A855F7"></span><b>Quadricipiti</b><span class="ser">11</span><span class="pct">13%</span></li>              <li><span class="pt" style="background:#C9A7FF"></span><b>Femorali</b><span class="ser">10</span><span class="pct">12%</span></li>              <li><span class="pt" style="background:#7BE0A8"></span><b>Bicipiti</b><span class="ser">9</span><span class="pct">11%</span></li>              <li><span class="pt" style="background:#FFE066"></span><b>Tricipiti</b><span class="ser">9</span><span class="pct">11%</span></li>              <li><span class="pt" style="background:#F08A5D"></span><b>Glutei</b><span class="ser">7</span><span class="pct">8%</span></li>              <li><span class="pt" style="background:#5CC8E0"></span><b>Polpacci</b><span class="ser">6</span><span class="pct">7%</span></li>              <li><span class="pt" style="background:#E06CD8"></span><b>Petto</b><span class="ser">6</span><span class="pct">7%</span></li>              <li><span class="pt" style="background:#9AA7FF"></span><b>Dorsali</b><span class="ser">2</span><span class="pct">2%</span></li>              <li><span class="pt" style="background:#8FD3A8"></span><b>Centro schiena</b><span class="ser">2</span><span class="pct">2%</span></li>              <li><span class="pt" style="background:#C77DFF"></span><b>Addominali</b><span class="ser">2</span><span class="pct">2%</span></li>              <li><span class="pt" style="background:#F2B5D4"></span><b>gluteo medio</b><span class="ser">2</span><span class="pct">2%</span></li></ul>
+                <ul class="ck-legend" data-ck-vol-legenda></ul>
               </div>
               <p class="ck-piede-card">Pieno = serie dirette dell'esercizio sul suo distretto. Fette e legenda sono calcolate dal programma attivo e dal catalogo normalizzato: niente fette scritte a mano.
-              Le indirette non ci sono: il backup non le registra, e non le stimo a occhio.</p>
+              Qui conto solo le dirette; le indirette si leggono in Riepilogo volume.</p>
             </article>
             <article class="ck-card">
-              <header><h4>Radar dei distretti</h4><p>ripartizione del volume sui 12 gruppi lavorati</p></header>
+              <header><h4>Radar dei distretti</h4><p>ripartizione del volume sui 10 gruppi del radar</p></header>
               <div class="ck-radar">
                 <svg viewBox="0 0 192 192" width="100%" height="192" aria-hidden="true">
                   <g class="ck-rete"><polygon points="96.0,80.5 105.1,83.5 110.7,91.2 110.7,100.8 105.1,108.5 96.0,111.5 86.9,108.5 81.3,100.8 81.3,91.2 86.9,83.5"/>
@@ -2053,9 +2048,9 @@ document.addEventListener('DOMContentLoaded',function(){
                   <line x1="96.0" y1="96.0" x2="37.0" y2="115.2"/>
                   <line x1="96.0" y1="96.0" x2="37.0" y2="76.8"/>
                   <line x1="96.0" y1="96.0" x2="59.6" y2="45.8"/></g>
-                  <polygon class="ck-area" data-ck-vol-radar points="96.0,34.0 124.5,56.8 140.0,81.7 137.7,109.5 121.8,131.5 96.0,134.7 75.0,125.0 62.0,107.1 76.3,89.6 83.9,79.3"></polygon>
+                  <polygon class="ck-area" data-ck-vol-radar points="96,96 96,96 96,96 96,96 96,96 96,96 96,96 96,96 96,96 96,96"></polygon>
                   <g class="ck-etichette"><text x="96.0" y="24.0" text-anchor="middle">Spalle</text>
-                  <text x="140.1" y="38.3" text-anchor="start">Quadricipit</text>
+                  <text x="140.1" y="38.3" text-anchor="start">Quadricipiti</text>
                   <text x="167.3" y="75.8" text-anchor="start">Femorali</text>
                   <text x="167.3" y="122.2" text-anchor="start">Bicipiti</text>
                   <text x="140.1" y="159.7" text-anchor="start">Tricipiti</text>
@@ -2063,17 +2058,16 @@ document.addEventListener('DOMContentLoaded',function(){
                   <text x="51.9" y="159.7" text-anchor="end">Polpacci</text>
                   <text x="24.7" y="122.2" text-anchor="end">Petto</text>
                   <text x="24.7" y="75.8" text-anchor="end">Dorsali</text>
-                  <text x="51.9" y="38.3" text-anchor="end">Centro schi</text></g>
+                  <text x="51.9" y="38.3" text-anchor="end">Centro schiena</text></g>
                 </svg>
               </div>
-              <p class="ck-piede-card">Distanza dal centro = quanta parte del volume porta quel gruppo.
-              Non è un confronto con un bersaglio: i bersagli per distretto non sono scritti da nessuna parte.</p>
+<p class="ck-piede-card">Distanza dal centro = quanta parte del volume porta quel gruppo.</p>
             </article>
           </div>
           <aside class="ck-destra">
             <article class="ck-card">
               <header><h4>Specializzazione</h4><p>i tre distretti che prendono più volume</p></header>
-              <div class="ck-spec">              <div class="ck-riga"><span class="ck-badge">S</span><span class="ck-nome">Spalle</span><span class="ck-bar"><i style="width:100%;background:#FF4FA3"></i></span><span class="ck-num">18 ser</span></div>              <div class="ck-riga"><span class="ck-badge">Q</span><span class="ck-nome">Quadricipiti</span><span class="ck-bar"><i style="width:61%;background:#A855F7"></i></span><span class="ck-num">11 ser</span></div>              <div class="ck-riga"><span class="ck-badge">F</span><span class="ck-nome">Femorali</span><span class="ck-bar"><i style="width:56%;background:#C9A7FF"></i></span><span class="ck-num">10 ser</span></div></div>
+              <div class="ck-spec" data-ck-vol-spec data-ck-specializzazione><p class="ck-piede-card">In attesa del programma attivo: qui compaiono i tre distretti con più volume.</p></div>
               <button class="ck-link" type="button" data-vai="riepilogo-volume">Apri analisi completa →</button>
             </article>
             <article class="ck-card ck-st">
@@ -6661,50 +6655,7 @@ document.addEventListener('click', function(ev){
 </script>
 <script>(function(){
   var CAT = [{"n": "Ab Roll", "g": "Addominali"}, {"n": "Abductor", "g": "Glutei"}, {"n": "Addominali livello 1", "g": "Addominali"}, {"n": "Adductor", "g": "Quadricipiti"}, {"n": "Affondi al multypower", "g": "Quadricipiti"}, {"n": "Affondi forntali manubri", "g": "Quadricipiti"}, {"n": "Affondo con rotazione busto triset", "g": "Glutei"}, {"n": "Affondo pesante triset", "g": "Glutei"}, {"n": "Alzata laterale su panca inclinata 30°", "g": "Spalle"}, {"n": "Alzata laterale su panca inclinata 30Â°", "g": "Spalle"}, {"n": "Alzate deltoidi posteriori", "g": "Spalle"}, {"n": "Alzate laterali", "g": "Spalle"}, {"n": "Alzate laterali + alzate frontali panca 70°", "g": "Spalle"}, {"n": "Alzate laterali + alzate frontali panca 70Â°", "g": "Spalle"}, {"n": "Alzate laterali cavo basso cavigliera polso", "g": "Spalle"}, {"n": "Alzate laterali macchinario", "g": "Spalle"}, {"n": "Alzate laterali Seduta", "g": "Spalle"}, {"n": "Arnold Press", "g": "Spalle"}, {"n": "Bulgaro focus glutei", "g": "Glutei"}, {"n": "Burbees", "g": "Cardio"}, {"n": "Calf al multypower", "g": "Polpacci"}, {"n": "Calf Frog", "g": "Polpacci"}, {"n": "Calf machine", "g": "Polpacci"}, {"n": "Cardio tapins + corsa", "g": "Cardio"}, {"n": "Chest press", "g": "Petto"}, {"n": "Clam shell side plank", "g": "Glutei"}, {"n": "Croci ai cavi", "g": "Petto"}, {"n": "Croci inverse con uso delle scapole", "g": "Centro schiena"}, {"n": "Croci inverse manubri", "g": "Spalle"}, {"n": "Croci manubri", "g": "Petto"}, {"n": "Croci manubri su panca inclinata", "g": "Petto"}, {"n": "Cross over ai cavi", "g": "Petto"}, {"n": "Crunch classici", "g": "Addominali"}, {"n": "Crunch gambe 90°", "g": "Addominali"}, {"n": "Crunch gambe 90Â°", "g": "Addominali"}, {"n": "Crunch machine", "g": "Addominali"}, {"n": "crunch obliqui", "g": "Addominali"}, {"n": "Curl cavo basso con bilancere piccolo", "g": "Bicipiti"}, {"n": "Curl manubri", "g": "Bicipiti"}, {"n": "Curls Bilaciere Z", "g": "Bicipiti"}, {"n": "Curls manubri schiena al muro", "g": "Bicipiti"}, {"n": "Curls martello in piedi", "g": "Bicipiti"}, {"n": "Curls martello panca", "g": "Bicipiti"}, {"n": "Curls martello panca inlinata 45°", "g": "Bicipiti"}, {"n": "Curls martello panca inlinata 45Â°", "g": "Bicipiti"}, {"n": "Curls panca 45°", "g": "Bicipiti"}, {"n": "Curls panca 45Â°", "g": "Bicipiti"}, {"n": "Curls panca scoot", "g": "Bicipiti"}, {"n": "Curls trx", "g": "Bicipiti"}, {"n": "Dead bug dinamico", "g": "Addominali"}, {"n": "Dips inclinato in avanti", "g": "Petto"}, {"n": "Dips stretti", "g": "Tricipiti"}, {"n": "Distensione manubri su inclinata", "g": "Petto"}, {"n": "Distensioni manubri su piana", "g": "Petto"}, {"n": "Donkey calf", "g": "Polpacci"}, {"n": "Dragon Flag", "g": "Addominali"}, {"n": "Dragon Flag mono", "g": "Addominali"}, {"n": "Ellittica", "g": "Cardio"}, {"n": "Face Pull", "g": "Spalle"}, {"n": "Face pull reverse pec", "g": "Spalle"}, {"n": "Farmer Walk", "g": "Addominali"}, {"n": "Floor press bilanciere", "g": "Petto"}, {"n": "Floor press manubri", "g": "Petto"}, {"n": "French press bilanciere Z", "g": "Tricipiti"}, {"n": "French press manubri", "g": "Tricipiti"}, {"n": "French press panca 40°", "g": "Tricipiti"}, {"n": "French press panca 40Â°", "g": "Tricipiti"}, {"n": "Frog Pump con elastico", "g": "Glutei"}, {"n": "Front squat machine", "g": "Quadricipiti"}, {"n": "Gentlemen row", "g": "Centro schiena"}, {"n": "Ghd", "g": "Femorali"}, {"n": "GHD lateral crunch", "g": "Addominali"}, {"n": "GHD sit up crunch", "g": "Addominali"}, {"n": "Glutes machine", "g": "Glutei"}, {"n": "Goblet squat", "g": "Quadricipiti"}, {"n": "Hack Squat con elastico", "g": "Quadricipiti"}, {"n": "Hamstring Destroyers", "g": "Femorali"}, {"n": "Hip Thrust", "g": "Glutei"}, {"n": "Hip Thrust statico", "g": "Glutei"}, {"n": "Hip Trust mono", "g": "Glutei"}, {"n": "Hollow position", "g": "Addominali"}, {"n": "Hypersetensioni con cuscino", "g": "Glutei"}, {"n": "Hyperstension con cuscinetto", "g": "Femorali"}, {"n": "Jefferson Culs", "g": "Femorali"}, {"n": "Kick back", "g": "Tricipiti"}, {"n": "Krock Row", "g": "Centro schiena"}, {"n": "Lat machine", "g": "Dorsali"}, {"n": "Lat Machine supina", "g": "Dorsali"}, {"n": "Lat machine Triangolo", "g": "Dorsali"}, {"n": "Lat mono braccio", "g": "Dorsali"}, {"n": "Leg curls", "g": "Femorali"}, {"n": "Leg curls seduta", "g": "Femorali"}, {"n": "Leg curls singolo", "g": "Femorali"}, {"n": "Leg Curs Fitbal", "g": "Femorali"}, {"n": "Leg Extension", "g": "Quadricipiti"}, {"n": "Leg extension singola", "g": "Quadricipiti"}, {"n": "Leg press steso", "g": "Quadricipiti"}, {"n": "Leg raise", "g": "Addominali"}, {"n": "Lento avanti machine", "g": "Spalle"}, {"n": "Lento avanti manubri", "g": "Spalle"}, {"n": "Military al multypower panca70°", "g": "Spalle"}, {"n": "Military al multypower panca70Â°", "g": "Spalle"}, {"n": "Military press", "g": "Spalle"}, {"n": "Panca inclinata", "g": "Petto"}, {"n": "Panca piana", "g": "Petto"}, {"n": "Passo del granchio", "g": "Glutei"}, {"n": "Peck deck", "g": "Centro schiena"}, {"n": "Pendaly Row", "g": "Centro schiena"}, {"n": "Pendulum", "g": "Quadricipiti"}, {"n": "Piegamenti sulle braccia", "g": "Petto"}, {"n": "Plank statico", "g": "Addominali"}, {"n": "Polpacci in piedi", "g": "Polpacci"}, {"n": "Polpacci seduto", "g": "Polpacci"}, {"n": "Pressa 45°", "g": "Quadricipiti"}, {"n": "Pressa 45Â°", "g": "Quadricipiti"}, {"n": "Pressa mono gamba", "g": "Quadricipiti"}, {"n": "Pressa verticale panatta", "g": "Glutei"}, {"n": "Pressa45° piedi alti schienale chiuso", "g": "Glutei"}, {"n": "Pressa45Â° piedi alti schienale chiuso", "g": "Glutei"}, {"n": "Pull Down corda", "g": "Dorsali"}, {"n": "Pull down sbarra", "g": "Dorsali"}, {"n": "pulldown sbarra", "g": "Dorsali"}, {"n": "Pulley sbarra presa larga supina", "g": "Centro schiena"}, {"n": "Pulley triangolo", "g": "Centro schiena"}, {"n": "Pullover bilanciere", "g": "Dorsali"}, {"n": "Pullover manubrio", "g": "Dorsali"}, {"n": "Push Press Ktb", "g": "Spalle"}, {"n": "Push Up", "g": "Petto"}, {"n": "Push ups", "g": "Tricipiti"}, {"n": "RDL Belt machine", "g": "Femorali"}, {"n": "RDL focus Gluteo", "g": "Glutei"}, {"n": "RDL focus Gluteo Belt machine", "g": "Glutei"}, {"n": "Reamtore mono braccio corda bassa", "g": "Centro schiena"}, {"n": "Rematore  Dead Stop", "g": "Centro schiena"}, {"n": "Rematore bilanciere", "g": "Centro schiena"}, {"n": "Rematore Bilanciere Z", "g": "Centro schiena"}, {"n": "Rematore manubri panca 30°", "g": "Centro schiena"}, {"n": "Rematore manubri panca 30Â°", "g": "Centro schiena"}, {"n": "Rematore supino", "g": "Centro schiena"}, {"n": "Renegade row", "g": "Centro schiena"}, {"n": "Rotazioni cavo medio", "g": "Glutei"}, {"n": "Row machine panatta", "g": "Centro schiena"}, {"n": "Scrollate con manubri", "g": "Centro schiena"}, {"n": "Side Plank", "g": "Addominali"}, {"n": "Sissy squat in piedi", "g": "Quadricipiti"}, {"n": "Slanci cavo basso", "g": "Glutei"}, {"n": "Slancio laterale cavo basso triset", "g": "Glutei"}, {"n": "Spider curls", "g": "Bicipiti"}, {"n": "Sprawl", "g": "Cardio"}, {"n": "Squat", "g": "Quadricipiti"}, {"n": "Squat al multypower", "g": "Quadricipiti"}, {"n": "Squat Bulgaro focus quads", "g": "Quadricipiti"}, {"n": "Squez Press", "g": "Petto"}, {"n": "Stacco B Stance cavo", "g": "Femorali"}, {"n": "Stacco B stance con cavo", "g": "Glutei"}, {"n": "Stacco da rialzi", "g": "Femorali"}, {"n": "Stacco gambe semi tese", "g": "Femorali"}, {"n": "Stacco mono gamba", "g": "Femorali"}, {"n": "Stacco RDL", "g": "Femorali"}, {"n": "Stacco Regular", "g": "Femorali"}, {"n": "Stacco Sumo", "g": "Femorali"}, {"n": "Stretchers", "g": "Dorsali"}, {"n": "T bar", "g": "Centro schiena"}, {"n": "Tabata", "g": "Cardio"}, {"n": "Tapins Roulant", "g": "Cardio"}, {"n": "Trazioni", "g": "Dorsali"}, {"n": "Trazioni assistite", "g": "Dorsali"}, {"n": "Trazioni gironda", "g": "Dorsali"}, {"n": "Trazioni neutre", "g": "Dorsali"}, {"n": "Trazioni supine", "g": "Dorsali"}, {"n": "Tricipiti cavo alto in corda", "g": "Tricipiti"}, {"n": "Tricipiti cavo basso dietro la testa", "g": "Tricipiti"}, {"n": "Tricipiti manubrio dietro la testa", "g": "Tricipiti"}, {"n": "Tricipiti mono braccio cavo alto", "g": "Tricipiti"}, {"n": "Tricipiti Pullover", "g": "Tricipiti"}, {"n": "Triset glutei", "g": "Glutei"}, {"n": "Vertical Traction", "g": "Dorsali"}, {"n": "Vogatore", "g": "Cardio"}, {"n": "Y raises cavo alto", "g": "Spalle"}];
-  /* Fase D (31/10/2026): STOR non e' piu' scritto a mano: e' calcolato dal programma attivo
-   (D.programma) con «gluteo medio» fuso in «Glutei»: 11 distretti come ui.volumeGroup=11 dell'app. */
-var STOR = (function(){
-  var tot = {};
-  var schede = (D.programma && D.programma.schede) || [];
-  schede.forEach(function(s){
-    (s.lista || []).forEach(function(e){
-      var mu = (e.muscolo == null ? '' : String(e.muscolo)).trim();
-      if (mu === 'gluteo medio') mu = 'Glutei';
-      var serie = e.serie || 0;
-      if (!mu || mu === 'null' || !serie) return;
-      tot[mu] = (tot[mu] || 0) + serie;
-    });
-  });
-  var t = 0; Object.keys(tot).forEach(function(k){ t += tot[k]; });
-  tot.__tot = t;
-  return tot;
-})();
-
-/* Fase D (31/10/2026): la ciambella della Dashboard non e' piu' HTML statico a mano:
-   fette e legenda nascono da STOR (calcolato) — stessa palette che aveva la card. */
-function disegnaCiambellaFaseD(){
-  var PAL = {"Dorsali":"#9AA7FF","Spalle":"#FF4FA3","Glutei":"#F08A5D","Centro schiena":"#8FD3A8","Femorali":"#C9A7FF","Bicipiti":"#7BE0A8","Tricipiti":"#FFE066","Polpacci":"#5CC8E0","Quadricipiti":"#A855F7","Petto":"#E06CD8","Addominali":"#C77DFF"};
-  var ORD = ["Spalle","Quadricipiti","Femorali","Bicipiti","Tricipiti","Glutei","Polpacci","Petto","Dorsali","Centro schiena","Addominali"];
-  var tot = STOR.__tot || 0;
-  if (!tot) return;
-  var items = [];
-  ORD.forEach(function(k){ if (STOR[k]) items.push({k:k,v:STOR[k]}); });
-  var ciambella = document.querySelector('.ck-ciambella');
-  var legenda = document.querySelector('.ck-legend');
-  if (!ciambella || !legenda) return;
-  var acc = 0, stop = [], lis = [];
-  items.forEach(function(it){
-    var pct = it.v / tot * 100;
-    stop.push(PAL[it.k] + ' ' + acc.toFixed(2) + '% ' + (acc + pct).toFixed(2) + '%');
-    acc += pct;
-    lis.push('<li><span class="pt" style="background:' + PAL[it.k] + '"></span><b>' + it.k + '</b><span class="ser">' + it.v + '</span><span class="pct">' + Math.round(pct) + '%</span></li>');
-  });
-  ciambella.style.background = 'conic-gradient(' + stop.join(', ') + ')';
-  legenda.innerHTML = lis.join('');
-  var dentro = document.querySelector('.ck-ciambella-dentro b');
-  if (dentro) dentro.textContent = String(tot);
-}
-disegnaCiambellaFaseD();
+  /* Audit Dashboard 23/12: tolta la ciambella dal programma incorporato; la dipinge comune/ciambella-volume.js dal programma attivo. */
  /* Fase C: «gluteo medio» fuso in «Glutei» — 11 distretti come nell’app (ui.volumeGroup=11) */
 
   var CHIPS = [
@@ -9917,7 +9868,7 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
       }
     },
     tutto: function(){
-      this.diario(); this.feedback();
+      this.diario(); /* Feedback Dashboard: lo dipinge decisioni-feedback-pc.js dai dati veri; il vecchio pittore journal lo sovrascriveva (audit 23/12). */
       var i, o = this.opzioni();
       var fs = el('lb-fprog'), fm = el('lb-fmese'), fe = el('lb-fese');
       if (fs) { var v1 = fs.value; fs.innerHTML = '<option value="">Programma: tutti</option>' + o.p.map(function(x){ return '<option>' + x + '</option>'; }).join(''); fs.value = o.p.indexOf(v1) >= 0 ? v1 : ''; this.filtri.p = fs.value; }
@@ -9926,11 +9877,11 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
       var cont = el('lb-conteggio');
       if (cont) cont.textContent = this.filtrate().length + (this.filtrate().length === 1 ? ' seduta' : ' sedute') + ' su ' + this.sedute.length + (this.sedute.length === 1 ? ' seduta' : ' sedute') + (this.fonte ? ' · ' + this.fonte : '');
       var fo = el('lb-fonte');
-      if (fo) fo.textContent = this.fonte ? this.fonte + ' · dati reali' : 'istantanea incorporata — importa un backup per aggiornare';
+      if (fo) fo.textContent = this.fonte ? this.fonte + ' · dati reali' : 'nessuna seduta letta finora';
       var i2, a2 = document.querySelectorAll('[data-lb-ante]');
-      for (i2 = 0; i2 < a2.length; i2++) a2[i2].textContent = (this.fonte || 'istantanea incorporata') + ' · ' + this.sedute.length + (this.sedute.length === 1 ? ' seduta registrata' : ' sedute registrate');
+      for (i2 = 0; i2 < a2.length; i2++) a2[i2].textContent = (this.fonte || 'nessuna seduta letta') + ' · ' + this.sedute.length + (this.sedute.length === 1 ? ' seduta registrata' : ' sedute registrate');
       var f2 = el('lb-piede');
-      if (f2) f2.textContent = (this.fonte ? 'dati veri del ' + this.fonte.replace('backup del ', '') : 'istantanea incorporata') + ' · ' + this.sedute.length + (this.sedute.length === 1 ? ' seduta' : ' sedute') + ' · ultima ' + (this.sedute[0] ? this.sedute[0].d : '—') + ' · catalogo ' + (window.BD_LB_EXCAT ? Object.keys(BD_LB_EXCAT).length : '—') + ' esercizi';
+      if (f2) f2.textContent = (this.fonte ? 'dati veri · ' + this.fonte : 'nessuna seduta letta') + ' · ' + this.sedute.length + (this.sedute.length === 1 ? ' seduta' : ' sedute') + ' · ultima ' + (this.sedute[0] ? this.sedute[0].d : '—') + ' · catalogo ' + (window.BD_LB_EXCAT ? Object.keys(BD_LB_EXCAT).length : '—') + ' esercizi';
       var k2 = document.querySelectorAll('[data-lb-kpi]');
       for (i2 = 0; i2 < k2.length; i2++) { var kk = k2[i2].getAttribute('data-lb-kpi'); k2[i2].textContent = kk === 'ultima' ? (this.sedute[0] ? this.sedute[0].d : '…') : String(this.sedute.length); }
       var li = el('lb-lista');
@@ -12243,11 +12194,6 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 /* Diva Bot di benvenuto (31/10/2026): a ogni avvio una frase motivazionale random.
    Le frasi sono quelle VERE di Barbell Diva (DIVA_QUOTES in src/app-main.js), copiate verbatim. */
 (function(){
-  var FRASI=["Lift. Slay. Repeat.","Built to Slay.","Bitch, lift heavier.","Pretty isn't weak.","Heavy is the standard.","Earn your mirror check.","Lift like they doubted you.","Strong is the new pretty.","Leave your excuses at the door.","Your PR won't hit itself.","Hot girls hit PRs.","Too pretty to lift light.","Lift first. Cry later.","Pretty is the aesthetic. Heavy is the mindset.","Bitch, you better be lifting.","Respectfully... add more weight.","If the ponytail is still perfect, you have reps left.","Being iconic is progressive overload.","Who needs a prince when you can deadlift?","Bitch, you better be coaching."];
-  var t=document.querySelector('.db-titolo');
-  if(t)t.textContent=FRASI[Math.floor(Math.random()*FRASI.length)];
-  var p=document.querySelector('.db-balloon p');
-  if(p)p.textContent="Buonasera, Alice! Ogni volta che apri l'app, Diva Bot sceglie una frase per te.";
   var carta=document.getElementById('db-diva-carta');
   if(carta){var apri=function(){var a=document.getElementById('dv-ava');if(a)a.click();};
     carta.addEventListener('click',apri);

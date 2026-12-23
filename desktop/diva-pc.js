@@ -411,8 +411,10 @@ export function coda(doc, elenco, corrente, suScegli) {
   box.innerHTML = "";
   if (!altri.length) {
     box.hidden = true;
+    carta.hidden = true;
     return box;
   }
+  carta.hidden = false;
   box.hidden = false;
   const testa = doc.createElement("div");
   testa.className = "db-consigli-testa";

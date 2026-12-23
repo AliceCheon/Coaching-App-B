@@ -61,6 +61,16 @@ export function riempiRischioStrutturale(doc, schede, opzioni) {
   const nota = carta.querySelector("[data-reds-nota]");
   const classifica = carta.querySelector("[data-reds-classifica]");
   const dichiarate = Array.isArray(o.dichiarate) ? o.dichiarate : [];
+  /* Audit Dashboard 23/12: via barra senza valore e righe sempre uguali;
+   * il numero grande è in serie, non un punteggio da 0. */
+  const barraFinta = carta.querySelector(".ck-red-bar");
+  if (barraFinta) barraFinta.hidden = true;
+  carta.querySelectorAll(".ck-dove-r").forEach((riga) => {
+    const t = riga.textContent || "";
+    if (t.includes("Distretti in specializzazione") || t.includes("Volume oltre il massimo")) riga.hidden = true;
+  });
+  const sottotitolo = carta.querySelector("header p");
+  if (sottotitolo) sottotitolo.textContent = "Serie della settimana sulla struttura più caricata, dal programma scritto.";
 
   const elenco = (Array.isArray(schede) ? schede : (schede && typeof schede === "object" ? [schede] : []))
     .filter((x) => x && typeof x === "object");

@@ -432,6 +432,8 @@ export function pittaRecupero(doc, ck, adesso) {
     anello.setAttribute("stroke-dasharray", ((giro * energia) / 5).toFixed(1) + " " + giro.toFixed(1));
     anello.classList.toggle("ok", energia >= 4);
   }
+  const titolo = doc.querySelector(".ck-ready-testa h3");
+  if (titolo && titolo.firstChild) titolo.firstChild.textContent = "Readiness (energia) ";
   const b = doc.querySelector(".ck-ready-testa h3 b");
   if (b) b.textContent = energia + "/5";
   const pill = doc.querySelector(".ck-ready .ck-ok");
@@ -460,6 +462,8 @@ export function pittaRecupero(doc, ck, adesso) {
     const chiave = String(em.textContent || "").trim().toLowerCase();
     if (v[chiave] != null) val.textContent = v[chiave] + "/5";
   });
+  const nota = doc.querySelector(".ck-ready-nota");
+  if (nota) nota.innerHTML = "<p><b>Da dove viene.</b> L'energia del check-in, sulla scala 1-5 (1-2 basso, 3 medio, 4-5 buono). I cinque segnali sono nelle chip qui sopra.</p>";
   return { pittato: true, readiness: energia, sonno: v.sonno, quando };
 }
 
