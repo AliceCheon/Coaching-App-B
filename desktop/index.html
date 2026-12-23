@@ -1888,11 +1888,8 @@ document.addEventListener('DOMContentLoaded',function(){
   </nav>
 
   <main class="area">
-    <div class="nastro">
-      <b>Dashboard</b><span class="sep">/</span>
-      <span>Readiness, carico, questionari, quadro atleta</span>
-      <span class="fr" style="margin-left:auto;" id="fr-nastro"></span>
-    </div>
+    <!-- Scelta Alice 23/12/2026: niente striscia/scritta esplicativa in alto,
+         in nessuna pagina PC. -->
 
     <!-- ======== SCHEDE ======== -->
 
@@ -2115,7 +2112,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <section class="voce-pag" id="pag-dati-cliente">
 <!-- Scelta Alice 23/12/2026 (audit Dati cliente, proposta A): il telefono
      comanda. La scheda in cima è l'unica vista del profilo telefono; sotto
-     restano i campi coach veri e l'anamnesi. -->
+     restano gli altri dati della cliente e l'anamnesi. -->
 <div class="dcp" data-dc-scheda>
   <div class="dcp-testa">
     <h1>Dati cliente</h1>
@@ -2180,7 +2177,7 @@ document.addEventListener('DOMContentLoaded',function(){
 
       <div class="dc-pan on" data-pan="anagrafica">
       <div class="dc-card">
-        <h3>Dati coach</h3>
+        <h3>Altri dati cliente</h3>
         <div class="dc-f"><label class="dc-lbl">Sesso</label>
           <div class="dc-seg"><button class="off">Donna</button><button class="off">Uomo</button></div>
         </div>
@@ -2204,7 +2201,7 @@ document.addEventListener('DOMContentLoaded',function(){
 </div>
       <div class="dc-pan" data-pan="anamnesi">
       <div class="dc-card">
-        <h3>Anamnesi iniziale</h3>
+        <h3>Anamnesi</h3>
         <div class="dc-avviso" id="dc-avviso">Clicca un campo per scriverlo.</div>
 
         <div class="dc-stile">Stile di vita</div>
@@ -6612,12 +6609,7 @@ document.querySelectorAll(".voce").forEach((v) => v.addEventListener("click", ()
 
 { /* B.14l: il testo a pezzi, la data dentro uno span vero: prima il tag si
   vedeva grezzo e app-v31 lo ripuliva dopo con due replace. */
-  const frn = document.getElementById("fr-nastro");
-  frn.textContent = `${lav.reduce((a, s) => a + s.lista.length, 0)} esercizi · ultima seduta `;
-  const kpiUltima = document.createElement("span");
-  kpiUltima.setAttribute("data-lb-kpi", "ultima");
-  kpiUltima.textContent = window.BD_LB ? window.BD_LB.sedute[0].d : "…";
-  frn.appendChild(kpiUltima);
+  /* Striscia in alto rimossa (Alice 23/12): qui non si scrive più niente. */
 }
 
 disegna();

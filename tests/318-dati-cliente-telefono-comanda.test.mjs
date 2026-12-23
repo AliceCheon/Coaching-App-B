@@ -37,6 +37,7 @@ test("318.1 telefono comanda: scheda unica, doppioni e tasti usciti", () => {
   for (const parola of ["Torna alla lista", "Lingua atleta", "Compila / Modifica",
     "Peso di riferimento", "Profilo atleta", "Data di nascita", "Anni di allenamento",
     "Utilizzi integratori", "Macronutriente / alimenti", "dal backup",
+    "Dati coach", "Anamnesi iniziale",
     "coachNotes", "motorLimitations", "birthDate", "trainingYears",
     "weeklySessions", "equipment.preset", "goals.primary"]) {
     assert.ok(!sezione.includes(parola), "resta in pagina: " + parola);
@@ -44,7 +45,7 @@ test("318.1 telefono comanda: scheda unica, doppioni e tasti usciti", () => {
   /* Obiettivo: solo nella scheda telefono, niente tasti PC */
   assert.equal((sezione.match(/>Obiettivo</g) || []).length, 1);
   assert.ok(!sezione.includes("Dimagrimento</button>"), "tasti Obiettivo PC rimasti");
-  /* campi coach veri restano */
+  /* altri dati della cliente restano, senza etichetta coach */
   assert.deepEqual(Object.keys(CAMPI_ANAGRAFICA).sort(), ["cognome", "note", "sesso"]);
   assert.match(sezione, />Sesso</);
   assert.match(sezione, />Note Generali</);
@@ -244,4 +245,28 @@ test("318.9 wiring reale: i moduli sono caricati dalla pagina, non solo presenti
 test("318.10 niente numeri inventati nella scheda senza profilo", () => {
   righeScheda(null).forEach((r) => assert.equal(r.valore, "—"));
   assert.equal(righeScheda({ eta: 31 }).find((r) => r.chiave === "altezza").valore, "—");
+});
+
+test("318.11 una sola Anamnesi, niente Dati coach, niente striscia in alto", () => {
+  const doc = docSezione();
+  /* L'Anamnesi è una sola: la linguetta cliccabile e il suo pannello.
+     Niente seconda «Anamnesi iniziale» sotto l'Anagrafica. */
+  assert.equal(doc.querySelectorAll('[data-dc="anamnesi"]').length, 1);
+  assert.equal(doc.querySelectorAll('[data-pan="anamnesi"]').length, 1);
+  assert.match(doc.querySelector('[data-pan="anamnesi"] h3').textContent, /^Anamnesi$/);
+  assert.ok(!doc.querySelector('[data-pan="anagrafica"]').textContent.includes("Anamnesi"),
+    "l'Anamnesi non deve comparire anche sotto l'Anagrafica");
+  /* Sesso, nome, cognome, peso, massa magra e note sono dati della
+     cliente, non «Dati coach»: la card lo dice chiaro. */
+  assert.match(doc.querySelector('[data-pan="anagrafica"] h3').textContent, /Altri dati cliente/);
+  assert.ok(!sezione.includes("Dati coach"));
+  assert.ok(!GUIDE_VIVE.find((g) => g.selettore === ".dc-guida").html.includes("campi coach"));
+  /* Niente scritta/striscia esplicativa in alto, in nessuna pagina PC. */
+  assert.ok(!pagina.includes('class="nastro"'), "striscia in alto rimasta");
+  assert.ok(!pagina.includes('id="fr-nastro"'), "pezzo destro della striscia rimasto");
+  assert.ok(!pagina.includes("Readiness, carico, questionari, quadro atleta"));
+  const app = leggi("desktop/app-v31.js");
+  assert.ok(!app.includes("readiness, carico, questionari, quadro atleta"));
+  assert.match(app, /nastro\.remove\(\)/);
+  assert.ok(!leggi("desktop/diva-pc.js").includes("Readiness, carico, questionari, quadro atleta"));
 });

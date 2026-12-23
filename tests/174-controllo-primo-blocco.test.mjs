@@ -52,10 +52,12 @@ test("174.1 il nastro conta il programma letto, e senza programma lo dice", () =
   assert.equal(testoNastro({ programmaPresente: true, esercizi: 1, ultima: "26/10/2026" }), "1 esercizio · ultima seduta 26/10/2026");
   assert.equal(testoNastro({ programmaPresente: false, esercizi: 35, ultima: "26/10/2026" }), "nessun programma letto · ultima seduta 26/10/2026");
   assert.equal(testoNastro({ programmaPresente: true, esercizi: null, ultima: "" }), "esercizi non registrati");
-  /* La pagina usa questa funzione: il «35» non si calcola più da `lav`. */
+  /* Scelta Alice 23/12: la striscia in alto è tolta da tutte le pagine PC.
+     La funzione di conteggio resta, ma la pagina non ha più la striscia. */
   const app = readFileSync(join(radice, "desktop", "app-v31.js"), "utf8");
-  assert.match(app, /aggiornaNastroEsercizi\(doc, rp, lb\.sedute/);
-  assert.match(app, /import \{ testoNastro \}/);
+  assert.match(app, /nastro\.remove\(\)/);
+  assert.ok(!HTML.includes('class="nastro"'), "striscia in alto rimasta");
+  assert.ok(!HTML.includes('id="fr-nastro"'), "pezzo destro della striscia rimasto");
 });
 
 /* ------------------------------------------------------------------ 174.2 */
@@ -342,7 +344,7 @@ const DATI = {
   esclusioni: [], registro: [], scheletri: []
 };
 
-test("174.9 la pagina vera: nastro, settimana, archivio, nomi, versione e nota dai dati", async () => {
+test("174.9 la pagina vera: niente striscia in alto, settimana, archivio, nomi, versione e nota dai dati", async () => {
   const zona = creaZonaBFinta({ dati: DATI, latenzeLettura: [10, 5, 15], latenzaScrittura: 2 });
   const vc = new VirtualConsole();
   vc.on("jsdomError", () => {});
@@ -359,14 +361,15 @@ test("174.9 la pagina vera: nastro, settimana, archivio, nomi, versione e nota d
   const doc = dom.window.document;
 
   await attendiFinche(() => {
-    const fr = doc.getElementById("fr-nastro");
-    return fr && /esercizi/.test(fr.textContent || "");
-  }, 15000, "la pagina non ha mai scritto il nastro");
+    const sett = doc.getElementById("ck-settimana");
+    return sett && /settimana/i.test(sett.textContent || "");
+  }, 15000, "la pagina non ha mai scritto la settimana");
 
   const oggi = new Date();
   const attesa = SET.settimanaDelBlocco({ programmaPresente: true, inizio: INIZIO_ISO, durata: 8, oggi });
 
-  assert.equal(String(doc.getElementById("fr-nastro").textContent).trim(), "6 esercizi · ultima seduta 26/10/2026");
+  assert.equal(doc.getElementById("fr-nastro"), null, "la striscia in alto deve essere sparita");
+  assert.equal(doc.querySelector(".nastro"), null, "la striscia in alto deve essere sparita");
   assert.equal(String(doc.getElementById("ck-settimana").textContent).trim(), attesa.etichetta);
   assert.equal(String(doc.getElementById("ck-programma-nome").textContent).trim(), "Programma 174");
 

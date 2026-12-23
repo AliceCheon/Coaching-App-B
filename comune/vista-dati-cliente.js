@@ -3,7 +3,7 @@
  * La «Scheda anagrafica atleta» in cima è l'UNICA vista del profilo che
  * l'atleta compila sul telefono (Altro › I miei dati, `dettagli.profilo`):
  * Età, Altezza, Esperienza, Obiettivo, Frequenza, Attrezzatura. Sotto non
- * ci sono più doppioni scritti dal PC: sul PC restano solo i campi coach
+ * ci sono più doppioni scritti dal PC: sul PC restano solo gli altri dati della cliente
  * veri (Sesso, Cognome, Note Generali) e Peso/LBM in sola lettura.
  *
  * Regole:
@@ -86,8 +86,8 @@ export function pittaSchedaAnagrafica(doc, profilo) {
 
 /* ---- Il profilo per i calcoli: telefono comanda, PC solo ripiego -------
  * `profiloTelefono` è `dettagli.profilo`; `anagraficaPc` è lo stato letto
- * dal registro PC (sesso coach + eventuali vecchi eta/altezza scritti dal
- * PC prima di questa scelta). Il sesso resta un campo coach del PC (il
+ * dal registro PC (sesso scritto dal PC + eventuali vecchi eta/altezza scritti dal
+ * PC prima di questa scelta). Il sesso resta scritto dal PC (il
  * telefono non lo chiede in I miei dati): se il profilo telefono lo porta,
  * vale quello. Le fonti si dichiarano, così la pagina può dirle. */
 export function profiloPerCalcoli(profiloTelefono, anagraficaPc) {
@@ -114,7 +114,7 @@ export function profiloPerCalcoli(profiloTelefono, anagraficaPc) {
     sesso: sesso,
     confermato: mancanti.length === 0,
     mancanti: mancanti,
-    fonti: { eta: eta.fonte, altezza: altezza.fonte, sesso: sesso ? (t && pulito(t.sesso) ? "telefono" : "PC (campo coach)") : null }
+    fonti: { eta: eta.fonte, altezza: altezza.fonte, sesso: sesso ? (t && pulito(t.sesso) ? "telefono" : "PC") : null }
   };
 }
 

@@ -448,17 +448,6 @@ export function coda(doc, elenco, corrente, suScegli) {
   iniettaStile(doc);
   const carta = doc.getElementById("db-diva-carta");
   if (!carta) return null;
-  /* Via la striscia/frase in alto della Dashboard. */
-  doc.querySelectorAll("#pag-dashboard span, #pag-dashboard div").forEach(function (n) {
-    if (n.children.length === 0 && /Readiness, carico, questionari, quadro atleta/.test(n.textContent || "")) {
-      let barra = n;
-      for (let i = 0; i < 4 && barra.parentElement; i++) {
-        barra = barra.parentElement;
-        if (/Dashboard/.test(barra.textContent || "") && /ultima seduta/.test(barra.textContent || "")) break;
-      }
-      barra.hidden = true;
-    }
-  });
   carta.hidden = false;
   carta.innerHTML = "";
   const consiglio = elenco[corrente] || elenco[0] || null;

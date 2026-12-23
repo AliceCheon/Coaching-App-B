@@ -2,7 +2,7 @@
  * il telefono comanda. Età, Altezza, Esperienza, Frequenza, Attrezzatura,
  * Obiettivo, Data di nascita e Lingua non si scrivono più dal PC (erano
  * doppioni del profilo telefono, o campi che nessuno rileggeva): restano
- * solo i campi coach veri — Sesso (serve al BMR), Cognome e Note Generali.
+ * solo gli altri dati della cliente — Sesso (serve al BMR), Cognome e Note Generali.
  * Peso e LBM sono in sola lettura dal telefono/Fitdays, non stanno qui.
  *
  * Dove finiscono: nel REGISTRO della zona B (`bdB_atleti/{uid}/registro`), come
