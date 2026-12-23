@@ -28,3 +28,8 @@ console.log('317 diva faccia, niente di piu finto, legenda intera ok');
 assert.match(diva, /viewBox", "18 0 204 180"/);
 assert.match(diva, /diva-bot-body.*display:none/);
 assert.match(diva, /width:136px;height:118px/);
+// Screenshot Alice 23/12: nera dietro, corpo visibile. Il clone deve essere
+// autosufficiente: nodi corpo rimossi e bianco imposto sugli elementi.
+assert.match(diva, /querySelectorAll\("\.diva-bot-body,\.diva-bot-arm,\.diva-bot-barbell"\)\.forEach\(function \(n\) \{ n\.remove\(\); \}\)/);
+assert.match(diva, /querySelectorAll\("\.diva-bot-shell"\)[\s\S]*?setAttribute\("fill", "#fdfbff"\)/);
+assert.match(diva, /export function coda[\s\S]*?iniettaStile\(doc\);/);

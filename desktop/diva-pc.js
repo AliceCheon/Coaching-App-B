@@ -439,6 +439,7 @@ export function parla(doc, consiglio, pagina) {
  * La figura e' clonata dall'SVG originale #dv-ava: nessun robot/emoji sostitutivo.
  * Sotto restano gli altri consigli veri; la bolla non resta mai vuota. */
 export function coda(doc, elenco, corrente, suScegli) {
+  iniettaStile(doc);
   const carta = doc.getElementById("db-diva-carta");
   if (!carta) return null;
   /* Via la striscia/frase in alto della Dashboard. */
@@ -465,6 +466,19 @@ export function coda(doc, elenco, corrente, suScegli) {
     const clone = originale.cloneNode(true);
     clone.setAttribute("viewBox", "18 0 204 180"); /* solo testa/faccia originale */
     clone.classList.add("db-diva-solo-faccia");
+    /* Alice 23/12: niente corpo e niente nero dietro. Non basta il CSS
+       (cache/specificita' possono lasciarla nera): tolgo i nodi del corpo
+       e imposto i colori originali direttamente sugli elementi. */
+    clone.querySelectorAll(".diva-bot-body,.diva-bot-arm,.diva-bot-barbell").forEach(function (n) { n.remove(); });
+    clone.querySelectorAll(".diva-bot-shell").forEach(function (n) {
+      n.setAttribute("fill", "#fdfbff"); n.setAttribute("stroke", "#b9a6d0"); n.setAttribute("stroke-width", "3");
+    });
+    clone.querySelectorAll(".diva-bot-joint").forEach(function (n) {
+      n.setAttribute("fill", "#efe6f7"); n.setAttribute("stroke", "#b9a6d0"); n.setAttribute("stroke-width", "3");
+    });
+    clone.querySelectorAll(".diva-bot-screen").forEach(function (n) { n.setAttribute("fill", "#3a2144"); });
+    clone.querySelectorAll(".diva-bot-screen-glint").forEach(function (n) { n.setAttribute("fill", "#6b3a7d"); n.setAttribute("opacity", ".45"); });
+    clone.querySelectorAll(".diva-bot-heart-shape").forEach(function (n) { n.setAttribute("fill", "#ff72c2"); });
     figura.appendChild(clone);
   }
   iniettaFacce(figura); /* se il clone nasce prima dell'iniezione, la faccia c'e' lo stesso */
