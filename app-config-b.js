@@ -7,7 +7,7 @@
  * - Nessun dato personale in questo file: solo identificativi di progetto.
  */
 window.BD_B = {
-  build: "b2.61-passo130-dashboard-restyling-20261223",
+  build: "b2.62-passo131-dashboard-font-radar-20261223",
   versionCodeAndroid: 245,
   nomeAppAuth: "B",
   googleWebClientId: "411536425865-77roh93f79srmsi56u3d2s2dtj08furo.apps.googleusercontent.com", // pubblico OAuth Web, Firebase Console > Authentication > Google
