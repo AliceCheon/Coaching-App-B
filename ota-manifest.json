@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.65-passo134-dashboard-diva-bianca-20261223",
+ "build": "b2.66-passo135-dati-cliente-20261224",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "d1407bfab4bbf313578dccf01f227a0ab5a7f7fc2bd6bc8e1e4b8ee8be6bd724",
+ "hashBundle": "1651979f2cb7adcaff9676437869d2311c34f7ae1d80e236d0e7a74ea6cc9cc6",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "64454b1e12e99eab2aafa41b950ec859ee5ece8b315d3041dec6187be7858b72",
-   "bytes": 1283
+   "sha256": "e07aefac347e61d6fb707856205b2201b2bbfae72c37ebbb7adb134260ed5840",
+   "bytes": 1274
   },
   {
    "path": "comune/accesso.js",
@@ -19,8 +19,8 @@
   {
    "path": "comune/anagrafica-b.js",
    "url": "comune/anagrafica-b.js",
-   "sha256": "30cb84a0b9e246c42a1468e56f66f16f1af7fadcc4e36be901fc09df5fb6f15e",
-   "bytes": 23988
+   "sha256": "557df4d6eb84b38cb2ae704b68a12700138c329a90333da5d908084a17e30dce",
+   "bytes": 22983
   },
   {
    "path": "comune/analisi-programmazione.js",
@@ -301,8 +301,8 @@
   {
    "path": "comune/guide-vive.js",
    "url": "comune/guide-vive.js",
-   "sha256": "22ada86dbc8e492583798b85871256ff9f707d309ad22020625c5cb1a5a738ab",
-   "bytes": 7677
+   "sha256": "573b2b7b014831770b2f6c3248e1df1fa67f6a0892158776397c20fe38178d77",
+   "bytes": 7985
   },
   {
    "path": "comune/igiene-scheda.js",
@@ -493,8 +493,8 @@
   {
    "path": "comune/quaderno-b.js",
    "url": "comune/quaderno-b.js",
-   "sha256": "80a399710ae039e63d013e8a94ab988e57b060f518d65ca5517af5346d00cb45",
-   "bytes": 10642
+   "sha256": "2d312adf0e775c4dbf85184c7c82f6c36c550f01be07a5e20b58c587be711fc2",
+   "bytes": 14862
   },
   {
    "path": "comune/regola-sedute-a.js",
@@ -841,8 +841,8 @@
   {
    "path": "comune/vista-anamnesi.js",
    "url": "comune/vista-anamnesi.js",
-   "sha256": "ef2031c8d0309ffbc058d69a970d7541ee53e97e6530bac9800fb9696ba653fc",
-   "bytes": 18382
+   "sha256": "ecfeb7b37745c7f81f9906334ad76a4330f8f8f0316c386e921eb7506483885f",
+   "bytes": 16170
   },
   {
    "path": "comune/vista-archivio.js",
@@ -877,8 +877,8 @@
   {
    "path": "comune/vista-dati-cliente.js",
    "url": "comune/vista-dati-cliente.js",
-   "sha256": "313d6bfc26c14cbb5f034a14ca5567882e3e204e59bc03f1a1191aa3e4005041",
-   "bytes": 4858
+   "sha256": "b490da12e7734850d5ef2c64188b281f67c15245f593889bd78339088926a534",
+   "bytes": 6974
   },
   {
    "path": "comune/vista-integratori.js",
@@ -997,8 +997,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "193b1fe793426c225d8355ce69f9c9d82056253590acb9b46cfb9a034070f480",
-   "bytes": 2761
+   "sha256": "9846fec9312ed0e7ac2dc45063cb473c5c0dd2549dfd3af8eda61b52ac616f60",
+   "bytes": 2743
   },
   {
    "path": "mobile/accesso-google.js",
@@ -1057,8 +1057,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "d69af707c9c5b6e80e94d4e878972da00968b8faae8f7d2d9655eff53406c98b",
-   "bytes": 54205
+   "sha256": "6b1da75a687c4b03076357e5a4a633ac6264bc67d39bbd50e7852c7f9af3e8dd",
+   "bytes": 54178
   },
   {
    "path": "mobile/lettura.html",
