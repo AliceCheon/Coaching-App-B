@@ -7,9 +7,10 @@ const ciambella = readFileSync(new URL('../comune/ciambella-volume.js', import.m
 assert.doesNotMatch(html, /dati veri · nessun numero inventato/);
 assert.doesNotMatch(html, /Anteprima sui tuoi dati veri/);
 assert.doesNotMatch(decisioni, /"dati veri"/);
-// Un solo font in tutta la Dashboard: Nunito Sans (--ff), niente Georgia
-assert.match(html, /#pag-dashboard \*\{font-family:var\(--ff\)!important\}/);
-assert.doesNotMatch(html, /font-family:Georgia/);
+// Font nuovo chic in tutta la Dashboard: Georgia, quello del logo «Barbell Diva»
+assert.match(html, /--font-chic:Georgia,'Times New Roman',serif/);
+assert.match(html, /#pag-dashboard \*\{font-family:var\(--font-chic\)!important\}/);
+assert.doesNotMatch(html, /#pag-dashboard \*\{font-family:var\(--ff\)!important\}/);
 // Dimensioni armoniose: titoli card 19, frase 18, niente 34/42 enormi
 assert.match(html, /\.ck-h h4[^{]*\{font-size:19px/);
 assert.match(html, /\.ck-frase[^{]*\{font-size:18px/);
