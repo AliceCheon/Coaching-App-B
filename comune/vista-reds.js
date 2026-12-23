@@ -165,7 +165,13 @@ export function riempiRischioStrutturale(doc, schede, opzioni) {
   /* La classifica sotto: otto righe, dalla piu' carica alla meno. */
   svuotaClassifica();
   if (classifica) {
-    const massimoSerie = piuCaricata ? piuCaricata.massimo : 0;
+    /* Screenshot Alice 23/12: la barra della spalla copriva la scritta.
+     * La classifica è ordinata per percentuale di soglia, quindi la prima
+     * riga può avere MENO serie di un'altra (colonna 34 sopra soglia,
+     * spalla 38): scalare sulla prima dava barre oltre il 100% che
+     * uscivano dal binario. La scala è il massimo di serie della lista. */
+    const massimoSerie = riepilogo.classifica.reduce(
+      (m, v) => Math.max(m, Number(v && v.massimo) || 0), 0);
     riepilogo.classifica.forEach((voce) => {
       const riga = doc.createElement("div");
       riga.className = "ck-red-r" + (voce.sopraCento ? " su" : "");
@@ -191,12 +197,12 @@ export function riempiRischioStrutturale(doc, schede, opzioni) {
       const barra = doc.createElement("span");
       barra.className = "ck-red-rb";
       const pieno = doc.createElement("i");
-      pieno.style.width = (massimoSerie > 0 ? (voce.massimo / massimoSerie) * 100 : 0).toFixed(2) + "%";
+      pieno.style.width = Math.min(100, massimoSerie > 0 ? (voce.massimo / massimoSerie) * 100 : 0).toFixed(2) + "%";
       barra.appendChild(pieno);
       /* la tacca segna il 100% della tolleranza: c'e' solo se la riga lo passa */
       if (voce.sopraCento && massimoSerie > 0) {
         const tacca = doc.createElement("em");
-        tacca.style.left = (voce.tolleranza / massimoSerie) * 100 + "%";
+        tacca.style.left = Math.min(100, (voce.tolleranza / massimoSerie) * 100) + "%";
         tacca.title = "100% della tolleranza";
         barra.appendChild(tacca);
       }
@@ -424,7 +430,10 @@ export function riempiStressArticolazioni(doc, riepilogo, opzioni) {
   }
 
   const piuCaricata = riepilogo.piuCaricata;
-  const massimoSerie = piuCaricata ? piuCaricata.massimo : 0;
+  /* Come nella carta Dashboard: scala sul massimo di serie, non sulla
+   * prima riga (ordinata per percentuale), o la barra esce dal binario. */
+  const massimoSerie = riepilogo.classifica.reduce(
+    (m, v) => Math.max(m, Number(v && v.massimo) || 0), 0);
   svuota();
   const dichiarate = Array.isArray(o.dichiarate) ? o.dichiarate : [];
   riepilogo.classifica.forEach((voce) => {
@@ -458,12 +467,12 @@ export function riempiStressArticolazioni(doc, riepilogo, opzioni) {
     const barra = doc.createElement("span");
     barra.className = "ck-st-rb";
     const pieno = doc.createElement("i");
-    pieno.style.width = (massimoSerie > 0 ? (voce.massimo / massimoSerie) * 100 : 0).toFixed(2) + "%";
+    pieno.style.width = Math.min(100, massimoSerie > 0 ? (voce.massimo / massimoSerie) * 100 : 0).toFixed(2) + "%";
     barra.appendChild(pieno);
     /* la tacca segna il 100% della tolleranza: c'e' solo se la riga lo passa */
     if (voce.sopraCento && massimoSerie > 0) {
       const tacca = doc.createElement("em");
-      tacca.style.left = (voce.tolleranza / massimoSerie) * 100 + "%";
+      tacca.style.left = Math.min(100, (voce.tolleranza / massimoSerie) * 100) + "%";
       tacca.title = "100% della tolleranza";
       barra.appendChild(tacca);
     }

@@ -152,6 +152,38 @@ function costruisci(doc, riga) {
   return riga.refAnamnesi;
 }
 
+/* Screenshot Alice 23/12: da «Apri Anamnesi» non si vedeva niente sulle
+ * articolazioni, era tutto sepolto nella riga Salute. In cima al pannello
+ * ora c'è il riepilogo chiaro, dagli stessi dati della riga sotto. */
+function riepilogoArticolazioni(doc, pannello, articolazioni, presente, erroreLettura) {
+  if (!doc || !pannello || typeof pannello.querySelector !== "function") return null;
+  let box = pannello.querySelector("[data-anamnesi-riepilogo]");
+  if (!box) {
+    box = nodo(doc, "div", "dc-anam-riepilogo");
+    box.setAttribute("data-anamnesi-riepilogo", "");
+    stile(box, {
+      border: "1px solid rgba(255,79,163,.45)", borderRadius: "12px",
+      padding: "12px 14px", marginBottom: "14px",
+      background: "rgba(255,79,163,.08)", font: "600 13px/1.55 inherit"
+    });
+    if (typeof pannello.insertBefore === "function" && pannello.firstChild) {
+      pannello.insertBefore(box, pannello.firstChild);
+    } else if (typeof pannello.appendChild === "function") {
+      pannello.appendChild(box);
+    }
+  }
+  const elenco = Array.isArray(articolazioni) ? articolazioni.filter(Boolean) : [];
+  box.textContent = erroreLettura
+    ? "Articolazioni dichiarate: non ho potuto leggere la dichiarazione."
+    : elenco.length
+      ? "Articolazioni dichiarate: " + elenco.join(", ") +
+        ". Le hai scritte in «Patologie o infortuni» qui sotto, in Salute."
+      : presente
+        ? "Articolazioni dichiarate: nessuna delle otto riconosciuta nel testo di «Patologie o infortuni» qui sotto."
+        : "Articolazioni dichiarate: non dichiarato. Scrivilo in «Patologie o infortuni» qui sotto, in Salute.";
+  return box;
+}
+
 /* Il montaggio. `dichiarazione` e' quella letta dal registro (o null).
  * `opzioni.esito` + `opzioni.token`: l'esito si applica solo quando il token
  * cambia, cosi' un ridisegno non cancella la riga appena scritta. */
@@ -192,6 +224,8 @@ export function montaCampoAnamnesi(doc, dichiarazione, opzioni) {
   riga.aggiornatoAnamnesi = presente && dich ? String(dich.aggiornato || "") : "";
   riga.quandoAnamnesi = presente && dich ? quandoDichiarato(dich.aggiornato) : "";
   riga.riconosciuteAnamnesi = presente ? notaRiconoscimento(riconosciArticolazioni(letto)) : "";
+  riepilogoArticolazioni(doc, pannello,
+    presente ? riconosciArticolazioni(letto).articolazioni : [], presente, erroreLettura);
 
   /* L'esito nuovo entra solo se il token e' cambiato. Un salvataggio riuscito
    * chiude l'area e torna in sola lettura: e' quello che deve succedere. */
