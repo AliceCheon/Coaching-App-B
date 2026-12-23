@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.63-passo132-dashboard-bolla-c-font-chic-20261223",
+ "build": "b2.64-passo133-dashboard-diva-vera-20261223",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "ec57afdfed479b1158efeef9d866556944feea0fd33ba235bcc0daa1bbee3cd1",
+ "hashBundle": "a1d586b73e1fecbbb933531c9a9ffdb091f7724800cde968d580538126bed672",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "55c1915b57a63d48b571c6c6c2c61946abde97e0dc83616c10c4f57d218c4bdc",
-   "bytes": 1289
+   "sha256": "bc4bcd34e024cadc3c312ab167a3770d2293ae5d1d6c8a8c575822c3be6cb753",
+   "bytes": 1281
   },
   {
    "path": "comune/accesso.js",
@@ -997,8 +997,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "2ecc97ca368f505e8ecf1c1d2bd91f829c232ffcaa1a4c1fa1fd2158b8c1ebdf",
-   "bytes": 2773
+   "sha256": "e78a6fff7febf4f4bc16ed3cf3da5f10f69412b0180e512535362b322e2610ca",
+   "bytes": 2757
   },
   {
    "path": "mobile/accesso-google.js",
@@ -1057,8 +1057,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "d18f78513262ee3c9f5bde7927db40f17b03f15a8156093d1447f5f3c7fa93f3",
-   "bytes": 54223
+   "sha256": "984aac3a5e3dd03395e635d612a965b9c072bf7d97fa7b8c4dbd487aec562ecf",
+   "bytes": 54199
   },
   {
    "path": "mobile/lettura.html",
