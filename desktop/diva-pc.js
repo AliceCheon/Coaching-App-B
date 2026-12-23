@@ -359,15 +359,27 @@ export function paginaDaId(doc) {
 /* ---------- la carta della Dashboard: solo l'elenco ---------- */
 
 const CSS =
-  ".db-consigli{display:block;margin:0 0 16px;background:var(--surface2);border:1px solid var(--linea);border-radius:14px;padding:12px 14px}" +
+  "#pag-dashboard{font-size:15px}" +
+  "#pag-dashboard .ck-h h4{font-size:18px!important}" +
+  "#pag-dashboard .ck-frase{font-size:17px!important}" +
+  ".db-diva-carta-c{display:flex;gap:20px;align-items:center;background:linear-gradient(90deg,rgba(80,25,82,.92),rgba(24,20,58,.92));border:1px solid rgba(255,79,163,.65);border-radius:18px;padding:18px 22px;margin:0 0 16px}" +
+  ".db-diva-originale{flex:0 0 92px;width:92px;height:100px;display:grid;place-items:center}" +
+  ".db-diva-originale svg{width:92px;height:100px;overflow:visible}" +
+  ".db-diva-testi{min-width:0;flex:1}" +
+  ".db-diva-kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#ffb3d3;font-weight:bold}" +
+  ".db-diva-frase{font-size:21px;line-height:1.35;margin:5px 0 12px}" +
+  ".db-diva-azioni{display:flex;gap:10px;flex-wrap:wrap}" +
+  ".db-diva-azioni button{font:inherit;font-size:15px;border-radius:999px;padding:8px 16px;cursor:pointer;border:1px solid #c9a7ff;background:transparent;color:inherit}" +
+  ".db-diva-azioni button:first-child{background:#ff4fa3;border-color:#ff4fa3;color:white;font-weight:bold}" +
+  ".db-consigli{display:block;margin:14px 0 0;background:rgba(255,255,255,.04);border:1px solid var(--linea);border-radius:14px;padding:12px 14px}" +
   ".db-consigli[hidden]{display:none}" +
   ".db-consigli-testa{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--testo-2,#8d7fa3);margin-bottom:8px}" +
   ".db-cons{display:block;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--linea);padding:10px 2px;cursor:pointer;font:inherit;color:inherit}" +
   ".db-cons:first-of-type{border-top:0}" +
   ".db-cons:hover,.db-cons:focus-visible{background:rgba(255,79,163,.07)}" +
   ".db-cons b{display:block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px;color:#FF9AD1}" +
-  ".db-cons span{display:block;font-size:13px;line-height:1.4}" +
-  ".db-cons em{display:block;margin-top:5px;font-style:normal;font-size:11px;color:var(--testo-2,#8d7fa3)}";
+  ".db-cons span{display:block;font-size:14px;line-height:1.4}" +
+  ".db-cons em{display:block;margin-top:5px;font-style:normal;font-size:12px;color:var(--testo-2,#8d7fa3)}";
 
 function iniettaStile(doc) {
   if (doc.getElementById("diva-pc-css")) return;
@@ -407,51 +419,89 @@ export function parla(doc, consiglio, pagina) {
   return espressione;
 }
 
-/** I consigli che non stanno nel fumetto, elencati nella card della Dashboard. */
+/** Bolla C scelta da Alice: Diva originale, frase breve e azioni rapide.
+ * La figura e' clonata dall'SVG originale #dv-ava: nessun robot/emoji sostitutivo.
+ * Sotto restano gli altri consigli veri; la bolla non resta mai vuota. */
 export function coda(doc, elenco, corrente, suScegli) {
   const carta = doc.getElementById("db-diva-carta");
   if (!carta) return null;
-  let box = doc.getElementById("db-consigli");
-  if (!box) {
-    box = doc.createElement("div");
-    box.id = "db-consigli";
-    box.className = "db-consigli";
-    carta.appendChild(box);
+  /* Via la striscia/frase in alto della Dashboard. */
+  doc.querySelectorAll("#pag-dashboard span, #pag-dashboard div").forEach(function (n) {
+    if (n.children.length === 0 && /Readiness, carico, questionari, quadro atleta/.test(n.textContent || "")) {
+      let barra = n;
+      for (let i = 0; i < 4 && barra.parentElement; i++) {
+        barra = barra.parentElement;
+        if (/Dashboard/.test(barra.textContent || "") && /ultima seduta/.test(barra.textContent || "")) break;
+      }
+      barra.hidden = true;
+    }
+  });
+  carta.hidden = false;
+  carta.innerHTML = "";
+  const consiglio = elenco[corrente] || elenco[0] || null;
+  const riga = doc.createElement("div");
+  riga.className = "db-diva-carta-c";
+  const figura = doc.createElement("div");
+  figura.className = "db-diva-originale";
+  figura.setAttribute("aria-hidden", "true");
+  const originale = doc.querySelector("#dv-ava svg.diva-bot, #bd-diva svg.diva-bot");
+  if (originale) figura.appendChild(originale.cloneNode(true));
+  const testi = doc.createElement("div");
+  testi.className = "db-diva-testi";
+  const kicker = doc.createElement("div");
+  kicker.className = "db-diva-kicker";
+  kicker.textContent = "Diva Bot dice";
+  const frase = doc.createElement("div");
+  frase.className = "db-diva-frase";
+  frase.textContent = consiglio ? consiglio.testo : "Oggi guardiamo i tuoi dati con calma e decidiamo insieme il prossimo passo.";
+  const azioni = doc.createElement("div");
+  azioni.className = "db-diva-azioni";
+  function azione(etichetta, fn) {
+    const b = doc.createElement("button");
+    b.type = "button"; b.textContent = etichetta;
+    b.addEventListener("click", function (e) { e.stopPropagation(); fn(); });
+    azioni.appendChild(b);
   }
+  azione("Vedi consigli", function () {
+    if (elenco.length > 1) suScegli((corrente + 1) % elenco.length);
+    const bub = doc.getElementById("dv-fumetto");
+    if (bub) bub.classList.remove("off");
+  });
+  azione("Anamnesi", function () {
+    const nodi = Array.from(doc.querySelectorAll("#pag-dashboard button, #pag-dashboard a"));
+    const rimando = nodi.find(function (n) { return /dolori e articolazioni dichiarate|dolori e carico/i.test(n.textContent || ""); });
+    if (rimando) rimando.click();
+  });
+  azione("Carico articolazioni", function () {
+    const titoli = Array.from(doc.querySelectorAll("#pag-dashboard h3, #pag-dashboard h4"));
+    const t = titoli.find(function (n) { return /Carico sulle articolazioni/i.test(n.textContent || ""); });
+    if (t && t.scrollIntoView) t.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  testi.appendChild(kicker); testi.appendChild(frase); testi.appendChild(azioni);
+  riga.appendChild(figura); riga.appendChild(testi); carta.appendChild(riga);
   const altri = elenco.filter(function (_c, i) { return i !== corrente; });
-  box.innerHTML = "";
-  if (!altri.length) {
-    box.hidden = true;
-    carta.hidden = true;
+  if (altri.length) {
+    const box = doc.createElement("div");
+    box.id = "db-consigli"; box.className = "db-consigli";
+    const testa = doc.createElement("div");
+    testa.className = "db-consigli-testa"; testa.textContent = "Consigli di oggi";
+    box.appendChild(testa);
+    altri.forEach(function (c) {
+      const bottone = doc.createElement("button");
+      bottone.type = "button"; bottone.className = "db-cons";
+      bottone.setAttribute("data-regola", c.chiave || c.regola || "");
+      const bolla = doc.createElement("b");
+      bolla.textContent = ETICHETTE_DIVA[c.espressione] || c.espressione;
+      const testo = doc.createElement("span"); testo.textContent = c.testo;
+      const fonti = doc.createElement("em"); fonti.textContent = (c.fonti || []).join(" · ");
+      bottone.appendChild(bolla); bottone.appendChild(testo); bottone.appendChild(fonti);
+      bottone.addEventListener("click", function (e) { e.stopPropagation(); suScegli(elenco.indexOf(c)); });
+      box.appendChild(bottone);
+    });
+    carta.appendChild(box);
     return box;
   }
-  carta.hidden = false;
-  box.hidden = false;
-  const testa = doc.createElement("div");
-  testa.className = "db-consigli-testa";
-  testa.textContent = "Consigli di oggi";
-  box.appendChild(testa);
-  altri.forEach(function (c) {
-    const bottone = doc.createElement("button");
-    bottone.type = "button";
-    bottone.className = "db-cons";
-    bottone.setAttribute("data-regola", c.chiave || c.regola || "");
-    const bolla = doc.createElement("b");
-    bolla.textContent = ETICHETTE_DIVA[c.espressione] || c.espressione;
-    const testo = doc.createElement("span");
-    testo.textContent = c.testo;
-    const fonti = doc.createElement("em");
-    fonti.textContent = (c.fonti || []).join(" · ");
-    bottone.appendChild(bolla);
-    bottone.appendChild(testo);
-    bottone.appendChild(fonti);
-    bottone.addEventListener("click", function (e) {
-      e.stopPropagation();
-      suScegli(elenco.indexOf(c));
-    });
-    box.appendChild(bottone);
-  });
-  return box;
+  return carta;
 }
 
 /**
