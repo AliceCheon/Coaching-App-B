@@ -363,14 +363,16 @@ const CSS =
   "#pag-dashboard .ck-h h4{font-size:18px!important}" +
   "#pag-dashboard .ck-frase{font-size:17px!important}" +
   ".db-diva-carta-c{display:flex;gap:20px;align-items:center;background:linear-gradient(90deg,rgba(80,25,82,.92),rgba(24,20,58,.92));border:1px solid rgba(255,79,163,.65);border-radius:18px;padding:18px 22px;margin:0 0 16px}" +
-  ".db-diva-originale{flex:0 0 92px;width:92px;height:100px;display:grid;place-items:center}" +
-  ".db-diva-originale svg{width:92px;height:100px;overflow:visible}" +
+  ".db-diva-originale{flex:0 0 136px;width:136px;height:118px;display:grid;place-items:center}" +
+  ".db-diva-originale svg{width:136px;height:118px;overflow:visible}" +
+  /* Alice 23/12: solo faccia, piu grande, niente corpo e niente nero in alto. */ +
+  ".db-diva-originale .diva-bot-body,.db-diva-originale .diva-bot-arm,.db-diva-originale .diva-bot-barbell{display:none}" +
   /* Il clone sta fuori da #bd-diva: senza questi colori il corpo nasce nero
      e le sette facce si vedono tutte insieme (screenshot Alice 23/12). */
   ".db-diva-originale .diva-bot-shell{fill:#fdfbff;stroke:#b9a6d0;stroke-width:3}" +
   ".db-diva-originale .diva-bot-joint{fill:#efe6f7;stroke:#b9a6d0;stroke-width:3}" +
-  ".db-diva-originale .diva-bot-screen{fill:#241a2e}" +
-  ".db-diva-originale .diva-bot-screen-glint{fill:#3a2a4a;opacity:.65}" +
+  ".db-diva-originale .diva-bot-screen{fill:#3a2144}" +
+  ".db-diva-originale .diva-bot-screen-glint{fill:#6b3a7d;opacity:.45}" +
   ".db-diva-originale .diva-bot-heart-shape{fill:#ff72c2}" +
   ".db-diva-originale .diva-bot-face{display:block}" +
   ".db-diva-originale .diva-bot-face>g{display:none}" +
@@ -459,7 +461,12 @@ export function coda(doc, elenco, corrente, suScegli) {
   figura.className = "db-diva-originale";
   figura.setAttribute("aria-hidden", "true");
   const originale = doc.querySelector("#dv-ava svg.diva-bot, #bd-diva svg.diva-bot");
-  if (originale) figura.appendChild(originale.cloneNode(true));
+  if (originale) {
+    const clone = originale.cloneNode(true);
+    clone.setAttribute("viewBox", "18 0 204 180"); /* solo testa/faccia originale */
+    clone.classList.add("db-diva-solo-faccia");
+    figura.appendChild(clone);
+  }
   iniettaFacce(figura); /* se il clone nasce prima dell'iniezione, la faccia c'e' lo stesso */
   figura.setAttribute("data-faccia",
     consiglio && ESPRESSIONI_DIVA.indexOf(consiglio.espressione) >= 0 ? consiglio.espressione : "studiosa");

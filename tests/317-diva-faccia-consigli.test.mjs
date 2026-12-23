@@ -5,7 +5,7 @@ const html = readFileSync(new URL('../desktop/index.html', import.meta.url), 'ut
 
 // Diva nella bolla: corpo bianco e una sola faccia visibile, non nera senza faccia
 assert.match(diva, /\.db-diva-originale \.diva-bot-shell\{fill:#fdfbff/);
-assert.match(diva, /\.db-diva-originale \.diva-bot-screen\{fill:#241a2e\}/);
+assert.match(diva, /\.db-diva-originale \.diva-bot-screen\{fill:#3a2144\}/);
 assert.match(diva, /\.db-diva-originale \.diva-bot-face>g\{display:none\}/);
 for (const nome of ['felice','arrabbiata','assonnata','triste','carica','studiosa','concentrata']) {
   assert.match(diva, new RegExp('data-faccia=\\\\?"' + nome + '\\\\?"\\] \\.diva-bot-face-' + nome));
@@ -24,3 +24,7 @@ assert.match(html, /id="dv-piu" type="button" style="display:none"/);
 assert.match(html, /ck-legend\{font-size:14px;gap:7px 18px;grid-template-columns:repeat\(auto-fit,minmax\(190px,1fr\)\)\}/);
 assert.match(html, /ck-legend b\{font-size:14px;white-space:normal;overflow:visible/);
 console.log('317 diva faccia, niente di piu finto, legenda intera ok');
+
+assert.match(diva, /viewBox", "18 0 204 180"/);
+assert.match(diva, /diva-bot-body.*display:none/);
+assert.match(diva, /width:136px;height:118px/);
