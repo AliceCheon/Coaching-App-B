@@ -369,9 +369,10 @@ const CSS =
   ".db-diva-originale .diva-bot-body,.db-diva-originale .diva-bot-arm,.db-diva-originale .diva-bot-barbell{display:none}" +
   /* Il clone sta fuori da #bd-diva: senza questi colori il corpo nasce nero
      e le sette facce si vedono tutte insieme (screenshot Alice 23/12). */
-  ".db-diva-originale .diva-bot-shell{fill:#fdfbff;stroke:#b9a6d0;stroke-width:3}" +
-  ".db-diva-originale .diva-bot-joint{fill:#efe6f7;stroke:#b9a6d0;stroke-width:3}" +
-  ".db-diva-originale .diva-bot-screen{fill:#3a2144}" +
+  ".db-diva-originale .diva-bot-shell{fill:#fdfbff!important;fill-opacity:1!important;opacity:1!important;stroke:#b9a6d0;stroke-width:3}" +
+  ".db-diva-originale .db-diva-sfondo-testa{fill:#fdfbff!important;fill-opacity:1!important;opacity:1!important;stroke:none}" +
+  ".db-diva-originale .diva-bot-joint{fill:#efe6f7!important;fill-opacity:1!important;opacity:1!important;stroke:#b9a6d0;stroke-width:3}" +
+  ".db-diva-originale .diva-bot-screen{fill:#3a2144!important;fill-opacity:1!important;opacity:1!important}" +
   ".db-diva-originale .diva-bot-screen-glint{fill:#6b3a7d;opacity:.45}" +
   ".db-diva-originale .diva-bot-heart-shape{fill:#ff72c2}" +
   ".db-diva-originale .diva-bot-face{display:block}" +
@@ -439,6 +440,7 @@ export function parla(doc, consiglio, pagina) {
  * La figura e' clonata dall'SVG originale #dv-ava: nessun robot/emoji sostitutivo.
  * Sotto restano gli altri consigli veri; la bolla non resta mai vuota. */
 export function coda(doc, elenco, corrente, suScegli) {
+  iniettaStile(doc);
   const carta = doc.getElementById("db-diva-carta");
   if (!carta) return null;
   /* Via la striscia/frase in alto della Dashboard. */
@@ -465,6 +467,49 @@ export function coda(doc, elenco, corrente, suScegli) {
     const clone = originale.cloneNode(true);
     clone.setAttribute("viewBox", "18 0 204 180"); /* solo testa/faccia originale */
     clone.classList.add("db-diva-solo-faccia");
+    /* Alice 23/12: niente corpo e niente nero dietro. Non basta il CSS
+       (cache/specificita' possono lasciarla nera): tolgo i nodi del corpo
+       e imposto i colori originali direttamente sugli elementi. */
+    clone.querySelectorAll(".diva-bot-body,.diva-bot-arm,.diva-bot-barbell").forEach(function (n) { n.remove(); });
+    /* Alice 23/12: dietro la testa deve esserci il suo sfondo bianco pieno,
+       mai trasparente. L'attributo fill da solo perde contro qualunque CSS:
+       metto una sagoma bianca opaca dietro la testa e imposto bianco e
+       opacita' inline con !important, cosi' niente la rende trasparente. */
+    const testa = clone.querySelector(".diva-bot-head .diva-bot-shell");
+    if (testa && testa.parentNode) {
+      const sfondo = testa.cloneNode(false);
+      sfondo.setAttribute("class", "db-diva-sfondo-testa");
+      sfondo.setAttribute("fill", "#fdfbff");
+      sfondo.setAttribute("fill-opacity", "1");
+      sfondo.setAttribute("opacity", "1");
+      sfondo.setAttribute("stroke", "none");
+      sfondo.style.setProperty("fill", "#fdfbff", "important");
+      sfondo.style.setProperty("fill-opacity", "1", "important");
+      sfondo.style.setProperty("opacity", "1", "important");
+      testa.parentNode.insertBefore(sfondo, testa);
+    }
+    clone.querySelectorAll(".diva-bot-shell").forEach(function (n) {
+      n.setAttribute("fill", "#fdfbff"); n.setAttribute("fill-opacity", "1"); n.setAttribute("opacity", "1");
+      n.setAttribute("stroke", "#b9a6d0"); n.setAttribute("stroke-width", "3");
+      n.style.setProperty("fill", "#fdfbff", "important");
+      n.style.setProperty("fill-opacity", "1", "important");
+      n.style.setProperty("opacity", "1", "important");
+    });
+    clone.querySelectorAll(".diva-bot-joint").forEach(function (n) {
+      n.setAttribute("fill", "#efe6f7"); n.setAttribute("fill-opacity", "1"); n.setAttribute("opacity", "1");
+      n.setAttribute("stroke", "#b9a6d0"); n.setAttribute("stroke-width", "3");
+      n.style.setProperty("fill", "#efe6f7", "important");
+      n.style.setProperty("fill-opacity", "1", "important");
+      n.style.setProperty("opacity", "1", "important");
+    });
+    clone.querySelectorAll(".diva-bot-screen").forEach(function (n) {
+      n.setAttribute("fill", "#3a2144"); n.setAttribute("fill-opacity", "1"); n.setAttribute("opacity", "1");
+      n.style.setProperty("fill", "#3a2144", "important");
+      n.style.setProperty("fill-opacity", "1", "important");
+      n.style.setProperty("opacity", "1", "important");
+    });
+    clone.querySelectorAll(".diva-bot-screen-glint").forEach(function (n) { n.setAttribute("fill", "#6b3a7d"); n.setAttribute("opacity", ".45"); });
+    clone.querySelectorAll(".diva-bot-heart-shape").forEach(function (n) { n.setAttribute("fill", "#ff72c2"); });
     figura.appendChild(clone);
   }
   iniettaFacce(figura); /* se il clone nasce prima dell'iniezione, la faccia c'e' lo stesso */
