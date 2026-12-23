@@ -5,7 +5,7 @@ const html = readFileSync(new URL('../desktop/index.html', import.meta.url), 'ut
 
 // Diva nella bolla: corpo bianco e una sola faccia visibile, non nera senza faccia
 assert.match(diva, /\.db-diva-originale \.diva-bot-shell\{fill:#fdfbff/);
-assert.match(diva, /\.db-diva-originale \.diva-bot-screen\{fill:#3a2144\}/);
+assert.match(diva, /\.db-diva-originale \.diva-bot-screen\{fill:#3a2144!important;fill-opacity:1!important;opacity:1!important\}/);
 assert.match(diva, /\.db-diva-originale \.diva-bot-face>g\{display:none\}/);
 for (const nome of ['felice','arrabbiata','assonnata','triste','carica','studiosa','concentrata']) {
   assert.match(diva, new RegExp('data-faccia=\\\\?"' + nome + '\\\\?"\\] \\.diva-bot-face-' + nome));
@@ -33,3 +33,12 @@ assert.match(diva, /width:136px;height:118px/);
 assert.match(diva, /querySelectorAll\("\.diva-bot-body,\.diva-bot-arm,\.diva-bot-barbell"\)\.forEach\(function \(n\) \{ n\.remove\(\); \}\)/);
 assert.match(diva, /querySelectorAll\("\.diva-bot-shell"\)[\s\S]*?setAttribute\("fill", "#fdfbff"\)/);
 assert.match(diva, /export function coda[\s\S]*?iniettaStile\(doc\);/);
+// Alice 23/12: "e' tipo trasparente, le manca lo sfondo suo dietro".
+// Dietro la testa ci va una sagoma bianca piena e opaca, e il bianco della
+// testa e' imposto inline con !important (l'attributo fill perde col CSS).
+assert.match(diva, /\.db-diva-sfondo-testa\{fill:#fdfbff!important;fill-opacity:1!important;opacity:1!important/);
+assert.match(diva, /sfondo\.setAttribute\("class", "db-diva-sfondo-testa"\)/);
+assert.match(diva, /testa\.parentNode\.insertBefore\(sfondo, testa\)/);
+assert.match(diva, /sfondo\.style\.setProperty\("fill", "#fdfbff", "important"\)/);
+assert.match(diva, /sfondo\.style\.setProperty\("fill-opacity", "1", "important"\)/);
+assert.match(diva, /querySelectorAll\("\.diva-bot-shell"\)[\s\S]*?style\.setProperty\("fill", "#fdfbff", "important"\)/);
