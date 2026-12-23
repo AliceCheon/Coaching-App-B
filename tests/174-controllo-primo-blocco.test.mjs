@@ -395,11 +395,13 @@ test("174.9 la pagina vera: nastro, settimana, archivio, nomi, versione e nota d
   assert.match(String(doc.getElementById("lb-nota-b").textContent), /^1 seduta letta dal logbook/);
   assert.equal(String(riga.querySelector('[data-colonna="sedute"]').textContent).trim(), "1");
 
-  /* «Compila / Modifica» non è muto: apre la riga «Patologie o infortuni». */
-  doc.getElementById("dc-compila").click();
+  /* 23/12/2026: il tasto doppione in cima è uscito; l'editor si apre dal
+   * tasto sulla riga «Patologie o infortuni» e l'avviso dice il vero. */
+  assert.equal(doc.getElementById("dc-compila"), null, "il tasto doppione deve essere uscito");
   const rigaAnam = doc.querySelector('[data-anamnesi="campo"]');
   assert.ok(rigaAnam, "manca la riga dell'anamnesi");
-  assert.equal(rigaAnam.getAttribute("data-modo-anamnesi"), "modifica", "il tasto non ha aperto l'editor");
-  assert.match(String(doc.getElementById("dc-avviso").textContent), /l'ho aperto per te/);
+  doc.querySelector('[data-anamnesi="modifica"]').click();
+  assert.equal(rigaAnam.getAttribute("data-modo-anamnesi"), "modifica", "il tasto sulla riga non ha aperto l'editor");
+  assert.match(String(doc.getElementById("dc-avviso").textContent), /Clicca un campo per scriverlo/);
   dom.window.close();
 });

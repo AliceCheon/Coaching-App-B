@@ -70,11 +70,12 @@ import { applicaEsclusioni } from "../comune/esclusioni.js";
 import { riempiRischioDaZonaBSicuro } from "../comune/vista-reds.js";
 import { riconosciArticolazioni, dichiarazioneDalRegistro } from "../comune/anamnesi-b.js";
 import { creaPonteAnamnesi } from "../comune/anamnesi-viva.js";
-import { montaCampoAnamnesi, collegaCompila } from "../comune/vista-anamnesi.js";
+import { montaCampoAnamnesi } from "../comune/vista-anamnesi.js";
 import { annodaGuideVive } from "../comune/guide-vive.js";
 import { montaAnagrafica, mostraAnagrafica, anagraficaDalRegistro, versioneDi, voceAnagrafica, aggiornaBannerCognome, nomeAtleta, mostraNomeAtleta } from "../comune/anagrafica-b.js";
 import { montaImpostazioni, mostraVersione } from "../comune/impostazioni-b.js";
-import { montaQuaderno, mostraQuaderno, quadernoDalRegistro, voceQuaderno, CAMPI_QUADERNO } from "../comune/quaderno-b.js";
+import { montaQuaderno, mostraQuaderno, quadernoDalRegistro, voceQuaderno, CAMPI_QUADERNO, risolviAnamnesi } from "../comune/quaderno-b.js";
+import { aggiornaProfiloCalcoli } from "../comune/vista-dati-cliente.js";
 import { pitturaCiambella } from "../comune/ciambella-volume.js";
 
 /* v2.15 — sedute telefono (Google+vecchio codice) entrano anche nella
@@ -102,6 +103,57 @@ const contatoriQuaderno = Object.create(null);
 /* PASSO 29 — l'ultimo registro letto: il quaderno lo usa per mostrare i testi
  * già scritti senza rileggere il cloud a ogni disegno. */
 let registroLetto = [];
+/* Dati cliente, scelta Alice 23/12: telefono e PC uniti, mai coperti in
+ * silenzio. Il lettore del telefono pubblica BD_TELEFONO; qui si unisce
+ * col registro PC con la regola «vince il più recente, origine visibile». */
+function datiTelefono() {
+  const w = typeof window !== "undefined" ? window : null;
+  return w && w.BD_TELEFONO && typeof w.BD_TELEFONO === "object" ? w.BD_TELEFONO : null;
+}
+function anamnesiTelefono() {
+  const t = datiTelefono();
+  return t && t.anamnesiTelefono ? t.anamnesiTelefono : null;
+}
+/* «Patologie o infortuni»: PC (registro) e telefono (risposta patologie)
+ * sono la stessa verità; vince la più recente. Editare dal PC scrive una
+ * voce nuova nel registro, che da lì in poi è la più recente. */
+function patologieUnita(dichiarazionePc) {
+  const pc = dichiarazionePc && typeof dichiarazionePc === "object" ? dichiarazionePc : { presente: false, testo: "", aggiornato: "" };
+  if (pc.errore) return pc;
+  const tel = anamnesiTelefono();
+  const testoTel = tel && tel.risposte ? String(tel.risposte.patologie || "").trim() : "";
+  if (!testoTel) return pc;
+  const dataTel = String(tel.data || "");
+  const dataPc = String(pc.aggiornato || "");
+  if (pc.presente && dataPc >= dataTel) return pc;
+  return { presente: true, testo: testoTel, aggiornato: dataTel, versione: pc.versione || 0, origine: "telefono" };
+}
+/* Le articolazioni dichiarate, da TUTTI i dolori: patologie unite +
+ * limitazioni del telefono. Alimentano Carico articolazioni, RED-S/Stress
+ * e il consiglio Diva: un posto solo, non due verità separate. */
+function articolazioniUnite(dichiarazionePc) {
+  const unita = patologieUnita(dichiarazionePc);
+  const testi = [unita && unita.testo ? unita.testo : ""];
+  const t = datiTelefono();
+  const lim = t && t.limitazioni ? t.limitazioni : null;
+  if (lim) {
+    (Array.isArray(lim.distretti) ? lim.distretti : []).forEach((d) => testi.push(String(d || "")));
+    (Array.isArray(lim.voci) ? lim.voci : []).forEach((d) => testi.push(String(d || "")));
+    if (lim.nota) testi.push(String(lim.nota));
+  }
+  const tel = anamnesiTelefono();
+  if (tel && tel.risposte && tel.risposte.patologie) testi.push(String(tel.risposte.patologie));
+  return riconosciArticolazioni(testi.join(". ")).articolazioni;
+}
+function doloriTelefonoElenco() {
+  const t = datiTelefono();
+  const lim = t && t.limitazioni ? t.limitazioni : null;
+  if (!lim) return [];
+  const voci = [];
+  (Array.isArray(lim.distretti) ? lim.distretti : []).forEach((d) => { if (d) voci.push(String(d)); });
+  (Array.isArray(lim.voci) ? lim.voci : []).forEach((d) => { if (d) voci.push(String(d)); });
+  return voci;
+}
 /* PASSO 19 — l'account in uso, per il banner del cognome. Lo conosce la
  * callback dell'accesso (dentro avvia), ma il montaggio dei tasti vive fuori:
  * questa è la sua copia, aggiornata a ogni cambio di sessione. */
@@ -783,31 +835,27 @@ export async function avvia(doc, win) {
        * Il registro è stato letto: da qui il banner può dire la verità. */
       anagraficaLetta = true;
       mostraAnagrafica(doc, statoAnagrafica, utente);
-      /* v2.31: il Reset/Bulk/Cut riceve altezza/eta'/sesso veri
-         dall'Anagrafica (prima leggiProfilo(null): sempre mancanti). */
+      /* Telefono comanda (23/12): età/altezza per BMR e Reset/Bulk/Cut
+       * vengono dal profilo telefono; il PC resta ripiego dichiarato e
+       * porta il sesso coach. aggiornaProfiloCalcoli avvisa la pagina. */
       try {
-        const sessoGrezzo = String(statoAnagrafica.sesso || "").toLowerCase();
-        window.__BDPROFILO_ANAGRAFICA = {
-          altezza: Number(String(statoAnagrafica.altezza || "").replace(",", ".")) || null,
-          eta: Number(String(statoAnagrafica.eta || "").replace(",", ".")) || null,
-          sesso: sessoGrezzo.startsWith("d") ? "d" : (sessoGrezzo.startsWith("u") ? "u" : null),
-          confermato: true
-        };
-        window.dispatchEvent(new CustomEvent("bd:anagrafica-pronta"));
+        aggiornaProfiloCalcoli(window, { anagraficaPc: statoAnagrafica });
         if (typeof window.BDPESO_PITTA === "function") window.BDPESO_PITTA();
       } catch (e) { /* il Reset dichiara i mancanti */ }
       aggiornaBannerCognome(doc, statoAnagrafica, utente);
       /* Passo 23 — il nome nei cinque punti scritti a mano, e il tasto
-       * «Compila / Modifica» dell'anamnesi che ora porta al suo campo. */
+       * (il tasto doppione dell'anamnesi è uscito il 23/12). */
       mostraNomeAtleta(doc, nomeAtleta(utente, statoAnagrafica));
-      collegaCompila(doc);
       const salvatiQuaderno = quadernoDalRegistro(registroLetto);
       Object.keys(salvatiQuaderno).forEach((campo) => {
         const voce = salvatiQuaderno[campo];
         if (!statoQuaderno[campo]) statoQuaderno[campo] = { valore: voce.valore, quando: voce.quando };
         if (voce.versione > (contatoriQuaderno[campo] || 0)) contatoriQuaderno[campo] = voce.versione;
       });
-      mostraQuaderno(doc, statoQuaderno);
+      /* Stato PC pubblicato per il lettore telefono + vista unita:
+       * vince il più recente, con origine e data visibili. */
+      window.BD_QUADERNO_PC = statoQuaderno;
+      mostraQuaderno(doc, risolviAnamnesi(statoQuaderno, anamnesiTelefono()));
     } catch (e) { /* se un campo non si riapplica, gli altri restano */ }
     const fotografiaB = await leggiFotografia(db, utente.uid);
     /* B.21 — la fotografia di apertura, presa adesso se manca. Chi c'e' non
@@ -974,12 +1022,13 @@ export async function avvia(doc, win) {
      * Salva = UNA voce di registro (dichiarazione-anamnesi); Annulla = una voce
      * che la cita. Dopo ogni scrittura si rilegge: il campo mostra il registro. */
     let ponteAnamnesi = null;
-    const disegnaAnamnesi = (st) => montaCampoAnamnesi(doc, st.dichiarazione, {
+    const disegnaAnamnesi = (st) => montaCampoAnamnesi(doc, patologieUnita(st.dichiarazione), {
       onSalva: (t2) => ponteAnamnesi.salva(t2),
       erroreLettura: st.erroreLettura || zona.registroErrore || null,
       esito: st.esito,
       token: st.token,
-      scrivendo: st.scrivendo === true
+      scrivendo: st.scrivendo === true,
+      doloriTelefono: doloriTelefonoElenco()
     });
     ponteAnamnesi = creaPonteAnamnesi({
       db: db,
@@ -994,15 +1043,25 @@ export async function avvia(doc, win) {
       ricarica: () => sincronizza(utente, { forza: true, motivo: "anamnesi" })
     });
     disegnaAnamnesi(ponteAnamnesi.quadro);
-    const riconosciute = zona.registroErrore
-      ? { articolazioni: [] }
-      : riconosciArticolazioni(anamnesiDichiarazione.testo || "");
-    riempiRischioDaZonaBSicuro(doc, {
+    const dichiarateUnite = zona.registroErrore ? [] : articolazioniUnite(anamnesiDichiarazione);
+    const lettureRischio = {
       programmi: programmi.programmi || [],
       sedute: sedutePulite.sedute,
       schedeV2: schedeV2,
-      dichiarate: riconosciute.articolazioni
-    });
+      dichiarate: dichiarateUnite
+    };
+    riempiRischioDaZonaBSicuro(doc, lettureRischio);
+    /* Quando i dati del telefono arrivano dopo, carte e anamnesi si
+     * ridipingono con i dolori uniti, senza aspettare una rilettura. */
+    globalThis.BD_RIDISEGNA_DOLORI = () => {
+      try {
+        disegnaAnamnesi(ponteAnamnesi.quadro);
+        riempiRischioDaZonaBSicuro(doc, Object.assign({}, lettureRischio, {
+          dichiarate: zona.registroErrore ? [] : articolazioniUnite(anamnesiDichiarazione)
+        }));
+        mostraQuaderno(doc, risolviAnamnesi(statoQuaderno, anamnesiTelefono()));
+      } catch (e) { /* le carte restano come sono */ }
+    };
     const contenitore = doc.querySelector("#programma-attivo");
     const nomeVoce = doc.querySelector("#nomeProgrammaAttivo");
     const rp = riepilogoProgramma(attivo ? attivo.programma : null, sedutePulite.sedute, {
@@ -2020,6 +2079,7 @@ export async function avvia(doc, win) {
       await scriviVoceRegistro(db, utente.uid, id, senzaUndefined(esito.voce));
       contatoriAnagrafica[campo] = esito.voce.versioneDopo;
       statoAnagrafica[campo] = valore;
+      try { aggiornaProfiloCalcoli(window, { anagraficaPc: statoAnagrafica }); } catch (e) { /* niente */ }
       return true;
     };
     /* Passo 19 — «Esporta modifiche» in Impostazioni scarica il registro VERO:
@@ -2089,8 +2149,10 @@ export async function avvia(doc, win) {
      * voce di registro per campo. «Patologie o infortuni» resta al suo modulo,
      * che da lì ricava le articolazioni. */
     try {
+      const statoPcQuaderno = Object.assign(quadernoDalRegistro(registroLetto), statoQuaderno);
+      window.BD_QUADERNO_PC = statoPcQuaderno;
       const montati = montaQuaderno(doc, {
-        stato: Object.assign(quadernoDalRegistro(registroLetto), statoQuaderno),
+        stato: risolviAnamnesi(statoPcQuaderno, anamnesiTelefono()),
         onSalva: async (campo, dopo, prima) => {
           const esito = voceQuaderno({ campo, prima, dopo, versionePrima: contatoriQuaderno[campo] || 0 });
           if (!esito.ok) throw new Error(esito.motivo || "testo non valido");
@@ -2099,6 +2161,7 @@ export async function avvia(doc, win) {
           await scriviVoceRegistro(db, utente.uid, id, senzaUndefined(esito.voce));
           contatoriQuaderno[campo] = esito.voce.versioneDopo;
           statoQuaderno[campo] = { valore: dopo, quando: esito.voce.quando };
+          window.BD_QUADERNO_PC = Object.assign({}, window.BD_QUADERNO_PC || {}, statoQuaderno);
           return true;
         }
       });
@@ -2279,39 +2342,6 @@ if (typeof document !== "undefined") {
   });
 }
 
-/* ---- «Compila / Modifica» dell'anamnesi (passo 25) -----------------------
- * Il tasto in cima alla pagina era muto: il riquadro giallo mandava a lui,
- * mentre l'editor vero sta sulla riga «Patologie o infortuni». Ora il tasto
- * porta il fuoco su quella riga e apre l'editor, come farebbe un dito. */
-if (typeof document !== "undefined") {
-  const aggancia = () => {
-    const tasto = document.getElementById("dc-compila");
-    if (!tasto || tasto.dataset.vivo === "1") return;
-    tasto.dataset.vivo = "1";
-    tasto.type = "button";
-    tasto.addEventListener("click", () => {
-      const riga = document.querySelector('[data-anamnesi="campo"]');
-      const modifica = document.querySelector('[data-anamnesi="modifica"]');
-      if (modifica) {
-        /* il tasto vero è quello della riga Patologie: lo premo io per te */
-        if (riga) riga.scrollIntoView({ block: "center" });
-        modifica.click();
-        return;
-      }
-      if (riga) {
-        riga.scrollIntoView({ block: "center" });
-        const avviso = document.getElementById("dc-avviso");
-        if (avviso) avviso.textContent = "L'editor dell'anamnesi si accende quando la pagina ha letto i tuoi dati: qui non c'è ancora niente da modificare.";
-        return;
-      }
-      const avviso = document.getElementById("dc-avviso");
-      if (avviso) avviso.textContent = "L'editor dell'anamnesi si accende quando la pagina ha letto i tuoi dati: qui non c'è ancora niente da modificare.";
-    });
-  };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", aggancia);
-  else aggancia();
-}
-
 /* ---- I due «Apri» della Dashboard anche da tastiera (passo 28) -----------
  * Il gestore del v31 risponde solo al clic. Con role="button" e tabindex, chi
  * naviga da tastiera deve poterli premere con Invio o spazio: stessa strada. */
@@ -2323,6 +2353,19 @@ if (typeof document !== "undefined") {
     ev.preventDefault();
     const voce = document.querySelector('.voce[data-vista="' + t.dataset.vai + '"]');
     if (voce) voce.click();
+  });
+}
+
+/* Dati del telefono arrivati dopo la lettura del registro: anamnesi e
+ * carte dolori si ridipingono unite (telefono + PC), senza ricaricare. */
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener("bd-dati-telefono", () => {
+    try {
+      if (typeof globalThis.BD_RIDISEGNA_DOLORI === "function") globalThis.BD_RIDISEGNA_DOLORI();
+      else if (typeof document !== "undefined") {
+        mostraQuaderno(document, risolviAnamnesi(statoQuaderno, anamnesiTelefono()));
+      }
+    } catch (e) { /* la pagina resta com'è */ }
   });
 }
 

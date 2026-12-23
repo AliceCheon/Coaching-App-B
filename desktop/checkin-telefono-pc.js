@@ -38,7 +38,8 @@ import {
 } from "../comune/checkin-telefono.js";
 import { renderIntegratori } from "../comune/vista-integratori.js";
 import { renderTabellaCheckin } from "../comune/checkin-tabella.js";
-import { pittaSchedaAnagrafica } from "../comune/vista-dati-cliente.js";
+import { pittaSchedaAnagrafica, aggiornaProfiloCalcoli } from "../comune/vista-dati-cliente.js";
+import { risolviAnamnesi, mostraQuaderno } from "../comune/quaderno-b.js";
 import { pittaSaluteRecupero } from "../comune/vista-salute-recupero.js";
 import { attendiSessione, messaggioSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 
@@ -758,8 +759,17 @@ export function pittaSchermateTelefono(doc, elenco) {
       macro: sch.macro || null,
       pesate: Array.isArray(sch.pesate) ? sch.pesate : [],
       battitoRiposo: sch.battitoRiposo || null,
+      /* Dati cliente (scelta Alice 23/12): profilo, anamnesi e limitazioni
+       * del telefono in un posto solo, per chi li deve unire col PC. */
+      profilo: sch.profilo || null,
+      anamnesiTelefono: sch.anamnesiTelefono || null,
+      limitazioni: sch.limitazioni || null,
+      composizione: sch.composizione || null,
       quando: new Date().toISOString()
     };
+    if (w && typeof w.dispatchEvent === "function" && typeof w.CustomEvent === "function") {
+      w.dispatchEvent(new w.CustomEvent("bd-dati-telefono", { detail: w.BD_TELEFONO }));
+    }
   } catch (e) { /* la pagina resta com'è */ }
   /* Tile Dashboard (Passi / Macro / Sonno): cercate per etichetta. */
   Array.from(doc.querySelectorAll(".ck-met")).forEach((tile) => {
@@ -907,6 +917,13 @@ export function pittaSchermateTelefono(doc, elenco) {
       pittati += 1;
     } catch (e) { /* la scheda resta com'è */ }
   }
+  /* Età/altezza del telefono alimentano BMR Overview e Reset/Bulk/Cut
+   * (prima leggevano solo i campi PC e restavano «—»): il profilo unico
+   * si aggiorna e la pagina si ridipinge con l'evento di sempre. */
+  try {
+    const w = doc.defaultView;
+    if (w) aggiornaProfiloCalcoli(w, { profiloTelefono: sch.profilo || null });
+  } catch (e) { /* i calcoli dichiarano i mancanti */ }
   /* Passo 114 — Dashboard: la tabella «Questionari di check-in» della foto 01
    * (già aggiunta in pagina; qui si riempie con i check-in veri letti). */
   const boxQk = doc.querySelector("[data-qk-checkin]");
@@ -922,15 +939,24 @@ export function pittaSchermateTelefono(doc, elenco) {
     const dcPeso = doc.querySelector("[data-dc-peso]");
     const dcLbm = doc.querySelector("[data-dc-lbm]");
     const ultimaPesata = (sch.pesate || []).slice().sort((a, b) => String(a.data).localeCompare(String(b.data))).pop();
+    /* Sola lettura, con fonte e data VISIBILI (non solo nel title):
+     * scriverci sopra non reggeva e sembrava un campo vero. */
+    const fontePeso = doc.querySelector("[data-dc-peso-fonte]");
+    const fonteLbm = doc.querySelector("[data-dc-lbm-fonte]");
     if (dcPeso && ultimaPesata && Number.isFinite(Number(ultimaPesata.kg))) {
       dcPeso.textContent = String(Number(ultimaPesata.kg)).replace(".", ",");
       dcPeso.classList.remove("vuoto");
-      dcPeso.title = "dal telefono · " + (ultimaPesata.nota || "pesata") + " · " + ultimaPesata.data;
+      const testoFonte = "sola lettura · dal telefono · " + giornoBreve(ultimaPesata.data);
+      dcPeso.title = testoFonte;
+      if (fontePeso) fontePeso.textContent = testoFonte;
     }
     if (dcLbm && sch.composizione && Number.isFinite(Number(sch.composizione.massaMagraKg))) {
       dcLbm.textContent = String(Number(sch.composizione.massaMagraKg)).replace(".", ",");
       dcLbm.classList.remove("vuoto");
-      dcLbm.title = "da " + (sch.composizione.fonte || "Fitdays") + " · " + (sch.composizione.data || "");
+      const testoFonte = "sola lettura · da " + (sch.composizione.fonte || "Fitdays") +
+        (sch.composizione.data ? " · " + giornoBreve(sch.composizione.data) : "");
+      dcLbm.title = testoFonte;
+      if (fonteLbm) fonteLbm.textContent = testoFonte;
     }
   } catch (e) { /* i campi restano come sono */ }
   /* Dati cliente › Anelli deboli: le limitazioni salvate dal telefono
@@ -940,42 +966,33 @@ export function pittaSchermateTelefono(doc, elenco) {
     const lim = sch.limitazioni;
     const righeAnelli = righeAnelliDeboli(lim);
     anelli.classList.add("dc-anelli");
+    /* Dolori un posto solo: questa lista sta in Salute, accanto a
+     * «Patologie o infortuni», e alimenta le stesse carte. Niente
+     * sottotitolo duplicato. */
     anelli.innerHTML = righeAnelli.length
-      ? '<div class="dc-anelli-tit">Da sorvegliare</div>' +
+      ? '<div class="dc-anelli-tit">Limitazioni e dolori dal telefono</div>' +
         righeAnelli.map((r, i) =>
           '<div class="dc-anelli-riga"><span class="dc-anelli-dot d' + (i % 3) + '"></span>' +
           "<b>" + esc(r.nome) + "</b><span>" + esc(r.tag) + "</span></div>").join("") +
-        '<div class="dc-anelli-foot">Aggiornato dal telefono · ' + esc(giornoBreve(lim.data)) +
-        " · Limitazioni e dolori</div>"
-      : '<div class="dc-anelli-tit">Da sorvegliare</div>' +
-        '<div class="dc-anelli-vuoto">Nessuna limitazione dichiarata dal telefono.</div>' +
+        '<div class="dc-anelli-foot">Aggiornato dal telefono · ' + esc(giornoBreve(lim.data)) + "</div>"
+      : '<div class="dc-anelli-tit">Limitazioni e dolori dal telefono</div>' +
+        '<div class="dc-anelli-vuoto">Nessuna limitazione dal telefono</div>' +
         '<div class="dc-anelli-foot">Lista vuota salvata il ' + esc(giornoBreve(lim.data)) + ".</div>";
     pittati += 1;
   }
-  /* Dati cliente › Anamnesi: le risposte del telefono nelle righe esistenti. */
-  const risposte = sch.anamnesiTelefono && sch.anamnesiTelefono.risposte ? sch.anamnesiTelefono.risposte : null;
-  if (risposte) {
-    const mappa = {
-      "Com'è strutturata la giornata": risposte.giornata,
-      "Come dormi e quante ore": risposte.sonno_vita,
-      "Quando e quanto puoi allenarti": risposte.disponibilita,
-      "Alimenti che ti piace mangiare": risposte.alimenti_preferiti,
-      "Macronutriente / alimenti preferiti": risposte.macro_preferite,
-      "Piano alimentare attuale": risposte.piano_alimentare,
-      "Rapporto con il cibo": risposte.rapporto_cibo,
-      "Punto dove accumuli grasso": risposte.accumulo_grasso,
-      "Integratori e dosi attuali": risposte.integratori_attuali,
-      "Esercizi che non ti piace fare": risposte.esercizi_no,
-      "Esercizi che ami fare": risposte.esercizi_amati,
-      "Esercizio in cui trovi più difficoltà": risposte.esercizi_difficili
-    };
-    Array.from(doc.querySelectorAll('[data-pan="anamnesi"] .dc-f')).forEach((campo) => {
-      const etichetta = String((campo.querySelector(".dc-lbl") || {}).textContent || "").trim();
-      const valore = mappa[etichetta];
-      const nodo = campo.querySelector(".dc-val");
-      if (valore && nodo) { nodo.textContent = valore; nodo.classList.remove("vuoto"); pittati += 1; }
-    });
-  }
+  /* Dati cliente › Anamnesi: telefono e PC uniti con la regola «vince il
+   * più recente, con origine e data visibili» (quaderno-b). Prima le
+   * risposte del telefono coprivano in silenzio le correzioni del PC, e
+   * Piano alimentare/Patologie/Intolleranze/Farmaci/Descriviti non
+   * arrivavano proprio. Lo stato PC lo pubblica app-v31 quando legge il
+   * registro; se non è ancora arrivato, si mostra il telefono e app-v31
+   * ridipinge appena il registro c'è. */
+  try {
+    const w = doc.defaultView;
+    const statoPc = (w && w.BD_QUADERNO_PC) || {};
+    const unite = risolviAnamnesi(statoPc, sch.anamnesiTelefono || null);
+    pittati += mostraQuaderno(doc, unite);
+  } catch (e) { /* le righe restano come sono */ }
   return { pittato: pittati > 0, quanti: pittati, schermate: sch };
 }
 

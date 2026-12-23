@@ -231,6 +231,11 @@ export function datiDaNumeri(numeri, adesso, extra) {
     (Array.isArray(lim.distretti) ? lim.distretti : []).forEach((d) => { if (d) dolori.push({ distretto: String(d), quando: lim.data || null }); });
     (Array.isArray(lim.voci) ? lim.voci : []).forEach((d) => { if (d) dolori.push({ distretto: String(d), quando: lim.data || null }); });
   }
+  /* Dolori un posto solo (23/12): anche le patologie dichiarate in
+   * anamnesi dal telefono arrivano alla Diva, non solo le limitazioni. */
+  const anamTel = (schermate && schermate.anamnesiTelefono) || n.anamnesiTelefono || null;
+  const patologieTel = anamTel && anamTel.risposte ? String(anamTel.risposte.patologie || "").trim() : "";
+  if (patologieTel) dolori.push({ distretto: patologieTel, quando: anamTel.data || null });
 
   return {
     adesso: adesso || new Date(),

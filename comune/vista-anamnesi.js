@@ -155,7 +155,7 @@ function costruisci(doc, riga) {
 /* Screenshot Alice 23/12: da «Apri Anamnesi» non si vedeva niente sulle
  * articolazioni, era tutto sepolto nella riga Salute. In cima al pannello
  * ora c'è il riepilogo chiaro, dagli stessi dati della riga sotto. */
-function riepilogoArticolazioni(doc, pannello, articolazioni, presente, erroreLettura) {
+function riepilogoArticolazioni(doc, pannello, articolazioni, presente, erroreLettura, doloriTelefono) {
   if (!doc || !pannello || typeof pannello.querySelector !== "function") return null;
   let box = pannello.querySelector("[data-anamnesi-riepilogo]");
   if (!box) {
@@ -173,14 +173,18 @@ function riepilogoArticolazioni(doc, pannello, articolazioni, presente, erroreLe
     }
   }
   const elenco = Array.isArray(articolazioni) ? articolazioni.filter(Boolean) : [];
+  /* Dolori un posto solo (scelta Alice 23/12): limitazioni del telefono e
+   * «Patologie o infortuni» sono la stessa lista e alimentano insieme
+   * Carico articolazioni, RED-S/Stress e i consigli della Diva. */
+  const dalTelefono = Array.isArray(doloriTelefono) ? doloriTelefono.filter(Boolean) : [];
   box.textContent = erroreLettura
-    ? "Articolazioni dichiarate: non ho potuto leggere la dichiarazione."
-    : elenco.length
-      ? "Articolazioni dichiarate: " + elenco.join(", ") +
-        ". Le hai scritte in «Patologie o infortuni» qui sotto, in Salute."
+    ? "Dolori e limitazioni: non ho potuto leggere la dichiarazione."
+    : (elenco.length || dalTelefono.length)
+      ? "Dolori e limitazioni: " + [...elenco, ...dalTelefono.filter((d) => !elenco.includes(d))].join(", ") +
+        ". Un posto solo: telefono e «Patologie o infortuni» qui sotto alimentano Carico articolazioni e consigli Diva."
       : presente
-        ? "Articolazioni dichiarate: nessuna delle otto riconosciuta nel testo di «Patologie o infortuni» qui sotto."
-        : "Articolazioni dichiarate: non dichiarato. Scrivilo in «Patologie o infortuni» qui sotto, in Salute.";
+        ? "Dolori e limitazioni: nessuna delle otto articolazioni riconosciuta nel testo di «Patologie o infortuni» qui sotto."
+        : "Dolori e limitazioni: non dichiarato. Scrivilo in «Patologie o infortuni» qui sotto, in Salute, o dal telefono in Limitazioni e dolori.";
   return box;
 }
 
@@ -225,7 +229,8 @@ export function montaCampoAnamnesi(doc, dichiarazione, opzioni) {
   riga.quandoAnamnesi = presente && dich ? quandoDichiarato(dich.aggiornato) : "";
   riga.riconosciuteAnamnesi = presente ? notaRiconoscimento(riconosciArticolazioni(letto)) : "";
   riepilogoArticolazioni(doc, pannello,
-    presente ? riconosciArticolazioni(letto).articolazioni : [], presente, erroreLettura);
+    presente ? riconosciArticolazioni(letto).articolazioni : [], presente, erroreLettura,
+    Array.isArray(o.doloriTelefono) ? o.doloriTelefono : []);
 
   /* L'esito nuovo entra solo se il token e' cambiato. Un salvataggio riuscito
    * chiude l'area e torna in sola lettura: e' quello che deve succedere. */
@@ -249,61 +254,6 @@ export function montaCampoAnamnesi(doc, dichiarazione, opzioni) {
 
   applica(doc, riga, n, { erroreLettura, scrivendo });
   return { montato: primoGiro, modo: riga.modoAnamnesi, testo: letto };
-}
-
-/* PASSO 23 — «Compila / Modifica» in Dati cliente → Anamnesi.
- *
- * Il tasto c'era ma non aveva un gestore: un tasto muto, che è peggio di un
- * tasto spento. Il commento nel file prometteva l'editor del campo «Patologie o
- * infortuni», che è davvero l'unico posto dove l'anamnesi si scrive. Ora il
- * tasto porta lì: se la riga è già aperta le mette il fuoco nell'area di
- * testo, altrimenti accende il suo «Modifica», e lo dice anche nella riga
- * d'avviso sopra l'elenco. Non scrive niente da sé. */
-export function collegaCompila(doc) {
-  if (!doc || typeof doc.getElementById !== "function") return false;
-  const bottone = doc.getElementById("dc-compila");
-  if (!bottone) return false;
-  if (bottone.dataset.compilaVivo === "1") return true;
-  bottone.dataset.compilaVivo = "1";
-  bottone.addEventListener("click", () => {
-    const pannello = pannelloAnamnesi(doc);
-    const riga = pannello ? rigaPatologie(pannello) : null;
-    const avviso = doc.getElementById("dc-avviso");
-    const apriBtn = riga && typeof riga.querySelector === "function" ? riga.querySelector('[data-anamnesi="modifica"]') : null;
-    const area = riga && typeof riga.querySelector === "function" ? riga.querySelector('[data-anamnesi="area"]') : null;
-    if (!riga || !apriBtn) {
-      if (avviso) {
-        avviso.textContent = riga
-          ? "L'anamnesi non si può compilare adesso: la riga «Patologie o infortuni» non ha potuto leggere la dichiarazione. Il motivo è scritto accanto al nome del campo."
-          : "L'anamnesi non si può compilare adesso: manca la riga «Patologie o infortuni» in questa pagina.";
-      }
-      return;
-    }
-    if (riga.modoAnamnesi === "modifica" && area) {
-      if (typeof area.focus === "function") area.focus();
-    } else if (typeof apriBtn.click === "function") {
-      apriBtn.click();
-    }
-    if (leggeAria(riga)) {
-      if (typeof riga.scrollIntoView === "function") riga.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-    /* Il clic sul tasto porta il fuoco su di sé quando il gestore ha già
-     * finito: si rimette il fuoco nell'area al giro dopo, così si scrive
-     * subito senza un secondo clic. */
-    if (area && typeof area.focus === "function") {
-      const win = doc.defaultView;
-      if (win && typeof win.setTimeout === "function") win.setTimeout(() => { try { area.focus(); } catch (e) { /* niente */ } }, 0);
-      else if (typeof area.focus === "function") area.focus();
-    }
-    if (avviso) {
-      avviso.textContent = "L'anamnesi si scrive qui sotto, nel campo «Patologie o infortuni»: l'ho aperto per te. Quando hai finito, «Salva» scrive nel registro della zona B.";
-    }
-  });
-  return true;
-}
-
-function leggeAria(riga) {
-  return !riga || !riga.getAttribute || riga.getAttribute("aria-hidden") !== "true";
 }
 
 function apri(riga, n, o) {
@@ -336,9 +286,10 @@ function applica(doc, riga, n, stato) {
 
   /* A riposo: il testo salvato, com'e'. */
   n.testoEl.textContent = erroreLettura ? "" : (presente ? riga.lettoAnamnesi : NON_DICHIARATO);
+  /* «non dichiarato» una volta sola (nel testo): sotto, solo la data. */
   n.quandoEl.textContent = erroreLettura
     ? ""
-    : (presente ? (riga.quandoAnamnesi || "dichiarata, data non nota") : NON_DICHIARATO);
+    : (presente ? (riga.quandoAnamnesi || "dichiarata, data non nota") : "");
   n.riconEl.textContent = erroreLettura ? "" : (riga.riconosciuteAnamnesi || "");
 
   /* Il tasto unico: «Modifica», o «Dichiara» se non c'e' ancora niente. */

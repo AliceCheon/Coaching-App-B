@@ -1,9 +1,9 @@
-/* Barbell Diva B — Anagrafica scrivibile (passo 26).
- *
- * Nella pagina l'anagrafica era un disegno: i tasti «Donna / Uomo», «Italiano /
- * English / Español», «Dimagrimento / Mantenimento / Aumento Massa» e «Riporta
- * il cognome» non facevano niente. Sono dati che nessun telefono porterà, quindi
- * si scrivono da qui.
+/* Barbell Diva B — Anagrafica scrivibile (passo 26), scelta Alice 23/12/2026:
+ * il telefono comanda. Età, Altezza, Esperienza, Frequenza, Attrezzatura,
+ * Obiettivo, Data di nascita e Lingua non si scrivono più dal PC (erano
+ * doppioni del profilo telefono, o campi che nessuno rileggeva): restano
+ * solo i campi coach veri — Sesso (serve al BMR), Cognome e Note Generali.
+ * Peso e LBM sono in sola lettura dal telefono/Fitdays, non stanno qui.
  *
  * Dove finiscono: nel REGISTRO della zona B (`bdB_atleti/{uid}/registro`), come
  * tutte le altre dichiarazioni — una voce per cambio, con `prima` e `dopo`.
@@ -16,34 +16,14 @@
 
 export const CAMPI_ANAGRAFICA = Object.freeze({
   sesso: { etichetta: "Sesso", valori: ["Donna", "Uomo"] },
-  lingua: { etichetta: "Lingua atleta", valori: ["Italiano", "English", "Español"] },
-  obiettivo: { etichetta: "Obiettivo", valori: ["Dimagrimento", "Mantenimento", "Aumento Massa"] },
   cognome: { etichetta: "Cognome", valori: null },
-  "data-nascita": { etichetta: "Data di nascita", valori: null, tipo: "date" },
-  eta: { etichetta: "Età", valori: null, tipo: "number" },
-  altezza: { etichetta: "Altezza (cm)", valori: null, tipo: "number" },
-  peso: { etichetta: "Peso (kg)", valori: null, tipo: "number" },
-  lbm: { etichetta: "LBM · Massa Magra (kg)", valori: null, tipo: "number" },
-  livello: { etichetta: "Esperienza", valori: null, tipo: "testo" },
-  "anni-allenamento": { etichetta: "Anni di allenamento", valori: null, tipo: "number" },
-  "sedute-settimana": { etichetta: "Frequenza", valori: null, tipo: "number" },
-  attrezzatura: { etichetta: "Attrezzatura", valori: null, tipo: "testo" },
   note: { etichetta: "Note Generali", valori: null, tipo: "testo-lungo" }
 });
 
 /* I campi che nella pagina sono i riquadri col trattino (e non i tasti a
  * scelta): si scrivono toccandoli. Le etichette sono quelle dell'HTML. */
 const VALORI_SCRIVIBILI = [
-  ["Cognome", "cognome", "testo"],
-  ["Data di nascita", "data-nascita", "date"],
-  ["Età", "eta", "number"],
-  ["Altezza (cm)", "altezza", "number"],
-  ["Peso (kg)", "peso", "number"],
-  ["LBM · Massa Magra (kg)", "lbm", "number"],
-  ["Esperienza", "livello", "testo"],
-  ["Anni di allenamento", "anni-allenamento", "number"],
-  ["Frequenza", "sedute-settimana", "number"],
-  ["Attrezzatura", "attrezzatura", "testo"],
+  ["Cognome", "cognome", "testo"]
 ];
 
 const TIPO = "dati-anagrafica";
@@ -114,7 +94,7 @@ export function voceAnagrafica({ campo, prima, dopo, quando, versionePrima }) {
  * c'e' scritto. Dopo un refresh la memoria di sessione e' vuota, il registro
  * no, e senza questo passaggio ogni campo tornava a «—». */
 
-const CHIAVI_SCELTA = ["sesso", "lingua", "obiettivo"];
+const CHIAVI_SCELTA = ["sesso"];
 
 function trovaGruppo(doc, campo) {
   const valori = CAMPI_ANAGRAFICA[campo].valori;
@@ -162,6 +142,13 @@ export function mostraAnagrafica(doc, stato, account) {
     riquadro.classList.toggle("vuoto", !valore);
     if (valore) riquadro.title = "un tocco per scrivere";
     mostrati += 1;
+  }
+  /* Nome: dall'account in uso, mai scritto a mano nella pagina. */
+  const nomeCampo = doc.querySelector("[data-dc-nome-campo]");
+  if (nomeCampo && account !== undefined) {
+    const nomeAccount = nomeECognomeAccount(account).nome;
+    nomeCampo.textContent = nomeAccount || "—";
+    nomeCampo.classList.toggle("vuoto", !nomeAccount);
   }
   /* Note Generali: la casella e' gia' in pagina. Si riempie solo se e' vuota,
    * cosi' un testo appena scritto e non ancora salvato non sparisce. */
@@ -282,23 +269,9 @@ export function aggiornaBannerCognome(doc, stato, account) {
   const daRiportare = nomeECognomeAccount(account);
   if (testo(s.cognome) || !daRiportare.cognome) { banner.hidden = true; return false; }
   const paragrafo = banner.querySelector("p") || banner;
-  const nomeAtleta = testo(s.nome) || daRiportare.nome;
-  /* Il testo si compone a pezzi, non con innerHTML: i nomi arrivano
-   * dall'account e non devono poter diventare markup. */
-  paragrafo.textContent = "";
-  const bAccount = doc.createElement("b");
-  bAccount.textContent = daRiportare.intero;
-  const bNome = doc.createElement("b");
-  bNome.textContent = nomeAtleta;
-  const bVuoto = doc.createElement("b");
-  bVuoto.textContent = "vuoto";
-  paragrafo.appendChild(doc.createTextNode("Il nome dell'account è "));
-  paragrafo.appendChild(bAccount);
-  paragrafo.appendChild(doc.createTextNode(". Nel profilo atleta risultano nome "));
-  paragrafo.appendChild(bNome);
-  paragrafo.appendChild(doc.createTextNode(" e cognome "));
-  paragrafo.appendChild(bVuoto);
-  paragrafo.appendChild(doc.createTextNode(": riporto «" + daRiportare.cognome + "» nel cognome?"));
+  /* Banner corto, scelta Alice 23/12: il cognome è quello vero dell'account,
+   * mai inventato; textContent, così un nome non diventa markup. */
+  paragrafo.textContent = "Cognome mancante: usare \u201c" + daRiportare.cognome + "\u201d?";
   banner.dataset.cognomeDaRiportare = daRiportare.cognome;
   banner.dataset.nomeAccount = daRiportare.intero;
   banner.hidden = false;
@@ -328,7 +301,13 @@ export function montaAnagrafica(doc, opzioni) {
       else carta.insertBefore(esitoEl, carta.firstChild);
     }
   }
-  const scriviEsito = (testo) => { if (esitoEl) esitoEl.textContent = testo; };
+  /* La conferma sta vicino al campo salvato, non in cima alla card:
+   * la riga d'esito si sposta accanto a chi l'ha generata. */
+  const scriviEsito = (testo, vicino) => {
+    if (!esitoEl) return;
+    if (vicino && vicino.appendChild && esitoEl.parentNode !== vicino) vicino.appendChild(esitoEl);
+    esitoEl.textContent = testo;
+  };
   /* PASSO 17 — si parte già con i valori letti dal registro (se ci sono). */
   mostraAnagrafica(doc, o.stato || {});
   /* PASSO 19 — il banner del cognome nasce spento in pagina: qui si accende
@@ -336,7 +315,7 @@ export function montaAnagrafica(doc, opzioni) {
   aggiornaBannerCognome(doc, o.stato || {}, typeof o.account === "function" ? o.account() : o.account);
 
   const stato = o.stato || {};
-  /* I tre gruppi a scelte: sesso, lingua, obiettivo. Li riconosco dalla prima
+  /* Il gruppo a scelte rimasto: il sesso. Lo riconosco dalla prima
      parola dei loro tasti, così non dipendo dall'ordine in pagina. */
   for (const campo of CHIAVI_SCELTA) {
     const gruppo = trovaGruppo(doc, campo);
@@ -348,8 +327,8 @@ export function montaAnagrafica(doc, opzioni) {
       tasto.addEventListener("click", () => {
         const valore = testo(tasto.textContent);
         const prima = stato[campo] || "";
-        scriviEsito("Sto salvando " + CAMPI_ANAGRAFICA[campo].etichetta.toLowerCase() + "…");
-        const mostra = () => { stato[campo] = valore; accesi(gruppo, valore); scriviEsito("Salvato: " + CAMPI_ANAGRAFICA[campo].etichetta + " · " + valore); };
+        scriviEsito("Sto salvando " + CAMPI_ANAGRAFICA[campo].etichetta.toLowerCase() + "…", gruppo.parentNode || gruppo);
+        const mostra = () => { stato[campo] = valore; accesi(gruppo, valore); scriviEsito("Salvato: " + CAMPI_ANAGRAFICA[campo].etichetta + " · " + valore, gruppo.parentNode || gruppo); };
         let esito = null;
         try { esito = o.onCambia ? o.onCambia(campo, valore, prima) : null; } catch (e) { scriviEsito("Non ho salvato: " + ((e && e.message) || "errore")); return; }
         if (esito && typeof esito.then === "function") esito.then((ok) => { if (ok !== false) mostra(); else scriviEsito("Non ho salvato: il valore non è passato"); }, (e) => { scriviEsito("Non ho salvato: " + ((e && e.message) || "errore")); });
@@ -372,7 +351,7 @@ export function montaAnagrafica(doc, opzioni) {
       const valore = testo(banner.dataset.cognomeDaRiportare) || nomeECognomeAccount(account).cognome;
       if (!valore) { scriviEsito("Non c'è un cognome dell'account da riportare: non ho scritto niente."); return; }
       const prima = stato.cognome || "";
-      scriviEsito("Sto salvando il cognome…");
+      scriviEsito("Sto salvando il cognome…", banner.parentNode || banner);
       let esito = null;
       try { esito = o.onCambia ? o.onCambia("cognome", valore, prima) : null; } catch (e) { scriviEsito("Non ho salvato: " + ((e && e.message) || "errore")); return; }
       const mostra = () => {
@@ -382,14 +361,14 @@ export function montaAnagrafica(doc, opzioni) {
         if (val) { val.textContent = valore; val.classList.remove("vuoto"); }
         chiudiBanner(banner);
       };
-      if (esito && typeof esito.then === "function") esito.then((ok) => { if (ok !== false) { mostra(); scriviEsito("Salvato: Cognome · " + valore); } else scriviEsito("Non ho salvato: il valore non è passato"); }, (e) => scriviEsito("Non ho salvato: " + ((e && e.message) || "errore")));
-      else { mostra(); scriviEsito("Salvato: Cognome · " + valore); }
+      if (esito && typeof esito.then === "function") esito.then((ok) => { if (ok !== false) { mostra(); scriviEsito("Salvato: Cognome · " + valore, rigaConEtichetta(doc, "Cognome")); } else scriviEsito("Non ho salvato: il valore non è passato"); }, (e) => scriviEsito("Non ho salvato: " + ((e && e.message) || "errore")));
+      else { mostra(); scriviEsito("Salvato: Cognome · " + valore, rigaConEtichetta(doc, "Cognome")); }
     });
     annodati.push("cognome");
   }
 
-  /* ---- i riquadri col trattino: Età, Altezza, Peso, LBM, Data di nascita,
-   * Cognome e Note Generali. Si tocca il riquadro e compare la casella. ---- */
+  /* ---- il riquadro col trattino rimasto scrivibile: il Cognome.
+   * Si tocca il riquadro e compare la casella. ---- */
   for (const [etichetta, chiave, tipo] of VALORI_SCRIVIBILI) {
     const riga = [...doc.querySelectorAll('[data-pan="anagrafica"] .dc-f')]
       .find((f) => { const l = f.querySelector(".dc-lbl"); return l && testo(l.textContent) === etichetta; });
@@ -421,15 +400,15 @@ export function montaAnagrafica(doc, opzioni) {
       riga.appendChild(casella); riga.appendChild(tasti);
       casella.focus();
       const chiudi = () => { riga.dataset.anaAperto = "0"; riquadro.style.display = ""; casella.remove(); tasti.remove(); };
-      annulla.addEventListener("click", () => { chiudi(); scriviEsito("Modifica annullata: non ho scritto niente."); });
+      annulla.addEventListener("click", () => { chiudi(); scriviEsito("Modifica annullata: non ho scritto niente.", riga); });
       const conferma = () => {
         const dopo = testo(casella.value);
-        if (!dopo) { chiudi(); scriviEsito("Campo vuoto: non ho scritto niente."); return; }
-        if (dopo === prima) { chiudi(); scriviEsito("Il valore è identico: non ho scritto niente."); return; }
-        scriviEsito("Sto salvando " + etichetta.toLowerCase() + "…");
+        if (!dopo) { chiudi(); scriviEsito("Campo vuoto: non ho scritto niente.", riga); return; }
+        if (dopo === prima) { chiudi(); scriviEsito("Il valore è identico: non ho scritto niente.", riga); return; }
+        scriviEsito("Sto salvando " + etichetta.toLowerCase() + "…", riga);
         let esito = null;
         try { esito = o.onCambia ? o.onCambia(chiave, dopo, prima) : null; } catch (e) { scriviEsito("Non ho salvato: " + ((e && e.message) || "errore")); return; }
-        const fatto = () => { stato[chiave] = dopo; riquadro.textContent = dopo; riquadro.classList.remove("vuoto"); chiudi(); scriviEsito("Salvato: " + etichetta + " · " + dopo); };
+        const fatto = () => { stato[chiave] = dopo; riquadro.textContent = dopo; riquadro.classList.remove("vuoto"); chiudi(); scriviEsito("Salvato: " + etichetta + " · " + dopo, riga); };
         if (esito && typeof esito.then === "function") esito.then((ok) => { if (ok === false) scriviEsito("Non ho salvato: il valore non è passato."); else fatto(); }, (e) => scriviEsito("Non ho salvato: " + ((e && e.message) || "errore")));
         else fatto();
       };
@@ -453,10 +432,10 @@ export function montaAnagrafica(doc, opzioni) {
       const salvaNota = () => {
         const dopo = testo(area.value);
         if (dopo === primaNota) return;
-        scriviEsito("Sto salvando le note…");
+        scriviEsito("Sto salvando le note…", noteRiga);
         let esito = null;
         try { esito = o.onCambia ? o.onCambia("note", dopo, primaNota) : null; } catch (e) { scriviEsito("Non ho salvato: " + ((e && e.message) || "errore")); return; }
-        const fatto = () => { primaNota = dopo; stato.note = dopo; scriviEsito("Salvato: Note Generali"); };
+        const fatto = () => { primaNota = dopo; stato.note = dopo; scriviEsito("Salvato: Note Generali", noteRiga); };
         if (esito && typeof esito.then === "function") esito.then((ok) => { if (ok === false) scriviEsito("Non ho salvato: il testo non è passato."); else fatto(); }, (e) => scriviEsito("Non ho salvato: " + ((e && e.message) || "errore")));
         else fatto();
       };
