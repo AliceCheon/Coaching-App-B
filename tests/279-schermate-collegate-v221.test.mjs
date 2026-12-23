@@ -185,7 +185,7 @@ test("279.9 Garmin auto aggiorna Dashboard e non sovrascrive pesata manuale", ()
 
 test("279.10 versione 2.23, apkUrl vuoto, cover intatta", () => {
   const v = JSON.parse(leggi("versione-android.json"));
-  assert.equal(v.build, "b2.58-passo127-misure-cliccabili-20261223");
+  assert.equal(v.build, "b2.59-passo128-audit-dashboard-20261223");
   assert.equal(v.versionCode, 237);
   assert.equal(v.apkUrl,"https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.37/barbell-diva-2.37-v237.apk");
   assert.match(leggi("android/app/build.gradle"), /versionCode 237/);

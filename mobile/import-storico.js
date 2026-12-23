@@ -31,7 +31,7 @@
  */
 
 import { SOTTO_CHECKIN, dettagliGrezzi } from "../comune/checkin-telefono.js";
-import { STORICO_INCLUSO, ORIGINE } from "./storico-incluso.js?v=b2.58-passo127-misure-cliccabili-20261223";
+import { STORICO_INCLUSO, ORIGINE } from "./storico-incluso.js?v=b2.59-passo128-audit-dashboard-20261223";
 
 export const CHIAVE = "bd.import.storico.v1";
 /* Passo 126 — la nota che si legge nello storico del peso: dice da dove

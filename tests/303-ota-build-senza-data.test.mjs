@@ -12,9 +12,9 @@ test("303.1 build senza data più nuova viene riconosciuta", () => {
   assert.equal(buildPiuNuova("b2.38-passo107-progressioni", "b2.37-notifiche-vere-20261221"), true);
   /* Niente downgrade: numero minore non passa, datata o no. */
   assert.equal(buildPiuNuova("b2.37-notifiche-vere-20261221", "b2.42-passo112-overview-reset"), false);
-  assert.equal(buildPiuNuova("b2.41-passo111-archivio-foto", "b2.58-passo127-misure-cliccabili-20261223"), false);
+  assert.equal(buildPiuNuova("b2.41-passo111-archivio-foto", "b2.59-passo128-audit-dashboard-20261223"), false);
   /* A parità di numero la datata sblocca chi ha la stessa build senza data. */
-  assert.equal(buildPiuNuova("b2.58-passo127-misure-cliccabili-20261223", "b2.42-passo112-overview-reset"), true);
+  assert.equal(buildPiuNuova("b2.59-passo128-audit-dashboard-20261223", "b2.42-passo112-overview-reset"), true);
   assert.deepEqual(chiaveBuild("b2.42-passo112-overview-reset"), [2, 42, 0]);
   assert.equal(chiaveBuild("niente"), null);
 });
