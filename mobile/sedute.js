@@ -318,12 +318,12 @@ async function smarcaDeletedAt(rif) {
     if (!snap || !snap.exists) return false;
     const dati = (snap.data && snap.data()) || {};
     const copia = Object.assign({}, dati);
-    if (copia.session && typeof copia.session === "object") copia.session = Object.assign({}, copia.session, { deletedAt: null, status: "completed" });
+    if (copia.session && typeof copia.session === "object") copia.session = Object.assign({}, copia.session, { deletedAt: null, cancellataIl: null, status: "completed" });
     else if (copia.dati && typeof copia.dati === "object") {
       copia.dati = Object.assign({}, copia.dati);
-      if (copia.dati.session && typeof copia.dati.session === "object") copia.dati.session = Object.assign({}, copia.dati.session, { deletedAt: null, status: "completed" });
-      else { copia.dati.deletedAt = null; copia.dati.status = "completed"; }
-    } else { copia.deletedAt = null; copia.status = "completed"; }
+      if (copia.dati.session && typeof copia.dati.session === "object") copia.dati.session = Object.assign({}, copia.dati.session, { deletedAt: null, cancellataIl: null, status: "completed" });
+      else { copia.dati.deletedAt = null; copia.dati.cancellataIl = null; copia.dati.status = "completed"; }
+    } else { copia.deletedAt = null; copia.cancellataIl = null; copia.status = "completed"; }
     await rif.set(copia);
     return true;
   } catch (e) { return false; }
