@@ -25,12 +25,12 @@ test("323.2 icona adattiva e tonda usano robottina su fondo viola", () => {
     "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
   ]) {
     const xml = leggi(f);
-    assert.match(xml, /@drawable\/ic_launcher_robottina_background/);
+    assert.match(xml, /@drawable\/ic_launcher_background/);
     assert.match(xml, /@drawable\/ic_launcher_robottina"/);
   }
   assert.match(
-    leggi("android/app/src/main/res/drawable/ic_launcher_robottina_background.xml"),
-    /#370C4E/);
+    leggi("android/app/src/main/res/drawable/ic_launcher_background.xml"),
+    /#2A103F/);
   const manifest = leggi("android/app/src/main/AndroidManifest.xml");
   assert.match(manifest, /android:icon="@mipmap\/ic_launcher"/);
   assert.match(manifest, /android:roundIcon="@mipmap\/ic_launcher_round"/);

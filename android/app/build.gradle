@@ -17,7 +17,7 @@ def keyPasswordValue = System.getenv("ANDROID_KEY_PASSWORD")
  * decodifica in una risorsa generata, cosi' nell'APK finisce il PNG vero. */
 def iconaRobottinaDir = layout.buildDirectory.dir("generated/res/iconaRobottina")
 tasks.register("generaIconaRobottina") {
-    def sorgente = layout.projectDirectory.file("icona-robottina.png.b64")
+    def sorgente = file("icona-robottina.png.b64")
     inputs.file(sorgente)
     outputs.dir(iconaRobottinaDir)
     doLast {
@@ -25,7 +25,7 @@ tasks.register("generaIconaRobottina") {
             .file("drawable-nodpi/ic_launcher_robottina.png").asFile
         destinazione.parentFile.mkdirs()
         destinazione.bytes = Base64.decoder.decode(
-            sorgente.asFile.text.replaceAll("\\s", ""))
+            sorgente.text.replaceAll("\\s", ""))
     }
 }
 
