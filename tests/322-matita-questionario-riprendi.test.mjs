@@ -55,7 +55,7 @@ test("322.2 questionario finale intero sulla cover", () => {
   assert.match(telefono, /mo mo-feedback/);
   assert.match(index, /html\.schermo-cover \.modal-feedback/);
   assert.match(index, /\.mo\{align-items:flex-start!important;overflow-y:auto!important/);
-  assert.match(index, /feedback-azioni\{position:sticky/);
+  assert.match(index, /\.modal-feedback \.feedback-azioni\{flex:0 0 auto;position:sticky;bottom:0/);
 });
 
 test("322.3 bozza automatica: Riprendi allenamento, questionario pendente", async () => {

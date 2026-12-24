@@ -832,6 +832,41 @@ export function creaSalvataggio(o) {
     }
   }
 
+  /* Salvataggio dallo snapshot autosalvato (questionario pendente senza
+   * id: il cloud non ha finito prima dell'apertura del Flip/reload).
+   * Stessa riga giorno+scheda, merge: nessun doppione. */
+  async function salvaDaSnapshot(snapshot, o) {
+    const x = o || {};
+    const lettura = leggiSeduta(null, null, snapshot);
+    if (!lettura) return { ok: false, motivo: "niente da salvare" };
+    try {
+      const S = W && W.BD_SYNC;
+      if (!S || typeof S.collega !== "function") throw new Error("modulo di sincronizzazione non caricato");
+      const c = await S.collega(x.sdk || W.firebase, x.config || W.BD_B);
+      const giorno = String(x.giorno || giornoLocale(adesso())).slice(0, 10);
+      const scheda = String(x.scheda || "").trim().toUpperCase();
+      const esito = await salvaSeduta({
+        sdk: x.sdk || W.firebase, db: c.db, uid: c.uid,
+        lettura: lettura, giorno: giorno, ora: oraBreve(adesso()),
+        scheda: scheda,
+        settimana: Number(x.settimana) > 0 ? Number(x.settimana) : null,
+        programmaNome: (dati().programma && dati().programma.nome) || null,
+        programmaId: (dati().programma && (dati().programma.id || dati().programma.programmaId)) || null,
+        fase: (dati().programma && dati().programma.fase) || null
+      });
+      try { await scriviBiglietto({ sdk: x.sdk || W.firebase, db: c.db, uid: c.uid }); } catch (e) {}
+      const evento = { ok: true, codice: scheda, settimana: Number(x.settimana) || null,
+        data: giorno, id: esito.id, esercizi: lettura.exercises.length, serie: lettura.serie };
+      stato.ultimo = evento; stato.esito = "salvato"; stato.errore = null;
+      if (W && typeof W.dispatchEvent === "function" && typeof W.CustomEvent === "function") {
+        W.dispatchEvent(new W.CustomEvent("bd-seduta-salvata", { detail: evento }));
+      }
+      return evento;
+    } catch (e) {
+      return { ok: false, motivo: (e && (e.message || e.code)) || "errore sconosciuto" };
+    }
+  }
+
   async function salvaFeedback(o) {
     const x=o||{}; const ultimo=x.id?{id:x.id}:stato.ultimo;
     if(!ultimo||!ultimo.id)return {ok:false,motivo:"seduta non ancora salvata"};
@@ -902,7 +937,7 @@ export function creaSalvataggio(o) {
     try { const c = await S.collega(x.sdk || W.firebase, x.config || W.BD_B); return await leggiEsclusioniSedute({ db:c.db, uid:c.uid }); }
     catch(e){ return null; }
   }
-  return { salva: salva, salvaFeedback: salvaFeedback, modificaLogbook, cancellaLogbook, ripristinaLogbook, esclusioniLogbook, quaderno: quaderno, stato: stato, leggi: () => leggiSeduta(doc, quaderno), quando: quando, svuotaQuaderno: () => quaderno.svuota() };
+  return { salva: salva, salvaDaSnapshot: salvaDaSnapshot, salvaFeedback: salvaFeedback, modificaLogbook, cancellaLogbook, ripristinaLogbook, esclusioniLogbook, quaderno: quaderno, stato: stato, leggi: () => leggiSeduta(doc, quaderno), quando: quando, svuotaQuaderno: () => quaderno.svuota() };
 }
 
 /* --- presa unica per la pagina del telefono ------------------------------- */
@@ -922,13 +957,14 @@ export function cancellaLogbook(seduta) { if(!corrente)monta({}); return corrent
 export function ripristinaLogbook(seduta) { if(!corrente)monta({}); return corrente?corrente.ripristinaLogbook(seduta):Promise.resolve({ok:false,motivo:"modulo sedute non pronto"}); }
 export function esclusioniLogbook() { if(!corrente)monta({}); return corrente?corrente.esclusioniLogbook():Promise.resolve([]); }
 export function salvaFeedback(o) { if(!corrente)monta({}); return corrente?corrente.salvaFeedback(o):Promise.resolve({ok:false,motivo:"nessuna seduta"}); }
+export function salvaDaSnapshot(snapshot, o) { if(!corrente)monta({}); return corrente?corrente.salvaDaSnapshot(snapshot, o):Promise.resolve({ok:false,motivo:"nessuna seduta"}); }
 export function salva() {
   if (!corrente) monta({});
   return corrente ? corrente.salva() : Promise.resolve({ ok: false, motivo: "nessuna seduta in questa schermata" });
 }
 
 if (typeof globalThis !== "undefined") {
-  globalThis.BD_SEDUTE = { monta, salva, salvaFeedback, modificaLogbook, cancellaLogbook, ripristinaLogbook, esclusioniLogbook, leggiEsclusioniSedute, normalizzaEsclusione, sedutaCancellata, filtraSeduteCancellate, cancellaSedutaLogbook, ripristinaSedutaLogbook, recuperaSedutaPiuCompleta, ricchezzaSeduta, idEsclusioneSeduta, leggi: () => corrente ? corrente.leggi() : null, svuotaQuaderno: () => corrente && corrente.svuotaQuaderno(), scriviBiglietto, firmaTelefono, leggiSeduta, nomeBlocco, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, sedutaPropriaPerLogbook, unisciSeduteLogbook, garminPulitoSeduta, unisciGarminSeduta, leggiSeduteProprie, stato: () => (corrente ? corrente.stato : null) };
+  globalThis.BD_SEDUTE = { monta, salva, salvaDaSnapshot, salvaFeedback, modificaLogbook, cancellaLogbook, ripristinaLogbook, esclusioniLogbook, leggiEsclusioniSedute, normalizzaEsclusione, sedutaCancellata, filtraSeduteCancellate, cancellaSedutaLogbook, ripristinaSedutaLogbook, recuperaSedutaPiuCompleta, ricchezzaSeduta, idEsclusioneSeduta, leggi: () => corrente ? corrente.leggi() : null, svuotaQuaderno: () => corrente && corrente.svuotaQuaderno(), scriviBiglietto, firmaTelefono, leggiSeduta, nomeBlocco, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, sedutaPropriaPerLogbook, unisciSeduteLogbook, garminPulitoSeduta, unisciGarminSeduta, leggiSeduteProprie, stato: () => (corrente ? corrente.stato : null) };
   /* il quaderno deve ascoltare da subito: le serie si scrivono nella Live,
    * il salvataggio arriva dopo, su un'altra schermata. */
   if (globalThis.document && globalThis.document.addEventListener && globalThis.BD_TELEFONO) {
