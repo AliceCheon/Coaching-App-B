@@ -234,7 +234,7 @@ export function documentoSeduta(o) {
     programmaNome: x.programmaNome || null,
     programmaId: x.programmaId || null,
     fase: x.fase || null,
-    completedAt: new Date().toISOString(),
+    completedAt: x.completedAt || new Date().toISOString(),
     ora: x.ora || null,
     exercises: lettura.exercises,
     serie: lettura.serie || 0,
@@ -275,6 +275,13 @@ export async function salvaSeduta(o) {
   const scritto = Object.assign({}, riga, { aggiornato: aggiornato });
   if (versionePrecedente) scritto.versionePrecedente = versionePrecedente;
   await rif.set(scritto, { merge: true });
+  /* Salvataggio nuovo esplicito dopo una cancellazione dello stesso
+   * giorno+scheda: la tombstone si toglie, altrimenti PC e telefono
+   * nasconderebbero anche la seduta rifatta. */
+  try {
+    const esc = x.db.collection("bdB_atleti").doc(String(x.uid)).collection("esclusioni");
+    await esc.doc(id).delete();
+  } catch (e) { /* la regola completataIl > quando la tiene visibile lo stesso */ }
   return { id: id, riga: scritto, percorso: percorsoSeduta(x.uid, riga.data, riga.sessionCode).join("/") };
 }
 
@@ -311,15 +318,77 @@ async function smarcaDeletedAt(rif) {
     if (!snap || !snap.exists) return false;
     const dati = (snap.data && snap.data()) || {};
     const copia = Object.assign({}, dati);
-    if (copia.session && typeof copia.session === "object") copia.session = Object.assign({}, copia.session, { deletedAt: null, status: "completed" });
+    if (copia.session && typeof copia.session === "object") copia.session = Object.assign({}, copia.session, { deletedAt: null, cancellataIl: null, status: "completed" });
     else if (copia.dati && typeof copia.dati === "object") {
       copia.dati = Object.assign({}, copia.dati);
-      if (copia.dati.session && typeof copia.dati.session === "object") copia.dati.session = Object.assign({}, copia.dati.session, { deletedAt: null, status: "completed" });
-      else { copia.dati.deletedAt = null; copia.dati.status = "completed"; }
-    } else { copia.deletedAt = null; copia.status = "completed"; }
+      if (copia.dati.session && typeof copia.dati.session === "object") copia.dati.session = Object.assign({}, copia.dati.session, { deletedAt: null, cancellataIl: null, status: "completed" });
+      else { copia.dati.deletedAt = null; copia.dati.cancellataIl = null; copia.dati.status = "completed"; }
+    } else { copia.deletedAt = null; copia.cancellataIl = null; copia.status = "completed"; }
     await rif.set(copia);
     return true;
   } catch (e) { return false; }
+}
+/* 24/12/2026 — cancellazione definitiva: l'esclusione (tombstone) vale per
+ * id E per giorno+scheda, e la leggono TUTTE le fonti che compongono il
+ * Logbook (PC ripubblicato, sedute proprie, riga locale, bozza). Prima la
+ * scriveva solo il cestino e la leggeva solo il PC per id: sul telefono la
+ * riga tornava alla prima sincronizzazione (~2 secondi). Un salvataggio
+ * NUOVO esplicito dello stesso giorno+scheda dopo la cancellazione
+ * (completataIl > quando) resta visibile: e' una seduta rifatta, non un
+ * fantasma. Le importate si escludono solo per id: due importate distinte
+ * stesso giorno+scheda restano due sedute vere. */
+export function normalizzaEsclusione(e, idDoc) {
+  const d = (e && e.dati && typeof e.dati === "object") ? e.dati : (e || {});
+  const id = String(idDoc || d.idSeduta || d.id || "").trim();
+  const data = String(d.data || d.giorno || "").slice(0, 10);
+  const scheda = String(d.scheda || d.codice || "").trim().toUpperCase();
+  if (!id && !(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(data) && /^[A-Z]$/.test(scheda))) return null;
+  return { id: id || (data + "-" + scheda), data: data || null, scheda: scheda || null,
+    quando: String(d.quando || d.deletedAt || d.cancellataIl || "") || null };
+}
+export function sedutaCancellata(riga, esclusioni) {
+  const r = riga || {};
+  const giorno = String(r.giorno || r.giornoISO || r.data || "").slice(0, 10);
+  const codice = String(r.codice || r.scheda || r.sessionCode || "").trim().toUpperCase();
+  const id = String(r.id || "").trim();
+  const fonte = String(r.fonte || r.source || "").toLowerCase();
+  const completataIl = String(r.completataIl || r.completedAt || "");
+  return (Array.isArray(esclusioni) ? esclusioni : []).some((grezza) => {
+    const e = normalizzaEsclusione(grezza);
+    if (!e) return false;
+    const perId = !!(id && e.id && id === e.id);
+    const perGiornoScheda = fonte !== "importata" && fonte !== "a-import" &&
+      !!(giorno && codice && e.data === giorno && e.scheda === codice);
+    if (!perId && !perGiornoScheda) return false;
+    if (e.quando && completataIl && completataIl > e.quando) return false;
+    return true;
+  });
+}
+export function filtraSeduteCancellate(righe, esclusioni) {
+  const elenco = Array.isArray(righe) ? righe : [];
+  if (!Array.isArray(esclusioni) || !esclusioni.length) return elenco.slice();
+  return elenco.filter((r) => !sedutaCancellata(r, esclusioni));
+}
+/* Le esclusioni dal cloud: stessa raccolta che scrive il cestino. Errore o
+ * cloud assente: elenco vuoto, decide la copia locale del telefono. */
+export async function leggiEsclusioniSedute(o) {
+  const x = o || {};
+  const W = x.finestra || globalThis;
+  let db = x.db || null;
+  let uid = x.uid || null;
+  if (!db || !uid) {
+    const S = W && W.BD_SYNC;
+    if (!S || typeof S.collega !== "function") return [];
+    try {
+      const c = await S.collega(x.sdk || W.firebase, x.config || W.BD_B);
+      db = c.db; uid = c.uid;
+    } catch (e) { return []; }
+  }
+  try {
+    const snap = await db.collection("bdB_atleti").doc(String(uid)).collection("esclusioni").get();
+    const docs = snap && Array.isArray(snap.docs) ? snap.docs : [];
+    return docs.map((d) => normalizzaEsclusione(d && typeof d.data === "function" ? d.data() : d, d && d.id)).filter(Boolean);
+  } catch (e) { return null; }
 }
 export async function cancellaSedutaLogbook(o) {
   const x = o || {}; const seduta = x.seduta || {};
@@ -328,18 +397,27 @@ export async function cancellaSedutaLogbook(o) {
   const quando = new Date().toISOString();
   const giorno = String(seduta.giornoISO || seduta.giorno || "");
   const codice = String(seduta.codice || "").toUpperCase();
-  await x.db.collection("bdB_atleti").doc(String(x.uid)).collection("esclusioni").doc(id).set({
+  const esclusione = {
     idSeduta: id, data: giorno || null, scheda: codice || null,
     settimana: Number(seduta.settimana) > 0 ? Number(seduta.settimana) : null,
     programmaNome: seduta.programmaNome || null, motivo: "cancellata da Alice dal Logbook telefono",
     quando, origine: "logbook-telefono-v216"
-  });
+  };
+  await x.db.collection("bdB_atleti").doc(String(x.uid)).collection("esclusioni").doc(id).set(esclusione);
+  /* Anche con id giorno-scheda: se la riga a schermo portava l'id del PC,
+   * l'esclusione si ritrova lo stesso per giorno+scheda ovunque. */
+  if (/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(giorno) && /^[A-Z]$/.test(codice) && id !== giorno + "-" + codice) {
+    try {
+      await x.db.collection("bdB_atleti").doc(String(x.uid)).collection("esclusioni").doc(giorno + "-" + codice)
+        .set(Object.assign({}, esclusione, { idSeduta: giorno + "-" + codice }));
+    } catch (e) {}
+  }
   const copiaB = await marcaDeletedAt(x.db.collection("bdB_atleti").doc(String(x.uid)).collection("sedute").doc(id), quando);
   let telefono = false;
   if (/^\d{4}-\d{2}-\d{2}$/.test(giorno) && /^[A-Z]$/.test(codice)) {
     try {
       await x.db.collection(COLLEZIONE).doc(String(x.uid)).collection(SOTTO).doc(idSeduta(giorno, codice))
-        .set({ deletedAt: quando, status: "cancelled", aggiornato: quando }, { merge: true });
+        .set({ deletedAt: quando, cancellataIl: quando, status: "cancelled", aggiornato: quando }, { merge: true });
       telefono = true;
     } catch (e) {}
   }
@@ -350,9 +428,12 @@ export async function ripristinaSedutaLogbook(o) {
   if (!x.db || !x.uid) throw new Error("connessione al cloud non pronta");
   const id = idEsclusioneSeduta(seduta);
   await x.db.collection("bdB_atleti").doc(String(x.uid)).collection("esclusioni").doc(id).delete();
-  const copiaB = await smarcaDeletedAt(x.db.collection("bdB_atleti").doc(String(x.uid)).collection("sedute").doc(id));
   const giorno = String(seduta.giornoISO || seduta.giorno || "");
   const codice = String(seduta.codice || "").toUpperCase();
+  if (/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(giorno) && /^[A-Z]$/.test(codice) && id !== giorno + "-" + codice) {
+    try { await x.db.collection("bdB_atleti").doc(String(x.uid)).collection("esclusioni").doc(giorno + "-" + codice).delete(); } catch (e) {}
+  }
+  const copiaB = await smarcaDeletedAt(x.db.collection("bdB_atleti").doc(String(x.uid)).collection("sedute").doc(id));
   let telefono = false;
   if (/^\d{4}-\d{2}-\d{2}$/.test(giorno) && /^[A-Z]$/.test(codice)) {
     telefono = await smarcaDeletedAt(x.db.collection(COLLEZIONE).doc(String(x.uid)).collection(SOTTO).doc(idSeduta(giorno, codice)));
@@ -518,7 +599,7 @@ function ricchezzaRigaLogbook(r) {
 /* Unione logbook PC + sedute proprie del telefono. Chiave giorno+scheda:
  * lo storico vecchio del PC resta tutto, la seduta di oggi salvata dal
  * telefono compare subito, e quando il PC ripubblica non si raddoppia. */
-export function unisciSeduteLogbook(dalPc, proprie) {
+export function unisciSeduteLogbook(dalPc, proprie, esclusioni) {
   const mappa = new Map();
   const metti = (r, dalTelefono) => {
     if (!r || !r.giorno || !r.codice) return;
@@ -531,8 +612,8 @@ export function unisciSeduteLogbook(dalPc, proprie) {
     /* a parità resta la riga già presente: le proprie entrano dopo il PC,
      * quindi a parità vince il PC (durata/Garmin) */
   };
-  (Array.isArray(dalPc) ? dalPc : []).forEach((r) => metti(r, false));
-  (Array.isArray(proprie) ? proprie : []).forEach((r) => metti(r, true));
+  filtraSeduteCancellate(dalPc, esclusioni).forEach((r) => metti(r, false));
+  filtraSeduteCancellate(proprie, esclusioni).forEach((r) => metti(r, true));
   return Array.from(mappa.values()).sort((a, b) =>
     String(b.giorno).localeCompare(String(a.giorno)) ||
     String(b.completataIl || "").localeCompare(String(a.completataIl || "")));
@@ -560,9 +641,11 @@ export async function leggiSeduteProprie(o) {
     if (typeof q.limit === "function") q = q.limit(Number(x.limite) > 0 ? Number(x.limite) : 120);
     const snap = await q.get();
     const docs = snap && Array.isArray(snap.docs) ? snap.docs : [];
-    return docs
+    const righe = docs
       .map((d) => sedutaPropriaPerLogbook(d && typeof d.data === "function" ? d.data() : d, d && d.id))
       .filter(Boolean);
+    const esclusioni = await leggiEsclusioniSedute({ db: db, uid: uid });
+    return filtraSeduteCancellate(righe, esclusioni);
   } catch (e) {
     return [];
   }
@@ -678,7 +761,7 @@ export function creaSalvataggio(o) {
   }
 
   async function salvaFeedback(o) {
-    const x=o||{}; const ultimo=stato.ultimo;
+    const x=o||{}; const ultimo=x.id?{id:x.id}:stato.ultimo;
     if(!ultimo||!ultimo.id)return {ok:false,motivo:"seduta non ancora salvata"};
     try{
       const S=W&&W.BD_SYNC; if(!S||typeof S.collega!=="function")throw new Error("modulo di sincronizzazione non caricato");
@@ -688,6 +771,43 @@ export function creaSalvataggio(o) {
       await c.db.collection(COLLEZIONE).doc(String(c.uid)).collection(SOTTO).doc(ultimo.id).set(patch,{merge:true});
       stato.feedback=patch; return {ok:true,id:ultimo.id,durataMinuti:patch.durataMinuti};
     }catch(e){return {ok:false,motivo:(e&&(e.message||e.code))||"errore sconosciuto"};}
+  }
+
+  async function modificaLogbook(seduta, dettaglio) {
+    const riga = seduta || {};
+    const giorno = String(riga.giornoISO || riga.giorno || "").slice(0, 10);
+    const codice = String(riga.codice || riga.scheda || "").trim().toUpperCase();
+    const esercizi = (Array.isArray(dettaglio) ? dettaglio : []).map((e) => {
+      const sets = (Array.isArray(e && e.serie) ? e.serie : []).map((x, i) => {
+        const voce = { set: i + 1, kg: numero(x && x.kg), reps: numero(x && (x.reps != null ? x.reps : x.rip)) };
+        if (x && x.rpe != null && x.rpe !== "") voce.rpe = numero(x.rpe);
+        if (x && x.rir != null && x.rir !== "") voce.rir = numero(x.rir);
+        if (x && x.fatto) voce.fatto = true;
+        return voce;
+      }).filter((x) => x.kg != null || x.reps != null || x.rpe != null || x.rir != null || x.fatto);
+      const voce = { name: String((e && e.nome) || "").trim(), block: "", sets: sets };
+      const nota = String((e && e.nota) || "").trim();
+      if (nota) voce.nota = nota;
+      return voce;
+    }).filter((e) => e.name && (e.sets.length || e.nota));
+    if (!esercizi.length) return { ok:false, motivo:"niente da salvare" };
+    try {
+      const S = W && W.BD_SYNC;
+      if (!S || typeof S.collega !== "function") throw new Error("modulo di sincronizzazione non caricato");
+      const c = await S.collega(x.sdk || W.firebase, x.config || W.BD_B);
+      const serie = esercizi.reduce((a, e) => a + e.sets.length, 0);
+      const esito = await salvaSeduta({
+        sdk: x.sdk || W.firebase, db: c.db, uid: c.uid,
+        lettura: { exercises: esercizi, serie: serie },
+        giorno: giorno, scheda: codice,
+        settimana: Number(riga.settimana) > 0 ? Number(riga.settimana) : null,
+        programmaNome: riga.programmaNome || null,
+        programmaId: riga.programmaId || null,
+        fase: riga.fase || null,
+        completedAt: riga.completataIl || riga.completedAt || null
+      });
+      return { ok:true, id: esito.id, esercizi: esercizi.length, serie: serie };
+    } catch (e) { return { ok:false, motivo:(e && (e.message || e.code)) || "errore sconosciuto" }; }
   }
   async function cancellaLogbook(seduta) {
     const S = W && W.BD_SYNC; if (!S || typeof S.collega !== "function") return { ok:false, motivo:"sincronizzazione non collegata" };
@@ -699,7 +819,12 @@ export function creaSalvataggio(o) {
     try { const c = await S.collega(x.sdk || W.firebase, x.config || W.BD_B); return await ripristinaSedutaLogbook({ db:c.db, uid:c.uid, seduta }); }
     catch(e){ return { ok:false, motivo:(e&&(e.message||e.code))||"errore sconosciuto" }; }
   }
-  return { salva: salva, salvaFeedback: salvaFeedback, cancellaLogbook, ripristinaLogbook, quaderno: quaderno, stato: stato, leggi: () => leggiSeduta(doc, quaderno), quando: quando, svuotaQuaderno: () => quaderno.svuota() };
+  async function esclusioniLogbook() {
+    const S = W && W.BD_SYNC; if (!S || typeof S.collega !== "function") return [];
+    try { const c = await S.collega(x.sdk || W.firebase, x.config || W.BD_B); return await leggiEsclusioniSedute({ db:c.db, uid:c.uid }); }
+    catch(e){ return null; }
+  }
+  return { salva: salva, salvaFeedback: salvaFeedback, modificaLogbook, cancellaLogbook, ripristinaLogbook, esclusioniLogbook, quaderno: quaderno, stato: stato, leggi: () => leggiSeduta(doc, quaderno), quando: quando, svuotaQuaderno: () => quaderno.svuota() };
 }
 
 /* --- presa unica per la pagina del telefono ------------------------------- */
@@ -714,8 +839,10 @@ export function monta(o) {
   return corrente;
 }
 
+export function modificaLogbook(seduta, dettaglio) { if(!corrente)monta({}); return corrente?corrente.modificaLogbook(seduta, dettaglio):Promise.resolve({ok:false,motivo:"modulo sedute non pronto"}); }
 export function cancellaLogbook(seduta) { if(!corrente)monta({}); return corrente?corrente.cancellaLogbook(seduta):Promise.resolve({ok:false,motivo:"modulo sedute non pronto"}); }
 export function ripristinaLogbook(seduta) { if(!corrente)monta({}); return corrente?corrente.ripristinaLogbook(seduta):Promise.resolve({ok:false,motivo:"modulo sedute non pronto"}); }
+export function esclusioniLogbook() { if(!corrente)monta({}); return corrente?corrente.esclusioniLogbook():Promise.resolve([]); }
 export function salvaFeedback(o) { if(!corrente)monta({}); return corrente?corrente.salvaFeedback(o):Promise.resolve({ok:false,motivo:"nessuna seduta"}); }
 export function salva() {
   if (!corrente) monta({});
@@ -723,7 +850,7 @@ export function salva() {
 }
 
 if (typeof globalThis !== "undefined") {
-  globalThis.BD_SEDUTE = { monta, salva, salvaFeedback, cancellaLogbook, ripristinaLogbook, cancellaSedutaLogbook, ripristinaSedutaLogbook, recuperaSedutaPiuCompleta, ricchezzaSeduta, idEsclusioneSeduta, leggi: () => corrente ? corrente.leggi() : null, svuotaQuaderno: () => corrente && corrente.svuotaQuaderno(), scriviBiglietto, firmaTelefono, leggiSeduta, nomeBlocco, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, sedutaPropriaPerLogbook, unisciSeduteLogbook, leggiSeduteProprie, stato: () => (corrente ? corrente.stato : null) };
+  globalThis.BD_SEDUTE = { monta, salva, salvaFeedback, modificaLogbook, cancellaLogbook, ripristinaLogbook, esclusioniLogbook, leggiEsclusioniSedute, normalizzaEsclusione, sedutaCancellata, filtraSeduteCancellate, cancellaSedutaLogbook, ripristinaSedutaLogbook, recuperaSedutaPiuCompleta, ricchezzaSeduta, idEsclusioneSeduta, leggi: () => corrente ? corrente.leggi() : null, svuotaQuaderno: () => corrente && corrente.svuotaQuaderno(), scriviBiglietto, firmaTelefono, leggiSeduta, nomeBlocco, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, sedutaPropriaPerLogbook, unisciSeduteLogbook, leggiSeduteProprie, stato: () => (corrente ? corrente.stato : null) };
   /* il quaderno deve ascoltare da subito: le serie si scrivono nella Live,
    * il salvataggio arriva dopo, su un'altra schermata. */
   if (globalThis.document && globalThis.document.addEventListener && globalThis.BD_TELEFONO) {

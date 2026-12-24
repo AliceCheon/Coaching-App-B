@@ -611,6 +611,19 @@ textarea.ta[data-nota]{min-height:76px;scroll-margin-bottom:46dvh;font-size:16px
 .pr-sticker svg{width:100%;height:auto;display:block}
 .pr-fuochi i{position:absolute;width:8px;height:8px;border-radius:50%;opacity:0;animation:prScoppio 1.5s ease-out infinite}
 @keyframes prScoppio{0%{opacity:0;transform:translateY(26px) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translateY(-64px) scale(1.5)}}
+
+/* Questionario finale sulla cover: intero e scorrevole, azioni sempre
+   raggiungibili in fondo. Prima .mo centrava una carta piu' alta dello
+   schermo esterno e il telefono tagliava inizio/fine. */
+.mo{align-items:flex-start!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+.mo .modal{max-height:100%;overflow-y:auto}
+html.schermo-cover .mo{padding:8px!important}
+html.schermo-cover .modal-feedback{gap:7px!important;padding:12px!important;border-radius:18px!important}
+html.schermo-cover .modal-feedback h3{font-size:17px!important;margin:0!important}
+html.schermo-cover .modal-feedback .rate div{padding:7px 0!important}
+html.schermo-cover .modal-feedback textarea.ta{min-height:44px!important;height:44px!important}
+html.schermo-cover .modal-feedback .btn{padding:11px 10px!important}
+.modal-feedback .feedback-azioni{position:sticky;bottom:0;background:var(--surface);padding-top:6px}
 html.schermo-cover .tastiera-griglia button{min-height:44px;font-size:21px}
 html.schermo-cover .tastiera-passi button{min-height:36px}
 html.schermo-cover .tastiera-testa b{font-size:24px}

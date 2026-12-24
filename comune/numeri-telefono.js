@@ -296,7 +296,10 @@ function serieStorico(e) {
   return grezze.map((x,i) => {
     const o = Array.isArray(x) ? {kg:x[0],reps:x[1],rpe:x[2],rir:x[3]} : (x||{});
     const repsGrezze=o.reps!=null?o.reps:(o.rip!=null?o.rip:o.ripetizioni);
-    const voce={set:i+1,kg:numero(o.kg!=null?o.kg:(o.peso!=null?o.peso:o.carico)),reps:numero(repsGrezze),repsTesto:pulito(repsGrezze)||null,rpe:numero(o.rpe),rir:numero(o.rir),fatto:!!o.fatto};
+    /* Corpo libero: kg assente resta null (numero(null) farebbe 0 e la
+     * serie 7 rep senza kg spariva o usciva «0 kg»). */
+    const kgGrezzo=o.kg!=null?o.kg:(o.peso!=null?o.peso:o.carico);
+    const voce={set:i+1,kg:kgGrezzo==null||kgGrezzo===""?null:numero(kgGrezzo),reps:repsGrezze==null||repsGrezze===""?null:numero(repsGrezze),repsTesto:pulito(repsGrezze)||null,rpe:o.rpe==null||o.rpe===""?null:numero(o.rpe),rir:o.rir==null||o.rir===""?null:numero(o.rir),fatto:!!o.fatto};
     return voce.kg!=null||voce.reps!=null||voce.repsTesto||voce.rpe!=null||voce.rir!=null||voce.fatto?voce:null;
   }).filter(Boolean);
 }

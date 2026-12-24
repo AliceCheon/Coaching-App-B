@@ -69,12 +69,12 @@ public class MainActivity extends BridgeActivity {
 
     @Override public void onConfigurationChanged(Configuration nuova) {
         super.onConfigurationChanged(nuova);
-        schermoIntero();
+        schermoInteroARaffica();
     }
 
     @Override public void onWindowFocusChanged(boolean haFocus) {
         super.onWindowFocusChanged(haFocus);
-        if (haFocus) schermoIntero();
+        if (haFocus) schermoInteroARaffica();
     }
 
     /* Cover -> aperto: Samsung cambia display/densita senza ricreare
@@ -82,8 +82,21 @@ public class MainActivity extends BridgeActivity {
      * app all'84% e banda bianca fuori dalla pagina. Qui finestra, decor,
      * content e tutta la catena sopra la WebView tornano MATCH_PARENT a
      * ogni cambio, con fondo scuro: niente bianco, niente banda. */
+
+    /* Samsung assesta display/densita' in piu' istanti durante l'apertura:
+     * un solo schermoIntero() puo' cadere sulle misure vecchie della cover
+     * e restare scrauso. Raffica breve, poi basta. */
+    private void schermoInteroARaffica() {
+        schermoIntero();
+        Handler h = new Handler(Looper.getMainLooper());
+        for (long ritardo : new long[]{80, 250, 600, 1200}) {
+            h.postDelayed(this::schermoIntero, ritardo);
+        }
+    }
+
     private void schermoIntero() {
         try {
+            getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
             getWindow().setBackgroundDrawable(new ColorDrawable(Color.rgb(7, 8, 23)));
             View decor = getWindow().getDecorView();
             decor.setBackgroundColor(Color.rgb(7, 8, 23));
