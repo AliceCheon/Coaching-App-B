@@ -1,8 +1,8 @@
 {
-  "build": "b2.73-passo142-superserie-b-20261224",
-  "versionCode": 273,
-  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.73/barbell-diva-2.73-v273.apk",
-  "nota": "Bundle web b2.73 + APK 2.73 (superserie B: due card legate A1/A2, timer solo dopo ultimo membro, ok Alice 24/12): installare APK sopra senza disinstallare; web anche via OTA.",
-  "versionCodeNativoRichiesto": 273,
+  "build": "b2.74-passo143-questionario-cover-20261224",
+  "versionCode": 274,
+  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.74/barbell-diva-2.74-v274.apk",
+  "nota": "Bundle web b2.74 + APK 2.74 (questionario cover: Salta/Invia sempre visibili, Riprendi dopo apertura/reload, ok Alice 24/12): installare APK sopra senza disinstallare; web anche via OTA.",
+  "versionCodeNativoRichiesto": 274,
   "versionCodeNativoMinimo": 237
 }

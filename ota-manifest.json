@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.73-passo142-superserie-b-20261224",
+ "build": "b2.74-passo143-questionario-cover-20261224",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "fb92bec76b4b3fed47a4e9bc82dde91a30bec3698a31bf64fbb6cf0f3a0bdfa5",
+ "hashBundle": "fd70676a675e6c0f62c9d9048c6b837ec19680faa6e733d8a43f3c20b0836aa2",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "14246a787ffb3b1f59f4cbbd3f3bc4d6519bb6487785590795e8054e152fe545",
-   "bytes": 1274
+   "sha256": "bbf77669a842dd2b72f6bb5b40445bd2f7ff3f5edb1ce8ecb79a0cba7ecf404d",
+   "bytes": 1280
   },
   {
    "path": "comune/accesso.js",
@@ -997,8 +997,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "2a397680fefdef13a82595ccafc88e8af21bc253608e7f57b89f18fbba4e74f0",
-   "bytes": 2743
+   "sha256": "f8fe180375e56a70f6635c5e594f4125f5b68c08060ad9ba4aa3582f36bf3368",
+   "bytes": 2755
   },
   {
    "path": "mobile/accesso-google.js",
@@ -1057,8 +1057,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "9a5f35de9b8b61686a495d205339da279f3d7a9f4e16dbe207504cd0f18a2bc4",
-   "bytes": 56604
+   "sha256": "5646955bc08444932f018ce6382b96c314ddd520efa1747cc92c8a926f97f45b",
+   "bytes": 57954
   },
   {
    "path": "mobile/lettura.html",
@@ -1105,8 +1105,8 @@
   {
    "path": "mobile/sedute.js",
    "url": "mobile/sedute.js",
-   "sha256": "9bb10e11e660c273fcdcaaad823820961147cb99e473e34727835911ac9fdd7f",
-   "bytes": 48089
+   "sha256": "617a8113610c20e83e5fa2601ce91f816a8acb10eb9f0d653624a2f36f5b9b85",
+   "bytes": 50294
   },
   {
    "path": "mobile/sessione.js",
@@ -1135,8 +1135,8 @@
   {
    "path": "mobile/telefono.js",
    "url": "mobile/telefono.js",
-   "sha256": "61ff423daa89c2222a8f137c56ad2db07a56e3a0e96c0267979765827e88b5af",
-   "bytes": 236314
+   "sha256": "1385eb50c4132aa76ca1cd1ec142dcee29d56c67cc367a12553da28e72347f8d",
+   "bytes": 239320
   },
   {
    "path": "mobile/workout-vivo.js",
