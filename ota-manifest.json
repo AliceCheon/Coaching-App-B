@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.71-passo140-icona-robottina-20261224",
+ "build": "b2.71-passo140-icona-robottina-logbook-esercizi-20261224",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "debfcce1a5c20ec50c84bb707a18cf5f373e145e41e572eeff953647c3b1abd5",
+ "hashBundle": "e9686e668e4fea9dba81088b9a8e534245456435ea7a1264fd62bb98f0a7f8f7",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "2aa8ed3f95f8fae019ebf4b382ff9318df78a3521c27f93483a30ef5825de72a",
-   "bytes": 1277
+   "sha256": "13e9c7e914fde46a02cc1e8767b423e00b97baf3b9a3a3b7c52ac1d4e4b036e5",
+   "bytes": 1294
   },
   {
    "path": "comune/accesso.js",
@@ -385,8 +385,8 @@
   {
    "path": "comune/numeri-telefono.js",
    "url": "comune/numeri-telefono.js",
-   "sha256": "8a47ca022d76adf2e20db69576cf75af5a775f4c76c63f3b8691f7ee4134b2fc",
-   "bytes": 37864
+   "sha256": "769c0f50b05edf839966464262b249886babb808aa7bfa97fd4b3c12199b7648",
+   "bytes": 39179
   },
   {
    "path": "comune/nuovo-programma-b.js",
@@ -997,8 +997,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "0578217f89febc3934af23a6eda5ce052c91cc91f3f37ea13407371ae8223fb0",
-   "bytes": 2749
+   "sha256": "f817f3a40ffc444811a6e1dcb6af5f9091408012e38ff89eec304edf020cfa72",
+   "bytes": 2773
   },
   {
    "path": "mobile/accesso-google.js",
@@ -1057,8 +1057,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "be222f4266b99a8ed5e08278512c405c05335af7ac85ed4e03e6ede1e4ac0001",
-   "bytes": 56120
+   "sha256": "2413517cf77420b552112d25efb85da6553934b33f25eb5163540f328364dbc8",
+   "bytes": 56171
   },
   {
    "path": "mobile/lettura.html",
@@ -1105,8 +1105,8 @@
   {
    "path": "mobile/sedute.js",
    "url": "mobile/sedute.js",
-   "sha256": "c1795979a053052ca1bf949362400cc65d9ffd72a77cd6fc25d40060fbeb39a7",
-   "bytes": 43994
+   "sha256": "38586a52dca5fa829ec9c6ec8e78f2a93403c0d4e4319a212c3d2c4ed252ccae",
+   "bytes": 44938
   },
   {
    "path": "mobile/sessione.js",
@@ -1135,8 +1135,8 @@
   {
    "path": "mobile/telefono.js",
    "url": "mobile/telefono.js",
-   "sha256": "b538d4e5329ea83bdf67b106c20c172b7e5ae39a9285817c2e20774371afb92d",
-   "bytes": 232513
+   "sha256": "ac6c37b3ef1efea27c1603a9ccb9d010903b72126877bcb32837428d94bd047e",
+   "bytes": 236153
   },
   {
    "path": "mobile/workout-vivo.js",

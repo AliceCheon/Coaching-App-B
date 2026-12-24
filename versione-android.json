@@ -1,8 +1,8 @@
 {
-  "build": "b2.71-passo140-icona-robottina-20261224",
+  "build": "b2.71-passo140-icona-robottina-logbook-esercizi-20261224",
   "versionCode": 271,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.71/barbell-diva-2.71-v271.apk",
-  "nota": "Bundle web b2.71 + APK 2.71 (icona robottina Barbell Diva, ok Alice 24/12): installare APK sopra senza disinstallare; web anche via OTA.",
+  "nota": "Bundle web b2.71 + APK 2.71 (icona robottina, Logbook aggiungi/cancella esercizi, ok Alice 24/12): installare APK sopra senza disinstallare; web anche via OTA.",
   "versionCodeNativoRichiesto": 271,
   "versionCodeNativoMinimo": 237
 }

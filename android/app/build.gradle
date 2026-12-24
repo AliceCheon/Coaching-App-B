@@ -14,21 +14,26 @@ def keyPasswordValue = System.getenv("ANDROID_KEY_PASSWORD")
 
 /* L'icona robottina approvata da Alice viaggia come testo base64: il
  * connettore GitHub non carica PNG binari senza corromperli. Gradle la
- * decodifica subito in una risorsa generata, cosi' nell'APK finisce il
- * PNG vero e il collegamento delle risorse lo trova sempre. */
-def iconaRobottinaRes = new File(layout.buildDirectory.get().asFile,
-    "generated/res/iconaRobottina")
-def iconaRobottinaPng = new File(iconaRobottinaRes,
-    "drawable-nodpi/ic_launcher_robottina.png")
-iconaRobottinaPng.parentFile.mkdirs()
-iconaRobottinaPng.bytes = Base64.decoder.decode(
-    file("icona-robottina.png.b64").text.replaceAll("\\s", ""))
+ * decodifica in una risorsa generata, cosi' nell'APK finisce il PNG vero. */
+def iconaRobottinaDir = layout.buildDirectory.dir("generated/res/iconaRobottina")
+tasks.register("generaIconaRobottina") {
+    def sorgente = file("icona-robottina.png.b64")
+    inputs.file(sorgente)
+    outputs.dir(iconaRobottinaDir)
+    doLast {
+        def destinazione = iconaRobottinaDir.get()
+            .file("drawable-nodpi/ic_launcher_robottina.png").asFile
+        destinazione.parentFile.mkdirs()
+        destinazione.bytes = Base64.decoder.decode(
+            sorgente.text.replaceAll("\\s", ""))
+    }
+}
 
 android {
     namespace = "it.barbelldiva.coaching"
     sourceSets {
         main {
-            res.srcDir(iconaRobottinaRes)
+            res.srcDir(files(iconaRobottinaDir).builtBy("generaIconaRobottina"))
         }
     }
     compileSdk = rootProject.ext.compileSdkVersion
