@@ -268,18 +268,34 @@ export function applicaEsclusioni(sedute, esclusioni) {
   const elenco = (Array.isArray(sedute) ? sedute : []).filter((s) => s && typeof s === "object");
   const documenti = Array.isArray(esclusioni) ? esclusioni : [];
   const idEsclusi = [];
+  const perGiornoScheda = [];
   documenti.forEach((e) => {
     const dati = (e && e.dati) || e || {};
     const id = testo((e && e.id) || dati.idSeduta);
     if (id && idEsclusi.indexOf(id) === -1) idEsclusi.push(id);
+    /* 24/12/2026 — la riga cancellata dal telefono puo' portare l'id
+     * giorno-scheda mentre la seduta sul PC ha un altro id: senza il
+     * confronto giorno+scheda l'esclusione non trovava mai la sua seduta
+     * e la ripubblicazione la faceva tornare sul telefono. */
+    const data = testo(dati.data || dati.giorno).slice(0, 10);
+    const scheda = testo(dati.scheda || dati.codice).toUpperCase();
+    if (/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(data) && /^[A-Z]$/.test(scheda)) {
+      perGiornoScheda.push({ data: data, scheda: scheda, quando: testo(dati.quando || dati.deletedAt || dati.cancellataIl) });
+    }
   });
 
   const tenute = [];
   const escluseId = [];
   elenco.forEach((s) => {
     const id = testo(primoNonNull(s.id, s.workoutProSessionId));
-    if (id && idEsclusi.indexOf(id) !== -1) {
-      if (escluseId.indexOf(id) === -1) escluseId.push(id);
+    const fonte = testo(s.source || s.fonte).toLowerCase();
+    const completataIl = testo(s.completedAt || s.completataIl);
+    const perGiorno = fonte !== "importata" && fonte !== "a-import" && perGiornoScheda.some((e) =>
+      e.data === dataDi(s) && e.scheda === codiceScheda(s) &&
+      !(e.quando && completataIl && completataIl > e.quando));
+    if ((id && idEsclusi.indexOf(id) !== -1) || perGiorno) {
+      const chiave = id || (dataDi(s) + "-" + codiceScheda(s));
+      if (escluseId.indexOf(chiave) === -1) escluseId.push(chiave);
       return;
     }
     tenute.push(s);
