@@ -46,8 +46,8 @@ test("219.04 l'ultima serie non copia e una serie vuota non scrive niente", () =
 
 test("219.05 il tasto copia chiama scrivi per la riga dopo, non per l'ultima", () => {
   const src = readFileSync(join(radice, "mobile", "live-scheda.js"), "utf8");
-  assert.match(src, /S\.scrivi\(n, c\.verso, "kg", c\.kg\)/);
-  assert.match(src, /S\.scrivi\(n, c\.verso, "rip", c\.rip\)/);
+  assert.match(src, /S\.scrivi\(indiceBlocco, c\.verso, "kg", c\.kg\)/);
+  assert.match(src, /S\.scrivi\(indiceBlocco, c\.verso, "rip", c\.rip\)/);
   assert.match(src, /querySelectorAll\("\[data-copia\]"\)/);
 });
 

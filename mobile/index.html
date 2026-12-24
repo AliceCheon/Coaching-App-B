@@ -566,6 +566,10 @@ html.schermo-aperto #telefono{width:100%!important;height:100%!important;max-wid
 .sr{grid-template-columns:20px 1fr 10px 1fr 40px 40px 26px 38px;gap:5px}
 .sr .in{background:var(--field);border-color:var(--line);color:var(--text);cursor:pointer}
 .sr .in::placeholder{color:var(--dim)}
+.ss-legame{position:relative;margin-left:16px;display:flex;flex-direction:column;gap:10px}
+.ss-legame:before{content:"";position:absolute;left:-16px;top:30px;bottom:30px;width:6px;border-radius:99px;background:linear-gradient(#ff4fa3,#a855f7)}
+.ss-badge{display:inline-block;align-self:flex-start;background:#ff4fa3;color:#fff;border-radius:999px;padding:4px 10px;font-weight:900;font-size:11px;letter-spacing:.04em}
+.ss-freccia{text-align:center;color:#ff8fc4;font-weight:900;font-size:13px}
 .spunta-serie{width:38px;height:38px;border-radius:50%;border:2.5px solid var(--lav);background:var(--chip);
  color:#190c1c;font-size:19px;font-weight:900;cursor:pointer;display:grid;place-items:center;padding:0;touch-action:manipulation}
 .spunta-serie.on{background:linear-gradient(135deg,#7be0a8,#2fbf71);border-color:#d9ffe9;box-shadow:0 4px 14px rgba(47,191,113,.55)}

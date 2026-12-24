@@ -26,6 +26,7 @@ import {
   tempiDi,
   righePerSchermo,
   rigaSerieHtml,
+  gruppoSuperserie,
   fuori,
   COME_DA_SCHEDA
 } from "./live-scheda.js";
@@ -252,9 +253,24 @@ export function sostituisci(n, scelto) {
 export function prossimo(n) {
   const i = n == null ? corrente() : Math.round(Number(n) || 1);
   if (!stato.esercizi.length || stato.libero) return null;
-  const dopo = stato.esercizi[i];
-  if (!dopo) return { ultimo: true, indice: i };
+  const g = gruppoCorrente(i);
+  const dopo = stato.esercizi[g ? g.ultimo : i];
+  if (!dopo) return { ultimo: true, indice: g ? g.ultimo : i };
   return { ultimo: false, indice: dopo.indice, nome: dopo.nome, riga: dopo.riga };
+}
+
+/* Il gruppo di superserie dell'esercizio corrente (scelta B di Alice):
+ * membri di fila con lo stesso `sup` nella riga pubblicata. Null fuori
+ * gruppo. Il recupero del giro e' quello dell'ULTIMO membro. */
+export function gruppoCorrente(n) {
+  if (stato.libero || !stato.esercizi.length) return null;
+  const righe = stato.esercizi.map((e) => e.riga || {});
+  return gruppoSuperserie(righe, n == null ? corrente() : n);
+}
+export function dopoGruppo(n) {
+  const g = gruppoCorrente(n);
+  const ultimo = g ? g.ultimo : (n == null ? corrente() : Math.round(Number(n) || 1));
+  return ultimo < stato.esercizi.length ? ultimo + 1 : null;
 }
 
 /* Quello che serve a chi disegna: numeri puri, niente metodi. */
@@ -449,10 +465,10 @@ export function htmlRecupero(opz) {
   const o = opz || {};
   const e = esercizio();
   const libero = !e || !!stato.libero;
-  const nomeOra = libero ? "esercizio libero" : e.nome;
-  const secondi = libero ? RECUPERO_PREDEFINITO : secondiRecupero(e.riga);
-  const quante = libero ? SERIE_LIBERE : Math.max(1, numeroSerie(e.riga), e.righe.length);
-  const disegno = righePerSchermo(libero ? null : e.riga, libero ? [] : e.righe, quante);
+  const gruppo = libero ? null : gruppoCorrente();
+  const membri = gruppo ? gruppo.membri : [libero ? 0 : e.indice];
+  const ultimoMembro = gruppo ? esercizio(gruppo.ultimo) : e;
+  const secondi = libero ? RECUPERO_PREDEFINITO : secondiRecupero(ultimoMembro && ultimoMembro.riga);
 
   const timer = '<div class="timer" data-recup-timer>' +
     '<small>RECUPERO</small>' +
@@ -462,21 +478,35 @@ export function htmlRecupero(opz) {
     '<button class="btn or" type="button" data-recup-avanti>Salta al prossimo</button>' +
     '<button class="btn sec" type="button" data-vai="live">Torna all\'esercizio</button></div>';
 
-  const carta = '<div class="card" data-recup-esercizio="' + (libero ? 0 : e.indice) + '">' +
-    '<b style="font-size:16px" data-recup-nome>' + fuori(nomeOra) + '</b>' +
-    '<div class="pills"><div data-nota-apri>✏️ Aggiungi nota</div>' +
-    (libero ? "" : '<div data-sostituisci>🔄 Sostituisci</div>') + '</div>' +
-    '<div' + (t(e && e.nota) ? "" : " hidden") + ' data-nota-campo>' +
-    '<textarea class="ta" data-nota rows="3" enterkeyhint="done" autocapitalize="sentences" autocomplete="off" aria-label="Nota su questo esercizio" placeholder="Nota su questo esercizio: va con la seduta e la ritrovi nello storico">' + fuori(e ? e.nota : "") + '</textarea></div>' +
-    bloccoSerieRecupero(disegno, libero ? "" : e.nome) +
-    (libero ? "" : elencoSostituti(e.indice)) +
-    '<div class="add" data-add-serie>+ Serie</div></div>';
+  const cartaDi = (k) => {
+    const ek = libero ? null : esercizio(k);
+    const nomeK = libero ? "esercizio libero" : ek.nome;
+    const quante = libero ? SERIE_LIBERE : Math.max(1, numeroSerie(ek.riga), ek.righe.length);
+    const disegno = righePerSchermo(libero ? null : ek.riga, libero ? [] : ek.righe, quante);
+    const gk = libero ? null : gruppoCorrente(k);
+    return '<div class="card" data-recup-esercizio="' + (libero ? 0 : ek.indice) + '">' +
+      (gk ? '<span class="ss-badge">SUPERSERIE ' + gk.etichetta + '</span>' : "") +
+      '<b style="font-size:16px" data-recup-nome>' + fuori(nomeK) + '</b>' +
+      '<div class="pills"><div data-nota-apri>✏️ Aggiungi nota</div>' +
+      (libero ? "" : '<div data-sostituisci>🔄 Sostituisci</div>') + '</div>' +
+      '<div' + (t(ek && ek.nota) ? "" : " hidden") + ' data-nota-campo>' +
+      '<textarea class="ta" data-nota rows="3" enterkeyhint="done" autocapitalize="sentences" autocomplete="off" aria-label="Nota su questo esercizio" placeholder="Nota su questo esercizio: va con la seduta e la ritrovi nello storico">' + fuori(ek ? ek.nota : "") + '</textarea></div>' +
+      bloccoSerieRecupero(disegno, libero ? "" : ek.nome, libero ? 0 : ek.indice) +
+      (libero ? "" : elencoSostituti(ek.indice)) +
+      '<div class="add" data-add-serie>+ Serie</div></div>';
+  };
 
-  return timer + carta + riquadroProssimo();
+  const carte = gruppo
+    ? '<div class="ss-legame" data-ss-legame="' + fuori(gruppo.lettera) + '">' +
+      membri.map((k, i) => (i ? '<div class="ss-freccia">↓ senza recupero</div>' : "") + cartaDi(k)).join("") + '</div>'
+    : cartaDi(membri[0]);
+
+  return timer + carte + riquadroProssimo();
 }
 
-function bloccoSerieRecupero(disegno, nome) {
-  return '<div class="setblk" data-blocco="serie"' + (nome ? ' data-esercizio="' + fuori(nome) + '"' : '') + '>' +
+function bloccoSerieRecupero(disegno, nome, indice) {
+  return '<div class="setblk" data-blocco="serie"' + (nome ? ' data-esercizio="' + fuori(nome) + '"' : '') +
+    (indice ? ' data-indice="' + indice + '"' : '') + '>' +
     '<h4>Serie</h4><small>' + fuori(COME_DA_SCHEDA) + '</small>' +
     disegno.map((r, i) => rigaSerieHtml(i + 1, r, nome)).join("") + '</div>';
 }
@@ -528,20 +558,20 @@ function agganciaRecupero(piazza, o) {
   const scrivi = (ev) => {
     const target = ev && ev.target;
     if (!target || typeof target.matches !== "function") return;
-    if (target.matches("[data-nota]")) { nota(n, target.value); return; }
+    if (target.matches("[data-nota]")) { const cartaNota = target.closest("[data-recup-esercizio]"); const nNota = Number(cartaNota && cartaNota.dataset.recupEsercizio) || n; nota(nNota, target.value); return; }
     if (!target.matches("[data-ls]")) return;
     const riga = target.closest(".sr");
     const bl = target.closest(".setblk");
     if (!riga || !bl) return;
     const i = Array.prototype.indexOf.call(bl.querySelectorAll(".sr"), riga) + 1;
-    scrivi2(n, i, target.dataset.ls, target.value);
+    scrivi2(Number(bl.dataset.indice) || n, i, target.dataset.ls, target.value);
   };
   piazza.oninput = scrivi;
   piazza.onchange = scrivi;
 
-  const apriNota = piazza.querySelector("[data-nota-apri]");
-  if (apriNota) apriNota.addEventListener("click", () => {
-    const campo = piazza.querySelector("[data-nota-campo]");
+  Array.from(piazza.querySelectorAll("[data-nota-apri]")).forEach((apriNota) => apriNota.addEventListener("click", () => {
+    const cartaApri = apriNota.closest("[data-recup-esercizio]") || piazza;
+    const campo = cartaApri.querySelector("[data-nota-campo]");
     if (!campo) return;
     campo.hidden = !campo.hidden;
     const ta = campo.querySelector("[data-nota]");
@@ -552,45 +582,51 @@ function agganciaRecupero(piazza, o) {
       try { ta.focus({ preventScroll: true }); } catch (e) { try { ta.focus(); } catch (e2) {} }
       setTimeout(() => { try { ta.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} }, 250);
     }
-  });
+  }));
 
-  const tastoSerie = piazza.querySelector("[data-add-serie]");
-  if (tastoSerie) tastoSerie.addEventListener("click", () => {
-    const quante = aggiungiSerie(n);
-    if (quante <= 0 || !e) return;
-    const bl = piazza.querySelector(".setblk");
+  Array.from(piazza.querySelectorAll("[data-add-serie]")).forEach((tastoSerie) => tastoSerie.addEventListener("click", () => {
+    const cartaSerie = tastoSerie.closest("[data-recup-esercizio]");
+    const indiceSerie = Number(cartaSerie && cartaSerie.dataset.recupEsercizio) || n;
+    const eSerie = esercizio(indiceSerie);
+    const quante = aggiungiSerie(indiceSerie);
+    if (quante <= 0 || !eSerie) return;
+    const bl = (cartaSerie || piazza).querySelector(".setblk");
     if (!bl) return;
     /* la riga nuova si disegna con lo stesso testo di segnaposto della scheda */
-    const riga = righePerSchermo(e.riga, e.righe, quante)[quante - 1];
+    const riga = righePerSchermo(eSerie.riga, eSerie.righe, quante)[quante - 1];
     const nodo = doc.createElement("div");
     nodo.innerHTML = rigaSerieHtml(quante, riga);
     if (nodo.firstChild) bl.appendChild(nodo.firstChild);
-  });
+  }));
 
-  const tastoSost = piazza.querySelector("[data-sostituisci]");
-  const elenco = piazza.querySelector("[data-sostituti]");
-  if (tastoSost && elenco) {
+  Array.from(piazza.querySelectorAll("[data-sostituisci]")).forEach((tastoSost) => {
+    const cartaSost = tastoSost.closest("[data-recup-esercizio]") || piazza;
+    const elenco = cartaSost.querySelector("[data-sostituti]");
+    if (!elenco) return;
     tastoSost.addEventListener("click", () => {
       elenco.hidden = !elenco.hidden;
       if (!elenco.hidden && elenco.scrollIntoView) elenco.scrollIntoView({ block: "nearest" });
     });
     Array.from(elenco.querySelectorAll("[data-sostituto]")).forEach((b) => {
       b.addEventListener("click", () => {
-        const esito = sostituisci(n, b.getAttribute("data-sostituto"));
+        const indiceSost = Number(cartaSost.dataset && cartaSost.dataset.recupEsercizio) || n;
+        const esito = sostituisci(indiceSost, b.getAttribute("data-sostituto"));
         if (!esito.ok) return;
-        const etichetta = piazza.querySelector("[data-recup-nome]");
+        const etichetta = cartaSost.querySelector("[data-recup-nome]");
         if (etichetta) etichetta.textContent = esito.nome;
-        const bl = piazza.querySelector(".setblk");
+        const bl = cartaSost.querySelector(".setblk");
         if (bl) bl.setAttribute("data-esercizio", esito.nome);
         elenco.hidden = true;
       });
     });
-  }
+  });
 
   /* il timer: parte qui, e allo zero porta avanti la sessione */
   const nodo = piazza.querySelector("[data-timer]");
   const barra = piazza.querySelector("[data-barra]");
-  const totale = stato.esercizi.length && e ? secondiRecupero(e.riga) : RECUPERO_PREDEFINITO;
+  const gruppoTimer = gruppoCorrente();
+  const eTimer = gruppoTimer ? esercizio(gruppoTimer.ultimo) : e;
+  const totale = stato.esercizi.length && eTimer ? secondiRecupero(eTimer.riga) : RECUPERO_PREDEFINITO;
   timerVivo = creaTimer({
     secondi: totale,
     pianifica: o.pianifica,
@@ -605,8 +641,9 @@ function agganciaRecupero(piazza, o) {
       if (barra) barra.style.width = "100%";
       const T = win.BD_TELEFONO;
       if (!T || typeof T.vai !== "function") return;
-      if (stato.esercizi.length && corrente() < stato.esercizi.length) {
-        vai(corrente() + 1);
+      const dopoFine = dopoGruppo();
+      if (stato.esercizi.length && dopoFine) {
+        vai(dopoFine);
         if (T.stato) T.stato.esercizio = corrente();
         T.vai("live");
       } else if (stato.esercizi.length) {
@@ -625,8 +662,9 @@ function agganciaRecupero(piazza, o) {
     fermaTimer();
     const T = win.BD_TELEFONO;
     if (!T || typeof T.vai !== "function") return;
-    if (stato.esercizi.length && corrente() < stato.esercizi.length) {
-      vai(corrente() + 1);
+    const dopoAvanti = dopoGruppo();
+    if (stato.esercizi.length && dopoAvanti) {
+      vai(dopoAvanti);
       if (T.stato) T.stato.esercizio = corrente();
       T.vai("live");
     } else {
@@ -669,6 +707,8 @@ if (typeof globalThis !== "undefined") {
     sostituti: sostituti,
     sostituisci: sostituisci,
     prossimo: prossimo,
+    gruppoCorrente: gruppoCorrente,
+    dopoGruppo: dopoGruppo,
     snapshot: snapshot,
     ripristinaValori: ripristinaValori,
     svuotaValori: svuotaValori,

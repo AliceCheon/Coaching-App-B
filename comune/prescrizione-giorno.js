@@ -140,6 +140,14 @@ function tempiDi(e, numero, v) {
 export function righePerSettimana(scheda, numero) {
   const s = scheda || {};
   const esercizi = Array.isArray(s.esercizi) ? s.esercizi : [];
+  /* Superserie (24/12/2026, scelta B di Alice): il legame `sup` della scheda
+   * viaggia fino al telefono, altrimenti sul telefono le superserie non
+   * esistono. Solo i tratti di fila di almeno due esercizi con lo stesso
+   * `sup` sono un gruppo (stessa regola del PC, supAttivi): una riga rimasta
+   * sola col campo non e' una superserie e arriva senza legame. */
+  const supDi = esercizi.map((e) => testo(e && e.sup));
+  const inGruppo = supDi.map((sup, i) => !!sup &&
+    (supDi[i - 1] === sup || supDi[i + 1] === sup));
   return esercizi.map((e, i) => {
     const v = valoriSettimana(e, numero);
     const tempi = tempiDi(e, numero, v);
@@ -153,6 +161,7 @@ export function righePerSettimana(scheda, numero) {
       recupero: tempi.rec,
       tut: tempi.tut,
       prep: tempi.prep,
+      sup: inGruppo[i] ? supDi[i] : "",
       note: testo(e && e.nota),
       ordine: i + 1
     };
