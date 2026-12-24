@@ -1729,6 +1729,7 @@ function vai(id, conStoria = true) {
   agganciaSchede();
   if (vista === "casa" || vista === "corpo" || vista === "circonferenze" || vista === "pliche") attendiStorico();
   if (vista === "workout" || vista === "logbook") caricaSeduteProprie();
+  if (vista === "logbook") provaImportGarminAutomatico("logbook");
   if (vista === "workout") { caricaSchede(); caricaNumeri();
 /* v2.55 — se la seduta era aperta quando la pagina si è ricaricata, si rientra. */
 setTimeout(() => riprendiBozzaAllAvvio(false), 600); }
@@ -3301,6 +3302,7 @@ window.addEventListener("bd-salute-importata", (e) => {
   const staScrivendo = attivo && /^(INPUT|TEXTAREA|SELECT)$/.test(attivo.tagName || "");
   if (["casa", "corpo"].indexOf(vista) >= 0 && !staScrivendo) vai(vista, false);
 });
+window.addEventListener("bd-garmin-sedute-recuperate", () => { caricaSeduteProprie(true); });
 caricaNumeri();
 /* 24/12/2026 — all'avvio (casa compresa): le sedute proprie nel Logbook
  * senza aspettare il PC, e la bozza di una seduta aperta si riprende

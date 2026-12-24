@@ -197,6 +197,44 @@ function eserciziSeduta(c) {
   const e = c && (c.exercises || c.esercizi || c.ex);
   return Array.isArray(e) ? e : [];
 }
+/* Garmin vero della seduta, ripulito: campi assenti restano assenti,
+ * un oggetto tutto null non conta come Garmin (prima vinceva nel dedupe
+ * una copia senza chip). */
+function garminSeduta(g) {
+  if (!g || typeof g !== "object") return null;
+  const campo = (v, min, max) => {
+    const n = v == null || v === "" ? null : numero(v);
+    return n != null && n >= min && n <= max ? Math.round(n) : null;
+  };
+  const pulitoGarmin = {};
+  const durata = campo(g.durataMinuti, 1, 1440); if (durata != null) pulitoGarmin.durataMinuti = durata;
+  const calorie = campo(g.calorieAttive, 0, 10000); if (calorie != null) pulitoGarmin.calorieAttive = calorie;
+  const medio = campo(g.battitoMedio, 25, 240); if (medio != null) pulitoGarmin.battitoMedio = medio;
+  const massimo = campo(g.battitoMax, 25, 240); if (massimo != null) pulitoGarmin.battitoMax = massimo;
+  if (!Object.keys(pulitoGarmin).length) return null;
+  if (pulito(g.inizio)) pulitoGarmin.inizio = pulito(g.inizio);
+  if (pulito(g.fine)) pulitoGarmin.fine = pulito(g.fine);
+  return pulitoGarmin;
+}
+function completezzaGarmin(g) {
+  if (!g) return 0;
+  return ["durataMinuti", "calorieAttive", "battitoMedio", "battitoMax"]
+    .filter((k) => g[k] != null).length;
+}
+/* La riga che vince il dedupe eredita durata/Garmin campo per campo
+ * dalla copia scartata: esercizi della vincente, chip di entrambe. */
+function ereditaGarmin(vincente, altra) {
+  const garmin = garminSeduta(Object.assign({}, altra && altra.garmin, vincente && vincente.garmin));
+  const durata = numero(vincente && vincente.durataMinuti) > 0 ? Math.round(numero(vincente.durataMinuti))
+    : numero(altra && altra.durataMinuti) > 0 ? Math.round(numero(altra.durataMinuti))
+    : garmin && garmin.durataMinuti > 0 ? garmin.durataMinuti : null;
+  return Object.assign({}, vincente, {
+    durataMinuti: durata,
+    garmin: garmin,
+    inizio: (vincente && vincente.inizio) || (altra && altra.inizio) || null,
+    fine: (vincente && vincente.fine) || (altra && altra.fine) || null
+  });
+}
 function durataMinutiSeduta(c) {
   const sec = numero(c && (c.totalDurationSeconds != null ? c.totalDurationSeconds : c.total));
   if (sec != null && sec > 0) return Math.max(1, Math.round(sec / 60));
@@ -261,10 +299,9 @@ export function logbookTelefonoDa(elenco, limite, adesso, programmi) {
       programmaNome: nomeProgrammaSeduta(c, programmi),
       programmaId: pulito(c.programId || c.programmaId || c.phaseId) || null,
       fase: pulito(c.phase || c.fase) || null,
-      garmin: (c.garmin && typeof c.garmin === "object") ? {
-        durataMinuti: numero(c.garmin.durataMinuti), calorieAttive: numero(c.garmin.calorieAttive),
-        battitoMedio: numero(c.garmin.battitoMedio), battitoMax: numero(c.garmin.battitoMax)
-      } : null,
+      garmin: garminSeduta(c.garmin),
+      inizio: pulito(c.inizio) || (c.garmin && pulito(c.garmin.inizio)) || null,
+      fine: pulito(c.fine) || (c.garmin && pulito(c.garmin.fine)) || null,
       completataIl: istante(c.completedAt || c.completataIl || c.finishedAt) ? istante(c.completedAt || c.completataIl || c.finishedAt).toISOString() : null,
       modificataIl: istante(c.modificataIl) ? istante(c.modificataIl).toISOString() : null
     });
@@ -274,13 +311,16 @@ export function logbookTelefonoDa(elenco, limite, adesso, programmi) {
     /* Due importate distinte stesso giorno+scheda restano due sedute vere. */
     const k = r.fonte === "importata" && r.id ? "id|" + r.id : r.giorno + "|" + r.codice + "|" + (r.settimana || "");
     const old = perChiave[k];
-    const punteggio = (x) => [x.esercizi || 0, x.volume || 0, x.durataMinuti || 0];
+    /* Anche la completezza Garmin conta: a parita' di esercizi/volume
+     * vince la copia coi chip, e comunque la vincente eredita i campi
+     * Garmin/durata dell'altra (mai chip persi nel dedupe). */
+    const punteggio = (x) => [x.esercizi || 0, x.volume || 0, completezzaGarmin(x.garmin), x.durataMinuti || 0];
     if (!old) { perChiave[k] = r; return; }
     const pr = punteggio(r), po = punteggio(old);
     let migliore = false;
     for (let i=0;i<pr.length;i++){ if(pr[i]!==po[i]){ migliore=pr[i]>po[i]; break; } }
     if (!migliore && pr.join()===po.join() && String(r.completataIl||"") > String(old.completataIl||"")) migliore = true;
-    if (migliore) perChiave[k] = r;
+    perChiave[k] = migliore ? ereditaGarmin(r, old) : ereditaGarmin(old, r);
   });
   /* Seduta modificata con la matita sul telefono: la sua riga sostituisce
    * le copie vecchie stesso giorno+scheda anche se ha meno esercizi
@@ -288,7 +328,17 @@ export function logbookTelefonoDa(elenco, limite, adesso, programmi) {
   const modificate = Object.create(null);
   righe.forEach((r) => { if (r.modificataIl) { const k = r.giorno + "|" + r.codice; if (!modificate[k] || r.modificataIl > modificate[k]) modificate[k] = r.modificataIl; } });
   const uniche = Object.keys(perChiave).map((k) => perChiave[k])
-    .filter((r) => { const m = modificate[r.giorno + "|" + r.codice]; return !m || r.modificataIl === m; });
+    .filter((r) => { const m = modificate[r.giorno + "|" + r.codice]; return !m || r.modificataIl === m; })
+    /* La riga modificata con la matita resta l'unica, ma eredita
+     * durata/Garmin dalle copie vecchie scartate stesso giorno+scheda. */
+    .map((r) => {
+      if (!r.modificataIl) return r;
+      let unita = r;
+      righe.forEach((altra) => {
+        if (altra !== r && altra.giorno === r.giorno && altra.codice === r.codice) unita = ereditaGarmin(unita, altra);
+      });
+      return unita;
+    });
   uniche.sort((a,b) => String(b.giorno).localeCompare(String(a.giorno)) || String(b.completataIl || "").localeCompare(String(a.completataIl || "")) || String(b.id).localeCompare(String(a.id)));
   return { sedute: uniche.slice(0,max), totale: uniche.length, pubblicate: Math.min(uniche.length,max), troncato: uniche.length > max, ultima: uniche.length ? uniche[0].giorno : null };
 }

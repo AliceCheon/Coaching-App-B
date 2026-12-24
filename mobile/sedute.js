@@ -271,7 +271,9 @@ export async function salvaSeduta(o) {
         completedAt: prima.completedAt || null, ora: prima.ora || null,
         programmaNome: prima.programmaNome || null, feedback: prima.feedback || null,
         notaSeduta: prima.notaSeduta || null, inizio: prima.inizio || null, fine: prima.fine || null,
-        durataMinuti: prima.durataMinuti || null, archiviataIl: new Date().toISOString()
+        durataMinuti: prima.durataMinuti || null,
+        totalDurationSeconds: prima.totalDurationSeconds || null,
+        garmin: prima.garmin || null, archiviataIl: new Date().toISOString()
       };
     }
   } catch (e) { /* se la lettura fallisce si salva comunque: mai perdere la nuova */ }
@@ -534,6 +536,43 @@ export function firmaTelefono(o) {
  * vince la riga più ricca (a parità quella del PC, che porta anche
  * durata/Garmin). Niente numeri inventati: esercizi, serie e volume si
  * contano dalle serie vere salvate; la durata solo se è nel documento. */
+/* Dati Garmin veri gia' agganciati alla seduta: si conservano (prima la
+ * riga propria li buttava via e vinceva sulla copia PC con i chip).
+ * Solo valori plausibili; quello che manca resta assente. */
+export function garminPulitoSeduta(g) {
+  if (!g || typeof g !== "object") return null;
+  const campo = (v, min, max) => {
+    const n = v == null || v === "" ? null : Number(v);
+    return Number.isFinite(n) && n >= min && n <= max ? Math.round(n) : null;
+  };
+  const pulito = {};
+  const durata = campo(g.durataMinuti, 1, 1440); if (durata != null) pulito.durataMinuti = durata;
+  const calorie = campo(g.calorieAttive, 0, 10000); if (calorie != null) pulito.calorieAttive = calorie;
+  const medio = campo(g.battitoMedio, 25, 240); if (medio != null) pulito.battitoMedio = medio;
+  const massimo = campo(g.battitoMax, 25, 240); if (massimo != null) pulito.battitoMax = massimo;
+  if (!Object.keys(pulito).length) return null;
+  if (g.fonte) pulito.fonte = String(g.fonte);
+  if (g.inizio) pulito.inizio = String(g.inizio);
+  if (g.fine) pulito.fine = String(g.fine);
+  if (g.titolo) pulito.titolo = String(g.titolo);
+  return pulito;
+}
+/* Unione campo per campo: vince `a`, `b` riempie solo i buchi. */
+export function unisciGarminSeduta(a, b) {
+  const primo = garminPulitoSeduta(a);
+  const secondo = garminPulitoSeduta(b);
+  if (!primo) return secondo;
+  if (!secondo) return primo;
+  return Object.assign({}, secondo, primo);
+}
+function durataMinutiDaDocumento(d, garmin) {
+  const minuti = Number(d && d.durataMinuti);
+  if (Number.isFinite(minuti) && minuti > 0) return Math.round(minuti);
+  const secondi = Number(d && d.totalDurationSeconds);
+  if (Number.isFinite(secondi) && secondi > 0) return Math.max(1, Math.round(secondi / 60));
+  return garmin && garmin.durataMinuti > 0 ? garmin.durataMinuti : null;
+}
+
 export function sedutaPropriaPerLogbook(doc, id) {
   const d = doc && typeof doc === "object" ? doc : null;
   if (!d) return null;
@@ -577,6 +616,7 @@ export function sedutaPropriaPerLogbook(doc, id) {
     };
   }).filter((e) => e.nome && (e.serie.length || e.nota));
   const settimana = Number(d.week != null ? d.week : d.settimana);
+  const garmin = garminPulitoSeduta(d.garmin);
   return {
     id: id || d.id || (giorno + "-" + codice),
     giorno: giorno,
@@ -585,7 +625,10 @@ export function sedutaPropriaPerLogbook(doc, id) {
     esercizi: esercizi.length,
     serie: serie || Number(d.serie) || 0,
     volume: volume > 0 ? Math.round(volume) : null,
-    durataMinuti: Number(d.durataMinuti) > 0 ? Math.round(Number(d.durataMinuti)) : null,
+    durataMinuti: durataMinutiDaDocumento(d, garmin),
+    garmin: garmin,
+    inizio: d.inizio || (garmin && garmin.inizio) || null,
+    fine: d.fine || (garmin && garmin.fine) || null,
     programmaNome: d.programmaNome || null,
     programmaId: d.programmaId || null,
     fase: d.fase || null,
@@ -610,23 +653,36 @@ export function unisciSeduteLogbook(dalPc, proprie, esclusioni) {
     const chiave = String(r.giorno) + "|" + String(r.codice).toUpperCase();
     const gia = mappa.get(chiave);
     if (!gia) { mappa.set(chiave, r); return; }
+    /* Chi vince tiene esercizi/dettaglio suoi, ma durata e Garmin si
+     * uniscono campo per campo in OGNI ramo: una copia piu' ricca di
+     * esercizi senza chip non deve far sparire kcal/battito dell'altra. */
+    const conGarmin = (vincente, altra) => {
+      const garmin = unisciGarminSeduta(vincente.garmin, altra.garmin);
+      return Object.assign({}, vincente, {
+        durataMinuti: Number(vincente.durataMinuti) > 0 ? Math.round(Number(vincente.durataMinuti))
+          : Number(altra.durataMinuti) > 0 ? Math.round(Number(altra.durataMinuti))
+          : garmin && garmin.durataMinuti > 0 ? garmin.durataMinuti : null,
+        garmin: garmin,
+        inizio: vincente.inizio || altra.inizio || null,
+        fine: vincente.fine || altra.fine || null,
+        programmaNome: vincente.programmaNome || altra.programmaNome || null,
+        settimana: vincente.settimana || altra.settimana || null
+      });
+    };
     /* Versione modificata con la matita: vince anche con meno esercizi,
      * altrimenti l'esercizio cancellato ricompariva dalla copia PC piu'
      * ricca. Durata/Garmin della copia vecchia restano. */
     if (r.modificataIl && (!gia.modificataIl || String(r.modificataIl) > String(gia.modificataIl))) {
-      mappa.set(chiave, Object.assign({}, gia, r, {
-        durataMinuti: r.durataMinuti || gia.durataMinuti || null,
-        garmin: r.garmin || gia.garmin || null,
-        programmaNome: r.programmaNome || gia.programmaNome || null
-      }));
+      mappa.set(chiave, conGarmin(Object.assign({}, gia, r), gia));
       return;
     }
-    if (gia.modificataIl && !r.modificataIl) return;
+    if (gia.modificataIl && !r.modificataIl) { mappa.set(chiave, conGarmin(gia, r)); return; }
     const ricchezza = ricchezzaRigaLogbook(r);
     const ricchezzaGia = ricchezzaRigaLogbook(gia);
-    if (ricchezza > ricchezzaGia) mappa.set(chiave, r);
+    if (ricchezza > ricchezzaGia) mappa.set(chiave, conGarmin(r, gia));
+    else mappa.set(chiave, conGarmin(gia, r));
     /* a parità resta la riga già presente: le proprie entrano dopo il PC,
-     * quindi a parità vince il PC (durata/Garmin) */
+     * quindi a parità vince il PC, con i chip uniti comunque */
   };
   filtraSeduteCancellate(dalPc, esclusioni).forEach((r) => metti(r, false));
   filtraSeduteCancellate(proprie, esclusioni).forEach((r) => metti(r, true));
@@ -783,9 +839,14 @@ export function creaSalvataggio(o) {
       const S=W&&W.BD_SYNC; if(!S||typeof S.collega!=="function")throw new Error("modulo di sincronizzazione non caricato");
       const c=await S.collega(x.sdk||W.firebase,x.config||W.BD_B);
       const FV=(x.sdk||W.firebase)&& (x.sdk||W.firebase).firestore && (x.sdk||W.firebase).firestore.FieldValue;
-      const patch={feedback:x.feedback||{},notaSeduta:x.nota||null,inizio:x.inizio||null,fine:x.fine||null,durataMinuti:Number(x.durataMinuti)>0?Math.round(Number(x.durataMinuti)):null,totalDurationSeconds:Number(x.durataMinuti)>0?Math.round(Number(x.durataMinuti)*60):null,aggiornato:FV&&FV.serverTimestamp?FV.serverTimestamp():new Date()};
+      /* Il feedback non azzera mai durata/orari gia' salvati (Garmin
+       * compreso): i campi senza valore non entrano nella patch. */
+      const patch={feedback:x.feedback||{},notaSeduta:x.nota||null,aggiornato:FV&&FV.serverTimestamp?FV.serverTimestamp():new Date()};
+      if(x.inizio)patch.inizio=x.inizio;
+      if(x.fine)patch.fine=x.fine;
+      if(Number(x.durataMinuti)>0){patch.durataMinuti=Math.round(Number(x.durataMinuti));patch.totalDurationSeconds=Math.round(Number(x.durataMinuti)*60);}
       await c.db.collection(COLLEZIONE).doc(String(c.uid)).collection(SOTTO).doc(ultimo.id).set(patch,{merge:true});
-      stato.feedback=patch; return {ok:true,id:ultimo.id,durataMinuti:patch.durataMinuti};
+      stato.feedback=patch; return {ok:true,id:ultimo.id,durataMinuti:patch.durataMinuti||null};
     }catch(e){return {ok:false,motivo:(e&&(e.message||e.code))||"errore sconosciuto"};}
   }
 
@@ -867,7 +928,7 @@ export function salva() {
 }
 
 if (typeof globalThis !== "undefined") {
-  globalThis.BD_SEDUTE = { monta, salva, salvaFeedback, modificaLogbook, cancellaLogbook, ripristinaLogbook, esclusioniLogbook, leggiEsclusioniSedute, normalizzaEsclusione, sedutaCancellata, filtraSeduteCancellate, cancellaSedutaLogbook, ripristinaSedutaLogbook, recuperaSedutaPiuCompleta, ricchezzaSeduta, idEsclusioneSeduta, leggi: () => corrente ? corrente.leggi() : null, svuotaQuaderno: () => corrente && corrente.svuotaQuaderno(), scriviBiglietto, firmaTelefono, leggiSeduta, nomeBlocco, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, sedutaPropriaPerLogbook, unisciSeduteLogbook, leggiSeduteProprie, stato: () => (corrente ? corrente.stato : null) };
+  globalThis.BD_SEDUTE = { monta, salva, salvaFeedback, modificaLogbook, cancellaLogbook, ripristinaLogbook, esclusioniLogbook, leggiEsclusioniSedute, normalizzaEsclusione, sedutaCancellata, filtraSeduteCancellate, cancellaSedutaLogbook, ripristinaSedutaLogbook, recuperaSedutaPiuCompleta, ricchezzaSeduta, idEsclusioneSeduta, leggi: () => corrente ? corrente.leggi() : null, svuotaQuaderno: () => corrente && corrente.svuotaQuaderno(), scriviBiglietto, firmaTelefono, leggiSeduta, nomeBlocco, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, sedutaPropriaPerLogbook, unisciSeduteLogbook, garminPulitoSeduta, unisciGarminSeduta, leggiSeduteProprie, stato: () => (corrente ? corrente.stato : null) };
   /* il quaderno deve ascoltare da subito: le serie si scrivono nella Live,
    * il salvataggio arriva dopo, su un'altra schermata. */
   if (globalThis.document && globalThis.document.addEventListener && globalThis.BD_TELEFONO) {
