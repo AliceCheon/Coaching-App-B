@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.68-passo137-workout-senza-spiegazioni-20261224",
+ "build": "b2.69-passo138-workout-cover-bozza-storico-20261224",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "e9dacda90ed7ca816906b8b2e30cf76265ad4a04a576ba957bb05324f4e3dc23",
+ "hashBundle": "8967a81dff55cb2ee9459a6ba4eb7c0b5ba60b35bf2a2e9725fdf88daa4ffddd",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "4da3b03587a4faae9fdbb80614b9d94663be456f91b5d706376f620ad518b269",
-   "bytes": 1287
+   "sha256": "9f5d36edda3a4daf9adfbeb260150d70cbd54cce87a11ed08d089eba76857a05",
+   "bytes": 1289
   },
   {
    "path": "comune/accesso.js",
@@ -385,8 +385,8 @@
   {
    "path": "comune/numeri-telefono.js",
    "url": "comune/numeri-telefono.js",
-   "sha256": "9f7328e61a16bb16283ab178d85df34d3b0c8b6d8c05ca6808384fba6d59d57c",
-   "bytes": 37460
+   "sha256": "e7016d2da409de1a718dc547e07a028b47d6b7c9cbf4a2fb038a7a3906239fdb",
+   "bytes": 37572
   },
   {
    "path": "comune/nuovo-programma-b.js",
@@ -997,8 +997,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "fb776fb42b35ff6badf69260db7cf3d9b35cb03b72dd9aa7b90eaa617cbc0245",
-   "bytes": 2741
+   "sha256": "f817f3a40ffc444811a6e1dcb6af5f9091408012e38ff89eec304edf020cfa72",
+   "bytes": 2773
   },
   {
    "path": "mobile/accesso-google.js",
@@ -1057,8 +1057,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "c2df2878e56fc3b3ace4812f88e71da45279b6b4655c36b808b0d01e41be1615",
-   "bytes": 55206
+   "sha256": "f6b89b6586cdf9132325f09154f4b5a203da992d97e8a55bc98acde6d52c4bb7",
+   "bytes": 55242
   },
   {
    "path": "mobile/lettura.html",
@@ -1105,8 +1105,8 @@
   {
    "path": "mobile/sedute.js",
    "url": "mobile/sedute.js",
-   "sha256": "9ef283f8621749723250e1796053a933ad9e6007165ec1e82aea07ec6eada56f",
-   "bytes": 35189
+   "sha256": "15e78d6129cb1bf955d8f735214627ea396c858f0c359bedfe01043da4da0808",
+   "bytes": 36290
   },
   {
    "path": "mobile/sessione.js",
@@ -1135,8 +1135,8 @@
   {
    "path": "mobile/telefono.js",
    "url": "mobile/telefono.js",
-   "sha256": "f4e664bf9363ab29d8f753bd7ee94a3bc51e02442365c7167514118b02b57308",
-   "bytes": 211084
+   "sha256": "12ac5468a489050b705771944d0c889af4f9be5eebc0348403094bc959a24550",
+   "bytes": 213556
   },
   {
    "path": "mobile/workout-vivo.js",
