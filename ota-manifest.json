@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.67-passo136-workout-fix-20261224",
+ "build": "b2.68-passo137-workout-senza-spiegazioni-20261224",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "21e653f49bedecf7cf9a9c3068c7a5cf72af91de3f17adf3592564900d7c4d39",
+ "hashBundle": "e9dacda90ed7ca816906b8b2e30cf76265ad4a04a576ba957bb05324f4e3dc23",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "c6b2fc6bac6055a8deb99c8e6562817ffee8dd21b3192316562b9b49f35b06f1",
-   "bytes": 1273
+   "sha256": "4da3b03587a4faae9fdbb80614b9d94663be456f91b5d706376f620ad518b269",
+   "bytes": 1287
   },
   {
    "path": "comune/accesso.js",
@@ -1057,8 +1057,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "27d3f8de1fa990dd0b897f8bd50578846f3f2cefcfc206d9a1f0dc4d2fa9ff6d",
-   "bytes": 55164
+   "sha256": "c2df2878e56fc3b3ace4812f88e71da45279b6b4655c36b808b0d01e41be1615",
+   "bytes": 55206
   },
   {
    "path": "mobile/lettura.html",
@@ -1135,14 +1135,14 @@
   {
    "path": "mobile/telefono.js",
    "url": "mobile/telefono.js",
-   "sha256": "e04c89cdc373e54a75f43023bd5246d40bb66e6dff3b0414dbb9423ed5ce4c97",
-   "bytes": 211550
+   "sha256": "f4e664bf9363ab29d8f753bd7ee94a3bc51e02442365c7167514118b02b57308",
+   "bytes": 211084
   },
   {
    "path": "mobile/workout-vivo.js",
    "url": "mobile/workout-vivo.js",
-   "sha256": "211f1dd3826b95a38e72694425b4529d5537d2bf32c59ea3177fa4239997fc1e",
-   "bytes": 29444
+   "sha256": "38500f7f8d0e5d5f6d82565703a224a81b135ed216d58327b39f428ae116bd70",
+   "bytes": 29225
   }
  ],
  "nota": "Bundle web Barbell Diva: scaricato e verificato (SHA-256) dall'app Android da alicecheon.github.io, applicato alla riapertura, rollback automatico se l'avvio non si conferma. Rigenerare con scripts/genera-manifest-ota.mjs a ogni bump."
