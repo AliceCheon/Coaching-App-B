@@ -107,19 +107,52 @@ export function scegliScheda(schede, sedute, opzioni) {
   return { scheda: dopo, motivo: "dopo la scheda " + ultima + ", tocca alla " + testo(dopo.codice), next: true };
 }
 
+/* I tempi dell'esercizio, dai campi veri della scheda (24/12/2026).
+ * Prima `righePerSettimana` buttava via `valoriSettimana().recupero` e non
+ * pubblicava TUT/PREP: sul telefono il timer partiva sempre dal default e
+ * la riga TUT/REC/PREP restava vuota anche con la scheda compilata.
+ * Campi reali: la prescrizione normalizzata (comune/schede-v2.js) porta
+ * `recupero` e `tempo` (il TUT, «cadenza» nei documenti vecchi); la
+ * settimana può riscrivere il recupero. PREP non ha un campo nell'editor:
+ * si pubblica solo se il documento lo porta davvero (`prep`/
+ * `preparazione`), mai un valore inventato. Vuoto resta vuoto. */
+function tempiDi(e, numero, v) {
+  const p = (e && e.prescrizione) || {};
+  const elenco = Array.isArray(p.elencoSettimane) ? p.elencoSettimane : [];
+  const settimana = elenco[Math.max(0, (Number(numero) || 1) - 1)] || {};
+  const primo = (...valori) => {
+    for (const x of valori) { const s = testo(x); if (s) return s; }
+    return "";
+  };
+  const rec = primo(v && v.recupero, settimana.recupero, settimana.rec, settimana.rest,
+    p.recupero, p.rec, p.rest, e && e.recupero, e && e.rec, e && e.REC);
+  const tut = primo(settimana.tut, settimana.tempo, settimana.cadenza,
+    p.tut, p.tempo, p.cadenza, e && e.tut, e && e.TUT, e && e.tempo, e && e.cadenza);
+  const prep = primo(settimana.prep, settimana.preparazione,
+    p.prep, p.preparazione, p.setup, e && e.prep, e && e.PREP, e && e.preparazione);
+  return { rec: rec, tut: tut, prep: prep };
+}
+
 /* Le righe del prescritto per una scheda e una settimana.
- * Forma concordata: { nome, distretto, serie, ripetizioni, kg, note, ordine }. */
+ * Forma concordata: { nome, distretto, serie, ripetizioni, kg, note, ordine }
+ * più i tempi veri della scheda { rec, recupero, tut, prep } (vuoti se la
+ * scheda non li scrive: il telefono dichiara il default, non lo nasconde). */
 export function righePerSettimana(scheda, numero) {
   const s = scheda || {};
   const esercizi = Array.isArray(s.esercizi) ? s.esercizi : [];
   return esercizi.map((e, i) => {
     const v = valoriSettimana(e, numero);
+    const tempi = tempiDi(e, numero, v);
     return {
       nome: testo(e && e.nome) || NON,
       distretto: testo(e && e.distretto) || NON,
       serie: testo(v.serie) || NON,
       ripetizioni: testo(v.ripetizioni) || NON,
       kg: caricoDi(e, numero),
+      rec: tempi.rec,
+      recupero: tempi.rec,
+      tut: tempi.tut,
+      prep: tempi.prep,
       note: testo(e && e.nota),
       ordine: i + 1
     };

@@ -90,10 +90,20 @@ export function testoRipetizioni(riga) {
   return t(r.ripetizioni != null ? r.ripetizioni : (r.rip != null ? r.rip : ""));
 }
 
-/* TUT, REC, PREP: solo quelli che la scheda porta davvero. */
+/* TUT, REC, PREP: solo quelli che la scheda porta davvero, con qualunque
+ * nome arrivino (`tut`/`tempo`/`cadenza`, `rec`/`recupero`/`REC`,
+ * `prep`/`preparazione`). */
 export function tempiDi(riga) {
   const r = riga || {};
-  return [["TUT", r.tut], ["REC", r.rec], ["PREP", r.prep]]
+  const primo = (...valori) => {
+    for (const v of valori) { const s = t(v); if (s) return s; }
+    return "";
+  };
+  return [
+    ["TUT", primo(r.tut, r.TUT, r.tempo, r.cadenza)],
+    ["REC", primo(r.rec, r.recupero, r.REC)],
+    ["PREP", primo(r.prep, r.PREP, r.preparazione)]
+  ]
     .filter((c) => t(c[1]))
     .map((c) => ({ sigla: c[0], valore: t(c[1]) }));
 }

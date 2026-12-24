@@ -94,6 +94,10 @@ test("202.01 le righe prendono i numeri della settimana scelta", () => {
     serie: "3",
     ripetizioni: "8",
     kg: "60",
+    rec: "",
+    recupero: "",
+    tut: "",
+    prep: "",
     note: "fermo al petto",
     ordine: 1
   });
@@ -132,7 +136,7 @@ test("202.03 la pubblicazione scrive una volta sola, in prescrizioniTelefono/{co
   assert.equal(scritto.esercizi.length, 2);
   assert.equal(scritto.aggiornato, "SENZA-ORA", "l'ora la mette il server");
   assert.equal(scritto.uid, "uid-pc");
-  assert.deepEqual(Object.keys(scritto.esercizi[0]).sort(), ["distretto", "kg", "nome", "note", "ordine", "ripetizioni", "serie"]);
+  assert.deepEqual(Object.keys(scritto.esercizi[0]).sort(), ["distretto", "kg", "nome", "note", "ordine", "prep", "rec", "recupero", "ripetizioni", "serie", "tut"]);
 });
 
 test("202.04 senza codice non si scrive; senza scheda si pubblicano solo i numeri", async () => {

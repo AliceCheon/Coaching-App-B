@@ -11,7 +11,7 @@
  * prese globali. Le funzioni pure in testa sono quelle provate dai test.
  */
 
-import { secondiRecupero, testoSecondi, suonaFine } from "./sessione.js";
+import { secondiRecupero, testoSecondi, suonaFine, testoRecuperoDi, intervalloRecupero } from "./sessione.js";
 import { markupSticker } from "../comune/diva-sticker.js";
 
 const t = (v) => (v == null ? "" : String(v).trim());
@@ -42,9 +42,20 @@ export function fasiTut(tut) {
 }
 
 /* --- timer recupero tra serie -------------------------------------------- */
+/* Accetta rec / recupero / REC. Un intervallo («2-3'») parte dall'estremo
+ * basso e lo dichiara: il timer non sceglie di nascosto. */
 export function durataRecuperoSerie(riga) {
-  const rec = riga && t(riga.rec != null ? riga.rec : riga.REC);
-  if (rec) return { secondi: secondiRecupero(riga), daScheda: true, testo: "REC " + rec + " dalla scheda" };
+  const rec = testoRecuperoDi(riga);
+  if (rec) {
+    const secondi = secondiRecupero(riga);
+    const intervallo = intervalloRecupero(riga);
+    const testo = intervallo
+      ? "REC " + rec + " dalla scheda · timer dall'estremo basso (" + testoSecondi(secondi) + ")"
+      : "REC " + rec + " dalla scheda";
+    const esito = { secondi: secondi, daScheda: true, testo: testo };
+    if (intervallo) esito.intervallo = intervallo;
+    return esito;
+  }
   return { secondi: RECUPERO_SERIE_DEFAULT, daScheda: false, testo: "default " + testoSecondi(RECUPERO_SERIE_DEFAULT) + " (scheda senza REC)" };
 }
 
@@ -295,7 +306,7 @@ export function avviaMetronomo(opz) {
   const o = opz || {};
   const S = sessione();
   const e = S && S.esercizio ? S.esercizio() : null;
-  const tut = o.tut != null ? o.tut : (e && e.riga ? e.riga.tut : "");
+  const tut = o.tut != null ? o.tut : (e && e.riga ? (e.riga.tut || e.riga.tempo || e.riga.cadenza || e.riga.TUT || "") : "");
   const info = fasiTut(tut);
   const el = apriPannello(
     '<div class="vivo-testa"><b>🎵 Metronomo TUT ' + esc(info.testo) + '</b>' +
@@ -529,13 +540,22 @@ if (typeof document !== "undefined") {
       avviaTimerSerie({ riga: e ? e.riga : null }); return;
     }
   }, true);
-  /* Tastiera Samsung aperta/chiusa: la nota resta in vista sopra di lei. */
-  if (window.visualViewport) window.visualViewport.addEventListener("resize", () => {
-    const attiva = document.activeElement;
-    if (attiva && attiva.matches && attiva.matches("[data-nota]")) {
-      try { attiva.scrollIntoView({ block: "center" }); } catch (e) {}
-    }
-  });
+  /* Tastiera Samsung aperta/chiusa: la nota resta in vista sopra di lei.
+   * Debounce: durante apertura Flip/tastiera gli eventi arrivano in
+   * raffica e scrollIntoView a ogni evento faceva lag. */
+  if (window.visualViewport) {
+    let timerNota = null;
+    window.visualViewport.addEventListener("resize", () => {
+      if (timerNota) clearTimeout(timerNota);
+      timerNota = setTimeout(() => {
+        timerNota = null;
+        const attiva = document.activeElement;
+        if (attiva && attiva.matches && attiva.matches("[data-nota]")) {
+          try { attiva.scrollIntoView({ block: "center" }); } catch (e) {}
+        }
+      }, 150);
+    });
+  }
 }
 
 /* Il modulo arriva dopo il primo disegno: se siamo già in Live, la Diva

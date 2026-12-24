@@ -302,25 +302,60 @@ export function svuotaValori() {
 
 /* --- il tempo del recupero ------------------------------------------------- */
 
-/* I secondi del REC come li scrive la scheda: «2′», «2'30″», «2:00», «90″»,
- * «90 s», «2 min». Se non si legge, 2:00: un timer c'è sempre. */
-export function secondiRecupero(riga) {
+/* Il REC come lo porta la riga, con qualunque nome arrivi: `rec` (forma
+ * pubblicata dal PC), `recupero` (campo vero della scheda) o `REC`. */
+export function testoRecuperoDi(riga) {
   const r = riga || {};
-  const grezzo = t(r.rec != null ? r.rec : r.REC);
-  if (!grezzo) return RECUPERO_PREDEFINITO;
-  const s = grezzo.toLowerCase()
+  return t(r.rec != null && t(r.rec) ? r.rec : (r.recupero != null && t(r.recupero) ? r.recupero : r.REC));
+}
+
+/* Un pezzo di recupero in secondi: «2′», «2'30″», «2:00», «90″», «90 s»,
+ * «2 min», «90» nudo (secondi, come lo scrive il PC). Null se non si legge. */
+function secondiPezzoRecupero(pezzo) {
+  const s = t(pezzo).toLowerCase()
     .replace(/[\u2032\u2019\u0060]/g, "'")
     .replace(/[\u2033\u201d\u201c]/g, '"')
     .replace(/\s+/g, " ");
+  if (!s) return null;
   let m = /^(\d+)\s*:\s*(\d{1,2})$/.exec(s);
-  if (m) return limita(Number(m[1]) * 60 + Number(m[2]));
+  if (m) return Number(m[1]) * 60 + Number(m[2]);
+  m = /^(\d{1,2})\s*[.,]\s*(\d{2})\s*'?$/.exec(s); /* «1,30'» del v31 */
+  if (m && Number(m[2]) < 60) return Number(m[1]) * 60 + Number(m[2]);
   m = /^(\d+)\s*'\s*(\d{1,2})?\s*"?$/.exec(s);
-  if (m) return limita(Number(m[1]) * 60 + (m[2] ? Number(m[2]) : 0));
+  if (m) return Number(m[1]) * 60 + (m[2] ? Number(m[2]) : 0);
   m = /^(\d+(?:[.,]\d+)?)\s*(m|min|minuti)$/.exec(s);
-  if (m) return limita(Math.round(Number(m[1].replace(",", ".")) * 60));
-  m = /^(\d+)\s*("|''|s|sec|secondi)$/.exec(s);
-  if (m) return limita(Number(m[1]));
-  return RECUPERO_PREDEFINITO;
+  if (m) return Math.round(Number(m[1].replace(",", ".")) * 60);
+  m = /^(\d+)\s*("|''|s|sec|secondi)?$/.exec(s);
+  if (m) return Number(m[1]);
+  return null;
+}
+
+/* I secondi del REC come li scrive la scheda. Un intervallo («2-3'»,
+ * «120-180», «90-120″», «2'-3'») fa partire il timer dall'ESTREMO BASSO:
+ * è il minimo prescritto, e chi chiama lo dichiara in pagina
+ * (`intervalloRecupero`). Se non si legge, 2:00: un timer c'è sempre. */
+export function intervalloRecupero(riga) {
+  const grezzo = testoRecuperoDi(riga);
+  if (!grezzo) return null;
+  const pezzi = grezzo.split(/\s*[-–—]\s*/).filter(Boolean);
+  if (pezzi.length < 2) return null;
+  /* «2-3'»: l'unità sta solo in fondo e vale per tutti e due. */
+  const unita = /(['"″′]|min|sec|s)\s*$/.exec(pezzi[pezzi.length - 1].trim());
+  const conUnita = pezzi.map((p, i) => (i < pezzi.length - 1 && unita && !/['"″′a-z]/i.test(p) ? p + unita[1] : p));
+  let valori = conUnita.map(secondiPezzoRecupero).filter((n) => n != null && n > 0);
+  if (valori.length < 2) return null;
+  /* «2-3» senza segni: minuti, come in comune/tut-rec.js. «120-180»: secondi. */
+  if (!/['"″′a-z]/i.test(grezzo) && valori.every((n) => n < 60)) valori = valori.map((n) => n * 60);
+  return { basso: Math.min.apply(null, valori), alto: Math.max.apply(null, valori), testo: grezzo };
+}
+
+export function secondiRecupero(riga) {
+  const grezzo = testoRecuperoDi(riga);
+  if (!grezzo) return RECUPERO_PREDEFINITO;
+  const intervallo = intervalloRecupero(riga);
+  if (intervallo) return limita(intervallo.basso);
+  const secondi = secondiPezzoRecupero(grezzo);
+  return secondi == null ? RECUPERO_PREDEFINITO : limita(secondi);
 }
 
 function limita(n) {
