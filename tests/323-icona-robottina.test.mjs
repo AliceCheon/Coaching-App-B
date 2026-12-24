@@ -14,9 +14,9 @@ test("323.1 icona robottina: PNG vero generato dal base64 approvato", () => {
   assert.equal(createHash("sha256").update(png).digest("hex"),
     "deb7232f4b4f59525efa8ff9ec9ed06272110b1e683687fa8bfe96eeb1cbb383");
   const gradle = leggi("android/app/build.gradle");
-  assert.match(gradle, /generaIconaRobottina/);
+  assert.match(gradle, /iconaRobottinaPng\.bytes = Base64\.decoder\.decode/);
   assert.match(gradle, /drawable-nodpi\/ic_launcher_robottina\.png/);
-  assert.match(gradle, /builtBy\("generaIconaRobottina"\)/);
+  assert.match(gradle, /res\.srcDir\(iconaRobottinaRes\)/);
 });
 
 test("323.2 icona adattiva e tonda usano robottina su fondo viola", () => {
