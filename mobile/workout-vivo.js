@@ -12,6 +12,7 @@
  */
 
 import { secondiRecupero, testoSecondi, suonaFine, testoRecuperoDi, intervalloRecupero } from "./sessione.js";
+import { gruppoSuperserie } from "./live-scheda.js";
 import { markupSticker } from "../comune/diva-sticker.js";
 
 const t = (v) => (v == null ? "" : String(v).trim());
@@ -56,6 +57,16 @@ export function durataRecuperoSerie(riga) {
     return esito;
   }
   return { secondi: RECUPERO_SERIE_DEFAULT, daScheda: false, testo: "REC " + testoSecondi(RECUPERO_SERIE_DEFAULT) };
+}
+
+/* Superserie (scelta B di Alice, 24/12/2026): spuntando una serie di un
+ * membro che non e' l'ultimo del gruppo il recupero NON parte — si va
+ * subito al prossimo esercizio del giro. Parte solo dopo l'ultimo membro,
+ * col suo REC. Fuori gruppo: sempre, come prima. */
+export function recuperoDopoSpunta(righeScheda, indice) {
+  const g = gruppoSuperserie(righeScheda, indice);
+  if (!g) return { parte: true, gruppo: null };
+  return { parte: indice >= g.ultimo, gruppo: g };
 }
 
 /* --- PR ------------------------------------------------------------------- */
@@ -452,7 +463,7 @@ function suSpunta(bottone) {
   const bl = bottone.closest(".setblk");
   if (!rigaEl || !bl || !S) return;
   const indiceSerie = Array.from(bl.querySelectorAll(".sr")).indexOf(rigaEl) + 1;
-  const n = S.corrente ? S.corrente() : 1;
+  const n = Number(bl.dataset.indice) || (S.corrente ? S.corrente() : 1);
   const prima = bottone.getAttribute("aria-pressed") === "true";
   const fatto = !prima;
   bottone.setAttribute("aria-pressed", String(fatto));
@@ -476,8 +487,14 @@ function suSpunta(bottone) {
     const snap = S.snapshot ? S.snapshot() : null;
     parlaDiva(contestoDiva(snap) === "ultimo" ? "ultimo" : "serie");
   }
-  /* timer recupero tra serie: parte da solo, annullabile/+30s */
-  avviaTimerSerie({ riga: e ? e.riga : null, silenzioso: !!record });
+  /* timer recupero tra serie: parte da solo, annullabile/+30s. In
+   * superserie parte solo dopo l'ultimo membro del giro. */
+  const snapGruppo = S.snapshot ? S.snapshot() : null;
+  const righeGruppo = snapGruppo && Array.isArray(snapGruppo.esercizi)
+    ? snapGruppo.esercizi.map((x) => x.riga || {}) : [];
+  if (recuperoDopoSpunta(righeGruppo, n).parte) {
+    avviaTimerSerie({ riga: e ? e.riga : null, silenzioso: !!record });
+  }
 }
 
 /* --- condividi vero ------------------------------------------------------- */
@@ -534,7 +551,9 @@ if (typeof document !== "undefined") {
     if (salva && salva.dataset.salva === "condividi allenamento") { ev.preventDefault(); ev.stopPropagation(); suCondividi(); return; }
     if (salva && salva.dataset.salva === "timer recupero") {
       ev.preventDefault(); ev.stopPropagation();
-      const S = sessione(); const e = S && S.esercizio ? S.esercizio() : null;
+      const S = sessione();
+      const g = S && S.gruppoCorrente ? S.gruppoCorrente() : null;
+      const e = S && S.esercizio ? S.esercizio(g ? g.ultimo : undefined) : null;
       avviaTimerSerie({ riga: e ? e.riga : null }); return;
     }
   }, true);
@@ -566,6 +585,6 @@ if (typeof globalThis !== "undefined") {
   globalThis.BD_WORKOUT_VIVO = {
     suVista, parlaDiva, avviaTimerSerie, avviaMetronomo, mostraPr, chiudiPr,
     chiudiTastiera, tastieraAperta, condividi: suCondividi,
-    fasiTut, durataRecuperoSerie, eRecord, meglioStorico, testoRiepilogo, fraseDiva
+    fasiTut, durataRecuperoSerie, recuperoDopoSpunta, eRecord, meglioStorico, testoRiepilogo, fraseDiva
   };
 }

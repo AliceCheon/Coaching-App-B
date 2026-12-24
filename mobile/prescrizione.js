@@ -139,8 +139,25 @@ export function htmlPrescrizione(esito, opz) {
   const avviso = confronto.testo ? '<div class="sub" style="color:#ffb454">⚠ ' + confronto.testo + '</div>' : "";
   const elenco = righe.map((r, i) => {
     const prescritto = testoPrescritto(r);
+    /* Superserie: badge A1/A2 anche nell'elenco di oggi (legame `sup`). */
+    const sup = String((r && r.sup) || "").trim();
+    const inGruppo = !!sup && (String((righe[i - 1] || {}).sup || "").trim() === sup ||
+      String((righe[i + 1] || {}).sup || "").trim() === sup);
+    let badge = "";
+    if (inGruppo) {
+      let inizio = i;
+      while (inizio > 0 && String((righe[inizio - 1] || {}).sup || "").trim() === sup) inizio -= 1;
+      const visti = [];
+      for (let k = 0; k < inizio; k += 1) {
+        const v = String((righe[k] || {}).sup || "").trim();
+        if (v && v !== String((righe[k - 1] || {}).sup || "").trim() &&
+          String((righe[k + 1] || {}).sup || "").trim() === v) visti.push(v);
+      }
+      badge = ' <span class="ss-badge">SUPERSERIE ' +
+        String.fromCharCode(65 + Math.min(25, visti.length)) + (i - inizio + 1) + '</span>';
+    }
     return '<div style="display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid #ffffff14" data-prescr-esercizio="' + i + '">' +
-      '<b style="font-size:13px">' + String(r.nome || NON) + '</b>' +
+      '<b style="font-size:13px">' + String(r.nome || NON) + badge + '</b>' +
       '<span class="sub" style="font-size:12px">prescritto ' + prescritto + '</span>' +
       '<span class="sub" style="font-size:12px" data-prescr-fatto="' + i + '"></span></div>';
   }).join("");

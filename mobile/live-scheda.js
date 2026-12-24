@@ -69,6 +69,35 @@ export function elencoEsercizi(esito) {
   return righe.filter((r) => r && typeof r === "object");
 }
 
+/* Il gruppo di superserie dell'esercizio `indice` (1-based), scelta B di
+ * Alice (24/12/2026): due card legate. Il legame e' il campo `sup` che il PC
+ * pubblica (comune/prescrizione-giorno.js): stesso valore su esercizi di
+ * fila. Lettera A, B, C... in ordine di comparsa nella scheda, membri
+ * numerati 1..k (A1, A2; un triset A1, A2, A3). Null se non e' in gruppo:
+ * un `sup` rimasto solo non e' una superserie. */
+export function gruppoSuperserie(righe, indice) {
+  const elenco = Array.isArray(righe) ? righe : [];
+  const supDi = (r) => t(r && r.sup);
+  const i = Math.round(Number(indice) || 0) - 1;
+  const sup = supDi(elenco[i]);
+  if (!sup) return null;
+  let inizio = i;
+  while (inizio > 0 && supDi(elenco[inizio - 1]) === sup) inizio -= 1;
+  let fine = i;
+  while (fine < elenco.length - 1 && supDi(elenco[fine + 1]) === sup) fine += 1;
+  if (fine === inizio) return null;
+  const visti = [];
+  for (let k = 0; k < inizio; k += 1) {
+    const v = supDi(elenco[k]);
+    if (v && v !== supDi(elenco[k - 1]) && elenco[k + 1] && supDi(elenco[k + 1]) === v) visti.push(v);
+  }
+  const lettera = String.fromCharCode(65 + Math.min(25, visti.length));
+  const membri = [];
+  for (let k = inizio; k <= fine; k += 1) membri.push(k + 1);
+  return { sup: sup, lettera: lettera, membri: membri, posizione: i - inizio + 1,
+    primo: inizio + 1, ultimo: fine + 1, etichetta: lettera + (i - inizio + 1) };
+}
+
 /* Quante serie scrive la scheda. «3» → 3, «4-5» → 4 (la prima è quelle che
  * fai). Se non c'è un numero, 0: la riga dirà «come da scheda». */
 export function numeroSerie(riga) {
@@ -251,7 +280,8 @@ export function copiaSerie(scritte, da, quante) {
 export function bloccoSerie(o) {
   const x = o || {};
   const righe = Array.isArray(x.righe) ? x.righe : [];
-  return '<div class="setblk" data-blocco="serie"' + (x.nome ? ' data-esercizio="' + fuori(x.nome) + '"' : '') + '>' +
+  return '<div class="setblk" data-blocco="serie"' + (x.nome ? ' data-esercizio="' + fuori(x.nome) + '"' : '') +
+    (x.indice ? ' data-indice="' + x.indice + '"' : '') + '>' +
     '<h4>Serie</h4><small>' + fuori(x.etichetta || COME_DA_SCHEDA) + '</small>' +
     righe.map((r, i) => rigaSerieHtml(i + 1, r, i === righe.length - 1)).join("") + '</div>';
 }
@@ -329,43 +359,65 @@ export function htmlLive(opz) {
     ? (serie ? serie : "?") + " × " + (rip || COME_DA_SCHEDA)
     : COME_DA_SCHEDA;
 
-  const intestazione = '<div class="card" data-live-esercizio="' + n + '">' +
+  const gruppo = gruppoSuperserie(righeScheda, n);
+  const membri = gruppo ? gruppo.membri : [n];
+
+  const intestazione = '<div class="card" data-live-esercizio="' + n + '"' +
+    (gruppo ? ' data-superserie="' + fuori(gruppo.sup) + '"' : '') + '>' +
     '<div class="car">' +
-    '<div class="ab' + (n > 1 ? "" : " d") + '" data-live-nav="indietro">‹</div>' +
-    '<div class="c"><b>' + fuori(nome) + '</b><small>Esercizio ' + n + ' / ' + m +
-    (codiceScheda ? ' · Scheda ' + fuori(codiceScheda) : '') + '</small></div>' +
-    '<div class="ab' + (n < m ? "" : " d") + '" data-live-nav="avanti">›</div></div>' +
-    '<div class="cd">' + Array.from({ length: m }, (_, i) => '<i class="' + (i + 1 === n ? "on" : "") + '"></i>').join("") + '</div></div>';
+    '<div class="ab' + (membri[0] > 1 ? "" : " d") + '" data-live-nav="indietro">‹</div>' +
+    '<div class="c"><b>' + fuori(gruppo ? membri.map((k) => {
+      const sk = sess && Array.isArray(sess.esercizi) ? sess.esercizi[k - 1] : null;
+      return t(sk && sk.nome) || t(righeScheda[k - 1].nome) || "Esercizio " + k;
+    }).join(" + ") : nome) + '</b><small>' +
+    (gruppo ? "Esercizi " + membri[0] + "–" + membri[membri.length - 1] : "Esercizio " + n) +
+    ' / ' + m + (codiceScheda ? ' · Scheda ' + fuori(codiceScheda) : '') + '</small></div>' +
+    '<div class="ab' + (membri[membri.length - 1] < m ? "" : " d") + '" data-live-nav="avanti">›</div></div>' +
+    '<div class="cd">' + Array.from({ length: m }, (_, i) => '<i class="' + (membri.indexOf(i + 1) >= 0 ? "on" : "") + '"></i>').join("") + '</div></div>';
 
-  const numeri = (serieTesto || rip)
-    ? '<div class="card rx" data-live-numeri>' +
-      '<div class="l"><small>SERIE</small><b>' + fuori(serieTesto || NON) + '</b></div>' +
-      '<div class="l"><small>RIPETIZIONI</small><b>' + fuori(rip || COME_DA_SCHEDA) + '</b></div></div>'
-    : "";
+  /* Una card per esercizio. In superserie (B) le card restano separate ma
+   * legate dalla linea rosa, col badge A1/A2 e la freccia «senza recupero»
+   * fra una e l'altra: il recupero parte solo dopo l'ultimo del gruppo. */
+  const cartaEsercizio = (k) => {
+    const rk = righeScheda[k - 1];
+    const sk = sess && Array.isArray(sess.esercizi) ? sess.esercizi[k - 1] : null;
+    const nomeK = t(sk && sk.nome) || t(rk.nome) || "Esercizio " + k;
+    const serieK = numeroSerie(rk);
+    const ripK = testoRipetizioni(rk);
+    const etichettaK = serieK || ripK
+      ? (serieK ? serieK : "?") + " × " + (ripK || COME_DA_SCHEDA)
+      : COME_DA_SCHEDA;
+    const gk = gruppoSuperserie(righeScheda, k);
+    const badge = gk ? '<span class="ss-badge">SUPERSERIE ' + gk.etichetta + '</span>' : "";
+    const numeriK = (testoSerie(rk) || ripK)
+      ? '<div class="card rx" data-live-numeri>' +
+        '<div class="l"><small>SERIE</small><b>' + fuori(testoSerie(rk) || NON) + '</b></div>' +
+        '<div class="l"><small>RIPETIZIONI</small><b>' + fuori(ripK || COME_DA_SCHEDA) + '</b></div></div>'
+      : "";
+    const descrizioneK = descrizioneDi(rk)
+      ? '<div class="card desc" data-live-descrizione><small>DESCRIZIONE</small><p>' + fuori(descrizioneDi(rk)) + '</p></div>'
+      : "";
+    const notaSchedaK = t(rk.note || rk.nota);
+    const notaK = notaSchedaK
+      ? '<div class="note" data-live-nota><b>NOTA DELLA SCHEDA</b> · ' + fuori(notaSchedaK) + '</div>'
+      : "";
+    const notaTuaK = t(sk && sk.nota);
+    const notaBloccoK = notaTuaK
+      ? '<div class="note" data-live-nota-tua><b>LA TUA NOTA</b> · ' + fuori(notaTuaK) + '</div>'
+      : "";
+    const serieHtmlK = '<div class="card"' + (gk ? ' data-ss-membro="' + gk.etichetta + '"' : '') + '>' +
+      badge + '<b style="font-size:16px">' + fuori(nomeK) + '</b>' +
+      notaK + notaBloccoK +
+      bloccoSerie({ righe: righePerSchermo(rk, sk && Array.isArray(sk.righe) ? sk.righe : [], Math.max(1, serieK)), nome: nomeK, indice: k, etichetta: etichettaK }) +
+      bloccoUltima(ultimaSeduta(o.sedute, nomeK)) + '</div>';
+    return numeriK + bloccoTempi(tempiDi(rk)) + descrizioneK + serieHtmlK;
+  };
 
-  const descrizione = descrizioneDi(r)
-    ? '<div class="card desc" data-live-descrizione><small>DESCRIZIONE</small><p>' + fuori(descrizioneDi(r)) + '</p></div>'
-    : "";
-
-  const notaScheda = t(r.note || r.nota);
-  const nota = notaScheda
-    ? '<div class="note" data-live-nota><b>NOTA DELLA SCHEDA</b> · ' + fuori(notaScheda) + '</div>'
-    : "";
-
-  /* Passo 86 — la nota si scrive in «Completa esercizio», dove c'è il recupero:
-   * qui in Live la si legge soltanto, così tornando su un esercizio già fatto
-   * la ritrovi senza due tasti «aggiungi nota» uguali. */
-  const notaTua = t(s && s.nota);
-  const notaBlocco = notaTua
-    ? '<div class="note" data-live-nota-tua><b>LA TUA NOTA</b> · ' + fuori(notaTua) + '</div>'
-    : "";
-
-  const serieHtml = '<div class="card"><b style="font-size:16px">' + fuori(nome) + '</b>' +
-    nota + notaBlocco +
-    bloccoSerie({ righe: righePerSchermo(r, scritte, quante), nome: nome, etichetta: etichetta }) +
-    bloccoUltima(ultimaSeduta(o.sedute, nome)) + '</div>';
-
-  return intestazione + numeri + bloccoTempi(tempiDi(r)) + descrizione + serieHtml;
+  if (!gruppo) return intestazione + cartaEsercizio(n);
+  const legate = membri.map((k, i) =>
+    (i ? '<div class="ss-freccia">↓ senza recupero</div>' : "") + cartaEsercizio(k)
+  ).join("");
+  return intestazione + '<div class="ss-legame" data-ss-legame="' + fuori(gruppo.lettera) + '">' + legate + '</div>';
 }
 
 /* --- la colla della schermata -------------------------------------------- */
@@ -431,7 +483,11 @@ export function disegna(opz) {
     bottone.addEventListener("click", () => {
       const m = Math.max(1, righe.length);
       const verso = bottone.getAttribute("data-live-nav") === "avanti" ? 1 : -1;
-      const nuovo = Math.max(1, Math.min(m, n + verso));
+      /* In superserie le frecce saltano il gruppo intero: le due card sono
+       * gia' tutte a schermo. */
+      const g = gruppoSuperserie(righe, n);
+      const base = g ? (verso > 0 ? g.ultimo : g.primo) : n;
+      const nuovo = Math.max(1, Math.min(m, base + verso));
       const T = win.BD_TELEFONO;
       if (T && T.stato) T.stato.esercizio = nuovo;
       if (S && typeof S.vai === "function") S.vai(nuovo);
@@ -449,7 +505,7 @@ export function disegna(opz) {
     const bl = target.closest(".setblk");
     if (!riga || !bl) return;
     const i = Array.prototype.indexOf.call(bl.querySelectorAll(".sr"), riga) + 1;
-    S.scrivi(n, i, target.dataset.ls, target.value);
+    S.scrivi(Number(bl.dataset.indice) || n, i, target.dataset.ls, target.value);
   };
   piazza.oninput = scrivi;
   piazza.onchange = scrivi;
@@ -479,8 +535,9 @@ export function disegna(opz) {
       if (kgD) kgD.value = c.kg;
       if (ripD) ripD.value = c.rip;
       if (S && typeof S.scrivi === "function") {
-        S.scrivi(n, c.verso, "kg", c.kg);
-        S.scrivi(n, c.verso, "rip", c.rip);
+        const indiceBlocco = Number(bl.dataset.indice) || n;
+        S.scrivi(indiceBlocco, c.verso, "kg", c.kg);
+        S.scrivi(indiceBlocco, c.verso, "rip", c.rip);
       }
       bottone.classList.add("fatto");
       setTimeout(() => bottone.classList.remove("fatto"), 700);
@@ -557,6 +614,7 @@ if (typeof globalThis !== "undefined") {
     htmlLive: htmlLive,
     htmlLibero: htmlLibero,
     elencoEsercizi: elencoEsercizi,
+    gruppoSuperserie: gruppoSuperserie,
     numeroSerie: numeroSerie,
     testoRipetizioni: testoRipetizioni,
     tempiDi: tempiDi,
