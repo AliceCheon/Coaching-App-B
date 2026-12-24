@@ -12,8 +12,30 @@ def keystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
 def keyAliasValue = System.getenv("ANDROID_KEY_ALIAS")
 def keyPasswordValue = System.getenv("ANDROID_KEY_PASSWORD")
 
+/* L'icona robottina approvata da Alice viaggia come testo base64: il
+ * connettore GitHub non carica PNG binari senza corromperli. Gradle la
+ * decodifica in una risorsa generata, cosi' nell'APK finisce il PNG vero. */
+def iconaRobottinaDir = layout.buildDirectory.dir("generated/res/iconaRobottina")
+tasks.register("generaIconaRobottina") {
+    def sorgente = layout.projectDirectory.file("icona-robottina.png.b64")
+    inputs.file(sorgente)
+    outputs.dir(iconaRobottinaDir)
+    doLast {
+        def destinazione = iconaRobottinaDir.get()
+            .file("drawable-nodpi/ic_launcher_robottina.png").asFile
+        destinazione.parentFile.mkdirs()
+        destinazione.bytes = Base64.decoder.decode(
+            sorgente.asFile.text.replaceAll("\\s", ""))
+    }
+}
+
 android {
     namespace = "it.barbelldiva.coaching"
+    sourceSets {
+        main {
+            res.srcDir(files(iconaRobottinaDir).builtBy("generaIconaRobottina"))
+        }
+    }
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "it.barbelldiva.coaching"
