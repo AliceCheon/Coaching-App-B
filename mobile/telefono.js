@@ -1325,6 +1325,20 @@ function applicaNumeri(n) {
   });
   /* Storico anche dalle sedute proprie: trazioni S1 / 32x10 di oggi
    * entrano subito, senza aspettare il PC. Dedupe giorno+scheda+nome. */
+  /* Seduta modificata con la matita (esercizio aggiunto/cancellato): le
+   * occorrenze vecchie pubblicate dal PC per quel giorno+scheda non devono
+   * far ricomparire l'esercizio cancellato nello storico. */
+  proprie.filter((p) => p.modificataIl).forEach((p) => {
+    const tenuti = new Set((p.dettaglioEsercizi || []).map((e) => chiaveStorico(e.nome)));
+    Object.keys(DATI.storicoEsercizi).forEach((chiave) => {
+      if (tenuti.has(chiave)) return;
+      const voce = DATI.storicoEsercizi[chiave];
+      if (voce && Array.isArray(voce.occorrenze)) {
+        voce.occorrenze = voce.occorrenze.filter((o) => !(o.giorno === p.giorno && String(o.codice || "").toUpperCase() === p.codice));
+        voce.totale = voce.occorrenze.length;
+      }
+    });
+  });
   proprie.forEach((p) => {
     (p.dettaglioEsercizi || []).forEach((e) => {
       const chiave = chiaveStorico(e.nome); if (!chiave) return;
@@ -2527,29 +2541,51 @@ function mostraDettaglioSeduta(indice){
   return true;
 }
 
-/* Matita Logbook: modifica carichi/serie/rep/note e risalva la stessa seduta. */
+/* Matita Logbook: modifica carichi/serie/rep/note, aggiunge e cancella
+ * esercizi, risalva la stessa seduta. Cancellare qui toglie solo la carta:
+ * diventa vero con «Salva modifiche», chiudendo non cambia niente. */
 function mostraModificaSeduta(indice){
   const seduta=(DATI.sedute||[])[Number(indice)]; if(!seduta)return false;
   document.querySelector("[data-modifica-seduta-modal]")?.remove();
   const dettaglio=Array.isArray(seduta.dettaglioEsercizi)?seduta.dettaglioEsercizi:[];
   const val=(v)=>v==null?"":String(v).replace(".",",");
-  const righe=dettaglio.length?dettaglio.map((e,i)=>`<div class="card" style="margin:8px 0" data-mod-esercizio="${i}"><b>${i+1}. ${escHtml(e.nome||"Esercizio")}</b>${(e.serie||[]).map((x,j)=>`<div class="row" style="gap:6px;margin-top:8px" data-mod-serie="${j}"><span class="sub" style="align-self:center">S${j+1}</span><input class="in" style="flex:1;min-width:0" inputmode="decimal" data-mod-campo="kg" value="${escHtml(val(x.kg))}" placeholder="kg" aria-label="kg"><input class="in" style="flex:1;min-width:0" inputmode="decimal" data-mod-campo="reps" value="${escHtml(val(x.reps!=null?x.reps:x.repsTesto))}" placeholder="rep" aria-label="rep"><input class="in" style="flex:1;min-width:0" inputmode="decimal" data-mod-campo="rpe" value="${escHtml(val(x.rpe))}" placeholder="RPE" aria-label="RPE"><input class="in" style="flex:1;min-width:0" inputmode="decimal" data-mod-campo="rir" value="${escHtml(val(x.rir))}" placeholder="RIR" aria-label="RIR"></div>`).join("")}<textarea class="ta" style="margin-top:8px" data-mod-nota placeholder="Nota">${escHtml(e.nota||"")}</textarea></div>`).join(""):`<div class="card"><div class="sub">—</div></div>`;
+  const nomiNoti=[...new Set((DATI.sedute||[]).flatMap(x=>(x.dettaglioEsercizi||[]).map(e=>String(e.nome||"").trim())).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"it"));
+  const rigaSerie=(x,j)=>`<div class="row" style="gap:6px;margin-top:8px" data-mod-serie="${j}" data-fatto="${x&&x.fatto?"1":""}"><span class="sub" style="align-self:center" data-mod-serie-nome>S${j+1}</span><input class="in" style="flex:1;min-width:0" inputmode="decimal" data-mod-campo="kg" value="${escHtml(val(x?x.kg:null))}" placeholder="kg" aria-label="kg"><input class="in" style="flex:1;min-width:0" inputmode="decimal" data-mod-campo="reps" value="${escHtml(val(x?(x.reps!=null?x.reps:x.repsTesto):null))}" placeholder="rep" aria-label="rep"><input class="in" style="flex:1;min-width:0" inputmode="decimal" data-mod-campo="rpe" value="${escHtml(val(x?x.rpe:null))}" placeholder="RPE" aria-label="RPE"><input class="in" style="flex:1;min-width:0" inputmode="decimal" data-mod-campo="rir" value="${escHtml(val(x?x.rir:null))}" placeholder="RIR" aria-label="RIR"></div>`;
+  const cartaEsercizio=(e,i)=>`<div class="card" style="margin:8px 0" data-mod-esercizio="${i}"><div class="row" style="gap:6px;align-items:center"><b data-mod-esercizio-nome>${i+1}.</b><input class="in" style="flex:1;min-width:0;font-weight:700" data-mod-nome list="mod-esercizi-noti" value="${escHtml(e?e.nome||"":"")}" placeholder="Nome esercizio" aria-label="Nome esercizio"><button type="button" class="trash" style="width:44px;height:44px;flex:none" data-mod-cancella-esercizio aria-label="Cancella esercizio ${escHtml(e?e.nome||"":"")}" title="Cancella esercizio">${sv(I.trash)}</button></div>${((e&&e.serie&&e.serie.length)?e.serie:[null]).map(rigaSerie).join("")}<button type="button" class="btn sec" style="margin-top:8px" data-mod-aggiungi-serie>+ Serie</button><textarea class="ta" style="margin-top:8px" data-mod-nota placeholder="Nota">${escHtml(e?e.nota||"":"")}</textarea></div>`;
   const velo=document.createElement("div");velo.className="mo mo-messaggio";velo.setAttribute("data-modifica-seduta-modal","1");velo.setAttribute("role","dialog");velo.setAttribute("aria-modal","true");
-  velo.innerHTML=`<div class="modal messaggio-atleta" style="max-height:88dvh;overflow:auto"><div class="eyebrow">Logbook</div><h3 style="font-size:20px">✏️ ${escHtml(seduta.titolo)} · ${escHtml(seduta.giorno)} ${escHtml(seduta.mese)} ${escHtml(seduta.anno||"")}</h3>${righe}<div class="sub" data-modifica-stato role="status"></div><div class="row"><button type="button" class="btn sec" data-modifica-chiudi>Chiudi</button><button type="button" class="btn" style="flex:1.6" data-modifica-salva>Salva modifiche</button></div></div>`;
+  velo.innerHTML=`<div class="modal messaggio-atleta" style="max-height:88dvh;overflow:auto"><div class="eyebrow">Logbook</div><h3 style="font-size:20px">✏️ ${escHtml(seduta.titolo)} · ${escHtml(seduta.giorno)} ${escHtml(seduta.mese)} ${escHtml(seduta.anno||"")}</h3><datalist id="mod-esercizi-noti">${nomiNoti.map(n=>`<option value="${escHtml(n)}"></option>`).join("")}</datalist><div data-mod-lista>${dettaglio.map(cartaEsercizio).join("")}</div><button type="button" class="btn sec" style="width:100%" data-mod-aggiungi-esercizio>+ Aggiungi esercizio</button><div class="sub" data-modifica-stato role="status"></div><div class="row"><button type="button" class="btn sec" data-modifica-chiudi>Chiudi</button><button type="button" class="btn" style="flex:1.6" data-modifica-salva>Salva modifiche</button></div></div>`;
   (document.getElementById("strati")||document.body).appendChild(velo);
+  const lista=velo.querySelector("[data-mod-lista]");
+  const rinumera=()=>{Array.from(lista.querySelectorAll("[data-mod-esercizio]")).forEach((blocco,i)=>{blocco.dataset.modEsercizio=String(i);const n=blocco.querySelector("[data-mod-esercizio-nome]");if(n)n.textContent=(i+1)+".";Array.from(blocco.querySelectorAll("[data-mod-serie]")).forEach((riga,j)=>{riga.dataset.modSerie=String(j);const sn=riga.querySelector("[data-mod-serie-nome]");if(sn)sn.textContent="S"+(j+1);});});};
+  lista.addEventListener("click",(ev)=>{
+    const cestino=ev.target.closest("[data-mod-cancella-esercizio]");
+    if(cestino){cestino.closest("[data-mod-esercizio]")?.remove();rinumera();return;}
+    const piuSerie=ev.target.closest("[data-mod-aggiungi-serie]");
+    if(piuSerie){const blocco=piuSerie.closest("[data-mod-esercizio]");const j=blocco.querySelectorAll("[data-mod-serie]").length;piuSerie.insertAdjacentHTML("beforebegin",rigaSerie(null,j));rinumera();}
+  });
+  velo.querySelector("[data-mod-aggiungi-esercizio]").addEventListener("click",()=>{
+    lista.insertAdjacentHTML("beforeend",cartaEsercizio(null,lista.querySelectorAll("[data-mod-esercizio]").length));
+    rinumera();
+    const nuovo=lista.querySelector("[data-mod-esercizio]:last-child [data-mod-nome]");
+    if(nuovo){nuovo.scrollIntoView({block:"center"});nuovo.focus();}
+  });
   velo.querySelector("[data-modifica-chiudi]").addEventListener("click",()=>velo.remove());
   velo.addEventListener("click",e=>{if(e.target===velo)velo.remove();});
   velo.querySelector("[data-modifica-salva]").addEventListener("click",async(ev)=>{
     const btn=ev.currentTarget; const stato=velo.querySelector("[data-modifica-stato]");
-    const nuovo=dettaglio.map((e,i)=>{
-      const blocco=velo.querySelector('[data-mod-esercizio="'+i+'"]');
-      const serie=Array.from(blocco.querySelectorAll("[data-mod-serie]")).map((riga,j)=>{
+    const blocchi=Array.from(lista.querySelectorAll("[data-mod-esercizio]"));
+    const nuovo=[];
+    for(const blocco of blocchi){
+      const nome=String((blocco.querySelector("[data-mod-nome]")||{}).value||"").trim();
+      const serie=Array.from(blocco.querySelectorAll("[data-mod-serie]")).map((riga)=>{
         const leggi=(campo)=>{const n=riga.querySelector('[data-mod-campo="'+campo+'"]');const t=String(n?n.value:"").trim().replace(",",".");return t===""?null:(Number.isFinite(Number(t))?Number(t):t);};
-        return {kg:leggi("kg"),reps:leggi("reps"),rpe:leggi("rpe"),rir:leggi("rir"),fatto:!!((e.serie||[])[j]&&(e.serie||[])[j].fatto)};
+        return {kg:leggi("kg"),reps:leggi("reps"),rpe:leggi("rpe"),rir:leggi("rir"),fatto:riga.dataset.fatto==="1"};
       }).filter(x=>x.kg!=null||x.reps!=null||x.rpe!=null||x.rir!=null||x.fatto);
       const nota=String((blocco.querySelector("[data-mod-nota]")||{}).value||"").trim()||null;
-      return {nome:e.nome,nota,serie};
-    }).filter(e=>e.serie.length||e.nota);
+      if(!nome&&(serie.length||nota)){stato.textContent="Scrivi il nome dell'esercizio aggiunto.";blocco.querySelector("[data-mod-nome]")?.focus();return;}
+      if(nome&&(serie.length||nota))nuovo.push({nome,nota,serie});
+    }
+    if(!nuovo.length){stato.textContent="Lascia almeno un esercizio.";return;}
     const M=window.BD_SEDUTE;
     if(!M||typeof M.modificaLogbook!=="function"){stato.textContent="Non salvato: riapri l'app e riprova.";return;}
     btn.disabled=true;btn.textContent="Salvo…";
