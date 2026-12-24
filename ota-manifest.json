@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.69-passo138-workout-cover-bozza-storico-20261224",
+ "build": "b2.70-passo139-matita-riprendi-questionario-cover-20261224",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "8967a81dff55cb2ee9459a6ba4eb7c0b5ba60b35bf2a2e9725fdf88daa4ffddd",
+ "hashBundle": "11d6e0318dddabb0f33a86b0fa863da5eb54480b8d04e3ad38fdc550f1e8ef97",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "9f5d36edda3a4daf9adfbeb260150d70cbd54cce87a11ed08d089eba76857a05",
-   "bytes": 1289
+   "sha256": "632dcf039258b70d43b1724339c306909603705956bac89b111eca8fa41b658e",
+   "bytes": 1296
   },
   {
    "path": "comune/accesso.js",
@@ -211,8 +211,8 @@
   {
    "path": "comune/esclusioni.js",
    "url": "comune/esclusioni.js",
-   "sha256": "af3de113e2ef941f024958bcf5377544a898a3901f044ae10b1f5ae78f70ae4e",
-   "bytes": 11563
+   "sha256": "4d7e92849640eebf517bd1bb7ce6faac49977d77e81740c43dc01c0577e50d62",
+   "bytes": 12651
   },
   {
    "path": "comune/esercizi-custom-b.js",
@@ -385,8 +385,8 @@
   {
    "path": "comune/numeri-telefono.js",
    "url": "comune/numeri-telefono.js",
-   "sha256": "e7016d2da409de1a718dc547e07a028b47d6b7c9cbf4a2fb038a7a3906239fdb",
-   "bytes": 37572
+   "sha256": "8a47ca022d76adf2e20db69576cf75af5a775f4c76c63f3b8691f7ee4134b2fc",
+   "bytes": 37864
   },
   {
    "path": "comune/nuovo-programma-b.js",
@@ -1057,8 +1057,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "f6b89b6586cdf9132325f09154f4b5a203da992d97e8a55bc98acde6d52c4bb7",
-   "bytes": 55242
+   "sha256": "f7b4ef419c5fdea9294b1ce958a92c80f2f2f870e631141f24f086ff774b6b18",
+   "bytes": 56177
   },
   {
    "path": "mobile/lettura.html",
@@ -1105,8 +1105,8 @@
   {
    "path": "mobile/sedute.js",
    "url": "mobile/sedute.js",
-   "sha256": "15e78d6129cb1bf955d8f735214627ea396c858f0c359bedfe01043da4da0808",
-   "bytes": 36290
+   "sha256": "c1795979a053052ca1bf949362400cc65d9ffd72a77cd6fc25d40060fbeb39a7",
+   "bytes": 43994
   },
   {
    "path": "mobile/sessione.js",
@@ -1135,8 +1135,8 @@
   {
    "path": "mobile/telefono.js",
    "url": "mobile/telefono.js",
-   "sha256": "12ac5468a489050b705771944d0c889af4f9be5eebc0348403094bc959a24550",
-   "bytes": 213556
+   "sha256": "b538d4e5329ea83bdf67b106c20c172b7e5ae39a9285817c2e20774371afb92d",
+   "bytes": 232513
   },
   {
    "path": "mobile/workout-vivo.js",

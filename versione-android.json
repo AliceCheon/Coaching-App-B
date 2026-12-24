@@ -1,8 +1,8 @@
 {
-  "build": "b2.69-passo138-workout-cover-bozza-storico-20261224",
-  "versionCode": 269,
-  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.69/barbell-diva-2.69-v269.apk",
-  "nota": "Bundle web b2.69 + APK 2.69 (Workout cover-aperto pieno, bozza immediata, storico completo, ok Alice 24/12): installare APK sopra senza disinstallare; web anche via OTA.",
-  "versionCodeNativoRichiesto": 269,
+  "build": "b2.70-passo139-matita-riprendi-questionario-cover-20261224",
+  "versionCode": 270,
+  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.70/barbell-diva-2.70-v270.apk",
+  "nota": "Bundle web b2.70 + APK 2.70 (matita Logbook, Riprendi allenamento, questionario intero su cover, ok Alice 24/12): installare APK sopra senza disinstallare; web anche via OTA.",
+  "versionCodeNativoRichiesto": 270,
   "versionCodeNativoMinimo": 237
 }

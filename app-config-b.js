@@ -7,8 +7,8 @@
  * - Nessun dato personale in questo file: solo identificativi di progetto.
  */
 window.BD_B = {
-  build: "b2.69-passo138-workout-cover-bozza-storico-20261224",
-  versionCodeAndroid: 269,
+  build: "b2.70-passo139-matita-riprendi-questionario-cover-20261224",
+  versionCodeAndroid: 270,
   nomeAppAuth: "B",
   googleWebClientId: "411536425865-77roh93f79srmsi56u3d2s2dtj08furo.apps.googleusercontent.com", // pubblico OAuth Web, Firebase Console > Authentication > Google
   prefissoChiavi: "bd-b.v1.",
