@@ -494,7 +494,7 @@ ${strip("idle", `Scheda ${al.scheda}, settimana ${al.settimana}: ti seguo io! �
 <div class="sub" data-scheda-avviso>${avvisoScelta()}</div>
 
 <div class="weeks" aria-label="Settimana del programma">${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<div class="${n == al.settimana ? "on" : ""}">S${n}</div>`).join("")}</div>
-${(() => { try { const b = bozzaLiveSalvata(); return b && b.giorno === oggiISO() && b.snapshot && (b.snapshot.esercizi||[]).some(e => String(e.nota||"").trim() || (e.righe||[]).some(r => r.fatto || [r.kg,r.rip,r.rpe,r.rir].some(v=>String(v==null?"":v).trim()))) ? `<div class="card" style="border-color:#ffb45488"><b>💜 Bozza ritrovata</b><div class="sub">Serie e note di oggi sono salvate sul telefono, anche se hai chiuso o aperto il Flip.</div><button class="btn" data-vai="live">Riprendi il workout</button></div>` : ""; } catch(e){ return ""; } })()}
+${(() => { try { const b = bozzaLiveSalvata(); return b && b.giorno === oggiISO() && b.snapshot && (b.snapshot.esercizi||[]).some(e => String(e.nota||"").trim() || (e.righe||[]).some(r => r.fatto || [r.kg,r.rip,r.rpe,r.rir].some(v=>String(v==null?"":v).trim()))) ? `<div class="card" style="border-color:#ffb45488"><b>💜 Bozza ritrovata</b><button class="btn" data-vai="live">Riprendi il workout</button></div>` : ""; } catch(e){ return ""; } })()}
 <div class="card" data-anteprima-oggi role="button" tabindex="0" aria-label="Anteprima esercizi scheda di oggi" style="cursor:pointer"><div class="ch"><b style="font-size:15px">Oggi · Scheda ${al.scheda} ›</b>${DATI.programma && DATI.programma.nome ? `<span class="pill">${DATI.programma.nome}</span>` : ""}<span class="pill ok">${al.completati} / ${al.esercizi} esercizi</span></div><div class="prog"><i style="width:0"></i></div><div class="sub">Tocca la card per vedere gli esercizi di oggi 👀 · Inizia: completa il primo esercizio</div><button class="btn" data-vai="live" data-avvia-workout="1">▶ Avvia workout · esercizio 1 / ${al.esercizi}</button></div>
 <div class="card"><div class="tg"><div><b style="font-size:13px">🌟 Tieni lo schermo acceso</b><div class="sub" data-schermo-acceso-stato>Durante l'allenamento, mentre l'app è aperta</div></div><div class="sw" data-schermo-acceso role="switch" aria-checked="false" aria-label="Tieni lo schermo acceso"></div></div></div>`;
 }
@@ -587,20 +587,19 @@ const logbook = () => {
   const meta = DATI.logbookMeta || {};
   const totale = DATI.esempio ? DATI.sedute.length : (meta.totale != null ? meta.totale : DATI.sedute.length);
   const sottotitolo = DATI.esempio
-    ? "Dati d'esempio: il Logbook vero arriva con la pubblicazione dal PC."
+    ? "Dati d'esempio."
     : DATI.sedute.length
       ? totale + (totale === 1 ? " seduta" : " sedute") + ", dalla più recente" + (meta.troncato ? " · mostro le ultime " + DATI.sedute.length : "") + "."
-      : "Nessuna seduta pubblicata dal PC ancora.";
+      : "Nessuna seduta.";
   const righe = DATI.sedute.length ? DATI.sedute.map((s, i) => `<div class="lg"><div class="dt"><b>${s.giorno}</b><small>${s.mese}${s.anno ? " " + s.anno : ""}</small></div><div class="mid"><b>${s.titolo}</b><div class="sub" style="font-size:11px;color:var(--pink,#ff8fc0)">📋 ${String(s.programmaNome || "Programma non registrato").replace(/</g,"&lt;")}</div><div class="tags">${(s.tags || [s.esercizi, "⏱ " + s.durata]).filter(Boolean).map((t) => `<span>${t}</span>`).join("")}</div></div>${DATI.esempio ? "" : `<button type="button" class="trash" style="width:44px;height:44px;flex:none" data-cancella-seduta="${i}" aria-label="Cancella seduta ${s.titolo}" title="Cancella seduta">${sv(I.trash)}</button>`}</div>`).join("")
-    : `<div class="card"><div class="sub">Quando il PC pubblica le sedute completate e importate, compaiono qui in ordine di data.</div></div>`;
+    : `<div class="card"><div class="sub">Nessuna seduta.</div></div>`;
   return `
 <div class="tabs"><div data-vai="workout">Schede</div><div class="on">Logbook</div></div>
 ${fascia()}
 ${strip("idle", sottotitolo)}
 <div class="greet"><div><div class="eyebrow">${DATI.esempio ? "Esempio" : totale + " sedute"}</div><h1 style="font-size:24px">Logbook</h1></div></div>
-<div class="note">${sottotitolo} Ogni riga dice da quale programma arriva. Cestino = cancella con conferma Diva Bot e Annulla.</div>${DATI.ultimaCancellata ? `<div class="card" style="flex-direction:row;align-items:center;gap:10px"><div class="sub" style="flex:1">Seduta cancellata. Pentita?</div><button type="button" class="btn sec" style="width:auto" data-annulla-cancellazione>↩ Annulla cancellazione</button></div>` : ""}
-${righe}
-<div class="foot">Dettagli esercizi e analisi complete stanno sul PC.</div>`;
+${DATI.ultimaCancellata ? `<div class="card" style="flex-direction:row;align-items:center;gap:10px"><div class="sub" style="flex:1">Seduta cancellata. Pentita?</div><button type="button" class="btn sec" style="width:auto" data-annulla-cancellazione>↩ Annulla cancellazione</button></div>` : ""}
+${righe}`;
 };
 
 /* ============================================================================

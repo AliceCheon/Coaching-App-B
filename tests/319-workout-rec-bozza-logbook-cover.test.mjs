@@ -77,8 +77,15 @@ test("319.2 telefono accetta rec/recupero/REC e intervalli dall'estremo basso", 
   const d = durataRecuperoSerie({ recupero: "2-3'" });
   assert.equal(d.secondi, 120);
   assert.equal(d.daScheda, true);
-  assert.match(d.testo, /estremo basso \(2:00\)/, "il timer dichiara l'estremo basso");
-  assert.equal(durataRecuperoSerie({ REC: "2'" }).testo, "REC 2' dalla scheda");
+  assert.equal(d.testo, "REC 2-3'", "solo l'etichetta REC, niente spiegazioni (Alice 24/12)");
+  assert.equal(durataRecuperoSerie({ REC: "2'" }).testo, "REC 2'");
+  assert.equal(durataRecuperoSerie({}).testo, "REC 1:30", "senza REC in scheda: solo REC e tempo");
+  const vivo = leggi("mobile/workout-vivo.js");
+  assert.doesNotMatch(vivo, /estremo basso \(|dalla scheda|default dichiarato|scheda senza (REC|TUT)/,
+    "niente scritte che spiegano nel workout");
+  const telSrc = leggi("mobile/telefono.js");
+  assert.doesNotMatch(telSrc, /Serie e note di oggi sono salvate|Ogni riga dice da quale programma|Cestino = cancella|Dettagli esercizi e analisi complete|Quando il PC pubblica le sedute/,
+    "niente spiegazioni bozza/logbook");
   assert.deepEqual(tempiDi({ tempo: "2-0-2", recupero: "2-3'", preparazione: "1'" }),
     [{ sigla: "TUT", valore: "2-0-2" }, { sigla: "REC", valore: "2-3'" }, { sigla: "PREP", valore: "1'" }]);
 });
