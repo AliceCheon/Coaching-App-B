@@ -284,7 +284,7 @@ ${rigaAggiornato()}
 <div class="card soft"><div class="ch"><h3>Il tuo allenamento</h3><span class="pill ok">Programma pronto</span></div>
  <div class="ch"><span class="sub">Mesociclo</span><span class="pill">Sett. ${al.settimana} / ${al.settimane}</span></div>
  <div class="dots">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<div><i class="${n == al.settimana ? "now" : ""}">${n}</i>${n == al.settimana ? "SEI QUI" : "S" + n}</div>`).join("")}<div><i style="border-color:#ffb8dc">🏆</i>Picco</div></div>
- <button class="btn" data-vai="live" data-avvia-workout="1">▶ Inizia l'allenamento</button></div>
+ ${(() => { const r = ripresaAllenamento(); return r ? `<button class="btn" data-vai="${r.vista}">▶ Riprendi allenamento</button>` : `<button class="btn" data-vai="live" data-avvia-workout="1">▶ Inizia l'allenamento</button>`; })()}</div>
 ${cartaCiclo()}
 <div class="metrics"><div class="metric"><label>Peso attuale</label><b data-dashboard-peso style="color:var(--lav)">${pesoDashboard == null ? "—" : String(pesoDashboard).replace(".", ",") + " kg"}</b></div><div class="metric"><label>🏋 Allenamenti</label><b data-dashboard-allenamenti>${allenamenti.fatte == null ? "—" : allenamenti.fatte}<em> / ${allenamenti.totale}</em></b></div><div class="metric"><label>Kcal target</label><b>${m ? m.kcal : "—"}</b></div><div class="metric"><label>Settimana</label><b>${al.settimana} / ${al.settimane}</b></div></div>
 ${composizioneCard()}
@@ -549,11 +549,11 @@ const bgDone = () => `
 <div class="tabs"><div class="on">Schede</div><div data-vai="logbook">Logbook</div></div><div class="greet"><h1 style="font-size:24px">Workout</h1></div><div class="card"><div class="hd" style="padding:0">Progresso</div>${DATI.progresso.map((l) => `<div class="pg">${pgRow(l)}</div>`).join("")}${legendaProgresso()}${avvisoGriglia()}</div><div class="chips" data-scelta data-scelta-schede>${tastiSchede()}</div>`;
 
 const feedback = () => bgDone();
-const stratiFeedback = () => { const pend = feedbackPendente(); const valori = (pend && pend.valori) || {}; return `<div class="mo mo-feedback"><div class="modal modal-feedback"><h3>Com'è andata?</h3><div class="sub" style="margin-top:-8px">Feedback facoltativo · puoi saltare.</div>
+const stratiFeedback = () => { const pend = feedbackPendente(); const valori = (pend && pend.valori) || {}; const oraDi = (iso, segna) => { const d = iso ? new Date(iso) : null; return d && !isNaN(d.getTime()) ? segna + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") : segna; }; return `<div class="mo mo-feedback"><div class="modal modal-feedback"><div class="feedback-corpo"><h3>Com'è andata?</h3><div class="sub" style="margin-top:-8px">Feedback facoltativo · puoi saltare.</div>
 ${[["pump", "💪 Pump", "congestione muscolare", 5], ["fatica", "😮‍💨 Fatica", "sforzo percepito", 5], ["dolore", "🦴 Dolore articolare", "1 = nessuno · 5 = forte", 5], ["energia", "⚡ Energia", "1 = svuotata · 5 = carica", 5], ["rpe", "🏋️ RPE della seduta", "1 = leggerissimo · 10 = al limite", 10]].map((r) => `<div><b style="font-size:12px">${r[1]}</b> <span class="sub">· ${r[2]}</span></div><div class="rate" data-rate="${r[0]}" data-scelta>${Array.from({ length: r[3] }, (_, i) => `<div class="${Number(valori[r[0]]) === i + 1 ? "on" : ""}">${i + 1}</div>`).join("")}</div>`).join("")}
-<div><b style="font-size:12px">⏱ Durata della seduta</b> <span class="sub">· inizio e fine, la durata la calcolo io</span></div><div class="row" style="gap:8px"><button class="btn sec" style="flex:1" data-orario-seduta="inizio">▶ Inizio</button><button class="btn sec" style="flex:1" data-orario-seduta="fine">■ Fine</button></div>
+<div><b style="font-size:12px">⏱ Durata della seduta</b> <span class="sub">· inizio e fine, la durata la calcolo io</span></div><div class="row" style="gap:8px"><button class="btn sec" style="flex:1" data-orario-seduta="inizio">${oraDi(pend && pend.inizio, "▶ Inizio")}</button><button class="btn sec" style="flex:1" data-orario-seduta="fine">${oraDi(pend && pend.fine, "■ Fine")}</button></div>
 <div><b style="font-size:12px">📝 Serie non completate / note</b> <span class="sub">· opzionale</span></div><textarea class="ta" id="fbNota" placeholder="Es: Panca — saltata ultima serie per stanchezza">${escHtml((pend && pend.nota) || "")}</textarea>
-<div class="sub" data-feedback-stato role="status"></div><div class="row feedback-azioni"><button class="btn sec" data-feedback-salta>Salta</button><button class="btn" style="flex:1.6" data-feedback-invia>Invia feedback</button></div></div></div>`; };
+<div class="sub" data-feedback-stato role="status"></div></div><div class="row feedback-azioni"><button class="btn sec" data-feedback-salta>Salta</button><button class="btn" style="flex:1.6" data-feedback-invia>Invia feedback</button></div></div></div>`; };
 
 /* ============================================================================
    7 · FINE ALLENAMENTO
@@ -1722,7 +1722,11 @@ function vai(id, conStoria = true) {
   schermo.innerHTML = s.html();
   schermo.dataset.vista = vista;
   document.getElementById("barra").innerHTML = barra(s.nav);
-  document.getElementById("strati").innerHTML = s.strati ? s.strati() : "";
+  const strati = document.getElementById("strati");
+  strati.innerHTML = s.strati ? s.strati() : "";
+  /* Questionario finale sopra la barra in basso: il footer Salta/Invia
+   * non deve mai finire sotto la nav (cover 474x524, b2.73). */
+  strati.classList.toggle("strati-feedback", vista === "feedback");
   schermo.scrollTop = 0;
   riempiDate();
   agganciaSync();
@@ -2647,6 +2651,7 @@ function segnaOrarioSeduta(tipo,tasto){
   if(tasto)tasto.textContent=(tipo==="inizio"?"▶ Inizio ":"■ Fine ")+String(ora.getHours()).padStart(2,"0")+":"+String(ora.getMinutes()).padStart(2,"0");
   const stato=document.querySelector("[data-feedback-stato]");
   if(stato){const d=durataSedutaMinuti();stato.textContent=d?"Durata calcolata: "+d+" min":"Orario "+tipo+" segnato.";}
+  aggiornaFeedbackPendente();
   return orariSeduta[tipo];
 }
 function durataSedutaMinuti(){
@@ -2654,8 +2659,29 @@ function durataSedutaMinuti(){
   const ms=new Date(orariSeduta.fine)-new Date(orariSeduta.inizio);
   return ms>0?Math.max(1,Math.round(ms/60000)):null;
 }
+/* Seduta non ancora nel cloud (salvataggio interrotto aprendo il Flip):
+ * si salva dallo snapshot autosalvato, poi il questionario. Mai
+ * cancellare bozza/pendente prima che la seduta esista davvero. */
+async function assicuraSedutaSalvata(pend) {
+  if (!pend || pend.id) return pend;
+  const M = window.BD_SEDUTE;
+  if (!M || typeof M.salvaDaSnapshot !== "function") return null;
+  const esito = await M.salvaDaSnapshot(pend.snapshot, {
+    giorno: pend.giorno, scheda: pend.scheda, settimana: pend.settimana
+  });
+  if (!esito || !esito.ok) return null;
+  salvaFeedbackPendente(esito);
+  return feedbackPendente();
+}
 async function inviaFeedbackSeduta(salta){
   const stato=document.querySelector("[data-feedback-stato]");
+  aggiornaFeedbackPendente();
+  let pend=feedbackPendente();
+  if(pend && !pend.id){
+    if(stato)stato.textContent="Salvo allenamento…";
+    pend=await assicuraSedutaSalvata(pend);
+    if(!pend){if(stato)stato.textContent="Non salvato: riprova.";return false;}
+  }
   if(salta){cancellaFeedbackPendente();cancellaBozzaLive();vai("fine");return true;}
   const M=window.BD_SEDUTE;
   if(!M||typeof M.salvaFeedback!=="function"){if(stato)stato.textContent="Feedback non collegato: riapri l'app e riprova, la seduta resta salvata.";return false;}
@@ -2663,7 +2689,7 @@ async function inviaFeedbackSeduta(salta){
   document.querySelectorAll("[data-rate]").forEach(r=>{const on=r.querySelector(".on");if(on)valori[r.dataset.rate]=Number(on.textContent)||null;});
   const nota=(document.querySelector("#fbNota")||{}).value||"";
   if(stato)stato.textContent="Salvo feedback e durata…";
-  const pend=feedbackPendente();const esito=await M.salvaFeedback({id:pend&&pend.id,feedback:valori,nota:nota.trim()||null,inizio:orariSeduta.inizio||(pend&&pend.inizio)||null,fine:orariSeduta.fine||(pend&&pend.fine)||null,durataMinuti:durataSedutaMinuti()});
+  const esito=await M.salvaFeedback({id:pend&&pend.id,feedback:valori,nota:nota.trim()||null,inizio:orariSeduta.inizio||(pend&&pend.inizio)||null,fine:orariSeduta.fine||(pend&&pend.fine)||null,durataMinuti:durataSedutaMinuti()});
   if(esito&&esito.ok){cancellaFeedbackPendente();cancellaBozzaLive();toast("💜 Feedback e durata salvati");vai("fine");return true;}
   if(stato)stato.textContent="Non salvato: "+((esito&&esito.motivo)||"riprova")+". La seduta resta salvata.";
   return false;
@@ -2675,6 +2701,11 @@ async function inviaFeedbackSeduta(salta){
 function salvaSedutaVera(tasto) {
   const M = window.BD_SEDUTE;
   if (!M || !M.salva) { salvaFinto("salva allenamento"); return; }
+  /* Prima del cloud, prima di aprire il Flip: bozza e questionario
+   * pendente (snapshot compreso) sono gia' sul telefono. Se il
+   * salvataggio si interrompe, Riprendi ritrova tutto. */
+  salvaBozzaLive();
+  salvaFeedbackPendente({});
   Promise.resolve(M.salva()).then((esito) => {
     if (esito && esito.ok) { salvaFeedbackPendente(esito); provaImportGarminAutomatico("fine-workout", esito.data); if (tasto && tasto.dataset.sedutaDopo) vai(tasto.dataset.sedutaDopo); }
   });
@@ -2736,7 +2767,7 @@ function tocco(e) {
   if (t.closest("[data-tema]")) { tgl(); return; }
 
   const nav = t.closest("[data-nav]");
-  if (nav) { const dove = PAGINA[nav.dataset.nav]; if (proteggiUscitaLive(dove)) return; vai(dove); return; }
+  if (nav) { flushBozzaLive(); const dove = PAGINA[nav.dataset.nav]; if (proteggiUscitaLive(dove)) return; vai(dove); return; }
 
   const matitaSeduta=t.closest("[data-modifica-seduta]"); if(matitaSeduta){mostraModificaSeduta(matitaSeduta.dataset.modificaSeduta);return;}
   const cestinoSeduta=t.closest("[data-cancella-seduta]"); if(cestinoSeduta){mostraConfermaCancellaSeduta(cestinoSeduta.dataset.cancellaSeduta);return;}
@@ -3045,14 +3076,23 @@ function salvaBozzaLive() {
  * (o il Flip sclera aprendo) dopo Salva, al ritorno Workout dice
  * «Riprendi allenamento» e riapre il questionario con le scelte fatte. */
 const CHIAVE_FEEDBACK_PENDENTE = "bd-b.v1.feedbackPendente";
+const CHIAVE_FEEDBACK_PENDENTE_COPIA = "bd-b.v1.feedbackPendente.copia";
+function snapshotConContenuto(snap) {
+  return !!(snap && Array.isArray(snap.esercizi) && snap.esercizi.some(e =>
+    String((e && e.nota) || "").trim() ||
+    ((e && e.righe) || []).some(r => r && (r.fatto || [r.kg, r.rip, r.rpe, r.rir].some(v => String(v == null ? "" : v).trim())))));
+}
 function feedbackPendente() {
-  try {
-    const p = JSON.parse(localStorage.getItem(CHIAVE_FEEDBACK_PENDENTE) || "null");
-    if (!p || !p.id) return null;
-    const eta = Date.now() - (Date.parse(p.salvataIl || "") || 0);
-    if (!(eta >= 0 && eta < 18 * 60 * 60 * 1000)) return null;
-    return p;
-  } catch (e) { return null; }
+  for (const k of [CHIAVE_FEEDBACK_PENDENTE, CHIAVE_FEEDBACK_PENDENTE_COPIA]) {
+    try {
+      const p = JSON.parse(localStorage.getItem(k) || "null");
+      if (!p || (!p.id && !snapshotConContenuto(p.snapshot))) continue;
+      const eta = Date.now() - (Date.parse(p.salvataIl || "") || 0);
+      if (!(eta >= 0 && eta < 18 * 60 * 60 * 1000)) continue;
+      return p;
+    } catch (e) {}
+  }
+  return null;
 }
 function valoriFeedbackSchermo() {
   const valori = {};
@@ -3062,9 +3102,12 @@ function valoriFeedbackSchermo() {
 function salvaFeedbackPendente(esito) {
   const e = esito || {};
   const prima = feedbackPendente() || {};
+  const quando = document.getElementById("allQuando");
+  const giornoCampo = quando && /^\d{4}-\d{2}-\d{2}/.test(String(quando.value || "")) ? String(quando.value).slice(0, 10) : null;
+  const corrente = snapshotLiveCorrente();
   const p = {
     id: e.id || prima.id || null,
-    giorno: e.data || prima.giorno || oggiISO(),
+    giorno: e.data || prima.giorno || giornoCampo || oggiISO(),
     scheda: e.codice || prima.scheda || DATI.allenamento.scheda,
     settimana: e.settimana || prima.settimana || DATI.allenamento.settimana,
     salvataIl: new Date().toISOString(),
@@ -3072,19 +3115,29 @@ function salvaFeedbackPendente(esito) {
     nota: String((document.querySelector("#fbNota") || {}).value || prima.nota || ""),
     inizio: orariSeduta.inizio || prima.inizio || null,
     fine: orariSeduta.fine || prima.fine || null,
-    snapshot: prima.snapshot || snapshotLiveCorrente()
+    snapshot: snapshotConContenuto(corrente) ? corrente : (prima.snapshot || corrente)
   };
-  if (!p.id) return false;
-  try { localStorage.setItem(CHIAVE_FEEDBACK_PENDENTE, JSON.stringify(p)); return true; } catch (err) { return false; }
+  if (!p.id && !snapshotConContenuto(p.snapshot)) return false;
+  try {
+    const testo = JSON.stringify(p);
+    localStorage.setItem(CHIAVE_FEEDBACK_PENDENTE, testo);
+    localStorage.setItem(CHIAVE_FEEDBACK_PENDENTE_COPIA, testo);
+    return true;
+  } catch (err) { return false; }
 }
 function aggiornaFeedbackPendente() {
   const p = feedbackPendente(); if (!p) return false;
   return salvaFeedbackPendente({ id: p.id, data: p.giorno, codice: p.scheda, settimana: p.settimana });
 }
-function cancellaFeedbackPendente() { try { localStorage.removeItem(CHIAVE_FEEDBACK_PENDENTE); } catch (e) {} }
+function cancellaFeedbackPendente() {
+  try { localStorage.removeItem(CHIAVE_FEEDBACK_PENDENTE); localStorage.removeItem(CHIAVE_FEEDBACK_PENDENTE_COPIA); } catch (e) {}
+}
 function bozzaConContenuto(b) {
-  return !!(b && b.giorno === oggiISO() && b.snapshot && (b.snapshot.esercizi || []).some(e =>
-    String(e.nota || "").trim() || (e.righe || []).some(r => r.fatto || [r.kg, r.rip, r.rpe, r.rir].some(v => String(v == null ? "" : v).trim()))));
+  if (!b || !snapshotConContenuto(b.snapshot)) return false;
+  if (b.giorno === oggiISO()) return true;
+  /* Dopo mezzanotte / reload: recente (18 h) resta Riprendi. */
+  const eta = Date.now() - (Date.parse(b.salvataIl || "") || 0);
+  return eta >= 0 && eta < 18 * 60 * 60 * 1000;
 }
 function ripresaAllenamento() {
   if (feedbackPendente()) return { vista: "feedback" };
@@ -3117,14 +3170,15 @@ window.addEventListener("resize", () => {
   const ora = Date.now();
   if (ora - ultimoResizeBozza < 250) return;
   ultimoResizeBozza = ora;
-  autosalvaBozzaLive();
+  /* Apertura Flip: autosalva workout E questionario prima del resize. */
+  flushBozzaLive();
 });
 document.addEventListener("click", () => { if (["live","recupero","salva"].indexOf(vista) >= 0) setTimeout(salvaBozzaLive, 0); if (vista === "feedback") setTimeout(aggiornaFeedbackPendente, 0); }, true);
 function ripristinaBozzaLive() {
   if (vista !== "live" || contenutoLive().haContenuto) return false;
   let b = bozzaLiveSalvata();
-  if (b && rigaCancellata({ giorno: b.giorno, codice: b.scheda })) { cancellaBozzaLive(); b = null; }
-  if (!b || b.giorno !== oggiISO()) {
+  if (b && rigaCancellata({ giorno: b.giorno, codice: b.scheda, completataIl: b.salvataIl })) { cancellaBozzaLive(); b = null; }
+  if (!b || !bozzaConContenuto(b)) {
     /* Bozza sparita ma seduta di oggi gia salvata in parte (32x10):
      * si ricostruisce da li, senza riscrivere niente a mano. */
     const proprie = Array.isArray(DATI.seduteProprieGrezze) ? DATI.seduteProprieGrezze : [];
@@ -3175,7 +3229,7 @@ function riprendiBozzaAllAvvio(giaRiprovato) {
     return false;
   }
   const b = bozzaLiveSalvata();
-  if (b && rigaCancellata({ giorno: b.giorno, codice: b.scheda })) { cancellaBozzaLive(); return false; }
+  if (b && rigaCancellata({ giorno: b.giorno, codice: b.scheda, completataIl: b.salvataIl })) { cancellaBozzaLive(); return false; }
   const esito = M.bozzaValidaPerRipresa(b, oggiISO());
   if (!esito || !esito.ok) return false;
   if (b.scheda) DATI.allenamento.scheda = String(b.scheda);
@@ -3265,7 +3319,7 @@ window.BD_INDIETRO = function () {
   if (document.querySelector("[data-anteprima-oggi-modal]")) { document.querySelector("[data-anteprima-oggi-modal]").remove(); return true; }
   if (document.querySelector("[data-conferma-cancella-seduta]")) { document.querySelector("[data-conferma-cancella-seduta]").remove(); return true; }
   if (document.querySelector("[data-conferma-uscita-live]")) { chiudiConfermaUscitaLive(); return true; }
-  if (vista === "feedback" || vista === "fine") { vai("workout"); return true; }
+  if (vista === "feedback" || vista === "fine") { flushBozzaLive(); vai("workout"); return true; }
   if (["live", "recupero", "salva"].indexOf(vista) >= 0) {
     if (mostraConfermaUscitaLive("workout")) return true;
     vai("workout"); return true;
@@ -3382,6 +3436,6 @@ function segnaSedutaSalvata(esito) {
     } else if (giri > 50) clearInterval(attesa);
   }, 100);
 })();
-window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, applicaDettaglioSalvato, applicaCacheSchermate, esportaBackupLocale, contenutoLive, mostraConfermaUscitaLive, mostraStoricoEsercizio, mostraAnteprimaOggi, aggiornaSchedaProssima, mostraConfermaCancellaSeduta, annullaCancellazioneSeduta, mostraDettaglioSeduta, mostraModificaSeduta, feedbackPendente, ripresaAllenamento, rigaCancellata, tutteEsclusioni, segnaOrarioSeduta, durataSedutaMinuti, inviaFeedbackSeduta, salvaBozzaLive, ripristinaBozzaLive, riprendiBozzaAllAvvio, annullaLive, sincronizzaOra, caricaNumeri, caricaSchede, segnaSedutaSalvata, aggiornaDopoImport, applicaSeduteProprie, caricaSeduteProprie, tipoSchermoDi, aggiornaTipoSchermo, cellaGriglia: classeCella, schermate: Object.keys(SCHERME), vista: () => vista,
+window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, applicaDettaglioSalvato, applicaCacheSchermate, esportaBackupLocale, contenutoLive, mostraConfermaUscitaLive, mostraStoricoEsercizio, mostraAnteprimaOggi, aggiornaSchedaProssima, mostraConfermaCancellaSeduta, annullaCancellazioneSeduta, mostraDettaglioSeduta, mostraModificaSeduta, feedbackPendente, salvaFeedbackPendente, aggiornaFeedbackPendente, ripresaAllenamento, rigaCancellata, tutteEsclusioni, segnaOrarioSeduta, durataSedutaMinuti, inviaFeedbackSeduta, salvaBozzaLive, ripristinaBozzaLive, riprendiBozzaAllAvvio, annullaLive, sincronizzaOra, caricaNumeri, caricaSchede, segnaSedutaSalvata, aggiornaDopoImport, applicaSeduteProprie, caricaSeduteProprie, tipoSchermoDi, aggiornaTipoSchermo, cellaGriglia: classeCella, schermate: Object.keys(SCHERME), vista: () => vista,
   botDiva: bot,
   splash: () => document.getElementById("premiumSplash"), chiudiSplash };

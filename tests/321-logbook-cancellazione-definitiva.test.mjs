@@ -134,7 +134,7 @@ test("321.5 telefono: tombstone locale, purge fonti, bozza, dettaglio Logbook", 
   assert.match(tel, /aggiungiEsclusioneLocale/);
   assert.match(tel, /DATI\.seduteProprieGrezze=senzaCancellate/);
   assert.match(tel, /DATI\.ultimiNumeri\.logbookTelefono\.sedute=senzaCancellate/);
-  assert.match(tel, /rigaCancellata\(\{ giorno: b\.giorno, codice: b\.scheda \}\)/);
+  assert.match(tel, /rigaCancellata\(\{ giorno: b\.giorno, codice: b\.scheda, completataIl: b\.salvataIl \}\)/);
   assert.match(tel, /data-dettaglio-seduta=/);
   assert.match(tel, /function mostraDettaglioSeduta/);
   assert.match(tel, /data-dettaglio-seduta-modal/);
