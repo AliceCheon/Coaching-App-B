@@ -440,6 +440,116 @@ export function firmaTelefono(o) {
     .catch(() => null);
 }
 
+/* --- Logbook del telefono: le sedute proprie, lette dirette (24/12/2026) ---
+ * Prima il Logbook sul telefono dipendeva solo dai numeri ripubblicati dal
+ * PC (`logbookTelefono`): una seduta salvata dal telefono compariva solo
+ * come riga locale finché il PC non ripubblicava, e alla riapertura
+ * spariva pur essendo nel cloud. Qui il telefono rilegge le SUE sedute
+ * (`seduteTelefono/{uid}/sedute`, la stessa raccolta che scrive) e le
+ * unisce a quelle del PC: stessa chiave giorno+scheda, niente doppioni,
+ * vince la riga più ricca (a parità quella del PC, che porta anche
+ * durata/Garmin). Niente numeri inventati: esercizi, serie e volume si
+ * contano dalle serie vere salvate; la durata solo se è nel documento. */
+export function sedutaPropriaPerLogbook(doc, id) {
+  const d = doc && typeof doc === "object" ? doc : null;
+  if (!d) return null;
+  const giorno = String(d.data || d.date || d.giorno || "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(giorno)) return null;
+  const codice = String(d.sessionCode || d.codice || d.scheda || "").trim().toUpperCase();
+  if (!/^[A-Z]$/.test(codice)) return null;
+  const stato = String(d.status || d.stato || "").toLowerCase();
+  if (["draft", "bozza", "planned", "cancelled", "canceled", "annullata"].indexOf(stato) >= 0) return null;
+  const cancellata = String(d.deletedAt || d.cancellataIl || "");
+  const completataIl = String(d.completedAt || d.completataIl || "");
+  if (cancellata && !(completataIl && completataIl > cancellata)) return null;
+  const esercizi = Array.isArray(d.exercises) ? d.exercises : (Array.isArray(d.esercizi) ? d.esercizi : []);
+  let serie = 0;
+  let volume = 0;
+  esercizi.forEach((e) => {
+    const sets = e && Array.isArray(e.sets) ? e.sets : (e && Array.isArray(e.serie) ? e.serie : []);
+    sets.forEach((s) => {
+      serie += 1;
+      const kg = numero(s && s.kg);
+      const rip = numero(s && (s.reps != null ? s.reps : s.rip));
+      if (kg != null && rip != null) volume += kg * rip;
+    });
+  });
+  if (!esercizi.length && !(Number(d.serie) > 0)) return null;
+  const settimana = Number(d.week != null ? d.week : d.settimana);
+  return {
+    id: id || d.id || (giorno + "-" + codice),
+    giorno: giorno,
+    codice: codice,
+    settimana: Number.isInteger(settimana) && settimana >= 1 ? settimana : null,
+    esercizi: esercizi.length,
+    serie: serie || Number(d.serie) || 0,
+    volume: volume > 0 ? Math.round(volume) : null,
+    durataMinuti: Number(d.durataMinuti) > 0 ? Math.round(Number(d.durataMinuti)) : null,
+    programmaNome: d.programmaNome || null,
+    programmaId: d.programmaId || null,
+    fase: d.fase || null,
+    fonte: "telefono",
+    completataIl: completataIl || null
+  };
+}
+
+function ricchezzaRigaLogbook(r) {
+  return (Number(r && r.esercizi) || 0) * 1000 + (Number(r && r.serie) || 0);
+}
+
+/* Unione logbook PC + sedute proprie del telefono. Chiave giorno+scheda:
+ * lo storico vecchio del PC resta tutto, la seduta di oggi salvata dal
+ * telefono compare subito, e quando il PC ripubblica non si raddoppia. */
+export function unisciSeduteLogbook(dalPc, proprie) {
+  const mappa = new Map();
+  const metti = (r, dalTelefono) => {
+    if (!r || !r.giorno || !r.codice) return;
+    const chiave = String(r.giorno) + "|" + String(r.codice).toUpperCase();
+    const gia = mappa.get(chiave);
+    if (!gia) { mappa.set(chiave, r); return; }
+    const ricchezza = ricchezzaRigaLogbook(r);
+    const ricchezzaGia = ricchezzaRigaLogbook(gia);
+    if (ricchezza > ricchezzaGia) mappa.set(chiave, r);
+    /* a parità resta la riga già presente: le proprie entrano dopo il PC,
+     * quindi a parità vince il PC (durata/Garmin) */
+  };
+  (Array.isArray(dalPc) ? dalPc : []).forEach((r) => metti(r, false));
+  (Array.isArray(proprie) ? proprie : []).forEach((r) => metti(r, true));
+  return Array.from(mappa.values()).sort((a, b) =>
+    String(b.giorno).localeCompare(String(a.giorno)) ||
+    String(b.completataIl || "").localeCompare(String(a.completataIl || "")));
+}
+
+/* Legge le sedute proprie dal cloud (stesso collegamento BD_SYNC del
+ * salvataggio: nessun accesso nuovo). Errore o cloud assente: elenco
+ * vuoto, il Logbook resta quello del PC e non si inventa niente. */
+export async function leggiSeduteProprie(o) {
+  const x = o || {};
+  const W = x.finestra || globalThis;
+  let db = x.db || null;
+  let uid = x.uid || null;
+  if (!db || !uid) {
+    const S = W && W.BD_SYNC;
+    if (!S || typeof S.collega !== "function") return [];
+    try {
+      const c = await S.collega(x.sdk || W.firebase, x.config || W.BD_B);
+      db = c.db; uid = c.uid;
+    } catch (e) { return []; }
+  }
+  try {
+    let q = db.collection(COLLEZIONE).doc(String(uid)).collection(SOTTO);
+    if (typeof q.orderBy === "function") q = q.orderBy("data", "desc");
+    if (typeof q.limit === "function") q = q.limit(Number(x.limite) > 0 ? Number(x.limite) : 120);
+    const snap = await q.get();
+    const docs = snap && Array.isArray(snap.docs) ? snap.docs : [];
+    return docs
+      .map((d) => sedutaPropriaPerLogbook(d && typeof d.data === "function" ? d.data() : d, d && d.id))
+      .filter(Boolean);
+  } catch (e) {
+    return [];
+  }
+}
+
 /* La colla della schermata: un salvataggio per la pagina del telefono. */
 export function creaSalvataggio(o) {
   const x = o || {};
@@ -595,7 +705,7 @@ export function salva() {
 }
 
 if (typeof globalThis !== "undefined") {
-  globalThis.BD_SEDUTE = { monta, salva, salvaFeedback, cancellaLogbook, ripristinaLogbook, cancellaSedutaLogbook, ripristinaSedutaLogbook, recuperaSedutaPiuCompleta, ricchezzaSeduta, idEsclusioneSeduta, leggi: () => corrente ? corrente.leggi() : null, svuotaQuaderno: () => corrente && corrente.svuotaQuaderno(), scriviBiglietto, firmaTelefono, leggiSeduta, nomeBlocco, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, stato: () => (corrente ? corrente.stato : null) };
+  globalThis.BD_SEDUTE = { monta, salva, salvaFeedback, cancellaLogbook, ripristinaLogbook, cancellaSedutaLogbook, ripristinaSedutaLogbook, recuperaSedutaPiuCompleta, ricchezzaSeduta, idEsclusioneSeduta, leggi: () => corrente ? corrente.leggi() : null, svuotaQuaderno: () => corrente && corrente.svuotaQuaderno(), scriviBiglietto, firmaTelefono, leggiSeduta, nomeBlocco, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, sedutaPropriaPerLogbook, unisciSeduteLogbook, leggiSeduteProprie, stato: () => (corrente ? corrente.stato : null) };
   /* il quaderno deve ascoltare da subito: le serie si scrivono nella Live,
    * il salvataggio arriva dopo, su un'altra schermata. */
   if (globalThis.document && globalThis.document.addEventListener && globalThis.BD_TELEFONO) {

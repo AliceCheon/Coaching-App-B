@@ -1046,6 +1046,7 @@ function cartaCiclo() {
 /* applicaNumeri: riempie DATI PRIMA del disegno. Le schermate non cambiano. */
 function applicaNumeri(n) {
   if (!n || typeof n !== "object") return false;
+  DATI.ultimiNumeri = n;
   DATI.esempio = false;
   DATI.aggiornato = n.aggiornato || null;
   DATI.motivi = n.motivi || {};
@@ -1197,7 +1198,18 @@ function applicaNumeri(n) {
    * applicaNumeri non toccava DATI.sedute. Ora usa logbookTelefono completo;
    * fallback seduteRecenti (max 20) per pubblicazioni precedenti. */
   const lb = n.logbookTelefono && Array.isArray(n.logbookTelefono.sedute) ? n.logbookTelefono : null;
-  const grezze = lb ? lb.sedute : (Array.isArray(n.seduteRecenti) ? n.seduteRecenti : []);
+  const grezzePc = lb ? lb.sedute : (Array.isArray(n.seduteRecenti) ? n.seduteRecenti : []);
+  /* 24/12/2026 — le sedute salvate da QUESTO telefono si leggono dirette
+   * (seduteTelefono proprie, mobile/sedute.js) e si uniscono a quelle del
+   * PC con dedupe giorno+scheda: la seduta di oggi compare subito e resta
+   * alla riapertura, senza aspettare la ripubblicazione del PC e senza
+   * raddoppiare quando arriva. Lo storico vecchio del PC resta tutto. */
+  DATI.sedutePcGrezze = grezzePc;
+  const proprie = Array.isArray(DATI.seduteProprieGrezze) ? DATI.seduteProprieGrezze : [];
+  const SD = window.BD_SEDUTE;
+  const grezze = SD && typeof SD.unisciSeduteLogbook === "function" && proprie.length
+    ? SD.unisciSeduteLogbook(grezzePc, proprie)
+    : grezzePc.concat(proprie.filter((p) => !grezzePc.some((x) => x && x.giorno === p.giorno && String(x.codice || "").toUpperCase() === p.codice)));
   const ordinate = grezze.filter((x) => x && x.giorno).slice().sort((a,b) => String(b.giorno).localeCompare(String(a.giorno)) || String(b.completataIl || "").localeCompare(String(a.completataIl || "")));
   DATI.sedute = ordinate.map((x) => {
     const parti = String(x.giorno).split("-");
@@ -1238,11 +1250,48 @@ function applicaNumeri(n) {
   }
   if (DATI.ultimaCancellata && DATI.sedute.some(x => x.id && DATI.ultimaCancellata.seduta && x.id === DATI.ultimaCancellata.seduta.id)) DATI.ultimaCancellata = null;
   DATI.storicoEsercizi = n.storicoEserciziTelefono && typeof n.storicoEserciziTelefono === "object" ? n.storicoEserciziTelefono : {};
-  DATI.logbookMeta = lb ? { totale: Number(lb.totale) || DATI.sedute.length, pubblicate: DATI.sedute.length, troncato: lb.troncato === true, ultima: lb.ultima || (ordinate[0] && ordinate[0].giorno) || null }
+  DATI.logbookMeta = lb ? { totale: Math.max(Number(lb.totale) || 0, DATI.sedute.length), pubblicate: DATI.sedute.length, troncato: lb.troncato === true, ultima: (ordinate[0] && ordinate[0].giorno) || lb.ultima || null }
     : { totale: DATI.sedute.length, pubblicate: DATI.sedute.length, troncato: false, ultima: ordinate[0] && ordinate[0].giorno || null, ripiegoRecenti: true };
   /* v2.41 — con il Logbook vero in mano, la prossima si ricalcola qui. */
   aggiornaSchedaProssima();
   return true;
+}
+
+/* Sedute proprie del telefono (24/12/2026): arrivano dal cloud, si
+ * uniscono al Logbook del PC e la schermata si aggiorna da sola se Alice
+ * è in Logbook/Workout. Senza modulo o senza cloud non succede niente:
+ * resta il Logbook pubblicato dal PC, nessuna riga inventata. */
+function applicaSeduteProprie(elenco) {
+  const proprie = (Array.isArray(elenco) ? elenco : []).filter((x) => x && x.giorno && x.codice);
+  if (!proprie.length) return false;
+  DATI.seduteProprieGrezze = proprie;
+  /* Riunisce con l'ultima pubblicazione PC già in mano, senza rileggerla
+   * e senza azzerare il resto dei numeri. */
+  if (DATI.ultimiNumeri) applicaNumeri(DATI.ultimiNumeri);
+  else applicaNumeri({ logbookTelefono: { sedute: [], totale: proprie.length, troncato: false } });
+  if (vista === "logbook" || vista === "workout") vai(vista, false);
+  return true;
+}
+let seduteProprieInCorso = false;
+let ultimaLetturaSeduteProprie = 0;
+function caricaSeduteProprie(forza) {
+  if (seduteProprieInCorso) return Promise.resolve(false);
+  if (!forza && Date.now() - ultimaLetturaSeduteProprie < 30000) return Promise.resolve(false);
+  ultimaLetturaSeduteProprie = Date.now();
+  seduteProprieInCorso = true;
+  return new Promise((risolvi) => {
+    let giri = 0;
+    const prova = setInterval(() => {
+      giri += 1;
+      const SD = window.BD_SEDUTE;
+      if (SD && typeof SD.leggiSeduteProprie === "function") {
+        clearInterval(prova);
+        SD.leggiSeduteProprie({ finestra: window })
+          .then((elenco) => { seduteProprieInCorso = false; risolvi(applicaSeduteProprie(elenco)); })
+          .catch(() => { seduteProprieInCorso = false; risolvi(false); });
+      } else if (giri > 50) { clearInterval(prova); seduteProprieInCorso = false; risolvi(false); }
+    }, 100);
+  });
 }
 
 /* Passo 97 — lo stato del ciclo da mostrare.
@@ -1387,17 +1436,70 @@ function dataVera() {
   } catch (e) { /* resta quella che c'è */ }
 }
 dataVera();
+/* Cover o aperto (24/12/2026, screenshot Alice: banda nera, app piccola e
+ * storta aprendo il Flip). Tre cause, tre correzioni:
+ *  - la vecchia regola «h <= 700 = cover» scattava anche sul telefono
+ *    APERTO con la tastiera Samsung fuori (412×~550): layout cover su
+ *    schermo aperto. Ora conta solo il rapporto quasi quadrato della
+ *    cover vera (474×524, rapporto ~0,9);
+ *  - durante l'apertura Samsung riporta per qualche istante le misure
+ *    vecchie della cover: un solo ricalcolo al primo resize restava
+ *    «cover» per sempre. Si ricalcola subito e poi a raffica breve
+ *    (rAF, 80/250/600 ms), con un solo timer in coda;
+ *  - la tastiera accorcia visualViewport ma non innerHeight: per il
+ *    rapporto si usa l'altezza PIENA (la più grande tra inner/client/
+ *    visual), così la tastiera non cambia tipo di schermo.
+ * La classe `schermo-aperto` è esplicita: il CSS tiene l'app a tutto
+ * schermo anche da aperta, niente banda sotto. Golden rule intatta:
+ * cover piena, una colonna, senza banda. */
+function tipoSchermoDi(w, h) {
+  const larghezza = Number(w) || 0;
+  const altezza = Number(h) || 0;
+  if (!(larghezza > 0) || !(altezza > 0)) return "aperto";
+  const rapporto = larghezza / altezza;
+  return rapporto >= 0.72 && rapporto <= 1.35 ? "cover" : "aperto";
+}
+function misureSchermo() {
+  const vv = window.visualViewport;
+  const w = Math.max(window.innerWidth || 0, document.documentElement.clientWidth || 0, vv ? vv.width || 0 : 0);
+  const h = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0, vv ? vv.height || 0 : 0);
+  return { w: Math.round(w), h: Math.round(h) };
+}
+let tipoSchermoCorrente = "";
 function aggiornaTipoSchermo() {
-  const w = window.innerWidth || document.documentElement.clientWidth || 0;
-  const h = window.innerHeight || document.documentElement.clientHeight || 0;
-  const rapporto = h ? w / h : 0;
-  const cover = (rapporto >= 0.72 && rapporto <= 1.35) || (w >= 340 && h > 0 && h <= 700);
-  document.documentElement.classList.toggle("schermo-cover", cover);
-  document.documentElement.dataset.viewport = w + "x" + h;
+  const m = misureSchermo();
+  const tipo = tipoSchermoDi(m.w, m.h);
+  document.documentElement.dataset.viewport = m.w + "x" + m.h;
+  document.documentElement.dataset.schermo = tipo;
+  if (tipo === tipoSchermoCorrente) return tipo;
+  tipoSchermoCorrente = tipo;
+  document.documentElement.classList.toggle("schermo-cover", tipo === "cover");
+  document.documentElement.classList.toggle("schermo-aperto", tipo === "aperto");
+  return tipo;
+}
+let timerTipoSchermo = null;
+function programmaAggiornaTipoSchermo() {
+  aggiornaTipoSchermo();
+  if (timerTipoSchermo) return;
+  /* Raffica breve: le misure Samsung si assestano dopo l'apertura. Un
+   * solo giro in coda, niente ridisegni pesanti a ogni resize. */
+  const passi = [80, 250, 600];
+  let i = 0;
+  const giro = () => {
+    aggiornaTipoSchermo();
+    if (i < passi.length) { timerTipoSchermo = setTimeout(giro, passi[i]); i += 1; }
+    else timerTipoSchermo = null;
+  };
+  if (window.requestAnimationFrame) window.requestAnimationFrame(() => aggiornaTipoSchermo());
+  timerTipoSchermo = setTimeout(giro, passi[0]); i = 1;
 }
 aggiornaTipoSchermo();
-window.addEventListener("resize", aggiornaTipoSchermo);
-if (window.visualViewport) window.visualViewport.addEventListener("resize", aggiornaTipoSchermo);
+window.addEventListener("resize", programmaAggiornaTipoSchermo);
+window.addEventListener("orientationchange", programmaAggiornaTipoSchermo);
+window.addEventListener("pageshow", programmaAggiornaTipoSchermo);
+window.addEventListener("focus", programmaAggiornaTipoSchermo);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") programmaAggiornaTipoSchermo(); });
+if (window.visualViewport) window.visualViewport.addEventListener("resize", programmaAggiornaTipoSchermo);
 
 let vista = "casa";
 
@@ -1480,6 +1582,7 @@ function vai(id, conStoria = true) {
   agganciaSync();
   agganciaSchede();
   if (vista === "casa" || vista === "corpo" || vista === "circonferenze" || vista === "pliche") attendiStorico();
+  if (vista === "workout" || vista === "logbook") caricaSeduteProprie();
   if (vista === "workout") { caricaSchede(); caricaNumeri();
 /* v2.55 — se la seduta era aperta quando la pagina si è ricaricata, si rientra. */
 setTimeout(() => riprendiBozzaAllAvvio(false), 600); }
@@ -2669,6 +2772,17 @@ function salvaBozzaLive() {
   const c = contenutoLive();
   const iniziato = stato.workoutIniziato || ["live","recupero","salva"].indexOf(vista) >= 0;
   if (!c.haContenuto && !iniziato) return false;
+  /* 24/12/2026 — una bozza piena di oggi non si sovrascrive con una vuota:
+   * dopo la ricarica cover→aperto la sessione in memoria è vuota e il
+   * primo autosalvataggio cancellava serie e note della cover. */
+  if (!c.haContenuto) {
+    const vecchia = bozzaLiveSalvata();
+    const M = window.BD_BOZZA_LIVE;
+    const tieni = M && typeof M.deveSovrascrivereBozza === "function"
+      ? !M.deveSovrascrivereBozza({ giorno: oggiISO(), snapshot: c.snap }, vecchia, oggiISO())
+      : !!(vecchia && vecchia.giorno === oggiISO() && vecchia.snapshot && (vecchia.snapshot.esercizi || []).some(e => String(e.nota || "").trim() || (e.righe || []).some(r => r.fatto || [r.kg, r.rip, r.rpe, r.rir].some(v => String(v == null ? "" : v).trim()))));
+    if (tieni) return true;
+  }
   const bozza = {
     giorno: oggiISO(), scheda: DATI.allenamento.scheda, settimana: DATI.allenamento.settimana,
     salvataIl: new Date().toISOString(), snapshot: c.snap,
@@ -2696,7 +2810,10 @@ document.addEventListener("change", autosalvaBozzaLive, true);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushBozzaLive(); });
 window.addEventListener("pagehide", flushBozzaLive);
 window.addEventListener("blur", flushBozzaLive);
-window.addEventListener("resize", flushBozzaLive);
+/* Resize (apertura Flip, tastiera): niente flush pesante a ogni evento —
+ * snapshot DOM + scrittura localStorage in raffica facevano lag. Si
+ * autosalva con debounce; pagehide/visibility restano immediati. */
+window.addEventListener("resize", autosalvaBozzaLive);
 function ripristinaBozzaLive() {
   if (vista !== "live" || contenutoLive().haContenuto) return false;
   const b = bozzaLiveSalvata();
@@ -2724,7 +2841,10 @@ function riprendiBozzaAllAvvio(giaRiprovato) {
   if (["live", "recupero", "salva"].indexOf(vista) >= 0) return false;
   const M = window.BD_BOZZA_LIVE;
   if (!M || typeof M.bozzaValidaPerRipresa !== "function") {
-    if (!giaRiprovato) setTimeout(() => riprendiBozzaAllAvvio(true), 400);
+    /* Il modulo arriva con sync.js: si riprova per ~4 s, non una volta
+     * sola — all'avvio sulla casa sync può non essere ancora pronto. */
+    const giri = Number(giaRiprovato) || 0;
+    if (giri < 10) setTimeout(() => riprendiBozzaAllAvvio(giri + 1), 400);
     return false;
   }
   const b = bozzaLiveSalvata();
@@ -2737,6 +2857,8 @@ function riprendiBozzaAllAvvio(giaRiprovato) {
   toast("\ud83d\udc9c Seduta ripresa: " + M.etichettaBozza(b));
   return true;
 }
+/* Ritorno da bfcache / riapertura senza ricarica: stessa ripresa. */
+window.addEventListener("pageshow", (e) => { if (e && e.persisted) setTimeout(() => riprendiBozzaAllAvvio(false), 300); });
 
 function annullaLive() {
   cancellaBozzaLive();
@@ -2852,6 +2974,11 @@ window.addEventListener("bd-salute-importata", (e) => {
   if (["casa", "corpo"].indexOf(vista) >= 0 && !staScrivendo) vai(vista, false);
 });
 caricaNumeri();
+/* 24/12/2026 — all'avvio (casa compresa): le sedute proprie nel Logbook
+ * senza aspettare il PC, e la bozza di una seduta aperta si riprende
+ * subito, non solo entrando in Workout. */
+caricaSeduteProprie();
+setTimeout(() => riprendiBozzaAllAvvio(false), 600);
 
 /* La presa per chi deve controllare o pilotare la pagina (le guardie, e il
  * passo che collegherà i dati veri): schermate, DATI e il giro delle viste. */
@@ -2902,6 +3029,9 @@ function segnaSedutaSalvata(esito) {
     DATI.sedutaLocaleRecente = DATI.sedute[0] || null;
   }
   if (vista === "workout" || vista === "logbook") vai(vista, false);
+  /* La riga locale è immediata; subito dopo si rilegge la seduta vera dal
+   * cloud, così alla riapertura è già nel Logbook (dedupe giorno+scheda). */
+  caricaSeduteProprie(true);
   return true;
 }
 
@@ -2921,6 +3051,6 @@ function segnaSedutaSalvata(esito) {
     } else if (giri > 50) clearInterval(attesa);
   }, 100);
 })();
-window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, applicaDettaglioSalvato, applicaCacheSchermate, esportaBackupLocale, contenutoLive, mostraConfermaUscitaLive, mostraStoricoEsercizio, mostraAnteprimaOggi, aggiornaSchedaProssima, mostraConfermaCancellaSeduta, annullaCancellazioneSeduta, segnaOrarioSeduta, durataSedutaMinuti, inviaFeedbackSeduta, salvaBozzaLive, ripristinaBozzaLive, riprendiBozzaAllAvvio, annullaLive, sincronizzaOra, caricaNumeri, caricaSchede, segnaSedutaSalvata, aggiornaDopoImport, cellaGriglia: classeCella, schermate: Object.keys(SCHERME), vista: () => vista,
+window.BD_TELEFONO = { DATI, stato, vai, applicaNumeri, applicaDettaglioSalvato, applicaCacheSchermate, esportaBackupLocale, contenutoLive, mostraConfermaUscitaLive, mostraStoricoEsercizio, mostraAnteprimaOggi, aggiornaSchedaProssima, mostraConfermaCancellaSeduta, annullaCancellazioneSeduta, segnaOrarioSeduta, durataSedutaMinuti, inviaFeedbackSeduta, salvaBozzaLive, ripristinaBozzaLive, riprendiBozzaAllAvvio, annullaLive, sincronizzaOra, caricaNumeri, caricaSchede, segnaSedutaSalvata, aggiornaDopoImport, applicaSeduteProprie, caricaSeduteProprie, tipoSchermoDi, aggiornaTipoSchermo, cellaGriglia: classeCella, schermate: Object.keys(SCHERME), vista: () => vista,
   botDiva: bot,
   splash: () => document.getElementById("premiumSplash"), chiudiSplash };
