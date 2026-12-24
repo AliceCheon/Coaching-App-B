@@ -235,6 +235,9 @@ export function documentoSeduta(o) {
     programmaId: x.programmaId || null,
     fase: x.fase || null,
     completedAt: x.completedAt || new Date().toISOString(),
+    /* Modifica matita Logbook: quando c'e', questa versione vince sulle
+     * copie vecchie anche se ha MENO esercizi (uno cancellato non torna). */
+    ...(x.modificataIl ? { modificataIl: x.modificataIl } : {}),
     ora: x.ora || null,
     exercises: lettura.exercises,
     serie: lettura.serie || 0,
@@ -588,6 +591,7 @@ export function sedutaPropriaPerLogbook(doc, id) {
     fase: d.fase || null,
     fonte: "telefono",
     completataIl: completataIl || null,
+    modificataIl: String(d.modificataIl || "") || null,
     dettaglioEsercizi: dettaglioEsercizi
   };
 }
@@ -606,6 +610,18 @@ export function unisciSeduteLogbook(dalPc, proprie, esclusioni) {
     const chiave = String(r.giorno) + "|" + String(r.codice).toUpperCase();
     const gia = mappa.get(chiave);
     if (!gia) { mappa.set(chiave, r); return; }
+    /* Versione modificata con la matita: vince anche con meno esercizi,
+     * altrimenti l'esercizio cancellato ricompariva dalla copia PC piu'
+     * ricca. Durata/Garmin della copia vecchia restano. */
+    if (r.modificataIl && (!gia.modificataIl || String(r.modificataIl) > String(gia.modificataIl))) {
+      mappa.set(chiave, Object.assign({}, gia, r, {
+        durataMinuti: r.durataMinuti || gia.durataMinuti || null,
+        garmin: r.garmin || gia.garmin || null,
+        programmaNome: r.programmaNome || gia.programmaNome || null
+      }));
+      return;
+    }
+    if (gia.modificataIl && !r.modificataIl) return;
     const ricchezza = ricchezzaRigaLogbook(r);
     const ricchezzaGia = ricchezzaRigaLogbook(gia);
     if (ricchezza > ricchezzaGia) mappa.set(chiave, r);
@@ -804,7 +820,8 @@ export function creaSalvataggio(o) {
         programmaNome: riga.programmaNome || null,
         programmaId: riga.programmaId || null,
         fase: riga.fase || null,
-        completedAt: riga.completataIl || riga.completedAt || null
+        completedAt: riga.completataIl || riga.completedAt || null,
+        modificataIl: adesso().toISOString()
       });
       return { ok:true, id: esito.id, esercizi: esercizi.length, serie: serie };
     } catch (e) { return { ok:false, motivo:(e && (e.message || e.code)) || "errore sconosciuto" }; }

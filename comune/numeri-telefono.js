@@ -265,7 +265,8 @@ export function logbookTelefonoDa(elenco, limite, adesso, programmi) {
         durataMinuti: numero(c.garmin.durataMinuti), calorieAttive: numero(c.garmin.calorieAttive),
         battitoMedio: numero(c.garmin.battitoMedio), battitoMax: numero(c.garmin.battitoMax)
       } : null,
-      completataIl: istante(c.completedAt || c.completataIl || c.finishedAt) ? istante(c.completedAt || c.completataIl || c.finishedAt).toISOString() : null
+      completataIl: istante(c.completedAt || c.completataIl || c.finishedAt) ? istante(c.completedAt || c.completataIl || c.finishedAt).toISOString() : null,
+      modificataIl: istante(c.modificataIl) ? istante(c.modificataIl).toISOString() : null
     });
   });
   const perChiave = Object.create(null);
@@ -281,7 +282,13 @@ export function logbookTelefonoDa(elenco, limite, adesso, programmi) {
     if (!migliore && pr.join()===po.join() && String(r.completataIl||"") > String(old.completataIl||"")) migliore = true;
     if (migliore) perChiave[k] = r;
   });
-  const uniche = Object.keys(perChiave).map((k) => perChiave[k]);
+  /* Seduta modificata con la matita sul telefono: la sua riga sostituisce
+   * le copie vecchie stesso giorno+scheda anche se ha meno esercizi
+   * (esercizio cancellato) o un id importato diverso. */
+  const modificate = Object.create(null);
+  righe.forEach((r) => { if (r.modificataIl) { const k = r.giorno + "|" + r.codice; if (!modificate[k] || r.modificataIl > modificate[k]) modificate[k] = r.modificataIl; } });
+  const uniche = Object.keys(perChiave).map((k) => perChiave[k])
+    .filter((r) => { const m = modificate[r.giorno + "|" + r.codice]; return !m || r.modificataIl === m; });
   uniche.sort((a,b) => String(b.giorno).localeCompare(String(a.giorno)) || String(b.completataIl || "").localeCompare(String(a.completataIl || "")) || String(b.id).localeCompare(String(a.id)));
   return { sedute: uniche.slice(0,max), totale: uniche.length, pubblicate: Math.min(uniche.length,max), troncato: uniche.length > max, ultima: uniche.length ? uniche[0].giorno : null };
 }
@@ -308,12 +315,22 @@ function serieStorico(e) {
 export function storicoEserciziTelefonoDa(elenco, limite, adesso) {
   const max=Number(limite)>0?Math.round(Number(limite)):STORICO_ESERCIZIO_OCCORRENZE;
   const oggi=isoGiorno(adesso||new Date()); const per=Object.create(null); const viste=Object.create(null);
+  /* Matita Logbook: per quel giorno+scheda conta solo la seduta modificata
+   * piu' recente; le copie vecchie non fanno ricomparire esercizi tolti. */
+  const modificate=Object.create(null);
+  (Array.isArray(elenco)?elenco:[]).forEach((s)=>{
+    const c=corpoSeduta(s); const quando=istante(c&&c.modificataIl); if(!quando)return;
+    const giorno=isoGiorno(quandoSeduta(s)); const k=giorno+"|"+(codiceSeduta(c)||"—");
+    if(!modificate[k]||quando.toISOString()>modificate[k])modificate[k]=quando.toISOString();
+  });
   (Array.isArray(elenco)?elenco:[]).forEach((s)=>{
     const c=corpoSeduta(s); if(!c||c.deletedAt||c.cancellataIl)return;
     const stato=pulito(c.status||c.stato).toLowerCase();
     if(["draft","bozza","planned","programmata","cancelled","canceled","annullata"].indexOf(stato)>=0)return;
     if(!sedutaCompletata(s)&&stato)return;
     const quando=quandoSeduta(s); if(!quando)return; const giorno=isoGiorno(quando); if(giorno>oggi)return;
+    const modQuando=modificate[giorno+"|"+(codiceSeduta(c)||"—")];
+    if(modQuando&&(!istante(c.modificataIl)||istante(c.modificataIl).toISOString()!==modQuando))return;
     const id=pulito((s&&s.id)||c.id)||[giorno,codiceSeduta(c),settimanaSeduta(s)||""].join("|");
     eserciziSeduta(c).forEach((e)=>{
       const nomeGrezzo=pulito(e&&(e.name||e.nome||e.esercizio)); if(!nomeGrezzo)return;
