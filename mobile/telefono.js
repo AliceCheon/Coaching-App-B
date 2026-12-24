@@ -1248,7 +1248,21 @@ function applicaNumeri(n) {
     DATI.sedute.sort((a,b)=>String(b.giornoISO||"").localeCompare(String(a.giornoISO||"")));
   }
   if (DATI.ultimaCancellata && DATI.sedute.some(x => x.id && DATI.ultimaCancellata.seduta && x.id === DATI.ultimaCancellata.seduta.id)) DATI.ultimaCancellata = null;
-  DATI.storicoEsercizi = n.storicoEserciziTelefono && typeof n.storicoEserciziTelefono === "object" ? n.storicoEserciziTelefono : {};
+  DATI.storicoEsercizi = n.storicoEserciziTelefono && typeof n.storicoEserciziTelefono === "object" ? JSON.parse(JSON.stringify(n.storicoEserciziTelefono)) : {};
+  /* Storico anche dalle sedute proprie: trazioni S1 / 32x10 di oggi
+   * entrano subito, senza aspettare il PC. Dedupe giorno+scheda+nome. */
+  proprie.forEach((p) => {
+    (p.dettaglioEsercizi || []).forEach((e) => {
+      const chiave = chiaveStorico(e.nome); if (!chiave) return;
+      const voce = DATI.storicoEsercizi[chiave] || (DATI.storicoEsercizi[chiave] = { nome: e.nome, occorrenze: [], totale: 0 });
+      const occ = { giorno: p.giorno, codice: p.codice, settimana: p.settimana, serie: e.serie || [], nota: e.nota || null, fonte: null };
+      const i = voce.occorrenze.findIndex((o) => o.giorno === occ.giorno && String(o.codice || "").toUpperCase() === occ.codice);
+      if (i < 0) voce.occorrenze.push(occ);
+      else if ((occ.serie || []).length > (voce.occorrenze[i].serie || []).length) voce.occorrenze[i] = occ;
+      voce.occorrenze.sort((a,b) => String(b.giorno).localeCompare(String(a.giorno)));
+      voce.totale = Math.max(voce.totale || 0, voce.occorrenze.length);
+    });
+  });
   DATI.logbookMeta = lb ? { totale: Math.max(Number(lb.totale) || 0, DATI.sedute.length), pubblicate: DATI.sedute.length, troncato: lb.troncato === true, ultima: (ordinate[0] && ordinate[0].giorno) || lb.ultima || null }
     : { totale: DATI.sedute.length, pubblicate: DATI.sedute.length, troncato: false, ultima: ordinate[0] && ordinate[0].giorno || null, ripiegoRecenti: true };
   /* v2.41 — con il Logbook vero in mano, la prossima si ricalcola qui. */
@@ -2331,7 +2345,7 @@ function salvaPlicheVera(tasto) {
 
 /* v2.15 — storico esercizio vero + feedback/durata veri. */
 const escHtml=(v)=>String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-const chiaveStorico=(nome)=>String(nome||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\b\d+\s*[x×]\s*\d*\b/g," ").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();
+function chiaveStorico(nome){ return (String(nome||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\b\d+\s*[x×]\s*\d*\b/g," ").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim()); }
 function nomeEsercizioCorrente(){
   const S=window.BD_SESSIONE; try{const snap=S&&S.snapshot&&S.snapshot();const e=snap&&snap.esercizi&&snap.esercizi.find(x=>x.indice===snap.corrente);if(e&&e.nome&&chiaveStorico(e.nome)!=="esercizio libero")return e.nome;}catch(e){}
   const bl=document.querySelector(".setblk"); const nomeBl=bl?(bl.dataset.esercizio||((bl.querySelector("h4")||{}).textContent||"").trim()):""; if(nomeBl&&chiaveStorico(nomeBl)!=="esercizio libero")return nomeBl;
@@ -2344,9 +2358,9 @@ function mostraStoricoEsercizio(){
   const voce=(DATI.storicoEsercizi||{})[alias[chiave]||chiave];
   const occ=voce&&Array.isArray(voce.occorrenze)?voce.occorrenze:[];
   const righe=occ.length?occ.map(o=>{
-    const serie=(o.serie||[]).map(x=>[x.kg!=null?String(x.kg).replace(".",",")+" kg":null,x.reps!=null?x.reps+" rep":null,x.rpe!=null?"RPE "+x.rpe:null,x.rir!=null?"RIR "+x.rir:null].filter(Boolean).join(" · ")).join("<br>");
+    const serie=(o.serie||[]).map(x=>[x.kg!=null?String(x.kg).replace(".",",")+" kg":null,x.reps!=null?x.reps+" rep":(x.repsTesto?x.repsTesto+" rep":null),x.rpe!=null?"RPE "+x.rpe:null,x.rir!=null?"RIR "+x.rir:null].filter(Boolean).join(" · ")).join("<br>");
     return `<div class="card" style="margin:8px 0"><div class="ch"><b>${escHtml(breve(o.giorno))} ${escHtml(String(o.giorno||"").slice(0,4))}</b><span class="pill">Scheda ${escHtml(o.codice||"—")}${o.settimana?" · S"+escHtml(o.settimana):""}</span>${o.fonte?'<span class="pill">importata</span>':""}</div>${serie?`<div class="sub">${serie}</div>`:'<div class="sub">Nessuna serie segnata quel giorno.</div>'}${o.nota?`<div class="note" data-storico-nota>📝 <b>La tua nota</b> · ${escHtml(o.nota)}</div>`:""}</div>`;
-  }).join(""):'<div class="card"><div class="sub">Nessuna occorrenza pubblicata dal PC per questo esercizio. Appena il PC sincronizza il Logbook, compare qui.</div></div>';
+  }).join(""):'<div class="card"><div class="sub">Nessuna occorrenza.</div></div>';
   const velo=document.createElement("div");velo.className="mo mo-messaggio";velo.setAttribute("data-storico-esercizio-modal","1");velo.setAttribute("role","dialog");velo.setAttribute("aria-modal","true");
   velo.innerHTML=`<div class="modal messaggio-atleta" style="max-height:88dvh;overflow:auto"><div class="messaggio-testa"><div class="bubble messaggio-fumetto">Ecco le ultime volte, diva 💜</div><div class="bot messaggio-bot">${bot("focus")}</div></div><div class="eyebrow">Storico esercizio</div><h3 style="font-size:20px">${escHtml(voce?voce.nome:nome)}</h3><div class="sub">${occ.length?occ.length+" occorrenze recenti"+(voce.totale>occ.length?" su "+voce.totale:""):""}</div>${righe}<button type="button" class="btn" data-storico-chiudi>Chiudi</button></div>`;
   (document.getElementById("strati")||document.body).appendChild(velo);
@@ -2724,6 +2738,7 @@ window.addEventListener("popstate", daHash);
  * non deve sembrare seduta completata sul PC), ripristinata rientrando
  * nella stessa scheda/settimana/giorno; annulla svuota davvero. */
 const CHIAVE_BOZZA_LIVE = "bd-b.v1.bozzaLive";
+const CHIAVE_BOZZA_LIVE_COPIA = "bd-b.v1.bozzaLive.copia";
 function snapshotLiveCorrente() {
   const S = window.BD_SESSIONE;
   let snap = null;
@@ -2765,7 +2780,10 @@ function contenutoLive() {
   return { snap, serie, note, haContenuto: serie > 0 || note > 0 };
 }
 function bozzaLiveSalvata() {
-  try { return JSON.parse(localStorage.getItem(CHIAVE_BOZZA_LIVE) || "null"); } catch (e) { return null; }
+  for (const k of [CHIAVE_BOZZA_LIVE, CHIAVE_BOZZA_LIVE_COPIA]) {
+    try { const b = JSON.parse(localStorage.getItem(k) || "null"); if (b && b.snapshot) return b; } catch (e) {}
+  }
+  return null;
 }
 function salvaBozzaLive() {
   const c = contenutoLive();
@@ -2790,9 +2808,14 @@ function salvaBozzaLive() {
      * apposta scegliendo «salva bozza ed esci». */
     inCorso: iniziato
   };
-  try { localStorage.setItem(CHIAVE_BOZZA_LIVE, JSON.stringify(bozza)); return true; } catch (e) { return false; }
+  try {
+    const testo = JSON.stringify(bozza);
+    localStorage.setItem(CHIAVE_BOZZA_LIVE, testo);
+    localStorage.setItem(CHIAVE_BOZZA_LIVE_COPIA, testo);
+    return true;
+  } catch (e) { return false; }
 }
-function cancellaBozzaLive() { try { localStorage.removeItem(CHIAVE_BOZZA_LIVE); } catch (e) {} }
+function cancellaBozzaLive() { try { localStorage.removeItem(CHIAVE_BOZZA_LIVE); localStorage.removeItem(CHIAVE_BOZZA_LIVE_COPIA); } catch (e) {} }
 /* v2.17 anti-perdita cover->aperto: bozza automatica a ogni scrittura e a
  * ogni cambio di visibilità/resize. Prima esisteva solo se Alice usciva e
  * sceglieva "Salva bozza": se Samsung ricreava WebView all'unfold, tutto
@@ -2800,8 +2823,9 @@ function cancellaBozzaLive() { try { localStorage.removeItem(CHIAVE_BOZZA_LIVE);
 let timerBozzaLive = null;
 function autosalvaBozzaLive() {
   if (["live","recupero","salva"].indexOf(vista) < 0) return;
-  if (timerBozzaLive) clearTimeout(timerBozzaLive);
-  timerBozzaLive = setTimeout(() => { timerBozzaLive = null; salvaBozzaLive(); }, 120);
+  /* Subito, senza attesa: chiudere/aprire il Flip non deve perdere
+   * l'ultima serie scritta. Niente tasto salva manuale. */
+  salvaBozzaLive();
 }
 function flushBozzaLive() { if (timerBozzaLive) { clearTimeout(timerBozzaLive); timerBozzaLive = null; } if (["live","recupero","salva"].indexOf(vista) >= 0) salvaBozzaLive(); }
 document.addEventListener("input", autosalvaBozzaLive, true);
@@ -2812,11 +2836,37 @@ window.addEventListener("blur", flushBozzaLive);
 /* Resize (apertura Flip, tastiera): niente flush pesante a ogni evento —
  * snapshot DOM + scrittura localStorage in raffica facevano lag. Si
  * autosalva con debounce; pagehide/visibility restano immediati. */
-window.addEventListener("resize", autosalvaBozzaLive);
+let ultimoResizeBozza = 0;
+window.addEventListener("resize", () => {
+  const ora = Date.now();
+  if (ora - ultimoResizeBozza < 250) return;
+  ultimoResizeBozza = ora;
+  autosalvaBozzaLive();
+});
+document.addEventListener("click", () => { if (["live","recupero","salva"].indexOf(vista) >= 0) setTimeout(salvaBozzaLive, 0); }, true);
 function ripristinaBozzaLive() {
   if (vista !== "live" || contenutoLive().haContenuto) return false;
-  const b = bozzaLiveSalvata();
-  if (!b || b.giorno !== oggiISO()) return false;
+  let b = bozzaLiveSalvata();
+  if (!b || b.giorno !== oggiISO()) {
+    /* Bozza sparita ma seduta di oggi gia salvata in parte (32x10):
+     * si ricostruisce da li, senza riscrivere niente a mano. */
+    const proprie = Array.isArray(DATI.seduteProprieGrezze) ? DATI.seduteProprieGrezze : [];
+    const oggi = proprie.find((p) => p.giorno === oggiISO() && (p.dettaglioEsercizi || []).length);
+    if (!oggi) return false;
+    b = {
+      giorno: oggi.giorno, scheda: oggi.codice, settimana: oggi.settimana, inCorso: true,
+      snapshot: { corrente: 1, esercizi: (oggi.dettaglioEsercizi || []).map((e, i) => ({
+        indice: i + 1, nome: e.nome, nota: e.nota || "",
+        righe: (e.serie || []).map((x) => ({
+          kg: x.kg == null ? "" : String(x.kg).replace(".", ","),
+          rip: x.reps == null ? (x.repsTesto || "") : String(x.reps),
+          rpe: x.rpe == null ? "" : String(x.rpe),
+          rir: x.rir == null ? "" : String(x.rir),
+          fatto: !!x.fatto
+        }))
+      })) }
+    };
+  }
   /* Identità bozza autorevole: niente rifiuto per default C S2 prima dei numeri PC. */
   if (b.scheda) DATI.allenamento.scheda = String(b.scheda);
   if (Number(b.settimana) > 0) DATI.allenamento.settimana = Number(b.settimana);
@@ -2826,7 +2876,7 @@ function ripristinaBozzaLive() {
   if (window.BD_LIVE_SCHEDA && typeof window.BD_LIVE_SCHEDA.monta === "function") {
     try { window.BD_LIVE_SCHEDA.monta({ documento: document, finestra: window }); } catch (e) {}
   }
-  if (applicati > 0 || (b.snapshot.esercizi || []).some(e => String(e.nota || "").trim())) toast("💜 Bozza ripristinata: serie e note sono tornate");
+  if (applicati > 0 || (b.snapshot.esercizi || []).some(e => String(e.nota || "").trim())) toast("💜 Bozza ripresa");
   return true;
 }
 /* v2.55 — ripresa a ogni avvio. Con il telefono chiuso la seduta gira sullo

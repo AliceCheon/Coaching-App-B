@@ -295,8 +295,9 @@ function serieStorico(e) {
   }
   return grezze.map((x,i) => {
     const o = Array.isArray(x) ? {kg:x[0],reps:x[1],rpe:x[2],rir:x[3]} : (x||{});
-    const voce={set:i+1,kg:numero(o.kg!=null?o.kg:(o.peso!=null?o.peso:o.carico)),reps:numero(o.reps!=null?o.reps:(o.rip!=null?o.rip:o.ripetizioni)),rpe:numero(o.rpe),rir:numero(o.rir)};
-    return voce.kg!=null||voce.reps!=null||voce.rpe!=null||voce.rir!=null?voce:null;
+    const repsGrezze=o.reps!=null?o.reps:(o.rip!=null?o.rip:o.ripetizioni);
+    const voce={set:i+1,kg:numero(o.kg!=null?o.kg:(o.peso!=null?o.peso:o.carico)),reps:numero(repsGrezze),repsTesto:pulito(repsGrezze)||null,rpe:numero(o.rpe),rir:numero(o.rir),fatto:!!o.fatto};
+    return voce.kg!=null||voce.reps!=null||voce.repsTesto||voce.rpe!=null||voce.rir!=null||voce.fatto?voce:null;
   }).filter(Boolean);
 }
 /* v2.15 — storico esercizio vero per Live: ultime occorrenze dal Logbook
