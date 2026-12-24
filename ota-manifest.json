@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.70-passo139-matita-riprendi-questionario-cover-20261224",
+ "build": "b2.71-passo140-icona-robottina-20261224",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "11d6e0318dddabb0f33a86b0fa863da5eb54480b8d04e3ad38fdc550f1e8ef97",
+ "hashBundle": "debfcce1a5c20ec50c84bb707a18cf5f373e145e41e572eeff953647c3b1abd5",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "632dcf039258b70d43b1724339c306909603705956bac89b111eca8fa41b658e",
-   "bytes": 1296
+   "sha256": "2aa8ed3f95f8fae019ebf4b382ff9318df78a3521c27f93483a30ef5825de72a",
+   "bytes": 1277
   },
   {
    "path": "comune/accesso.js",
@@ -997,8 +997,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "f817f3a40ffc444811a6e1dcb6af5f9091408012e38ff89eec304edf020cfa72",
-   "bytes": 2773
+   "sha256": "0578217f89febc3934af23a6eda5ce052c91cc91f3f37ea13407371ae8223fb0",
+   "bytes": 2749
   },
   {
    "path": "mobile/accesso-google.js",
@@ -1057,8 +1057,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "f7b4ef419c5fdea9294b1ce958a92c80f2f2f870e631141f24f086ff774b6b18",
-   "bytes": 56177
+   "sha256": "be222f4266b99a8ed5e08278512c405c05335af7ac85ed4e03e6ede1e4ac0001",
+   "bytes": 56120
   },
   {
    "path": "mobile/lettura.html",

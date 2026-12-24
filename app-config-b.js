@@ -7,8 +7,8 @@
  * - Nessun dato personale in questo file: solo identificativi di progetto.
  */
 window.BD_B = {
-  build: "b2.70-passo139-matita-riprendi-questionario-cover-20261224",
-  versionCodeAndroid: 270,
+  build: "b2.71-passo140-icona-robottina-20261224",
+  versionCodeAndroid: 271,
   nomeAppAuth: "B",
   googleWebClientId: "411536425865-77roh93f79srmsi56u3d2s2dtj08furo.apps.googleusercontent.com", // pubblico OAuth Web, Firebase Console > Authentication > Google
   prefissoChiavi: "bd-b.v1.",
