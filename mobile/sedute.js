@@ -475,6 +475,23 @@ export function sedutaPropriaPerLogbook(doc, id) {
     });
   });
   if (!esercizi.length && !(Number(d.serie) > 0)) return null;
+  /* Dettaglio vero per storico/ripresa: prima veniva buttato via, cosi
+   * trazioni settimana 1 e 32x10 di oggi non entravano nello storico
+   * esercizio e la bozza non si poteva ricostruire. */
+  const dettaglioEsercizi = esercizi.map((e) => {
+    const sets = e && Array.isArray(e.sets) ? e.sets : (e && Array.isArray(e.serie) ? e.serie : []);
+    return {
+      nome: String((e && (e.name || e.nome || e.esercizio)) || "").trim(),
+      nota: String((e && (e.userNote || e.nota || e.note || e.notes)) || "").trim() || null,
+      serie: sets.map((s) => ({
+        kg: numero(s && s.kg),
+        reps: numero(s && (s.reps != null ? s.reps : s.rip)),
+        repsTesto: String((s && (s.reps != null ? s.reps : s.rip)) == null ? "" : (s.reps != null ? s.reps : s.rip)).trim() || null,
+        rpe: numero(s && s.rpe), rir: numero(s && s.rir),
+        fatto: !!(s && s.fatto)
+      })).filter((s) => s.kg != null || s.reps != null || s.repsTesto || s.rpe != null || s.rir != null || s.fatto)
+    };
+  }).filter((e) => e.nome && (e.serie.length || e.nota));
   const settimana = Number(d.week != null ? d.week : d.settimana);
   return {
     id: id || d.id || (giorno + "-" + codice),
@@ -489,7 +506,8 @@ export function sedutaPropriaPerLogbook(doc, id) {
     programmaId: d.programmaId || null,
     fase: d.fase || null,
     fonte: "telefono",
-    completataIl: completataIl || null
+    completataIl: completataIl || null,
+    dettaglioEsercizi: dettaglioEsercizi
   };
 }
 

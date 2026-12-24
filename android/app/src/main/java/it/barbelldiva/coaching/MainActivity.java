@@ -1,6 +1,11 @@
 package it.barbelldiva.coaching;
 
 import android.content.Intent;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.view.View;
+import android.view.ViewGroup;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
@@ -45,6 +50,7 @@ public class MainActivity extends BridgeActivity {
         // impostazioni salvate (copre anche aggiornamento app e permessi nuovi).
         try { PromemoriaDiva.INSTANCE.pianificaTutti(this); PromemoriaDiva.INSTANCE.recuperoPersi(this); } catch (Exception ignored) {}
         EdgeToEdge.enable(this);
+        schermoIntero();
         registraGestoIndietro();
         try { if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE); } catch (Exception ignored) {}
         svuotaCacheSeVersioneNuova();
@@ -53,12 +59,67 @@ public class MainActivity extends BridgeActivity {
 
     @Override public void onResume() {
         super.onResume(); inPrimoPiano = true;
+        schermoIntero();
         // v2.37: ritorno da impostazioni Samsung (batteria/permessi) o
         // riapertura: gli allarmi si riarmano e un promemoria perso oggi
         // entro 3 ore viene recuperato una tantum, senza duplicati.
         try { PromemoriaDiva.INSTANCE.pianificaTutti(this); PromemoriaDiva.INSTANCE.recuperoPersi(this); } catch (Exception ignored) {}
     }
     @Override public void onPause() { inPrimoPiano = false; super.onPause(); }
+
+    @Override public void onConfigurationChanged(Configuration nuova) {
+        super.onConfigurationChanged(nuova);
+        schermoIntero();
+    }
+
+    @Override public void onWindowFocusChanged(boolean haFocus) {
+        super.onWindowFocusChanged(haFocus);
+        if (haFocus) schermoIntero();
+    }
+
+    /* Cover -> aperto: Samsung cambia display/densita senza ricreare
+     * l'activity (configChanges). La WebView restava alla misura vecchia:
+     * app all'84% e banda bianca fuori dalla pagina. Qui finestra, decor,
+     * content e tutta la catena sopra la WebView tornano MATCH_PARENT a
+     * ogni cambio, con fondo scuro: niente bianco, niente banda. */
+    private void schermoIntero() {
+        try {
+            getWindow().setBackgroundDrawable(new ColorDrawable(Color.rgb(7, 8, 23)));
+            View decor = getWindow().getDecorView();
+            decor.setBackgroundColor(Color.rgb(7, 8, 23));
+            allarga(decor);
+            View content = findViewById(android.R.id.content);
+            if (content != null) { content.setBackgroundColor(Color.rgb(7, 8, 23)); allarga(content); }
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                WebView w = getBridge().getWebView();
+                w.setBackgroundColor(Color.rgb(7, 8, 23));
+                w.getSettings().setUseWideViewPort(true);
+                w.getSettings().setLoadWithOverviewMode(false);
+                w.setInitialScale(0);
+                View v = w;
+                while (v != null) {
+                    allarga(v);
+                    v.requestLayout();
+                    v.invalidate();
+                    v = v.getParent() instanceof View ? (View) v.getParent() : null;
+                }
+                w.post(() -> { allarga(w); w.requestLayout(); w.invalidate(); });
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void allarga(View v) {
+        ViewGroup.LayoutParams lp = v.getLayoutParams();
+        if (lp == null) {
+            v.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        } else if (lp.width != ViewGroup.LayoutParams.MATCH_PARENT
+                || lp.height != ViewGroup.LayoutParams.MATCH_PARENT) {
+            lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+            lp.height = ViewGroup.LayoutParams.MATCH_PARENT;
+            v.setLayoutParams(lp);
+        }
+    }
 
     /* Se il bundle OTA attivo non conferma l'avvio entro 15 s in primo
      * piano (schermata mai renderizzata, anche se il JS del bundle e'
