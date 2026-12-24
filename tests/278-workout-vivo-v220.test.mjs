@@ -25,11 +25,11 @@ test("278.1 spunta fatto: riga, sessione, snapshot/bozza, ripristino", () => {
   assert.match(leggi("mobile/sedute.js"), /voce\.fatto = true/);
 });
 
-test("278.2 timer recupero serie: REC scheda o default dichiarato; +30/annulla", () => {
-  assert.deepEqual(durataRecuperoSerie({ rec: "2'" }), { secondi: 120, daScheda: true, testo: "REC 2' dalla scheda" });
+test("278.2 timer recupero serie: REC scheda o senza REC; +30/annulla", () => {
+  assert.deepEqual(durataRecuperoSerie({ rec: "2'" }), { secondi: 120, daScheda: true, testo: "REC 2'" });
   const d = durataRecuperoSerie({});
   assert.equal(d.secondi, RECUPERO_SERIE_DEFAULT); assert.equal(d.daScheda, false);
-  assert.match(d.testo, /default 1:30 \(scheda senza REC\)/);
+  assert.equal(d.testo, "REC 1:30", "solo etichetta e tempo, niente spiegazioni (Alice 24/12)");
   const src = leggi("mobile/workout-vivo.js");
   assert.match(src, /data-vivo-piu30/); assert.match(src, /data-vivo-annulla/);
   assert.match(src, /avviaTimerSerie\(\{ riga: e \? e\.riga : null \}\)/, "parte alla spunta");
@@ -41,7 +41,7 @@ test("278.2 timer recupero serie: REC scheda o default dichiarato; +30/annulla",
   assert.equal(timer.aggiungi(30), 40); assert.equal(timer.testo(), "0:40");
 });
 
-test("278.3 metronomo TUT: fasi dalla scheda, default dichiarato, start/stop", () => {
+test("278.3 metronomo TUT: fasi dalla scheda o senza TUT, start/stop", () => {
   const f = fasiTut("3-1-2");
   assert.equal(f.daScheda, true);
   assert.deepEqual(f.fasi.map((x) => x.secondi), [3, 1, 2]);

@@ -15,8 +15,8 @@ import { secondiRecupero, testoSecondi, suonaFine, testoRecuperoDi, intervalloRe
 import { markupSticker } from "../comune/diva-sticker.js";
 
 const t = (v) => (v == null ? "" : String(v).trim());
-export const RECUPERO_SERIE_DEFAULT = 90; /* dichiarato in UI se la scheda non ha REC */
-export const TUT_DEFAULT = "2-0-2"; /* dichiarato in UI se la scheda non ha TUT */
+export const RECUPERO_SERIE_DEFAULT = 90; /* se la scheda non ha REC (Alice 24/12: niente scritte che spiegano) */
+export const TUT_DEFAULT = "2-0-2"; /* se la scheda non ha TUT */
 
 export function numeroDi(v) {
   const n = Number(String(v == null ? "" : v).replace(",", "."));
@@ -26,8 +26,8 @@ export function numeroDi(v) {
 /* --- metronomo TUT -------------------------------------------------------- */
 /* «2-0-2» → eccentrica 2s, pausa 0 (saltata), concentrica 2s. «3-1-2-1»
  * aggiunge la pausa in alto. Separatore anche / o spazio. Senza TUT
- * leggibile si torna al default dichiarato, mai un tempo inventato di
- * nascosto: `daScheda:false` lo dice alla UI. */
+ * leggibile si torna al default: `daScheda:false` resta nel dato, in
+ * pagina si vede solo il TUT (Alice 24/12: niente spiegazioni). */
 const NOMI_FASI = ["Scendi (eccentrica)", "Pausa in basso", "Sali (concentrica)", "Pausa in alto"];
 export function fasiTut(tut) {
   const grezzo = t(tut);
@@ -43,20 +43,19 @@ export function fasiTut(tut) {
 
 /* --- timer recupero tra serie -------------------------------------------- */
 /* Accetta rec / recupero / REC. Un intervallo («2-3'») parte dall'estremo
- * basso e lo dichiara: il timer non sceglie di nascosto. */
+ * basso. In pagina solo «REC <valore>»: niente frasi che spiegano
+ * (Alice 24/12/2026). */
 export function durataRecuperoSerie(riga) {
   const rec = testoRecuperoDi(riga);
   if (rec) {
     const secondi = secondiRecupero(riga);
     const intervallo = intervalloRecupero(riga);
-    const testo = intervallo
-      ? "REC " + rec + " dalla scheda · timer dall'estremo basso (" + testoSecondi(secondi) + ")"
-      : "REC " + rec + " dalla scheda";
+    const testo = "REC " + rec;
     const esito = { secondi: secondi, daScheda: true, testo: testo };
     if (intervallo) esito.intervallo = intervallo;
     return esito;
   }
-  return { secondi: RECUPERO_SERIE_DEFAULT, daScheda: false, testo: "default " + testoSecondi(RECUPERO_SERIE_DEFAULT) + " (scheda senza REC)" };
+  return { secondi: RECUPERO_SERIE_DEFAULT, daScheda: false, testo: "REC " + testoSecondi(RECUPERO_SERIE_DEFAULT) };
 }
 
 /* --- PR ------------------------------------------------------------------- */
@@ -310,7 +309,6 @@ export function avviaMetronomo(opz) {
   const info = fasiTut(tut);
   const el = apriPannello(
     '<div class="vivo-testa"><b>🎵 Metronomo TUT ' + esc(info.testo) + '</b>' +
-    '<span class="sub">' + (info.daScheda ? "dalla scheda" : "default dichiarato: scheda senza TUT") + '</span>' +
     '<button type="button" class="vivo-x" data-vivo-chiudi aria-label="Chiudi metronomo">✕</button></div>' +
     '<div class="vivo-fase" data-metro-fase>Pronta?</div>' +
     '<div class="vivo-count" data-metro-count>▶</div>' +
