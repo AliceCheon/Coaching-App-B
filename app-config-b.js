@@ -7,8 +7,8 @@
  * - Nessun dato personale in questo file: solo identificativi di progetto.
  */
 window.BD_B = {
-  build: "b2.71-passo140-icona-robottina-logbook-esercizi-20261224",
-  versionCodeAndroid: 271,
+  build: "b2.72-passo141-garmin-sedute-20261224",
+  versionCodeAndroid: 272,
   nomeAppAuth: "B",
   googleWebClientId: "411536425865-77roh93f79srmsi56u3d2s2dtj08furo.apps.googleusercontent.com", // pubblico OAuth Web, Firebase Console > Authentication > Google
   prefissoChiavi: "bd-b.v1.",
