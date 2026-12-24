@@ -234,7 +234,7 @@ export function documentoSeduta(o) {
     programmaNome: x.programmaNome || null,
     programmaId: x.programmaId || null,
     fase: x.fase || null,
-    completedAt: new Date().toISOString(),
+    completedAt: x.completedAt || new Date().toISOString(),
     ora: x.ora || null,
     exercises: lettura.exercises,
     serie: lettura.serie || 0,
@@ -761,7 +761,7 @@ export function creaSalvataggio(o) {
   }
 
   async function salvaFeedback(o) {
-    const x=o||{}; const ultimo=stato.ultimo;
+    const x=o||{}; const ultimo=x.id?{id:x.id}:stato.ultimo;
     if(!ultimo||!ultimo.id)return {ok:false,motivo:"seduta non ancora salvata"};
     try{
       const S=W&&W.BD_SYNC; if(!S||typeof S.collega!=="function")throw new Error("modulo di sincronizzazione non caricato");
@@ -771,6 +771,43 @@ export function creaSalvataggio(o) {
       await c.db.collection(COLLEZIONE).doc(String(c.uid)).collection(SOTTO).doc(ultimo.id).set(patch,{merge:true});
       stato.feedback=patch; return {ok:true,id:ultimo.id,durataMinuti:patch.durataMinuti};
     }catch(e){return {ok:false,motivo:(e&&(e.message||e.code))||"errore sconosciuto"};}
+  }
+
+  async function modificaLogbook(seduta, dettaglio) {
+    const riga = seduta || {};
+    const giorno = String(riga.giornoISO || riga.giorno || "").slice(0, 10);
+    const codice = String(riga.codice || riga.scheda || "").trim().toUpperCase();
+    const esercizi = (Array.isArray(dettaglio) ? dettaglio : []).map((e) => {
+      const sets = (Array.isArray(e && e.serie) ? e.serie : []).map((x, i) => {
+        const voce = { set: i + 1, kg: numero(x && x.kg), reps: numero(x && (x.reps != null ? x.reps : x.rip)) };
+        if (x && x.rpe != null && x.rpe !== "") voce.rpe = numero(x.rpe);
+        if (x && x.rir != null && x.rir !== "") voce.rir = numero(x.rir);
+        if (x && x.fatto) voce.fatto = true;
+        return voce;
+      }).filter((x) => x.kg != null || x.reps != null || x.rpe != null || x.rir != null || x.fatto);
+      const voce = { name: String((e && e.nome) || "").trim(), block: "", sets: sets };
+      const nota = String((e && e.nota) || "").trim();
+      if (nota) voce.nota = nota;
+      return voce;
+    }).filter((e) => e.name && (e.sets.length || e.nota));
+    if (!esercizi.length) return { ok:false, motivo:"niente da salvare" };
+    try {
+      const S = W && W.BD_SYNC;
+      if (!S || typeof S.collega !== "function") throw new Error("modulo di sincronizzazione non caricato");
+      const c = await S.collega(x.sdk || W.firebase, x.config || W.BD_B);
+      const serie = esercizi.reduce((a, e) => a + e.sets.length, 0);
+      const esito = await salvaSeduta({
+        sdk: x.sdk || W.firebase, db: c.db, uid: c.uid,
+        lettura: { exercises: esercizi, serie: serie },
+        giorno: giorno, scheda: codice,
+        settimana: Number(riga.settimana) > 0 ? Number(riga.settimana) : null,
+        programmaNome: riga.programmaNome || null,
+        programmaId: riga.programmaId || null,
+        fase: riga.fase || null,
+        completedAt: riga.completataIl || riga.completedAt || null
+      });
+      return { ok:true, id: esito.id, esercizi: esercizi.length, serie: serie };
+    } catch (e) { return { ok:false, motivo:(e && (e.message || e.code)) || "errore sconosciuto" }; }
   }
   async function cancellaLogbook(seduta) {
     const S = W && W.BD_SYNC; if (!S || typeof S.collega !== "function") return { ok:false, motivo:"sincronizzazione non collegata" };
@@ -787,7 +824,7 @@ export function creaSalvataggio(o) {
     try { const c = await S.collega(x.sdk || W.firebase, x.config || W.BD_B); return await leggiEsclusioniSedute({ db:c.db, uid:c.uid }); }
     catch(e){ return null; }
   }
-  return { salva: salva, salvaFeedback: salvaFeedback, cancellaLogbook, ripristinaLogbook, esclusioniLogbook, quaderno: quaderno, stato: stato, leggi: () => leggiSeduta(doc, quaderno), quando: quando, svuotaQuaderno: () => quaderno.svuota() };
+  return { salva: salva, salvaFeedback: salvaFeedback, modificaLogbook, cancellaLogbook, ripristinaLogbook, esclusioniLogbook, quaderno: quaderno, stato: stato, leggi: () => leggiSeduta(doc, quaderno), quando: quando, svuotaQuaderno: () => quaderno.svuota() };
 }
 
 /* --- presa unica per la pagina del telefono ------------------------------- */
@@ -802,6 +839,7 @@ export function monta(o) {
   return corrente;
 }
 
+export function modificaLogbook(seduta, dettaglio) { if(!corrente)monta({}); return corrente?corrente.modificaLogbook(seduta, dettaglio):Promise.resolve({ok:false,motivo:"modulo sedute non pronto"}); }
 export function cancellaLogbook(seduta) { if(!corrente)monta({}); return corrente?corrente.cancellaLogbook(seduta):Promise.resolve({ok:false,motivo:"modulo sedute non pronto"}); }
 export function ripristinaLogbook(seduta) { if(!corrente)monta({}); return corrente?corrente.ripristinaLogbook(seduta):Promise.resolve({ok:false,motivo:"modulo sedute non pronto"}); }
 export function esclusioniLogbook() { if(!corrente)monta({}); return corrente?corrente.esclusioniLogbook():Promise.resolve([]); }
@@ -812,7 +850,7 @@ export function salva() {
 }
 
 if (typeof globalThis !== "undefined") {
-  globalThis.BD_SEDUTE = { monta, salva, salvaFeedback, cancellaLogbook, ripristinaLogbook, esclusioniLogbook, leggiEsclusioniSedute, normalizzaEsclusione, sedutaCancellata, filtraSeduteCancellate, cancellaSedutaLogbook, ripristinaSedutaLogbook, recuperaSedutaPiuCompleta, ricchezzaSeduta, idEsclusioneSeduta, leggi: () => corrente ? corrente.leggi() : null, svuotaQuaderno: () => corrente && corrente.svuotaQuaderno(), scriviBiglietto, firmaTelefono, leggiSeduta, nomeBlocco, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, sedutaPropriaPerLogbook, unisciSeduteLogbook, leggiSeduteProprie, stato: () => (corrente ? corrente.stato : null) };
+  globalThis.BD_SEDUTE = { monta, salva, salvaFeedback, modificaLogbook, cancellaLogbook, ripristinaLogbook, esclusioniLogbook, leggiEsclusioniSedute, normalizzaEsclusione, sedutaCancellata, filtraSeduteCancellate, cancellaSedutaLogbook, ripristinaSedutaLogbook, recuperaSedutaPiuCompleta, ricchezzaSeduta, idEsclusioneSeduta, leggi: () => corrente ? corrente.leggi() : null, svuotaQuaderno: () => corrente && corrente.svuotaQuaderno(), scriviBiglietto, firmaTelefono, leggiSeduta, nomeBlocco, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, sedutaPropriaPerLogbook, unisciSeduteLogbook, leggiSeduteProprie, stato: () => (corrente ? corrente.stato : null) };
   /* il quaderno deve ascoltare da subito: le serie si scrivono nella Live,
    * il salvataggio arriva dopo, su un'altra schermata. */
   if (globalThis.document && globalThis.document.addEventListener && globalThis.BD_TELEFONO) {
