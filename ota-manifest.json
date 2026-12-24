@@ -2,7 +2,7 @@
  "schema": 1,
  "build": "b2.71-passo140-icona-robottina-logbook-esercizi-20261224",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "e9686e668e4fea9dba81088b9a8e534245456435ea7a1264fd62bb98f0a7f8f7",
+ "hashBundle": "10483297cbff9667f3e7eea6566ae26959da63750693268e69ffe05b779d3611",
  "file": [
   {
    "path": "app-config-b.js",
@@ -997,8 +997,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "f817f3a40ffc444811a6e1dcb6af5f9091408012e38ff89eec304edf020cfa72",
-   "bytes": 2773
+   "sha256": "fec6449e4d2dba780174179269568dd13da58c5ee8e63d9e23505aa123f29271",
+   "bytes": 2783
   },
   {
    "path": "mobile/accesso-google.js",
