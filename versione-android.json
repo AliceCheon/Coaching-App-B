@@ -1,8 +1,8 @@
 {
-  "build": "b2.72-passo141-garmin-sedute-20261224",
-  "versionCode": 272,
-  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.72/barbell-diva-2.72-v272.apk",
-  "nota": "Bundle web b2.72 + APK 2.72 (Garmin sedute recenti: chip Logbook conservati, recupero 14 giorni, ok Alice 24/12): installare APK sopra senza disinstallare; web anche via OTA.",
-  "versionCodeNativoRichiesto": 272,
+  "build": "b2.73-passo142-superserie-b-20261224",
+  "versionCode": 273,
+  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.73/barbell-diva-2.73-v273.apk",
+  "nota": "Bundle web b2.73 + APK 2.73 (superserie B: due card legate A1/A2, timer solo dopo ultimo membro, ok Alice 24/12): installare APK sopra senza disinstallare; web anche via OTA.",
+  "versionCodeNativoRichiesto": 273,
   "versionCodeNativoMinimo": 237
 }

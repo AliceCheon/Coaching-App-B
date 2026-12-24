@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.72-passo141-garmin-sedute-20261224",
+ "build": "b2.73-passo142-superserie-b-20261224",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "07980a45d4fb928d41faa6a9a0df68806309c8be18f72a1af1f229abc9a40686",
+ "hashBundle": "fb92bec76b4b3fed47a4e9bc82dde91a30bec3698a31bf64fbb6cf0f3a0bdfa5",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "38bea0306c3b5c2215eefd7732103bc202cdbc9acd082650eb454e8a48e6fa97",
-   "bytes": 1275
+   "sha256": "14246a787ffb3b1f59f4cbbd3f3bc4d6519bb6487785590795e8054e152fe545",
+   "bytes": 1274
   },
   {
    "path": "comune/accesso.js",
@@ -445,8 +445,8 @@
   {
    "path": "comune/prescrizione-giorno.js",
    "url": "comune/prescrizione-giorno.js",
-   "sha256": "03ca54f2324036d40a318edfaf275e889d6575adefc28974fc4b635ee5a9e35e",
-   "bytes": 12407
+   "sha256": "e97665b8b8ef53452ad26ae487d8ca4b9187b20eee916333521d3999f6a22cbf",
+   "bytes": 12977
   },
   {
    "path": "comune/programma-consultabile.js",
@@ -997,8 +997,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "1d8eee831c534032bdbb0d85ab7f84420f0b61f450f59977cdbad03e283c5421",
-   "bytes": 2745
+   "sha256": "2a397680fefdef13a82595ccafc88e8af21bc253608e7f57b89f18fbba4e74f0",
+   "bytes": 2743
   },
   {
    "path": "mobile/accesso-google.js",
@@ -1057,8 +1057,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "cffb6dc5317d0a6826c1a8bf5f75698b7a2371166c5398d1b165d3a4622d8077",
-   "bytes": 56114
+   "sha256": "9a5f35de9b8b61686a495d205339da279f3d7a9f4e16dbe207504cd0f18a2bc4",
+   "bytes": 56604
   },
   {
    "path": "mobile/lettura.html",
@@ -1069,8 +1069,8 @@
   {
    "path": "mobile/live-scheda.js",
    "url": "mobile/live-scheda.js",
-   "sha256": "9f8117d9cbe4c52e01decb672e9bf0024af7c5e89b566792d1c5971a3561401a",
-   "bytes": 24896
+   "sha256": "78c1912cfa50a811b4edc3ca2c8de91edd7e9d159d391ebac235c58f90188ddb",
+   "bytes": 28343
   },
   {
    "path": "mobile/manifest.webmanifest",
@@ -1099,8 +1099,8 @@
   {
    "path": "mobile/prescrizione.js",
    "url": "mobile/prescrizione.js",
-   "sha256": "a4a948eccccdb784b1f911296ae63b0d342c331d654eae54e25e1b56a16931c3",
-   "bytes": 17247
+   "sha256": "2214ec5c866180a798283bafd0663b8bd1a9dab2ab6c0292745f98e0cef52d14",
+   "bytes": 18134
   },
   {
    "path": "mobile/sedute.js",
@@ -1111,8 +1111,8 @@
   {
    "path": "mobile/sessione.js",
    "url": "mobile/sessione.js",
-   "sha256": "993b99f02cbf999922bc8bb2c013ce86aa07ad19fb6b71aaa5feb67b5560ce37",
-   "bytes": 29084
+   "sha256": "7a2252d7ba2f0cdab86ca231ef62833f92cabc434e551e75657b957bbb4406d9",
+   "bytes": 31483
   },
   {
    "path": "mobile/storico-incluso.js",
@@ -1141,8 +1141,8 @@
   {
    "path": "mobile/workout-vivo.js",
    "url": "mobile/workout-vivo.js",
-   "sha256": "38500f7f8d0e5d5f6d82565703a224a81b135ed216d58327b39f428ae116bd70",
-   "bytes": 29225
+   "sha256": "89507104041f2e5e9f753bb374e46e4869a6a3ec4d834a643f0df7c32a1a38b4",
+   "bytes": 30212
   }
  ],
  "nota": "Bundle web Barbell Diva: scaricato e verificato (SHA-256) dall'app Android da alicecheon.github.io, applicato alla riapertura, rollback automatico se l'avvio non si conferma. Rigenerare con scripts/genera-manifest-ota.mjs a ogni bump."
