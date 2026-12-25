@@ -445,6 +445,16 @@ body{min-height:0;padding:0;display:block;overflow:hidden}
  #schermo .ck-oggi .srow .t small{font-size:12px}
  #schermo .ck-oggi .srow .sig{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;width:100%}
  #schermo .ck-oggi .sig button{width:100%;height:48px;min-height:48px;border-radius:14px;font-size:16px}
+ /* Check-in chiuso all'apertura: una riga compatta toccabile, campi nascosti
+    finche' Alice non tocca. Vale cover e telefono aperto. */
+ #schermo .ck-oggi .ck-riga{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:6px 2px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+ #schermo .ck-oggi .ck-testi{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+ #schermo .ck-oggi .ck-titolo{font-size:17px;font-weight:800;line-height:1.25}
+ #schermo .ck-oggi .ck-sub{font-size:12px;color:var(--muted)}
+ #schermo .ck-oggi .ck-sub:empty{display:none}
+ #schermo .ck-oggi .ck-freccia{flex:0 0 auto;font-size:26px;line-height:1;color:var(--pink2);transition:transform .15s}
+ #schermo .ck-oggi.ck-aperta .ck-freccia{transform:rotate(90deg)}
+ #schermo .ck-oggi [data-checkin-corpo][hidden]{display:none!important}
  #schermo .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  #schermo .metric{min-height:82px;padding:14px;border-radius:20px}
  #schermo .weeks div,#schermo .chips div{min-height:48px;display:flex;align-items:center;justify-content:center}
@@ -528,6 +538,8 @@ html.schermo-cover #schermo .metrics{grid-template-columns:repeat(2,minmax(0,1fr
 html.schermo-cover #schermo .ck-oggi .srow{display:grid!important;grid-template-columns:minmax(0,1fr)!important;max-width:none!important}
 html.schermo-cover #schermo .ck-oggi .srow .sig{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;width:100%!important}
 html.schermo-cover #schermo .ck-oggi .sig button{width:100%!important;height:48px!important;min-height:48px!important}
+html.schermo-cover #schermo .ck-oggi .ck-riga{min-height:56px!important}
+html.schermo-cover #schermo .ck-oggi .ck-titolo{font-size:17px!important}
 #testata .top{padding-top:calc(max(env(safe-area-inset-top),28px) + 6px)!important;min-height:calc(62px + max(env(safe-area-inset-top),28px))!important}
 #testata .brand{min-width:0!important}#testata .brand b,#testata .brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.schermo-cover .nav{position:absolute!important;left:0!important;right:0!important;bottom:0!important;height:calc(64px + env(safe-area-inset-bottom))!important;padding:5px 10px calc(5px + env(safe-area-inset-bottom))!important;z-index:30!important;pointer-events:auto!important;touch-action:manipulation}

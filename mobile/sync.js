@@ -255,6 +255,23 @@ export function creaCheckin(opz) {
   const nota = () => doc.querySelector("[data-checkin-stato]");
   const barra = () => doc.querySelector("[data-checkin-barra]");
 
+  /* Salvataggio riuscito: la card si richiude da sola e la riga dice
+   * «✓ Check-in di oggi fatto · ora». L'intestazione si aggiorna qui:
+   * prima restava «Ultimo: <ieri>» anche dopo aver salvato oggi. */
+  function richiudiFatto(ora, giorno) {
+    const card = doc.querySelector("[data-checkin-data]");
+    if (card && card.setAttribute) card.setAttribute("data-checkin-data", giorno);
+    const titolo = doc.querySelector("[data-checkin-titolo]");
+    if (titolo) titolo.textContent = "✓ Check-in di oggi fatto" + (ora ? " · " + ora : "");
+    const sub = doc.querySelector("[data-checkin-sub]");
+    if (sub) sub.textContent = "";
+    const corpo = doc.querySelector("[data-checkin-corpo]");
+    if (corpo) corpo.hidden = true;
+    const riga = doc.querySelector("[data-checkin-apri]");
+    if (riga && riga.setAttribute) riga.setAttribute("aria-expanded", "false");
+    if (card && card.classList && card.classList.remove) card.classList.remove("ck-aperta");
+  }
+
   function valori() {
     return valoriDaSchermo(doc);
   }
@@ -330,6 +347,7 @@ export function creaCheckin(opz) {
       }
       if (n) n.textContent = "Check-in di " + giorno + " salvato nel cloud · " + ora + ". Il PC lo legge appena apri la Dashboard." +
         (salvato && salvato.avviso ? " Nota: " + salvato.avviso + "." : "");
+      richiudiFatto(ora, giorno);
       return { ok: true, giorno, uid: c.uid };
     } catch (e) {
       stato.inCorso = false;
