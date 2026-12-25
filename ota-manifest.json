@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.75-passo144-checkin-notifiche-20261225",
+ "build": "b2.76-passo145-checkin-chiuso-20261225",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "a11a961cbde8f0852346668abac7d15056cceae6fd89adb5ee6d3e9ac7b9363c",
+ "hashBundle": "e25797146576400fa224f6cf2192c7fcf15679a2e1c09ac909bba42d64a553e3",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "bf2c57785df95fa7422f564d4a832e244dd35e2d05299717a0f4b5314b063fdb",
-   "bytes": 1279
+   "sha256": "8caf5850569be43747605b82764f22e3636d6ad52bac65742c205367b18eadeb",
+   "bytes": 1276
   },
   {
    "path": "comune/accesso.js",
@@ -997,8 +997,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "91d7735c610e8a042f85a56691b4b30d33b4d8dc127b395699d79a74d17b8c05",
-   "bytes": 2753
+   "sha256": "cba664d4cba418a1c86ec0dae00807cc6973fc5b6c9ccb80403e6e54c3a19d11",
+   "bytes": 2747
   },
   {
    "path": "mobile/accesso-google.js",
@@ -1057,8 +1057,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "dad3628e23508d58e0e936114bbc5c7badf00105a2ef78d1fc94509b4921096c",
-   "bytes": 58078
+   "sha256": "e43875ed95a6fd9f95eb79a5cd462fe39e3baa799182acb38310cca37f9c06a6",
+   "bytes": 59097
   },
   {
    "path": "mobile/lettura.html",
@@ -1129,14 +1129,14 @@
   {
    "path": "mobile/sync.js",
    "url": "mobile/sync.js",
-   "sha256": "f24c83cc4951f9e75f245b8a0c61fa4e94b8c20874bc24e5da0feff6185e754c",
-   "bytes": 25266
+   "sha256": "b7b24977b0aab1399f6b4c2849d0abec0e6277f45f1245cdf195cf2a54379c5e",
+   "bytes": 26283
   },
   {
    "path": "mobile/telefono.js",
    "url": "mobile/telefono.js",
-   "sha256": "776c04e12fd887b528dd4417f0491a967038650e6ae3f83ac9d1f9310816242e",
-   "bytes": 240954
+   "sha256": "caaa88892c793d113ca1bcb3478a361306d7a7a39484c69342e12c566113e540",
+   "bytes": 242604
   },
   {
    "path": "mobile/workout-vivo.js",
