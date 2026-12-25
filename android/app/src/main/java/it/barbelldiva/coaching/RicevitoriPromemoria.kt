@@ -12,7 +12,8 @@ class RicevitorePromemoria : BroadcastReceiver() {
             intent.getStringExtra(PromemoriaDiva.EXTRA_ID),
             provaVera = intent.getBooleanExtra(PromemoriaDiva.EXTRA_PROVA_VERA, false),
             recuperato = intent.getBooleanExtra(PromemoriaDiva.EXTRA_RECUPERATO, false),
-            oraPrevista = intent.getStringExtra(PromemoriaDiva.EXTRA_ORA_PREVISTA) ?: ""
+            oraPrevista = intent.getStringExtra(PromemoriaDiva.EXTRA_ORA_PREVISTA) ?: "",
+            daAllarme = true
         )
     }
 }

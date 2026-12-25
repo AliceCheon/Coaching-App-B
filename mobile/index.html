@@ -63,6 +63,7 @@ h1.t{font-size:13px;font-weight:700;color:var(--muted);text-align:center;max-wid
 .greet .d{font-size:11px;color:var(--muted);text-align:right}
 .btn{width:100%;border:0;border-radius:14px;padding:13px 14px;background:linear-gradient(100deg,#ff4fa3,#a855f7);color:#190c1c;font:900 13px inherit;box-shadow:0 7px 20px #ff4fa329;cursor:pointer}
 .btn.sec{background:var(--btn2);color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn:disabled,.btn[aria-disabled="true"]{background:var(--btn2);color:var(--muted);box-shadow:none;cursor:default;opacity:.65}
 .btn.out{background:transparent;border:1.5px solid #ff9a3d;color:#ff9a3d;box-shadow:none}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .lr{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid #ffffff0c}

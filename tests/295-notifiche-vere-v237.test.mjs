@@ -21,8 +21,8 @@ test("295.2 diagnosi vera: Non disturbare, canale, tendina, per voce", () => {
   for (const x of ["nonDisturbare", "canaleBypassDnd", "canaleLockscreen", "canaleSuono",
     "inTendina", "pianificazione", "ultimi", "fun provaVera"]) assert.ok(p.includes(x), x);
   const n = leggi("mobile/notifiche.js");
-  for (const x of ["Non disturbare/Modalità", "prossimo allarme vero", "in tendina ora",
-    "Prova (separata dai veri)"]) assert.ok(n.includes(x), x);
+  for (const x of ["Non disturbare/Modalità", "prossimo vero", "Orari precisi",
+    "Ultimo evento"]) assert.ok(n.includes(x), x);
 });
 
 test("295.3 recupero una tantum entro 3 ore, marcato id+data, dichiarato", () => {

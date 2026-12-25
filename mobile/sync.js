@@ -247,6 +247,10 @@ export function creaCheckin(opz) {
   const adesso = typeof o.adesso === "function" ? o.adesso : () => new Date();
 
   const stato = { inCorso: false, esito: null, errore: null, giorno: null, uid: "" };
+  /* Valori gia' salvati oggi all'apertura della card: Salva resta
+   * spento finche' Alice non cambia davvero una spunta. Un tocco
+   * accidentale (cover, telefono chiuso) non risalva "fatto". */
+  let salvatiOggi = null;
   const bottone = () => doc.querySelector("[data-checkin-salva]");
   const nota = () => doc.querySelector("[data-checkin-stato]");
   const barra = () => doc.querySelector("[data-checkin-barra]");
@@ -258,21 +262,28 @@ export function creaCheckin(opz) {
   function aggiorna() {
     const v = valori();
     const quanti = CAMPI.filter((k) => v[k] != null).length;
+    const card = doc.querySelector("[data-checkin-data]");
+    if (salvatiOggi === null && card && card.getAttribute("data-checkin-data") === giornoLocale(adesso()) && quanti > 0) {
+      salvatiOggi = Object.assign({}, v);
+    }
+    const invariato = !!salvatiOggi && CAMPI.every((k) => (v[k] == null ? null : v[k]) === (salvatiOggi[k] == null ? null : salvatiOggi[k]));
     const b = barra();
     if (b) b.setAttribute("style", "width:" + Math.round((quanti / CAMPI.length) * 100) + "%");
     const t = bottone();
     if (t && !stato.inCorso) {
-      /* Passo 80 — basta un segnale: anche uno solo è un check-in vero. */
-      t.disabled = quanti === 0;
+      /* Basta un segnale, ma deve essere toccato oggi: campi vuoti
+       * o valori gia' salvati invariati = Salva spento. */
+      t.disabled = quanti === 0 || invariato;
       t.setAttribute("aria-disabled", t.disabled ? "true" : "false");
+      t.textContent = invariato ? "✓ Salvato" : salvatiOggi ? "💾 Salva modifiche" : "💾 Salva le spunte di oggi";
     }
     const n = nota();
     if (n && !stato.inCorso && !stato.esito) {
-      n.textContent = quanti === 0
-        ? "Tocca almeno un segnale, poi salva: il check-in arriva al PC."
-        : quanti < CAMPI.length
-          ? "Pronti " + quanti + " segnali su 5: salva anche così, gli altri restano vuoti."
-          : "Cinque segnali pronti: salva e il PC lo legge.";
+      n.textContent = invariato
+        ? "Check-in di oggi salvato."
+        : quanti === 0
+          ? "Tocca almeno un segnale."
+          : quanti + " segnali su 5 pronti.";
     }
     return v;
   }
@@ -283,6 +294,9 @@ export function creaCheckin(opz) {
     const quanti = CAMPI.filter((k) => v[k] != null).length;
     const t = bottone();
     const n = nota();
+    if (salvatiOggi && CAMPI.every((k) => (v[k] == null ? null : v[k]) === (salvatiOggi[k] == null ? null : salvatiOggi[k]))) {
+      return { ok: false, motivo: "gia salvato oggi, nessuna modifica" };
+    }
     if (!quanti) {
       const testo = "Nessuna spunta: scegli almeno un segnale, poi salva.";
       aggiorna();
@@ -308,8 +322,10 @@ export function creaCheckin(opz) {
       stato.esito = "salvato";
       stato.errore = null;
       stato.giorno = giorno;
+      salvatiOggi = Object.assign({}, v);
       if (t) {
-        t.disabled = false;
+        t.disabled = true;
+        t.setAttribute("aria-disabled", "true");
         t.textContent = "✓ Salvato · " + ora;
       }
       if (n) n.textContent = "Check-in di " + giorno + " salvato nel cloud · " + ora + ". Il PC lo legge appena apri la Dashboard." +
