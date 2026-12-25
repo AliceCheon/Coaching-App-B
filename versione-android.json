@@ -1,8 +1,8 @@
 {
-  "build": "b2.74-passo143-questionario-cover-20261224",
-  "versionCode": 274,
-  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.74/barbell-diva-2.74-v274.apk",
-  "nota": "Bundle web b2.74 + APK 2.74 (questionario cover: Salta/Invia sempre visibili, Riprendi dopo apertura/reload, ok Alice 24/12): installare APK sopra senza disinstallare; web anche via OTA.",
-  "versionCodeNativoRichiesto": 274,
+  "build": "b2.75-passo144-checkin-notifiche-20261225",
+  "versionCode": 275,
+  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.75/barbell-diva-2.75-v275.apk",
+  "nota": "Bundle web b2.75 + APK 2.75 (check-in solo di oggi, promemoria diagnosi e registro eventi, ok Alice 25/12): installare APK sopra senza disinstallare; web anche via OTA.",
+  "versionCodeNativoRichiesto": 275,
   "versionCodeNativoMinimo": 237
 }

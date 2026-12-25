@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.74-passo143-questionario-cover-20261224",
+ "build": "b2.75-passo144-checkin-notifiche-20261225",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "fd70676a675e6c0f62c9d9048c6b837ec19680faa6e733d8a43f3c20b0836aa2",
+ "hashBundle": "a11a961cbde8f0852346668abac7d15056cceae6fd89adb5ee6d3e9ac7b9363c",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "bbf77669a842dd2b72f6bb5b40445bd2f7ff3f5edb1ce8ecb79a0cba7ecf404d",
-   "bytes": 1280
+   "sha256": "bf2c57785df95fa7422f564d4a832e244dd35e2d05299717a0f4b5314b063fdb",
+   "bytes": 1279
   },
   {
    "path": "comune/accesso.js",
@@ -997,8 +997,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "f8fe180375e56a70f6635c5e594f4125f5b68c08060ad9ba4aa3582f36bf3368",
-   "bytes": 2755
+   "sha256": "91d7735c610e8a042f85a56691b4b30d33b4d8dc127b395699d79a74d17b8c05",
+   "bytes": 2753
   },
   {
    "path": "mobile/accesso-google.js",
@@ -1057,8 +1057,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "5646955bc08444932f018ce6382b96c314ddd520efa1747cc92c8a926f97f45b",
-   "bytes": 57954
+   "sha256": "dad3628e23508d58e0e936114bbc5c7badf00105a2ef78d1fc94509b4921096c",
+   "bytes": 58078
   },
   {
    "path": "mobile/lettura.html",
@@ -1087,8 +1087,8 @@
   {
    "path": "mobile/notifiche.js",
    "url": "mobile/notifiche.js",
-   "sha256": "13b93bdc8760a7b04cdde832f3d5ef0169b78a67b626d34eda93c950bd598e49",
-   "bytes": 19690
+   "sha256": "caddbfdf9dd7f50ef72cc67d1449ebb421a75126e794e7284affa1802a79200e",
+   "bytes": 19781
   },
   {
    "path": "mobile/peso.js",
@@ -1129,14 +1129,14 @@
   {
    "path": "mobile/sync.js",
    "url": "mobile/sync.js",
-   "sha256": "32c50840924be7d336117161f53233e8a0c39160ed673ff846406e6de038cb06",
-   "bytes": 24307
+   "sha256": "f24c83cc4951f9e75f245b8a0c61fa4e94b8c20874bc24e5da0feff6185e754c",
+   "bytes": 25266
   },
   {
    "path": "mobile/telefono.js",
    "url": "mobile/telefono.js",
-   "sha256": "1385eb50c4132aa76ca1cd1ec142dcee29d56c67cc367a12553da28e72347f8d",
-   "bytes": 239320
+   "sha256": "776c04e12fd887b528dd4417f0491a967038650e6ae3f83ac9d1f9310816242e",
+   "bytes": 240954
   },
   {
    "path": "mobile/workout-vivo.js",
