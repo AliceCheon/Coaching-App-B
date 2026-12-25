@@ -276,6 +276,7 @@ function casa() {
     DATI.checkin.forEach((x) => { x.valore = null; });
     DATI.checkinUltimoData = DATI.checkinData;
     DATI.checkinData = null;
+    DATI.checkinOra = null;
   }
   const checkinSalvatoOggi = DATI.checkinData === oggiIso && DATI.checkin.some((x) => x.valore != null);
   const r = DATI.recupero || {}, m = DATI.macro, a = DATI.alimentazione, p = DATI.peso || {}, c = DATI.ciclo || {}, al = DATI.allenamento;
@@ -287,11 +288,14 @@ ${fascia()}
 ${rigaAggiornato()}
 <div class="card hero" style="background:linear-gradient(145deg,var(--cardA),var(--cardB))"><div class="herobox"><div class="bubble">Oggi tocca a <b>Scheda ${al.scheda}</b>, settimana ${al.settimana}. Ti aspetto in palestra! 💪<small data-dashboard-sonno>${testoSonnoDashboard()}</small></div><div class="bot">${bot("happy")}</div></div></div>
 <div class="card readiness" style="background:linear-gradient(130deg,var(--raised),var(--cardB));border-color:#775091"><div class="ring"><span>${r.punteggio}</span></div><div><b style="font-size:14px">Il tuo recupero</b><div class="sub">${r.sottotitolo}</div></div></div>
-<div class="card ck-oggi" data-checkin-data="${checkinSalvatoOggi ? oggiIso : ""}"><div class="ch"><div><h2>Check-in di oggi</h2><div class="sub">${checkinSalvatoOggi ? "✓ Salvato oggi" : DATI.checkinUltimoData ? "Ultimo: " + breve(DATI.checkinUltimoData) : "Da fare"}</div></div><span class="pill">${checkinSalvatoOggi ? "✓ fatto" : "5 segnali"}</span></div><div class="prog"><i data-checkin-barra style="width:0%"></i></div>
+${/* Check-in CHIUSO all'apertura (richiesta Alice 25/12): una riga sola.
+     Da fare: «Fai il check-in di oggi» ›, tocco apre i campi vuoti.
+     Fatto: «✓ Check-in di oggi fatto», tocco riapre per modificare.
+     Calorie/proteine restano dentro la card, visibili da aperta. */""}<div class="card ck-oggi" data-checkin-data="${checkinSalvatoOggi ? oggiIso : ""}"><button type="button" class="ck-riga" data-checkin-apri aria-expanded="false"><span class="ck-testi"><span class="ck-titolo" data-checkin-titolo>${checkinSalvatoOggi ? "✓ Check-in di oggi fatto" + (DATI.checkinOra ? " · " + DATI.checkinOra : "") : "Fai il check-in di oggi"}</span><span class="ck-sub" data-checkin-sub>${checkinSalvatoOggi ? "" : DATI.checkinUltimoData ? "Ultimo: " + breve(DATI.checkinUltimoData) : ""}</span></span><span class="ck-freccia" aria-hidden="true">›</span></button><div data-checkin-corpo hidden><div class="prog"><i data-checkin-barra style="width:0%"></i></div>
  ${DATI.checkin.map((s) => `<div class="srow"><div class="t">${s.nome}<small>${s.scala}</small></div><div class="sig" data-sig="${s.chiave}" data-scelta>${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="${s.valore === n ? "on" : ""}">${n}</button>`).join("")}</div></div>`).join("")}
  <div class="lr" data-vai="alimentazione"><div><b>Calorie e proteine</b><small>Inserimento manuale, se vuoi</small></div><span class="ar">›</span></div>
  <button class="btn" data-checkin-salva disabled aria-disabled="true">${checkinSalvatoOggi ? "✓ Salvato" : "💾 Salva le spunte di oggi"}</button>
- <div class="sub" data-checkin-stato role="status">${checkinSalvatoOggi ? "Check-in di oggi salvato." : "Tocca almeno un segnale."}</div></div>
+ <div class="sub" data-checkin-stato role="status">${checkinSalvatoOggi ? "Check-in di oggi salvato." : "Tocca almeno un segnale."}</div></div></div>
 <div class="card soft"><div class="ch"><h3>Il tuo allenamento</h3><span class="pill ok">Programma pronto</span></div>
  <div class="ch"><span class="sub">Mesociclo</span><span class="pill">Sett. ${al.settimana} / ${al.settimane}</span></div>
  <div class="dots">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<div><i class="${n == al.settimana ? "now" : ""}">${n}</i>${n == al.settimana ? "SEI QUI" : "S" + n}</div>`).join("")}<div><i style="border-color:#ffb8dc">🏆</i>Picco</div></div>
@@ -1159,6 +1163,18 @@ function applicaNumeri(n) {
     const dataCk = n.checkin && n.checkin.data ? String(n.checkin.data).slice(0, 10) : null;
     DATI.checkinUltimoData = dataCk;
     DATI.checkinData = dataCk === oggiIso ? dataCk : null;
+    /* Ora del check-in di oggi, solo se il dato la porta davvero. */
+    DATI.checkinOra = null;
+    if (DATI.checkinData && n.checkin && n.checkin.quando != null) {
+      const q = n.checkin.quando;
+      const istante = q instanceof Date ? q
+        : typeof q === "object" && Number.isFinite(Number(q.seconds)) ? new Date(Number(q.seconds) * 1000)
+        : new Date(q);
+      if (!isNaN(istante.getTime())) {
+        const due = (x) => (x < 10 ? "0" : "") + x;
+        DATI.checkinOra = due(istante.getHours()) + ":" + due(istante.getMinutes());
+      }
+    }
     DATI.checkin.forEach((s) => {
       s.valore = DATI.checkinData && (n.checkin.valori || {})[s.chiave] != null
         ? (n.checkin.valori || {})[s.chiave] : null;
@@ -2787,6 +2803,20 @@ function tocco(e) {
   const interruttore = t.closest("[data-interruttore]");
   if (interruttore) { interruttore.classList.toggle("on"); return; }
   if (t.closest("[data-tema]")) { tgl(); return; }
+
+  /* Check-in chiuso: tocco sulla riga apre i campi, tocco di nuovo richiude. */
+  const ckApri = t.closest("[data-checkin-apri]");
+  if (ckApri) {
+    const cartaCk = ckApri.closest(".ck-oggi");
+    const corpoCk = cartaCk && cartaCk.querySelector("[data-checkin-corpo]");
+    if (corpoCk) {
+      const apriCk = corpoCk.hidden;
+      corpoCk.hidden = !apriCk;
+      ckApri.setAttribute("aria-expanded", apriCk ? "true" : "false");
+      cartaCk.classList.toggle("ck-aperta", apriCk);
+    }
+    return;
+  }
 
   const nav = t.closest("[data-nav]");
   if (nav) { flushBozzaLive(); const dove = PAGINA[nav.dataset.nav]; if (proteggiUscitaLive(dove)) return; vai(dove); return; }
