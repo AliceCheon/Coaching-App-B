@@ -32,6 +32,7 @@ class NotificheDivaPlugin : Plugin() {
         out.put("orariPrecisi", PromemoriaDiva.orariPrecisiConsentiti(context))
         out.put("batteriaLibera", PromemoriaDiva.batteriaLibera(context))
         out.put("ultimoSuonato", PromemoriaDiva.ultimoSuonato(context))
+        out.put("ultimoEvento", PromemoriaDiva.ultimoEvento(context))
         out.put("ultimoEsito", PromemoriaDiva.ultimoEsito(context))
         /* Diagnosi vera v2.37: Non disturbare/Modalità, canale, tendina,
          * prossimo allarme persistito ed esiti per voce. */
@@ -97,7 +98,10 @@ class NotificheDivaPlugin : Plugin() {
     @PluginMethod
     fun apriImpostazioniBatteria(call: PluginCall) {
         try {
-            val intento = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+            /* Scheda della nostra app: da li' Batteria > Non limitata
+             * e limiti background Samsung, senza cercare nella lista. */
+            val intento = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:" + context.packageName))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intento); call.resolve(statoJson())
         } catch (e: Exception) {

@@ -267,6 +267,17 @@ function testoSonnoDashboard() {
   return "Sonno non ancora registrato: il Garmin lo manda da solo";
 }
 function casa() {
+  /* Check-in: i valori di un altro giorno non sono quelli di oggi.
+   * Se l'app resta aperta oltre mezzanotte (o torna dalla cover il
+   * giorno dopo) le spunte vecchie si spengono: campi vuoti veri,
+   * Salva spento finche' Alice non tocca un segnale oggi. */
+  const oggiIso = (() => { const d = new Date(); const due = (n) => (n < 10 ? "0" : "") + n; return d.getFullYear() + "-" + due(d.getMonth() + 1) + "-" + due(d.getDate()); })();
+  if (DATI.checkinData && DATI.checkinData !== oggiIso) {
+    DATI.checkin.forEach((x) => { x.valore = null; });
+    DATI.checkinUltimoData = DATI.checkinData;
+    DATI.checkinData = null;
+  }
+  const checkinSalvatoOggi = DATI.checkinData === oggiIso && DATI.checkin.some((x) => x.valore != null);
   const r = DATI.recupero || {}, m = DATI.macro, a = DATI.alimentazione, p = DATI.peso || {}, c = DATI.ciclo || {}, al = DATI.allenamento;
   const pesoDashboard = p.attuale != null ? p.attuale : (DATI.salute && DATI.salute.pesoKg != null ? DATI.salute.pesoKg : null);
   const allenamenti = allenamentiSettimana();
@@ -276,11 +287,11 @@ ${fascia()}
 ${rigaAggiornato()}
 <div class="card hero" style="background:linear-gradient(145deg,var(--cardA),var(--cardB))"><div class="herobox"><div class="bubble">Oggi tocca a <b>Scheda ${al.scheda}</b>, settimana ${al.settimana}. Ti aspetto in palestra! 💪<small data-dashboard-sonno>${testoSonnoDashboard()}</small></div><div class="bot">${bot("happy")}</div></div></div>
 <div class="card readiness" style="background:linear-gradient(130deg,var(--raised),var(--cardB));border-color:#775091"><div class="ring"><span>${r.punteggio}</span></div><div><b style="font-size:14px">Il tuo recupero</b><div class="sub">${r.sottotitolo}</div></div></div>
-<div class="card ck-oggi"><div class="ch"><div><h2>Check-in di oggi</h2><div class="sub">Facoltativo · anche un segnale solo va bene</div></div><span class="pill">5 segnali</span></div><div class="prog"><i data-checkin-barra style="width:0%"></i></div>
+<div class="card ck-oggi" data-checkin-data="${checkinSalvatoOggi ? oggiIso : ""}"><div class="ch"><div><h2>Check-in di oggi</h2><div class="sub">${checkinSalvatoOggi ? "✓ Salvato oggi" : DATI.checkinUltimoData ? "Ultimo: " + breve(DATI.checkinUltimoData) : "Da fare"}</div></div><span class="pill">${checkinSalvatoOggi ? "✓ fatto" : "5 segnali"}</span></div><div class="prog"><i data-checkin-barra style="width:0%"></i></div>
  ${DATI.checkin.map((s) => `<div class="srow"><div class="t">${s.nome}<small>${s.scala}</small></div><div class="sig" data-sig="${s.chiave}" data-scelta>${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="${s.valore === n ? "on" : ""}">${n}</button>`).join("")}</div></div>`).join("")}
  <div class="lr" data-vai="alimentazione"><div><b>Calorie e proteine</b><small>Inserimento manuale, se vuoi</small></div><span class="ar">›</span></div>
- <button class="btn" data-checkin-salva disabled aria-disabled="true">💾 Salva le spunte di oggi</button>
- <div class="sub" data-checkin-stato role="status">Tocca almeno un segnale, poi salva: il check-in arriva al PC.</div></div>
+ <button class="btn" data-checkin-salva disabled aria-disabled="true">${checkinSalvatoOggi ? "✓ Salvato" : "💾 Salva le spunte di oggi"}</button>
+ <div class="sub" data-checkin-stato role="status">${checkinSalvatoOggi ? "Check-in di oggi salvato." : "Tocca almeno un segnale."}</div></div>
 <div class="card soft"><div class="ch"><h3>Il tuo allenamento</h3><span class="pill ok">Programma pronto</span></div>
  <div class="ch"><span class="sub">Mesociclo</span><span class="pill">Sett. ${al.settimana} / ${al.settimane}</span></div>
  <div class="dots">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<div><i class="${n == al.settimana ? "now" : ""}">${n}</i>${n == al.settimana ? "SEI QUI" : "S" + n}</div>`).join("")}<div><i style="border-color:#ffb8dc">🏆</i>Picco</div></div>
@@ -1139,8 +1150,19 @@ function applicaNumeri(n) {
     stress: "—", sostenibilita: "—", doms: "—", fame: "—", oreSonno: "—",
     sottotitolo: "nessun check-in"
   };
-  if (n.checkin && Array.isArray(DATI.checkin)) {
-    DATI.checkin.forEach((s) => { s.valore = (n.checkin.valori || {})[s.chiave] == null ? null : (n.checkin.valori || {})[s.chiave]; });
+  if (Array.isArray(DATI.checkin)) {
+    /* Solo il check-in di OGGI precompila la card. L'ultimo entro 7
+     * giorni resta nel recupero, ma le sue spunte non diventano oggi:
+     * prima un tocco su Salva (anche dalla cover, telefono chiuso)
+     * risalvava i valori vecchi come fatti oggi. */
+    const oggiIso = (() => { const d = new Date(); const due = (x) => (x < 10 ? "0" : "") + x; return d.getFullYear() + "-" + due(d.getMonth() + 1) + "-" + due(d.getDate()); })();
+    const dataCk = n.checkin && n.checkin.data ? String(n.checkin.data).slice(0, 10) : null;
+    DATI.checkinUltimoData = dataCk;
+    DATI.checkinData = dataCk === oggiIso ? dataCk : null;
+    DATI.checkin.forEach((s) => {
+      s.valore = DATI.checkinData && (n.checkin.valori || {})[s.chiave] != null
+        ? (n.checkin.valori || {})[s.chiave] : null;
+    });
   }
   const p = n.peso;
   if (p && Array.isArray(p.giorni) && p.giorni.length) {

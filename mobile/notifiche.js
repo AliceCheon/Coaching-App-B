@@ -180,7 +180,7 @@ function rigaStatoPermesso(stato) {
   if (stato.batteriaLibera === false) {
     return "Permesso e orari precisi ok, ma la batteria Samsung può fermare l'app: controlla «Batteria» e metti Barbell Diva su Non limitata.";
   }
-  return "Permesso, canale, orari precisi e batteria ok: la Diva suona all'ora scelta 💜";
+  return "Controlli base ok. Samsung può comunque mettere l'app in sospensione: se arriva solo aprendo, fai la prova a telefono chiuso qui sotto.";
 }
 
 export async function montaNotifiche(opz) {
@@ -219,33 +219,30 @@ export async function montaNotifiche(opz) {
     if (diagnosiEl) {
       if (!stato.nativo) diagnosiEl.textContent = "Diagnosi disponibile nell'app Android.";
       else {
-        const siNo = (v) => v ? "sì" : "no";
-        const quandoTesto = (ms) => ms ? new Date(ms).toLocaleString("it-IT") : "mai";
-        diagnosiEl.style.whiteSpace = "pre-line";
+        /* Diagnosi in parole semplici: una riga per controllo, con
+         * l'esito vero per promemoria. Niente codici tecnici: se una
+         * cosa blocca, si legge cosa toccare. */
+        const quandoTesto = (ms) => ms ? new Date(ms).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "mai";
         const righe = [
-          "Diagnosi: permesso " + siNo(stato.permesso) +
-            " · notifiche attive " + siNo(stato.notificheAttive) +
-            " · canale " + (stato.canaleImportanza < 0 ? "da creare" : stato.canaleImportanza) +
-            " · orari precisi " + siNo(stato.orariPrecisi) +
-            " · batteria libera " + siNo(stato.batteriaLibera),
-          "Non disturbare/Modalità: " + (stato.nonDisturbare ? "ATTIVO (può silenziare)" : "spento") +
-            " · canale aggira Non disturbare: " + siNo(stato.canaleBypassDnd) +
-            " · visibilità blocco/cover: " + (stato.canaleLockscreen === 1 ? "pubblica" : stato.canaleLockscreen === 0 ? "privata" : "segreta/assente") +
-            " · suono canale: " + siNo(stato.canaleSuono) +
-            " · in tendina ora: " + (typeof stato.inTendina === "number" ? stato.inTendina : "?")
+          (stato.permesso && stato.notificheAttive !== false ? "✓" : "⚠") + " Permesso notifiche: " +
+            (stato.permesso && stato.notificheAttive !== false ? "sì" : "bloccato — premi «Consenti le notifiche»"),
+          (stato.orariPrecisi ? "✓" : "⚠") + " Orari precisi: " +
+            (stato.orariPrecisi ? "consentiti" : "da consentire — senza, Samsung può rimandare il promemoria finché apri l'app"),
+          (stato.batteriaLibera ? "✓" : "⚠") + " Batteria Samsung: " +
+            (stato.batteriaLibera ? "non limitata" : "può fermare l'app — metti Barbell Diva su Non limitata"),
+          (stato.canaleImportanza >= 3 ? "✓" : "⚠") + " Canale sonoro/cover: " +
+            (stato.canaleImportanza >= 3 ? "avvisi" : "silenzioso o bloccato — apri impostazioni notifiche"),
+          (stato.nonDisturbare ? "⚠" : "✓") + " Non disturbare/Modalità: " +
+            (stato.nonDisturbare ? "ATTIVO, può silenziare" : "spento")
         ];
         PROMEMORIA.forEach((voce) => {
           const prossimo = stato.prossimi && stato.prossimi[voce.id] ? stato.prossimi[voce.id] : 0;
-          const piano = stato.pianificazione && stato.pianificazione[voce.id] ? stato.pianificazione[voce.id] : "mai pianificato";
           const ultimo = stato.ultimi && stato.ultimi[voce.id] ? stato.ultimi[voce.id] : null;
-          righe.push(voce.titolo + ": prossimo allarme vero " +
-            (prossimo ? quandoTesto(prossimo) : "nessuno") +
-            " · " + piano +
+          righe.push(voce.titolo + " — prossimo vero: " +
+            (prossimo ? quandoTesto(prossimo) : "nessun allarme") +
             " · ultimo: " + (ultimo && ultimo.esito ? ultimo.esito + " (" + quandoTesto(ultimo.quando) + ")" : "mai registrato"));
         });
-        if (stato.ultimoProvaEsito) {
-          righe.push("Prova (separata dai veri): " + stato.ultimoProvaEsito + " (" + quandoTesto(stato.ultimoProvaQuando) + ")");
-        }
+        if (stato.ultimoEvento) righe.push("Ultimo evento: " + stato.ultimoEvento);
         if (stato.ultimoProvaVeraEsito) {
           righe.push("Prova vera check-in: " + stato.ultimoProvaVeraEsito + " (" + quandoTesto(stato.ultimoProvaVeraQuando) + ")");
         }

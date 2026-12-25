@@ -291,6 +291,24 @@ object PromemoriaDiva {
         return try { manager.activeNotifications.map { it.id } } catch (e: Exception) { emptyList() }
     }
 
+    /* Registro eventi promemoria (ultimi 12, con commit sincrono):
+     * programmato preciso/inesatto, scattato, recuperato, bloccato.
+     * Il riarmo all'apertura non cancella piu' l'evidenza del perso. */
+    fun registraEvento(context: Context, testo: String) {
+        try {
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val ora = java.time.Instant.now().atZone(ZONA).format(
+                java.time.format.DateTimeFormatter.ofPattern("dd/MM HH:mm:ss"))
+            val righe = (prefs.getString("eventiPromemoria", "") ?: "")
+                .split("\n").filter { it.isNotBlank() }.takeLast(11)
+            prefs.edit().putString("eventiPromemoria",
+                (righe + (ora + " · " + testo)).joinToString("\n")).commit()
+        } catch (e: Exception) { }
+    }
+    fun ultimoEvento(context: Context): String =
+        (context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString("eventiPromemoria", "") ?: "").split("\n").lastOrNull { it.isNotBlank() } ?: ""
+
     fun ultimoSuonato(context: Context): Long =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(CHIAVE_ULTIMO, 0L)
 
@@ -318,6 +336,9 @@ object PromemoriaDiva {
      * chiamare a ogni avvio, ripresa, salvataggio, riavvio telefono.
      * v2.37: prossimo ed esito persistiti per voce, errori dichiarati. */
     fun pianificaTutti(context: Context) {
+        /* Il canale nasce alla pianificazione, non solo quando suona:
+         * cosi' diagnosi e impostazioni Samsung lo vedono subito. */
+        creaCanale(context)
         val allarmi = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val impostazioni = impostazioni(context)
         val adesso = ZonedDateTime.now(ZONA)
@@ -339,6 +360,7 @@ object PromemoriaDiva {
                         allarmi.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quando, pendente)
                         edit.putLong("prossimo_" + voce.id, quando)
                         edit.putString("pianificazione_" + voce.id, "allarme preciso programmato")
+                        registraEvento(context, voce.id + " programmato preciso")
                     } catch (e: SecurityException) {
                         /* Permesso esatto revocato tra controllo e scrittura:
                          * ripiego inesatto dichiarato, non silenzio. */
@@ -353,6 +375,7 @@ object PromemoriaDiva {
                     allarmi.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quando, pendente)
                     edit.putLong("prossimo_" + voce.id, quando)
                     edit.putString("pianificazione_" + voce.id, "allarme inesatto (orari precisi non consentiti)")
+                    registraEvento(context, voce.id + " programmato INESATTO (orari precisi no)")
                 }
             } catch (e: Exception) {
                 edit.putLong("prossimo_" + voce.id, 0L)
@@ -432,7 +455,7 @@ object PromemoriaDiva {
                  * generale dice che questa voce è stata mostrata oggi,
                  * non duplicare. */
                 val ultimoVecchio = ultimoSuonato(context)
-                if (ultimoVecchio > 0 && ultimoEsito(context).startsWith(voce.id + ": mostrata") &&
+                if (ultimoVecchio > 0 && (ultimoEsito(context).startsWith(voce.id + ": mostrata") || ultimoEsito(context).startsWith(voce.id + ": arrivato da solo")) &&
                     java.time.Instant.ofEpochMilli(ultimoVecchio).atZone(ZONA).toLocalDate().toString() == oggi
                 ) continue
                 suona(context, voce.id, recuperato = true, oraPrevista = ora.toString())
@@ -450,10 +473,17 @@ object PromemoriaDiva {
      * l'allarme vero e non segna la voce come mostrata oggi (v2.37). */
     fun suona(
         context: Context, id: String?,
-        provaVera: Boolean = false, recuperato: Boolean = false, oraPrevista: String = ""
+        provaVera: Boolean = false, recuperato: Boolean = false, oraPrevista: String = "",
+        daAllarme: Boolean = false
     ) {
         if (id == "prova") { provaOra(context, true); return }
         val voce = voce(id) ?: return
+        registraEvento(context, voce.id + when {
+            provaVera -> " prova vera scattata"
+            recuperato -> " recuperato all'apertura"
+            daAllarme -> " allarme scattato da solo"
+            else -> " mostrato"
+        })
         if (!provaVera) pianificaTutti(context)
         if (!permessoConcesso(context) || !notificheAttive(context)) {
             if (provaVera) {
@@ -489,7 +519,10 @@ object PromemoriaDiva {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notifica = Notification.Builder(context, CANALE)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_diva)
+            .setPriority(Notification.PRIORITY_HIGH)
+            .setWhen(System.currentTimeMillis())
+            .setShowWhen(true)
             .setContentTitle(titolo)
             .setContentText(testo)
             .setStyle(Notification.BigTextStyle().bigText(testo))
@@ -499,23 +532,23 @@ object PromemoriaDiva {
             .setContentIntent(pendente)
             .build()
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        manager.notify(if (provaVera) voce.codice + 500 else voce.codice, notifica)
+        try { manager.notify(if (provaVera) voce.codice + 500 else voce.codice, notifica) } catch (e: Exception) { registraEvento(context, voce.id + " ERRORE notifica: " + e.javaClass.simpleName); return }
         val oggi = LocalDate.now(ZONA).toString()
         when {
             provaVera -> context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putLong("ultimoProvaVera_" + voce.id, System.currentTimeMillis())
-                .putString("ultimoEsitoProvaVera_" + voce.id, "mostrata (notify chiamato)")
+                .putString("ultimoEsitoProvaVera_" + voce.id, "arrivato da solo")
                 .apply()
             recuperato -> {
                 context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                     .putString("mostrato_" + voce.id, oggi)
                     .putString("recuperato_" + voce.id, oggi).apply()
-                registraEsitoVoce(context, voce.id, "recuperata (era delle " + oraPrevista + "), mostrata")
+                registraEsitoVoce(context, voce.id, "recuperato all'apertura (era delle " + oraPrevista + ")")
             }
             else -> {
                 context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                     .putString("mostrato_" + voce.id, oggi).apply()
-                registraEsitoVoce(context, voce.id, "mostrata")
+                registraEsitoVoce(context, voce.id, if (daAllarme) "arrivato da solo" else "mostrato")
             }
         }
     }
@@ -575,7 +608,10 @@ object PromemoriaDiva {
         else
             "Prova immediata riuscita: permesso e canale funzionano 💜"
         val notifica = Notification.Builder(context, CANALE)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_diva)
+            .setPriority(Notification.PRIORITY_HIGH)
+            .setWhen(System.currentTimeMillis())
+            .setShowWhen(true)
             .setContentTitle("Prova promemoria Diva 🔔")
             .setContentText(testo)
             .setStyle(Notification.BigTextStyle().bigText(testo))
@@ -585,8 +621,8 @@ object PromemoriaDiva {
             .setContentIntent(pendente)
             .build()
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        manager.notify(CODICE_PROVA, notifica)
-        registraEsitoProva(context, if (daAllarme) "prova 1 minuto: mostrata (notify chiamato)" else "prova immediata: mostrata (notify chiamato)")
+        try { manager.notify(CODICE_PROVA, notifica) } catch (e: Exception) { registraEvento(context, "prova ERRORE notifica: " + e.javaClass.simpleName); return false }
+        registraEsitoProva(context, if (daAllarme) "prova 1 minuto: arrivata da sola" else "prova immediata: mostrata")
         return true
     }
 
