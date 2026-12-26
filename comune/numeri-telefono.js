@@ -48,6 +48,9 @@ function due(n) {
 }
 
 export function numero(v) {
+  /* Vuoto non è zero: Number(null) e Number("") valgono 0, e uno 0
+   * inventato diventava per esempio «sonno scarso» con 8,83 h. */
+  if (v == null || v === "") return null;
   const n = Number(v);
   return Number.isFinite(n) ? n : null;
 }

@@ -258,7 +258,12 @@ function allenamentiSettimana() {
 function testoSonnoDashboard() {
   const salute = DATI.salute || {};
   const ore = salute.oreSonno != null && Number.isFinite(Number(salute.oreSonno)) ? Number(salute.oreSonno) : null;
-  const qualita = Number.isInteger(Number(salute.qualitaSonno)) && salute.qualitaSonno != null ? Number(salute.qualitaSonno) : null;
+  /* Qualità solo se è un intero vero 1-5: vuoto/null/0/8,83 non sono
+   * un giudizio sul sonno (8,83 h non deve diventare «sonno scarso»). */
+  const qualitaGrezza = salute.qualitaSonno;
+  const qualita = qualitaGrezza != null && qualitaGrezza !== "" &&
+    Number.isInteger(Number(qualitaGrezza)) && Number(qualitaGrezza) >= 1 && Number(qualitaGrezza) <= 5
+    ? Number(qualitaGrezza) : null;
   const oreTesto = ore != null ? String(ore).replace(".", ",") + " h" : null;
   if (qualita != null && qualita >= 4) return "Sonno buono registrato" + (oreTesto ? ": " + oreTesto : "") + " 💜";
   if (qualita === 3) return "Sonno registrato" + (oreTesto ? ": " + oreTesto : "") + ", nella norma";
@@ -1307,6 +1312,31 @@ function applicaNumeri(n) {
   DATI.sedutePcGrezze = senzaCancellate(grezzePc, esclusioni);
   const proprie = senzaCancellate(Array.isArray(DATI.seduteProprieGrezze) ? DATI.seduteProprieGrezze : [], esclusioni);
   DATI.seduteProprieGrezze = proprie;
+  /* Progresso anche dalle sedute proprie: la C di S2 fatta sul telefono
+   * colora subito la griglia (viola), senza aspettare che il PC
+   * ripubblichi settimaneFatte. Guardie come sul PC: programma diverso
+   * fuori, prima dell'inizio fuori, senza programma e senza inizio
+   * fuori (lo storico vecchio non colora il blocco nuovo). */
+  const programmaCorrente = DATI.programma || {};
+  const programmaIdCorrente = programmaCorrente.id || programmaCorrente.programmaId || null;
+  const inizioGrezzo = programmaCorrente.inizio ? String(programmaCorrente.inizio).slice(0, 10) : null;
+  const inizioProgramma = inizioGrezzo && /^\d{4}-\d{2}-\d{2}$/.test(inizioGrezzo) ? inizioGrezzo : null;
+  proprie.forEach((p) => {
+    const codice = String((p && p.codice) || "").trim().toUpperCase();
+    const settimana = Number(p && p.settimana);
+    if (!/^[A-D]$/.test(codice) || !Number.isInteger(settimana) || settimana < 1 || settimana > 8) return;
+    const suoProgramma = (p && (p.programmaId || p.programId)) || null;
+    if (programmaIdCorrente && suoProgramma && String(suoProgramma) !== String(programmaIdCorrente)) return;
+    if (!suoProgramma && !inizioProgramma) return;
+    const giorno = p && p.giorno ? String(p.giorno).slice(0, 10) : "";
+    if (inizioProgramma && (!/^\d{4}-\d{2}-\d{2}$/.test(giorno) || giorno < inizioProgramma)) return;
+    const riga = DATI.progresso.filter((r) => r.codice === codice)[0];
+    if (!riga) return;
+    if (!Array.isArray(riga.settimaneFatte)) riga.settimaneFatte = [];
+    if (riga.settimaneFatte.indexOf(settimana) < 0) riga.settimaneFatte.push(settimana);
+    riga.settimaneFatte = [...new Set(riga.settimaneFatte.map(Number)
+      .filter((w) => Number.isInteger(w) && w >= 1 && w <= 8))].sort((a, b) => a - b);
+  });
   const SD = window.BD_SEDUTE;
   const grezze = SD && typeof SD.unisciSeduteLogbook === "function" && proprie.length
     ? SD.unisciSeduteLogbook(DATI.sedutePcGrezze, proprie, esclusioni)
@@ -1951,10 +1981,16 @@ function applicaDettaglioSalvato(tipo, esito) {
     applicaPassiLocali(giorni);
     scriviCacheSchermate({ passiGiorni: giorni });
   }
+  /* La qualità è del giorno in cui Alice l'ha scelta: se arrivano ore
+   * di un altro giorno senza una qualità nuova, quella vecchia non
+   * etichetta il sonno nuovo (niente «scarso» ereditato). */
+  const giornoSonnoCambiato = Boolean(esito.giorno && (DATI.salute || {}).sonnoData &&
+    String(esito.giorno) !== String((DATI.salute || {}).sonnoData));
   if (tipo === "sonno") {
     DATI.salute = Object.assign({}, DATI.salute || {}, {
       oreSonno: d.oreSonno != null ? d.oreSonno : (DATI.salute || {}).oreSonno,
-      qualitaSonno: d.sonno != null ? d.sonno : (DATI.salute || {}).qualitaSonno,
+      qualitaSonno: d.sonno != null ? d.sonno
+        : giornoSonnoCambiato ? null : (DATI.salute || {}).qualitaSonno,
       sonnoData: esito.giorno
     });
     scriviCacheSchermate({ salute: DATI.salute });
@@ -1962,6 +1998,9 @@ function applicaDettaglioSalvato(tipo, esito) {
   if (tipo === "salute") {
     DATI.salute = Object.assign({}, DATI.salute || {}, {
       oreSonno: d.oreSonno != null ? d.oreSonno : (DATI.salute || {}).oreSonno,
+      qualitaSonno: d.sonno != null ? d.sonno
+        : d.qualitaSonno != null ? d.qualitaSonno
+        : giornoSonnoCambiato ? null : (DATI.salute || {}).qualitaSonno,
       battitoRiposo: d.battitoRiposo != null ? d.battitoRiposo : (DATI.salute || {}).battitoRiposo,
       composizione: d.composizione || (DATI.salute || {}).composizione || null,
       pesoKg: d.peso && d.peso.kg != null ? d.peso.kg : (DATI.salute || {}).pesoKg,
