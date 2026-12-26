@@ -161,4 +161,28 @@ test("328.5 collegato all'entry point vero e cover compatta", () => {
   assert.match(html, /\.ck-oggi \.ck-riga\{[^}]*min-height:56px/, "riga toccabile compatta");
   assert.match(html, /html\.schermo-cover #schermo \.ck-oggi \.ck-riga/, "regola cover");
   assert.match(html, /\[data-checkin-corpo\]\[hidden\]\{display:none!important\}/, "chiuso davvero nascosto");
+  /* Le regole base della riga valgono anche a telefono APERTO (alto e
+   * stretto): devono stare FUORI dalla media query cover quasi quadrata,
+   * altrimenti fuori da quel rapporto il pulsante torna quello grigio
+   * di sistema. Controllo strutturale: si trova la fine della media
+   * query contando le graffe e ogni regola base deve venire dopo. */
+  const inizioMedia = html.indexOf("@media (min-aspect-ratio:4/5) and (max-aspect-ratio:6/5){");
+  assert.ok(inizioMedia >= 0, "media query cover presente");
+  let profondita = 0, fineMedia = -1;
+  for (let i = inizioMedia; i < html.length; i++) {
+    if (html[i] === "{") profondita++;
+    else if (html[i] === "}" && --profondita === 0) { fineMedia = i; break; }
+  }
+  assert.ok(fineMedia > inizioMedia, "fine media query cover trovata");
+  const dentroMedia = html.slice(inizioMedia, fineMedia);
+  assert.doesNotMatch(dentroMedia, /\.ck-riga|\.ck-testi|\.ck-titolo|\.ck-sub|\.ck-freccia|data-checkin-corpo/,
+    "nessuna regola check-in chiusa dentro la media query cover");
+  const dopoMedia = html.slice(fineMedia);
+  [".ck-oggi .ck-riga{", ".ck-oggi .ck-testi{", ".ck-oggi .ck-titolo{",
+   ".ck-oggi .ck-sub{", ".ck-oggi .ck-freccia{",
+   ".ck-oggi.ck-aperta .ck-freccia{", "[data-checkin-corpo][hidden]{"]
+    .forEach((regola) => assert.ok(dopoMedia.includes(regola),
+      "regola base fuori dalla media query: " + regola));
+  assert.match(dopoMedia, /\.ck-oggi \.ck-riga\{[^}]*appearance:none/,
+    "niente aspetto da pulsante di sistema a telefono aperto");
 });
