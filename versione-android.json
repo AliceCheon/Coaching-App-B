@@ -1,8 +1,8 @@
 {
-  "build": "b2.76-passo145-checkin-chiuso-20261225",
-  "versionCode": 276,
-  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.76/barbell-diva-2.76-v276.apk",
-  "nota": "Bundle web b2.76 + APK 2.76 (check-in chiuso all'apertura, ok Alice 25/12): installare APK sopra senza disinstallare; web anche via OTA.",
-  "versionCodeNativoRichiesto": 276,
+  "build": "b2.77-passo146-checkin-sonno-progresso-20261226",
+  "versionCode": 277,
+  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.77/barbell-diva-2.77-v277.apk",
+  "nota": "Bundle web b2.77 + APK 2.77 (check-in bello a telefono aperto, sonno 8,83 h non scarso, C S2 nel progresso, ok Alice 26/12): installare APK sopra senza disinstallare; web anche via OTA.",
+  "versionCodeNativoRichiesto": 277,
   "versionCodeNativoMinimo": 237
 }

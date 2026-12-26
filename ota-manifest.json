@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.76-passo145-checkin-chiuso-20261225",
+ "build": "b2.77-passo146-checkin-sonno-progresso-20261226",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "e25797146576400fa224f6cf2192c7fcf15679a2e1c09ac909bba42d64a553e3",
+ "hashBundle": "ebb5a69e1d5f6134372c0b320eb5d0f21a522521fe9f315b1f5f5c82bd2abbda",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "8caf5850569be43747605b82764f22e3636d6ad52bac65742c205367b18eadeb",
-   "bytes": 1276
+   "sha256": "296bd13c591a489282a83b639a2e2e643dcfd4a478de799daf23132e4dd8aeb9",
+   "bytes": 1285
   },
   {
    "path": "comune/accesso.js",
@@ -385,8 +385,8 @@
   {
    "path": "comune/numeri-telefono.js",
    "url": "comune/numeri-telefono.js",
-   "sha256": "60d457a5f125c70c97437a1ea5accb3aa5b0f3fa51f718092cd2a1bed2ab73ee",
-   "bytes": 41806
+   "sha256": "59f17c4b9081a5381a57049c225043d8b1224ef8acc5110b7ccc7d56cf38eb2f",
+   "bytes": 41986
   },
   {
    "path": "comune/nuovo-programma-b.js",
@@ -997,8 +997,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "cba664d4cba418a1c86ec0dae00807cc6973fc5b6c9ccb80403e6e54c3a19d11",
-   "bytes": 2747
+   "sha256": "146159b9df4d713c9d389380c5dbe3b1c79461302bbd337e7eaad8d6c2a97a65",
+   "bytes": 2765
   },
   {
    "path": "mobile/accesso-google.js",
@@ -1057,8 +1057,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "e43875ed95a6fd9f95eb79a5cd462fe39e3baa799182acb38310cca37f9c06a6",
-   "bytes": 59097
+   "sha256": "a8b61ba2576b93990aa0a61717c1481db51b2e23318a62540afb48d94bc4525c",
+   "bytes": 59154
   },
   {
    "path": "mobile/lettura.html",
@@ -1135,8 +1135,8 @@
   {
    "path": "mobile/telefono.js",
    "url": "mobile/telefono.js",
-   "sha256": "caaa88892c793d113ca1bcb3478a361306d7a7a39484c69342e12c566113e540",
-   "bytes": 242604
+   "sha256": "9e3b2b31e0c3d62ece2cb0f5a5cf59b941e41741996ec4d26abb51fcf66ff0f8",
+   "bytes": 245208
   },
   {
    "path": "mobile/workout-vivo.js",
