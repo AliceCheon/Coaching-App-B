@@ -77,6 +77,12 @@ export function consigliata() {
 
 /* Il telefono dice qual è la prossima (ultima fatta → successiva). Se Alice
  * non ha scelto a mano un'altra scheda, la Live si riallinea subito. */
+/* Alice ha scelto una scheda a mano? La consigliata automatica (scheda +
+ * settimana) non deve spostarla. */
+export function sceltaManuale() {
+  return schedaScelta || "";
+}
+
 export function impostaConsigliata(codice) {
   const cod = t(codice).toUpperCase();
   consigliataTelefono = /^[A-Z]$/.test(cod) ? cod : "";
@@ -691,6 +697,7 @@ if (typeof globalThis !== "undefined") {
     scheda: scheda,
     consigliata: consigliata,
     impostaConsigliata: impostaConsigliata,
+    sceltaManuale: sceltaManuale,
     scegli: scegli,
     esitoAttivo: esitoAttivo,
     NON_IN_PROGRAMMA: NON_IN_PROGRAMMA,

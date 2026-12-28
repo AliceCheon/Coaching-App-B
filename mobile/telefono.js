@@ -487,13 +487,24 @@ function aggiornaSchedaProssima() {
     sedute: DATI.sedute,
     schede: presenti.length ? presenti : ["A", "B", "C", "D"],
     programma: DATI.programma || null,
+    settimane: DATI.allenamento && DATI.allenamento.settimane,
     oggi: oggiISO()
   });
   if (!esito || !esito.scheda) return null;
   DATI.schedaProssima = esito;
+  const manuale = S && typeof S.sceltaManuale === "function" ? S.sceltaManuale() : "";
   if (!stato.workoutIniziato) {
-    DATI.allenamento.scheda = esito.scheda;
     if (S && typeof S.impostaConsigliata === "function") S.impostaConsigliata(esito.scheda);
+  }
+  if (!stato.workoutIniziato && !manuale) {
+    DATI.allenamento.scheda = esito.scheda;
+    /* 28/12/2026 — anche la settimana viene dalla sequenza: dopo C S2
+     * tocca D S2, non D S3 dal calendario. Senza settimana leggibile
+     * resta quella pubblicata, nessuna inventata. */
+    if (Number.isInteger(esito.settimana) && esito.settimana >= 1) {
+      DATI.allenamento.settimana = esito.settimana;
+      DATI.progresso.forEach((l) => { l.corrente = esito.settimana; });
+    }
   }
   return esito;
 }

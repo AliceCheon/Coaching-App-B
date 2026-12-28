@@ -8,8 +8,14 @@
  *
  * Forma pura, niente DOM/rete: legge le righe del Logbook già pubblicate sul
  * telefono ({giornoISO, codice, settimana, programmaId, programmaNome}) e
- * restituisce { scheda, ultima, motivo } oppure null senza schede.
+ * restituisce { scheda, settimana, ultima, motivo } oppure null senza schede.
  * Senza sedute del programma si parte dalla prima scheda (la A).
+ *
+ * 28/12/2026 — anche la settimana segue la sequenza, non il calendario:
+ * dopo C di settimana 2 tocca D di settimana 2, anche se lunedì il
+ * calendario dice già settimana 3 (a Natale Alice ha fatto tre sedute
+ * invece di quattro). La settimana sale solo quando il giro ricomincia
+ * (D S2 → A S3). Settimana dell'ultima illeggibile = nessuna inventata.
  */
 
 const testo = (v) => (v == null ? "" : String(v).trim());
@@ -57,13 +63,23 @@ export function prossimaScheda(opz) {
       testo(a.completataIl).localeCompare(testo(b.completataIl)));
 
   if (!fatte.length) {
-    return { scheda: uniche[0], ultima: null, motivo: "nessuna seduta di questo programma: si parte dalla " + uniche[0] };
+    return { scheda: uniche[0], settimana: null, ultima: null, motivo: "nessuna seduta di questo programma: si parte dalla " + uniche[0] };
   }
   const ultima = fatte[fatte.length - 1];
-  const prossima = uniche[(uniche.indexOf(ultima.codice) + 1) % uniche.length];
+  const indiceUltima = uniche.indexOf(ultima.codice);
+  const prossima = uniche[(indiceUltima + 1) % uniche.length];
+  const settimanaUltima = Number(ultima.settimana);
+  const totale = Number(o.settimane || programma.settimane);
+  let settimana = null;
+  if (Number.isInteger(settimanaUltima) && settimanaUltima >= 1) {
+    settimana = indiceUltima === uniche.length - 1 ? settimanaUltima + 1 : settimanaUltima;
+    if (Number.isInteger(totale) && totale >= 1 && settimana > totale) settimana = null;
+  }
   return {
     scheda: prossima,
-    ultima: { codice: ultima.codice, giornoISO: ultima.giornoISO, settimana: Number(ultima.settimana) || null },
-    motivo: "ultima fatta " + ultima.codice + " il " + ultima.giornoISO + ": tocca alla " + prossima
+    settimana,
+    ultima: { codice: ultima.codice, giornoISO: ultima.giornoISO, settimana: Number.isInteger(settimanaUltima) && settimanaUltima >= 1 ? settimanaUltima : null },
+    motivo: "ultima fatta " + ultima.codice + " il " + ultima.giornoISO + ": tocca alla " + prossima +
+      (settimana ? " settimana " + settimana : "")
   };
 }
