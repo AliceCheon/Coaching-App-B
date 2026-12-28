@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.80-passo149-scheda-d-s2-20261228",
+ "build": "b2.81-passo150-preworkout-indietro-neon-20261229",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "bff9d6b898c015ad22439b8522eeb4bae219191b4e0ccc99cfd805420bd3c9f5",
+ "hashBundle": "1b463fe5663ea07d7c1f45612b8ed4771b4861a475a3610d5990e01259038e09",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "fd85eba92c580bfed02bbefe7b3fe946935df014f17d524c13a65885d76371ff",
-   "bytes": 1273
+   "sha256": "547d80ccb46c5335b9b882152151988887b2c52b04ee409d4324c750e77ae93d",
+   "bytes": 1286
   },
   {
    "path": "comune/accesso.js",
@@ -991,8 +991,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "fc7e05365e9654011b96ddf6b443ff16e510b6dbec538e02dd764b652297b383",
-   "bytes": 2741
+   "sha256": "729788bfc090d19eadfaca2a0516e79c9d36211582ec3ff1fcf6ed23d034744a",
+   "bytes": 2767
   },
   {
    "path": "mobile/accesso-google.js",
@@ -1051,8 +1051,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "7a82ddccb5fe933fd36b531d272bac5d250aca70960c09a2f5ee0e6566dd2580",
-   "bytes": 59118
+   "sha256": "5cdc8d2b29278cc1f7d44a8c1a0518961101d9c3fe03106cdb26bed7434d0b07",
+   "bytes": 59157
   },
   {
    "path": "mobile/lettura.html",
@@ -1099,8 +1099,8 @@
   {
    "path": "mobile/preworkout.js",
    "url": "mobile/preworkout.js",
-   "sha256": "35778a02eab282fcc5aff02f6717e7383c500e354ca3fea3bb6c047bf9f9ea33",
-   "bytes": 20379
+   "sha256": "9f8cb902275841a955b8b36803c131af0291ca3698a5179e61b403ebf9b5cc1b",
+   "bytes": 28228
   },
   {
    "path": "mobile/sedute.js",
@@ -1135,8 +1135,8 @@
   {
    "path": "mobile/telefono.js",
    "url": "mobile/telefono.js",
-   "sha256": "2eba4ef97d3c42655116ee803656eeac4bb32c93e0b817dfc83247534f19badb",
-   "bytes": 246683
+   "sha256": "41a7f08ba608c04099f6c17a80afad489254b5e22131bec45e3bbe2302d5f5bd",
+   "bytes": 247118
   },
   {
    "path": "mobile/workout-vivo.js",
