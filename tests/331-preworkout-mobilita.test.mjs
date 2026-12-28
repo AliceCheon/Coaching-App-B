@@ -12,7 +12,7 @@ import { JSDOM } from "jsdom";
 
 import {
   CHIAVE_VISTA, eCircuito, testoCircuito, vociDaTesto, preworkoutDiRighe,
-  righeSenzaCircuito, chiaveVista, deveMostrare, provaDallAvvio, chiudiPreworkout
+  righeSenzaCircuito, chiaveVista, deveMostrare, provaDallAvvio, chiudiPreworkout, indietro
 } from "../mobile/preworkout.js";
 
 const radice = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -175,4 +175,91 @@ test("331.9 schermo cover Z Flip 7: cover piena, una colonna, piede fermo, testi
   assert.match(src, /html\.schermo-cover \.pw-piede\{border-top:1px solid/);
   assert.match(src, /html\.schermo-cover \.pw-spiega\{display:none\}/);
   assert.match(src, /\.pw-corpo\.pw-scorre\{/);
+});
+
+
+test("331.10 indietro col pre-workout aperto: non esce dall'app, chiede «Sicura di voler chiudere?»", () => {
+  const { win, doc } = ambiente();
+  win.BD_TELEFONO.DATI.allenamento.scheda = "C";
+  let partita = 0;
+  provaDallAvvio({ finestra: win, documento: doc, dopo: () => { partita += 1; }, adesso: new Date(2026, 11, 28), volto: () => "<svg data-bot></svg>" });
+  assert.ok(doc.querySelector("[data-preworkout]"));
+  assert.equal(indietro(doc), true, "il gesto indietro è gestito dal pre-workout");
+  const uscita = doc.querySelector("[data-pw-uscita]");
+  assert.ok(uscita, "compare la conferma di uscita");
+  assert.match(uscita.textContent, /Sicura di voler chiudere\?/);
+  assert.ok(uscita.querySelector(".messaggio-bot svg"), "la Diva parla come nella conferma della Live");
+  assert.ok(uscita.querySelector("[data-pw-uscita-resta]"), "c'è «Resta qui»");
+  assert.ok(uscita.querySelector("[data-pw-uscita-salta]"), "c'è «Salta il pre-workout e allenati»");
+  assert.ok(uscita.querySelector("[data-pw-uscita-esci]"), "c'è «Esci dal pre-workout»");
+
+  /* indietro di nuovo: chiude la conferma, il pre-workout resta a schermo */
+  assert.equal(indietro(doc), true);
+  assert.equal(doc.querySelector("[data-pw-uscita]"), null);
+  assert.ok(doc.querySelector("[data-preworkout]"));
+  assert.equal(partita, 0);
+
+  /* «Resta qui»: si torna al pre-workout */
+  indietro(doc);
+  doc.querySelector("[data-pw-uscita-resta]").dispatchEvent(new win.Event("click"));
+  assert.equal(doc.querySelector("[data-pw-uscita]"), null);
+  assert.ok(doc.querySelector("[data-preworkout]"));
+  assert.equal(partita, 0);
+
+  /* «Esci dal pre-workout»: la schermata si chiude, la Live non parte, la vista non si segna */
+  indietro(doc);
+  doc.querySelector("[data-pw-uscita-esci]").dispatchEvent(new win.Event("click"));
+  assert.equal(doc.querySelector("[data-preworkout]"), null);
+  assert.equal(doc.querySelector("[data-pw-uscita]"), null);
+  assert.equal(partita, 0, "uscire non fa partire la Live");
+  assert.equal(win.localStorage.getItem(CHIAVE_VISTA), null, "uscire non segna la vista: si ripropone");
+  assert.equal(provaDallAvvio({ finestra: win, documento: doc, dopo: () => { partita += 1; }, adesso: new Date(2026, 11, 28) }), true, "stesso giorno: torna");
+
+  /* «Salta il pre-workout e allenati»: parte la Live, la vista non si segna */
+  indietro(doc);
+  doc.querySelector("[data-pw-uscita-salta]").dispatchEvent(new win.Event("click"));
+  assert.equal(partita, 1, "salta e allenati fa partire la Live");
+  assert.equal(doc.querySelector("[data-preworkout]"), null);
+  assert.equal(doc.querySelector("[data-pw-uscita]"), null);
+  assert.equal(win.localStorage.getItem(CHIAVE_VISTA), null, "saltare non segna niente");
+});
+
+test("331.11 indietro richiude prima la conferma «Salta»; la ✕ chiede conferma", () => {
+  const { win, doc } = ambiente();
+  win.BD_TELEFONO.DATI.allenamento.scheda = "D";
+  provaDallAvvio({ finestra: win, documento: doc, dopo: () => {}, adesso: new Date(2026, 11, 28) });
+  doc.querySelector("[data-pw-salta]").dispatchEvent(new win.Event("click"));
+  assert.equal(doc.querySelector("[data-pw-conferma]").hidden, false);
+  assert.equal(indietro(doc), true);
+  assert.equal(doc.querySelector("[data-pw-conferma]").hidden, true, "indietro richiude solo la conferma «Salta»");
+  assert.equal(doc.querySelector("[data-pw-uscita]"), null);
+  doc.querySelector("[data-pw-x]").dispatchEvent(new win.Event("click"));
+  assert.ok(doc.querySelector("[data-pw-uscita]"), "anche la ✕ chiede «Sicura di voler chiudere?»");
+  doc.querySelector("[data-pw-uscita-esci]").dispatchEvent(new win.Event("click"));
+  assert.equal(doc.querySelector("[data-preworkout]"), null);
+});
+
+test("331.12 aggancio: il gesto indietro del telefono passa dal pre-workout", () => {
+  const tel = leggi("mobile/telefono.js");
+  const i = tel.indexOf("window.BD_INDIETRO = function");
+  assert.ok(i > 0);
+  const blocco = tel.slice(i, i + 1800);
+  assert.match(blocco, /document\.querySelector\("\[data-preworkout\]"\)/, "BD_INDIETRO guarda il pre-workout");
+  assert.match(blocco, /BD_PREWORKOUT/);
+  assert.match(blocco, /P\.indietro\(document\)/);
+  const jPre = blocco.indexOf("[data-preworkout]");
+  const jLive = blocco.indexOf('["live", "recupero", "salva"]');
+  assert.ok(jPre > 0 && jLive > 0 && jPre < jLive, "il pre-workout viene prima delle regole Live/uscita");
+  assert.match(tel, /P\.provaDallAvvio\(\{ dopo: \(\) => vai\("live"\), volto: \(espressione\) => bot\(espressione\) \}\)/,
+    "la conferma del pre-workout usa la Diva di telefono.js");
+});
+
+test("331.13 colori Barbell Diva: fondo gradiente viola e rosa neon", () => {
+  const src = leggi("mobile/preworkout.js");
+  assert.match(src, /\.mo-preworkout\{[^}]*radial-gradient\([^}]*#190733 0%,#3a0e78 46%,#6a1cb8 100%\)/, "sfondo gradiente viola");
+  assert.match(src, /\.mo-preworkout\{[^}]*rgba\(255,45,149,\.5\)/, "bagliore rosa neon");
+  assert.match(src, /\.pw-voce\.on\{[^}]*#ff5cb4/, "bordo rosa neon sulla voce spuntata");
+  assert.match(src, /\.pw-voce\.on \.pw-tick\{[^}]*linear-gradient\(135deg,#ff2d95,#ff7ad9\)/, "spunta rosa neon");
+  assert.match(src, /\.pw-seg i\.on\{[^}]*linear-gradient\(90deg,#ff2d95,#ff7ad9\)/, "barre di avanzamento rosa neon");
+  assert.match(src, /html\.schermo-cover \.mo-preworkout \.pw-carta\{[^}]*background:transparent!important/, "cover: il gradiente arriva dal fondo");
 });
