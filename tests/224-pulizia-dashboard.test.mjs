@@ -97,10 +97,10 @@ test("224.7 gli agganci del telefono sono intatti", () => {
   for (const aggancio of ["data-ck-fine", "data-ck-fine-data", "data-ck-fine-sotto", "data-ck-fine-parole", "data-ck-fine-storico"]) {
     assert.ok(pagina.includes(aggancio), "manca " + aggancio + " in pagina");
   }
-  for (const aggancio of ["data-sr-telefono", 'id="sr-ckstorico"']) {
+  for (const aggancio of ["data-sr-telefono", "data-sr-reg-righe"]) {
     assert.ok(pagina.includes(aggancio), "manca " + aggancio + " in pagina");
   }
-  for (const chiave of ["energy", "sleep", "doms", "stress", "hunger"]) {
+  for (const chiave of ["energy", "sleep", "doms", "stress", "hunger", "mobilita"]) {
     assert.ok(pagina.includes('data-sr-m="' + chiave + '"'), "manca il segnale " + chiave);
   }
   /* passo 89: le quattro card doppie e la griglia «Indici» non ci sono più */

@@ -29,7 +29,8 @@ test("227.1 Salute ha questionario, storico, account e codice del telefono", () 
   for (const aggancio of ["data-ck-fine", "data-ck-fine-data", "data-ck-fine-sotto", "data-ck-fine-parole", "data-ck-fine-storico"]) {
     assert.ok(salute.includes(aggancio), "in Salute manca " + aggancio);
   }
-  assert.ok(salute.includes('id="sr-ckstorico"'), "in Salute manca lo storico per data dei check-in");
+  assert.ok(!salute.includes('id="sr-ckstorico"'), "Check-in settimanali eliminati (5A): la cassa non deve tornare");
+  assert.ok(salute.includes("data-sr-reg-righe"), "in Salute manca il Registro recupero");
   assert.ok(salute.includes("data-sr-telefono"), "in Salute manca la riga del codice del telefono");
 });
 
@@ -37,7 +38,7 @@ test("227.2 in cima a Salute restano il check-in di oggi e la riga di stato", ()
   const iMark = salute.indexOf("data-sr-mark");
   const iFine = salute.indexOf("data-ck-fine");
   assert.ok(iMark > 0 && iFine > iMark, "il check-in di oggi non è più in cima");
-  for (const k of ["energy", "sleep", "doms", "stress", "hunger"]) {
+  for (const k of ["energy", "sleep", "doms", "stress", "hunger", "mobilita"]) {
     assert.ok(salute.includes('data-sr-m="' + k + '"'), "manca la barra " + k);
   }
   assert.ok(salute.includes("data-sr-telefono"), "manca la riga di stato del check-in");

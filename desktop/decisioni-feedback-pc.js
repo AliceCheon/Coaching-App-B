@@ -76,8 +76,8 @@ export function normalizzaCheckin(elenco) {
     const v = x.valori || x;
     const data = dataISO(x.data || x.giorno || (d && d.id));
     if (!data) return null;
-    const c = { data, energia: num(v.energia), sonno: num(v.sonno), doms: num(v.doms), stress: num(v.stress), fame: num(v.fame) };
-    return [c.energia, c.sonno, c.doms, c.stress, c.fame].some((n) => n != null) ? c : null;
+    const c = { data, energia: num(v.energia), sonno: num(v.sonno), doms: num(v.doms), stress: num(v.stress), fame: num(v.fame), mobilita: num(v.mobilita) };
+    return [c.energia, c.sonno, c.doms, c.stress, c.fame, c.mobilita].some((n) => n != null) ? c : null;
   }).filter(Boolean).sort((a, b) => b.data.localeCompare(a.data));
 }
 

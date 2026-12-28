@@ -8,8 +8,8 @@
  *     per telefono, così rifare il check-in aggiorna la stessa riga; se le
  *     regole nuove non sono ancora pubblicate in console, ripiego controllato
  *     sulla vecchia `checkins/{YYYY-MM-DD}` e avviso onesto, mai perdita;
- *   - la colla della schermata: il tasto spento finché i cinque segnali non ci
- *     sono, lo stato di attesa, l'esito vero e l'errore vero.
+ *   - la colla della schermata: il tasto spento finché nessun segnale è
+ *     toccato oggi, lo stato di attesa, l'esito vero e l'errore vero.
  *
  * Google nativo via Credential Manager; anonimo solo ripiego finché Alice non entra.
  */
@@ -60,7 +60,7 @@ async function scriviGiorno(db, uid, giorno, riga) {
   }
 }
 
-/* I cinque cursori accesi nella card: {energia: 4, sonno: 3, …}. Un cursore
+/* I sei cursori accesi nella card: {energia: 4, sonno: 3, …}. Un cursore
  * spento resta null: non diventa un 3 «così, tanto per». */
 export function valoriDaSchermo(doc) {
   const out = {};
@@ -146,13 +146,15 @@ export async function salvaCheckin(opz) {
   const o = opz || {};
   const valori = o.valori || {};
   /* Passo 80 — le spunte si salvano anche parziali: chi tocca due segnali ha
-   * scritto due segnali, gli altri restano null (mai 0). Il controllo stretto
-   * dei cinque vale ancora per chi chiama senza `parziale`. */
+   * scritto due segnali, gli altri restano null (mai 0). La mobilità
+   * (28/12/2026) segue la stessa regola: non è obbligatoria da sola, ma
+   * un check-in tutto vuoto si rifiuta e non si segna fatto. Il controllo
+   * stretto dei sei vale ancora per chi chiama senza `parziale`. */
   const scelti = CAMPI.filter((k) => valori[k] !== null && valori[k] !== undefined);
   const fuoriScala = scelti.filter((k) => !(Number.isInteger(valori[k]) && valori[k] >= 1 && valori[k] <= 5));
   if (fuoriScala.length) throw new Error("valore fuori scala 1-5: " + fuoriScala.join(", "));
   const mancanti = CAMPI.filter((k) => scelti.indexOf(k) === -1);
-  if (!o.parziale && mancanti.length) throw new Error("servono cinque valori 1-5: mancano " + mancanti.join(", "));
+  if (!o.parziale && mancanti.length) throw new Error("servono sei valori 1-5: mancano " + mancanti.join(", "));
   if (o.parziale && !scelti.length) throw new Error("nessuna spunta: scegli almeno un segnale");
   const giorno = String(o.giorno || "");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(giorno)) throw new Error("giorno non valido");
@@ -168,6 +170,7 @@ export async function salvaCheckin(opz) {
     doms: valori.doms == null ? null : valori.doms,
     stress: valori.stress == null ? null : valori.stress,
     fame: valori.fame == null ? null : valori.fame,
+    mobilita: valori.mobilita == null ? null : valori.mobilita,
     aggiornato,
     uid: o.uid
   };
@@ -182,7 +185,7 @@ export async function salvaCheckin(opz) {
  * (`dettagli.sonno`, `dettagli.ciclo`…). In Firestore `set({ merge: true })`
  * lascia il punto NEL NOME del campo, non crea una mappa annidata: è quello
  * che c'è nei documenti veri della raccolta `checkins`. Con `merge` il
- * documento non perde energia, sonno, doms, stress, fame, e i dettagli di un
+ * documento non perde energia, sonno, doms, stress, fame, mobilita, e i dettagli di un
  * altro comando restano dove sono. Chi legge usa `dettagliGrezzi`
  * (comune/checkin-telefono.js), che trova sia questa forma sia quella
  * annidata. */
@@ -300,7 +303,7 @@ export function creaCheckin(opz) {
         ? "Check-in di oggi salvato."
         : quanti === 0
           ? "Tocca almeno un segnale."
-          : quanti + " segnali su 5 pronti.";
+          : quanti + " segnali su " + CAMPI.length + " pronti.";
     }
     return v;
   }

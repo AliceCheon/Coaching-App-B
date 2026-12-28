@@ -61,13 +61,17 @@ const DATI = {
     sottotitolo: "valori d'esempio"
   },
 
-  /* check-in di oggi: i cinque segnali 1-5 (nessuno toccato all'apertura) */
+  /* check-in di oggi: i sei segnali 1-5 (nessuno toccato all'apertura).
+     La mobilità è il sesto, scelta Alice 28/12/2026 (7B): come gli altri
+     può restare vuota (null, mai 0); il check-in vuoto del tutto non si
+     salva e non si segna fatto. */
   checkin: [
     { chiave: "energia", nome: "⚡ Energia", scala: "1 = esausta · 5 = al top" },
     { chiave: "sonno", nome: "🌙 Sonno", scala: "1 = pessimo · 5 = profondo" },
     { chiave: "doms", nome: "💪 DOMS", scala: "1 = niente · 5 = gambe distrutte" },
     { chiave: "stress", nome: "😖 Stress", scala: "1 = calma · 5 = tantissimo" },
-    { chiave: "fame", nome: "🍽 Fame", scala: "1 = nulla · 5 = lupi al guinzaglio" }
+    { chiave: "fame", nome: "🍽 Fame", scala: "1 = nulla · 5 = lupi al guinzaglio" },
+    { chiave: "mobilita", nome: "🧘 Mobilità", scala: "1 = rigida · 5 = sciolta" }
   ],
   checkinCompilato: 33, /* la barra della carta: 33% */
 
@@ -891,7 +895,7 @@ const aspetto = () => `
  * partenza chiesti da Alice. Sul web la riga di stato dichiara che i
  * promemoria suonano solo nell'app Android. */
 const VOCI_NOTIFICHE = [
-  ["checkin", "💜 Check-in giornaliero", "Ogni giorno · i 5 segnali in Dashboard", "11:00"],
+  ["checkin", "💜 Check-in giornaliero", "Ogni giorno · i 6 segnali in Dashboard", "11:00"],
   ["dopoPranzo", "🍽 Dopo pranzo", "Ogni giorno · come ti senti dopo mangiato", "14:30"],
   ["questionario", "📋 Questionario settimanale", "Ogni lunedì", "12:00"],
   ["peso", "⚖️ Peso del lunedì", "Ogni lunedì · la pesata in Corpo", "11:00"],
@@ -1152,11 +1156,12 @@ function applicaNumeri(n) {
     sostenibilita: "—",
     doms: r.doms == null ? "—" : r.doms,
     fame: r.fame == null ? "—" : r.fame,
+    mobilita: r.mobilita == null ? "—" : r.mobilita,
     oreSonno: "—",
     sottotitolo: "ultimo check-in " + breve(r.data) + " · sonno " + (r.sonno == null ? "—" : r.sonno + "/5") + " · energia " + (r.readiness == null ? "—" : r.readiness + "/5")
   } : {
     punteggio: "—", sonno: "—", sonnoPunti: "—", affidabilita: "—", adattamento: "—",
-    stress: "—", sostenibilita: "—", doms: "—", fame: "—", oreSonno: "—",
+    stress: "—", sostenibilita: "—", doms: "—", fame: "—", mobilita: "—", oreSonno: "—",
     sottotitolo: "nessun check-in"
   };
   if (Array.isArray(DATI.checkin)) {

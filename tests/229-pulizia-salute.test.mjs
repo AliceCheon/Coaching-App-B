@@ -113,7 +113,7 @@ test("229.7 pittaSalute dipinge le cinque barre e non scrive più gli indici", a
 });
 
 test("229.8 gli agganci che restano sono intatti", () => {
-  for (const aggancio of ["data-sr-telefono", "data-sr-ck-tit", 'id="sr-ckstorico"']) {
+  for (const aggancio of ["data-sr-telefono", "data-sr-ck-tit", "data-sr-reg-righe"]) {
     assert.ok(salute.includes(aggancio), "manca " + aggancio + " in Salute");
   }
   assert.match(modulo, /export function pittaSalute/, "la pittura di Salute è sparita");

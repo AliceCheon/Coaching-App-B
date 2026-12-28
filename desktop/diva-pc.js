@@ -64,7 +64,7 @@ export function checkinDaNumeri(numeri) {
       const v = (c && c.valori) || c || {};
       return {
         giorno: (c && (c.giorno || c.data)) || "",
-        valori: { energia: v.energia, sonno: v.sonno, doms: v.doms, stress: v.stress, fame: v.fame }
+        valori: { energia: v.energia, sonno: v.sonno, doms: v.doms, stress: v.stress, fame: v.fame, mobilita: v.mobilita }
       };
     });
   }
@@ -77,7 +77,8 @@ export function checkinDaNumeri(numeri) {
         sonno: n.recupero.sonno,
         doms: n.recupero.doms,
         stress: n.recupero.stress,
-        fame: n.recupero.fame
+        fame: n.recupero.fame,
+        mobilita: n.recupero.mobilita
       }
     }];
   }
@@ -164,9 +165,9 @@ function checkinFlat(elenco) {
       const riga = {
         giorno: giorno,
         energia: numero(v.energia), sonno: numero(v.sonno), doms: numero(v.doms),
-        stress: numero(v.stress), fame: numero(v.fame)
+        stress: numero(v.stress), fame: numero(v.fame), mobilita: numero(v.mobilita)
       };
-      return [riga.energia, riga.sonno, riga.doms, riga.stress, riga.fame].some(function (x) { return x != null; }) ? riga : null;
+      return [riga.energia, riga.sonno, riga.doms, riga.stress, riga.fame, riga.mobilita].some(function (x) { return x != null; }) ? riga : null;
     })
     .filter(function (c) { if (!c || visti[c.giorno]) return false; visti[c.giorno] = true; return true; })
     .sort(function (a, b) { return b.giorno.localeCompare(a.giorno); });

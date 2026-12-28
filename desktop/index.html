@@ -1936,7 +1936,7 @@ document.addEventListener('DOMContentLoaded',function(){
             <div class="ck-chips"><span class="ck-chip"><em>Energia</em><b>&mdash;</b></span><span class="ck-chip"><em>Sonno</em><b>&mdash;</b></span><span class="ck-chip"><em>DOMS</em><b>&mdash;</b></span><span class="ck-chip"><em>Stress</em><b>&mdash;</b></span><span class="ck-chip"><em>Fame</em><b>&mdash;</b></span></div>
           </div>
           <div class="ck-ready-nota">
-            <p><b>Da dove viene.</b> L'energia del check-in, sulla scala 1-5 (1-2 basso, 3 medio, 4-5 buono). I cinque segnali sono nelle chip qui sopra.</p>
+            <p><b>Da dove viene.</b> L'energia del check-in, sulla scala 1-5 (1-2 basso, 3 medio, 4-5 buono). Cinque segnali sono nelle chip qui sopra, la mobilità è in Salute e recupero.</p>
           </div>
         </section>
 
@@ -2255,14 +2255,14 @@ document.addEventListener('DOMContentLoaded',function(){
    <div>
     <div class="v-occhiello">Alimentazione · Sonno, stress, segnali</div>
     <h2>Salute <i>e recupero</i></h2>
-    <div class="sr-who"><b>atleta</b> · <span data-sr-ck>check-in non ancora letto</span> · <span data-sr-note>diario non ancora letto</span></div>
+    <div class="sr-who"><b>atleta</b> · <span data-sr-ck>check-in non ancora letto</span></div>
    </div>
-   <div class="ms-top"><span class="ms-badge carta"><i></i>Dal telefono, dal diario e dal questionario</span></div>
+   <div class="ms-top"><span class="ms-badge carta"><i></i>Dal telefono e dal questionario</span></div>
   </div>
 
-  <!-- Passo 116 — Salute e recupero nella forma della foto 03: le quattro card
-       (Sonno media, Stress, Giorni riposo, Mobilità) e il Registro recupero,
-       dai check-in veri e dal logbook. Le scatole di prima restano sotto. -->
+  <!-- Passo 116 + audit 28/12/2026 — le quattro card (Sonno media, Stress,
+       Giorni riposo, Mobilità) e il Registro recupero completo, dai check-in
+       veri e dal logbook. Sotto: barre del check-in e questionario. -->
   <div class="sr2" data-sr-salute>
    <div class="sr2-cards">
    <div class="sr2-c" data-sr-card="sonno" data-stato="vuoto">
@@ -2294,7 +2294,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="sr2-corpo">
      <span class="sr2-l">Mobilità</span>
      <div class="sr2-v"><b data-sr-card-v>&mdash;</b><em data-sr-card-u>/5</em></div>
-     <p class="sr2-m" data-sr-card-m>il check-in non chiede la mobilità: i cinque segnali sono energia, sonno, DOMS, stress, fame</p>
+     <p class="sr2-m" data-sr-card-m>nessun voto mobilità nei check-in</p>
     </div>
    </div>
    </div>
@@ -2302,69 +2302,37 @@ document.addEventListener('DOMContentLoaded',function(){
     <h4 class="sr2-tit">Registro recupero</h4>
     <div class="sr2-tabwrap">
      <table class="sr2-tab">
-      <thead><tr><th>Data</th><th>Sonno (h)</th><th>Stress (1-5)</th><th>Dolori articolari</th><th>Nota</th></tr></thead>
+      <thead><tr><th>Data</th><th>Energia (1-5)</th><th>Sonno (voto)</th><th>Sonno (h)</th><th>Stress (1-5)</th><th>DOMS (1-5)</th><th>Fame (1-5)</th><th>Mobilità (1-5)</th><th>Nota</th></tr></thead>
       <tbody data-sr-reg-righe></tbody>
      </table>
-     <p class="sr2-vuoto" data-sr-reg-vuoto>Nessun check-in dal telefono: il registro si riempie quando compili il check-in nell&rsquo;app. Il codice si incolla in Impostazioni &rsaquo; Dati dal telefono.</p>
+     <p class="sr2-vuoto" data-sr-reg-vuoto>Nessun check-in dal telefono: il registro si riempie quando compili il check-in nell&rsquo;app, in attesa del login.</p>
     </div>
-    <p class="sr2-piede">Sonno = ore di sonno del check-in; stress e dolori articolari = i voti 1-5 del check-in (DOMS per i dolori); la nota &egrave; quella del check-in o del diario della seduta di quel giorno, se c&rsquo;&egrave;.</p>
    </section>
   </div>
 
   <div class="sr-box">
-   <div class="sr-boxh"><b data-sr-ck-tit>Check-in di oggi</b><span class="sr-legend">scala 1-5 · 5 = il massimo della voce · così rispondi tu, senza filtri</span></div>
+   <div class="sr-boxh"><b data-sr-ck-tit>Check-in di oggi</b><span class="sr-legend">scala 1-5 · per DOMS e stress più basso è meglio</span></div>
    <div class="sr-mark" data-sr-mark>
     <div class="sr-m" data-sr-m="energy"><span>Energia</span><b>—</b><div class="sr-bar"><i style="width:0%"></i></div></div>
     <div class="sr-m" data-sr-m="sleep"><span>Sonno</span><b>—</b><div class="sr-bar"><i style="width:0%"></i></div></div>
     <div class="sr-m" data-sr-m="doms"><span>DOMS</span><b>—</b><div class="sr-bar"><i style="width:0%"></i></div></div>
     <div class="sr-m" data-sr-m="stress"><span>Stress</span><b>—</b><div class="sr-bar"><i style="width:0%"></i></div></div>
     <div class="sr-m" data-sr-m="hunger"><span>Fame</span><b>—</b><div class="sr-bar"><i style="width:0%"></i></div></div>
+    <div class="sr-m" data-sr-m="mobilita"><span>Mobilità</span><b>—</b><div class="sr-bar"><i style="width:0%"></i></div></div>
    </div>
-   <p class="sr-legend" style="margin:10px 0 0" data-sr-telefono>Check-in dal telefono: non ancora collegato — il codice si incolla in Impostazioni › Dati dal telefono.</p>
-  </div>
-
-  <div class="sr-box">
-   <div class="sr-boxh"><b>Diario delle sedute</b><span class="sr-legend">RPE e energia come li hai scritti tu</span></div>
-   <div class="sr-jr sr-th"><span>Seduta</span><span>RPE</span><span>Energia</span><span>Nota</span></div>
-   <div id="sr-diario"></div>
-   <p class="sr-legend" style="margin:10px 0 0">RPE medio <b style="color:var(--core)" id="sr-mrpe">-</b> su <span id="sr-nsed">-</span> sedute · energia media <b style="color:var(--core)" id="sr-men">-</b>.</p>
-  </div>
-
-  <div class="sr-box">
-   <div class="sr-boxh"><b>Check-in settimanali</b><span class="sr-legend">dal telefono, come li hai compilati</span></div>
-   <div class="sr-jr sr-th"><span>Data</span><span>Fame</span><span>Stress</span><span>Note</span></div>
-   <div id="sr-ckstorico"></div>
-   <p class="sr-note"><b>Nessun giudizio senza il dato.</b> RPE medio <span id="sr-nota-rpe">—</span> (calcolato dal diario). Per dire se il freno &egrave; il recupero servono il RPE e il check-in sulla stessa scala 1-5: se una delle due parti manca, qui non si commenta. Con due compilazioni settimanali non si parla di trend.</p>
+   <p class="sr-legend" style="margin:10px 0 0" data-sr-telefono>Check-in dal telefono: in attesa del login.</p>
   </div>
 
   <div class="sr-box" data-ck-questionari>
    <div class="sr-boxh"><b>Questionario settimanale</b><span class="sr-legend">l'ultimo compilato dal telefono, con tutte le risposte</span></div>
    <article class="ck-card" data-ck-fine style="background:transparent;border:0;padding:0">
-    <header class="ck-h"><div><h4>Ultimo questionario</h4>
-      <p data-ck-fine-sotto>questionario · le risposte come le scrivi tu</p></div><span class="ck-data" data-ck-fine-data>—</span></header>
+    <header class="ck-h"><div><p data-ck-fine-sotto>questionario · le risposte come le scrivi tu</p></div><span class="ck-data" data-ck-fine-data>—</span></header>
     <div class="ck-parole" data-ck-fine-parole></div>
     <div class="ck-dove-t" style="margin-top:12px">Storico questionari</div>
     <div class="ck-qst-list" data-ck-fine-storico></div>
-    <p class="ck-piede-card" data-ck-fine-piede>Qui finiscono le risposte al questionario che compili sul telefono:
-    le domande aperte così come le scrivi, i voti 1-10 come li dai. Nessun voto inventato.</p>
    </article>
   </div>
  </div>
- <script>
- (function(){
-   /* RPE della nota qui sotto: stesso conto della tessera, dal diario del backup */
-   function avvia(){
-    var el=document.getElementById("sr-nota-rpe"); if(!el)return;
-    var sed=(window.BD_LB_SEED&&window.BD_LB_SEED.sedute)||[];
-    var v=sed.filter(function(x){return x.jr&&x.jr.r!=null;});
-    if(!v.length){el.textContent="—";return;}
-    var m=v.reduce(function(a,x){return a+x.jr.r;},0)/v.length;
-    el.textContent=String(Math.round(m*10)/10).replace(".",",");
-   }
-   if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",avvia);}else{avvia();}
-  })();;
-  /* Fase B: le righe del Diario e le medie le disegna BD_LB (fonte unica, calcolate dai dati) */
- </script>
 </section>
 
 <section class="voce-pag" id="pag-misure">
@@ -4073,7 +4041,7 @@ body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-them
 .sr2-reg{padding:14px 16px}
 .sr2-tit{margin:0 0 10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:900;color:var(--testo)}
 .sr2-tabwrap{overflow-x:auto}
-.sr2-tab{width:100%;border-collapse:collapse;min-width:620px}
+.sr2-tab{width:100%;border-collapse:collapse;min-width:860px}
 .sr2-tab thead th{text-align:left;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fioco);font-weight:800;padding:0 10px 8px;border-bottom:1px solid var(--linea);white-space:nowrap}
 .sr2-tab tbody td{padding:10px;border-bottom:1px solid var(--linea);font-size:12.5px;color:var(--testo);vertical-align:top}
 .sr2-tab tbody tr:last-child td{border-bottom:0}
@@ -4103,33 +4071,6 @@ body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-them
 .dcp-motivo{font-style:normal;font-size:10.5px;color:var(--fioco);line-height:1.4}
 .dcp-nota{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--linea);font-size:10.5px;color:var(--fioco);line-height:1.55}
 @media(max-width:760px){.dcp-r{grid-template-columns:24px 1fr;gap:4px 8px}.dcp-val,.dcp-motivo{grid-column:2}}
-/* ---- passo 114 · Dashboard: tabella «Questionari di check-in» della foto 01 ---- */
-.qk-card{padding:0;overflow:hidden}
-.qk-testa{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 16px 10px}
-.qk-testa h4{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:900;color:var(--testo)}
-.qk-testa .ck-sub{font-size:10.5px;color:var(--fioco)}
-.qk-scroll{overflow-x:auto}
-.qk-tab{width:100%;border-collapse:collapse;min-width:620px}
-.qk-tab thead th{text-align:left;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fioco);font-weight:800;padding:10px 16px 9px;border-bottom:1px solid var(--linea);white-space:nowrap}
-.qk-tab tbody td{padding:10px 16px;border-bottom:1px solid var(--linea);font-size:12.5px;color:var(--testo);vertical-align:middle}
-.qk-tab tbody tr:last-child td{border-bottom:0}
-.qk-giorno{font-weight:800;white-space:nowrap}
-.qk-cella{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
-.qk-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;background:var(--fioco);opacity:.55}
-.qk-dot.ok{background:var(--verde);opacity:1}
-.qk-dot.mid{background:var(--core);opacity:1}
-.qk-dot.low{background:var(--pink);opacity:1}
-.qk-ore{font-family:var(--mono);font-weight:700}
-.qk-none{color:var(--fioco)}
-.qk-td-punti{text-align:right;width:38px}
-.qk-punti{background:none;border:0;color:var(--fioco);font-size:17px;line-height:1;cursor:pointer;padding:3px 7px;border-radius:6px;font-family:inherit}
-.qk-punti:hover{color:var(--testo)}
-.qk-punti[aria-expanded="true"]{color:var(--pink)}
-.qk-det td{background:var(--bg);padding:0 16px 10px;border-bottom:1px solid var(--linea)}
-.qk-det-box{background:var(--surface2);border:1px solid var(--linea);border-radius:9px;padding:9px 11px;font-size:11px;color:var(--muto);line-height:1.6}
-.qk-det-box b{color:var(--testo)}
-.qk-vuoto{margin:0;padding:4px 16px 15px;font-size:11.5px;color:var(--muto);line-height:1.55}
-.qk-nota{margin:0;padding:10px 16px 13px;font-size:10.5px;color:var(--fioco);line-height:1.55;border-top:1px solid var(--linea)}
 /* ---- passo 113 · Integratori nella forma della foto 08 ---- */
 .in{display:flex;flex-direction:column;gap:14px}
 .in-testa{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap}
@@ -7199,13 +7140,7 @@ body[data-theme="light"] .pw-c3.su{color:color-mix(in srgb, var(--pink) 76%, var
 #pag-salute-recupero .sr-m b{font-family:'JetBrains Mono',monospace;font-size:17px;color:var(--testo)}
 #pag-salute-recupero .sr-bar{height:5px;border-radius:3px;background:rgba(58,39,73,.9);overflow:hidden}
 #pag-salute-recupero .sr-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--rosa))}
-#pag-salute-recupero .sr-jr{display:grid;grid-template-columns:96px 62px 62px 1fr;gap:10px;align-items:center;padding:9px 6px;border-bottom:1px dashed rgba(58,39,73,.7)}
-#pag-salute-recupero .sr-jr span{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muto)}
-#pag-salute-recupero .sr-jr span:first-child{color:var(--testo)}
-#pag-salute-recupero .sr-jr em{font-style:normal;font-size:11.5px;color:var(--lav);line-height:1.5}
 #pag-salute-recupero .sr-th{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--fioco);border-bottom:1px solid var(--linea)}
-#pag-salute-recupero .sr-note{margin-top:12px;font-size:12px;color:var(--lav);line-height:1.7;border-left:2px solid var(--core);border-radius:0 10px 10px 0;padding:12px 15px;background:rgba(23,16,31,.5)}
-#pag-salute-recupero .sr-note b{color:var(--testo)}
 #pag-salute-recupero .sr-who{font-size:11.5px;color:var(--muto);margin-top:5px}
 #pag-salute-recupero .sr-who b{color:var(--lav)}
 
@@ -7288,8 +7223,6 @@ body[data-theme="light"] .pw-c3.su{color:color-mix(in srgb, var(--pink) 76%, var
  ["Da 15 a 25 serie.","La progressione femminile del foglio si costruisce in un anno, non in un mese."]
  ],
  "pag-dashboard":[["Ciao Alice.","{esercizi} esercizi in scheda, ultima volta il {ultima}. Se un numero ti sembra strano, aprilo con me: guardiamo, non giudichiamo."],["Non fidarti di uno solo.","Peso {peso} kg, pliche {pliche} mm. Presi da soli, mentono tutti e due."]],
-  "pag-dati-cliente":[["Come stai conta più di quanto hai fatto.","Dormi poco e l'energia è a metà. Oggi non ti chiedo di spingere: dimmi com'è andata."],["Un trattino è onesto.","Dove il backup non ha il dato non lo invento. Preferisco un buco dichiarato a un numero comodo."]],
-  "pag-salute-recupero":[["Il conto lo paga il riposo.","Sei sedute a RPE quasi 9 e dormi cinque ore. Non è carattere, è debito."],["Leggi il diario, non gli indici.","Gli indici tacciono, le tue note no. «Mi fa male tutto» con RPE 9 è un dato anche senza orologio."]],
   "pag-misure":[["La bilancia è il testimone peggiore.","Le pliche sono scese di molto da marzo, il peso quasi fermo. La forma è cambiata, non il numero."],["Dieci e otto.","Hai messo massa magra restando sullo stesso peso. È la parte difficile, e l'hai fatta."]],
   "pag-monitor-peso":[["Cinque pesate, sette mesi.","Con questa densità una media a sette giorni non esiste. Non te la invento."],["Pesati sempre uguale.","Mattina, dopo il bagno, prima di bere. Se cambi orario, la differenza è della bilancia."]],
   "pag-reset-bulk-cut":[["Con il grasso così basso, un cut adesso è presto.","Ma i conti sono tuoi: io mostro le colonne, la scelta non la firmo al posto tuo."]],
@@ -9837,33 +9770,8 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
       }
       return out.join('');
     },
-    diario: function(){
-      var w = el('sr-diario'); if (!w) return;
-      var j = this.journal || [];
-      w.innerHTML = j.slice().reverse().map(function(v){ return '<div class="sr-jr"><span>' + sc(v.ts) + '</span><span>' + (v.r == null ? '—' : v.r) + '</span><span>' + (v.e == null ? '—' : v.e) + '</span><em>' + (v.nt ? sc(v.nt) : '—') + '</em></div>'; }).join('');
-      var rpe = j.filter(function(v){ return v.r != null; }).map(function(v){ return v.r; });
-      var ene = j.filter(function(v){ return v.e != null; }).map(function(v){ return v.e; });
-      function media(a){ return a.length ? (a.reduce(function(x, y){ return x + y; }, 0) / a.length).toLocaleString('it-IT', {maximumFractionDigits: 2}) : '—'; }
-      var mr = el('sr-mrpe'), me = el('sr-men'), ns = el('sr-nsed');
-      if (mr) mr.textContent = media(rpe);
-      if (me) me.textContent = media(ene);
-      if (ns) ns.textContent = j.length;
-    },
-    feedback: function(){
-      var p = el('ck-fed-p'), ul = el('ck-giorn');
-      if (!p && !ul) return;
-      var j = this.journal || [];
-      var rpe = j.filter(function(v){ return v.r != null; }).map(function(v){ return v.r; });
-      var media = rpe.length ? (rpe.reduce(function(a, b){ return a + b; }, 0) / rpe.length).toLocaleString('it-IT', {maximumFractionDigits: 2}) : '—';
-      if (p) p.innerHTML = j.length + ' voci compilate · RPE medio <b>' + media + '</b> su ' + rpe.length + ' sedute';
-      if (ul) {
-        ul.innerHTML = j.slice().reverse().map(function(v){
-          return '<li><span class="ck-jd">' + sc(v.ts).slice(0, 5) + '</span><span class="ck-jb">RPE <b>' + (v.r == null ? '—' : v.r) + '</b></span><span class="ck-jb">Energia <b>' + (v.e == null ? '—' : v.e) + '</b></span><span class="ck-jm">' + (MOOD[v.m] || sc(v.m || '—')) + '</span>' + (v.nt ? '<em>«' + sc(v.nt) + '»</em>' : '') + '</li>';
-        }).join('');
-      }
-    },
     tutto: function(){
-      this.diario(); /* Feedback Dashboard: lo dipinge decisioni-feedback-pc.js dai dati veri; il vecchio pittore journal lo sovrascriveva (audit 23/12). */
+      /* Feedback Dashboard: lo dipinge decisioni-feedback-pc.js dai dati veri (audit 23/12); Diario delle sedute eliminato (scelta Alice 6A, 28/12). */
       var i, o = this.opzioni();
       var fs = el('lb-fprog'), fm = el('lb-fmese'), fe = el('lb-fese');
       if (fs) { var v1 = fs.value; fs.innerHTML = '<option value="">Programma: tutti</option>' + o.p.map(function(x){ return '<option>' + x + '</option>'; }).join(''); fs.value = o.p.indexOf(v1) >= 0 ? v1 : ''; this.filtri.p = fs.value; }
@@ -12279,38 +12187,14 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
       b.textContent = st.diOggi && v && v.registrato ? v.valore + '/' + K.SCALA.max : '—';
     });
 
-    /* --- Salute & recupero --- */
-    set('[data-sr-ck]', letto ? nome : 'check-in di oggi non arrivato');
-    set('[data-sr-ck-tit]', letto ? nome.charAt(0).toUpperCase() + nome.slice(1) : 'Check-in di oggi');
-    var voci = st.voci.length ? st.voci : K.VOCI.map(function(v){ return { chiave:v.chiave, nome:v.nome, valore:null, registrato:false }; });
-    voci.forEach(function(v){
-      var m = uno('[data-sr-m="' + v.chiave + '"]');
-      if(m){
-        var b = m.querySelector('b'), i = m.querySelector('.sr-bar i');
-        if(b) b.textContent = v.registrato ? String(v.valore) : '—';
-        if(i) i.style.width = (v.registrato ? K.percento(v.valore) : 0) + '%';
-      }
-    });
+    /* Salute e recupero la dipinge pittaSalute (comune/checkin-telefono.js)
+       dai documenti veri del telefono: qui restava a vuoto e riscriveva
+       titolo e barre senza dati (audit 28/12). */
     window.__BDCK_ULTIMO = { stato: st, testo: testo };
   }
 
-  /* le note del diario: dal logbook letto, non da un numero scritto */
-  function pittaNote(){
-    var LB = window.BD_LB;
-    var letto = !!(LB && (window.BD_LB_SEED || LB.fonte));
-    var n = letto ? (LB.journal || []).length : null;
-    set('[data-sr-note]', n === null ? 'diario non ancora letto' : (n === 1 ? '1 nota di diario' : n + ' note di diario'));
-  }
-  if(window.BD_LB && typeof window.BD_LB.tutto === 'function' && !window.BD_LB.__noteAgganciato){
-    var prima = window.BD_LB.tutto;
-    window.BD_LB.tutto = function(){ var r = prima.apply(this, arguments); try { pittaNote(); } catch(e){} return r; };
-    window.BD_LB.__noteAgganciato = true;
-  }
-
   window.BDCK_PITTA = pitta;
-  window.BDCK_NOTE = pittaNote;
   pitta();
-  pittaNote();
 })();
 </script>
 <script id="peso-pittore">

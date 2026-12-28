@@ -476,7 +476,7 @@ export function settimanePerScheda(elenco, massimo, opzioni) {
   return out;
 }
 
-/* Fino a 14 check-in, dal più recente, con i cinque segnali 1-5. Un valore
+/* Fino a 14 check-in, dal più recente, con i sei segnali 1-5. Un valore
  * fuori scala resta null e non si conta; un giorno doppio entra una volta. */
 export function storicoDaCheckin(elenco, limite) {
   const max = Number(limite) > 0 ? Math.round(Number(limite)) : STORICO_CHECKIN;
@@ -489,7 +489,7 @@ export function storicoDaCheckin(elenco, limite) {
     if (!chiave || visti[chiave]) return;
     visti[chiave] = true;
     const dentro = Object.create(null);
-    ["energia", "sonno", "doms", "stress", "fame"].forEach((k) => {
+    ["energia", "sonno", "doms", "stress", "fame", "mobilita"].forEach((k) => {
       const n = numero(v[k]);
       dentro[k] = n != null && n >= 1 && n <= 5 ? n : null;
     });
@@ -499,7 +499,8 @@ export function storicoDaCheckin(elenco, limite) {
       sonno: dentro.sonno,
       doms: dentro.doms,
       stress: dentro.stress,
-      fame: dentro.fame
+      fame: dentro.fame,
+      mobilita: dentro.mobilita
     });
   });
   righe.sort((a, b) => String(b.giorno).localeCompare(String(a.giorno)));
@@ -561,13 +562,13 @@ export function recuperoDaCheckin(ck, adesso) {
   const v = ck.valori;
   const quando = istante(ck.quando) || istante(ck.giorno);
   const g = giorniFa(quando, adesso);
-  const registrati = ["energia", "sonno", "doms", "stress", "fame"].filter((k) => {
+  const registrati = ["energia", "sonno", "doms", "stress", "fame", "mobilita"].filter((k) => {
     const n = numero(v[k]);
     return n != null && n >= 1 && n <= 5;
   });
   if (!registrati.length || g == null || g > GIORNI_CHECKIN) return { recupero: null, checkin: null };
   const valori = Object.create(null);
-  ["energia", "sonno", "doms", "stress", "fame"].forEach((k) => {
+  ["energia", "sonno", "doms", "stress", "fame", "mobilita"].forEach((k) => {
     const n = numero(v[k]);
     valori[k] = n != null && n >= 1 && n <= 5 ? n : null;
   });
@@ -579,6 +580,7 @@ export function recuperoDaCheckin(ck, adesso) {
       doms: valori.doms,
       stress: valori.stress,
       fame: valori.fame,
+      mobilita: valori.mobilita,
       energia: valori.energia,
       data: data,
       quando: quando ? quando.getTime() : null

@@ -19,7 +19,7 @@ const CHIAVE_PERMESSO_CHIESTO = "bd-b.v1.notifichePermessoChiesto";
 /* Le cinque voci: id stabile (lo usa anche il lato nativo), sezione che
  * si apre al tocco, ritmo e orario di partenza chiesti da Alice. */
 export const PROMEMORIA = Object.freeze([
-  Object.freeze({ id: "checkin", titolo: "Check-in giornaliero", dettaglio: "I 5 segnali di oggi, in Dashboard", sezione: "casa", ritmo: "giornaliero", ora: "11:00" }),
+  Object.freeze({ id: "checkin", titolo: "Check-in giornaliero", dettaglio: "I 6 segnali di oggi, in Dashboard", sezione: "casa", ritmo: "giornaliero", ora: "11:00" }),
   Object.freeze({ id: "dopoPranzo", titolo: "Dopo pranzo", dettaglio: "Come ti senti dopo mangiato, in Alimentazione", sezione: "alimentazione", ritmo: "giornaliero", ora: "14:30" }),
   Object.freeze({ id: "questionario", titolo: "Questionario settimanale", dettaglio: "Ogni lunedì, in Altro › Questionario", sezione: "questionario", ritmo: "lunedi", ora: "12:00" }),
   Object.freeze({ id: "peso", titolo: "Peso del lunedì", dettaglio: "La pesata della settimana, in Corpo", sezione: "corpo", ritmo: "lunedi", ora: "11:00" }),

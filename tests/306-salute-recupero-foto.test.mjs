@@ -33,12 +33,16 @@ test("306.1 la pagina ha le quattro card e il Registro recupero della foto", () 
   const l = [...doc.querySelectorAll(".sr2-c .sr2-l")].map((x) => x.textContent.trim());
   assert.deepEqual(l, ["Sonno media", "Stress", "Giorni riposo", "Mobilità"]);
   const th = [...doc.querySelectorAll(".sr2-tab thead th")].map((x) => x.textContent.trim());
-  assert.deepEqual(th, ["Data", "Sonno (h)", "Stress (1-5)", "Dolori articolari", "Nota"]);
+  assert.deepEqual(th, ["Data", "Energia (1-5)", "Sonno (voto)", "Sonno (h)", "Stress (1-5)", "DOMS (1-5)", "Fame (1-5)", "Mobilità (1-5)", "Nota"]);
   assert.match(String(doc.querySelector(".ms-head h2").textContent), /Salute\s+e recupero/);
   assert.doesNotMatch(salute, /Salute &amp; recupero/);
   /* le scatole di prima restano */
-  ["Check-in di oggi", "Diario delle sedute", "Check-in settimanali", "Questionario settimanale"].forEach((x) => {
+  ["Check-in di oggi", "Questionario settimanale"].forEach((x) => {
     assert.ok(salute.includes(x), "sparita la scatola " + x);
+  });
+  /* Scelte Alice 28/12: Diario (6A) e Check-in settimanali (5A) eliminati. */
+  ["Diario delle sedute", "Check-in settimanali", "Dolori articolari"].forEach((x) => {
+    assert.ok(!salute.includes(x), "tornata la scatola " + x);
   });
 });
 
@@ -69,7 +73,7 @@ test("306.3 giorni di riposo: gli ultimi 7 giorni senza una seduta", () => {
   assert.equal(r.a, "22 dic");
 });
 
-test("306.4 mobilità: la card resta un trattino col motivo", () => {
+test("306.4 mobilità: senza voto resta un trattino col motivo, mai zero", () => {
   const c = contiSaluteRecupero([CK("2026-12-21", { energia: 5, sonno: 5, doms: 1, stress: 1, fame: 5 }, 7.5)], {});
   assert.equal(c.mobilita.valore, null);
   assert.match(c.mobilita.motivo, /mobilità/);
