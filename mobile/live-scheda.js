@@ -62,11 +62,24 @@ export function giornoBreve(iso) {
 /* --- la scheda, in pezzi piccoli e provabili ------------------------------ */
 
 /* Gli esercizi del prescritto, nell'ordine in cui il PC li ha pubblicati. */
+/* v2.79 — «MOBILITÀ» non è un esercizio da allenare: è il pre-workout da
+ * spuntare prima (mobile/preworkout.js). Fuori dalla Live, dentro la
+ * schermata delle spunte: stessa regola del nome (mobile/preworkout.js). */
+function eCircuitoMobilita(riga) {
+  const n = t(riga && riga.nome)
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[\u2019'`]/g, " ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+  return n === "mobilita" || n === "circuito mobilita" || n.indexOf("mobilita ") === 0;
+}
+
 export function elencoEsercizi(esito) {
   if (!esito || esito.stato !== "letto") return [];
   const d = esito.dati || {};
   const righe = Array.isArray(d.esercizi) ? d.esercizi : [];
-  return righe.filter((r) => r && typeof r === "object");
+  return righe.filter((r) => r && typeof r === "object" && !eCircuitoMobilita(r));
 }
 
 /* Il gruppo di superserie dell'esercizio `indice` (1-based), scelta B di
