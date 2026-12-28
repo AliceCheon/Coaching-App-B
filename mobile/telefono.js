@@ -1785,7 +1785,7 @@ function provaMessaggioAtletaDaAvvia() {
 function provaPreworkoutDaAvvia() {
   const P = window.BD_PREWORKOUT;
   if (P && typeof P.provaDallAvvio === "function") {
-    try { return P.provaDallAvvio({ dopo: () => vai("live") }) === true; } catch (e) { return false; }
+    try { return P.provaDallAvvio({ dopo: () => vai("live"), volto: (espressione) => bot(espressione) }) === true; } catch (e) { return false; }
   }
   return false;
 }
@@ -3427,6 +3427,13 @@ window.BD_INDIETRO = function () {
   const WV = window.BD_WORKOUT_VIVO;
   if (WV && WV.tastieraAperta && WV.tastieraAperta()) { WV.chiudiTastiera(); return true; }
   if (WV && WV.chiudiPr && document.querySelector("[data-pr-popup]")) { WV.chiudiPr(); return true; }
+  /* v2.81 — pre-workout aperto: il gesto indietro non chiude l'app, apre
+   * «Sicura di voler chiudere?» (resta / salta e allenati / esci), come in Live. */
+  if (document.querySelector("[data-preworkout]")) {
+    const P = window.BD_PREWORKOUT;
+    if (P && typeof P.indietro === "function") { try { P.indietro(document); } catch (e) { /* resta la schermata */ } }
+    return true;
+  }
   const M = window.BD_MESSAGGIO_ATLETA;
   if (document.querySelector("[data-messaggio-atleta]")) {
     if (M && typeof M.chiudiPopup === "function") M.chiudiPopup(document);
