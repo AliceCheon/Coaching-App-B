@@ -508,6 +508,8 @@ import { montaAccessoGoogle } from "./accesso-google.js?v=b2.59-passo128-audit-d
 /* v2.05 — popup col messaggio della coach in Workout e promemoria locali
  * Android (impostazioni in Altro › Promemoria, allarmi nativi). */
 import "./messaggio-atleta.js?v=b2.59-passo128-audit-dashboard-20261223";
+/* v2.79 — il pre-workout dalla scheda (esercizio MOBILITÀ) */
+import "./preworkout.js?v=b2.59-passo128-audit-dashboard-20261223";
 import "./notifiche.js?v=b2.59-passo128-audit-dashboard-20261223";
 /* v2.20 — workout vivo: spunta serie, timer/metronomo, tastiera in-app,
  * Diva Bot attiva/spostabile, popup PR, condividi vero. */

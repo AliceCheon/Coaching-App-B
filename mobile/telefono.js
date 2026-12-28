@@ -1768,6 +1768,17 @@ function provaMessaggioAtletaDaAvvia() {
   return false;
 }
 
+/* v2.79 — il pre-workout dalla scheda: l'esercizio MOBILITÀ, con la sua
+ * Descrizione/Setup, diventa la schermata da spuntare prima della Live
+ * (mobile/preworkout.js). Se in scheda non c'è, vale il messaggio della coach. */
+function provaPreworkoutDaAvvia() {
+  const P = window.BD_PREWORKOUT;
+  if (P && typeof P.provaDallAvvio === "function") {
+    try { return P.provaDallAvvio({ dopo: () => vai("live") }) === true; } catch (e) { return false; }
+  }
+  return false;
+}
+
 /* v2.19 — import Garmin/Health Connect automatico: il modulo arriva con
  * sync.js, quindi si aspetta un poco (max 4 s) e poi si prova. Throttling,
  * silenzio sui permessi e anti-duplicati stanno nel modulo; qui solo i
@@ -2605,7 +2616,7 @@ function mostraAnteprimaOggi(){
   velo.innerHTML=`<div class="modal messaggio-atleta" style="max-height:88dvh;overflow:auto"><div class="messaggio-testa"><div class="bubble messaggio-fumetto">Ecco chi vuole ucciderti la giornata, diva 😈💜</div><div class="bot messaggio-bot">${bot("focus")}</div></div><div class="eyebrow">Anteprima di oggi</div><h3 style="font-size:20px">Scheda ${escHtml(al.scheda)} · S${escHtml(al.settimana)}</h3><div class="sub">${escHtml((DATI.programma&&DATI.programma.nome)||"Programma non registrato")} · ${esercizi.length} esercizi</div>${righe}<button type="button" class="btn" data-anteprima-avvia>▶ Avvia workout</button><button type="button" class="btn sec" data-anteprima-chiudi>Chiudi</button></div>`;
   (document.getElementById("strati")||document.body).appendChild(velo);
   velo.querySelector("[data-anteprima-chiudi]").addEventListener("click",()=>velo.remove());
-  velo.querySelector("[data-anteprima-avvia]").addEventListener("click",()=>{velo.remove(); if(!provaMessaggioAtletaDaAvvia())vai("live");});
+  velo.querySelector("[data-anteprima-avvia]").addEventListener("click",()=>{velo.remove(); if(!provaPreworkoutDaAvvia() && !provaMessaggioAtletaDaAvvia())vai("live");});
   velo.addEventListener("click",e=>{if(e.target===velo)velo.remove();});
   return true;
 }
@@ -2873,7 +2884,7 @@ function tocco(e) {
   if(anteprima && !t.closest("[data-vai]")){mostraAnteprimaOggi();return;}
   const dest = t.closest("[data-vai]");
   if (dest) {
-    if (dest.dataset.vai === "live" && dest.hasAttribute("data-avvia-workout") && provaMessaggioAtletaDaAvvia()) return;
+    if (dest.dataset.vai === "live" && dest.hasAttribute("data-avvia-workout") && (provaPreworkoutDaAvvia() || provaMessaggioAtletaDaAvvia())) return;
     if (proteggiUscitaLive(dest.dataset.vai)) return;
     vai(dest.dataset.vai);
     return;
