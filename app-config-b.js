@@ -7,8 +7,8 @@
  * - Nessun dato personale in questo file: solo identificativi di progetto.
  */
 window.BD_B = {
-  build: "b2.77-passo146-checkin-sonno-progresso-20261226",
-  versionCodeAndroid: 277,
+  build: "b2.78-passo147-salute-recupero-20261228",
+  versionCodeAndroid: 278,
   nomeAppAuth: "B",
   googleWebClientId: "411536425865-77roh93f79srmsi56u3d2s2dtj08furo.apps.googleusercontent.com", // pubblico OAuth Web, Firebase Console > Authentication > Google
   prefissoChiavi: "bd-b.v1.",
