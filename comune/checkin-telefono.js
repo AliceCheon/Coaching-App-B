@@ -17,8 +17,11 @@ import { validaFaseAlimentazione } from "./fase-alimentazione.js?v=b2.59-passo12
 
 export const CHIAVE_CODICE = "bd-b.v1.codiceTelefono";
 export const COLLEZIONE = "checkins";
-export const CAMPI = Object.freeze(["energia", "sonno", "doms", "stress", "fame"]);
-export const NOMI = Object.freeze({ energia: "Energia", sonno: "Sonno", doms: "DOMS", stress: "Stress", fame: "Fame" });
+/* Scelta Alice 28/12/2026 (audit Salute, 7B): la mobilità è il sesto
+ * segnale del check-in quotidiano, scala 1-5 come gli altri. I check-in
+ * vecchi senza mobilità restano validi: il campo vuoto resta null, mai 0. */
+export const CAMPI = Object.freeze(["energia", "sonno", "doms", "stress", "fame", "mobilita"]);
+export const NOMI = Object.freeze({ energia: "Energia", sonno: "Sonno", doms: "DOMS", stress: "Stress", fame: "Fame", mobilita: "Mobilità" });
 
 /* I primi 8 caratteri dello uid anonimo: era il codice da incollare sul PC.
  * Resta solo come ripiego di transizione (vecchio documento pubblicato e
@@ -359,7 +362,7 @@ export function ultimoCheckin(documenti) {
 }
 
 /* Passo 70 — la storia dei check-in per la Diva del PC: fino a 14, dal più
- * recente, con i cinque valori 1-5. Stessa regola di sempre: un valore fuori
+ * recente, con i sei valori 1-5. Stessa regola di sempre: un valore fuori
  * scala resta null, un giorno doppio entra una volta. */
 export const STORICO_MAX = 14;
 
@@ -381,7 +384,8 @@ export function storicoCheckin(documenti, limite) {
       sonno: ck.valori.sonno,
       doms: ck.valori.doms,
       stress: ck.valori.stress,
-      fame: ck.valori.fame
+      fame: ck.valori.fame,
+      mobilita: ck.valori.mobilita
     });
   });
   elenco.sort((a, b) => String(b.giorno).localeCompare(String(a.giorno)));
@@ -450,7 +454,7 @@ export function pittaRecupero(doc, ck, adesso) {
   const frase = doc.querySelector(".ck-ready .ck-frase");
   if (frase) {
     frase.textContent = "Dal telefono, " + quando + ": Readiness " + energia + "/5 (l'energia del check-in) · sonno " + v.sonno +
-      "/5. Gli altri tre segnali sono in Salute & recupero.";
+      "/5. Gli altri segnali sono in Salute e recupero.";
   }
   /* La tile «Sonno» dello Stato di sintesi: le ore scritte sul telefono vivono
    * in `dettagli.oreSonno` e prima nessuno le dipingeva — la tile restava a
@@ -470,20 +474,36 @@ export function pittaRecupero(doc, ck, adesso) {
     if (v[chiave] != null) val.textContent = v[chiave] + "/5";
   });
   const nota = doc.querySelector(".ck-ready-nota");
-  if (nota) nota.innerHTML = "<p><b>Da dove viene.</b> L'energia del check-in, sulla scala 1-5 (1-2 basso, 3 medio, 4-5 buono). I cinque segnali sono nelle chip qui sopra.</p>";
+  if (nota) nota.innerHTML = "<p><b>Da dove viene.</b> L'energia del check-in, sulla scala 1-5 (1-2 basso, 3 medio, 4-5 buono). Cinque segnali sono nelle chip qui sopra, la mobilità è in Salute e recupero.</p>";
   return { pittato: true, readiness: energia, sonno: v.sonno, quando };
 }
 
-/* --- pittura di Salute e recupero: la riga e le cinque barre ------------ */
-/* In pagina i cinque segnali hanno un'altra chiave (energy/sleep/hunger):
+/* --- pittura di Salute e recupero: la riga e le sei barre --------------- */
+/* In pagina alcuni segnali hanno un'altra chiave (energy/sleep/hunger):
  * senza questa mappa si dipingevano solo DOMS e STRESS. */
-export const CHIAVE_PAGINA = Object.freeze({ energia: "energy", sonno: "sleep", doms: "doms", stress: "stress", fame: "hunger" });
+export const CHIAVE_PAGINA = Object.freeze({ energia: "energy", sonno: "sleep", doms: "doms", stress: "stress", fame: "hunger", mobilita: "mobilita" });
 
 export function pittaSalute(doc, ck, adesso) {
   if (!doc || !ck || !ck.esiste) return { pittato: false, motivo: "nessun check-in" };
   const quando = etichettaQuando(ck.quando, adesso);
+  /* Audit Salute 28/12: il titolo dice la data vera del check-in, non
+   * «di oggi» per un check-in vecchio. La data sta già in testata: la
+   * riga sotto le barre dice solo quanti segnali ci sono. */
+  const ora = adesso instanceof Date && !isNaN(adesso.getTime()) ? adesso : new Date();
+  const giornoCk = /^\d{4}-\d{2}-\d{2}$/.test(String(ck.giorno || "")) ? String(ck.giorno)
+    : (ck.quando instanceof Date && !isNaN(ck.quando.getTime())
+      ? ck.quando.getFullYear() + "-" + due(ck.quando.getMonth() + 1) + "-" + due(ck.quando.getDate()) : "");
+  const oggiIso = ora.getFullYear() + "-" + due(ora.getMonth() + 1) + "-" + due(ora.getDate());
+  const titolo = doc.querySelector("[data-sr-ck-tit]");
+  if (titolo) {
+    if (giornoCk && giornoCk === oggiIso) titolo.textContent = "Check-in di oggi";
+    else if (giornoCk) {
+      const p = giornoCk.split("-");
+      titolo.textContent = "Check-in del " + Number(p[2]) + " " + MESI[Number(p[1]) - 1];
+    } else titolo.textContent = "Ultimo check-in";
+  }
   const riga = doc.querySelector("[data-sr-telefono]");
-  if (riga) riga.textContent = "Check-in del telefono: " + quando + " · " + ck.registrate + " segnali su 5.";
+  if (riga) riga.textContent = ck.registrate + " segnali su " + CAMPI.length + ".";
   const chi = doc.querySelector("[data-sr-ck]");
   if (chi) chi.textContent = "check-in dal telefono · " + quando;
   CAMPI.forEach((k) => {

@@ -161,7 +161,7 @@ test("198.3 un errore di rete si vede con il suo messaggio, niente finto success
 test("198.4 senza SDK o senza spunte il modulo si ferma e lo dice", async () => {
   dimentica();
   await assert.rejects(() => collega(null, { firebase: {} }), /SDK Firebase non caricato/);
-  await assert.rejects(() => salvaCheckin({ db: {}, uid: "x", valori: { energia: 3 }, giorno: "2026-12-01" }), /servono cinque valori 1-5/);
+  await assert.rejects(() => salvaCheckin({ db: {}, uid: "x", valori: { energia: 3 }, giorno: "2026-12-01" }), /servono sei valori 1-5/);
   const doc = cardCheckin();
   const f = firebaseFinto();
   const c = creaCheckin({ documento: doc, sdk: f.sdk, config: { firebase: {} } });
@@ -217,7 +217,7 @@ test("198.6 il PC legge l'ultimo check-in e riempie readiness (= energia) e sonn
   assert.equal(s.pittato, true);
   const riga = pagina.querySelector("[data-sr-telefono]");
   assert.ok(riga, "manca la riga del check-in in Salute e recupero");
-  assert.equal(riga.textContent, "Check-in del telefono: " + etichettaQuando(ck.quando, new Date(2026, 11, 1, 15, 0)) + " · 5 segnali su 5.", "l'ora è quella di scrittura");
+  assert.equal(riga.textContent, "5 segnali su 6.", "sotto le barre solo il conto: la data sta in testata (audit 28/12)");
 });
 
 test("198.7 senza check-in resta «non registrato», non un numero inventato", () => {

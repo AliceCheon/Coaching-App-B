@@ -286,28 +286,20 @@ test("218.11 pittaFineBlocco scrive il questionario vero e lo storico", async ()
   assert.equal(vuota.window.document.querySelector("[data-ck-fine-data]").textContent, "—", "senza dati la data finta sparisce");
 });
 
-test("218.12 la tabella Check-in settimanali si costruisce dal telefono", async () => {
-  const { JSDOM } = await import("jsdom");
-  const { pittaStoricoCheckin } = await import(join(radice, "desktop", "checkin-telefono-pc.js"));
+test("218.12 Check-in settimanali eliminati: resta solo il Registro recupero (scelta Alice 5A, 28/12)", async () => {
   const html = readFileSync(join(radice, "desktop", "index.html"), "utf8");
-  assert.ok(html.includes('id="sr-ckstorico"'), "la tabella ha la cassa");
-  assert.ok(!/07\/09\/2026<\/span><span>bassa/.test(html), "la riga finta del 07/09 non c'è più");
-  const dom = new JSDOM('<div id="sr-ckstorico"></div>');
-  const esito = pittaStoricoCheckin(dom.window.document, [
-    { dato: { data: "2026-12-02", fame: 4, stress: 2, dettagli: { questionario: { nota: "gambe pesanti" } } } }
-  ]);
-  assert.equal(esito.righe, 1);
-  const testo = dom.window.document.querySelector("#sr-ckstorico").textContent;
-  assert.match(testo, /02\/12\/2026/);
-  assert.match(testo, /4\/5/);
-  assert.match(testo, /gambe pesanti/);
+  const src = readFileSync(join(radice, "desktop", "checkin-telefono-pc.js"), "utf8");
+  assert.ok(!html.includes('id="sr-ckstorico"'), "la cassa della tabella vecchia è tornata");
+  assert.ok(!html.includes("Check-in settimanali"), "il box doppione è tornato");
+  assert.ok(!src.includes("pittaStoricoCheckin"), "il pittore della tabella vecchia è tornato");
+  assert.ok(html.includes("Registro recupero"), "manca l'unica tabella dei check-in");
 });
 
-test("218.13 i cinque segnali usano le chiavi della pagina (energy/sleep/hunger)", async () => {
+test("218.13 i sei segnali usano le chiavi della pagina (energy/sleep/hunger/mobilita)", async () => {
   const { JSDOM } = await import("jsdom");
   const { pittaSalute } = await import(join(radice, "comune", "checkin-telefono.js"));
   const html = readFileSync(join(radice, "desktop", "index.html"), "utf8");
-  for (const k of ["energy", "sleep", "doms", "stress", "hunger"]) {
+  for (const k of ["energy", "sleep", "doms", "stress", "hunger", "mobilita"]) {
     assert.ok(html.includes('data-sr-m="' + k + '"'), "la pagina ha " + k);
   }
   const dom = new JSDOM(`
@@ -326,7 +318,7 @@ test("218.13 i cinque segnali usano le chiavi della pagina (energy/sleep/hunger)
   assert.equal(q('[data-sr-m="sleep"] b').textContent, "3");
   assert.equal(q('[data-sr-m="hunger"] b').textContent, "5");
   assert.equal(q('[data-sr-m="energy"] .sr-bar i').getAttribute("style"), "width:80%");
-  assert.match(q("[data-sr-telefono]").textContent, /5 segnali su 5/);
+  assert.match(q("[data-sr-telefono]").textContent, /5 segnali su 6/);
 });
 
 test("218.14 la riga distingue «nessun account» da «sessione anonima»", () => {
@@ -341,7 +333,7 @@ test("218.15 le pagine Questionari/Salute si agganciano anche senza il campo del
   const coda = src.slice(src.lastIndexOf("if (typeof document !==") );
   assert.match(coda, /if \(document\.querySelector\("#st-telefono-campo"\)\) avvia/, "la card vive da sola");
   assert.match(coda, /agganciaQuestionari\(\{\}\)\.catch/, "le due pagine si agganciano da sole");
-  assert.match(src, /nessun codice salvato su questo PC/, "senza codice la riga lo dice, non resta quella vecchia");
+  assert.match(src, /in attesa del login/, "senza login la riga lo dice, non resta quella vecchia");
 });
 
 test("218.16 il canarino dice perché il modulo non ha risposto", () => {

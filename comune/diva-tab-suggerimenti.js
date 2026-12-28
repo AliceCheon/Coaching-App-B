@@ -109,9 +109,10 @@ function checkinOrdinati(dati) {
         sonno: numero(v.sonno),
         doms: numero(v.doms),
         stress: numero(v.stress),
-        fame: numero(v.fame)
+        fame: numero(v.fame),
+        mobilita: numero(v.mobilita)
       };
-      if (riga.energia == null && riga.sonno == null && riga.doms == null && riga.stress == null && riga.fame == null) return null;
+      if (riga.energia == null && riga.sonno == null && riga.doms == null && riga.stress == null && riga.fame == null && riga.mobilita == null) return null;
       return riga;
     })
     .filter(Boolean)
@@ -184,6 +185,7 @@ function suggerimentiSalute(pagina, dati) {
       if (c.energia != null) pezzi.push("energia " + c.energia + "/5");
       if (c.sonno != null) pezzi.push("sonno " + c.sonno + "/5");
       if (c.doms != null) pezzi.push("DOMS " + c.doms + "/5");
+      if (c.mobilita != null) pezzi.push("mobilità " + c.mobilita + "/5");
       out.push(voce(pagina, "checkin-ok", "felice", "info",
         "Check-in del " + data + ": " + pezzi.join(", ") + ". Recupero in ordine: si allena come da scheda.",
         ["check-in " + dataLong(c.giorno) + " · " + pezzi.join(" · ")]));

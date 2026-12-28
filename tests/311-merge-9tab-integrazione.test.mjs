@@ -28,7 +28,7 @@ test("311.1 Integratori resta quello di Sparki (passo 114, foto 08)", () => {
 test("311.2 le altre otto tab sono quelle del mio ramo", () => {
   const pag = leggi("desktop/index.html");
   const ck = leggi("desktop/checkin-telefono-pc.js");
-  assert.match(ck, /import \{ renderTabellaCheckin \} from "\.\.\/comune\/checkin-tabella\.js"/);
+  assert.doesNotMatch(ck, /checkin-tabella/, "tabella Dashboard morta eliminata (scelta Alice 4B, 28/12)");
   assert.match(ck, /import \{ pittaSchedaAnagrafica, aggiornaProfiloCalcoli \} from "\.\.\/comune\/vista-dati-cliente\.js"/); /* 23/12: profilo unico per i calcoli */
   assert.match(ck, /import \{ pittaSaluteRecupero \} from "\.\.\/comune\/vista-salute-recupero\.js"/);
   assert.match(leggi("desktop/app-v31.js"), /import \{ collegaMonitorAnnuale \} from "\.\.\/comune\/vista-monitor-annuale\.js"/);

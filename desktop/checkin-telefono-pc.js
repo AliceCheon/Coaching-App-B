@@ -37,7 +37,6 @@ import {
   validaCodiceTelefono
 } from "../comune/checkin-telefono.js";
 import { renderIntegratori } from "../comune/vista-integratori.js";
-import { renderTabellaCheckin } from "../comune/checkin-tabella.js";
 import { pittaSchedaAnagrafica, aggiornaProfiloCalcoli } from "../comune/vista-dati-cliente.js";
 import { risolviAnamnesi, mostraQuaderno } from "../comune/quaderno-b.js";
 import { pittaSaluteRecupero } from "../comune/vista-salute-recupero.js";
@@ -392,51 +391,6 @@ export async function avvia(opz) {
   return { leggi, stato: primo.stato, utente };
 }
 
-/* Passo 80e — la tabella «Check-in settimanali» di Salute e recupero aveva due
- * righe finte del backup (07/09 e 21/10, «fame bassa/alta» scritte a mano). Ora
- * si costruisce dai check-in del telefono: data, fame e stress come li hai
- * dati (1-5), la nota del questionario se c'è. */
-export function pittaStoricoCheckin(doc, elenco) {
-  if (!doc) return { pittato: false };
-  const cassa = doc.querySelector("#sr-ckstorico");
-  if (!cassa) return { pittato: false };
-  cassa.innerHTML = "";
-  const righe = (elenco || [])
-    .map((d) => (d && d.dato) || d || {})
-    .filter((x) => x && x.data)
-    .sort((a, b) => String(b.data).localeCompare(String(a.data)))
-    .slice(0, 8);
-  if (!righe.length) {
-    const r = doc.createElement("div");
-    r.className = "sr-jr";
-    const s = doc.createElement("span");
-    s.textContent = "Nessun check-in dal telefono";
-    r.appendChild(s);
-    cassa.appendChild(r);
-    return { pittato: true, righe: 0 };
-  }
-  righe.forEach((x) => {
-    const r = doc.createElement("div");
-    r.className = "sr-jr";
-    const d1 = doc.createElement("span");
-    d1.textContent = giornoBreve(x.data);
-    const fame = doc.createElement("span");
-    fame.textContent = x.fame == null ? "—" : x.fame + "/5";
-    const stress = doc.createElement("span");
-    stress.textContent = x.stress == null ? "—" : x.stress + "/5";
-    const nota = doc.createElement("em");
-    const q = leggiDettagli(x).questionario;
-    const n = q && q.nota;
-    nota.textContent = n ? String(n) : (q ? "questionario compilato" : "");
-    r.appendChild(d1);
-    r.appendChild(fame);
-    r.appendChild(stress);
-    r.appendChild(nota);
-    cassa.appendChild(r);
-  });
-  return { pittato: true, righe: righe.length };
-}
-
 /* Passo 88 — la scheda «Come ti senti dopo mangiato» in Reset / Bulk / Cut.
  * Legge `dettagli.nutrizione` dai check-in del telefono: le sei voci 1-10, la
  * nota e (dallo stesso giorno) la compliance dei pasti del questionario. Se non
@@ -654,7 +608,10 @@ export function pittaFineBlocco(doc, elenco) {
       const et = doc.createElement("span");
       et.textContent = ETICHETTE_Q[k] || k;
       const b = doc.createElement("b");
-      b.textContent = String(grezzo);
+      /* Audit Salute 28/12: i voti del questionario sono 1-10 e lo dicono;
+       * le risposte aperte restano testo com'è. */
+      const votoQ = q.voti && q.voti[k] != null && Number.isFinite(Number(q.voti[k])) ? Number(q.voti[k]) : null;
+      b.textContent = votoQ != null && String(grezzo) === String(q.voti[k]) ? votoQ + "/10" : String(grezzo);
       riga.appendChild(et);
       riga.appendChild(b);
       corpo.appendChild(riga);
@@ -680,8 +637,8 @@ export function pittaFineBlocco(doc, elenco) {
       b.textContent = giornoBreve(qq.data || x.giorno);
       const sp = doc.createElement("span");
       const pezzi = [];
-      if (qq.voti && qq.voti.q11) pezzi.push("stress: " + qq.voti.q11);
-      if (qq.voti && qq.voti.q13) pezzi.push("sonno: " + qq.voti.q13);
+      if (qq.voti && qq.voti.q11) pezzi.push("stress: " + qq.voti.q11 + "/10");
+      if (qq.voti && qq.voti.q13) pezzi.push("sonno: " + qq.voti.q13 + "/10");
       if (qq.aperte && qq.aperte.q1) pezzi.push("affaticati: " + qq.aperte.q1);
       sp.textContent = pezzi.length ? pezzi.join(" · ") : "compilato";
       riga.appendChild(b);
@@ -802,35 +759,11 @@ export function pittaSchermateTelefono(doc, elenco) {
   const righe = [];
   if (ultimoPassi) righe.push(["🚶 Passi", ultimoPassi.passi.toLocaleString("it-IT") + " · " + giornoBreve(ultimoPassi.data) +
     (sch.passi.length > 1 ? " · media " + Math.round(sch.passi.slice(-7).reduce((a, x) => a + x.passi, 0) / sch.passi.slice(-7).length).toLocaleString("it-IT") + "/gg (ultimi " + Math.min(7, sch.passi.length) + ")" : "")]);
-  if (sch.sonno && (sch.sonno.oreSonno != null || sch.sonno.qualita != null)) righe.push(["😴 Sonno", [
-    sch.sonno.oreSonno != null ? numIt(sch.sonno.oreSonno) + " h" : null,
-    sch.sonno.qualita != null ? "qualità " + sch.sonno.qualita + "/5" : null,
-    giornoBreve(sch.sonno.data)].filter(Boolean).join(" · ")]);
+  /* Audit Salute 28/12: nel box restano solo passi e battito a riposo;
+   * sonno, peso, composizione, alimentazione, integratori, profilo,
+   * anamnesi e fase hanno già la loro scheda (BD_TELEFONO e le tile
+   * Dashboard qui sopra non cambiano). */
   if (sch.battitoRiposo) righe.push(["💗 Battito a riposo", sch.battitoRiposo.bpm + " bpm · " + giornoBreve(sch.battitoRiposo.data)]);
-  if (sch.composizione) {
-    const cp = sch.composizione, parti = [];
-    if (cp.grassoPercentuale != null) parti.push("grasso " + numIt(cp.grassoPercentuale) + "%");
-    if (cp.massaMagraKg != null) parti.push("massa magra " + numIt(cp.massaMagraKg) + " kg");
-    if (cp.acquaKg != null) parti.push("acqua " + numIt(cp.acquaKg) + " kg");
-    if (cp.massaOsseaKg != null) parti.push("osso " + numIt(cp.massaOsseaKg) + " kg");
-    if (cp.bmrKcal != null) parti.push("BMR " + cp.bmrKcal + " kcal");
-    if (parti.length) righe.push(["⚖️ Composizione Fitdays", parti.join(" · ") + " · " + giornoBreve(cp.data)]);
-  }
-  if (sch.pesate.length) { const u = sch.pesate[sch.pesate.length - 1]; righe.push(["⚖️ Peso", numIt(u.kg) + " kg · " + giornoBreve(u.data) + " · " + sch.pesate.length + " pesate dal telefono"]); }
-  if (al) righe.push(["🍽 Alimentazione", [
-    al.mangiate != null ? Math.round(al.mangiate) + " kcal" : null,
-    al.carbo != null ? "carbo " + numIt(al.carbo) + " g" : null,
-    al.proteine != null ? "proteine " + numIt(al.proteine) + " g" : null,
-    al.grassi != null ? "grassi " + numIt(al.grassi) + " g" : null,
-    sch.macro && sch.macro.kcal != null ? "target " + sch.macro.kcal + " kcal" : null,
-    giornoBreve(al.data)].filter(Boolean).join(" · ")]);
-  if (sch.integratori && sch.integratori.length) righe.push(["💊 Integratori", sch.integratori.map((x) => x.nome + (x.dose ? " " + x.dose : "")).join(" · ") +
-    (sch.integratoriSpunte ? " · spunte " + giornoBreve(sch.integratoriSpunte.data) + ": " +
-      sch.integratoriSpunte.voci.filter((v) => v.preso).length + "/" + sch.integratoriSpunte.voci.length + " presi" : "")]);
-  if (sch.profilo) righe.push(["🧍 I miei dati", [sch.profilo.nome, sch.profilo.cognome, sch.profilo.eta != null ? sch.profilo.eta + " anni" : null,
-    sch.profilo.altezza_cm != null ? sch.profilo.altezza_cm + " cm" : null, sch.profilo.obiettivo, sch.profilo.livello].filter(Boolean).join(" · ")]);
-  if (sch.anamnesiTelefono && sch.anamnesiTelefono.risposte) righe.push(["📋 Anamnesi", Object.keys(sch.anamnesiTelefono.risposte).length +
-    " risposte dal telefono · " + giornoBreve(sch.anamnesiTelefono.data) + " (dettaglio in Dati cliente › Anamnesi)"]);
   /* v2.25 — Reset / Bulk / Cut: la fase scelta sul telefono e le kcal/macro
    * copiate a mano da Journal, in sola lettura. Solo testo nella nota che
    * già c'è: nessuna grafica PC toccata. */
@@ -849,8 +782,6 @@ export function pittaSchermateTelefono(doc, elenco) {
     notaFase.textContent = pezzi.join(" — ") + ".";
     pittati += 1;
   }
-  if (sch.faseAlimentazione) righe.push(["🔄 Fase", sch.faseAlimentazione.nome + " (" + sch.faseAlimentazione.breve + ")" +
-    (sch.faseAlimentazione.data ? " · dal " + giornoBreve(sch.faseAlimentazione.data) : "")]);
   const ancora = doc.querySelector("[data-sr-telefono]");
   if (ancora && righe.length) {
     let box = doc.querySelector("[data-telefono-schermate]");
@@ -863,7 +794,7 @@ export function pittaSchermateTelefono(doc, elenco) {
       else if (ancora.parentNode) ancora.parentNode.appendChild(box);
     }
     box.innerHTML = '<div class="sr-boxh"><b>Dal telefono · schermate collegate</b>' +
-      '<span class="sr-legend">passi, sonno, peso, alimentazione, integratori: ultimi valori salvati</span></div>' +
+      '<span class="sr-legend">passi e battito a riposo: ultimi valori salvati</span></div>' +
       righe.map(([k, v]) => '<p class="sr-legend" style="margin:8px 0 0"><b>' + esc(k) + ":</b> " + esc(v) + "</p>").join("");
     pittati += righe.length;
   }
@@ -924,15 +855,6 @@ export function pittaSchermateTelefono(doc, elenco) {
     const w = doc.defaultView;
     if (w) aggiornaProfiloCalcoli(w, { profiloTelefono: sch.profilo || null });
   } catch (e) { /* i calcoli dichiarano i mancanti */ }
-  /* Passo 114 — Dashboard: la tabella «Questionari di check-in» della foto 01
-   * (già aggiunta in pagina; qui si riempie con i check-in veri letti). */
-  const boxQk = doc.querySelector("[data-qk-checkin]");
-  if (boxQk) {
-    try {
-      renderTabellaCheckin(doc, boxQk, elenco || []);
-      pittati += 1;
-    } catch (e) { /* la tabella resta com'è */ }
-  }
   /* Dati cliente › Peso/LBM dal telefono/Fitdays: prima leggevano solo il
      registro manuale e restavano vecchi. Non scrive nel registro. */
   try {
@@ -1046,7 +968,7 @@ export async function agganciaQuestionari(opz) {
   let codice = "";
   try { codice = String(win.localStorage.getItem(CHIAVE_CODICE) || ""); } catch (e) { codice = ""; }
   if (!codice && !(utente && utente.uid)) {
-    riga.textContent = "Check-in dal telefono: nessun codice salvato su questo PC — incollalo in Impostazioni › Dati dal telefono.";
+    riga.textContent = "Check-in dal telefono: in attesa del login.";
     return { stato: "senza-codice" };
   }
 
@@ -1059,24 +981,9 @@ export async function agganciaQuestionari(opz) {
     }
     /* Sessione anonima: la causa vera di «non c'è niente». Si dice cosa fare,
      * non solo che manca qualcosa. */
-    riga.textContent = "Sei in una sessione anonima: i check-in del telefono si leggono solo con il tuo account Google. Esci dal menu in alto a destra e rientra con Google. ";
-    const esci = doc.createElement("button");
-    esci.type = "button";
-    esci.textContent = "Esci adesso";
-    esci.setAttribute("style", "margin-left:8px;padding:4px 10px;border-radius:999px;border:1px solid var(--core);background:transparent;color:var(--core);font:600 11px/1 inherit;cursor:pointer");
-    esci.addEventListener("click", () => {
-      const funzione = win.BD_ESCI || (typeof globalThis !== "undefined" ? globalThis.BD_ESCI : null);
-      if (typeof funzione !== "function") {
-        riga.textContent = "Esci dal menu in alto a destra e rientra con Google: da qui non posso farlo.";
-        return;
-      }
-      esci.disabled = true;
-      esci.textContent = "Esco…";
-      Promise.resolve().then(() => funzione()).catch(() => {
-        riga.textContent = "Uscita non riuscita: esci dal menu in alto a destra e rientra con Google.";
-      });
-    });
-    riga.appendChild(esci);
+    /* Scelta Alice 28/12 (1B): niente tasto «Esci adesso» qui, basta il
+     * menu in alto a destra. */
+    riga.textContent = "Sei in una sessione anonima: i check-in del telefono si leggono solo con il tuo account Google. Esci dal menu in alto a destra e rientra con Google.";
     const fraseAnon = doc.querySelector("[data-sr-ck-frase]");
     if (fraseAnon) fraseAnon.textContent = "Con una sessione anonima la pagina non legge né la zona B né il telefono.";
     return { stato: "serve-account" };
@@ -1086,7 +993,7 @@ export async function agganciaQuestionari(opz) {
   const esito = await leggiDalTelefono({ sdk, utente, codice, limite: 200, sessioneDecisa: true });
   const adesso = typeof o.adesso === "function" ? o.adesso : () => new Date();
   /* Passo 88 — questionario, storico e dopo mangiato si dipingono da TUTTI i
-   * documenti letti, anche quando il check-in di oggi con i cinque segnali non
+   * documenti letti, anche quando il check-in di oggi con i sei segnali non
    * c'è: un giorno con il solo questionario (o la sola nutrizione) è un dato
    * vero e non deve sparire dalla pagina. */
   /* Audit Dashboard 23/12: anche con elenco vuoto la card questionario va
@@ -1094,7 +1001,6 @@ export async function agganciaQuestionari(opz) {
      il questionario non arrivi mai. */
   try { pittaFineBlocco(doc, (esito && esito.elenco) || []); } catch (e) { /* la pagina resta com'è */ }
   if (esito && Array.isArray(esito.elenco) && esito.elenco.length) {
-    try { pittaStoricoCheckin(doc, esito.elenco); } catch (e) { /* la pagina resta com'è */ }
     try { pittaNutrizione(doc, esito.elenco); } catch (e) { /* la pagina resta com'è */ }
     try { pittaPesoTelefono(doc, esito.elenco, win); } catch (e) { /* la pagina resta com'è */ }
     try { pittaSchermateTelefono(doc, esito.elenco); } catch (e) { /* la pagina resta com'è */ }
@@ -1154,7 +1060,7 @@ export function pittaPesoTelefono(doc, elenco, finestra) {
 }
 
 if (typeof document !== "undefined" && typeof window !== "undefined") {
-  window.BD_CHECKIN_PC = { avvia, agganciaQuestionari, pittaFineBlocco, pittaStoricoCheckin, pittaNutrizione, pittaPesoTelefono, pittaSchermateTelefono, leggiDalTelefono, pittaDaCheckin, dettagliDi, appDiB, pesateTelefono };
+  window.BD_CHECKIN_PC = { avvia, agganciaQuestionari, pittaFineBlocco, pittaNutrizione, pittaPesoTelefono, pittaSchermateTelefono, leggiDalTelefono, pittaDaCheckin, dettagliDi, appDiB, pesateTelefono };
   if (document.querySelector("#st-telefono-campo")) avvia({ entro: 10000 }).catch(() => {});
   /* Le pagine «Questionari atleta» e «Salute e recupero» non hanno il campo del
    * codice, ma hanno la riga da riempire: si agganciano da sole, sempre. Prima
