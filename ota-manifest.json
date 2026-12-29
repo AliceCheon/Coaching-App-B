@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.96-passo165-monitor-lampadina-mappa-20261229",
+ "build": "b2.97-passo166-audit-tab-reset-bulk-cut-20261229",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "924f80fce0933942ef482beb94829f6a2642ec0f886aa6ec6f0a08e681fd33d3",
+ "hashBundle": "d325a89ebee63155a3672a194e88e4327e7922ad9d6e4f810cced94abd79f5aa",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "e52c4cd77248e46ecc644ff4a513e13b737bb609745a9a68e03dcf767057ec52",
-   "bytes": 1285
+   "sha256": "313c8159f70ebdaa2db79df210fe02fcc3df5b1423200ad3b50e85fb7d6e6b9b",
+   "bytes": 1286
   },
   {
    "path": "comune/accesso.js",
@@ -301,8 +301,8 @@
   {
    "path": "comune/guida-fasi.js",
    "url": "comune/guida-fasi.js",
-   "sha256": "d47e7ee8a14d172b0d8933e38ae05bd48320b2074754f642cd40227d9a8a60d3",
-   "bytes": 6142
+   "sha256": "86a61723ba176cee425eaf252863dfd76a1557bbac95faf19e7be949803734b3",
+   "bytes": 5853
   },
   {
    "path": "comune/guide-vive.js",
@@ -1003,8 +1003,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "38baa7704dd090bb136cde605251f36a2cd41f1f63bfc0af92eb23b17e12de82",
-   "bytes": 2765
+   "sha256": "81ef4a06dd9b379e196072beeaae75df32ea7611d1c920361f3a6b0621576bf0",
+   "bytes": 2767
   },
   {
    "path": "mobile/_anteprima-alim-fase-pc.html",
@@ -1099,8 +1099,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "7a96f5a3e037c356923bb6310d9a13427937a36d1b628435f0abc428dd602da4",
-   "bytes": 62448
+   "sha256": "43e9b0c73ecb093814f04a6479702acfc434207bd2615115089d1cf7cb5d4273",
+   "bytes": 62451
   },
   {
    "path": "mobile/lettura.html",

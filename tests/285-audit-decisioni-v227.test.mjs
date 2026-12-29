@@ -148,13 +148,12 @@ test("285.4 Reset/Bulk/Cut: valida, salva, rilegge, riapplica", async () => {
   assert.equal(sch.resetBulkCut.formula, "harris");
   assert.equal(sch.resetBulkCut.faseCalcolatore, "bulk");
 
-  const dom = new JSDOM(`<div id="tb-formule">
-      <button data-f="mifflin" class="on">M</button><button data-f="harris">H</button></div>
+  const dom = new JSDOM(`<div id="pag-reset-bulk-cut"><div id="tb-dati"></div></div>
     <div id="tb-att"><div data-a="1.55" class="on"></div><div data-a="1.375"></div></div>
-    <div id="tb-fasi"><div data-fase="mant" class="on"></div><div data-fase="bulk"></div></div>
+    <div id="tb-fase"><button data-fase="mant" class="on"></button><button data-fase="bulk"></button></div>
     <div data-fase-alim-pc></div>`);
   const doc = dom.window.document;
-  doc.querySelectorAll("button, div[data-a], div[data-fase]").forEach((n) => {
+  doc.querySelectorAll("[data-a], [data-fase]").forEach((n) => {
     n.addEventListener("click", () => {
       const gruppo = n.parentElement;
       gruppo.querySelectorAll(".on").forEach((x) => x.classList.remove("on"));
@@ -162,7 +161,6 @@ test("285.4 Reset/Bulk/Cut: valida, salva, rilegge, riapplica", async () => {
     });
   });
   applicaResetAllaPagina(doc, stato);
-  assert.ok(doc.querySelector('[data-f="harris"]').classList.contains("on"));
   assert.ok(doc.querySelector('[data-a="1.375"]').classList.contains("on"));
   assert.ok(doc.querySelector('[data-fase="bulk"]').classList.contains("on"));
   assert.match(doc.querySelector("[data-reset-stato]").textContent, /Scelte salvate nel cloud/);

@@ -128,7 +128,5 @@ export function renderGuidaFasi(doc, contenitore, opzioni) {
   tabella.appendChild(corpo);
   contenitore.appendChild(tabella);
 
-  contenitore.appendChild(e(doc, "p", "gf-nota",
-    "Percentuali sul TDEE stimato qui sopra, non prescrizioni: sono le forche che la letteratura riporta (Helms 2023 per la crescita, Garthe 2011 per il ritmo del calo, Siedler 2023 per le pause). La fase la decidi tu con chi ti segue."));
   return { tdee: tdee, fasi: FASI_GUIDA };
 }

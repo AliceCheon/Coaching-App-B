@@ -24,13 +24,13 @@ import { attendiSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 import { renderGuidaFasi } from "../comune/guida-fasi.js";
 
 export const NOMI_FORMULA = { harris: "Harris-Benedict", mifflin: "Mifflin-St Jeor", katch: "Katch-McArdle" };
-export const NOMI_FASE = { cut: "Definizione", mant: "Mantenimento", bulk: "Crescita" };
+/* Nomi uguali a quelli del telefono (Alimentazione > Fase). */
+export const NOMI_FASE = { cut: "Cut", mant: "Mantenimento", bulk: "Bulk" };
 
 export function testoResetSalvato(stato) {
   const s = validaResetBulkCut(stato);
   if (!s) return "Scelte del calcolatore non ancora salvate: tocca formula, attività o fase e si salvano da sole nel cloud.";
   const pezzi = [];
-  if (s.formula) pezzi.push(NOMI_FORMULA[s.formula]);
   if (s.attivita != null) pezzi.push("attività ×" + String(s.attivita).replace(".", ","));
   if (s.faseCalcolatore) pezzi.push(NOMI_FASE[s.faseCalcolatore]);
   if (s.targetKcal) pezzi.push("target calcolato " + s.targetKcal + " kcal");
@@ -52,11 +52,10 @@ function numeroTesto(doc, id) {
 
 export function statoResetDaPagina(doc, base) {
   const b = validaResetBulkCut(base) || {};
-  const formulaOn = doc.querySelector("#tb-formule [data-f].on");
   const attOn = doc.querySelector("#tb-att [data-a].on");
-  const faseOn = doc.querySelector("#tb-fasi [data-fase].on");
+  const faseOn = doc.querySelector("#tb-fase [data-fase].on");
   return validaResetBulkCut({
-    formula: (formulaOn && formulaOn.getAttribute("data-f")) || b.formula,
+    formula: "mifflin",
     attivita: attOn ? Number(attOn.getAttribute("data-a")) : b.attivita,
     faseCalcolatore: (faseOn && faseOn.getAttribute("data-fase")) || b.faseCalcolatore,
     bmr: numeroTesto(doc, "tb-bmr") || b.bmr,
@@ -95,17 +94,19 @@ export async function salvaResetBulkCutCloud(opz) {
     : { ok: false, motivo: "scritto ma la rilettura non conferma le scelte", stato: riletto };
 }
 
+/* La riga dello stato sta nel riquadro del calcolatore (audit 29/12: prima
+ * finiva sotto «Fase registrata dal telefono»). */
 function scriviStato(doc, testo) {
   let n = doc.querySelector("[data-reset-stato]");
   if (!n) {
-    const nota = doc.querySelector("[data-fase-alim-pc]");
-    if (!nota || !nota.parentNode) return false;
+    const dati = doc.querySelector("#pag-reset-bulk-cut #tb-dati");
+    if (!dati || !dati.parentNode) return false;
     n = doc.createElement("div");
     n.className = "p7-note2";
-    n.style.marginTop = "8px";
+    n.style.marginTop = "10px";
     n.setAttribute("data-reset-stato", "1");
     n.setAttribute("role", "status");
-    nota.parentNode.insertBefore(n, nota.nextSibling);
+    dati.parentNode.insertBefore(n, dati.nextSibling);
   }
   n.textContent = testo;
   return true;
@@ -123,15 +124,9 @@ export function applicaResetAllaPagina(doc, stato, opzioni) {
     return true;
   };
   let applicato = false;
-  if (s.formula) applicato = clicca('#tb-formule [data-f="' + s.formula + '"]') || applicato;
+  /* Formula: una sola (Mifflin-St Jeor), niente pulsanti da premere. */
   if (s.attivita != null) applicato = clicca('#tb-att [data-a="' + s.attivita + '"]') || applicato;
-  if (s.faseCalcolatore) {
-    const card = doc.querySelector('#tb-fasi [data-fase="' + s.faseCalcolatore + '"]');
-    if (card) {
-      if (!card.classList.contains("on") && typeof card.click === "function") card.click();
-      applicato = true;
-    }
-  }
+  if (s.faseCalcolatore) applicato = clicca('#tb-fase [data-fase="' + s.faseCalcolatore + '"]') || applicato;
   if (!o.silenzioso) scriviStato(doc, testoResetSalvato(s));
   return { applicato, stato: s };
 }
@@ -167,18 +162,17 @@ export async function agganciaResetBulkCut(opz) {
     timer = setTimeout(salva, 250);
   };
 
+  /* In fase di cattura: il clic sulla pagina ridisegna i pulsanti (le classi
+   * `on` cambiano) prima che l'evento arrivi quaggiù, e in bolla il tasto
+   * premuto non si riconoscerebbe più — era il motivo per cui non si salvava
+   * niente (audit 29/12, problema 1). */
   doc.addEventListener("click", (ev) => {
     const t = ev.target && ev.target.closest
-      ? ev.target.closest("#tb-formule [data-f], #tb-att [data-a], #tb-fasi [data-fase]")
+      ? ev.target.closest("#tb-att [data-a], #tb-fase [data-fase]")
       : null;
     if (!t || applicando) return;
-    /* La fase scelta si vede: stessa classe `on` delle altre scelte. */
-    if (t.hasAttribute("data-fase")) {
-      doc.querySelectorAll("#tb-fasi [data-fase]").forEach((x) => x.classList.remove("on"));
-      t.classList.add("on");
-    }
     salvaPresto();
-  });
+  }, true);
 
   const ricevi = async (uid, elenco) => {
     const sch = schermateDaDocumenti(elenco || []);

@@ -55,20 +55,23 @@ test("242.3 senza i dati del profilo la striscia dice cosa manca", () => {
   assert.match(frase, /MANCA|mancano/);
 });
 
-/* 242.4 — la tabella delle fasi è quella della foto 05. */
-test("242.4 Reset / Bulk / Cut: linea del tempo e tabella come la foto", () => {
-  ["Regime", "Periodo", "Kcal target", "Peso obiettivo", "Stato"].forEach((colonna) => {
-    assert.ok(pagina.includes("<th>" + colonna + "</th>"), "manca la colonna «" + colonna + "»");
+/* 242.4 — Reset / Bulk / Cut dopo l'audit 29/12: niente linea del tempo,
+ * niente tabella con date e peso obiettivo; calcolatore con la fase a tre
+ * tasti, guida chiusa, riga dello stato dentro il calcolatore. */
+test("242.4 Reset / Bulk / Cut: niente tabella, fase a tre tasti, guida chiusa", () => {
+  const inizio = pagina.indexOf('<section class="voce-pag" id="pag-reset-bulk-cut">');
+  const fine = pagina.indexOf("</section>", inizio);
+  const tab = pagina.slice(inizio, fine);
+  ["date non registrate", "Peso obiettivo", "rb-linea", "rb-tab", "tb-fasi", "tb-formule"].forEach((v) => {
+    assert.equal(tab.includes(v), false, "resta «" + v + "» nella tab");
   });
-  assert.match(pagina, /class="rb-linea"/, "manca la linea del tempo");
-  assert.equal((pagina.match(/class="rb-nodo/g) || []).length, 1, "i nodi si costruiscono da FASI_TB, non a mano tre volte");
-  assert.match(pagina, /FASI_TB = \[/, "manca l'elenco delle tre fasi");
-  /* Le celle che non hanno un dato lo dicono. */
-  const i = pagina.indexOf("function fasiHtml");
-  const corpo = pagina.slice(i, pagina.indexOf("function render(){", i));
-  assert.match(corpo, /non registrato/, "le date mancanti non sono dichiarate");
-  assert.match(corpo, /non calcolabile/, "le calorie non calcolabili non sono dichiarate");
-  assert.match(corpo, /date non registrate/, "le date mancanti delle fasi non sono dichiarate");
+  assert.match(tab, /id="tb-fase"/, "manca la fase a tre tasti");
+  assert.match(tab, /<details data-guida-fasi>/, "la guida deve stare in un <details> chiuso");
+  assert.equal(tab.includes("<details data-guida-fasi open"), false);
+  const iStato = tab.indexOf("data-reset-stato");
+  const iAtt = tab.indexOf('id="tb-att"');
+  assert.ok(iStato > iAtt && iAtt > 0, "la riga dello stato sta nel riquadro del calcolatore");
+  assert.equal(tab.includes("Katch"), false, "Katch-McArdle non c'e' piu'");
 });
 
 /* 242.5 — nessun colore nuovo in questi due blocchi. */

@@ -2048,6 +2048,7 @@ document.addEventListener('DOMContentLoaded',function(){
         <button class="voce" data-vista="monitor-annuale" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">📅</span><span class="tx">Monitor annuale</span></button>
         <button class="voce" data-vista="monitor-peso" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">⚖️</span><span class="tx">Monitor peso</span></button>
         <button class="voce" data-vista="integratori" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">💊</span><span class="tx">Integratori</span></button>
+        <button class="voce" data-vista="alimentazione" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">🍽️</span><span class="tx">Alimentazione</span></button>
       </div>
     </div>
 
@@ -2782,18 +2783,23 @@ document.addEventListener('DOMContentLoaded',function(){
 
 
 <section class="voce-pag" id="pag-reset-bulk-cut">
-  <!-- Passo 118 — la tab nella forma della foto 05: titolo, linea del tempo con
-       le tre fasi, tabella Regime · Periodo · Kcal target · Peso obiettivo ·
-       Stato e la nota in fondo. Il calcolatore (BMR/TDEE, formula, attività)
-       resta sotto, con gli stessi id. -->
+  <!-- Audit tab Reset / Bulk / Cut (29/12/2026): via la linea del tempo, le
+       tre card e la tabella (date, peso obiettivo e stato non si potevano
+       scrivere da nessuna parte). Restano la fase scelta dal telefono, il
+       calcolatore (Mifflin-St Jeor, attività, fase su tre tasti) e la guida
+       chiusa in un <details> che si apre se serve. -->
   <div class="p7-head rb-testa">
     <h1>RESET / <em>BULK</em> / CUT</h1>
-    <p class="p7-sub">Il percorso periodizzato per costruire, definire e superare i tuoi limiti.</p>
   </div>
-  <div class="p7-one rb-blocco">
-    <div class="p7-card"><div id="tb-fasi"></div></div>
+
+  <div class="p7-one">
+    <div class="p7-card">
+      <h2>La tua fase &middot; dal telefono</h2>
+      <div class="p7-note2" data-fase-alim-pc>Nessuna fase scelta. Si sceglie dal telefono, in <b>Alimentazione &rsaquo; Fase</b>.</div>
+    </div>
   </div>
-  <div class="p7-oc rb-oc">Calcolatore &middot; BMR, TDEE e fabbisogno</div>
+
+  <div class="p7-oc rb-oc" style="margin-top:18px">Calcolatore &middot; BMR, TDEE e fabbisogno</div>
   <div class="p7-tdee">
     <div class="p7-tcard"><div class="p7-lab">BMR</div>
       <div class="tv" id="tb-bmr">&mdash;</div><div class="tu">kcal/giorno (riposo)</div></div>
@@ -2803,32 +2809,35 @@ document.addEventListener('DOMContentLoaded',function(){
       <div class="tv" id="tb-target">&mdash;</div><div class="tu" id="tb-tphase">mantenimento</div></div>
   </div>
   <div class="p7-two">
-    <div class="p7-card"><h2>Formula BMR</h2>
+    <div class="p7-card">
+      <h2>Mifflin-St Jeor</h2>
       <div class="p7-note2" id="tb-dati">lettura dei dati&hellip;</div>
-      <div class="p7-formula" id="tb-formule"></div>
+      <div class="p7-note2">Formula unica del PC, la stessa di Overview atleta.</div>
       <h2 style="margin-top:14px">Livello di attivit&agrave;</h2>
       <div class="p7-act" id="tb-att"></div>
+      <h2 style="margin-top:14px">Fase del calcolatore</h2>
+      <div class="p7-formula" id="tb-fase"></div>
+      <div class="p7-note2" data-reset-stato role="status" style="margin-top:10px"></div>
     </div>
   </div>
 
   <div class="p7-one" style="margin-top:12px">
     <div class="p7-card">
-      <h2>Fase registrata dal telefono</h2>
-      <div class="p7-note2" data-fase-alim-pc>Nel backup non c&rsquo;&egrave; nessuna fase registrata: le cifre sono il calcolo, non una scelta fatta. La fase si sceglie dal telefono, in <b>Alimentazione &rsaquo; Fase</b>.</div>
+      <details data-guida-fasi>
+        <summary style="cursor:pointer"><b>Come si segue ogni fase &middot; quanto sul TDEE</b></summary>
+        <div id="rb-guida"><div class="p7-note2">Lettura del TDEE&hellip;</div></div>
+      </details>
     </div>
   </div>
+</section>
 
-  <!-- Passo 114 — la guida delle fasi (cut, mini-cut, refeed, reset, bulk):
-       che cosa sono, quanto tagliare o alzare sul TDEE e per quanto. Numeri
-       di letteratura, ognuno con la sua fonte; la disegna comune/guida-fasi.js,
-       che non salva niente: la fase dichiarata resta quella del telefono. -->
-  <div class="p7-one" style="margin-top:12px">
-    <div class="p7-card"><h2>Come si segue ogni fase &middot; quanto sul TDEE</h2>
-      <div id="rb-guida"><div class="p7-note2">Lettura del TDEE&hellip;</div></div>
-    </div>
+<section class="voce-pag" id="pag-alimentazione">
+  <!-- Audit tab Reset / Bulk / Cut: «Come ti senti dopo mangiato» non riguarda
+       Reset, Bulk o Cut — sta qui, nella sua pagina Alimentazione. -->
+  <div class="p7-head">
+    <h1>Alimentazione</h1>
   </div>
-
-  <div class="p7-one" style="margin-top:12px">
+<div class="p7-one" style="margin-top:12px">
     <div class="p7-card" data-nutrizione>
       <h2>Come ti senti dopo mangiato</h2>
       <div class="p7-note2" data-nut-frase>Le sei voci che compili dal telefono dopo i pasti, con la nota e la compliance.</div>
@@ -7435,7 +7444,7 @@ body[data-theme="light"] .pw-c3.su{color:color-mix(in srgb, var(--pink) 76%, var
  "pag-dashboard":[["Ciao Alice.","{esercizi} esercizi in scheda, ultima volta il {ultima}. Se un numero ti sembra strano, aprilo con me: guardiamo, non giudichiamo."],["Non fidarti di uno solo.","Peso {peso} kg, pliche {pliche} mm. Presi da soli, mentono tutti e due."]],
   "pag-misure":[["La bilancia è il testimone peggiore.","Le pliche sono scese di molto da marzo, il peso quasi fermo. La forma è cambiata, non il numero."],["Dieci e otto.","Hai messo massa magra restando sullo stesso peso. È la parte difficile, e l'hai fatta."]],
   "pag-monitor-peso":[["Cinque pesate, sette mesi.","Con questa densità una media a sette giorni non esiste. Non te la invento."],["Pesati sempre uguale.","Mattina, dopo il bagno, prima di bere. Se cambi orario, la differenza è della bilancia."]],
-  "pag-reset-bulk-cut":[["Con il grasso così basso, un cut adesso è presto.","Ma i conti sono tuoi: io mostro le colonne, la scelta non la firmo al posto tuo."]],
+  "pag-reset-bulk-cut":[["Il calcolo è un conto, la fase è una scelta.","Qui vedi quanto costa ogni strada sul tuo TDEE: la decisione resta tua e di chi ti segue."]],
   "pag-monitor-annuale":[["Un anno si legge a stagioni.","L'inverno accumula, l'estate rifinisce. Serve a non scambiare una settimana storta per un trend."]],
   "pag-integratori":[["La parte piccola dell'equazione.","Con sonno ed energia a metà scala nessuna polvere li aggiusta. Prima il piatto e il cuscino."]],
   "pag-overview-atleta":[["La tua fotografia.","Un blocco da ottobre a dicembre, otto settimane con scarico alla quarta. Se ti serve la vista d'insieme, parti da qui."]],
@@ -7453,7 +7462,7 @@ body[data-theme="light"] .pw-c3.su{color:color-mix(in srgb, var(--pink) 76%, var
   "pag-archivio":[["L'archivio è memoria.","Quando un blocco funziona, rileggilo prima di scriverne un altro: la ricetta era già lì."]]
  };
   var GEN=[["Ci sono.","Questa parte è ancora da riempire: i numeri arriveranno dai tuoi dati, non dalla mia fantasia."],["Sezione vuota, coscienza pulita.","Preferisco un trattino a un numero inventato."]];
- var LABEL={"pag-dashboard":"Dashboard","pag-dati-cliente":"Dati cliente","pag-salute-recupero":"Salute e recupero","pag-misure":"Misure & plicometria","pag-reset-bulk-cut":"Reset / Bulk / Cut","pag-monitor-annuale":"Monitor annuale","pag-monitor-peso":"Monitor peso","pag-integratori":"Integratori","pag-overview-atleta":"Overview atleta","pag-pianificazione":"Pianificazione","pag-database-esercizi":"Database esercizi","pag-scheletri":"Scheletri","pag-progressioni":"Progressioni","pag-programma-1":"Programma attivo · in corso","pag-programma-2":"Programma 2","pag-programma-3":"Programma 3","pag-riepilogo-volume":"Riepilogo volume","pag-specializzazione":"Specializzazione","pag-curve-forza":"Curve di forza","pag-programma-corsa":"Programma corsa","pag-archivio":"Archivio programmi","pag-study-time":"Study time"};
+ var LABEL={"pag-dashboard":"Dashboard","pag-dati-cliente":"Dati cliente","pag-salute-recupero":"Salute e recupero","pag-misure":"Misure & plicometria","pag-reset-bulk-cut":"Reset / Bulk / Cut","pag-alimentazione":"Alimentazione","pag-monitor-annuale":"Monitor annuale","pag-monitor-peso":"Monitor peso","pag-integratori":"Integratori","pag-overview-atleta":"Overview atleta","pag-pianificazione":"Pianificazione","pag-database-esercizi":"Database esercizi","pag-scheletri":"Scheletri","pag-progressioni":"Progressioni","pag-programma-1":"Programma attivo · in corso","pag-programma-2":"Programma 2","pag-programma-3":"Programma 3","pag-riepilogo-volume":"Riepilogo volume","pag-specializzazione":"Specializzazione","pag-curve-forza":"Curve di forza","pag-programma-corsa":"Programma corsa","pag-archivio":"Archivio programmi","pag-study-time":"Study time"};
  var SVG='<svg class="diva-bot" viewBox="0 0 240 260" aria-hidden="true" focusable="false">'+
  '<g class="diva-bot-antenna"><path d="M120 49V31" fill="none" stroke="#c7b8d8" stroke-width="7" stroke-linecap="round"/><path d="M120 29c-13-15-30 4 0 23 30-19 13-38 0-23Z" fill="#ff72c2" stroke="#ffe1f4" stroke-width="3"/></g>'+
  '<g class="diva-bot-arm diva-bot-arm-left"><circle class="diva-bot-joint" cx="68" cy="177" r="13"/><path class="diva-bot-shell" d="M64 171c-17 1-27 13-28 29-1 12 7 20 17 17 9-3 13-15 16-30Z"/><circle class="diva-bot-joint" cx="47" cy="211" r="10"/></g>'+
@@ -7683,6 +7692,7 @@ window.BD_DIVA_MIA=true;
   "monitor-annuale":["Monitor annuale","Un anno in una riga: serve a vedere i buchi, non a cercare il mese perfetto.","rest"],
   "monitor-peso":["Monitor peso","Il peso salta, la media parla. Fidati della media.","rest"],
   "integratori":["Integratori","Qui resto sul generico di proposito: la prescrizione la firma chi ha titolo per farla.","warning"],
+  "alimentazione":["Alimentazione","Qui c'\u00e8 come ti senti dopo mangiato: quello che compili dal telefono arriva qui in sola lettura.","idle"],
   "overview-atleta":["Overview atleta","La fotografia di adesso: cosa c'\u00e8, cosa manca, cosa chiedere al prossimo incontro.","idle"],
   "pianificazione":["Pianificazione","Prima scegliamo dove andare, poi come. Al contrario si finisce ad allenarsi a caso.","idle"],
   "database-esercizi":["Database esercizi","La biblioteca serve a scegliere meglio, non a riempire la scheda.","encouraging"],
@@ -10994,59 +11004,6 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
 
   /* ================= RESET / BULK / CUT ================= */
   function pittaReset(){
-    /* Passo 112 — le tre fasi nella forma della foto 05: la linea del tempo in
-     * cima e la tabella REGIME · PERIODO · KCAL TARGET · PESO OBIETTIVO ·
-     * STATO. Le date e il peso obiettivo non sono registrati da nessuna parte,
-     * quindi la cella lo dice: si accendono quando quel dato esisterà. */
-    /* Passo 118 — i nomi della foto 05: RESET / CUT / BULK (le chiavi
-     * interne restano cut/mant/bulk: le scelte salvate non cambiano). */
-    var FASI_TB = [
-      {k:'mant', n:'Reset', quota:1, d:'il fabbisogno'},
-      {k:'cut', n:'Cut', quota:0.80, d:'−20% sul TDEE'},
-      {k:'bulk', n:'Bulk', quota:1.10, d:'+10% sul TDEE'}
-    ];
-    function fasiHtml(t0, scelta){
-      /* I nodi si costruiscono in un posto solo: acceso quello scelto, spenti
-       * gli altri. Senza scelta nessuno è acceso e nessuno si può cliccare. */
-      var linea = FASI_TB.map(function(f){
-        var on = scelta != null && f.k === scelta;
-        return '<div class="rb-nodo' + (on ? ' on' : '') + '"' + (scelta == null ? '' : ' data-fase="' + f.k + '"') + '>' +
-          '<i></i><b>' + (f.k === 'cut' && on ? 'CUT IN CORSO' : f.n.toUpperCase()) + '</b></div>';
-      }).join('');
-      /* Le tre card della linea del tempo: nome, date e durata. Le date e la
-       * durata delle fasi non sono registrate da nessuna parte, quindi la card
-       * lo dice invece di riempirsi con un numero inventato. */
-      var carte = FASI_TB.map(function(f){
-        var on = scelta != null && f.k === scelta;
-        return '<div class="rb-carta' + (on ? ' on' : '') + '">' +
-          '<b>' + f.n.toUpperCase() + (on ? ' IN CORSO' : '') + '</b>' +
-          '<span class="rb-carta-r"><svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg> date non registrate</span>' +
-          '<span class="rb-carta-r">— giorni</span></div>';
-      }).join('');
-      var righe = FASI_TB.map(function(f){
-        var kcal = t0 == null ? null : Math.round(t0 * f.quota);
-        var on = f.k === scelta;
-        return '<tr class="rb-riga' + (on ? ' on' : '') + '" data-fase="' + f.k + '">' +
-          '<td><i class="rb-p ' + (on ? 'on' : '') + '"></i><b>' + f.n + '</b><em>' + f.d + '</em></td>' +
-          '<td class="rb-periodo"><span class="rb-nonreg" title="la data di inizio e di fine di questa fase non sono registrate">date non registrate</span><em class="rb-gg">— giorni</em></td>' +
-          '<td class="rb-num">' + (kcal == null ? '<span class="rb-nonreg">non calcolabile</span>' : it(kcal) + ' <small>kcal</small>') + '</td>' +
-          '<td class="rb-nonreg" title="il peso obiettivo non è scritto da nessuna parte: non lo invento">— <em class="rb-gg">non registrato</em></td>' +
-          '<td>' + (on
-            ? '<span class="rb-stato on">in corso</span>'
-            : '<span class="rb-stato" title="senza date non si sa se è completata o in programma">—</span>') + '</td>' +
-          '</tr>';
-      }).join('');
-      return '<div class="rb">' +
-        '<div class="rb-linea">' + linea + '</div>' +
-        '<div class="rb-carte">' + carte + '</div>' +
-        '<table class="rb-tab"><thead><tr><th>Regime</th><th>Periodo</th><th>Kcal target</th><th>Peso obiettivo</th><th>Stato</th></tr></thead>' +
-        '<tbody>' + righe + '</tbody></table>' +
-        (t0 == null
-          ? '<p class="rb-nota">Le calorie non si calcolano finché mancano i dati del profilo (altezza, età, sesso) o il peso: senza quelli sarebbero numeri inventati. La struttura è questa, i numeri si accendono quando i dati ci sono.</p>'
-          : '') +
-        '<div class="rb-info"><span class="rb-info-ic">i</span><span>Le date e le calorie possono essere soggette a modifiche in base ai tuoi progressi, feedback e adattamenti del piano.</span></div>' +
-        '</div>';
-    }
     /* Passo 122 — le due sezioni della foto 09: il calcolo del BMR con
      * Mifflin-St Jeor e la tabella del livello di attività col fattore TDEE.
      * Stessi numeri del calcolatore: qui si mostrano, non si rifanno. */
@@ -11127,13 +11084,15 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
     if(el('tb-attsel')) el('tb-attsel').textContent = 'non calcolabile';
     if(el('tb-tphase')) el('tb-tphase').textContent = '—';
     el('tb-dati').innerHTML = '<b>Mancano ' + MANCA.join(', ') + '.</b> BMR, TDEE e target non si mostrano: senza quei campi sarebbero numeri inventati. Peso: ' + P_TESTO + '.' + (P_PROF.confermato ? '' : ' Il profilo non è confermato: i campi non valgono finché non lo confermi.');
-    if(el('tb-formule')) el('tb-formule').innerHTML = '';
     if(el('tb-att')) el('tb-att').innerHTML = '';
-    /* Passo 112 — anche senza numeri la struttura della foto si vede: le tre
-     * fasi restano, le celle dicono che il conto non si può fare. */
-    if(el('tb-fasi')) el('tb-fasi').innerHTML = fasiHtml(null, null);
+    if(el('tb-fase')) el('tb-fase').innerHTML = '';
   } else if(el('tb-bmr')){
-    var stato = {formula:'mifflin', att:1.55};
+    /* Audit tab Reset/Bulk/Cut 29/12 — una formula sola (Mifflin-St Jeor, la
+     * stessa di Overview atleta: via Harris-Benedict e Katch-McArdle, che
+     * partiva da un 22% di grasso inventato). Lo stato delle scelte vive
+     * fuori dal disegno: i ridisegni (dati anagrafici che arrivano) non lo
+     * riportano a capo, e gli ascoltatori si agganciano una volta sola.
+     * Fase con i nomi del telefono: Cut, Mantenimento, Bulk. */
     var ATT = [
       {k:1.2,  n:'Sedentario', d:'poco o nessun esercizio'},
       {k:1.375,n:'Leggermente attivo', d:'esercizio 1-3 gg/sett'},
@@ -11141,26 +11100,35 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
       {k:1.725,n:'Molto attivo', d:'esercizio 6-7 gg/sett'},
       {k:1.9,  n:'Extra attivo', d:'lavoro fisico intenso'}
     ];
-    var FORM = [
-      {k:'harris', n:'Harris-Benedict', d:'classica, peso totale'},
-      {k:'mifflin', n:'Mifflin-St Jeor', d:'moderna, piu precisa'},
-      {k:'katch', n:'Katch-McArdle', d:'usa la massa magra'}
+    var FASI_PC = [
+      {k:'cut',  n:'Cut', d:'−20% sul TDEE', quota:0.80, sotto:'definizione −20%'},
+      {k:'mant', n:'Mantenimento', d:'il fabbisogno', quota:1, sotto:'mantenimento'},
+      {k:'bulk', n:'Bulk', d:'+10% sul TDEE', quota:1.10, sotto:'crescita +10%'}
     ];
-    function bmr(k){
+    function bmrMifflin(){
       var w = PESO || 0;
-      if(k === 'harris') return SESSO === 'd'
-        ? 447.593 + 9.247*w + 3.098*H - 4.330*ETA
-        : 88.362 + 13.397*w + 4.799*H - 5.677*ETA;
-      if(k === 'katch'){
-        var lbm = w * (1 - (GRASSO === null ? 22 : GRASSO)/100);
-        return 370 + 21.6 * lbm;
-      }
       return 10*w + 6.25*H - 5*ETA + (SESSO === 'd' ? -161 : 5);
     }
-    var fase = 'mant';
+    /* Lo stato sopravvive ai ridisegni: lo riprende applicaResetAllaPagina
+     * (desktop/reset-bulk-cut-pc.js) quando arriva la scelta salvata. */
+    var stato = window.__BDRESET_STATO || (window.__BDRESET_STATO = {att:1.55, fase:'mant'});
+    if(!ATT.some(function(a){ return a.k === stato.att; })) stato.att = 1.55;
+    if(!FASI_PC.some(function(f){ return f.k === stato.fase; })) stato.fase = 'mant';
+    function faseDi(k){ return FASI_PC.filter(function(f){ return f.k === k; })[0] || FASI_PC[1]; }
+    function disegna(){
+      el('tb-att').innerHTML = ATT.map(function(a){
+        return '<div class="p7-arow' + (a.k === stato.att ? ' on' : '') + '" data-a="' + a.k + '">' +
+          '<div><b>' + a.n + '</b><em>' + a.d + '</em></div><span class="am">×' + a.k + '</span>' +
+          '<span class="ak">' + it(Math.round(bmrMifflin()*a.k)) + '</span></div>';
+      }).join('');
+      el('tb-fase').innerHTML = FASI_PC.map(function(f){
+        return '<button type="button" class="p7-fbtn' + (f.k === stato.fase ? ' on' : '') + '" data-fase="' + f.k + '">' + f.n +
+          '<span>' + f.d + '</span></button>';
+      }).join('');
+    }
     function render(){
-      var b = bmr(stato.formula), t = b * stato.att;
-      var target = fase === 'cut' ? t*0.80 : fase === 'bulk' ? t*1.10 : t;
+      var b = bmrMifflin(), t = b * stato.att, f = faseDi(stato.fase);
+      var target = t * f.quota;
       el('tb-bmr').textContent = it(Math.round(b));
       el('tb-tdee').textContent = it(Math.round(t));
       el('tb-target').textContent = it(Math.round(target));
@@ -11170,69 +11138,49 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
       if(el('ov-sp-tdee')) el('ov-sp-tdee').textContent = it(Math.round(t));
       if(el('ov-sp-target')) el('ov-sp-target').textContent = it(Math.round(target));
       if(el('ov-sp-peso')) el('ov-sp-peso').textContent = PESO ? it(PESO,1) : '—';
-      if(el('ov-sp-fase')) el('ov-sp-fase').textContent = fase === 'cut' ? 'definizione −20%' : fase === 'bulk' ? 'crescita +10%' : 'mantenimento';
-      pittaBmrOverview(bmr('mifflin'));
+      if(el('ov-sp-fase')) el('ov-sp-fase').textContent = f.sotto;
+      pittaBmrOverview(b);
       pittaAttivita(stato.att);
       if(el('ov-sp-nota')) el('ov-sp-nota').textContent = 'Calcolati in Reset / Bulk / Cut con i tuoi dati: peso ' + (PESO ? it(PESO,1) : '—') + ' kg, altezza ' + H + ' cm, ' + ETA + ' anni, ' + (SESSO === 'd' ? 'donna' : 'uomo') + '.';
-      var a = ATT.filter(function(x){ return x.k === stato.att; })[0];
+      var a = ATT.filter(function(x){ return x.k === stato.att; })[0] || ATT[2];
       el('tb-attsel').textContent = 'kcal/giorno · ' + a.n.toLowerCase();
-      el('tb-tphase').textContent = fase === 'cut' ? 'definizione −20%' : fase === 'bulk' ? 'crescita +10%' : 'mantenimento';
+      el('tb-tphase').textContent = f.sotto;
       var bf = '';
-      if(GRASSO !== null){
-        var serie = (SEED.sessioni || []).map(function(x){ return grasso(x, ETA, SESSO); }).filter(function(v){ return v !== null; });
-        var mnB = Math.min.apply(null, serie), mxB = Math.max.apply(null, serie);
-        bf = GRASSO === null ? ' · massa magra non registrata: Katch non calcolabile' : ' · grasso stimato ' + it(GRASSO,1) + '%';
-        if(mxB - mnB > 3) bf += ' (nelle plicometrie varia ' + it(mnB,1) + '–' + it(mxB,1) + '%: Katch-McArdle è la meno stabile delle tre)';
-      }
+      if(GRASSO !== null) bf = ' · grasso stimato ' + it(GRASSO,1) + '%';
       el('tb-dati').textContent = 'Peso ' + (PESO ? it(PESO,1) : '—') + ' kg · altezza ' + H + ' cm · ' + ETA + ' anni · '
         + (SESSO === 'd' ? 'donna' : 'uomo') + bf;
     }
-    el('tb-formule').innerHTML = FORM.map(function(f){
-      return '<button type="button" class="p7-fbtn' + (f.k === stato.formula ? ' on' : '') + '" data-f="' + f.k + '">' + f.n +
-        '<span>' + f.d + '</span></button>';
-    }).join('');
-    el('tb-att').innerHTML = ATT.map(function(a){
-      return '<div class="p7-arow' + (a.k === stato.att ? ' on' : '') + '" data-a="' + a.k + '">' +
-        '<div><b>' + a.n + '</b><em>' + a.d + '</em></div><span class="am">×' + a.k + '</span>' +
-        '<span class="ak">' + it(Math.round(bmr(stato.formula)*a.k)) + '</span></div>';
-    }).join('');
-    var t0 = bmr(stato.formula) * stato.att;
-    el('tb-fasi').innerHTML = fasiHtml(t0, fase);
-    el('tb-formule').addEventListener('click', function(e){
-      var b = e.target.closest('[data-f]'); if(!b) return;
-      stato.formula = b.getAttribute('data-f'); rebuild(); render();
-    });
-    el('tb-att').addEventListener('click', function(e){
-      var r = e.target.closest('[data-a]'); if(!r) return;
-      stato.att = parseFloat(r.getAttribute('data-a')); rebuild(); render();
-    });
-    el('tb-fasi').addEventListener('click', function(e){
-      var f = e.target.closest('[data-fase]'); if(!f) return;
-      fase = f.getAttribute('data-fase'); rebuild(); render();
-    });
-    function rebuild(){
-      el('tb-formule').innerHTML = FORM.map(function(f){
-        return '<button type="button" class="p7-fbtn' + (f.k === stato.formula ? ' on' : '') + '" data-f="' + f.k + '">' + f.n +
-          '<span>' + f.d + '</span></button>';
-      }).join('');
-      el('tb-att').innerHTML = ATT.map(function(a){
-        return '<div class="p7-arow' + (a.k === stato.att ? ' on' : '') + '" data-a="' + a.k + '">' +
-          '<div><b>' + a.n + '</b><em>' + a.d + '</em></div><span class="am">×' + a.k + '</span>' +
-          '<span class="ak">' + it(Math.round(bmr(stato.formula)*a.k)) + '</span></div>';
-      }).join('');
-      var tt = bmr(stato.formula) * stato.att;
-      el('tb-fasi').innerHTML = fasiHtml(tt, fase);
+    disegna();
+    render();
+    /* Gli ascoltatori si agganciano una volta: i ridisegni rifanno solo il
+     * disegno, non aggiungono comandi. */
+    if(el('tb-att') && !el('tb-att').__bdCalcolatore){
+      el('tb-att').__bdCalcolatore = true;
+      el('tb-att').addEventListener('click', function(e){
+        var r = e.target && e.target.closest ? e.target.closest('[data-a]') : null;
+        if(!r) return;
+        var v = parseFloat(r.getAttribute('data-a'));
+        if(!isFinite(v)) return;
+        stato.att = v; disegna(); render();
+      });
+    }
+    if(el('tb-fase') && !el('tb-fase').__bdCalcolatore){
+      el('tb-fase').__bdCalcolatore = true;
+      el('tb-fase').addEventListener('click', function(e){
+        var b2 = e.target && e.target.closest ? e.target.closest('[data-fase]') : null;
+        if(!b2) return;
+        stato.fase = b2.getAttribute('data-fase'); disegna(); render();
+      });
     }
     if(el('ov-tdee-righe') && !el('ov-tdee-righe').__bdAgganciato){
       el('ov-tdee-righe').__bdAgganciato = true;
       el('ov-tdee-righe').addEventListener('click', function(e){
         var r = e.target && e.target.closest ? e.target.closest('[data-att]') : null;
         if(!r) return;
-        stato.att = parseFloat(r.getAttribute('data-att'));
-        if(isFinite(stato.att)){ rebuild(); render(); }
+        var v = parseFloat(r.getAttribute('data-att'));
+        if(isFinite(v)){ stato.att = v; disegna(); render(); }
       });
     }
-    render();
   }
   }
   window.BDRESET_PITTA = pittaReset;
@@ -12286,7 +12234,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b2.96-passo165-monitor-lampadina-mappa-20261229"></script>
+<script src="../app-config-b.js?v=b2.97-passo166-audit-tab-reset-bulk-cut-20261229"></script>
 <script id="controllo-versione-pc">
 (function(){
   var corrente = window.BD_B && window.BD_B.build ? String(window.BD_B.build) : "";
@@ -12498,16 +12446,16 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b2.96-passo165-monitor-lampadina-mappa-20261229"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b2.96-passo165-monitor-lampadina-mappa-20261229"></script>
-<script type="module" src="./app-v31.js?v=b2.96-passo165-monitor-lampadina-mappa-20261229"></script>
-<script type="module" src="./diva-pc.js?v=b2.96-passo165-monitor-lampadina-mappa-20261229"></script>
-<script type="module" src="./importa-storico-a.js?v=b2.96-passo165-monitor-lampadina-mappa-20261229"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b2.96-passo165-monitor-lampadina-mappa-20261229"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b2.96-passo165-monitor-lampadina-mappa-20261229"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b2.96-passo165-monitor-lampadina-mappa-20261229"></script>
-<script type="module" src="./reset-bulk-cut-pc.js?v=b2.96-passo165-monitor-lampadina-mappa-20261229"></script>
-<script type="module" src="./decisioni-feedback-pc.js?v=b2.96-passo165-monitor-lampadina-mappa-20261229"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b2.97-passo166-audit-tab-reset-bulk-cut-20261229"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b2.97-passo166-audit-tab-reset-bulk-cut-20261229"></script>
+<script type="module" src="./app-v31.js?v=b2.97-passo166-audit-tab-reset-bulk-cut-20261229"></script>
+<script type="module" src="./diva-pc.js?v=b2.97-passo166-audit-tab-reset-bulk-cut-20261229"></script>
+<script type="module" src="./importa-storico-a.js?v=b2.97-passo166-audit-tab-reset-bulk-cut-20261229"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b2.97-passo166-audit-tab-reset-bulk-cut-20261229"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b2.97-passo166-audit-tab-reset-bulk-cut-20261229"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b2.97-passo166-audit-tab-reset-bulk-cut-20261229"></script>
+<script type="module" src="./reset-bulk-cut-pc.js?v=b2.97-passo166-audit-tab-reset-bulk-cut-20261229"></script>
+<script type="module" src="./decisioni-feedback-pc.js?v=b2.97-passo166-audit-tab-reset-bulk-cut-20261229"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i

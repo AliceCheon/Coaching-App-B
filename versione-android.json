@@ -1,8 +1,8 @@
 {
-  "build": "b2.96-passo165-monitor-lampadina-mappa-20261229",
+  "build": "b2.97-passo166-audit-tab-reset-bulk-cut-20261229",
   "versionCode": 294,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.94/barbell-diva-2.94-v294.apk",
-  "nota": "Bundle web b2.96 (Monitor annuale: lampadina non copre anno e frecce, mappa ingrandita a tutta larghezza, ok Alice 29/12): modifica PC, nessun nuovo APK da installare; sul PC basta ricaricare la pagina, sul telefono arriva via OTA sopra APK 2.94 senza disinstallare.",
+  "nota": "Bundle web b2.97 (PC, nessun nuovo APK): tab Reset / Bulk / Cut rifatta dopo l’audit — il calcolatore salva le scelte (attività e fase), una formula sola (Mifflin-St Jeor), via linea del tempo e tabella con date/peso obiettivo, guida chiusa in un <details>; «Come ti senti dopo mangiato» spostato nella nuova pagina Alimentazione del PC.",
   "versionCodeNativoRichiesto": 294,
   "versionCodeNativoMinimo": 237
 }
