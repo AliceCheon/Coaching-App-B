@@ -35,7 +35,7 @@ const SEMPLICI = ["collo", "spalle", "torace", "vita", "fianchi", "glutei", "ava
  * e il polpaccio ha anche i due campi DX e SX. */
 const COPPIE = [
   ["braccio", "braccio_rilassato", "Braccio rilassato", null, null],
-  ["polpaccio", "polpaccio", "Polpaccio", "polpaccio_sx", "polpaccio_dx"]
+  ["polpaccio", null, "Polpaccio", "polpaccio_sx", "polpaccio_dx"]
 ];
 
 function pulisci(valore) {
@@ -257,17 +257,17 @@ export function leggiFitdays(testoGrezzo) {
     const sx = voci[base + "_sx"]; const dx = voci[base + "_dx"];
     if (sx != null && dx != null) {
       const media = Math.round(((sx + dx) / 2) * 100) / 100;
-      misure[chiave] = media;
+      if (chiave) misure[chiave] = media;
       if (chiaveSx) misure[chiaveSx] = sx;
       if (chiaveDx) misure[chiaveDx] = dx;
-      compositi.push({ chiave: chiave, etichetta: etichetta, media: media, sx: sx, dx: dx });
+      compositi.push({ chiave: chiave || base, etichetta: etichetta, media: media, sx: sx, dx: dx });
     } else if (sx != null || dx != null) {
       const solo = sx != null ? sx : dx;
-      misure[chiave] = solo;
+      if (chiave) misure[chiave] = solo;
       if (sx != null && chiaveSx) misure[chiaveSx] = sx;
       if (dx != null && chiaveDx) misure[chiaveDx] = dx;
-      compositi.push({ chiave: chiave, etichetta: etichetta, media: solo, sx: sx, dx: dx, lato: sx != null ? "sx" : "dx" });
-    } else if (voci[base] != null) {
+      compositi.push({ chiave: chiave || base, etichetta: etichetta, media: solo, sx: sx, dx: dx, lato: sx != null ? "sx" : "dx" });
+    } else if (voci[base] != null && chiave) {
       misure[chiave] = voci[base];
       compositi.push({ chiave: chiave, etichetta: etichetta, media: voci[base], sx: null, dx: null });
     }

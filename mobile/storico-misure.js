@@ -56,7 +56,6 @@ export const MISURE = [
   ["radice_coscia_dx", "Radice coscia DX"],
   ["radice_coscia_sx", "Radice coscia SX"],
   ["caviglia", "Caviglia"],
-  ["polpaccio", "Polpaccio"],
   ["polpaccio_dx", "Polpaccio DX"],
   ["polpaccio_sx", "Polpaccio SX"]
 ];

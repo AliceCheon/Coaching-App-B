@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.93-passo162-campi-misure-bozza-20261229",
+ "build": "b2.94-passo163-solo-polpaccio-dx-sx-20261229",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "ddb21abe939813f4b77702b5eec10897c641afeb21ebdc1ad17c1aac5a4986f4",
+ "hashBundle": "23517263c866d9f4846f1006f33576eafba06b7f9061c0ab707b0ee36d2b195f",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "8a6fef3747cfc2b0fb572c10265d003700a576790809c63919ef319d34cb8b8d",
-   "bytes": 1280
+   "sha256": "a65a47b0817f308c3bf4f1cd47e9a23aadf4fa7c0106d39b63c3a57bdf8ba5e5",
+   "bytes": 1282
   },
   {
    "path": "comune/accesso.js",
@@ -247,8 +247,8 @@
   {
    "path": "comune/fitdays-immagine.js",
    "url": "comune/fitdays-immagine.js",
-   "sha256": "2a6b249eacce3763e6502cce60129810640311b0e42d51884b04bd72029eb219",
-   "bytes": 14396
+   "sha256": "038845c4d61cb17410789d1190ad9e7a4ee00f65af9de619f6d1bd2bdb130d16",
+   "bytes": 14439
   },
   {
    "path": "comune/font/jetbrains-mono-400.woff2",
@@ -1003,8 +1003,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "393467be28e6f6daac976641f40aeb1b611f00b32e3855198c972ae690d894e8",
-   "bytes": 2755
+   "sha256": "d4173d604006b729c6852c17d310c561fece3eb82de5f2eb6d3ccb3498f00114",
+   "bytes": 2759
   },
   {
    "path": "mobile/_anteprima-alim-fase-pc.html",
@@ -1093,14 +1093,14 @@
   {
    "path": "mobile/import-storico.js",
    "url": "mobile/import-storico.js",
-   "sha256": "194028debf05cccdfa3a529812f06c0633155f0cf49c79e09dd9c26d4ec4cd37",
-   "bytes": 25508
+   "sha256": "e3d235134389f5f9c5cda2bd20351ee5b41f460630817569e29bcbe55d1d980a",
+   "bytes": 25464
   },
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "9a073db0223a829bc947edecff1398654390d04e689c480633996cb51dfe23c8",
-   "bytes": 62433
+   "sha256": "3634cf08c2a01a1ce4bcf8cf1dab0aceb46e5ae74b54f8eb5a934effa5b3653d",
+   "bytes": 62439
   },
   {
    "path": "mobile/lettura.html",
@@ -1171,8 +1171,8 @@
   {
    "path": "mobile/storico-misure.js",
    "url": "mobile/storico-misure.js",
-   "sha256": "f579258bee48058f7e1d3c00d7f315f8b287249335c1a10505566bcd253dec49",
-   "bytes": 33718
+   "sha256": "926cff7650dea99c0698bb8a8528d17a3b4ce4052afa59793daef4acddb6e93d",
+   "bytes": 33688
   },
   {
    "path": "mobile/sync.js",
@@ -1183,8 +1183,8 @@
   {
    "path": "mobile/telefono.js",
    "url": "mobile/telefono.js",
-   "sha256": "ed8be27bed8feae1442bca6a6b739bbb072fac3218c8d616222279cec6d9f23e",
-   "bytes": 251987
+   "sha256": "8731e5e01e05605b43ab356a7ec74cb16a3d87137c68a8f27875b6cbfef879da",
+   "bytes": 251954
   },
   {
    "path": "mobile/testo-immagine.js",

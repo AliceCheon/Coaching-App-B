@@ -52,7 +52,6 @@ export const CIRCONFERENZE = [
   ["radice_coscia_dx", ["radice_coscia_dx", "radice_dx", "radice_coscia_destra"]],
   ["radice_coscia_sx", ["radice_coscia_sx", "radice_sx", "radice_coscia_sinistra"]],
   ["caviglia", ["caviglia"]],
-  ["polpaccio", ["polpaccio", "polpacci"]],
   ["polpaccio_dx", ["polpaccio_dx", "polpaccio_dr", "polpaccio_destra", "polpaccio_destro"]],
   ["polpaccio_sx", ["polpaccio_sx", "polpaccio_sn", "polpaccio_sinistra", "polpaccio_sinistro"]]
 ];

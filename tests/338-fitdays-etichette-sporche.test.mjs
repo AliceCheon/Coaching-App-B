@@ -52,8 +52,7 @@ test("338.2 il caso di Alice: tutte e sette le misure, non solo due", () => {
   assert.equal(e.misure.vita, 74.2);
   assert.equal(e.misure.fianchi, 104.1);
   assert.ok(Math.abs(e.misure.braccio_rilassato - 41.35) < 0.02, "braccio media L/R: " + e.misure.braccio_rilassato);
-  assert.ok(Math.abs(e.misure.polpaccio - 36.95) < 0.02, "polpaccio media L/R: " + e.misure.polpaccio);
-  assert.deepEqual(Object.keys(e.misure).sort(), ["braccio_rilassato", "fianchi", "polpaccio", "polpaccio_dx", "polpaccio_sx", "spalle", "torace", "vita"].sort());
+  assert.deepEqual(Object.keys(e.misure).sort(), ["braccio_rilassato", "fianchi", "polpaccio_dx", "polpaccio_sx", "spalle", "torace", "vita"].sort());
   assert.equal("whr" in e.voci, false);
 });
 
@@ -61,7 +60,6 @@ test("338.3 polpaccio L/R sporco: 36,6 e 37,3 leggibili singolarmente", () => {
   const e = leggiFitdays("2% Spalla 50.3cm\n3S L Polpaccio 36.6cm*\nfl R Polpaccio 37.3cme");
   assert.equal(e.voci.polpaccio_sx, 36.6);
   assert.equal(e.voci.polpaccio_dx, 37.3);
-  assert.ok(Math.abs(e.misure.polpaccio - 36.95) < 0.02, "polpaccio media: " + e.misure.polpaccio);
   assert.equal(e.misure.polpaccio_sx, 36.6);
   assert.equal(e.misure.polpaccio_dx, 37.3);
   assert.equal("coscia" in e.misure, false, "la coscia non e' piu' un campo dell'app");

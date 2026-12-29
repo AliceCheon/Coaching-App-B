@@ -83,8 +83,9 @@ test("312.2 le intestazioni di Alice diventano le chiavi dell'app", () => {
   /* «Bicipite rilassato/contratto» sono il braccio rilassato/contratto. */
   assert.equal(primo.circonferenze.braccio_rilassato, 30);
   assert.equal(primo.circonferenze.braccio_contratto, 32);
-  /* «Polpacci» è la caviglia del polpaccio: una chiave sola. */
-  assert.equal(primo.circonferenze.polpaccio, 37);
+  /* «Polpacci» (colonna singola del vecchio foglio) in v2.94 non e' piu' un
+   * campo: restano solo Polpaccio DX e Polpaccio SX. */
+  assert.equal(primo.circonferenze.polpaccio, undefined);
   /* «plica coscia» resta la plica; la colonna «coscia» vecchia (cm) v2.93
    * non e' piu' un campo dell'app: si salta, non diventa una plica. */
   assert.equal(primo.circonferenze.coscia, undefined);
@@ -102,7 +103,7 @@ test("312.2 le intestazioni di Alice diventano le chiavi dell'app", () => {
     "spalle", "torace", "braccio_rilassato", "braccio_contratto",
     "avambraccio", "vita", "fianchi",
     "radice_coscia_dx", "radice_coscia_sx", "caviglia",
-    "polpaccio", "polpaccio_dx", "polpaccio_sx"
+    "polpaccio_dx", "polpaccio_sx"
   ]);
   /* Le sette pliche sono quelle della schermata Corpo › Pliche. */
   assert.deepEqual(PLICHE.map((c) => c[0]), ["pettorale", "ascellare", "tricipite", "sottoscapolare", "soprailiaca", "addome", "coscia"]);
@@ -292,7 +293,7 @@ test("312.7 lo storico incluso è quello dell'Excel: sei date, pliche solo sulle
   assert.equal(primo.circonferenze.torace, 87);
   assert.equal(primo.circonferenze.vita, 78);
   assert.equal(primo.circonferenze.fianchi, 105);
-  assert.equal(primo.circonferenze.polpaccio, 37);
+  assert.equal(primo.circonferenze.polpaccio, undefined, "polpaccio singolo tolto in v2.94");
   assert.deepEqual(primo.pliche.pettorale, [10.7]);
   /* Nessun campo inventato: glutei e radici coscia nel suo foglio non ci sono. */
   assert.equal(primo.circonferenze.glutei, undefined);

@@ -1,8 +1,8 @@
 {
-  "build": "b2.93-passo162-campi-misure-bozza-20261229",
-  "versionCode": 293,
-  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.93/barbell-diva-2.93-v293.apk",
-  "nota": "Bundle web b2.93 + APK 2.93: nelle circonferenze via collo, polso, glutei e coscia, dentro Polpaccio DX e SX (Fitdays li riempie); e i campi scritti in Misure/Pliche restano in bozza se la schermata si ridisegna o l’app si riavvia: si cancellano solo dopo «Salva». Installare sopra senza disinstallare.",
-  "versionCodeNativoRichiesto": 293,
+  "build": "b2.94-passo163-solo-polpaccio-dx-sx-20261229",
+  "versionCode": 294,
+  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.94/barbell-diva-2.94-v294.apk",
+  "nota": "Bundle web b2.94 + APK 2.94: nelle circonferenze il Polpaccio singolo non c’è più, restano Polpaccio DX e Polpaccio SX (che Fitdays riempie con L e R). Installare sopra senza disinstallare.",
+  "versionCodeNativoRichiesto": 294,
   "versionCodeNativoMinimo": 237
 }

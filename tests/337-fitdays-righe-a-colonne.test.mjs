@@ -73,7 +73,6 @@ test("337.2 il caso di Alice: etichette e numeri in blocchi separati, ma con x/y
   assert.ok(Math.abs(e.misure.braccio_rilassato - 41.35) < 0.02, "braccio media L/R: " + e.misure.braccio_rilassato);
   assert.equal(e.misure.polpaccio_sx, 36.6);
   assert.equal(e.misure.polpaccio_dx, 37.3);
-  assert.ok(Math.abs(e.misure.polpaccio - 36.95) < 0.02, "polpaccio media L/R: " + e.misure.polpaccio);
   assert.equal("whr" in e.voci, false, "WHR resta fuori");
 });
 
@@ -92,7 +91,6 @@ test("337.3 senza coordinate: il testo a due colonne si accoppia in ordine", () 
   assert.equal(e.misure.spalle, 50.3);
   assert.equal(e.misure.vita, 74.2);
   assert.equal(e.misure.fianchi, 104.1);
-  assert.ok(Math.abs(e.misure.polpaccio - 36.95) < 0.02);
   const visiveNo = leggiFitdaysDaRighe([{ testo: "Spalla" }, { testo: "50.3 cm" }], dueColonne);
   assert.equal(visiveNo.ok, true, "senza coordinate deve ripiegare sul testo");
 });

@@ -24,9 +24,9 @@ test("339.1 lista campi: via collo, polso, glutei, coscia; dentro polpaccio DX e
   const chiavi = MISURE.map((r) => r[0]);
   ["collo", "polso", "glutei", "coscia"].forEach((k) => assert.equal(chiavi.includes(k), false, "resta ancora: " + k));
   ["spalle", "torace", "braccio_rilassato", "braccio_contratto", "avambraccio", "vita", "fianchi",
-    "radice_coscia_dx", "radice_coscia_sx", "caviglia", "polpaccio", "polpaccio_dx", "polpaccio_sx"]
+    "radice_coscia_dx", "radice_coscia_sx", "caviglia", "polpaccio_dx", "polpaccio_sx"]
     .forEach((k) => assert.equal(chiavi.includes(k), true, "manca: " + k));
-  assert.equal(chiavi.length, 13);
+  assert.equal(chiavi.length, 12);
   const et = MISURE.map((r) => r[1]);
   assert.ok(et.includes("Polpaccio DX") && et.includes("Polpaccio SX"));
 });
@@ -37,7 +37,6 @@ test("339.2 la card del telefono non mostra piu' i quattro campi, mostra DX e SX
   ["collo", "polso", "glutei", "\"coscia\""].forEach((k) => assert.equal(card.includes('["' + k.replace(/"/g, "") + '",'), false, "campo ancora in pagina: " + k));
   assert.match(card, /\["polpaccio_dx", "🦵 Polpaccio DX"\]/);
   assert.match(card, /\["polpaccio_sx", "🦵 Polpaccio SX"\]/);
-  assert.match(card, /\["polpaccio", "🦵 Polpaccio"\]/);
 });
 
 test("339.3 CSV storico e PC conoscono le chiavi nuove", () => {
@@ -52,7 +51,6 @@ test("339.4 Fitdays riempie Polpaccio DX e SX, e la coscia non finisce piu' nei 
   assert.equal(NOMI.polpaccio_sx, "Polpaccio SX");
   const e = leggiFitdays("Alice 24/12/2026 15:24\nL Polpaccio 36.6 cm\nR Polpaccio 37.3 cm\nL Coscia 56.9 cm\nR Coscia 60.3 cm");
   assert.equal(e.ok, true, e.motivo);
-  assert.equal(e.misure.polpaccio, 36.95);
   assert.equal(e.misure.polpaccio_sx, 36.6);
   assert.equal(e.misure.polpaccio_dx, 37.3);
   assert.equal("coscia" in e.misure, false);
