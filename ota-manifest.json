@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.95-passo164-monitor-annuale-20261229",
+ "build": "b2.96-passo165-monitor-lampadina-mappa-20261229",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "ff4766b8d7bdf62d2b9d2d792fa70b916da35ed10e8ece5f518f95c49b9eafc6",
+ "hashBundle": "924f80fce0933942ef482beb94829f6a2642ec0f886aa6ec6f0a08e681fd33d3",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "3979c3e7806b3b5e2c8e7bc863aeb9485dcadc2b5d653aa48e28c7911f587e8a",
-   "bytes": 1277
+   "sha256": "e52c4cd77248e46ecc644ff4a513e13b737bb609745a9a68e03dcf767057ec52",
+   "bytes": 1285
   },
   {
    "path": "comune/accesso.js",
@@ -1003,8 +1003,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "164e8432176d81aab5b0d90bde949ff8e32ffcec6083d6c1f699185d35be6924",
-   "bytes": 2749
+   "sha256": "38baa7704dd090bb136cde605251f36a2cd41f1f63bfc0af92eb23b17e12de82",
+   "bytes": 2765
   },
   {
    "path": "mobile/_anteprima-alim-fase-pc.html",
@@ -1099,8 +1099,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "8a6a0f465c10640cbfd614557ad54f46d007980258a6dbadbfa156fa221ae68c",
-   "bytes": 62424
+   "sha256": "7a96f5a3e037c356923bb6310d9a13427937a36d1b628435f0abc428dd602da4",
+   "bytes": 62448
   },
   {
    "path": "mobile/lettura.html",

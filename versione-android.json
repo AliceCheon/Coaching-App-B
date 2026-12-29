@@ -1,8 +1,8 @@
 {
-  "build": "b2.95-passo164-monitor-annuale-20261229",
+  "build": "b2.96-passo165-monitor-lampadina-mappa-20261229",
   "versionCode": 294,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.94/barbell-diva-2.94-v294.apk",
-  "nota": "Bundle web b2.95 (Monitor annuale audit scelte Alice 1A-7A, ok Alice 29/12): modifica PC, nessun nuovo APK da installare; sul PC basta ricaricare la pagina, sul telefono arriva via OTA sopra APK 2.94 senza disinstallare.",
+  "nota": "Bundle web b2.96 (Monitor annuale: lampadina non copre anno e frecce, mappa ingrandita a tutta larghezza, ok Alice 29/12): modifica PC, nessun nuovo APK da installare; sul PC basta ricaricare la pagina, sul telefono arriva via OTA sopra APK 2.94 senza disinstallare.",
   "versionCodeNativoRichiesto": 294,
   "versionCodeNativoMinimo": 237
 }
