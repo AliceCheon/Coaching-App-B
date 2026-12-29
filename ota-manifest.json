@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.94-passo163-solo-polpaccio-dx-sx-20261229",
+ "build": "b2.95-passo164-monitor-annuale-20261229",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "23517263c866d9f4846f1006f33576eafba06b7f9061c0ab707b0ee36d2b195f",
+ "hashBundle": "ff4766b8d7bdf62d2b9d2d792fa70b916da35ed10e8ece5f518f95c49b9eafc6",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "a65a47b0817f308c3bf4f1cd47e9a23aadf4fa7c0106d39b63c3a57bdf8ba5e5",
-   "bytes": 1282
+   "sha256": "3979c3e7806b3b5e2c8e7bc863aeb9485dcadc2b5d653aa48e28c7911f587e8a",
+   "bytes": 1277
   },
   {
    "path": "comune/accesso.js",
@@ -187,8 +187,8 @@
   {
    "path": "comune/diva-tab-suggerimenti.js",
    "url": "comune/diva-tab-suggerimenti.js",
-   "sha256": "df49efdc08ce4dc30ddcc2f0e49274ae7e7e6dd4c608f31453db172cd17f7ba3",
-   "bytes": 26611
+   "sha256": "cf63d698135645b7c134640a8ccba7b0771417619f96c6b222b8b26aedee1b79",
+   "bytes": 27958
   },
   {
    "path": "comune/diva-volto.js",
@@ -415,8 +415,8 @@
   {
    "path": "comune/peso-b.js",
    "url": "comune/peso-b.js",
-   "sha256": "dea6cbe9d4d4327b9e386d076135a2430ea948b8405e73b9f2c3e8a80647b338",
-   "bytes": 7075
+   "sha256": "f3d76cb6cb538b0f53a1bb08d50bc3304f22a745e5664f0fa97015d55f317cb4",
+   "bytes": 7966
   },
   {
    "path": "comune/peso-medie.js",
@@ -901,14 +901,14 @@
   {
    "path": "comune/vista-monitor-annuale.js",
    "url": "comune/vista-monitor-annuale.js",
-   "sha256": "6fc466779f4e93c3176ee2918f98f3a7c178dc37817fc54724ba745caff341aa",
-   "bytes": 11656
+   "sha256": "5926a9e0994c8a08a9443c61882fa15aac5fe10d47157b651432ca24e58c3c19",
+   "bytes": 15950
   },
   {
    "path": "comune/vista-monitor-peso.js",
    "url": "comune/vista-monitor-peso.js",
-   "sha256": "34108259489573b4d4529f75fba239b492f7b4a7f71ad79c7a01acc931917dee",
-   "bytes": 24572
+   "sha256": "ab9e4094aad91c0c4124cc33b447ed84416a485893c7c41cd44a59e78d94b73c",
+   "bytes": 23769
   },
   {
    "path": "comune/vista-overview.js",
@@ -1003,8 +1003,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "d4173d604006b729c6852c17d310c561fece3eb82de5f2eb6d3ccb3498f00114",
-   "bytes": 2759
+   "sha256": "164e8432176d81aab5b0d90bde949ff8e32ffcec6083d6c1f699185d35be6924",
+   "bytes": 2749
   },
   {
    "path": "mobile/_anteprima-alim-fase-pc.html",
@@ -1099,8 +1099,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "3634cf08c2a01a1ce4bcf8cf1dab0aceb46e5ae74b54f8eb5a934effa5b3653d",
-   "bytes": 62439
+   "sha256": "8a6a0f465c10640cbfd614557ad54f46d007980258a6dbadbfa156fa221ae68c",
+   "bytes": 62424
   },
   {
    "path": "mobile/lettura.html",
