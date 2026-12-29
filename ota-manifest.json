@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.91-passo160-fitdays-righe-a-colonne-20261229",
+ "build": "b2.92-passo161-fitdays-etichette-sporche-20261229",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "88a2a116ab4e74c63e39fa5a235b11a67a6d801f20906176ad2834d5c2f857de",
+ "hashBundle": "7db93d12573fd6bc2c801ef5431d76d2278829b7bc0ae407cbd31776ec711258",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "9ccb4f94d1b8e1982fcc45e083fbda307d1f5b90196fea7737b0e809c702eb04",
-   "bytes": 1285
+   "sha256": "adb6107c3bb2130abb4aa7870e9f1af19b803f6f75d9b28add814195b76919ba",
+   "bytes": 1287
   },
   {
    "path": "comune/accesso.js",
@@ -247,8 +247,8 @@
   {
    "path": "comune/fitdays-immagine.js",
    "url": "comune/fitdays-immagine.js",
-   "sha256": "dadb0c9e20c6facea77734dbbe1a277f7713f3c6859055afa47481299cf8cb21",
-   "bytes": 13743
+   "sha256": "f0e480f270e7b8f5d92874c47169bb331b1ac81639be91354ede4444157cb0dc",
+   "bytes": 13934
   },
   {
    "path": "comune/font/jetbrains-mono-400.woff2",
@@ -1003,8 +1003,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "fa56cb3b970c2aa80db5906e49b55972074835bca857980398420c179f725d35",
-   "bytes": 2765
+   "sha256": "b5b82321520869529cecb168acc769683074a7ab3a41d32b6251c341daceb95a",
+   "bytes": 2769
   },
   {
    "path": "mobile/_anteprima-alim-fase-pc.html",
@@ -1099,8 +1099,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "40c5525a3e22cb7fe4961f1974b39636cc65afbcf4b6c7181215fa4cf9be0006",
-   "bytes": 62448
+   "sha256": "a0b596239b0f4b71a47151e66b36b87c067353f8731fa825efea84cb5d468773",
+   "bytes": 62454
   },
   {
    "path": "mobile/lettura.html",

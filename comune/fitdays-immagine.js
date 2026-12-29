@@ -50,38 +50,57 @@ function latoDi(parola) {
   return "";
 }
 
-/* L'etichetta Fitdays -> la chiave della schermata. Null = non e' una circonferenza. */
+/* L'etichetta Fitdays -> la chiave della schermata. Null = non e' una circonferenza.
+ * v2.92 (Alice, 29/12/2026): l'OCR attacca spesso icone e numeri davanti
+ * all'etichetta («2% Spalla 50.3cm», «(Gz3) L Braccio 50.3cms», «Rcoscia»):
+ * qui si cerca l'etichetta DENTRO le parole della riga, ignorando il resto. */
+function baseDi(p) {
+  if (!p) return "";
+  if (/^collo$/.test(p)) return "collo";
+  if (/^spall[ae]$/.test(p)) return "spalle";
+  if (/^(petto|torace)$/.test(p)) return "torace";
+  if (/^vita$/.test(p)) return "vita";
+  if (/^(fianchi|fianco|bacino)$/.test(p)) return "fianchi";
+  if (/^glutei$/.test(p)) return "glutei";
+  if (/^avambracc?io$/.test(p)) return "avambraccio";
+  if (/^polso$/.test(p)) return "polso";
+  if (/^caviglia$/.test(p)) return "caviglia";
+  if (/^(braccio|braccia|bicipite)$/.test(p)) return "braccio";
+  if (/^coscia$/.test(p)) return "coscia";
+  if (/^(polpaccio|polpacci|gamba)$/.test(p)) return "polpaccio";
+  return "";
+}
+
+const BASE_SINGOLE = Object.freeze({
+  collo: "collo", spalle: "spalle", torace: "torace", vita: "vita", fianchi: "fianchi",
+  glutei: "glutei", avambraccio: "avambraccio", polso: "polso", caviglia: "caviglia"
+});
+const BASE_DOPPIE = Object.freeze({ braccio: "braccio", coscia: "coscia", polpaccio: "polpaccio" });
+
 export function voceDaEtichetta(grezza) {
-  let parole = pulisci(grezza).replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+  const parole = pulisci(grezza).replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
   if (!parole.length) return null;
   const intero = parole.join(" ");
   if (/\b(whr|punteggio|score|bmi|peso|eta|metabolica|grasso|acqua|muscolo)\b/.test(intero)) return null;
-  let lato = latoDi(parole[0]);
-  if (lato) parole = parole.slice(1);
-  if (!lato && parole.length > 1) {
-    const ultimo = latoDi(parole[parole.length - 1]);
-    if (ultimo) { lato = ultimo; parole = parole.slice(0, -1); }
+  for (let i = 0; i < parole.length; i += 1) {
+    let parola = parole[i];
+    let lato = "";
+    /* «Rcoscia» / «lbraccio»: il lato attaccato alla parola. */
+    const attaccato = /^(l|r|sx|dx)([a-z]+)$/.exec(parola);
+    if (attaccato && baseDi(attaccato[2])) { lato = latoDi(attaccato[1]) || attaccato[1]; parola = attaccato[2]; }
+    if (parola === "radice" && baseDi(parole[i + 1] || "") === "coscia") {
+      const coda = latoDi(parole[i + 2] || "");
+      return coda ? { chiave: "radice_coscia_" + coda } : null;
+    }
+    if (!lato) {
+      const prima = latoDi(parola);
+      if (prima && baseDi(parole[i + 1] || "")) { lato = prima; parola = parole[i + 1]; }
+    }
+    const base = baseDi(parola);
+    if (!base) continue;
+    if (BASE_SINGOLE[base]) return { chiave: BASE_SINGOLE[base] };
+    if (BASE_DOPPIE[base]) return { chiave: lato ? base + "_" + lato : base };
   }
-  const resto = parole.join(" ");
-  if (!resto) return null;
-  if (/^radice\b/.test(resto)) {
-    if (lato) return { chiave: "radice_coscia_" + lato };
-    if (/\b(dx|destra)\b/.test(resto)) return { chiave: "radice_coscia_dx" };
-    if (/\b(sx|sinistra)\b/.test(resto)) return { chiave: "radice_coscia_sx" };
-    return null;
-  }
-  if (/^collo$/.test(resto)) return { chiave: "collo" };
-  if (/^spall[ae]$/.test(resto)) return { chiave: "spalle" };
-  if (/^(petto|torace)$/.test(resto)) return { chiave: "torace" };
-  if (/^vita$/.test(resto)) return { chiave: "vita" };
-  if (/^(fianchi|fianco|bacino)$/.test(resto)) return { chiave: "fianchi" };
-  if (/^glutei$/.test(resto)) return { chiave: "glutei" };
-  if (/^avambracc?io$/.test(resto)) return { chiave: "avambraccio" };
-  if (/^polso$/.test(resto)) return { chiave: "polso" };
-  if (/^caviglia$/.test(resto)) return { chiave: "caviglia" };
-  if (/^(braccio|braccia|bicipite)$/.test(resto)) return { chiave: lato ? "braccio_" + lato : "braccio" };
-  if (/^coscia$/.test(resto)) return { chiave: lato ? "coscia_" + lato : "coscia" };
-  if (/^(polpaccio|polpacci|gamba)$/.test(resto)) return { chiave: lato ? "polpaccio_" + lato : "polpaccio" };
   return null;
 }
 
@@ -197,23 +216,15 @@ export function leggiFitdays(testoGrezzo) {
   const righeLette = [];
   for (let i = 0; i < righe.length; i += 1) {
     const riga = righe[i];
-    const senzaCoda = riga.replace(/\s+\d{1,3}(?:[.,]\d{1,2})?\s*(cm)?\s*$/i, "").trim();
-    const tentativi = senzaCoda && senzaCoda !== riga ? [riga, senzaCoda] : [riga];
-    let voce = null; let usata = "";
-    for (const t of tentativi) {
-      const v = voceDaEtichetta(t);
-      if (v) { voce = v; usata = t; break; }
-    }
+    const voce = voceDaEtichetta(riga);
     if (!voce) continue;
     let valore = null;
-    const dopo = riga.indexOf(usata) === 0 ? riga.slice(usata.length) : (usata === riga ? "" : riga);
-    const stessaRiga = numeriDi(dopo);
-    if (stessaRiga.length) valore = stessaRiga[0];
+    const stessa = numeriDi(riga);
+    if (stessa.length) valore = stessa[0];
     else {
       for (let j = i + 1; j < Math.min(righe.length, i + 3); j += 1) {
         const prossima = righe[j];
-        const prossimaSenzaCoda = prossima.replace(/\s+\d{1,3}(?:[.,]\d{1,2})?\s*(cm)?\s*$/i, "").trim();
-        if (/^[a-z]/i.test(prossima) && (voceDaEtichetta(prossima) || voceDaEtichetta(prossimaSenzaCoda))) break;
+        if (voceDaEtichetta(prossima)) break;
         const ns = numeriDi(prossima);
         if (ns.length) { valore = ns[0]; break; }
       }
@@ -266,7 +277,10 @@ export function leggiFitdays(testoGrezzo) {
         (estratto ? " Ho letto questo: «" + estratto + "»." : "")
     };
   }
-  return { ok: true, data: data, ora: ora, voci: voci, misure: misure, compositi: compositi, righe: righeLette };
+  return {
+    ok: true, data: data, ora: ora, voci: voci, misure: misure, compositi: compositi, righe: righeLette,
+    estratto: testo.replace(/\s+/g, " ").trim().slice(0, 160)
+  };
 }
 
 function uno(valore) {
@@ -289,7 +303,8 @@ export function testoFitdays(esito) {
     .map((c) => c.etichetta + " = media di L " + uno(c.sx) + " e R " + uno(c.dx));
   const quando = e.data ? (" del " + dataBreve(e.data)) : " (data non trovata: resta quella nel campo Data)";
   return "✓ Fitdays" + quando + (e.ora ? " " + e.ora : "") + ": " + pezzi.join(" · ") + " cm" +
-    (media.length ? ". " + media.join("; ") : "") + ". Controlla i campi e premi «Salva circonferenze».";
+    (media.length ? ". " + media.join("; ") : "") + ". Controlla i campi e premi «Salva circonferenze»." +
+    (e.estratto ? " [letto: «" + e.estratto + "»]" : "");
 }
 
 /* v2.91 — dal risultato del plugin (testo + righe con coordinate) alle misure:

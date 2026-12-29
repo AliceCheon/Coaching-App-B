@@ -7,7 +7,7 @@
  * - Nessun dato personale in questo file: solo identificativi di progetto.
  */
 window.BD_B = {
-  build: "b2.91-passo160-fitdays-righe-a-colonne-20261229",
+  build: "b2.92-passo161-fitdays-etichette-sporche-20261229",
   versionCodeAndroid: 280,
   nomeAppAuth: "B",
   googleWebClientId: "411536425865-77roh93f79srmsi56u3d2s2dtj08furo.apps.googleusercontent.com", // pubblico OAuth Web, Firebase Console > Authentication > Google
