@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.86-passo155-alimentazione-solo-fase-piano-pc-20261229",
+ "build": "b2.87-passo156-colori-righe-leggibili-trascinamento-rilascio-20261229",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "9e9a7920584ff1c27e40c4bd90413a1df7779a0582c05b60094cc2eb152c070d",
+ "hashBundle": "bb65bed153ed5902557c25b840ca28f5b7f5f45385b0724cf31fa7d4b6f8fbc6",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "31f73667e49df6339acda8b7aa7e3a22e7e06c02380138b305b0c36815cfdb81",
-   "bytes": 1294
+   "sha256": "789d86d61171407fed9c87effe3de1729d0434efc8879cfd8b12c0a1cb3221ef",
+   "bytes": 1307
   },
   {
    "path": "comune/accesso.js",
@@ -925,8 +925,8 @@
   {
    "path": "comune/vista-programma.js",
    "url": "comune/vista-programma.js",
-   "sha256": "81e9043b95bcc48348cf6831e23ee3fbeb3edcdd5c8c16b08916e78f4edb0797",
-   "bytes": 262036
+   "sha256": "be324ce069538c350112aa9f24e36c1acd7454ef67f1983ab49a4906f22fec7e",
+   "bytes": 263980
   },
   {
    "path": "comune/vista-progressioni-pagina.js",
@@ -997,8 +997,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "6487f0f511c5c7d78977e3733bc1b8865d45cd79ff490343d455bc91eb506ec9",
-   "bytes": 2783
+   "sha256": "f75e03e4da72cee2b1db69b49a0052c835fa05854f47c08992a3a982916c426e",
+   "bytes": 2809
   },
   {
    "path": "mobile/_anteprima-alim-fase-pc.html",
@@ -1093,8 +1093,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "2d094d3d93fa38954979ccf1d97c33505d2d42436ba2084968a7525dcda38937",
-   "bytes": 62475
+   "sha256": "e2314969604a7833220275a7c1880dc5de28f6d5bc161ed1f60b43e4d06cf0fb",
+   "bytes": 62514
   },
   {
    "path": "mobile/lettura.html",

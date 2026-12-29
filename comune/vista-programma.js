@@ -2681,6 +2681,37 @@ function posizionaSegno(corpo, segno, riga, sopra) {
   corpo.insertBefore(segno, dopo);
 }
 
+/* v2.87 — la posizione di arrivo si legge dai centri delle righe (quelle vive,
+ * senza la riga che si sta portando): quante righe hanno il centro sopra il
+ * punto del mouse. Fuori dalla tabella vale 0 (in cima) o il fondo. */
+function indiceDalPunto(corpo, y, escludi) {
+  const vive = Array.prototype.slice.call(corpo.querySelectorAll("tr.p8-r:not(.p8-tec)"))
+    .filter((r) => r !== escludi);
+  let n2 = 0;
+  for (let i = 0; i < vive.length; i += 1) {
+    const r = vive[i].getBoundingClientRect();
+    if (y > r.top + r.height / 2) n2 += 1; else break;
+  }
+  return n2;
+}
+
+/* v2.87 — la riga segno si mette davanti alla riga dove si atterrerebbe: non
+ * sparisce piu' quando il mouse esce dai rettangoli. */
+function posizionaSegnoAlPunto(corpo, segno, y, escludi) {
+  if (!corpo || !segno || segno.parentNode !== corpo) return;
+  const vive = Array.prototype.slice.call(corpo.querySelectorAll("tr.p8-r:not(.p8-tec)"))
+    .filter((r) => r !== escludi);
+  if (!vive.length) return;
+  const k = indiceDalPunto(corpo, y, escludi);
+  if (k >= vive.length) {
+    let dopo = vive[vive.length - 1].nextSibling;
+    while (dopo && dopo.classList && dopo.classList.contains("p8-tec")) dopo = dopo.nextSibling;
+    corpo.insertBefore(segno, dopo);
+  } else {
+    corpo.insertBefore(segno, vive[k]);
+  }
+}
+
 function bersaglioTrascinamento(corpo, segno, y) {
   const vive = Array.prototype.slice.call(corpo.querySelectorAll("tr.p8-r:not(.p8-tec)"))
     .filter((r) => r !== segno);
@@ -2786,21 +2817,31 @@ function agganciaCorpoTrascinamento(doc, corpo) {
     if (!trascinamento || !trascinamento.segno) return;
     if (ev && ev.preventDefault) ev.preventDefault();
     if (ev && ev.dataTransfer) { try { ev.dataTransfer.dropEffect = "move"; } catch (errore) {} }
-    if (!bersaglioTrascinamento(corpo, trascinamento.segno, ev.clientY)) {
-      if (trascinamento.segno.parentNode) trascinamento.segno.parentNode.removeChild(trascinamento.segno);
-    }
+    if (ev && typeof ev.clientY === "number") posizionaSegnoAlPunto(corpo, trascinamento.segno, ev.clientY, trascinamento.tr);
   });
+  /* v2.87 (Alice, 29/12/2026) — «si vede il segno ma l'esercizio non si
+   * sposta». Il rilascio calcolava la posizione solo se il mouse cadeva
+   * DENTRO il rettangolo di una riga: fra due righe, sulla riga segno o sotto
+   * l'ultima il rilascio non chiedeva niente e la riga restava dov'era, zitta.
+   * Ora la posizione si legge dai centri delle righe: vale dappertutto. */
   corpo.addEventListener("drop", (ev) => {
     if (!trascinamento || !trascinamento.segno) return;
     if (ev && ev.preventDefault) ev.preventDefault();
-    bersaglioTrascinamento(corpo, trascinamento.segno, ev.clientY);
-    const inserimento = posizioneDiInserimento(corpo, trascinamento.segno);
     const mosso = trascinamento;
-    const vive = Array.prototype.slice.call(corpo.querySelectorAll("tr.p8-r:not(.p8-tec)"));
+    const vive = Array.prototype.slice.call(corpo.querySelectorAll("tr.p8-r:not(.p8-tec)"))
+      .filter((r) => r !== mosso.segno);
     const da = vive.indexOf(mosso.tr);
+    let arrivo = null;
+    if (da >= 0 && ev && typeof ev.clientY === "number") {
+      try { arrivo = indiceDalPunto(corpo, ev.clientY, mosso.tr); } catch (errore) { arrivo = null; }
+    }
+    if (arrivo == null && da >= 0 && mosso.segno.parentNode === corpo) {
+      const inserimento = posizioneDiInserimento(corpo, mosso.segno);
+      if (inserimento != null) arrivo = inserimento > da ? inserimento - 1 : inserimento;
+    }
     chiudiTrascinamento(doc);
-    if (inserimento == null || da < 0) return;
-    const arrivo = inserimento > da ? inserimento - 1 : inserimento;
+    if (arrivo == null || da < 0) return;
+    arrivo = Math.max(0, Math.min(vive.length - 1, arrivo));
     if (arrivo === da) return;
     /* Passo 108 — la riga e' gia' al posto nuovo a schermo: la scrittura
      * arriva dopo. Se il salvataggio fallisce, la rilettura rimette la riga
