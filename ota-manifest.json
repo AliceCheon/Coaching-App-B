@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.88-passo157-dopo-mangiato-una-volta-al-giorno-20261229",
+ "build": "b2.89-passo158-colore-righe-non-sparisce-20261229",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "51bf105129218a72f2c4a003b44fddbe86bcd33f238af01211591b1649a3780e",
+ "hashBundle": "15208c18247fff50da2e81db8bbb9bc615efa61803d942ead557d3579cd3ad38",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "27b74d53ef6687d287790073ab96b24c2aa62a52a4ce735b2103afc584ffcd9d",
-   "bytes": 1295
+   "sha256": "043683891fb03318eb2c116cb92a14ac78fad3d3e1ecd0e76c205399fef68e8e",
+   "bytes": 1287
   },
   {
    "path": "comune/accesso.js",
@@ -727,8 +727,8 @@
   {
    "path": "comune/schede-v2.js",
    "url": "comune/schede-v2.js",
-   "sha256": "cf610ef51d61a82c6bddd1df8cd71cfe13b8386e9fd76073a4131ae833433f24",
-   "bytes": 21820
+   "sha256": "87850c378e90b77e13a0a5a93b39aeda631040db83c52bf4f767b1ab21ae6270",
+   "bytes": 22267
   },
   {
    "path": "comune/scheletri.js",
@@ -997,8 +997,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "574a767dfe470cc5f02f4530cb3f05eb51d0c4a0fc1fe2b69f734722616e94d5",
-   "bytes": 2785
+   "sha256": "8a06a5755a0d50f7945dddbe98223c249262b669dc6ef2dab715d6ea89a479e8",
+   "bytes": 2769
   },
   {
    "path": "mobile/_anteprima-alim-fase-pc.html",
@@ -1093,8 +1093,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "306961d464295098064b2071645560b4c3f3bea1556d866e1cf510ed78e97d94",
-   "bytes": 62478
+   "sha256": "548b92b828f00959a2b36238fdef5fcfb0890f47e0253e5d596a7e9c62f5b63a",
+   "bytes": 62454
   },
   {
    "path": "mobile/lettura.html",

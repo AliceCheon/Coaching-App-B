@@ -1,8 +1,8 @@
 {
-  "build": "b2.88-passo157-dopo-mangiato-una-volta-al-giorno-20261229",
-  "versionCode": 288,
-  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.88/barbell-diva-2.88-v288.apk",
-  "nota": "Bundle web b2.88 + APK 2.88: il questionario «Come ti senti dopo mangiato» si compila una volta al giorno — dopo il salvataggio la card mostra le risposte di oggi, badge compilato e «torna domani»; installare APK sopra senza disinstallare; web anche via OTA.",
-  "versionCodeNativoRichiesto": 288,
+  "build": "b2.89-passo158-colore-righe-non-sparisce-20261229",
+  "versionCode": 289,
+  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.89/barbell-diva-2.89-v289.apk",
+  "nota": "Bundle web b2.89 + APK 2.89: il colore delle righe non sparisce piu’ dopo i ridisegni della tabella Programma (la copia normalizzata degli esercizi ora porta il campo colore); installare APK sopra senza disinstallare; web anche via OTA.",
+  "versionCodeNativoRichiesto": 289,
   "versionCodeNativoMinimo": 237
 }

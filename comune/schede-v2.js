@@ -1,3 +1,4 @@
+import { coloreRigaValido } from "./colori-riga.js";
 /* Barbell Diva B — le schede vere dei programmi v2 (fase 2.5, SOLA LETTURA).
  *
  * Perché questo modulo esiste: nel formato v2 A non mette le schede dentro il
@@ -59,6 +60,10 @@ export const CAMPI_ESERCIZIO = Object.freeze({
   recupero: Object.freeze(["rest", "recupero", "pausa"]),
   tempo: Object.freeze(["tempo", "cadenza"]),
   nota: Object.freeze(["note", "nota", "note2"]),
+  /* v2.89 (Alice, 29/12/2026) — il colore della riga (pennellino): senza
+   * questo campo la copia normalizzata lo perdeva e la fascia tornava grigia
+   * a ogni ridisegno della tabella. */
+  colore: Object.freeze(["colore", "color"]),
   settimane: Object.freeze(["weeks", "manuale", "manualWeeks"])
 });
 
@@ -330,6 +335,8 @@ export function esercizioNormalizzato(esercizio, indice) {
     sup: testo(e.sup),
     nota: testo(primoCampo(e, CAMPI_ESERCIZIO.nota)),
     ordine: numero(primoCampo(e, CAMPI_ESERCIZIO.ordine)) == null ? indice : numero(primoCampo(e, CAMPI_ESERCIZIO.ordine)),
+    /* v2.89 — il colore resta sulla riga disegnata: id valido o stringa vuota. */
+    colore: coloreRigaValido(primoCampo(e, CAMPI_ESERCIZIO.colore)),
     prescrizione: prescrizione(e)
   };
 }
