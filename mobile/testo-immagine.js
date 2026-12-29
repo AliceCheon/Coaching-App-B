@@ -73,8 +73,11 @@ export async function leggiTestoImmagine(file, opz) {
     const immagine = await ridimensionaSePuoi(originale, win);
     const esito = await plugin.riconosci({ immagine: immagine });
     const testo = String((esito && esito.testo) || "");
-    if (!testo.trim()) return { ok: false, motivo: "Nel file non ho trovato testo: scegli lo screenshot intero del report Fitdays «Dati misurati»." };
-    return { ok: true, testo: testo };
+    /* v2.91: si passano anche le righe con le coordinate (x/y), utili a
+     * riunire etichetta e numero che ML Kit restituisce in blocchi separati. */
+    const righe = Array.isArray(esito && esito.righe) ? esito.righe : null;
+    if (!testo.trim() && !(righe && righe.length)) return { ok: false, motivo: "Nel file non ho trovato testo: scegli lo screenshot intero del report Fitdays «Dati misurati»." };
+    return { ok: true, testo: testo, righe: righe };
   } catch (e) {
     return { ok: false, motivo: "Riconoscimento non riuscito: " + ((e && e.message) || "errore sconosciuto") };
   }

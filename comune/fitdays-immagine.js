@@ -122,6 +122,73 @@ export function oraDi(testo) {
   return String(h).padStart(2, "0") + ":" + String(mi).padStart(2, "0");
 }
 
+/* v2.91 (Alice, 29/12/2026) — le righe visive.
+ * ML Kit restituisce il testo a blocchi: nel report Fitdays l'etichetta
+ * («Spalla») e il numero («50.3 cm») sono in due colonne, e capita che
+ * arrivino prima tutte le etichette e poi tutti i numeri. Qui, se le righe
+ * portano le coordinate (x, y, alto), si ricostruisce la riga VISIVA:
+ * gruppi con y vicina, ordinati per x, uniti in «Spalla 50.3 cm». Senza
+ * coordinate ritorna null e si resta sul testo semplice. */
+export function righeVisive(righe) {
+  if (!Array.isArray(righe)) return null;
+  const voci = righe.map((r) => {
+    const testo = String((r && (r.testo || r.text)) == null ? "" : (r && (r.testo || r.text))).replace(/\s+/g, " ").trim();
+    const x = Number(r && r.x);
+    const y = Number(r && r.y);
+    const alto = Number(r && r.alto);
+    return { testo: testo, x: Number.isFinite(x) ? x : null, y: Number.isFinite(y) ? y : null, alto: Number.isFinite(alto) && alto > 0 ? alto : 0 };
+  }).filter((r) => r.testo);
+  if (!voci.length) return null;
+  const conPos = voci.filter((r) => r.x != null && r.y != null);
+  if (conPos.length < Math.max(2, Math.ceil(voci.length * 0.6))) return null;
+  const ordinate = conPos.slice().sort((a, b) => a.y - b.y || a.x - b.x);
+  const gruppi = [];
+  for (const r of ordinate) {
+    const u = gruppi[gruppi.length - 1];
+    const tolleranza = Math.max(u ? (u.alto || 0) * 0.6 : 0, r.alto * 0.6, 6);
+    if (u && Math.abs(r.y - u.y) <= tolleranza) {
+      u.voci.push(r);
+      u.alto = Math.max(u.alto, r.alto);
+    } else {
+      gruppi.push({ y: r.y, alto: r.alto, voci: [r] });
+    }
+  }
+  return gruppi.map((g) => g.voci.sort((a, b) => a.x - b.x).map((v) => v.testo).join(" ").trim()).filter(Boolean);
+}
+
+/* Ripiego per il testo “a due blocchi” (nessuna coordinata): un gruppo di
+ * righe-etichetta seguite dallo stesso numero di righe-numero si accoppiano
+ * in ordine, come appaiono nel report. */
+function coppieDiColonna(righe) {
+  const soloNumero = (t) => /^\d{1,3}(?:[.,]\d{1,2})?\s*(cm)?$/i.test(String(t || "").trim());
+  const valore = (t) => Number(String(t).replace(",", ".").replace(/[^\d.].*$/, ""));
+  const out = [];
+  let i = 0;
+  while (i < righe.length) {
+    const etichette = [];
+    while (i < righe.length && !soloNumero(righe[i])) {
+      const v = voceDaEtichetta(righe[i]);
+      if (!v) break;
+      etichette.push({ chiave: v.chiave, riga: i });
+      i += 1;
+    }
+    if (etichette.length >= 2) {
+      const numeri = [];
+      let j = i;
+      while (j < righe.length && soloNumero(righe[j])) { numeri.push(valore(righe[j])); j += 1; }
+      if (numeri.length === etichette.length) {
+        etichette.forEach((e, k) => out.push({ chiave: e.chiave, valore: numeri[k] }));
+        i = j;
+        continue;
+      }
+      i = etichette[etichette.length - 1].riga + 1;
+      continue;
+    }
+    i += 1;
+  }
+  return out;
+}
+
 /* Dal testo OCR alle misure. Non lancia mai: ritorna sempre un esito leggibile. */
 export function leggiFitdays(testoGrezzo) {
   const testo = String(testoGrezzo == null ? "" : testoGrezzo);
@@ -156,6 +223,18 @@ export function leggiFitdays(testoGrezzo) {
     righeLette.push({ chiave: voce.chiave, valore: valore });
   }
 
+  /* v2.91 — il testo a due colonne (etichette in fila, poi numeri in fila):
+   * se c'e' un blocco di etichette seguito dallo stesso numero di numeri,
+   * quei valori vincono su cio' che il giro normale ha letto per sbaglio
+   * (l'ultima etichetta aggancia il primo numero della colonna accanto). */
+  const colonne = coppieDiColonna(righe);
+  if (colonne.length >= 2) {
+    for (const c of colonne) {
+      voci[c.chiave] = c.valore;
+      righeLette.push({ chiave: c.chiave, valore: c.valore, colonna: true });
+    }
+  }
+
   const misure = {};
   SEMPLICI.forEach((k) => { if (voci[k] != null) misure[k] = voci[k]; });
   const compositi = [];
@@ -179,9 +258,12 @@ export function leggiFitdays(testoGrezzo) {
   const data = dataDi(testo);
   const ora = oraDi(testo);
   if (!Object.keys(misure).length) {
+    const estratto = testo.replace(/\s+/g, " ").trim().slice(0, 200);
     return {
       ok: false, data: data, ora: ora, voci: voci, misure: {}, compositi: [],
-      motivo: "Nel testo dell'immagine non ho trovato circonferenze Fitdays: usa lo screenshot del report «Dati misurati» con le righe in cm."
+      estratto: estratto,
+      motivo: "Nel testo dell'immagine non ho trovato circonferenze Fitdays: usa lo screenshot del report «Dati misurati» con le righe in cm." +
+        (estratto ? " Ho letto questo: «" + estratto + "»." : "")
     };
   }
   return { ok: true, data: data, ora: ora, voci: voci, misure: misure, compositi: compositi, righe: righeLette };
@@ -208,4 +290,17 @@ export function testoFitdays(esito) {
   const quando = e.data ? (" del " + dataBreve(e.data)) : " (data non trovata: resta quella nel campo Data)";
   return "✓ Fitdays" + quando + (e.ora ? " " + e.ora : "") + ": " + pezzi.join(" · ") + " cm" +
     (media.length ? ". " + media.join("; ") : "") + ". Controlla i campi e premi «Salva circonferenze».";
+}
+
+/* v2.91 — dal risultato del plugin (testo + righe con coordinate) alle misure:
+ * prima si ricostruiscono le righe visive (etichetta + numero vicini per y),
+ * poi si passa al lettore di sempre. Se le coordinate non ci sono o non
+ * bastano, si ripiega sul testo semplice. */
+export function leggiFitdaysDaRighe(righe, testo) {
+  const visive = righeVisive(righe);
+  if (visive && visive.length) {
+    const daVisive = leggiFitdays(visive.join("\n"));
+    if (daVisive.ok) return daVisive;
+  }
+  return leggiFitdays(testo || "");
 }

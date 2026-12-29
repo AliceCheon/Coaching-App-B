@@ -134,5 +134,5 @@ test("336.5 app: tasto foto, input immagine, lettore puro e plugin Android", () 
   assert.match(leggi(kt), /TextRecognition\.getClient/);
   assert.match(leggi("android/app/src/main/java/it/barbelldiva/coaching/MainActivity.java"), /registerPlugin\(TestoDivaPlugin\.class\)/);
   assert.match(leggi("android/app/build.gradle"), /com\.google\.mlkit:text-recognition:16\.0\.1/);
-  assert.match(leggi("app-config-b.js"), /b2\.90-/);
+  assert.match(leggi("app-config-b.js"), /b2\.9\d-/);
 });

@@ -30,7 +30,7 @@
  */
 
 import { dettagliGrezzi, unisciDocumentiCheckin, SOTTO_CHECKIN } from "../comune/checkin-telefono.js";
-import { leggiFitdays, testoFitdays } from "../comune/fitdays-immagine.js";
+import { leggiFitdays, leggiFitdaysDaRighe, testoFitdays } from "../comune/fitdays-immagine.js";
 import { leggiTestoImmagine } from "./testo-immagine.js";
 
 const COLLEZIONE = "checkins";
@@ -554,7 +554,10 @@ export async function importaCirconferenzeDaImmagine(opz) {
   if (!doc || !doc.querySelector) return { ok: false, motivo: "La schermata delle misure non è in pagina." };
   const letto = await leggiTestoImmagine(o.file, { finestra: win });
   if (!letto || !letto.ok) return { ok: false, motivo: (letto && letto.motivo) || "riconoscimento non riuscito" };
-  const esito = leggiFitdays(letto.testo);
+  /* v2.91 — il plugin restituisce anche le righe con le coordinate: se ci
+   * sono, si ricostruisce la riga visiva (etichetta + numero) prima di
+   * leggere; altrimenti si usa il testo semplice. */
+  const esito = leggiFitdaysDaRighe(letto.righe, letto.testo);
   if (!esito.ok) return esito;
   const campoData = doc.querySelector("#circData");
   if (esito.data && campoData) campoData.value = esito.data;

@@ -1,8 +1,8 @@
 {
-  "build": "b2.90-passo159-foto-fitdays-circonferenze-20261229",
-  "versionCode": 290,
-  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.90/barbell-diva-2.90-v290.apk",
-  "nota": "Bundle web b2.90 + APK 2.90: in Corpo › Misure c’è «Importa da foto Fitdays» — scegli dalla galleria lo screenshot del report Fitdays e l’app legge data, ora e circonferenze (spalle, petto→torace, vita, fianchi, braccio/coscia/polpaccio come media L-R) e le scrive nei campi; controlli e premi Salva. Serve il nuovo APK (lettore testo ML Kit offline); installare sopra senza disinstallare.",
-  "versionCodeNativoRichiesto": 290,
+  "build": "b2.91-passo160-fitdays-righe-a-colonne-20261229",
+  "versionCode": 291,
+  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.91/barbell-diva-2.91-v291.apk",
+  "nota": "Bundle web b2.91 + APK 2.91: l’import da foto Fitdays ora unisce etichetta e numero anche quando ML Kit restituisce il testo in blocchi separati (usa le coordinate delle righe) e, se non legge, mostra il testo letto; stesso flusso: scegli lo screenshot del report Fitdays, controlla e premi Salva. Installare sopra senza disinstallare.",
+  "versionCodeNativoRichiesto": 291,
   "versionCodeNativoMinimo": 237
 }

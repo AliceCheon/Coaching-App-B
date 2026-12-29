@@ -50,9 +50,27 @@ class TestoDivaPlugin : Plugin() {
         riconoscitore.process(immagine)
             .addOnSuccessListener { risultato ->
                 try {
+                    // v2.91 (Alice, 29/12/2026): ogni riga porta anche la SUA
+                    // posizione (x = sinistra, y = centro verticale, alto =
+                    // altezza): nel report Fitdays etichette e numeri stanno in
+                    // due colonne e a volte ML Kit le restituisce in blocchi
+                    // separati (prima tutte le etichette, poi tutti i numeri).
+                    // Con x/y il lettore in comune/fitdays-immagine.js riunisce
+                    // la riga visiva vera: «Spalla 50.3 cm».
                     val righe = JSArray()
                     for (blocco in risultato.textBlocks) {
-                        for (linea in blocco.lines) righe.put(linea.text)
+                        for (linea in blocco.lines) {
+                            val o = JSObject()
+                            o.put("testo", linea.text ?: "")
+                            val box = linea.boundingBox
+                            if (box != null) {
+                                o.put("x", box.left)
+                                o.put("y", (box.top + box.bottom) / 2)
+                                o.put("alto", box.bottom - box.top)
+                                o.put("largo", box.right - box.left)
+                            }
+                            righe.put(o)
+                        }
                     }
                     val out = JSObject()
                     out.put("testo", risultato.text ?: "")

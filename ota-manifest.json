@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.90-passo159-foto-fitdays-circonferenze-20261229",
+ "build": "b2.91-passo160-fitdays-righe-a-colonne-20261229",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "e05990ab7e7ecfe519d7dd0768a4810a07c4e82f068c58c0f9ce01c03581e6b4",
+ "hashBundle": "88a2a116ab4e74c63e39fa5a235b11a67a6d801f20906176ad2834d5c2f857de",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "c7098ca5db97f384e7bd0b5a85e3a66ed385cbc3f6766c418525468ea05a7e66",
-   "bytes": 1288
+   "sha256": "9ccb4f94d1b8e1982fcc45e083fbda307d1f5b90196fea7737b0e809c702eb04",
+   "bytes": 1285
   },
   {
    "path": "comune/accesso.js",
@@ -247,8 +247,8 @@
   {
    "path": "comune/fitdays-immagine.js",
    "url": "comune/fitdays-immagine.js",
-   "sha256": "bfcd0d18f70934f13e5dbbe2fab6f7649ee30965f70bedaed66a468410a9040f",
-   "bytes": 9632
+   "sha256": "dadb0c9e20c6facea77734dbbe1a277f7713f3c6859055afa47481299cf8cb21",
+   "bytes": 13743
   },
   {
    "path": "comune/font/jetbrains-mono-400.woff2",
@@ -1003,8 +1003,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "7d7860d50a953632c26ab29f7a37af3852dd1bdf672890c9ccd8d7df048629c8",
-   "bytes": 2771
+   "sha256": "fa56cb3b970c2aa80db5906e49b55972074835bca857980398420c179f725d35",
+   "bytes": 2765
   },
   {
    "path": "mobile/_anteprima-alim-fase-pc.html",
@@ -1099,8 +1099,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "d906d5559bb549465e1ec587cf0b07e65dab0fda0aff51b1d5d7fed252d32fb8",
-   "bytes": 62457
+   "sha256": "40c5525a3e22cb7fe4961f1974b39636cc65afbcf4b6c7181215fa4cf9be0006",
+   "bytes": 62448
   },
   {
    "path": "mobile/lettura.html",
@@ -1171,8 +1171,8 @@
   {
    "path": "mobile/storico-misure.js",
    "url": "mobile/storico-misure.js",
-   "sha256": "a3fa8f6ed558ccbcc388323a7f3ee2a50cf232ad5cd24f8669e3997835897bc5",
-   "bytes": 33494
+   "sha256": "23d3f67edc0edeeaef62a3d0fb031534c66edc6ae0ea216386a0a34718ee1b40",
+   "bytes": 33738
   },
   {
    "path": "mobile/sync.js",
@@ -1189,8 +1189,8 @@
   {
    "path": "mobile/testo-immagine.js",
    "url": "mobile/testo-immagine.js",
-   "sha256": "017ccc003350e280e3f32d51c6552d1dd899fbcc344b2e0317c83c4d5d1f90bb",
-   "bytes": 3575
+   "sha256": "c51130baa7795f3ea09635963ed8c9477cc1e59a09cd358ccb06b230b6ae1946",
+   "bytes": 3847
   },
   {
    "path": "mobile/workout-vivo.js",
