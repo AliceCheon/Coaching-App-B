@@ -20,6 +20,7 @@ import { settimaneEsercizi } from "./piano-scheda.js";
 import { chiavePrestazione, PROGRAMMA_NON_REGISTRATO as NON } from "./programma.js";
 
 import { elencoTecniche, nomeTecnica, notaVisibile, recTecnica, eTecnica } from "./tecniche-b.js";
+import { COLORI_RIGA, coloreRigaValido, nomeColoreRiga } from "./colori-riga.js";
 import { testoNota } from "./testo-nota.js";
 import { codiceDistretto, nomeDistretto } from "./distretti-b.js";
 import { esportaProgramma } from "./esporta-esercizi-b.js";
@@ -2762,15 +2763,24 @@ function rendiTrascinabile(doc, contesto) {
     /* subito sotto la riga afferrata: da li' si muove col mouse */
     if (tr.parentNode) posizionaSegno(tr.parentNode, segno, tr, false);
     trascinamento = { tr: tr, segno: segno, scheda: scheda, e: e, nome: nome, mod: mod };
+    agganciaCorpoTrascinamento(doc, tr.parentNode);
   });
   tr.addEventListener("dragend", () => {
     tr.removeAttribute("draggable");
     chiudiTrascinamento(doc);
   });
 
-  /* Il corpo: una volta sola per disegno. */
-  const corpo = tr.parentNode;
-  if (!corpo || corpo.__bdOrdine) return;
+  /* v2.85 (29/12/2026) — il corpo (tbody) si aggancia quando la riga e' GIA'
+   * dentro la tabella. Prima si agganciava qui, ma a questo punto la riga non
+   * e' ancora stata appesa al tbody (lo fa il disegno, piu' tardi): il
+   * dragover/drop non veniva mai attaccato e il rilascio non faceva niente —
+   * per questo il trascinamento «non funzionava». Adesso si aggancia al
+   * dragstart (quando il tr e' in pagina) e, se capita, anche qui. */
+  agganciaCorpoTrascinamento(doc, tr.parentNode);
+}
+
+function agganciaCorpoTrascinamento(doc, corpo) {
+  if (!corpo || corpo.__bdOrdine || typeof corpo.addEventListener !== "function") return;
   corpo.__bdOrdine = true;
   corpo.addEventListener("dragover", (ev) => {
     if (!trascinamento || !trascinamento.segno) return;
@@ -2899,6 +2909,9 @@ function tabellaEsercizi(doc, scheda, r) {
     tr.setAttribute("data-sup", String(e.sup || ""));
     tr.setAttribute("data-sup", String((e && e.sup) || ""));
     tr.setAttribute("data-js", String(indice + 1));
+    /* v2.85 — il colore della fascia (pennellino): vive sul dato, la tinta sta nel CSS */
+    const coloreDiRiga = coloreRigaValido(e && e.colore);
+    if (coloreDiRiga) tr.setAttribute("data-colore", coloreDiRiga);
     tr.appendChild(n(doc, "td", "c-js", (scheda.codice || "") + (indice + 1)));
 
     const dist = n(doc, "td", "c-dist");
@@ -2932,6 +2945,16 @@ function tabellaEsercizi(doc, scheda, r) {
       : pulsanteSpento(doc, "chplus", "", "tecniche di intensità");
     piu.appendChild(cerchioPiu(doc));
     chips.appendChild(piu);
+    /* v2.85 (Alice, 29/12/2026) — il pennellino del colore, accanto alle
+     * tecniche di intensità: apre la tavolozza e colora la fascia (la riga e
+     * le sue figlie tecniche). Si colora solo dal PC, come il resto. */
+    const pennello = mod
+      ? pulsanteVivo(doc, "chpennello" + (coloreDiRiga ? " on" : ""), "", "colora la riga: scegli un colore", () => apriPannelloColore(doc, pennello, scheda, e, tr, mod))
+      : pulsanteSpento(doc, "chpennello", "", "colora la riga");
+    pennello.setAttribute("data-pennello", "true");
+    pennello.appendChild(pennelloIcona(doc));
+    if (coloreDiRiga) pennello.style.color = tintaColoreRiga(coloreDiRiga);
+    chips.appendChild(pennello);
     const gruppo = n(doc, "span", "abgroup");
     gruppo.appendChild(mod
       ? pulsanteVivo(doc, "ab", "\u2715", "cancella riga", () => mod.onCambia({
@@ -4259,6 +4282,9 @@ function rigaTecnicaVista(doc, scheda, padre, riga, indice, mod, numero, inScari
   tr.setAttribute("data-sup", String((padre && padre.sup) || ""));
   tr.setAttribute("data-js", String(indice + 1));
   tr.setAttribute("data-tecnica", String(riga.id || ""));
+  /* v2.85 — la figlia tecnica prende la tinta del padre (stessa fascia) */
+  const coloreDelPadre = coloreRigaValido(padre && padre.colore);
+  if (coloreDelPadre) tr.setAttribute("data-colore", coloreDelPadre);
   tr.appendChild(n(doc, "td", "c-js", "\u21b3"));
 
   /* Passo B.11: la lettera del distretto, la stessa del padre: da sola, la  */
@@ -4340,6 +4366,84 @@ function rigaTecnicaVista(doc, scheda, padre, riga, indice, mod, numero, inScari
 
 /* Il pannello del piu' rotondo: le tre voci, i parametri, la nota. Piccolo,
  * ancorato al bottone, si chiude cliccando fuori. */
+/* --- v2.85 · il colore della riga (Alice, 29/12/2026) -------------------- */
+function tintaColoreRiga(id) {
+  const v = COLORI_RIGA.filter((c) => c.id === id)[0];
+  return v ? v.tinta : "";
+}
+
+function pennelloIcona(doc) {
+  const s = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 24 24");
+  s.setAttribute("width", "12");
+  s.setAttribute("height", "12");
+  s.setAttribute("aria-hidden", "true");
+  const p = doc.createElementNS("http://www.w3.org/2000/svg", "path");
+  p.setAttribute("d", "M4.2 20c0-2 1-3.2 2.6-3.7 1.1-.4 1.6-1 1.8-2.1L15.9 6.6a1.5 1.5 0 0 1 2.2 0l.9 1a1.5 1.5 0 0 1 0 2.1l-7.3 7.4c-1.1.2-1.7.7-2.1 1.8-.5 1.6-1.6 2.6-3.4 2.6zM17.6 5.1l1.3-1.3 1.9 1.9-1.3 1.3z");
+  s.appendChild(p);
+  return s;
+}
+
+/* Dipinge subito la riga e le sue figlie tecniche (nessun ridisegno). */
+function pitturaRigaColore(tr, id) {
+  const chiave = coloreRigaValido(id);
+  if (!tr || !tr.setAttribute) return;
+  const rifai = (riga) => {
+    if (!riga || !riga.setAttribute) return;
+    if (chiave) riga.setAttribute("data-colore", chiave); else riga.removeAttribute("data-colore");
+  };
+  rifai(tr);
+  let dopo = tr.nextSibling;
+  while (dopo && dopo.classList && dopo.classList.contains("p8-tec")) { rifai(dopo); dopo = dopo.nextSibling; }
+}
+
+function apriPannelloColore(doc, ancora, scheda, esercizio, tr, mod) {
+  const vecchio = doc.querySelector(".colore-panel");
+  if (vecchio) { vecchio.remove(); return null; }
+  const p = n(doc, "div", "tec-panel-b colore-panel");
+  p.setAttribute("data-colore-panel", "true");
+  p.appendChild(n(doc, "div", "tec-titolo", "Colore della riga"));
+  p.appendChild(n(doc, "p", "col-hint", "\u00ab" + nomePulito(esercizio.nome) + "\u00bb \u00b7 colora la riga e le sue figlie tecniche"));
+  const griglia = n(doc, "div", "col-griglia");
+  const attuale = coloreRigaValido(esercizio && esercizio.colore);
+  const scrivi = (id) => {
+    p.remove();
+    pitturaRigaColore(tr, id);
+    if (ancora && ancora.classList) {
+      if (id) { ancora.classList.add("on"); ancora.style.color = tintaColoreRiga(id); }
+      else { ancora.classList.remove("on"); ancora.style.color = ""; }
+    }
+    mod.onCambia({
+      idScheda: scheda.id, idEsercizio: esercizio.id, esercizio: nomePulito(esercizio.nome),
+      campo: "colore-riga", valore: id || ""
+    });
+  };
+  COLORI_RIGA.forEach((c) => {
+    const b = n(doc, "button", "col-sw" + (attuale === c.id ? " on" : ""));
+    b.type = "button";
+    b.title = c.nome;
+    b.setAttribute("aria-label", "colora la riga di " + c.nome.toLowerCase());
+    b.setAttribute("data-colore-scelta", c.id);
+    b.style.background = c.tinta;
+    b.addEventListener("click", (ev) => {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      scrivi(c.id);
+    });
+    griglia.appendChild(b);
+  });
+  p.appendChild(griglia);
+  const via = n(doc, "button", "col-via", "Togli il colore");
+  via.type = "button";
+  via.setAttribute("data-colore-scelta", "");
+  via.addEventListener("click", (ev) => {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    scrivi("");
+  });
+  p.appendChild(via);
+  posizionaPannello(doc, p, ancora);
+  return p;
+}
+
 function apriPannelloTecnica(doc, ancora, scheda, padre, riga, mod) {
   const win = doc.defaultView;
   const vecchio = doc.querySelector(".tec-panel-b");

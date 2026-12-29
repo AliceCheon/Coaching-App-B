@@ -600,6 +600,10 @@ export function testoEsito(richiesta, esito) {
   if (r.campo === "sposta-riga") {
     return String(v.dopoTesto || "riga spostata") + " \u00b7 Annulla per rimetterla dov'era";
   }
+  if (r.campo === "colore-riga") {
+    const cv = (esito && esito.voce) || {};
+    return String(cv.dopoTesto || "colore della riga cambiato") + " \u00b7 Annulla per rimettere il colore di prima";
+  }
   if (r.campo === "superserie") {
     return "superserie: " + (v.dopoTesto || "gruppo aggiornato") + " · Annulla per rimetterla";
   }

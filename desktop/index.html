@@ -1909,6 +1909,71 @@ body[data-theme="dark"] #pag-salute-recupero .sr-m{background:rgba(28,13,56,.75)
 body[data-theme="dark"] #pag-salute-recupero .sr-bar{background:rgba(255,255,255,.14)}
 body[data-theme="dark"] #pag-salute-recupero .sr-who b{color:#ff8fcf}
 </style>
+<style id="colori-righe-schede">
+/* v2.85 (Alice, 29/12/2026) — il pennellino accanto alle tecniche di
+ * intensità apre la tavolozza e colora la FASCIA: la riga piu' le sue figlie
+ * tecniche. Il colore vive nel dato (esercizio.colore); qui solo tinte e
+ * pulsanti. Nessuna regola tocca il radar volume o la Dashboard. */
+html body #pag-programma-1 .p8-r .chpennello{width:17px;height:17px;padding:0;border:1px solid var(--line);border-radius:4px;background:var(--card-2);color:var(--lav);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+html body #pag-programma-1 .p8-r .chpennello svg{width:12px;height:12px;fill:currentColor;stroke:none}
+html body #pag-programma-1 .p8-r .chpennello:hover{border-color:var(--pink);color:var(--pink)}
+html body #pag-programma-1 .p8-r .chpennello.on{box-shadow:0 0 0 1px currentColor}
+.colore-panel{width:212px}
+.colore-panel .col-hint{font:600 10px/1.35 'Nunito Sans',sans-serif;color:var(--muted);margin:0 0 8px}
+.colore-panel .col-griglia{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.colore-panel .col-sw{height:26px;border-radius:8px;border:2px solid transparent;cursor:pointer;padding:0}
+.colore-panel .col-sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--pink)}
+.colore-panel .col-via{display:block;width:100%;margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--text);font:700 11px/1 'Nunito Sans',sans-serif;padding:7px 9px;cursor:pointer}
+/* tinte delle fasce: --rc riempie le celle, --rc-b e' il filo a sinistra */
+html body #pag-programma-1 tr.p8-r[data-colore],html body #pag-programma-1 tr.p8-tec[data-colore]{--rc:rgba(201,167,255,.20);--rc-b:#c9a7ff}
+html body #pag-programma-1 tr.p8-r[data-colore="rosa"],html body #pag-programma-1 tr.p8-tec[data-colore="rosa"]{--rc:rgba(255,45,149,.20);--rc-b:#ff2d95}
+html body #pag-programma-1 tr.p8-r[data-colore="viola"],html body #pag-programma-1 tr.p8-tec[data-colore="viola"]{--rc:rgba(168,85,247,.24);--rc-b:#a855f7}
+html body #pag-programma-1 tr.p8-r[data-colore="azzurro"],html body #pag-programma-1 tr.p8-tec[data-colore="azzurro"]{--rc:rgba(56,189,248,.20);--rc-b:#38bdf8}
+html body #pag-programma-1 tr.p8-r[data-colore="verde"],html body #pag-programma-1 tr.p8-tec[data-colore="verde"]{--rc:rgba(52,211,153,.20);--rc-b:#34d399}
+html body #pag-programma-1 tr.p8-r[data-colore="giallo"],html body #pag-programma-1 tr.p8-tec[data-colore="giallo"]{--rc:rgba(250,204,21,.18);--rc-b:#facc15}
+html body #pag-programma-1 tr.p8-r[data-colore="arancio"],html body #pag-programma-1 tr.p8-tec[data-colore="arancio"]{--rc:rgba(251,146,60,.20);--rc-b:#fb923c}
+html body #pag-programma-1 tr.p8-r[data-colore="corallo"],html body #pag-programma-1 tr.p8-tec[data-colore="corallo"]{--rc:rgba(255,90,95,.20);--rc-b:#ff5a5f}
+html body #pag-programma-1 tr.p8-r[data-colore="lilla"],html body #pag-programma-1 tr.p8-tec[data-colore="lilla"]{--rc:rgba(201,167,255,.24);--rc-b:#c9a7ff}
+html body #pag-programma-1 tr.p8-r[data-colore] > td,
+html body #pag-programma-1 tr.p8-r[data-colore] > td span,
+html body #pag-programma-1 tr.p8-tec[data-colore] > td,
+html body #pag-programma-1 tr.p8-tec[data-colore] > td span{background-color:var(--rc)!important;background-image:none!important}
+html body #pag-programma-1 tr.p8-r[data-colore] > td:first-child{box-shadow:inset 3px 0 0 var(--rc-b)}
+html body #pag-programma-1 tr.p8-tec[data-colore] > td:first-child:before{background:var(--rc-b)!important;box-shadow:none}
+</style>
+<style id="dashboard-testi-piu-piccoli">
+/* v2.85 (Alice, 29/12/2026) — «il testo nella tab Dashboard è troppo grande»:
+ * SOLO misure, nessun colore, nessuna regola sul radar volume. Sta dopo i
+ * fogli della Dashboard, quindi vince a pari specificità. */
+#pag-dashboard{font-size:14px;line-height:1.5}
+#pag-dashboard .ck-sez{font-size:11.5px;margin:28px 0 11px}
+#pag-dashboard .ck-testa h2{font-size:25px}
+#pag-dashboard .ck-testa p{font-size:13px}
+#pag-dashboard .ck-h h4,#pag-dashboard .ck-card>header h4,#pag-dashboard .ck-ready-testa h3{font-size:16px}
+#pag-dashboard .ck-sub,#pag-dashboard .ck-card>header p{font-size:12.5px}
+#pag-dashboard .ck-frase,#pag-dashboard .ck-fare-tit{font-size:15px}
+#pag-dashboard .db-titolo{font-size:17px;line-height:1.35}
+#pag-dashboard .db-balloon p{font-size:13.5px;line-height:1.5}
+#pag-dashboard .db-etich{font-size:9.5px}
+#pag-dashboard .ck-met-v{font-size:28px}
+#pag-dashboard .ck-met-t,#pag-dashboard .ck-met-u{font-size:13px}
+#pag-dashboard .ck-chip{font-size:13px;padding:7px 12px}
+#pag-dashboard .ck-pill{font-size:11.5px;padding:5px 10px}
+#pag-dashboard .ck-red-num b{font-size:33px}
+#pag-dashboard .ck-link,#pag-dashboard .ck-fare-link{font-size:14px}
+#pag-dashboard table{font-size:14px}
+#pag-dashboard .ck-piede-card,#pag-dashboard .ck-avviso,#pag-dashboard .ck-fare-d{font-size:12.5px}
+#pag-dashboard .ck-legend{font-size:12.5px;gap:6px 15px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+#pag-dashboard .ck-legend b{font-size:12.5px}
+#pag-dashboard .ck-legend .ser,#pag-dashboard .ck-legend .pct{font-size:12px}
+#pag-dashboard .ck-riga{font-size:13px;gap:8px;margin-bottom:8px}
+#pag-dashboard .ck-num{font-size:12px;width:64px}
+#pag-dashboard .ck-red-r{font-size:12.5px;grid-template-columns:132px 1fr 68px;gap:10px}
+#pag-dashboard .ck-red-rs{font-size:11px}
+#pag-dashboard .ck-red-rv{font-size:12px}
+#pag-dashboard .ck-dove-r,#pag-dashboard .ck-dove-r b{font-size:13px}
+#pag-dashboard .ck-storico-meta,#pag-dashboard .ck-giorn li,#pag-dashboard .ck-jb,#pag-dashboard .ck-jm{font-size:13px}
+</style>
 </head>
 <button id="bd-tema" type="button" title="Tema chiaro / scuro" aria-label="Cambia tema">💡</button>
 <body data-theme="dark">
@@ -12235,7 +12300,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b2.84-passo153-tema-telefono-neon-20261229"></script>
+<script src="../app-config-b.js?v=b2.85-passo154-colori-righe-trascinamento-dashboard-20261229"></script>
 <script id="controllo-versione-pc">
 (function(){
   var corrente = window.BD_B && window.BD_B.build ? String(window.BD_B.build) : "";
@@ -12470,16 +12535,16 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b2.84-passo153-tema-telefono-neon-20261229"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b2.84-passo153-tema-telefono-neon-20261229"></script>
-<script type="module" src="./app-v31.js?v=b2.84-passo153-tema-telefono-neon-20261229"></script>
-<script type="module" src="./diva-pc.js?v=b2.84-passo153-tema-telefono-neon-20261229"></script>
-<script type="module" src="./importa-storico-a.js?v=b2.84-passo153-tema-telefono-neon-20261229"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b2.84-passo153-tema-telefono-neon-20261229"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b2.84-passo153-tema-telefono-neon-20261229"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b2.84-passo153-tema-telefono-neon-20261229"></script>
-<script type="module" src="./reset-bulk-cut-pc.js?v=b2.84-passo153-tema-telefono-neon-20261229"></script>
-<script type="module" src="./decisioni-feedback-pc.js?v=b2.84-passo153-tema-telefono-neon-20261229"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b2.85-passo154-colori-righe-trascinamento-dashboard-20261229"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b2.85-passo154-colori-righe-trascinamento-dashboard-20261229"></script>
+<script type="module" src="./app-v31.js?v=b2.85-passo154-colori-righe-trascinamento-dashboard-20261229"></script>
+<script type="module" src="./diva-pc.js?v=b2.85-passo154-colori-righe-trascinamento-dashboard-20261229"></script>
+<script type="module" src="./importa-storico-a.js?v=b2.85-passo154-colori-righe-trascinamento-dashboard-20261229"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b2.85-passo154-colori-righe-trascinamento-dashboard-20261229"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b2.85-passo154-colori-righe-trascinamento-dashboard-20261229"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b2.85-passo154-colori-righe-trascinamento-dashboard-20261229"></script>
+<script type="module" src="./reset-bulk-cut-pc.js?v=b2.85-passo154-colori-righe-trascinamento-dashboard-20261229"></script>
+<script type="module" src="./decisioni-feedback-pc.js?v=b2.85-passo154-colori-righe-trascinamento-dashboard-20261229"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i

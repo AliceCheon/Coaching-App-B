@@ -1,3 +1,4 @@
+import { cambiaColoreRiga } from "./modifiche-b.js";
 /* Barbell Diva B — il ponte fra la tabella e la zona B (passo 9).
  *
  * Qui vivono le due cose che la vista non puo' fare da sola:
@@ -343,6 +344,8 @@ export function creaEditorSchede(opzioni) {
          * della riga nella giornata, con la stessa coda, la stessa versione e
          * la stessa voce di registro delle altre modifiche (un Annulla). */
         esito = spostaEsercizio(letto.dati, r, { quando: quando(), uid: uid });
+      } else if (campo === "colore-riga") {
+        esito = cambiaColoreRiga(letto.dati, r, { quando: quando(), uid: uid });
       } else if (campo === "aggiunta-tecnica") {
         esito = aggiungiTecnica(letto.dati, r, { quando: quando(), uid: uid });
       } else if (campo === "rimozione-tecnica") {

@@ -1,4 +1,5 @@
 import { separaRecupero, separaTempo } from "./tut-rec.js";
+import { coloreRigaValido, nomeColoreRiga } from "./colori-riga.js";
 /* Barbell Diva B — le modifiche alle schede, dentro la zona B (passo 9). PURE.
  *
  * Niente rete, niente DOM: entrano documenti scheda letti dalla zona B, escono
@@ -1310,6 +1311,71 @@ function annullaProgressione(dati, v, quando, uid) {
 
 /* Riporta il campo al valore di prima. Non cancella la voce del registro: ne
  * aggiunge una che la cita, cosi' la storia resta intera. */
+/* v2.85 (Alice, 29/12/2026) — il colore di una riga esercizio: il pennellino
+ * accanto alle tecniche di intensità. Vive sul campo `colore`
+ * dell'esercizio; stringa vuota = nessun colore (il campo si toglie del
+ * tutto, cosi' la riga torna com'era). */
+export function cambiaColoreRiga(dati, richiesta, opzioni) {
+  const r = richiesta || {};
+  const o = opzioni || {};
+  const f = foglioDi(dati);
+  if (!f) return { ok: false, motivo: "questo documento non contiene una scheda" };
+  const chiave = chiaveEsercizi(f);
+  if (!chiave) return { ok: false, motivo: "la scheda non ha un elenco di esercizi" };
+  const elenco = f[chiave];
+  if (!Array.isArray(elenco)) return { ok: false, motivo: "la scheda non ha un elenco di esercizi" };
+  const indice = trovaEsercizio(elenco, r);
+  if (indice < 0) return { ok: false, motivo: "l'esercizio non si ritrova in questa scheda: non ho scritto niente" };
+  const esercizio = elenco[indice];
+  if (!esercizio || typeof esercizio !== "object") return { ok: false, motivo: "l'esercizio non e' leggibile" };
+  if (esercizio.deletedAt) return { ok: false, motivo: "l'esercizio e' cancellato" };
+  const grezzo = testo(r.valore).toLowerCase();
+  const valore = grezzo ? coloreRigaValido(grezzo) : "";
+  if (grezzo && !valore) return { ok: false, motivo: "quel colore non e' nella tavolozza: non ho scritto niente" };
+  const prima = coloreRigaValido(esercizio.colore) || "";
+  if (prima === valore) return { ok: false, motivo: "il colore non e' cambiato" };
+
+  const nuovoEsercizio = Object.assign({}, esercizio);
+  if (valore) nuovoEsercizio.colore = valore;
+  else delete nuovoEsercizio.colore;
+
+  const nuovoElenco = elenco.slice();
+  nuovoElenco[indice] = nuovoEsercizio;
+  const nuovoFoglio = Object.assign({}, f);
+  nuovoFoglio[chiave] = nuovoElenco;
+
+  const quando = o.quando ? String(o.quando) : new Date().toISOString();
+  const versionePrima = versioneDi(dati);
+  const nuovo = Object.assign({}, dati, { sheet: nuovoFoglio });
+  nuovo.versione = versionePrima + 1;
+  nuovo[MARCHIO_B] = {
+    quando: quando,
+    da: o.uid == null ? null : String(o.uid),
+    ultima: "colore-riga"
+  };
+
+  const voce = {
+    idVoce: idVoceRegistro(quando),
+    quando: quando,
+    tipo: "colore-riga",
+    origine: "modifica-fatta-in-B",
+    scheda: testo(r.idScheda),
+    codice: codiceScheda(nuovo),
+    esercizio: nomeDi(esercizio),
+    idEsercizio: testo(esercizio.id),
+    settimana: null,
+    campo: "colore-riga",
+    prima: prima === "" ? null : prima,
+    dopo: valore === "" ? null : valore,
+    primaPiano: prima === "" ? null : prima,
+    dopoTesto: valore ? "colore \u00ab" + nomeColoreRiga(valore) + "\u00bb sulla riga" : "colore tolto dalla riga",
+    versionePrima: versionePrima,
+    versioneDopo: nuovo.versione
+  };
+
+  return { ok: true, dati: nuovo, voce: voce, prima: prima, dopo: valore };
+}
+
 export function annullaModifica(dati, voce, opzioni) {
   const v = voce || {};
   const o = opzioni || {};
@@ -1379,6 +1445,22 @@ export function annullaModifica(dati, voce, opzioni) {
    * blocco (le serie, le rip, i carichi non si toccano: non sono mai
    * cambiati). */
   if (tipo === "sposta-riga") return annullaSpostamento(dati, v, quando, o.uid);
+
+  /* v2.85 — il colore della riga: l'Annulla rimette quello di prima. */
+  if (tipo === "colore-riga") {
+    const esitoColore = cambiaColoreRiga(dati, {
+      idScheda: v.scheda, idEsercizio: v.idEsercizio, valore: testo(v.prima)
+    }, { quando: quando, uid: o.uid });
+    if (!esitoColore.ok) return esitoColore;
+    const voceColore = Object.assign({}, esitoColore.voce, {
+      tipo: "annulla-modifica",
+      origine: "annullamento-in-B",
+      annullaDi: String(v.idVoce || ""),
+      prima: esitoColore.voce.prima,
+      dopo: esitoColore.voce.dopo
+    });
+    return { ok: true, dati: esitoColore.dati, voce: voceColore };
+  }
 
   if (tipo === "sostituzione-riga") {
     const prima = v.prima && typeof v.prima === "object" ? v.prima : {};
