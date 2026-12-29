@@ -4168,6 +4168,12 @@ body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-them
 .ov-radio.on{border-color:var(--pink);box-shadow:inset 0 0 0 3px var(--bg);background:var(--pink)}
 @media(max-width:860px){.ov-freccia{display:none}.ov-step{flex:1 1 100%}.ov-att-d{display:none}}
 /* ---- passo 119 · Monitor annuale: la griglia delle sedute e i quattro numeri della foto 06 ---- */
+/* La lampadina del tema (#bd-tema) è fissa in alto a destra: 44px, a 20px dal
+   bordo, sopra le pagine. Le testate in cima alla pagina con un tasto a destra
+   riservano 58px a destra, così anno e frecce (e Guida Specializzazione, Guida
+   DB Esercizi, Guida Dati Cliente, Esporta archivio, le linguette Scheletri)
+   restano interi e cliccabili a sinistra della lampadina, che non si sposta. */
+html body .voce-pag .ma-testa,html body .voce-pag .sp-testa,html body .voce-pag .db-testa,html body .voce-pag .dc-head,html body .voce-pag .ar-testa,html body .voce-pag .sk-testa{padding-right:58px}
 .ma-testa{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .ma-anno{display:flex;align-items:center;gap:6px;border:1px solid var(--linea);border-radius:999px;padding:4px 8px;background:var(--surface)}
 .ma-anno b{font-family:var(--mono);font-size:16px;color:var(--pink);min-width:52px;text-align:center}
@@ -4175,12 +4181,17 @@ body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-them
 .ma-freccia:hover:not(:disabled){background:var(--surface2)}
 .ma-freccia:disabled{opacity:.3;cursor:default}
 .ma-griglia{padding:16px 16px 12px}
-.ma-gridwrap{overflow-x:auto}
-.ma-mesi{display:grid;grid-template-columns:repeat(var(--ma-sett,53),10px);gap:2px;margin-left:32px;margin-bottom:5px;font-size:8.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--fioco);font-weight:800}
-.ma-corpo{display:flex;gap:5px;min-width:max-content}
-.ma-giorni{display:grid;grid-template-rows:repeat(7,10px);gap:2px;width:27px;font-size:8px;color:var(--fioco);font-weight:700;align-items:center}
-.ma-celle{display:grid;grid-template-columns:repeat(var(--ma-sett,53),10px);grid-template-rows:repeat(7,10px);gap:2px}
-.ma-c{width:10px;height:10px;border-radius:2px;display:block;background:var(--surface2);border:1px solid var(--linea)}
+/* La mappa si allarga con la pagina: le caselle sono fluide (minimo 10px,
+   poi crescono fino a riempire tutta la larghezza della card, dicembre
+   compreso) e restano quadrate. Mesi e giorni stanno sulle stesse colonne
+   e righe delle caselle. Su schermi stretti la mappa scorre di lato invece
+   di diventare illeggibile. */
+.ma-gridwrap{overflow-x:auto;--ma-giorni-w:34px}
+.ma-mesi{display:grid;grid-template-columns:repeat(var(--ma-sett,53),minmax(10px,1fr));gap:2px;margin-left:calc(var(--ma-giorni-w) + 6px);margin-bottom:6px;min-width:calc(var(--ma-sett,53) * 12px - 2px);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--fioco);font-weight:800}
+.ma-corpo{display:flex;gap:6px;width:100%;min-width:calc(var(--ma-giorni-w) + 6px + var(--ma-sett,53) * 12px - 2px)}
+.ma-giorni{display:grid;grid-template-rows:repeat(7,1fr);gap:2px;width:var(--ma-giorni-w);flex:none;font-size:10.5px;color:var(--fioco);font-weight:700;align-items:center}
+.ma-celle{display:grid;flex:1;min-width:0;grid-template-columns:repeat(var(--ma-sett,53),minmax(10px,1fr));grid-template-rows:repeat(7,auto);gap:2px}
+.ma-c{aspect-ratio:1;border-radius:3px;display:block;background:var(--surface2);border:1px solid var(--linea)}
 .ma-c.l1{background:var(--pink);border-color:var(--pink)}
 .ma-c.fuori{visibility:hidden}
 .ma-kpis{display:flex;flex-wrap:wrap;background:var(--surface);border:1px solid var(--linea);border-radius:14px;padding:14px 4px;margin-top:12px}
