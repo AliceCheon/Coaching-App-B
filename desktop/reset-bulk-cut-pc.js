@@ -22,10 +22,11 @@ import {
 import { appDiB, leggiDalTelefono } from "./checkin-telefono-pc.js?v=b2.59-passo128-audit-dashboard-20261223";
 import { attendiSessione, puoLeggere, testoErrore } from "./lettura-sicura.js";
 import { renderGuidaFasi } from "../comune/guida-fasi.js";
+import { faseDaChiave } from "../comune/fase-alimentazione.js";
 
 export const NOMI_FORMULA = { harris: "Harris-Benedict", mifflin: "Mifflin-St Jeor", katch: "Katch-McArdle" };
 /* Nomi uguali a quelli del telefono (Alimentazione > Fase). */
-export const NOMI_FASE = { cut: "Cut", mant: "Mantenimento", bulk: "Bulk" };
+export const NOMI_FASE = { cut: "Cut", mant: "Mantenimento", bulk: "Bulk", refeed: "Refeed", "mini-cut": "Mini cut" };
 
 export function testoResetSalvato(stato) {
   const s = validaResetBulkCut(stato);
@@ -35,7 +36,7 @@ export function testoResetSalvato(stato) {
   if (s.faseCalcolatore) pezzi.push(NOMI_FASE[s.faseCalcolatore]);
   if (s.targetKcal) pezzi.push("target calcolato " + s.targetKcal + " kcal");
   return "Scelte salvate nel cloud: " + pezzi.join(" · ") +
-    ". La fase dichiarata in Alimentazione e le kcal/macro da Journal restano quelle scritte da te: il calcolatore non le impone.";
+    ". La fase scelta qui arriva al telefono (Alimentazione › Fase, sola lettura); calorie e macro restano quelle di Journal: il calcolatore non le impone.";
 }
 
 function giornoISO(d) {
@@ -74,12 +75,27 @@ export async function salvaResetBulkCutCloud(opz) {
   if (!o.db || !o.uid) return { ok: false, motivo: "cloud non collegato" };
   const giorno = stato.data || giornoISO(new Date());
   const rif = o.db.collection(COLLEZIONE).doc(String(o.uid)).collection(SOTTO_CHECKIN).doc(giorno);
-  await rif.set({
+  /* v2.99 (Alice, 29/12: «preferisco la prima»): la fase si sceglie dal PC e
+   * arriva al telefono. Si scrive dove il telefono la legge già, cioè
+   * `dettagli.faseAlimentazione` (stessa forma di comune/fase-alimentazione.js,
+   * figlia di ogni fase), così Alimentazione › Fase la mostra in sola lettura. */
+  const fase = stato.faseCalcolatore ? faseDaChiave(stato.faseCalcolatore) : null;
+  const dati = {
     data: giorno,
     uid: String(o.uid),
     aggiornato: new Date().toISOString(),
     "dettagli.resetBulkCut": Object.assign({}, stato, { data: giorno })
-  }, { merge: true });
+  };
+  if (fase) {
+    dati["dettagli.faseAlimentazione"] = {
+      k: fase.k,
+      nome: fase.nome,
+      breve: fase.breve,
+      data: giorno,
+      fonte: "PC, scelta della coach"
+    };
+  }
+  await rif.set(dati, { merge: true });
   const snap = await rif.get();
   const dato = snap && snap.exists ? snap.data() || {} : {};
   const grezzo = dato["dettagli.resetBulkCut"] ||

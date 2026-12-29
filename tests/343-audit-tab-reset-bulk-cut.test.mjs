@@ -54,16 +54,16 @@ test("343.3 una formula sola: Mifflin-St Jeor, niente 22% inventato", () => {
 });
 
 test("343.4 fase con i nomi del telefono e niente testi vecchi", () => {
-  assert.deepEqual(NOMI_FASE, { cut: "Cut", mant: "Mantenimento", bulk: "Bulk" });
+  assert.deepEqual(NOMI_FASE, { cut: "Cut", mant: "Mantenimento", bulk: "Bulk", refeed: "Refeed", "mini-cut": "Mini cut" });
   const tab = sezione("pag-reset-bulk-cut");
   assert.match(pagina, /k:'cut',\s+n:'Cut'/);
-  assert.match(pagina, /k:'mant', n:'Mantenimento'/);
-  assert.match(pagina, /k:'bulk', n:'Bulk'/);
+  assert.match(pagina, /k:'mant',\s+n:'Mantenimento'/);
+  assert.match(pagina, /k:'bulk',\s+n:'Bulk'/);
   assert.equal(pagina.includes("Il percorso periodizzato"), false);
   assert.equal(pagina.includes("soggette a modifiche"), false);
   assert.equal(pagina.includes("Con il grasso così basso"), false, "frase fissa della Diva ancora in giro");
   assert.equal(pagina.includes("Nel backup non c"), false);
-  assert.match(tab, /Nessuna fase scelta\. Si sceglie dal telefono/);
+  assert.match(tab, /Nessuna fase scelta\. Si sceglie qui sotto, nei tasti/);
 });
 
 test("343.5 «Come ti senti dopo mangiato» sta in Alimentazione, non in Reset/Cut", () => {

@@ -712,12 +712,9 @@ const alimentazione = () => {
 <div class="greet"><div><div class="eyebrow">Oggi</div><h1 style="font-size:24px">Alimentazione</h1></div>${SYNC}</div>
 ${fascia()}
 ${strip("happy", "Calorie, macro, integratori: tutto il cibo sta qui 🍽")}
-<div class="card"><div class="ch"><h3>🔄 Fase</h3><span class="pill">${faseAttuale ? "Sei in " + faseAttuale[1] + " · " + faseAttuale[2] : "da scegliere"}</span></div>
- <div class="sub">Tocca la fase in cui sei e salvala: arriva anche al PC.</div>
- <div class="chips" data-fase-alim data-scelta>${FASI_ALIM.map((f) => `<div data-fase="${f[0]}" class="${DATI.faseAlimentazione && DATI.faseAlimentazione.k === f[0] ? "on" : ""}">${f[1]}</div>`).join("")}</div>
- <div class="sub" style="margin-top:8px">${faseAttuale ? "<b>" + faseAttuale[1] + " · " + faseAttuale[2] + "</b> — " + faseAttuale[3] : "Scegli la fase in cui sei: Cut, Bulk, Refeed, Mini cut o Mantenimento."}</div>
- <button class="btn" data-dettagli="fase-alimentazione">💾 Salva la fase</button>
- <div class="sub" data-dettagli-stato="fase-alimentazione" role="status">Stesso giorno = scelta aggiornata, mai doppioni. Il PC la mostra in Alimentazione.</div></div>
+<div class="card" data-fase-telefono><div class="ch"><h3>🔄 Fase</h3><span class="pill">${faseAttuale ? "Sei in " + faseAttuale[1] + " · " + faseAttuale[2] : "da scegliere"}</span></div>
+ <div class="sub" style="margin-top:8px">${faseAttuale ? "<b>" + faseAttuale[1] + " · " + faseAttuale[2] + "</b> — " + faseAttuale[3] : "Nessuna fase scelta: la sceglie la coach dal PC."}</div>
+ <div class="sub">La fase si sceglie dal PC, in <b>Reset / Bulk / Cut</b>: qui arriva e si legge, non si tocca.</div></div>
 <div class="card" data-alim-piano><div class="ch"><h3>🔒 Calorie e macro</h3><span class="pill">Sola lettura · dal PC</span></div>
  <div class="sub">Le scrive la coach dal PC: qui si leggono e non si toccano.</div>
  ${m && (m.kcal != null || m.proteine != null || m.carbo != null || m.grassi != null)

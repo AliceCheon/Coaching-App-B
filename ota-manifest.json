@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.98-passo167-attivita-overview-salvata-20261229",
+ "build": "b2.99-passo168-fase-dal-pc-refeed-minicut-20261229",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "9a5bc2f4b7c7431bc5a3a0c68ff525f953f835bb36cdc8a2017f20c4ddc617ce",
+ "hashBundle": "91e73cf718fca54b944635e9f3fdc8f1d6c94e3e7ace0dd3011be7e89034d2a8",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "d65e667fc5e37fb8996d9c2df1267e31990ad4cddcb862d715c0d336af7af425",
-   "bytes": 1287
+   "sha256": "e24ab200c3237dee8efac8f65ac1370043f027c17f743197e767563b8fce3324",
+   "bytes": 1288
   },
   {
    "path": "comune/accesso.js",
@@ -85,8 +85,8 @@
   {
    "path": "comune/checkin-telefono.js",
    "url": "comune/checkin-telefono.js",
-   "sha256": "c886c2bcc6b1403a19ba96f5b68f4857b761f75e4e84c01fe7c2b94d14d5d88e",
-   "bytes": 29696
+   "sha256": "80187002334d123a46c97c7c8d6dde646935870a91189d4c418fc46380fde2e3",
+   "bytes": 29718
   },
   {
    "path": "comune/ciambella-volume.js",
@@ -1003,8 +1003,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "f0a0b52fb0c199981d1e4d53a9cfd91511c3f6ac6c892dc09ec0528d7ec2267d",
-   "bytes": 2769
+   "sha256": "4909a760cc683813afe97f1ae694f49d10313da4e3aea04ca5897b8a25a295e3",
+   "bytes": 2771
   },
   {
    "path": "mobile/_anteprima-alim-fase-pc.html",
@@ -1099,8 +1099,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "4fc4657f4cd3058618736efee93409e060e45b32840c57afb3b0ce1674bd6a6b",
-   "bytes": 62454
+   "sha256": "b4a6074ad07704a30250ff43f4dfabc7d79de0c4735c4f35e221434cdf9dd8e6",
+   "bytes": 62457
   },
   {
    "path": "mobile/lettura.html",
@@ -1183,8 +1183,8 @@
   {
    "path": "mobile/telefono.js",
    "url": "mobile/telefono.js",
-   "sha256": "8731e5e01e05605b43ab356a7ec74cb16a3d87137c68a8f27875b6cbfef879da",
-   "bytes": 251954
+   "sha256": "3701b3de19fa4bb868bbfcb55ab45142814e5310495d8c0dcbdbb26102085612",
+   "bytes": 251532
   },
   {
    "path": "mobile/testo-immagine.js",

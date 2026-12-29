@@ -770,7 +770,8 @@ export function pittaSchermateTelefono(doc, elenco) {
   const notaFase = doc.querySelector("[data-fase-alim-pc]");
   if (notaFase && (sch.faseAlimentazione || al)) {
     const pezzi = [];
-    if (sch.faseAlimentazione) pezzi.push("Fase scelta dal telefono: " + sch.faseAlimentazione.nome +
+    const faseDaPc = /^PC/i.test(String((sch.faseAlimentazione || {}).fonte || ""));
+    if (sch.faseAlimentazione) pezzi.push((faseDaPc ? "Fase scelta dal PC: " : "Fase scelta dal telefono: ") + sch.faseAlimentazione.nome +
       " (" + sch.faseAlimentazione.breve + ")" +
       (sch.faseAlimentazione.data ? " · dal " + giornoBreve(sch.faseAlimentazione.data) : ""));
     else pezzi.push("Nessuna fase ancora scelta dal telefono (Alimentazione › Fase)");

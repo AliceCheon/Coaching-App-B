@@ -2794,8 +2794,8 @@ document.addEventListener('DOMContentLoaded',function(){
 
   <div class="p7-one">
     <div class="p7-card">
-      <h2>La tua fase &middot; dal telefono</h2>
-      <div class="p7-note2" data-fase-alim-pc>Nessuna fase scelta. Si sceglie dal telefono, in <b>Alimentazione &rsaquo; Fase</b>.</div>
+      <h2>La tua fase</h2>
+      <div class="p7-note2" data-fase-alim-pc>Nessuna fase scelta. Si sceglie qui sotto, nei tasti <b>Fase</b>: arriva anche al telefono.</div>
     </div>
   </div>
 
@@ -2815,7 +2815,7 @@ document.addEventListener('DOMContentLoaded',function(){
       <div class="p7-note2">Formula unica del PC, la stessa di Overview atleta.</div>
       <h2 style="margin-top:14px">Livello di attivit&agrave;</h2>
       <div class="p7-act" id="tb-att"></div>
-      <h2 style="margin-top:14px">Fase del calcolatore</h2>
+      <h2 style="margin-top:14px">Fase &middot; la scegli qui, arriva al telefono</h2>
       <div class="p7-formula" id="tb-fase"></div>
       <div class="p7-note2" data-reset-stato role="status" style="margin-top:10px"></div>
     </div>
@@ -11101,9 +11101,11 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
       {k:1.9,  n:'Extra attivo', d:'lavoro fisico intenso'}
     ];
     var FASI_PC = [
-      {k:'cut',  n:'Cut', d:'−20% sul TDEE', quota:0.80, sotto:'definizione −20%'},
-      {k:'mant', n:'Mantenimento', d:'il fabbisogno', quota:1, sotto:'mantenimento'},
-      {k:'bulk', n:'Bulk', d:'+10% sul TDEE', quota:1.10, sotto:'crescita +10%'}
+      {k:'cut',      n:'Cut', d:'−20% sul TDEE', quota:0.80, sotto:'definizione −20%'},
+      {k:'mant',     n:'Mantenimento', d:'il fabbisogno', quota:1, sotto:'mantenimento'},
+      {k:'bulk',     n:'Bulk', d:'+10% sul TDEE', quota:1.10, sotto:'crescita +10%'},
+      {k:'refeed',   n:'Refeed', d:'ricarica · 0% sul TDEE', quota:1, sotto:'refeed · ricarica'},
+      {k:'mini-cut', n:'Mini cut', d:'−25% sul TDEE', quota:0.75, sotto:'mini cut −25%'}
     ];
     function bmrMifflin(){
       var w = PESO || 0;
@@ -12234,7 +12236,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b2.98-passo167-attivita-overview-salvata-20261229"></script>
+<script src="../app-config-b.js?v=b2.99-passo168-fase-dal-pc-refeed-minicut-20261229"></script>
 <script id="controllo-versione-pc">
 (function(){
   var corrente = window.BD_B && window.BD_B.build ? String(window.BD_B.build) : "";
@@ -12446,16 +12448,16 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b2.98-passo167-attivita-overview-salvata-20261229"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b2.98-passo167-attivita-overview-salvata-20261229"></script>
-<script type="module" src="./app-v31.js?v=b2.98-passo167-attivita-overview-salvata-20261229"></script>
-<script type="module" src="./diva-pc.js?v=b2.98-passo167-attivita-overview-salvata-20261229"></script>
-<script type="module" src="./importa-storico-a.js?v=b2.98-passo167-attivita-overview-salvata-20261229"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b2.98-passo167-attivita-overview-salvata-20261229"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b2.98-passo167-attivita-overview-salvata-20261229"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b2.98-passo167-attivita-overview-salvata-20261229"></script>
-<script type="module" src="./reset-bulk-cut-pc.js?v=b2.98-passo167-attivita-overview-salvata-20261229"></script>
-<script type="module" src="./decisioni-feedback-pc.js?v=b2.98-passo167-attivita-overview-salvata-20261229"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b2.99-passo168-fase-dal-pc-refeed-minicut-20261229"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b2.99-passo168-fase-dal-pc-refeed-minicut-20261229"></script>
+<script type="module" src="./app-v31.js?v=b2.99-passo168-fase-dal-pc-refeed-minicut-20261229"></script>
+<script type="module" src="./diva-pc.js?v=b2.99-passo168-fase-dal-pc-refeed-minicut-20261229"></script>
+<script type="module" src="./importa-storico-a.js?v=b2.99-passo168-fase-dal-pc-refeed-minicut-20261229"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b2.99-passo168-fase-dal-pc-refeed-minicut-20261229"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b2.99-passo168-fase-dal-pc-refeed-minicut-20261229"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b2.99-passo168-fase-dal-pc-refeed-minicut-20261229"></script>
+<script type="module" src="./reset-bulk-cut-pc.js?v=b2.99-passo168-fase-dal-pc-refeed-minicut-20261229"></script>
+<script type="module" src="./decisioni-feedback-pc.js?v=b2.99-passo168-fase-dal-pc-refeed-minicut-20261229"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i

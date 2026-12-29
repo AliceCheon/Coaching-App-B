@@ -26,8 +26,8 @@ test("283.1 elenco fasi: le tre del PC + refeed e mini-cut (v2.86, Alice)", () =
   assert.deepEqual(FASI_ALIMENTAZIONE.map((f) => [f.k, f.nome]),
     [["cut", "Definizione"], ["mant", "Mantenimento"], ["bulk", "Crescita"], ["refeed", "Refeed"], ["mini-cut", "Mini cut"]]);
   const pc = leggi("desktop/index.html");
-  for (const n of ["Reset", "Cut", "Bulk"]) assert.match(pc, new RegExp("n:'" + n + "'"), n + " sul PC");
-  for (const k of ["cut", "mant", "bulk"]) assert.match(pc, new RegExp("k:'" + k + "'"), k + " sul PC");
+  for (const nome of ["Cut", "Mantenimento", "Bulk", "Refeed", "Mini cut"]) assert.match(pc, new RegExp("n:'" + nome + "'"), nome + " sul PC");
+  for (const k of ["cut", "mant", "bulk", "refeed", "mini-cut"]) assert.match(pc, new RegExp("k:'" + k + "'"), k + " sul PC");
   assert.equal(validaFaseAlimentazione({ k: "refeed" }).k, "refeed");
   assert.equal(validaFaseAlimentazione({ k: "mini-cut" }).k, "mini-cut");
   assert.equal(validaFaseAlimentazione({ k: "peak" }), null);
@@ -87,14 +87,16 @@ test("283.5 PC Reset/Bulk/Cut mostra fase e kcal Journal in sola lettura", () =>
   assert.match(nota, /Fase scelta dal telefono: Mantenimento \(mantenimento\)/);
   assert.match(nota, /2100 kcal/);
   assert.match(nota, /proteine 150 g/);
-  assert.match(d.body.textContent, /🔄 Fase/);
+  assert.match(leggi("desktop/index.html"), /<h2>La tua fase<\/h2>/, "manca la card La tua fase sul PC");
 });
 
-test("283.6 telefono: card Fase con cinque diciture, niente inserimento calorie/macro/pasti", () => {
+test("283.6 telefono: card Fase in sola lettura (la sceglie il PC), niente inserimento calorie/macro/pasti", () => {
   const telefono = leggi("mobile/telefono.js");
-  assert.match(telefono, /data-fase-alim data-scelta/);
-  assert.match(telefono, /data-dettagli="fase-alimentazione"/);
-  assert.match(telefono, /data-dettagli-stato="fase-alimentazione"/);
+  assert.match(telefono, /data-fase-telefono/, "manca la card Fase del telefono");
+  assert.doesNotMatch(telefono, /data-fase-alim data-scelta/, "i tasti per scegliere la fase dal telefono non ci sono piu' (v2.99)");
+  assert.doesNotMatch(telefono, /data-dettagli="fase-alimentazione"/, "il tasto Salva la fase del telefono non c'e' piu' (v2.99)");
+  assert.match(telefono, /La fase si sceglie dal PC/, "la card deve dire dove si sceglie");
+  assert.match(telefono, /arriva e si legge, non si tocca/);
   for (const nome of ["Cut", "Bulk", "Refeed", "Mini cut", "Mantenimento"]) assert.match(telefono, new RegExp(nome));
   assert.doesNotMatch(telefono, /Kcal mangiate|Pasti \(facoltativo\)|Salva alimentazione e macro|targetKcal/,
     "niente inserimento di calorie, macro, target o pasti nel telefono (v2.86)");

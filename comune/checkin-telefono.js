@@ -544,7 +544,7 @@ export function validaCodiceTelefono(valore) {
  * kcal/macro scritte da Alice da Journal restano sue (decisione 19/12). */
 export const FORMULE_RESET = Object.freeze(["harris", "mifflin", "katch"]);
 export const ATTIVITA_RESET = Object.freeze([1.2, 1.375, 1.55, 1.725, 1.9]);
-export const FASI_RESET = Object.freeze(["cut", "mant", "bulk"]);
+export const FASI_RESET = Object.freeze(["cut", "mant", "bulk", "refeed", "mini-cut"]);
 export function validaResetBulkCut(grezzo) {
   const d = grezzo && typeof grezzo === "object" && !Array.isArray(grezzo) ? grezzo : null;
   if (!d) return null;
