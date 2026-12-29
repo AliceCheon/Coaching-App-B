@@ -1,8 +1,8 @@
 {
-  "build": "b2.80-passo149-scheda-d-s2-20261228",
-  "versionCode": 280,
-  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.80/barbell-diva-2.80-v280.apk",
-  "nota": "Bundle web b2.80 + APK 2.80 (scheda D settimana 2 dalla sequenza, ok Alice 28/12): installare APK sopra senza disinstallare; web anche via OTA.",
-  "versionCodeNativoRichiesto": 280,
+  "build": "b2.81-passo150-preworkout-indietro-neon-20261229",
+  "versionCode": 281,
+  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.81/barbell-diva-2.81-v281.apk",
+  "nota": "Bundle web b2.81 + APK 2.81 (pre-workout: gesto indietro con «Sicura di voler chiudere?» e colori Barbell Diva, ok Alice 29/12): installare APK sopra senza disinstallare; web anche via OTA.",
+  "versionCodeNativoRichiesto": 281,
   "versionCodeNativoMinimo": 237
 }
