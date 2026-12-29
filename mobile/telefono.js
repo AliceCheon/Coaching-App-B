@@ -651,13 +651,29 @@ const VOCI_DOPO = [
   ["difficolta_pasti", "Difficoltà a finire i pasti", "1 = finisco con facilità · 10 = faccio fatica"]
 ];
 
-const dopoMangiatoCard = () => `
+const dopoMangiatoCard = () => {
+  /* v2.88 (Alice, 29/12/2026) — «anche se lo compilo, rimane comunque
+   * aperto». Il questionario si compila UNA VOLTA AL GIORNO: appena salvato
+   * la card mostra le risposte di oggi e il tasto sparisce («compilato ✓ ·
+   * torna domani»). Domani, con la data nuova, il questionario si riapre. */
+  const fatto = DATI.nutrizioneOggi && DATI.nutrizioneOggi.data === oggiISO() ? DATI.nutrizioneOggi : null;
+  if (fatto) {
+    const risposte = VOCI_DOPO.filter((r) => fatto[r[0]] != null)
+      .map((r) => `<div class="mac"><div class="l"><b>${r[1]}</b><span>${fatto[r[0]]} / 10</span></div></div>`).join("");
+    return `<div class="card" data-dopo-mangiato data-dopo-mangiato-compilato><div class="ch"><div><h3>Come ti senti dopo mangiato</h3><div class="sub">Risposta di oggi salvata</div></div><span class="pill ok">compilato ✓</span></div>
+ <div class="sub">Hai già risposto oggi: si compila <b>una volta al giorno</b>. <b>Torna domani</b> per la prossima.</div>
+ ${risposte || `<div class="sub">Risposta di oggi salvata (nota).</div>`}
+ ${fatto.nota ? `<div class="sub">📝 ${escTesto(String(fatto.nota))}</div>` : ""}
+ <div class="sub" data-dopo-mangiato-stato role="status">Compilato oggi · torna domani 🤍</div></div>`;
+  }
+  return `
 <div class="card" data-dopo-mangiato><div class="ch"><div><h3>Come ti senti dopo mangiato</h3><div class="sub">Fame, voglie, gonfiore, pesantezza… 30 secondi</div></div><span class="pill">oggi</span></div>
  <div class="hd" style="padding:0;color:#ffb454">🍽 Nutrizione · scala 1-10</div>
  ${VOCI_DOPO.map((r) => `<div><b style="font-size:12px">${r[1]}</b> <span class="sub">· ${r[2]}</span></div><div class="sig fless" data-qm="${r[0]}" data-scelta>${Array.from({ length: 10 }, (_, i) => `<button type="button">${i + 1}</button>`).join("")}</div>`).join("")}
  <div class="fld"><label>Nota libera (opzionale)</label><textarea class="ta2" id="qmNota" placeholder="Cosa hai mangiato, come ti sei sentita…"></textarea></div>
  <button class="btn" data-dettagli="nutrizione">💾 Salva come ti sei sentita</button>
  <div class="sub" data-dettagli-stato="nutrizione" role="status"></div></div>`;
+};
 
 /* v2.21 — Alimentazione collegata: kcal/macro mangiate, pasti e target si
  * scrivono qui e si salvano davvero (dettagli.alimentazione, stesso giorno
@@ -1977,6 +1993,7 @@ function applicaCacheSchermate() {
   if (c.anamnesiTelefono) DATI.anamnesiTelefono = c.anamnesiTelefono;
   if (c.limitazioniTelefono) DATI.limitazioniTelefono = c.limitazioniTelefono;
   if (c.questionarioUltimo) DATI.questionarioUltimo = c.questionarioUltimo;
+  if (c.nutrizioneOggi) DATI.nutrizioneOggi = c.nutrizioneOggi;
   if (c.salute) DATI.salute = Object.assign({}, DATI.salute || {}, c.salute);
 }
 function applicaPassiLocali(giorniVeri) {
@@ -2079,7 +2096,11 @@ function applicaDettaglioSalvato(tipo, esito) {
     DATI.questionarioUltimo = d.questionario;
     scriviCacheSchermate({ questionarioUltimo: DATI.questionarioUltimo });
   }
-  if (tipo === "nutrizione") { /* dopo mangiato: già salvato, PC lo mostra */ }
+  if (tipo === "nutrizione" && d.nutrizione) {
+    /* v2.88 — oggi e' fatto: la card lo sa e resta chiusa fino a domani. */
+    DATI.nutrizioneOggi = Object.assign({}, d.nutrizione, { data: esito.giorno || d.nutrizione.data || oggiISO() });
+    scriviCacheSchermate({ nutrizioneOggi: DATI.nutrizioneOggi });
+  }
   return true;
 }
 

@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.87-passo156-colori-righe-leggibili-trascinamento-rilascio-20261229",
+ "build": "b2.88-passo157-dopo-mangiato-una-volta-al-giorno-20261229",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "bb65bed153ed5902557c25b840ca28f5b7f5f45385b0724cf31fa7d4b6f8fbc6",
+ "hashBundle": "51bf105129218a72f2c4a003b44fddbe86bcd33f238af01211591b1649a3780e",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "789d86d61171407fed9c87effe3de1729d0434efc8879cfd8b12c0a1cb3221ef",
-   "bytes": 1307
+   "sha256": "27b74d53ef6687d287790073ab96b24c2aa62a52a4ce735b2103afc584ffcd9d",
+   "bytes": 1295
   },
   {
    "path": "comune/accesso.js",
@@ -997,8 +997,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "f75e03e4da72cee2b1db69b49a0052c835fa05854f47c08992a3a982916c426e",
-   "bytes": 2809
+   "sha256": "574a767dfe470cc5f02f4530cb3f05eb51d0c4a0fc1fe2b69f734722616e94d5",
+   "bytes": 2785
   },
   {
    "path": "mobile/_anteprima-alim-fase-pc.html",
@@ -1093,8 +1093,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "e2314969604a7833220275a7c1880dc5de28f6d5bc161ed1f60b43e4d06cf0fb",
-   "bytes": 62514
+   "sha256": "306961d464295098064b2071645560b4c3f3bea1556d866e1cf510ed78e97d94",
+   "bytes": 62478
   },
   {
    "path": "mobile/lettura.html",
@@ -1177,8 +1177,8 @@
   {
    "path": "mobile/telefono.js",
    "url": "mobile/telefono.js",
-   "sha256": "0916d31cb7256883db48df011dfeef443b1ff17e0695f2632c2a3e433de9a0dc",
-   "bytes": 244795
+   "sha256": "5c0ad7073bf5716a9fd79142af3e6266f596939d8b145ba181e7aaa4a8382779",
+   "bytes": 246358
   },
   {
    "path": "mobile/workout-vivo.js",

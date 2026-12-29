@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barbell Diva · righe colorate, testo leggibile (mockup v2.87)</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--card:#1c0b31;--card-2:#26103f;--line:rgba(201,167,255,.22);--text:#f6eeff;--muted:#ddd0ea}
+*{box-sizing:border-box}
+body{margin:0;padding:30px 34px 44px;background:linear-gradient(160deg,#12051f 0%,#240a4a 46%,#43107d 100%);background-attachment:fixed;font:400 14px/1.35 'Nunito Sans',sans-serif;color:var(--text)}
+h1{font-size:22px;margin:0 0 6px;letter-spacing:-.02em}
+h1 span{color:#ff8fcf}
+p.sotto{margin:0 0 22px;color:var(--muted);font-size:13.5px;max-width:920px}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.09em;color:#ff8fcf;margin:26px 0 8px;font-weight:800}
+.etichetta{display:inline-block;font:700 11px/1.3 'Nunito Sans',sans-serif;background:rgba(255,45,149,.16);border:1px solid rgba(255,45,149,.5);color:#ffb7e0;border-radius:999px;padding:5px 10px;margin-bottom:10px}
+.eti-buono{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.5);color:#9ff0d0}
+.quadro{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(18,5,31,.55);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.rotella{overflow-x:auto}
+table.p8-tab{width:100%;min-width:1180px;table-layout:fixed;border-collapse:separate;border-spacing:0;font:400 12px/1.28 'Nunito Sans',sans-serif}
+col.w-js{width:44px}col.w-dist{width:56px}col.w-ese{width:214px}col.w-nota{width:250px}col.w-rec{width:62px}col.w-tut{width:56px}col.w-s{width:58px}col.w-ult{width:92px}col.w-act{width:44px}
+table.p8-tab thead th{position:sticky;top:0;background:linear-gradient(180deg,#2a0f48,#220c3b);color:#e9d8ff;font:800 10px/1 'Nunito Sans',sans-serif;text-transform:uppercase;letter-spacing:.08em;padding:9px 6px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+table.p8-tab tbody td{padding:7px 6px;vertical-align:middle;background:var(--card);border-bottom:1px solid var(--line);border-right:1px solid var(--line);line-height:1.2}
+table.p8-tab tbody tr:nth-child(even)>td{background:var(--card-2)}
+.c-js{font:700 12px/1 'JetBrains Mono',monospace;color:var(--muted);text-align:center}
+.c-dist{text-align:center}
+.dist{display:inline-block;padding:3px 5px;border-radius:6px;background:rgba(168,85,247,.18);border:1px solid rgba(201,167,255,.35);color:#e7d4ff;font:800 9.5px/1 'Nunito Sans',sans-serif}
+.ese-name{margin-bottom:3px}
+.p8-t{font:800 13px/1.15 'Nunito Sans',sans-serif}
+.ese-chips{display:flex;align-items:center;gap:5px}
+.chchip,.chpennello,.ab{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:5px;background:var(--card-2);border:1px solid var(--line);color:#e9d8ff;font:800 9.5px/1 'Nunito Sans',sans-serif}
+.chpennello svg{width:12px;height:12px;fill:currentColor}
+.c-nota{color:var(--muted);font-size:11.5px}
+.c-rec,.c-tut{text-align:center}
+.rec,.tut{display:inline-block;padding:3px 6px;border-radius:6px;background:rgba(124,43,209,.22);border:1px solid rgba(201,167,255,.28);font:700 11px/1 'JetBrains Mono',monospace}
+.c-s{text-align:center}
+.w{display:inline-block;min-width:36px;padding:4px 5px;border-radius:7px;background:var(--card);border:1px solid var(--line);font:700 11.5px/1 'JetBrains Mono',monospace;color:#e9d8ff}
+.w.on{background:rgba(255,45,149,.14);border-color:rgba(255,143,207,.55);color:#ffd9ee}
+.c-ult{font-size:9.5px;color:var(--muted);text-align:center}
+.c-act{text-align:center}
+.ab{width:20px;height:20px}
+/* LA FIX v2.87 — tinta solo le celle, testo col colore PIENO del tema, pastiglie non piu' tinte */
+tr.p8-r[data-colore]{--rc:rgba(201,167,255,.20);--rc-b:#c9a7ff}
+tr.p8-r[data-colore="rosa"]{--rc:rgba(255,45,149,.20);--rc-b:#ff2d95}
+tr.p8-r[data-colore="viola"]{--rc:rgba(168,85,247,.24);--rc-b:#a855f7}
+tr.p8-r[data-colore="azzurro"]{--rc:rgba(56,189,248,.20);--rc-b:#38bdf8}
+tr.p8-r[data-colore="verde"]{--rc:rgba(52,211,153,.20);--rc-b:#34d399}
+tr.p8-r[data-colore="giallo"]{--rc:rgba(250,204,21,.18);--rc-b:#facc15}
+tr.p8-r[data-colore="arancio"]{--rc:rgba(251,146,60,.20);--rc-b:#fb923c}
+tr.p8-r[data-colore="corallo"]{--rc:rgba(255,90,95,.20);--rc-b:#ff5a5f}
+tr.p8-r[data-colore] > td{background-color:var(--rc)!important;background-image:none!important;color:var(--text)!important}
+tr.p8-r[data-colore] > td *{color:var(--text)!important}
+tr.p8-r[data-colore] > td span{background-color:var(--card)!important;background-image:none!important}
+tr.p8-r[data-colore] > td:first-child{box-shadow:inset 4px 0 0 var(--rc-b)}
+/* PRIMA (come era) */
+tr.prima > td{background-color:rgba(255,255,255,.06)!important}
+tr.prima > td *{color:rgba(255,255,255,.55)!important}
+tr.prima[data-colore="rosa"] > td,tr.prima[data-colore="rosa"] > td span{background-color:rgba(255,45,149,.20)!important}
+.nota-fondo{margin:14px 0 0;color:var(--muted);font-size:12px}
+.legenda{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px}
+.legenda span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.pallino{width:14px;height:14px;border-radius:5px;border:1px solid rgba(255,255,255,.35)}
+</style></head>
+<body>
+<h1>Righe colorate, <span>testo che si legge</span></h1>
+<p class="sotto">Mockup v2.87 — la fascia prende il colore, ma il testo resta bianco pieno e i numerini stanno su una pastiglia scura: si leggono al volo, anche tra un set e l'altro. Stessi colori del pennellino.</p>
+<h2>Prima · il testo si perdeva nella tinta</h2>
+<div class="etichetta">PRIMA — come lo hai visto tu: le pastiglie si tingono come la fascia e le scritte sbiadiscono</div>
+<div class="quadro"><div class="rotella"><table class="p8-tab"><colgroup><col class="w-js"><col class="w-dist"><col class="w-ese"><col class="w-nota"><col class="w-rec"><col class="w-tut"><col class="w-s"><col class="w-s"><col class="w-s"><col class="w-s"><col class="w-ult"><col class="w-act"></colgroup><thead><tr><th>#</th><th>Distr.</th><th>Esercizio</th><th>Descr. / Setup</th><th>Rec</th><th>TUT</th><th>S1</th><th>S2</th><th>S3</th><th>S4</th><th>Ultime</th><th></th></tr></thead><tbody><tr class="p8-r z-a prima" data-colore="rosa">
+<td class="c-js">A1</td><td class="c-dist"><span class="dist">DOR</span></td>
+<td class="c-ese"><div class="ese-name"><span class="p8-t">Croci ai cavi</span></div></td>
+<td class="c-nota">Gomiti morbidi, fermo di 1" in chiusura.</td><td class="c-rec"><span class="rec">90"</span></td><td class="c-tut"><span class="tut">2-0-1-0</span></td>
+<td class="c-s"><span class="w on">4×12</span></td><td class="c-s"><span class="w on">4×10</span></td><td class="c-s"><span class="w on">4×10</span></td><td class="c-s"><span class="w on">4×8</span></td><td class="c-ult">ultima: 42,5 kg</td><td class="c-act"><span class="ab">✕</span></td></tr></tbody></table></div></div>
+<h2>Dopo · colore sì, ma testo pieno e leggibile</h2>
+<div class="etichetta eti-buono">DOPO (v2.87) — il colore lo racconta la fascia, la scrittura resta chiara, il filo colorato a sinistra ti dice subito che riga è</div>
+<div class="quadro"><div class="rotella"><table class="p8-tab"><colgroup><col class="w-js"><col class="w-dist"><col class="w-ese"><col class="w-nota"><col class="w-rec"><col class="w-tut"><col class="w-s"><col class="w-s"><col class="w-s"><col class="w-s"><col class="w-ult"><col class="w-act"></colgroup><thead><tr><th>#</th><th>Distr.</th><th>Esercizio</th><th>Descr. / Setup</th><th>Rec</th><th>TUT</th><th>S1</th><th>S2</th><th>S3</th><th>S4</th><th>Ultime</th><th></th></tr></thead><tbody>
+<tr class="p8-r z-a" data-colore="rosa">
+<td class="c-js">A1</td><td class="c-dist"><span class="dist">DOR</span></td>
+<td class="c-ese"><div class="ese-name"><span class="p8-t">Croci ai cavi</span></div>
+<div class="ese-chips"><span class="chchip">F</span><span class="chchip">R</span><span class="chpennello" style="color:#ff2d95"><svg viewBox="0 0 24 24"><path d="M3 21l3.5-1 11-11-2.5-2.5-11 11L3 21zm14.5-14.5l2-2a1.4 1.4 0 012 2l-2 2-2-2z"/></svg></span></div></td>
+<td class="c-nota">Gomiti morbidi, fermo di 1" in chiusura.</td><td class="c-rec"><span class="rec">90"</span></td><td class="c-tut"><span class="tut">2-0-1-0</span></td>
+<td class="c-s"><span class="w on">4×12</span></td><td class="c-s"><span class="w on">4×10</span></td><td class="c-s"><span class="w on">4×10</span></td><td class="c-s"><span class="w on">4×8</span></td><td class="c-ult">ultima: 42,5 kg</td><td class="c-act"><span class="ab">✕</span></td></tr>
+<tr class="p8-r z-b" data-colore="viola">
+<td class="c-js">A2</td><td class="c-dist"><span class="dist">DOR</span></td>
+<td class="c-ese"><div class="ese-name"><span class="p8-t">Lat machine presa larga</span></div>
+<div class="ese-chips"><span class="chchip">F</span><span class="chchip">R</span><span class="chpennello" style="color:#a855f7"><svg viewBox="0 0 24 24"><path d="M3 21l3.5-1 11-11-2.5-2.5-11 11L3 21zm14.5-14.5l2-2a1.4 1.4 0 012 2l-2 2-2-2z"/></svg></span></div></td>
+<td class="c-nota">Tiro ai gomiti, schiena ferma.</td><td class="c-rec"><span class="rec">120"</span></td><td class="c-tut"><span class="tut">3-0-1-0</span></td>
+<td class="c-s"><span class="w on">4×10</span></td><td class="c-s"><span class="w on">4×8</span></td><td class="c-s"><span class="w on">4×8</span></td><td class="c-s"><span class="w on">4×6</span></td><td class="c-ult">ultima: 42,5 kg</td><td class="c-act"><span class="ab">✕</span></td></tr>
+<tr class="p8-r z-a" data-colore="azzurro">
+<td class="c-js">A3</td><td class="c-dist"><span class="dist">DOR</span></td>
+<td class="c-ese"><div class="ese-name"><span class="p8-t">Rematore con manubrio</span></div>
+<div class="ese-chips"><span class="chchip">F</span><span class="chchip">R</span><span class="chpennello" style="color:#38bdf8"><svg viewBox="0 0 24 24"><path d="M3 21l3.5-1 11-11-2.5-2.5-11 11L3 21zm14.5-14.5l2-2a1.4 1.4 0 012 2l-2 2-2-2z"/></svg></span></div></td>
+<td class="c-nota">Appoggia il gomito, non strattonare.</td><td class="c-rec"><span class="rec">90"</span></td><td class="c-tut"><span class="tut">2-1-1-0</span></td>
+<td class="c-s"><span class="w on">3×10</span></td><td class="c-s"><span class="w">3×10</span></td><td class="c-s"><span class="w on">4×8</span></td><td class="c-s"><span class="w on">4×8</span></td><td class="c-ult">ultima: 42,5 kg</td><td class="c-act"><span class="ab">✕</span></td></tr>
+<tr class="p8-r z-b" data-colore="verde">
+<td class="c-js">A4</td><td class="c-dist"><span class="dist">BIC</span></td>
+<td class="c-ese"><div class="ese-name"><span class="p8-t">Push down ai cavi</span></div>
+<div class="ese-chips"><span class="chchip">F</span><span class="chchip">R</span><span class="chpennello" style="color:#34d399"><svg viewBox="0 0 24 24"><path d="M3 21l3.5-1 11-11-2.5-2.5-11 11L3 21zm14.5-14.5l2-2a1.4 1.4 0 012 2l-2 2-2-2z"/></svg></span></div></td>
+<td class="c-nota">Omeri fermi, polsi dritti.</td><td class="c-rec"><span class="rec">60"</span></td><td class="c-tut"><span class="tut">2-0-1-1</span></td>
+<td class="c-s"><span class="w on">3×12</span></td><td class="c-s"><span class="w on">3×12</span></td><td class="c-s"><span class="w">4×10</span></td><td class="c-s"><span class="w on">4×10</span></td><td class="c-ult">ultima: 42,5 kg</td><td class="c-act"><span class="ab">✕</span></td></tr>
+<tr class="p8-r z-a" data-colore="giallo">
+<td class="c-js">A5</td><td class="c-dist"><span class="dist">SPA</span></td>
+<td class="c-ese"><div class="ese-name"><span class="p8-t">Alzate laterali</span></div>
+<div class="ese-chips"><span class="chchip">F</span><span class="chchip">R</span><span class="chpennello" style="color:#facc15"><svg viewBox="0 0 24 24"><path d="M3 21l3.5-1 11-11-2.5-2.5-11 11L3 21zm14.5-14.5l2-2a1.4 1.4 0 012 2l-2 2-2-2z"/></svg></span></div></td>
+<td class="c-nota">Sali fino alla linea delle spalle, senza slancio.</td><td class="c-rec"><span class="rec">60"</span></td><td class="c-tut"><span class="tut">2-0-1-0</span></td>
+<td class="c-s"><span class="w on">3×15</span></td><td class="c-s"><span class="w on">3×12</span></td><td class="c-s"><span class="w on">3×12</span></td><td class="c-s"><span class="w">4×12</span></td><td class="c-ult">ultima: 42,5 kg</td><td class="c-act"><span class="ab">✕</span></td></tr>
+<tr class="p8-r z-b" data-colore="corallo">
+<td class="c-js">A6</td><td class="c-dist"><span class="dist">BIC</span></td>
+<td class="c-ese"><div class="ese-name"><span class="p8-t">Curl alternato</span></div>
+<div class="ese-chips"><span class="chchip">F</span><span class="chchip">R</span><span class="chpennello" style="color:#ff5a5f"><svg viewBox="0 0 24 24"><path d="M3 21l3.5-1 11-11-2.5-2.5-11 11L3 21zm14.5-14.5l2-2a1.4 1.4 0 012 2l-2 2-2-2z"/></svg></span></div></td>
+<td class="c-nota">Polsi fermi, niente oscillazioni.</td><td class="c-rec"><span class="rec">75"</span></td><td class="c-tut"><span class="tut">2-0-1-1</span></td>
+<td class="c-s"><span class="w on">3×10</span></td><td class="c-s"><span class="w on">3×10</span></td><td class="c-s"><span class="w on">3×8</span></td><td class="c-s"><span class="w on">3×8</span></td><td class="c-ult">ultima: 42,5 kg</td><td class="c-act"><span class="ab">✕</span></td></tr>
+</tbody></table></div></div>
+<p class="nota-fondo">Nel tema chiaro le stesse regole usano il testo scuro pieno: la fascia pastello resta, la lettura no problem.</p>
+<div class="legenda">
+<span><i class="pallino" style="background:rgba(255,45,149,.35)"></i>rosa</span>
+<span><i class="pallino" style="background:rgba(168,85,247,.4)"></i>viola</span>
+<span><i class="pallino" style="background:rgba(56,189,248,.35)"></i>azzurro</span>
+<span><i class="pallino" style="background:rgba(52,211,153,.35)"></i>verde</span>
+<span><i class="pallino" style="background:rgba(250,204,21,.32)"></i>giallo</span>
+<span><i class="pallino" style="background:rgba(255,90,95,.35)"></i>corallo</span>
+</div>
+</body></html>
