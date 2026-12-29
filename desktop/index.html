@@ -1743,7 +1743,7 @@ html[data-theme="light"] .skp-conf{background-color:#FFFFFF;color:#281738;border
 /* Restyling Dashboard Mix A+B scelto da Alice 23/12, corretto su suo screenshot:
  * font nuovo chic (Georgia, quello del logo «Barbell Diva») in TUTTA la
  * Dashboard, dimensioni armoniose. Solo aspetto. */
-body{background:linear-gradient(135deg,#070817 0%,#2a0b35 58%,#3d0f42 100%) fixed!important}
+body[data-theme="dark"]{background:linear-gradient(135deg,#070817 0%,#2a0b35 58%,#3d0f42 100%) fixed!important}
 #pag-dashboard{--font-chic:Georgia,'Times New Roman',serif;font-family:var(--font-chic);font-size:16.5px;line-height:1.55;max-width:1540px;margin:0 auto;padding:8px 10px 48px}
 #pag-dashboard *{font-family:var(--font-chic)!important}
 #pag-dashboard .ck-sez{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#ff8fc0;font-weight:900;margin:38px 0 14px}
@@ -1787,6 +1787,63 @@ body{background:linear-gradient(135deg,#070817 0%,#2a0b35 58%,#3d0f42 100%) fixe
 #pag-dashboard .ck-etichette text{font-size:10.5px;fill:var(--muto)}
 @media(max-width:1240px){#pag-dashboard .ck-centro{grid-template-columns:1fr}}
 @media(max-width:900px){#pag-dashboard{font-size:15.5px}#pag-dashboard .ck-card{padding:20px}#pag-dashboard .ck-testa h2{font-size:26px}}
+</style>
+<style id="tema-chiaro-lavanda-neon">
+/* v2.82 (Alice 29/12/2026) — «tema chiaro come il pre-workout, ma viola più
+ * chiaro»: fondo gradiente lilla con bagliori rosa neon, rotaia chiara
+ * traslucida, carte bianco-lilla con filo rosa, testi viola scuro.
+ * Vale SOLO in tema chiaro (body[data-theme="light"]): il tema scuro non
+ * cambia. Sta dopo tutti gli altri fogli, quindi vince a pari specificità;
+ * i valori del mockup nel blocco «tema-barbell-diva» restano dove sono. */
+html[data-theme="light"]{background-color:#f4e7fd}
+body[data-theme="light"]{
+  --lav:#7c2bd1;            /* il lilla chiaro del buio sul chiaro non si legge: qui diventa viola */
+  color:#2a1140;
+  background:
+    radial-gradient(120% 70% at 10% 0%, rgba(255,45,149,.22) 0%, rgba(255,45,149,0) 55%),
+    radial-gradient(110% 70% at 95% 100%, rgba(255,79,163,.20) 0%, rgba(255,79,163,0) 58%),
+    radial-gradient(90% 60% at 88% 6%, rgba(190,130,255,.26) 0%, rgba(190,130,255,0) 58%),
+    linear-gradient(160deg,#f7edff 0%,#e6d2ff 46%,#f5d0ea 100%)!important;
+  background-attachment:fixed!important;
+}
+/* --- rotaia (menu) chiara: vetro lilla, testo viola scuro, rosa neon --- */
+body[data-theme="light"] .rail{background:linear-gradient(180deg,rgba(255,250,253,.94),rgba(245,232,255,.88));border-right:1px solid rgba(255,45,149,.35);box-shadow:10px 0 30px -24px rgba(255,45,149,.6);backdrop-filter:blur(10px)}
+body[data-theme="light"] .marca h1{color:#2a1140}
+body[data-theme="light"] .marca h1 i{color:#c2187b}
+body[data-theme="light"] .gruppo>.etichetta{color:#7a4a9e}
+body[data-theme="light"] .voce{color:#4a2a6b}
+body[data-theme="light"] .voce:hover{background:rgba(255,45,149,.10);color:#2a1140}
+body[data-theme="light"] .voce.attiva{background:linear-gradient(95deg,rgba(255,45,149,.20),rgba(168,85,247,.16));color:#2a1140;box-shadow:inset 0 0 0 1px rgba(255,45,149,.45)}
+body[data-theme="light"] .voce .kw{color:#7a4a9e}
+body[data-theme="light"] .voce.attiva .kw{color:#b0187a}
+body[data-theme="light"] .voce.attiva::before{background:linear-gradient(180deg,#ff2d95,#a855f7)}
+body[data-theme="light"] .piede-rail{color:#5b3a7a;border-top-color:rgba(168,85,247,.28)}
+body[data-theme="light"] .piede-rail b{color:#2a1140}
+body[data-theme="light"] #bd-ver{color:#a01a74!important}
+body[data-theme="light"] .piede-rail span[style]{color:#6b4690!important}
+/* --- Dashboard (restyling 23/12): in chiaro le carte non sono più nere --- */
+body[data-theme="light"] #pag-dashboard .ck-card{background:linear-gradient(168deg,rgba(255,250,253,.94),rgba(249,235,255,.88));border:1px solid rgba(255,45,149,.35);box-shadow:0 22px 55px -30px rgba(120,40,160,.35),0 0 26px rgba(255,45,149,.10)}
+body[data-theme="light"] #pag-dashboard .db-diva{background:linear-gradient(120deg,rgba(255,232,246,.95),rgba(240,224,255,.92));border:1px solid rgba(255,45,149,.55)}
+body[data-theme="light"] #pag-dashboard .ck-sez{color:#b0187a}
+body[data-theme="light"] #pag-dashboard .ck-etichette text{fill:#4a3364}
+/* --- guscio Programma & simili: carte, tabelle, pulsanti, strisce --- */
+body[data-theme="light"] .card{background:linear-gradient(180deg,rgba(255,250,253,.95),rgba(248,234,250,.90));border-color:rgba(168,85,247,.28)}
+body[data-theme="light"] .card-testa{border-bottom-color:rgba(168,85,247,.22)}
+body[data-theme="light"] .tavola thead th{background:#f3e2fb;color:#5b3a7a}
+body[data-theme="light"] .tavola td{border-bottom-color:rgba(168,85,247,.18)}
+body[data-theme="light"] .btn{background:rgba(255,250,253,.92);color:#2a1140;border-color:rgba(168,85,247,.35)}
+body[data-theme="light"] .btn:hover{background:#f6e8ff;border-color:rgba(255,45,149,.5)}
+body[data-theme="light"] .btn.primario{background:linear-gradient(140deg,#ff2d95,#c026d3);color:#fff;border-color:transparent;box-shadow:0 8px 22px rgba(255,45,149,.35)}
+body[data-theme="light"] .scheda-btn{background:rgba(255,250,253,.78);color:#4a3364}
+body[data-theme="light"] .scheda-btn[aria-selected="true"]{background:linear-gradient(160deg,rgba(255,45,149,.16),rgba(255,250,253,.96));border-color:rgba(255,45,149,.55)}
+body[data-theme="light"] .striscia{background:rgba(255,250,253,.82)}
+body[data-theme="light"] .sett button{background:rgba(255,250,253,.78);color:#4a3364}
+body[data-theme="light"] .sett button[aria-pressed="true"]{background:linear-gradient(140deg,#ff2d95,#a855f7);color:#fff}
+body[data-theme="light"] .nuova{color:#7a4a9e;border-color:rgba(168,85,247,.45)}
+body[data-theme="light"] .nastro{background:rgba(255,250,253,.78)}
+body[data-theme="light"] .pill{background:rgba(255,45,149,.10);color:#8b1a63;border-color:rgba(255,45,149,.35)}
+body[data-theme="light"] #pag-salute-recupero .sr-bar{background:rgba(124,43,209,.20)}
+body[data-theme="light"] #pag-salute-recupero .sr-who b{color:#8b1a63}
 </style>
 </head>
 <button id="bd-tema" type="button" title="Tema chiaro / scuro" aria-label="Cambia tema">💡</button>
@@ -12114,7 +12171,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b2.81-passo150-preworkout-indietro-neon-20261229"></script>
+<script src="../app-config-b.js?v=b2.82-passo151-tema-chiaro-lilla-neon-20261229"></script>
 <script id="controllo-versione-pc">
 (function(){
   var corrente = window.BD_B && window.BD_B.build ? String(window.BD_B.build) : "";
@@ -12349,16 +12406,16 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b2.81-passo150-preworkout-indietro-neon-20261229"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b2.81-passo150-preworkout-indietro-neon-20261229"></script>
-<script type="module" src="./app-v31.js?v=b2.81-passo150-preworkout-indietro-neon-20261229"></script>
-<script type="module" src="./diva-pc.js?v=b2.81-passo150-preworkout-indietro-neon-20261229"></script>
-<script type="module" src="./importa-storico-a.js?v=b2.81-passo150-preworkout-indietro-neon-20261229"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b2.81-passo150-preworkout-indietro-neon-20261229"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b2.81-passo150-preworkout-indietro-neon-20261229"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b2.81-passo150-preworkout-indietro-neon-20261229"></script>
-<script type="module" src="./reset-bulk-cut-pc.js?v=b2.81-passo150-preworkout-indietro-neon-20261229"></script>
-<script type="module" src="./decisioni-feedback-pc.js?v=b2.81-passo150-preworkout-indietro-neon-20261229"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b2.82-passo151-tema-chiaro-lilla-neon-20261229"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b2.82-passo151-tema-chiaro-lilla-neon-20261229"></script>
+<script type="module" src="./app-v31.js?v=b2.82-passo151-tema-chiaro-lilla-neon-20261229"></script>
+<script type="module" src="./diva-pc.js?v=b2.82-passo151-tema-chiaro-lilla-neon-20261229"></script>
+<script type="module" src="./importa-storico-a.js?v=b2.82-passo151-tema-chiaro-lilla-neon-20261229"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b2.82-passo151-tema-chiaro-lilla-neon-20261229"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b2.82-passo151-tema-chiaro-lilla-neon-20261229"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b2.82-passo151-tema-chiaro-lilla-neon-20261229"></script>
+<script type="module" src="./reset-bulk-cut-pc.js?v=b2.82-passo151-tema-chiaro-lilla-neon-20261229"></script>
+<script type="module" src="./decisioni-feedback-pc.js?v=b2.82-passo151-tema-chiaro-lilla-neon-20261229"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i
