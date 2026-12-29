@@ -7,7 +7,7 @@
  * - Nessun dato personale in questo file: solo identificativi di progetto.
  */
 window.BD_B = {
-  build: "b2.97-passo166-audit-tab-reset-bulk-cut-20261229",
+  build: "b2.98-passo167-attivita-overview-salvata-20261229",
   versionCodeAndroid: 280,
   nomeAppAuth: "B",
   googleWebClientId: "411536425865-77roh93f79srmsi56u3d2s2dtj08furo.apps.googleusercontent.com", // pubblico OAuth Web, Firebase Console > Authentication > Google

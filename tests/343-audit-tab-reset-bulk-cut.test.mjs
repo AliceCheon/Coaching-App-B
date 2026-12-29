@@ -31,7 +31,7 @@ const sezione = (id) => {
 test("343.1 il clic si salva anche se la pagina ridisegna i pulsanti", () => {
   assert.match(modulo, /doc\.addEventListener\("click", \(ev\) => \{/, "manca l'ascolto del clic");
   assert.match(modulo, /\}, true\);/, "l'ascolto del clic deve stare in fase di cattura");
-  assert.match(modulo, /#tb-att \[data-a\], #tb-fase \[data-fase\]/, "selettori vecchi della fase");
+  assert.match(modulo, /#tb-att \[data-a\], #tb-fase \[data-fase\], #ov-tdee-righe \[data-att\]/, "l'attivita' scelta in Overview atleta deve salvarsi anche lei");
   assert.equal(modulo.includes("#tb-fasi"), false);
   assert.equal(modulo.includes("#tb-formule"), false);
 });

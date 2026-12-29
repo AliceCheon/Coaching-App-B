@@ -168,7 +168,7 @@ export async function agganciaResetBulkCut(opz) {
    * niente (audit 29/12, problema 1). */
   doc.addEventListener("click", (ev) => {
     const t = ev.target && ev.target.closest
-      ? ev.target.closest("#tb-att [data-a], #tb-fase [data-fase]")
+      ? ev.target.closest("#tb-att [data-a], #tb-fase [data-fase], #ov-tdee-righe [data-att]")
       : null;
     if (!t || applicando) return;
     salvaPresto();
