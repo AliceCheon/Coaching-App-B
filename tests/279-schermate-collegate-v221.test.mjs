@@ -28,11 +28,14 @@ test("279.1 audit: nessun data-salva finto resta sul telefono", () => {
   const gestiti = new Set(["metronomo", "timer recupero", "condividi allenamento", "circonferenze", "pliche"]);
   assert.deepEqual([...new Set(valori)].filter((v) => !gestiti.has(v)), [],
     "data-salva senza salvataggio vero: " + valori.join(","));
-  for (const tipo of ["passi", "sonno", "alimentazione", "integratori-spunte", "integratori-elenco", "profilo", "anamnesi"]) {
+  for (const tipo of ["passi", "sonno", "integratori-spunte", "integratori-elenco", "profilo", "anamnesi"]) {
     assert.match(telefono, new RegExp('data-dettagli="' + tipo + '"'), "manca aggancio " + tipo);
     assert.match(telefono, new RegExp('data-dettagli-stato="' + tipo + '"'), "manca stato onesto " + tipo);
   }
   assert.doesNotMatch(telefono, /2026-05-25|Creatina", dose: "5 g", orario: "mattina", periodo: "tutto l'anno", scorta/);
+  /* v2.86 (Alice, 29/12): nel telefono non si inseriscono più calorie/macro/pasti */
+  assert.doesNotMatch(telefono, /data-dettagli="alimentazione"/, "v2.86: via il salvataggio alimentazione dal telefono");
+  assert.match(telefono, /Sola lettura · dal PC/);
   assert.match(telefono, /data-backup-esporta/);
   assert.match(telefono, /data-schermo-acceso/);
 });

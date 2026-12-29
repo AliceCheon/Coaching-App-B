@@ -1,8 +1,8 @@
 {
-  "build": "b2.85-passo154-colori-righe-trascinamento-dashboard-20261229",
-  "versionCode": 285,
-  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.85/barbell-diva-2.85-v285.apk",
-  "nota": "Bundle web b2.85 + APK 2.85 (pennellino colore per riga accanto alle tecniche di intensità, trascinamento esercizi sistemato, testo Dashboard più piccolo, ok Alice 29/12): installare APK sopra senza disinstallare; web anche via OTA.",
-  "versionCodeNativoRichiesto": 285,
+  "build": "b2.86-passo155-alimentazione-solo-fase-piano-pc-20261229",
+  "versionCode": 286,
+  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.86/barbell-diva-2.86-v286.apk",
+  "nota": "Bundle web b2.86 + APK 2.86 (Alimentazione: solo Fase con Cut/Bulk/Refeed/Mini cut/Mantenimento + calorie e macro dal PC in sola lettura, niente inserimento pasti, ok Alice 29/12): installare APK sopra senza disinstallare; web anche via OTA.",
+  "versionCodeNativoRichiesto": 286,
   "versionCodeNativoMinimo": 237
 }

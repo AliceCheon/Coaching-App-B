@@ -22,16 +22,14 @@ const leggi = (p) => readFileSync(join(radice, p), "utf8");
 const doc = (html) => new JSDOM(html).window.document;
 const OGGI = () => new Date(2026, 11, 19, 10, 30);
 
-test("283.1 elenco fasi = le tre del PC, nessuna inventata", () => {
-  /* Passo 118 — sul PC i nomi visibili sono quelli della foto 05 (Reset, Cut,
-   * Bulk, le stesse chiavi cut/mant/bulk); il telefono conserva i suoi nomi
-   * finché Alice non decide tra i due elenchi. */
+test("283.1 elenco fasi: le tre del PC + refeed e mini-cut (v2.86, Alice)", () => {
   assert.deepEqual(FASI_ALIMENTAZIONE.map((f) => [f.k, f.nome]),
-    [["cut", "Definizione"], ["mant", "Mantenimento"], ["bulk", "Crescita"]]);
+    [["cut", "Definizione"], ["mant", "Mantenimento"], ["bulk", "Crescita"], ["refeed", "Refeed"], ["mini-cut", "Mini cut"]]);
   const pc = leggi("desktop/index.html");
   for (const n of ["Reset", "Cut", "Bulk"]) assert.match(pc, new RegExp("n:'" + n + "'"), n + " sul PC");
-  for (const f of FASI_ALIMENTAZIONE) assert.match(pc, new RegExp("k:'" + f.k + "'"), f.k + " sul PC");
-  assert.equal(validaFaseAlimentazione({ k: "mini-cut" }), null);
+  for (const k of ["cut", "mant", "bulk"]) assert.match(pc, new RegExp("k:'" + k + "'"), k + " sul PC");
+  assert.equal(validaFaseAlimentazione({ k: "refeed" }).k, "refeed");
+  assert.equal(validaFaseAlimentazione({ k: "mini-cut" }).k, "mini-cut");
   assert.equal(validaFaseAlimentazione({ k: "peak" }), null);
   assert.equal(validaFaseAlimentazione({ k: "reset" }), null);
   assert.equal(validaFaseAlimentazione(null), null);
@@ -92,12 +90,14 @@ test("283.5 PC Reset/Bulk/Cut mostra fase e kcal Journal in sola lettura", () =>
   assert.match(d.body.textContent, /🔄 Fase/);
 });
 
-test("283.6 telefono: card Fase agganciata, Journal dichiarato, tema A intatto", () => {
+test("283.6 telefono: card Fase con cinque diciture, niente inserimento calorie/macro/pasti", () => {
   const telefono = leggi("mobile/telefono.js");
   assert.match(telefono, /data-fase-alim data-scelta/);
   assert.match(telefono, /data-dettagli="fase-alimentazione"/);
   assert.match(telefono, /data-dettagli-stato="fase-alimentazione"/);
-  assert.match(telefono, /copiano a mano da Journal \(non è collegabile\)/);
-  for (const nome of ["Definizione", "Mantenimento", "Crescita"]) assert.match(telefono, new RegExp(nome));
-  assert.doesNotMatch(telefono, /mini.?cut|peak/i);
+  for (const nome of ["Cut", "Bulk", "Refeed", "Mini cut", "Mantenimento"]) assert.match(telefono, new RegExp(nome));
+  assert.doesNotMatch(telefono, /Kcal mangiate|Pasti \(facoltativo\)|Salva alimentazione e macro|targetKcal/,
+    "niente inserimento di calorie, macro, target o pasti nel telefono (v2.86)");
+  assert.match(telefono, /Sola lettura · dal PC/);
+  assert.match(telefono, /data-alim-piano/);
 });

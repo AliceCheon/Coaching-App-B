@@ -666,9 +666,11 @@ const dopoMangiatoCard = () => `
 /* v2.25 — le tre fasi ESATTE della tab PC «Reset / Bulk / Cut»: stessi
  * nomi e stesse descrizioni del PC, nessuna fase inventata. */
 const FASI_ALIM = [
-  ["cut", "Definizione", "−20% sul TDEE: il taglio che si tiene per settimane senza crollare."],
-  ["mant", "Mantenimento", "Il fabbisogno: quello che mangi quando non vuoi muoverti di peso."],
-  ["bulk", "Crescita", "+10% sul TDEE: quanto basta a salire senza portarsi dietro troppa ciccia."]
+  ["cut", "Cut", "dimagrimento", "−20% sul TDEE: il taglio che si tiene per settimane senza crollare."],
+  ["bulk", "Bulk", "crescita", "+10% sul TDEE: quanto basta a salire senza portarsi dietro troppa ciccia."],
+  ["refeed", "Refeed", "ricarica", "Giorno di ricarica: più carboidrati per un giorno, poi si rientra nel piano."],
+  ["mini-cut", "Mini cut", "taglio breve", "Taglio breve e deciso: poche settimane, poi si torna indietro."],
+  ["mant", "Mantenimento", "mantenimento", "Il fabbisogno: quello che mangi quando non vuoi muoverti di peso."]
 ];
 const PASTI_NOMI = [["Colazione", "🥣"], ["Pranzo", "🍝"], ["Spuntino", "🍎"], ["Cena", "🍽"]];
 function rigaIntegratoreSpunta(x, i) {
@@ -685,6 +687,7 @@ const alimentazione = () => {
   const a = DATI.alimentazione, m = DATI.macro;
   const q = (v, t) => (v == null || !t ? 0 : Math.min(100, Math.round(v / t * 100)));
   const val = (v) => (v == null ? "" : String(v).replace(".", ","));
+  const faseAttuale = FASI_ALIM.filter((f) => DATI.faseAlimentazione && f[0] === DATI.faseAlimentazione.k)[0] || null;
   const pastiSalvati = {};
   ((a && a.pasti) || DATI.pasti || []).forEach((x) => { if (x && x.nome) pastiSalvati[x.nome] = x; });
   const barra = (nome, mangiato, target, unita) => `
@@ -693,25 +696,21 @@ const alimentazione = () => {
 <div class="greet"><div><div class="eyebrow">Oggi</div><h1 style="font-size:24px">Alimentazione</h1></div>${SYNC}</div>
 ${fascia()}
 ${strip("happy", "Calorie, macro, integratori: tutto il cibo sta qui 🍽")}
-<div class="card"><div class="ch"><h3>🔄 Fase</h3><span class="pill">${DATI.faseAlimentazione ? DATI.faseAlimentazione.nome + (DATI.faseAlimentazione.data ? " · " + breve(DATI.faseAlimentazione.data) : "") : "da scegliere"}</span></div>
- <div class="sub">Le tre fasi del PC (Reset / Bulk / Cut). Tocca la tua e salva: arriva al PC e resta finché non la cambi. Non cambia target né kcal già salvate.</div>
- <div class="chips" data-fase-alim data-scelta>${FASI_ALIM.map(([k, nome]) => `<div data-fase="${k}" class="${DATI.faseAlimentazione && DATI.faseAlimentazione.k === k ? "on" : ""}">${nome}</div>`).join("")}</div>
- <div class="sub" style="margin-top:8px">${DATI.faseAlimentazione ? (FASI_ALIM.filter((f) => f[0] === DATI.faseAlimentazione.k)[0] || [])[2] || "" : "Definizione −20% · Mantenimento = fabbisogno · Crescita +10% sul TDEE."}</div>
+<div class="card"><div class="ch"><h3>🔄 Fase</h3><span class="pill">${faseAttuale ? "Sei in " + faseAttuale[1] + " · " + faseAttuale[2] : "da scegliere"}</span></div>
+ <div class="sub">Tocca la fase in cui sei e salvala: arriva anche al PC.</div>
+ <div class="chips" data-fase-alim data-scelta>${FASI_ALIM.map((f) => `<div data-fase="${f[0]}" class="${DATI.faseAlimentazione && DATI.faseAlimentazione.k === f[0] ? "on" : ""}">${f[1]}</div>`).join("")}</div>
+ <div class="sub" style="margin-top:8px">${faseAttuale ? "<b>" + faseAttuale[1] + " · " + faseAttuale[2] + "</b> — " + faseAttuale[3] : "Scegli la fase in cui sei: Cut, Bulk, Refeed, Mini cut o Mantenimento."}</div>
  <button class="btn" data-dettagli="fase-alimentazione">💾 Salva la fase</button>
- <div class="sub" data-dettagli-stato="fase-alimentazione" role="status">Stesso giorno = scelta aggiornata, mai doppioni. Il PC la mostra in Alimentazione › Reset / Bulk / Cut.</div></div>
-<div class="card"><div class="ch"><h3>Calorie di oggi</h3><span class="pill">${m && m.kcal != null ? "Target " + m.kcal + " kcal" : "Target da dichiarare"}</span></div>
- ${a && a.mangiate != null ? `<div style="display:flex;align-items:flex-end;gap:8px"><span class="big">${Math.round(a.mangiate)}</span><span class="sub" style="margin-bottom:5px">kcal mangiate${a.restano != null ? " · ne restano " + a.restano : ""}${a.data ? " · " + breve(a.data) : ""}</span></div>
- <div class="prog"><i style="width:${q(a.mangiate, m && m.kcal)}%"></i></div>
- ${barra("Carbo", a.carbo, m && m.carbo, "g")}${barra("Proteine", a.proteine, m && m.proteine, "g")}${barra("Grassi", a.grassi, m && m.grassi, "g")}`
- : `<div class="sub">Nessuna kcal registrata${a && a.data ? " per il " + breve(a.data) : ""}: scrivile qui sotto, si salvano e arrivano al PC. Niente numeri inventati.</div>`}
- <div class="fld"><label>Data</label><input type="date" id="alimData" class="in" aria-label="Data alimentazione"></div>
- <div class="g2"><div class="fld"><label>Kcal mangiate</label><input type="text" inputmode="decimal" class="in" id="alimKcal" placeholder="es. 1950" value="${val(a && a.mangiate)}"></div><div class="fld"><label>Proteine (g)</label><input type="text" inputmode="decimal" class="in" id="alimProteine" placeholder="es. 130" value="${val(a && a.proteine)}"></div><div class="fld"><label>Carbo (g)</label><input type="text" inputmode="decimal" class="in" id="alimCarbo" placeholder="es. 220" value="${val(a && a.carbo)}"></div><div class="fld"><label>Grassi (g)</label><input type="text" inputmode="decimal" class="in" id="alimGrassi" placeholder="es. 55" value="${val(a && a.grassi)}"></div></div>
- <div class="hd" style="padding:0">Pasti (facoltativo)</div>
- ${PASTI_NOMI.map(([nome, icona]) => { const x = pastiSalvati[nome] || {}; return `<div class="meal" data-pasto="${nome}"><div class="e">${icona}</div><div style="flex:1"><b>${nome}</b><input type="text" class="in" data-pasto-desc placeholder="cosa hai mangiato" value="${escAttr(x.dettaglio || "")}" aria-label="${nome}: cosa hai mangiato"></div><input type="text" inputmode="decimal" class="in" data-pasto-kcal placeholder="kcal" style="width:76px;flex:none" value="${val(x.kcal)}" aria-label="${nome}: kcal"></div>`; }).join("")}
- <div class="hd" style="padding:0">Target giornaliero (se lo dichiari tu)</div>
- <div class="g2"><div class="fld"><label>Target kcal</label><input type="text" inputmode="decimal" class="in" id="targetKcal" placeholder="es. 1950" value="${val(m && m.kcal)}"></div><div class="fld"><label>Target proteine (g)</label><input type="text" inputmode="decimal" class="in" id="targetProteine" placeholder="es. 140" value="${val(m && m.proteine)}"></div><div class="fld"><label>Target carbo (g)</label><input type="text" inputmode="decimal" class="in" id="targetCarbo" placeholder="es. 220" value="${val(m && m.carbo)}"></div><div class="fld"><label>Target grassi (g)</label><input type="text" inputmode="decimal" class="in" id="targetGrassi" placeholder="es. 55" value="${val(m && m.grassi)}"></div></div>
- <button class="btn" data-dettagli="alimentazione">💾 Salva alimentazione e macro</button>
- <div class="sub" data-dettagli-stato="alimentazione" role="status">Kcal e macro si copiano a mano da Journal (non è collegabile): scrivili qui e salva. Stesso giorno = voce aggiornata, mai doppioni. Il PC mostra kcal e macro in Dashboard e Salute.</div></div>
+ <div class="sub" data-dettagli-stato="fase-alimentazione" role="status">Stesso giorno = scelta aggiornata, mai doppioni. Il PC la mostra in Alimentazione.</div></div>
+<div class="card" data-alim-piano><div class="ch"><h3>🔒 Calorie e macro</h3><span class="pill">Sola lettura · dal PC</span></div>
+ <div class="sub">Le scrive la coach dal PC: qui si leggono e non si toccano.</div>
+ ${m && (m.kcal != null || m.proteine != null || m.carbo != null || m.grassi != null)
+   ? `<div class="mac"><div class="l"><b>Calorie</b><span>${m.kcal != null ? m.kcal + " kcal / giorno" : "—"}</span></div></div>
+ <div class="mac"><div class="l"><b>Proteine</b><span>${m.proteine != null ? m.proteine + " g" : "—"}</span></div></div>
+ <div class="mac"><div class="l"><b>Carbo</b><span>${m.carbo != null ? m.carbo + " g" : "—"}</span></div></div>
+ <div class="mac"><div class="l"><b>Grassi</b><span>${m.grassi != null ? m.grassi + " g" : "—"}</span></div></div>`
+   : `<div class="sub">Il PC non ha ancora pubblicato calorie e macro.</div>`}
+ <div class="sub">Sola lettura: si modifica dal PC.</div></div>
 <div class="card"><div class="ch"><h3>💊 Integratori</h3><span class="pill ok" data-intpill>${DATI.integratoriSpunte && DATI.integratoriSpunte.data === oggiISO() ? DATI.integratoriSpunte.voci.filter((v) => v.preso).length : 0} / ${DATI.integratori.length} presi</span></div>
  <div id="intLista">${DATI.integratori.length ? DATI.integratori.map(rigaIntegratoreSpunta).join("") : '<div class="sub">Nessun integratore in lista: aggiungilo qui sotto e salva l\'elenco.</div>'}</div>
  <button class="btn sec" data-dettagli="integratori-spunte">💾 Salva le spunte di oggi</button>

@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.85-passo154-colori-righe-trascinamento-dashboard-20261229",
+ "build": "b2.86-passo155-alimentazione-solo-fase-piano-pc-20261229",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "0af10536916506f9ee36f3cc085d3cbb28ffc3989db9046ffe88d703a948a074",
+ "hashBundle": "9e9a7920584ff1c27e40c4bd90413a1df7779a0582c05b60094cc2eb152c070d",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "b6d8bd1efc06cd42c21fb46a239bfd5178a5f2bfc35e0409a65a5d244b51d5c7",
-   "bytes": 1298
+   "sha256": "31f73667e49df6339acda8b7aa7e3a22e7e06c02380138b305b0c36815cfdb81",
+   "bytes": 1294
   },
   {
    "path": "comune/accesso.js",
@@ -235,8 +235,8 @@
   {
    "path": "comune/fase-alimentazione.js",
    "url": "comune/fase-alimentazione.js",
-   "sha256": "d196e7ce788713e37b5fad3b3caee8861123ad2339090291d5ddb037d1bdaf72",
-   "bytes": 2092
+   "sha256": "aa1fe3c6104a5dd07742aa3bfeb318d43ad6158fd15ecca127673ca52ea117ae",
+   "bytes": 2403
   },
   {
    "path": "comune/firebase-client.js",
@@ -997,8 +997,32 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "6e3759eee5a1498bcedbb4fc1fb527b4d536a55446c6b01a9863c564fa7515ee",
-   "bytes": 2791
+   "sha256": "6487f0f511c5c7d78977e3733bc1b8865d45cd79ff490343d455bc91eb506ec9",
+   "bytes": 2783
+  },
+  {
+   "path": "mobile/_anteprima-alim-fase-pc.html",
+   "url": "mobile/_anteprima-alim-fase-pc.html",
+   "sha256": "4d381b2564519d500881107956edebe67a99701e8dce05d52806afc37bd236e4",
+   "bytes": 64905
+  },
+  {
+   "path": "mobile/_anteprima-alim-fase.html",
+   "url": "mobile/_anteprima-alim-fase.html",
+   "sha256": "dfc1d93beda42e2106c11ebbf4dc76eda5de9d3654d0ef28f138e8123f82dcce",
+   "bytes": 64209
+  },
+  {
+   "path": "mobile/_anteprima-alim-fase2.html",
+   "url": "mobile/_anteprima-alim-fase2.html",
+   "sha256": "3df41dc4e3913dbabd7cd81dcb9ba5faf73beca4c0e560972ce9ca28e2544d45",
+   "bytes": 64245
+  },
+  {
+   "path": "mobile/_anteprima-alim.html",
+   "url": "mobile/_anteprima-alim.html",
+   "sha256": "4f94310653c4f1f15bd733220a53f14cdb2617bd385c63c58680de885b35b589",
+   "bytes": 64827
   },
   {
    "path": "mobile/_anteprima-tema-chiaro.html",
@@ -1069,8 +1093,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "19cb9437b8b2c82e8baec28095df8f6e17bfcdc919c0d9454e195e5e008f7948",
-   "bytes": 62487
+   "sha256": "2d094d3d93fa38954979ccf1d97c33505d2d42436ba2084968a7525dcda38937",
+   "bytes": 62475
   },
   {
    "path": "mobile/lettura.html",
@@ -1153,8 +1177,8 @@
   {
    "path": "mobile/telefono.js",
    "url": "mobile/telefono.js",
-   "sha256": "41a7f08ba608c04099f6c17a80afad489254b5e22131bec45e3bbe2302d5f5bd",
-   "bytes": 247118
+   "sha256": "0916d31cb7256883db48df011dfeef443b1ff17e0695f2632c2a3e433de9a0dc",
+   "bytes": 244795
   },
   {
    "path": "mobile/workout-vivo.js",
