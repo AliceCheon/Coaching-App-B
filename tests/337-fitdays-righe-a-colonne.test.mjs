@@ -71,7 +71,8 @@ test("337.2 il caso di Alice: etichette e numeri in blocchi separati, ma con x/y
   assert.equal(e.misure.vita, 74.2);
   assert.equal(e.misure.fianchi, 104.1);
   assert.ok(Math.abs(e.misure.braccio_rilassato - 41.35) < 0.02, "braccio media L/R: " + e.misure.braccio_rilassato);
-  assert.ok(Math.abs(e.misure.coscia - 58.6) < 0.02, "coscia media L/R: " + e.misure.coscia);
+  assert.equal(e.misure.polpaccio_sx, 36.6);
+  assert.equal(e.misure.polpaccio_dx, 37.3);
   assert.ok(Math.abs(e.misure.polpaccio - 36.95) < 0.02, "polpaccio media L/R: " + e.misure.polpaccio);
   assert.equal("whr" in e.voci, false, "WHR resta fuori");
 });

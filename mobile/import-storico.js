@@ -42,21 +42,19 @@ export const NOTA_PESO = "importata dall'Excel";
  * grafie che può avere un'intestazione. «Bicipite rilassato» è il braccio
  * rilassato: nel suo Excel si chiama così. */
 export const CIRCONFERENZE = [
-  ["collo", ["collo"]],
   ["spalle", ["spalle"]],
   ["torace", ["torace"]],
   ["braccio_rilassato", ["braccio_rilassato", "bicipite_rilassato", "braccio_ril", "bicipite_ril"]],
   ["braccio_contratto", ["braccio_contratto", "bicipite_contratto", "braccio_con", "bicipite_con"]],
   ["avambraccio", ["avambraccio"]],
-  ["polso", ["polso"]],
   ["vita", ["vita"]],
   ["fianchi", ["fianchi"]],
-  ["glutei", ["glutei", "gluteo"]],
-  ["coscia", ["coscia"]],
   ["radice_coscia_dx", ["radice_coscia_dx", "radice_dx", "radice_coscia_destra"]],
   ["radice_coscia_sx", ["radice_coscia_sx", "radice_sx", "radice_coscia_sinistra"]],
   ["caviglia", ["caviglia"]],
-  ["polpaccio", ["polpaccio", "polpacci"]]
+  ["polpaccio", ["polpaccio", "polpacci"]],
+  ["polpaccio_dx", ["polpaccio_dx", "polpaccio_dr", "polpaccio_destra", "polpaccio_destro"]],
+  ["polpaccio_sx", ["polpaccio_sx", "polpaccio_sn", "polpaccio_sinistra", "polpaccio_sinistro"]]
 ];
 
 /* Le sette pliche del suo plicometro (`data-pl`), in millimetri. Nel suo Excel
@@ -101,6 +99,10 @@ export function colonna(intestazione) {
   if (INTESTAZIONI_PESO.indexOf(n) >= 0) return { tipo: "peso" };
   const senza = n.replace(/^(?:pliche|plica|pl)_/, "");
   const prefisso = senza !== n;
+  /* v2.93 — misure tolte dalla schermata (collo, polso, glutei, coscia):
+   * nei file vecchi restano colonne con questi nomi. Non sono pliche (la
+   * plica si chiama plica_coscia) e non sono piu' circonferenze: si saltano. */
+  if (!prefisso && ["collo", "polso", "glutei", "coscia"].indexOf(n) >= 0) return null;
   const plica = PLICHE.filter((r) => r[1].indexOf(senza) >= 0)[0];
   const circ = CIRCONFERENZE.filter((r) => r[1].indexOf(n) >= 0)[0];
   if (plica && (prefisso || !circ)) return { tipo: "pliche", chiave: plica[0] };

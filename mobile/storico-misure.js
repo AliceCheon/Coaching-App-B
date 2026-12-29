@@ -46,21 +46,19 @@ const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ot
 /* Le stesse chiavi della schermata Corpo › Misure (`data-cm`), con
  * l'etichetta breve che si usa nelle righe dello storico. */
 export const MISURE = [
-  ["collo", "Collo"],
   ["spalle", "Spalle"],
   ["torace", "Torace"],
   ["braccio_rilassato", "Braccio rilassato"],
   ["braccio_contratto", "Braccio contratto"],
   ["avambraccio", "Avambraccio"],
-  ["polso", "Polso"],
   ["vita", "Vita"],
   ["fianchi", "Fianchi"],
-  ["glutei", "Glutei"],
-  ["coscia", "Coscia"],
   ["radice_coscia_dx", "Radice coscia DX"],
   ["radice_coscia_sx", "Radice coscia SX"],
   ["caviglia", "Caviglia"],
-  ["polpaccio", "Polpaccio"]
+  ["polpaccio", "Polpaccio"],
+  ["polpaccio_dx", "Polpaccio DX"],
+  ["polpaccio_sx", "Polpaccio SX"]
 ];
 
 const ETICHETTE = MISURE.reduce((acc, r) => { acc[r[0]] = r[1]; return acc; }, {});

@@ -62,17 +62,18 @@ test("336.1 report Fitdays a righe: data, ora e misure giuste", () => {
   assert.equal(e.misure.vita, 74.2);
   assert.equal(e.misure.fianchi, 104.1);
   assert.ok(Math.abs(e.misure.braccio_rilassato - 41.35) < 0.02, "braccio = media L/R: " + e.misure.braccio_rilassato);
-  assert.ok(Math.abs(e.misure.coscia - 58.6) < 0.02, "coscia = media L/R: " + e.misure.coscia);
+  assert.equal(e.misure.polpaccio_sx, 36.6);
+  assert.equal(e.misure.polpaccio_dx, 37.3);
   assert.ok(Math.abs(e.misure.polpaccio - 36.95) < 0.02, "polpaccio = media L/R: " + e.misure.polpaccio);
   assert.equal(e.voci.braccio_sx, 50.3);
   assert.equal(e.voci.braccio_dx, 32.4);
   assert.equal(e.voci.coscia_sx, 56.9);
   assert.equal(e.voci.coscia_dx, 60.3);
-  assert.deepEqual(Object.keys(e.misure).sort(), ["braccio_rilassato", "coscia", "fianchi", "polpaccio", "spalle", "torace", "vita"].sort());
+  assert.deepEqual(Object.keys(e.misure).sort(), ["braccio_rilassato", "fianchi", "polpaccio", "polpaccio_dx", "polpaccio_sx", "spalle", "torace", "vita"].sort());
   assert.equal("whr" in e.voci, false, "WHR non e' una circonferenza");
   const m = testoFitdays(e);
   assert.match(m, /24\/12\/2026/);
-  assert.match(m, /media di L 56,9 e R 60,3/);
+  assert.match(m, /media di L 36,6 e R 37,3/);
 });
 
 test("336.2 stesso report su una riga e con la virgola italiana", () => {
@@ -81,7 +82,7 @@ test("336.2 stesso report su una riga e con la virgola italiana", () => {
   assert.equal(e.data, "2026-12-24");
   assert.equal(e.misure.torace, 85.8);
   assert.equal(e.misure.fianchi, 104.1);
-  assert.ok(Math.abs(e.misure.coscia - 58.6) < 0.02);
+  assert.ok(Math.abs(e.misure.polpaccio - 36.95) < 0.02);
 });
 
 test("336.3 etichette, date e ora: solo cio' che si legge davvero", () => {

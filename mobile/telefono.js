@@ -769,7 +769,7 @@ ${corpoTab(1)}
 <div class="greet"><h1 style="font-size:24px">Corpo</h1>${SYNC}</div>
 <div class="seg" data-scelta><div class="on" data-vai="circonferenze">Circonferenze</div><div data-vai="pliche">Pliche</div></div>
 <div class="card"><div class="fld"><label>Data</label><input type="date" id="circData" class="in" aria-label="Data delle circonferenze"></div>
- <div class="g2">${[["collo", "🧣 Collo"], ["spalle", "🤷 Spalle"], ["torace", "🫁 Torace"], ["braccio_rilassato", "💪 Braccio rilassato"], ["braccio_contratto", "💪 Braccio contratto"], ["avambraccio", "🦾 Avambraccio"], ["polso", "⌚ Polso"], ["vita", "📏 Vita"], ["fianchi", "📐 Fianchi"], ["glutei", "🍑 Glutei"], ["coscia", "🦵 Coscia"], ["radice_coscia_dx", "🦵 Radice coscia DX"], ["radice_coscia_sx", "🦵 Radice coscia SX"], ["caviglia", "🦶 Caviglia"], ["polpaccio", "🦵 Polpaccio"]].map((r) => `<div class="fld"><label>${r[1]} (cm)</label><input type="text" inputmode="decimal" class="in" data-cm="${r[0]}" placeholder="cm" aria-label="${r[1]}"></div>`).join("")}</div>
+ <div class="g2">${[["spalle", "🤷 Spalle"], ["torace", "🫁 Torace"], ["braccio_rilassato", "💪 Braccio rilassato"], ["braccio_contratto", "💪 Braccio contratto"], ["avambraccio", "🦾 Avambraccio"], ["vita", "📏 Vita"], ["fianchi", "📐 Fianchi"], ["radice_coscia_dx", "🦵 Radice coscia DX"], ["radice_coscia_sx", "🦵 Radice coscia SX"], ["caviglia", "🦶 Caviglia"], ["polpaccio", "🦵 Polpaccio"], ["polpaccio_dx", "🦵 Polpaccio DX"], ["polpaccio_sx", "🦵 Polpaccio SX"]].map((r) => `<div class="fld"><label>${r[1]} (cm)</label><input type="text" inputmode="decimal" class="in" data-cm="${r[0]}" placeholder="cm" aria-label="${r[1]}"></div>`).join("")}</div>
  <button class="btn sec" type="button" data-import-fitdays>📷 Importa da foto Fitdays</button><input type="file" accept="image/*" data-fitdays-input hidden><div class="sub" data-fitdays-stato role="status" aria-live="polite">Scegli dalla galleria lo screenshot del report Fitdays «Dati misurati»: leggo data e circonferenze e le scrivo nei campi qui sopra. Controlli tu, poi premi «Salva circonferenze».</div>
  <div class="sub">📏 Metro Bluetooth Fitdays: Health Connect non ha un tipo «circonferenze», quindi il metro non manda i numeri da solo. Il report di Fitdays però sì: usalo con «Importa da foto Fitdays».</div><button class="btn" data-salva="circonferenze">Salva circonferenze</button><div class="sub" data-circ-stato role="status" aria-live="polite"></div></div>
  <div class="card" data-import-storico><div class="ch"><h3>📥 Storico dei mesi scorsi</h3><span class="pill${importStoricoFatto() ? " ok" : ""}" data-import-pill>${importStoricoFatto() ? "importato" : "dal file"}</span></div><div class="sub" data-import-stato role="status" aria-live="polite">${testoImportStorico()}</div><button class="btn sec" type="button" data-import-incluso>Importa le date del mio Excel</button><button class="btn sec" type="button" data-import-file>Scegli un file CSV</button><input type="file" accept=".csv,text/csv,text/plain" data-import-input hidden><div class="sub">Una riga per data, la data per prima: entrano peso (kg), circonferenze (cm) e pliche (mm). Le date che ci sono già non si sovrascrivono, e un numero che non si legge non diventa zero: resta fuori e te lo dico.</div></div>
@@ -1829,6 +1829,8 @@ function vai(id, conStoria = true) {
   const s = SCHERME[id] || SCHERME.casa;
   vista = SCHERME[id] ? id : "casa";
   dataVera();
+  /* v2.93 — prima di buttare la schermata vecchia, memoria dei campi scritti. */
+  ricordaBozzeMisure();
   const schermo = document.getElementById("schermo");
   schermo.innerHTML = s.html();
   schermo.dataset.vista = vista;
@@ -1840,6 +1842,8 @@ function vai(id, conStoria = true) {
   strati.classList.toggle("strati-feedback", vista === "feedback");
   schermo.scrollTop = 0;
   riempiDate();
+  /* v2.93 — e subito dopo il ridisegno, la bozza torna nei campi. */
+  rimettiBozzeMisure();
   agganciaSync();
   agganciaSchede();
   if (vista === "casa" || vista === "corpo" || vista === "circonferenze" || vista === "pliche") attendiStorico();
@@ -1969,6 +1973,59 @@ function salvaFinto(cosa) {
  * schermata si aggiorna subito e alla riapertura non torna vuota in attesa
  * della ripubblicazione PC. La fonte vera resta il cloud (stesso giorno,
  * merge): la cache non crea doppioni e non cancella niente. */
+/* --- v2.93 — bozza dei campi Misure/Pliche -------------------------------
+ * Alice: «stavano scritte le circonferenze ma non ho fatto in tempo a salvare
+ * che si sono tolte». La schermata si ridisegna da sola (sync, ritorno
+ * dallo sfondo, micro-riavvio) e i campi non ancora salvati tornavano vuoti.
+ * Qui si tiene una copia di quello che hai scritto e si rimette quando la
+ * schermata torna: si cancella solo dopo un salvataggio riuscito. */
+const CHIAVE_BOZZE_MISURE = "bd-b.v1.bozzeMisure";
+const BOZZA_GIORNI = 7;
+function leggiBozzeMisure() {
+  try {
+    const grezzo = window.localStorage && window.localStorage.getItem(CHIAVE_BOZZE_MISURE);
+    const letto = grezzo ? JSON.parse(grezzo) : null;
+    return letto && typeof letto === "object" ? letto : {};
+  } catch (e) { return {}; }
+}
+function scriviBozzeMisure(tipo, bozza) {
+  try { if (!window.localStorage) return; const tutte = leggiBozzeMisure(); tutte[tipo] = bozza; window.localStorage.setItem(CHIAVE_BOZZE_MISURE, JSON.stringify(tutte)); } catch (e) { /* resta la schermata */ }
+}
+function cancellaBozzaMisure(tipo) {
+  try { if (!window.localStorage) return; const tutte = leggiBozzeMisure(); delete tutte[tipo]; window.localStorage.setItem(CHIAVE_BOZZE_MISURE, JSON.stringify(tutte)); } catch (e) { /* niente */ }
+}
+function cardDiSalvataggio(tipo) {
+  const tasto = document.querySelector('[data-salva="' + tipo + '"]');
+  return tasto ? tasto.closest(".card") : null;
+}
+/* Ricorda i campi della card aperta (circonferenze o pliche). */
+function ricordaBozzeMisure() {
+  [["circonferenze", "circonferenze"], ["pliche", "pliche"]].forEach((coppia) => {
+    const card = cardDiSalvataggio(coppia[1]);
+    if (!card) return;
+    const campi = Array.prototype.slice.call(card.querySelectorAll("input"));
+    if (!campi.length) return;
+    const valori = campi.map((n) => String(n.value || ""));
+    const scritto = valori.some((v) => v.trim());
+    if (scritto) scriviBozzeMisure(coppia[0], { valori: valori, quando: Date.now() });
+  });
+}
+/* Rimette la bozza nella card appena ridisegnata. */
+function rimettiBozzeMisure() {
+  const tutte = leggiBozzeMisure();
+  ["circonferenze", "pliche"].forEach((tipo) => {
+    const bozza = tutte[tipo];
+    if (!bozza || !Array.isArray(bozza.valori)) return;
+    if (bozza.quando && (Date.now() - bozza.quando) > BOZZA_GIORNI * 86400000) { cancellaBozzaMisure(tipo); return; }
+    const card = cardDiSalvataggio(tipo);
+    if (!card) return;
+    const campi = Array.prototype.slice.call(card.querySelectorAll("input"));
+    campi.forEach((n, i) => {
+      const v = bozza.valori[i];
+      if (v != null && String(v) !== "" && !n.value) n.value = v;
+    });
+  });
+}
 const CHIAVE_SCHERMATE = "bd-b.v1.schermateCollegate";
 function leggiCacheSchermate() {
   try {
@@ -2567,6 +2624,8 @@ function salvaCircoVera(tasto) {
       stato.className = "sub";
       stato.textContent = "✓ Misure del " + breve(esito.giorno) + " salvate · " + esito.quante + (esito.quante === 1 ? " voce" : " voci");
     }
+    /* v2.93 — salvato: la bozza non serve più (niente valori vecchi al ritorno). */
+    cancellaBozzaMisure("circonferenze");
     disegnaStorico();
     caricaStorico(true);
   }).catch((e) => {
@@ -2593,6 +2652,7 @@ function importaFitdaysDaFoto(file) {
     if (!stato) return;
     if (esito && esito.ok) {
       stato.textContent = typeof S.testoFitdays === "function" ? S.testoFitdays(esito) : "✓ Circonferenze lette: controlla e salva.";
+      ricordaBozzeMisure();
       toast("📷 Circonferenze lette da Fitdays: controlla e salva");
       return;
     }
@@ -2617,6 +2677,7 @@ function salvaPlicheVera(tasto) {
       if (stato) { stato.className = "sub"; stato.textContent = "Non salvato: " + esito.motivo; }
       return;
     }
+    cancellaBozzaMisure("pliche");
     if (stato) {
       stato.className = "sub";
       stato.textContent = "✓ Pliche del " + breve(esito.giorno) + " salvate · " + esito.siti +
@@ -3334,6 +3395,13 @@ function flushBozzaLive() { if (timerBozzaLive) { clearTimeout(timerBozzaLive); 
 document.addEventListener("input", () => { autosalvaBozzaLive(); if (vista === "feedback") aggiornaFeedbackPendente(); }, true);
 document.addEventListener("change", autosalvaBozzaLive, true);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushBozzaLive(); });
+/* v2.93 — ogni tasto scritto in Misure/Pliche resta in bozza: se la
+ * schermata si ridisegna o l'app si riavvia, non si perde niente. */
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (!t || !t.closest) return;
+  if (t.closest('[data-salva="circonferenze"]') || t.closest('[data-salva="pliche"]')) ricordaBozzeMisure();
+});
 window.addEventListener("pagehide", flushBozzaLive);
 window.addEventListener("blur", flushBozzaLive);
 /* Resize (apertura Flip, tastiera): niente flush pesante a ogni evento —

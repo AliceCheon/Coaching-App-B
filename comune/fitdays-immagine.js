@@ -24,16 +24,18 @@ export const NOMI = Object.freeze({
   braccio_rilassato: "Braccio rilassato", braccio_contratto: "Braccio contratto",
   avambraccio: "Avambraccio", polso: "Polso", vita: "Vita", fianchi: "Fianchi",
   glutei: "Glutei", coscia: "Coscia", radice_coscia_dx: "Radice coscia DX",
-  radice_coscia_sx: "Radice coscia SX", caviglia: "Caviglia", polpaccio: "Polpaccio"
+  radice_coscia_sx: "Radice coscia SX", caviglia: "Caviglia", polpaccio: "Polpaccio",
+  polpaccio_dx: "Polpaccio DX", polpaccio_sx: "Polpaccio SX"
 });
 
 const SEMPLICI = ["collo", "spalle", "torace", "vita", "fianchi", "glutei", "avambraccio", "polso", "caviglia", "radice_coscia_dx", "radice_coscia_sx"];
 
-/* I tre che Fitdays da' a destra e a sinistra: [base OCR, chiave app, etichetta]. */
+/* Le voci che Fitdays da' a destra e a sinistra: [base OCR, chiave media,
+ * etichetta, chiave SX, chiave DX]. v2.93: coscia non c'e' piu' nella app,
+ * e il polpaccio ha anche i due campi DX e SX. */
 const COPPIE = [
-  ["braccio", "braccio_rilassato", "Braccio rilassato"],
-  ["coscia", "coscia", "Coscia"],
-  ["polpaccio", "polpaccio", "Polpaccio"]
+  ["braccio", "braccio_rilassato", "Braccio rilassato", null, null],
+  ["polpaccio", "polpaccio", "Polpaccio", "polpaccio_sx", "polpaccio_dx"]
 ];
 
 function pulisci(valore) {
@@ -251,14 +253,19 @@ export function leggiFitdays(testoGrezzo) {
   const compositi = [];
   COPPIE.forEach((c) => {
     const base = c[0]; const chiave = c[1]; const etichetta = c[2];
+    const chiaveSx = c[3]; const chiaveDx = c[4];
     const sx = voci[base + "_sx"]; const dx = voci[base + "_dx"];
     if (sx != null && dx != null) {
       const media = Math.round(((sx + dx) / 2) * 100) / 100;
       misure[chiave] = media;
+      if (chiaveSx) misure[chiaveSx] = sx;
+      if (chiaveDx) misure[chiaveDx] = dx;
       compositi.push({ chiave: chiave, etichetta: etichetta, media: media, sx: sx, dx: dx });
     } else if (sx != null || dx != null) {
       const solo = sx != null ? sx : dx;
       misure[chiave] = solo;
+      if (sx != null && chiaveSx) misure[chiaveSx] = sx;
+      if (dx != null && chiaveDx) misure[chiaveDx] = dx;
       compositi.push({ chiave: chiave, etichetta: etichetta, media: solo, sx: sx, dx: dx, lato: sx != null ? "sx" : "dx" });
     } else if (voci[base] != null) {
       misure[chiave] = voci[base];

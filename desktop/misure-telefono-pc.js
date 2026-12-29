@@ -54,7 +54,8 @@ const MAX_CM = 300;
 export const CHIAVI_CIRC = [
   "collo", "spalle", "torace", "braccio_rilassato", "braccio_contratto",
   "avambraccio", "polso", "vita", "fianchi", "glutei", "coscia",
-  "radice_coscia_dx", "radice_coscia_sx", "caviglia", "polpaccio"
+  "radice_coscia_dx", "radice_coscia_sx", "caviglia", "polpaccio",
+  "polpaccio_dx", "polpaccio_sx"
 ];
 
 /* «8,5» → 8.5 · «» → null · fuori da 1-100 mm → null (non è una plica). */

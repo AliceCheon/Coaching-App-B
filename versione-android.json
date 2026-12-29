@@ -1,8 +1,8 @@
 {
-  "build": "b2.92-passo161-fitdays-etichette-sporche-20261229",
-  "versionCode": 292,
-  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.92/barbell-diva-2.92-v292.apk",
-  "nota": "Bundle web b2.92 + APK 2.92: l’import da foto Fitdays ora riconosce l’etichetta anche quando l’OCR ci attacca icone o numeri davanti («2% Spalla 50.3cm», «Rcoscia»): legge tutte le circonferenze del report, non solo due; il messaggio mostra anche il testo letto. Installare sopra senza disinstallare.",
-  "versionCodeNativoRichiesto": 292,
+  "build": "b2.93-passo162-campi-misure-bozza-20261229",
+  "versionCode": 293,
+  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.93/barbell-diva-2.93-v293.apk",
+  "nota": "Bundle web b2.93 + APK 2.93: nelle circonferenze via collo, polso, glutei e coscia, dentro Polpaccio DX e SX (Fitdays li riempie); e i campi scritti in Misure/Pliche restano in bozza se la schermata si ridisegna o l’app si riavvia: si cancellano solo dopo «Salva». Installare sopra senza disinstallare.",
+  "versionCodeNativoRichiesto": 293,
   "versionCodeNativoMinimo": 237
 }

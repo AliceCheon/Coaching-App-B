@@ -85,8 +85,9 @@ test("312.2 le intestazioni di Alice diventano le chiavi dell'app", () => {
   assert.equal(primo.circonferenze.braccio_contratto, 32);
   /* «Polpacci» è la caviglia del polpaccio: una chiave sola. */
   assert.equal(primo.circonferenze.polpaccio, 37);
-  /* «Coscia» è la circonferenza; «plica coscia» è la plica: due misure diverse. */
-  assert.equal(primo.circonferenze.coscia, 62);
+  /* «plica coscia» resta la plica; la colonna «coscia» vecchia (cm) v2.93
+   * non e' piu' un campo dell'app: si salta, non diventa una plica. */
+  assert.equal(primo.circonferenze.coscia, undefined);
   assert.deepEqual(primo.pliche.coscia, [17.3]);
   /* I nomi lunghi del plicometro. */
   assert.deepEqual(primo.pliche.ascellare, [6.3]);
@@ -95,11 +96,13 @@ test("312.2 le intestazioni di Alice diventano le chiavi dell'app", () => {
   assert.deepEqual(primo.pliche.soprailiaca, [5.3]);
   assert.deepEqual(primo.pliche.addome, [8.3]);
   assert.deepEqual(primo.pliche.pettorale, [10.7]);
-  /* Le quindici chiavi sono quelle della schermata Corpo › Misure. */
+  /* Le chiavi sono quelle della schermata Corpo › Misure (v2.93: senza
+   * collo, polso, glutei, coscia; con polpaccio DX e SX). */
   assert.deepEqual(CIRCONFERENZE.map((c) => c[0]), [
-    "collo", "spalle", "torace", "braccio_rilassato", "braccio_contratto",
-    "avambraccio", "polso", "vita", "fianchi", "glutei", "coscia",
-    "radice_coscia_dx", "radice_coscia_sx", "caviglia", "polpaccio"
+    "spalle", "torace", "braccio_rilassato", "braccio_contratto",
+    "avambraccio", "vita", "fianchi",
+    "radice_coscia_dx", "radice_coscia_sx", "caviglia",
+    "polpaccio", "polpaccio_dx", "polpaccio_sx"
   ]);
   /* Le sette pliche sono quelle della schermata Corpo › Pliche. */
   assert.deepEqual(PLICHE.map((c) => c[0]), ["pettorale", "ascellare", "tricipite", "sottoscapolare", "soprailiaca", "addome", "coscia"]);
@@ -159,10 +162,11 @@ test("312.5 un giorno già suo non si sovrascrive, e il blocco scritto è intero
   assert.equal(senza.conflitti.filter((c) => c.campo === "peso").length, 1);
   assert.equal(senza.conflitti.filter((c) => c.campo === "circonferenze" && c.chiave === "vita").length, 1);
   /* Le circonferenze che mancavano entrano, e il blocco porta ANCHE le sue
-   * (vita 80, glutei 106): scrivere solo le nuove le cancellerebbe. */
-  assert.equal(senza.daScrivere.circonferenze.collo, 33);
+   * (vita 80): scrivere solo le nuove le cancellerebbe. I glutei, tolti
+   * dalla schermata in v2.93, restano fuori. */
+  assert.equal(senza.daScrivere.circonferenze.collo, undefined, "il collo (tolto dall'app in v2.93) non entra piu'");
   assert.equal(senza.daScrivere.circonferenze.vita, 80);
-  assert.equal(senza.daScrivere.circonferenze.glutei, 106);
+  assert.equal(senza.daScrivere.circonferenze.glutei, undefined, "glutei non e' piu' un campo (v2.93)");
   /* La plica che c'era (le sue tre prese) resta la sua; le altre entrano. */
   assert.deepEqual(senza.daScrivere.pliche.tricipite, [9, 10, 9.5]);
   assert.deepEqual(senza.daScrivere.pliche.pettorale, [10.7]);
@@ -283,7 +287,7 @@ test("312.7 lo storico incluso è quello dell'Excel: sei date, pliche solo sulle
   /* I numeri veri del 13 marzo, come sono nel foglio. */
   const primo = letto.giorni[0].dettagli;
   assert.equal(primo.peso.kg, 68);
-  assert.equal(primo.circonferenze.collo, 33);
+  assert.equal(primo.circonferenze.collo, undefined, "collo tolto dalla schermata in v2.93");
   assert.equal(primo.circonferenze.spalle, 43);
   assert.equal(primo.circonferenze.torace, 87);
   assert.equal(primo.circonferenze.vita, 78);

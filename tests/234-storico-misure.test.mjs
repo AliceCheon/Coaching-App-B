@@ -128,19 +128,19 @@ test("234.2 la schermata si legge con le chiavi della schermata, e nulla di inve
 
 test("234.3 le circonferenze si salvano in dettagli.circonferenze, per giorno", async () => {
   const win = finestraFinta();
-  const doc = schermoMisure({ collo: "33,5", vita: "72", fianchi: "98" }, "2026-10-14");
+  const doc = schermoMisure({ spalle: "33,5", vita: "72", fianchi: "98" }, "2026-10-14");
   const esito = await salvaCirconferenze({ documento: doc, finestra: win });
   assert.equal(esito.ok, true);
   assert.equal(esito.giorno, "2026-10-14");
-  assert.deepEqual(win.__salvato.dettagli, { circonferenze: { collo: 33.5, vita: 72, fianchi: 98 } });
+  assert.deepEqual(win.__salvato.dettagli, { circonferenze: { spalle: 33.5, vita: 72, fianchi: 98 } });
   assert.equal(win.__salvato.giorno, "2026-10-14");
   /* Niente `salvaFinto`: la scrittura è passata da salvaDettagli. */
   assert.ok(win.__salvato, "la scrittura non è arrivata al cloud");
   /* La misura appena salvata si rilegge dallo storico del telefono. */
   const s = istantanea(win, null);
   assert.equal(s.circonferenze.length, 1);
-  assert.deepEqual(s.circonferenze[0].valori, { collo: 33.5, vita: 72, fianchi: 98 });
-  assert.match(testoMisure(s.circonferenze[0].valori), /Collo 33,5/);
+  assert.deepEqual(s.circonferenze[0].valori, { spalle: 33.5, vita: 72, fianchi: 98 });
+  assert.match(testoMisure(s.circonferenze[0].valori), /Spalle 33,5/);
 });
 
 test("234.4 lo storico è in ordine: una pesata vecchia va al suo posto, non in cima", () => {
