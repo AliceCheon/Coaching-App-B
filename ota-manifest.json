@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.83-passo152-tema-scuro-neon-20261229",
+ "build": "b2.84-passo153-tema-telefono-neon-20261229",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "f22b82944b8ee1eaedd342d100d372eda016730fad04daede39ed0604ba1e8db",
+ "hashBundle": "415fddbc4f77ebdaa580627a0dc75804fdead1a0aa37ec95bc981205e0e19e02",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "2712c631dae26056d2efa9cd29b8da48b865282b0d526865ff546c1b626dff4a",
-   "bytes": 1277
+   "sha256": "3fac4266a55f1bd92c1eaea70af42e51264613f268a88f228c2cbdd151a2bc16",
+   "bytes": 1280
   },
   {
    "path": "comune/accesso.js",
@@ -991,8 +991,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "852b4390fabb38e4f14a1fc0e6031b37bd366d3021cd26d3b1d207d7980692cc",
-   "bytes": 2749
+   "sha256": "de4c1bba6e0c4d395b2e406e108ff518b1afa8c6dc795490611bca120e2dd567",
+   "bytes": 2755
   },
   {
    "path": "mobile/accesso-google.js",
@@ -1051,8 +1051,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "2673019f288879bcce46a999dc426dc282065152ebaac459283e189fd16dcef3",
-   "bytes": 59130
+   "sha256": "dc6e08d42389ccbde6f37ff9ea174c681b2db7e6629344b64af907e8e7161937",
+   "bytes": 62433
   },
   {
    "path": "mobile/lettura.html",

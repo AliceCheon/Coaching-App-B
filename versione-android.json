@@ -1,8 +1,8 @@
 {
-  "build": "b2.81-passo150-preworkout-indietro-neon-20261229",
-  "versionCode": 281,
-  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.81/barbell-diva-2.81-v281.apk",
-  "nota": "Bundle web b2.81 + APK 2.81 (pre-workout: gesto indietro con «Sicura di voler chiudere?» e colori Barbell Diva, ok Alice 29/12): installare APK sopra senza disinstallare; web anche via OTA.",
-  "versionCodeNativoRichiesto": 281,
+  "build": "b2.84-passo153-tema-telefono-neon-20261229",
+  "versionCode": 284,
+  "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.84/barbell-diva-2.84-v284.apk",
+  "nota": "Bundle web b2.84 + APK 2.84 (temi neon anche nell app telefono: chiaro lavanda neon e scuro viola profondo, ok Alice 29/12): installare APK sopra senza disinstallare; web anche via OTA.",
+  "versionCodeNativoRichiesto": 284,
   "versionCodeNativoMinimo": 237
 }

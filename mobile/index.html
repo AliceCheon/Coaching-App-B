@@ -664,6 +664,55 @@ html.schermo-cover .tastiera-testa b{font-size:24px}
 @media (prefers-reduced-motion:reduce){.pr-fuochi i{animation:none}}
 </style>
 
+<style id="tema-telefono-neon">
+/* v2.84 (Alice 29/12/2026) — l'app telefono prende la stessa famiglia nuova
+ * del sito: chiaro lavanda neon e scuro viola profondo con filo rosa. I token
+ * del mockup restano sopra (blindati dai test): qui si sovrascrivono solo
+ * per body[data-theme="dark"] / [data-theme="light"].
+ * Il radar volume non vive in questa pagina: non viene toccato nulla. */
+html[data-theme="light"]{background-color:#f4e7fd}
+html[data-theme="dark"]{background-color:#12051f}
+body[data-theme="dark"]{
+  --bg-main:#12051f; --bg2:#1a0931; --surface:#221040; --raised:#30175a;
+  --text:#fff8fd; --muted:#e2d4f0; --dim:#b39cc9;
+  --line:rgba(255,79,163,.30);
+  --pink:#ff2d95; --pink2:#ff80c1; --lav:#d0b0ff; --green:#7be0a8;
+  --cardA:#221040; --cardB:#30175a; --field:#170a2c; --chip:#30175a;
+  --hdr:rgba(24,9,48,.78); --nav:rgba(24,9,48,.96); --navtxt:#bda6d4; --navon:#ff8dc3;
+  --btn2:#30175a; --round:rgba(52,22,96,.90); --roundtxt:#ff8dc3;
+  --bubble:#fff8ff; --bubbleTxt:#291a34; --bubbleB:#ff2d95;
+  background:
+    radial-gradient(120% 70% at 8% 0%, rgba(255,45,149,.22) 0%, rgba(255,45,149,0) 55%),
+    radial-gradient(110% 70% at 95% 100%, rgba(168,85,247,.32) 0%, rgba(168,85,247,0) 60%),
+    radial-gradient(80% 55% at 88% 8%, rgba(200,130,255,.20) 0%, rgba(200,130,255,0) 58%),
+    linear-gradient(160deg,#12051f 0%,#240a4a 46%,#43107d 100%);
+}
+body[data-theme="light"]{
+  --bg-main:#f7edff; --bg2:#f4e8ff; --surface:#fffafd; --raised:#f8ecff;
+  --text:#241238; --muted:#5f4a78; --dim:#7d6a92;
+  --line:rgba(168,85,247,.26);
+  --pink:#ff2d95; --pink2:#b01b6b; --lav:#7c2bd1; --green:#1f7a52;
+  --cardA:#fffafd; --cardB:#f8ecff; --field:#fffafd; --chip:#f8ecff;
+  --hdr:rgba(255,250,253,.82); --nav:rgba(250,242,255,.96); --navtxt:#6a4b86; --navon:#b0187a;
+  --btn2:#f8ecff; --round:rgba(255,250,253,.85); --roundtxt:#a01a74;
+  --bubble:#fffafd; --bubbleTxt:#291a34; --bubbleB:#ff2d95;
+  background:
+    radial-gradient(120% 70% at 8% 0%, rgba(255,45,149,.20) 0%, rgba(255,45,149,0) 55%),
+    radial-gradient(110% 70% at 95% 100%, rgba(255,79,163,.20) 0%, rgba(255,79,163,0) 58%),
+    radial-gradient(90% 60% at 88% 6%, rgba(190,130,255,.26) 0%, rgba(190,130,255,0) 58%),
+    linear-gradient(160deg,#f7edff 0%,#e6d2ff 46%,#f5d0ea 100%);
+}
+body[data-theme="dark"] .screen{background:linear-gradient(160deg,rgba(26,9,49,0) 0%,rgba(67,16,125,.42) 100%)}
+body[data-theme="light"] .screen{background:linear-gradient(160deg,rgba(255,255,255,0) 0%,rgba(255,225,244,.55) 100%)}
+body[data-theme="dark"] .top{border-bottom-color:rgba(255,79,163,.30)}
+body[data-theme="light"] .top{border-bottom-color:rgba(255,45,149,.22)}
+body[data-theme="dark"] .nav{box-shadow:0 -14px 30px -20px rgba(255,45,149,.6);border-top-color:rgba(255,79,163,.30)}
+body[data-theme="light"] .nav{box-shadow:0 -12px 28px -20px rgba(168,85,247,.55);border-top-color:rgba(168,85,247,.28)}
+body[data-theme="dark"] :is(button,a,input,select,textarea):focus-visible{outline:2px solid #ff5cb4;outline-offset:2px}
+body[data-theme="light"] :is(button,a,input,select,textarea):focus-visible{outline:2px solid #b0187a;outline-offset:2px}
+body[data-theme="dark"] ::selection{background:rgba(255,45,149,.45);color:#fff}
+body[data-theme="light"] ::selection{background:rgba(255,45,149,.2);color:#241238}
+</style>
 </head>
 <body data-theme="dark">
 <div id="cornice"><div id="telefono">
@@ -684,8 +733,8 @@ html.schermo-cover .tastiera-testa b{font-size:24px}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="./telefono.js?v=b2.83-passo152-tema-scuro-neon-20261229"></script>
-<script type="module" src="./sync.js?v=b2.83-passo152-tema-scuro-neon-20261229"></script>
-<script type="module" src="./aggiornamento.js?v=b2.83-passo152-tema-scuro-neon-20261229"></script>
+<script src="./telefono.js?v=b2.84-passo153-tema-telefono-neon-20261229"></script>
+<script type="module" src="./sync.js?v=b2.84-passo153-tema-telefono-neon-20261229"></script>
+<script type="module" src="./aggiornamento.js?v=b2.84-passo153-tema-telefono-neon-20261229"></script>
 </body>
 </html>

@@ -35,8 +35,8 @@ android {
     defaultConfig {
         applicationId "it.barbelldiva.coaching"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 281
-        versionName "2.81"
+        versionCode 284
+        versionName "2.84"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
