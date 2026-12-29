@@ -770,7 +770,8 @@ ${corpoTab(1)}
 <div class="seg" data-scelta><div class="on" data-vai="circonferenze">Circonferenze</div><div data-vai="pliche">Pliche</div></div>
 <div class="card"><div class="fld"><label>Data</label><input type="date" id="circData" class="in" aria-label="Data delle circonferenze"></div>
  <div class="g2">${[["collo", "🧣 Collo"], ["spalle", "🤷 Spalle"], ["torace", "🫁 Torace"], ["braccio_rilassato", "💪 Braccio rilassato"], ["braccio_contratto", "💪 Braccio contratto"], ["avambraccio", "🦾 Avambraccio"], ["polso", "⌚ Polso"], ["vita", "📏 Vita"], ["fianchi", "📐 Fianchi"], ["glutei", "🍑 Glutei"], ["coscia", "🦵 Coscia"], ["radice_coscia_dx", "🦵 Radice coscia DX"], ["radice_coscia_sx", "🦵 Radice coscia SX"], ["caviglia", "🦶 Caviglia"], ["polpaccio", "🦵 Polpaccio"]].map((r) => `<div class="fld"><label>${r[1]} (cm)</label><input type="text" inputmode="decimal" class="in" data-cm="${r[0]}" placeholder="cm" aria-label="${r[1]}"></div>`).join("")}</div>
- <div class="sub">📏 Metro Bluetooth Fitdays: Health Connect non ha un tipo «circonferenze», quindi il metro non può mandarle da solo qui. I campi sono già pronti: copia i cm da Fitdays e salva, arrivano sul PC. Se Fitdays aggiungerà un export, lo colleghiamo senza cambiare questi campi.</div><button class="btn" data-salva="circonferenze">Salva circonferenze</button><div class="sub" data-circ-stato role="status" aria-live="polite"></div></div>
+ <button class="btn sec" type="button" data-import-fitdays>📷 Importa da foto Fitdays</button><input type="file" accept="image/*" data-fitdays-input hidden><div class="sub" data-fitdays-stato role="status" aria-live="polite">Scegli dalla galleria lo screenshot del report Fitdays «Dati misurati»: leggo data e circonferenze e le scrivo nei campi qui sopra. Controlli tu, poi premi «Salva circonferenze».</div>
+ <div class="sub">📏 Metro Bluetooth Fitdays: Health Connect non ha un tipo «circonferenze», quindi il metro non manda i numeri da solo. Il report di Fitdays però sì: usalo con «Importa da foto Fitdays».</div><button class="btn" data-salva="circonferenze">Salva circonferenze</button><div class="sub" data-circ-stato role="status" aria-live="polite"></div></div>
  <div class="card" data-import-storico><div class="ch"><h3>📥 Storico dei mesi scorsi</h3><span class="pill${importStoricoFatto() ? " ok" : ""}" data-import-pill>${importStoricoFatto() ? "importato" : "dal file"}</span></div><div class="sub" data-import-stato role="status" aria-live="polite">${testoImportStorico()}</div><button class="btn sec" type="button" data-import-incluso>Importa le date del mio Excel</button><button class="btn sec" type="button" data-import-file>Scegli un file CSV</button><input type="file" accept=".csv,text/csv,text/plain" data-import-input hidden><div class="sub">Una riga per data, la data per prima: entrano peso (kg), circonferenze (cm) e pliche (mm). Le date che ci sono già non si sovrascrivono, e un numero che non si legge non diventa zero: resta fuori e te lo dico.</div></div>
  <div class="hd">● Storico misure</div>
 <div class="card" data-storico-circ>${storicoCircHTML()}</div>`;
@@ -2576,6 +2577,31 @@ function salvaCircoVera(tasto) {
 
 /* Le pliche: stesso documento del giorno, stesse chiavi della schermata
  * (`data-pl` + `data-r`). Se il salvataggio non va, la schermata lo dice. */
+/* v2.90 (Alice, 29/12/2026) — la foto del report Fitdays («Dati misurati»):
+ * il plugin nativo legge il testo (solo APK), il lettore puro trova data e
+ * circonferenze, i campi si riempiono e Alice controlla prima di salvare. */
+function importaFitdaysDaFoto(file) {
+  const stato = document.querySelector("[data-fitdays-stato]");
+  const S = window.BD_STORICO;
+  if (!file) return;
+  if (!S || typeof S.importaCirconferenzeDaImmagine !== "function") {
+    if (stato) stato.textContent = "Import da foto non collegato: riapri la pagina e riprova.";
+    return;
+  }
+  if (stato) { stato.className = "sub"; stato.textContent = "Leggo la foto… qualche secondo."; }
+  S.importaCirconferenzeDaImmagine({ file: file, documento: document, finestra: window }).then((esito) => {
+    if (!stato) return;
+    if (esito && esito.ok) {
+      stato.textContent = typeof S.testoFitdays === "function" ? S.testoFitdays(esito) : "✓ Circonferenze lette: controlla e salva.";
+      toast("📷 Circonferenze lette da Fitdays: controlla e salva");
+      return;
+    }
+    stato.textContent = "Non importato: " + ((esito && esito.motivo) || "non ho letto niente nella foto");
+  }).catch((e) => {
+    if (stato) stato.textContent = "Import non riuscito: " + ((e && e.message) || "errore sconosciuto");
+  });
+}
+
 function salvaPlicheVera(tasto) {
   const stato = document.querySelector("[data-pliche-stato]");
   const S = window.BD_STORICO;
@@ -3065,6 +3091,13 @@ function tocco(e) {
    * (`data-salva="circonferenze"`): qui smette di essere finto e salva. */
   const circoTasto = t.closest('[data-salva="circonferenze"]');
   if (circoTasto) { salvaCircoVera(circoTasto); return; }
+  /* v2.90 — la foto del report Fitdays: apre la galleria (solo immagine). */
+  const importFitdays = t.closest("[data-import-fitdays]");
+  if (importFitdays) {
+    const campoFoto = document.querySelector("[data-fitdays-input]");
+    if (campoFoto) { campoFoto.value = ""; campoFoto.click(); }
+    return;
+  }
 
   /* Passo 96 — il tasto delle pliche porta l'aggancio di sempre
    * (`data-salva="pliche"`): qui smette di essere finto e salva. */
@@ -3122,6 +3155,9 @@ document.addEventListener("change", (e) => {
   /* Passo 126 — il CSV dello storico delle misure. */
   const storico = e.target && e.target.closest ? e.target.closest("[data-import-input]") : null;
   if (storico && storico.files && storico.files[0]) importaStoricoDaFile(storico.files[0]);
+  /* v2.90 — la foto del report Fitdays scelta dalla galleria. */
+  const fotoFitdays = e.target && e.target.closest ? e.target.closest("[data-fitdays-input]") : null;
+  if (fotoFitdays && fotoFitdays.files && fotoFitdays.files[0]) importaFitdaysDaFoto(fotoFitdays.files[0]);
 });
 window.addEventListener("hashchange", daHash);
 window.addEventListener("popstate", daHash);

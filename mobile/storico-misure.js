@@ -30,6 +30,8 @@
  */
 
 import { dettagliGrezzi, unisciDocumentiCheckin, SOTTO_CHECKIN } from "../comune/checkin-telefono.js";
+import { leggiFitdays, testoFitdays } from "../comune/fitdays-immagine.js";
+import { leggiTestoImmagine } from "./testo-immagine.js";
 
 const COLLEZIONE = "checkins";
 const CHIAVE_CACHE = "bd.storico.v1";
@@ -540,6 +542,29 @@ export function salvaCirconferenze(opz) {
     .catch((e) => ({ ok: false, motivo: (e && (e.message || e.code)) || "errore sconosciuto" }));
 }
 
+/* --- v2.90 (Alice, 29/12/2026) · la foto del report Fitdays ------------ */
+/* Il file arriva dalla galleria: il plugin nativo legge il testo, il lettore
+ * puro (comune/fitdays-immagine.js) trova data, ora e circonferenze, e qui si
+ * scrivono nei campi della schermata. Il salvataggio resta quello di sempre
+ * («Salva circonferenze»): Alice controlla prima di mandare sul cloud. */
+export async function importaCirconferenzeDaImmagine(opz) {
+  const o = opz || {};
+  const win = o.finestra || (typeof window !== "undefined" ? window : null);
+  const doc = o.documento || (win && win.document) || null;
+  if (!doc || !doc.querySelector) return { ok: false, motivo: "La schermata delle misure non è in pagina." };
+  const letto = await leggiTestoImmagine(o.file, { finestra: win });
+  if (!letto || !letto.ok) return { ok: false, motivo: (letto && letto.motivo) || "riconoscimento non riuscito" };
+  const esito = leggiFitdays(letto.testo);
+  if (!esito.ok) return esito;
+  const campoData = doc.querySelector("#circData");
+  if (esito.data && campoData) campoData.value = esito.data;
+  Object.keys(esito.misure).forEach((chiave) => {
+    const nodo = doc.querySelector('[data-cm="' + chiave + '"]');
+    if (nodo) nodo.value = String(esito.misure[chiave]).replace(".", ",");
+  });
+  return esito;
+}
+
 /* --- il salvataggio vero delle pliche ---------------------------------- */
 /* Stesso documento, stesso schema delle misure: `dettagli.pliche`, con le
  * chiavi della schermata e le tre prese in mm. Se il giorno ha già delle
@@ -707,6 +732,8 @@ if (typeof globalThis !== "undefined") {
     cancella,
     salvaCirconferenze,
     salvaPliche,
+    importaCirconferenzeDaImmagine,
+    testoFitdays,
     leggiCirconferenze,
     leggiPliche,
     valoriSalvati,

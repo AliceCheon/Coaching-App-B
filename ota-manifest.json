@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.89-passo158-colore-righe-non-sparisce-20261229",
+ "build": "b2.90-passo159-foto-fitdays-circonferenze-20261229",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "15208c18247fff50da2e81db8bbb9bc615efa61803d942ead557d3579cd3ad38",
+ "hashBundle": "e05990ab7e7ecfe519d7dd0768a4810a07c4e82f068c58c0f9ce01c03581e6b4",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "043683891fb03318eb2c116cb92a14ac78fad3d3e1ecd0e76c205399fef68e8e",
-   "bytes": 1287
+   "sha256": "c7098ca5db97f384e7bd0b5a85e3a66ed385cbc3f6766c418525468ea05a7e66",
+   "bytes": 1288
   },
   {
    "path": "comune/accesso.js",
@@ -243,6 +243,12 @@
    "url": "comune/firebase-client.js",
    "sha256": "8b8fd4119a37a431d78dda067c5cfbb2d21d8258a0b8a91df119fb914d530ab1",
    "bytes": 2333
+  },
+  {
+   "path": "comune/fitdays-immagine.js",
+   "url": "comune/fitdays-immagine.js",
+   "sha256": "bfcd0d18f70934f13e5dbbe2fab6f7649ee30965f70bedaed66a468410a9040f",
+   "bytes": 9632
   },
   {
    "path": "comune/font/jetbrains-mono-400.woff2",
@@ -997,8 +1003,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "8a06a5755a0d50f7945dddbe98223c249262b669dc6ef2dab715d6ea89a479e8",
-   "bytes": 2769
+   "sha256": "7d7860d50a953632c26ab29f7a37af3852dd1bdf672890c9ccd8d7df048629c8",
+   "bytes": 2771
   },
   {
    "path": "mobile/_anteprima-alim-fase-pc.html",
@@ -1093,8 +1099,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "548b92b828f00959a2b36238fdef5fcfb0890f47e0253e5d596a7e9c62f5b63a",
-   "bytes": 62454
+   "sha256": "d906d5559bb549465e1ec587cf0b07e65dab0fda0aff51b1d5d7fed252d32fb8",
+   "bytes": 62457
   },
   {
    "path": "mobile/lettura.html",
@@ -1165,8 +1171,8 @@
   {
    "path": "mobile/storico-misure.js",
    "url": "mobile/storico-misure.js",
-   "sha256": "d6fc6e66b298d98524e1e9b4a5a2e158c5de58afcd2e094b8bfa736e832878e9",
-   "bytes": 31998
+   "sha256": "a3fa8f6ed558ccbcc388323a7f3ee2a50cf232ad5cd24f8669e3997835897bc5",
+   "bytes": 33494
   },
   {
    "path": "mobile/sync.js",
@@ -1177,8 +1183,14 @@
   {
    "path": "mobile/telefono.js",
    "url": "mobile/telefono.js",
-   "sha256": "5c0ad7073bf5716a9fd79142af3e6266f596939d8b145ba181e7aaa4a8382779",
-   "bytes": 246358
+   "sha256": "7e838ed0cdb849c78f5c407ec919159b58ca88d62438aff6846703363108dcd4",
+   "bytes": 248580
+  },
+  {
+   "path": "mobile/testo-immagine.js",
+   "url": "mobile/testo-immagine.js",
+   "sha256": "017ccc003350e280e3f32d51c6552d1dd899fbcc344b2e0317c83c4d5d1f90bb",
+   "bytes": 3575
   },
   {
    "path": "mobile/workout-vivo.js",

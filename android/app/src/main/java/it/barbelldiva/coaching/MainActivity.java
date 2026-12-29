@@ -32,6 +32,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(GoogleAccessoDivaPlugin.class);
         registerPlugin(NotificheDivaPlugin.class);
         registerPlugin(OtaDivaPlugin.class);
+        // v2.90: lettura del testo nelle immagini (report Fitdays), ML Kit offline.
+        registerPlugin(TestoDivaPlugin.class);
         // OTA v2.22: applica il bundle web in attesa (o fa rollback se il
         // precedente non ha confermato l'avvio) PRIMA che Capacitor legga
         // il percorso da servire. Login/dati/bozze non vengono toccati.

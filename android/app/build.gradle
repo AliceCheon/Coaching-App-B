@@ -35,8 +35,8 @@ android {
     defaultConfig {
         applicationId "it.barbelldiva.coaching"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 289
-        versionName "2.89"
+        versionCode 290
+        versionName "2.90"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -73,6 +73,8 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
     implementation "androidx.health.connect:connect-client:1.1.0"
+    // v2.90: lettura del testo nelle immagini (report Fitdays), modello incluso.
+    implementation "com.google.mlkit:text-recognition:16.0.1"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2"
     implementation "androidx.credentials:credentials:1.5.0"
     implementation "androidx.credentials:credentials-play-services-auth:1.5.0"
