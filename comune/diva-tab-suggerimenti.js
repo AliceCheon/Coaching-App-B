@@ -20,6 +20,7 @@ import { consigli } from "./diva-consigli.js";
 import { ESPRESSIONI_DIVA } from "./diva-facce.js";
 import { rilevazioni, sommaPliche, deltaSomma, deltaCirc } from "./misure-rilevazioni.js";
 import { giudizioScheletro } from "./suggerimenti-diva.js";
+import { contiMonitorAnnuale } from "./vista-monitor-annuale.js";
 
 const LIMITE = 140;
 
@@ -296,6 +297,28 @@ function suggerimentiPeso(pagina, dati) {
       "precedente " + dataLong(prima.data) + " " + formatNum(prima.kg) + " kg"])];
 }
 
+/* ---------- monitor annuale: allenamenti, non peso (scelta 4A) ---------- */
+
+function suggerimentiMonitorAnnuale(pagina, dati) {
+  const da = dati && dati.monitorAnnuale && typeof dati.monitorAnnuale === "object" ? dati.monitorAnnuale : null;
+  if (!da || !Array.isArray(da.sedute)) return [];
+  const c = contiMonitorAnnuale({
+    sedute: da.sedute,
+    anno: da.anno,
+    oggi: dati && dati.adesso instanceof Date ? dati.adesso : new Date()
+  });
+  if (!c.letto || !c.annoSedute) return [];
+  const mese = c.migliore;
+  const testoFrase = "Nel " + c.anno + " hai fatto " + c.annoSedute +
+    (c.annoSedute === 1 ? " seduta" : " sedute") +
+    (mese ? ": " + mese.nomeLungo + " è stato il tuo mese più pieno, con " + mese.sedute +
+      (mese.sedute === 1 ? " allenamento" : " allenamenti") + "." : ".") + " \uD83D\uDC9C";
+  const fonti = ["Logbook · " + c.annoSedute + (c.annoSedute === 1 ? " seduta" : " sedute") + " nel " + c.anno];
+  if (mese) fonti.push(mese.nomeLungo + " · " + mese.sedute + (mese.sedute === 1 ? " seduta" : " sedute"));
+  if (c.settimaneFila > 0) fonti.push(c.settimaneFila + (c.settimaneFila === 1 ? " settimana" : " settimane") + " di fila");
+  return [voce(pagina, "monitor-annuale-allenamenti", "felice", "info", testoFrase, fonti)];
+}
+
 /* ---------- integratori ---------- */
 
 function suggerimentiIntegratori(pagina, dati) {
@@ -499,7 +522,7 @@ const REGOLE = Object.freeze({
   checkin: suggerimentiSalute,
   misure: suggerimentiMisure,
   "monitor-peso": suggerimentiPeso,
-  "monitor-annuale": suggerimentiPeso,
+  "monitor-annuale": suggerimentiMonitorAnnuale,
   integratori: suggerimentiIntegratori,
   "reset-bulk-cut": suggerimentiNutrizione,
   nutrizione: suggerimentiNutrizione,
@@ -524,7 +547,7 @@ export const FACCIA_CONTESTO = Object.freeze({
   checkin: "assonnata",
   misure: "concentrata",
   "monitor-peso": "studiosa",
-  "monitor-annuale": "studiosa",
+  "monitor-annuale": "felice",
   integratori: "concentrata",
   "reset-bulk-cut": "studiosa",
   nutrizione: "studiosa",

@@ -252,7 +252,8 @@ export function datiDaNumeri(numeri, adesso, extra) {
     misure: Array.isArray(e.misure) ? e.misure : [],
     sonno: sonno,
     settimana: e.settimana || null,
-    scheletro: e.scheletro || null
+    scheletro: e.scheletro || null,
+    monitorAnnuale: e.monitorAnnuale || null
   };
 }
 
@@ -277,10 +278,23 @@ export function datiDaFinestra(win, adesso, opzioni) {
   else if (typeof globalThis !== "undefined" && typeof globalThis.BD_COSTRUTTORE_SCHELETRI === "function") {
     try { scheletro = globalThis.BD_COSTRUTTORE_SCHELETRI(); } catch (e) { scheletro = null; }
   }
+  /* Monitor annuale (scelta 4A): la Diva parla di allenamenti dal Logbook
+   * intero già in pagina e dall'anno scelto con le frecce, non dal peso. */
+  let monitorAnnuale = null;
+  try {
+    const LB = win && win.BD_LB;
+    const letto = !!(LB && (win.BD_LB_SEED || LB.fonte) && Array.isArray(LB.sedute));
+    if (letto) {
+      const anno = win.BD_MONITOR_ANNUALE && typeof win.BD_MONITOR_ANNUALE.anno === "function"
+        ? win.BD_MONITOR_ANNUALE.anno() : null;
+      monitorAnnuale = { sedute: LB.sedute, anno: anno };
+    }
+  } catch (e) { /* senza logbook letto la Diva su questa tab tace */ }
   return datiDaNumeri(n || {}, adesso, {
     documenti: documenti,
     misure: misure,
     peso: peso,
+    monitorAnnuale: monitorAnnuale,
     settimana: o.settimana !== undefined ? o.settimana : (win && win.BD_SETTIMANA ? win.BD_SETTIMANA : null),
     scheletro: scheletro
   });
@@ -776,7 +790,7 @@ export function monta(opzioni) {
     }
     aggiorna(null);
   });
-  ["bd-numeri", "bd-sedute", "bd-settimana", "bd-peso-pc", "bd-misure-pc-salvate"].forEach(function (evento) {
+  ["bd-numeri", "bd-sedute", "bd-settimana", "bd-peso-pc", "bd-misure-pc-salvate", "bd-monitor-anno"].forEach(function (evento) {
     win.addEventListener(evento, function () { aggiorna(null); });
   });
   [900, 2500, 6000].forEach(function (ms) {

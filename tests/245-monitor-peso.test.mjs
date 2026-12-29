@@ -175,7 +175,7 @@ test("245.5 con l'obiettivo dichiarato la tratteggiata e il riquadro ci sono", (
   } finally { w.close(); }
 });
 
-test("245.6 senza pesate la pagina dice perché e non disegna nessuna linea", () => {
+test("245.6 senza pesate la pagina lo dice in breve e non disegna nessuna linea", () => {
   const { w } = pagina();
   try {
     disegna(w, { stato: w.BDPesoB.leggiPeso({ pesate: [] }) });
@@ -185,7 +185,7 @@ test("245.6 senza pesate la pagina dice perché e non disegna nessuna linea", ()
     const vuotoBox = w.document.createElement("div");
     assert.equal(disegnaGrafico(w.document, vuotoBox, [], {}), null, "con zero punti il grafico si è disegnato lo stesso");
     assert.equal(vuotoBox.querySelectorAll("svg").length, 0);
-    assert.match(testo(w, "#mp-chart"), /registri la prima pesata/i);
+    assert.match(testo(w, "#mp-chart"), /nessuna pesata registrata/i); /* frase corta, scelta 7A */
     assert.match(testo(w, "#mp-kpi"), /nessuna pesata registrata/i);
     assert.doesNotMatch(testo(w, "#mp-kpi"), /\b0\b/, "lo zero al posto del vuoto");
     assert.equal(w.document.querySelectorAll("#mp-sett .pw-tr").length, 0);

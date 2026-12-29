@@ -257,8 +257,8 @@ function riquadro(doc, etichetta, valore, unita, sotto, tono) {
 }
 
 const FRASE_SENZA = {
-  vuoto: "La linea e la media compaiono appena registri la prima pesata dal telefono (Corpo › Registra peso) o importi la scheda della coach.",
-  "non-letto": "Il peso non è stato letto: la pagina non disegna niente invece di mostrare una linea piatta."
+  vuoto: "Nessuna pesata registrata.",
+  "non-letto": "Peso non letto.",
 };
 
 /* La pagina intera dentro `contenitore`. `opzioni`:
@@ -294,8 +294,6 @@ export function renderMonitorPeso(doc, contenitore, opzioni) {
   h.appendChild(doc.createTextNode("Monitor "));
   h.appendChild(n(doc, "i", "", "peso"));
   colonna.appendChild(h);
-  colonna.appendChild(n(doc, "p", "v-testo",
-    "L'andamento del peso medio a sette giorni e il confronto con l'obiettivo. Le pesate sono quelle vere, della scheda e del telefono."));
   const riga = n(doc, "div", "pw-stato");
   /* Il nome dell'atleta resta un nodo suo (`.mp-who b`): lo riempie
    * comune/anagrafica-b.js con mostraNomeAtleta, come nelle altre due pagine.
@@ -429,12 +427,6 @@ export function renderMonitorPeso(doc, contenitore, opzioni) {
   }
   corpo.appendChild(grafico);
   carta.appendChild(corpo);
-  if (letto) {
-    const nota = n(doc, "p", "pw-nota",
-      "Le medie sono calcolate sugli ultimi 7 giorni. Dove in sette giorni c'è una pesata sola, la media è quella pesata.");
-    nota.setAttribute("data-pw-nota", "1");
-    carta.appendChild(nota);
-  }
   contenitore.appendChild(carta);
 
   /* ---- le ultime pesate ---- */
@@ -495,9 +487,6 @@ export function renderMonitorPeso(doc, contenitore, opzioni) {
   }
   tab.appendChild(righe);
   carta2.appendChild(tab);
-  const fondo = n(doc, "p", "pw-nota",
-    "Le medie sono calcolate sugli ultimi 7 giorni; il delta è la differenza con la pesata precedente.");
-  carta2.appendChild(fondo);
   contenitore.appendChild(carta2);
 
   return {

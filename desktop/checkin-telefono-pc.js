@@ -1044,7 +1044,11 @@ export function pittaPesoTelefono(doc, elenco, finestra) {
   if (!doc || !P || typeof P.leggiPeso !== "function") return { pittato: false };
   const telefono = pesateTelefono(elenco);
   const perData = {};
-  (Array.isArray(P.PESATE_SCHEDA) ? P.PESATE_SCHEDA : []).forEach((x) => {
+  /* Scelta 5A: se le cinque pesate della scheda esistono già nei dati veri
+   * del telefono, le copie scritte nel codice non entrano più. Finché non
+   * ci sono tutte, restano: lo storico non deve sparire. */
+  const schedaNeiDati = typeof P.schedaGiaNeiDati === "function" && P.schedaGiaNeiDati(telefono);
+  (schedaNeiDati ? [] : (Array.isArray(P.PESATE_SCHEDA) ? P.PESATE_SCHEDA : [])).forEach((x) => {
     if (x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.data))) perData[x.data] = x;
   });
   telefono.forEach((x) => { perData[x.data] = x; });
@@ -1056,7 +1060,7 @@ export function pittaPesoTelefono(doc, elenco, finestra) {
   try { win.BD_PESO_PESATE = pesate; } catch (e) { /* la pagina resta com'è */ }
   const profilo = win.__BDPESO_ULTIMO && win.__BDPESO_ULTIMO.profilo ? win.__BDPESO_ULTIMO.profilo : null;
   if (typeof win.BDPESO_PITTA === "function") win.BDPESO_PITTA(stato, profilo);
-  return { pittato: true, telefono: telefono.length, pesate: pesate.length, stato: stato.stato };
+  return { pittato: true, telefono: telefono.length, pesate: pesate.length, stato: stato.stato, schedaNeiDati: schedaNeiDati };
 }
 
 if (typeof document !== "undefined" && typeof window !== "undefined") {

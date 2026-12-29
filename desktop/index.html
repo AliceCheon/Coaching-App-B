@@ -2045,8 +2045,8 @@ document.addEventListener('DOMContentLoaded',function(){
         <button class="voce" data-vista="salute-recupero" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">🩺</span><span class="tx">Salute e recupero</span></button>
         <button class="voce" data-vista="misure" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">📏</span><span class="tx">Misure & plicometria</span></button>
         <button class="voce" data-vista="reset-bulk-cut" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">🔄</span><span class="tx">Reset / Bulk / Cut</span></button>
-        <button class="voce" data-vista="monitor-annuale" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">📡</span><span class="tx">Monitor annuale</span></button>
-        <button class="voce" data-vista="monitor-peso" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">📡</span><span class="tx">Monitor peso</span></button>
+        <button class="voce" data-vista="monitor-annuale" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">📅</span><span class="tx">Monitor annuale</span></button>
+        <button class="voce" data-vista="monitor-peso" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">⚖️</span><span class="tx">Monitor peso</span></button>
         <button class="voce" data-vista="integratori" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">💊</span><span class="tx">Integratori</span></button>
       </div>
     </div>
@@ -2856,21 +2856,25 @@ document.addEventListener('DOMContentLoaded',function(){
        sedute dell'anno (Lun–Dom × gen–dic) e i quattro numeri in fondo
        (Streak, Settimana attuale, Sedute nell'anno, Migliore mese). Disegna
        comune/vista-monitor-annuale.js dal logbook vero. -->
-  <div class="p7-head">
+  <div class="p7-head ma-testa">
     <h1>Monitor annuale</h1>
-    <p class="p7-sub">Panoramica delle tue sedute di allenamento durante l'anno.</p>
+    <div class="ma-anno" role="group" aria-label="Anno">
+      <button type="button" class="ma-freccia" data-ma-anno-prec aria-label="Anno prima">&#8249;</button>
+      <b data-ma-anno-val>&mdash;</b>
+      <button type="button" class="ma-freccia" data-ma-anno-succ aria-label="Anno dopo">&#8250;</button>
+    </div>
   </div>
   <div data-ma-monitor>
     <section class="p7-card ma-griglia">
       <div class="ma-gridwrap" data-ma-griglia-vivo>
-        <p class="p7-note2">Il logbook non è ancora stato letto: la griglia si riempie quando arrivano le sedute.</p>
+        <p class="p7-note2">Logbook non ancora letto</p>
       </div>
     </section>
     <div class="ma-kpis">
       <div class="ma-k" data-ma-k="streak" data-stato="vuoto">
         <span class="ma-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-3.5 0-6-2.4-6-5.4 0-2.6 1.8-4 3-5.6.7-1 1.2-2 1.3-3 .8.5 1.7 1.4 2.2 2.5.6-.3 1-.8 1.3-1.3 1.4 1.3 4.2 3.9 4.2 7.4 0 3-2.5 5.4-6 5.4z"/><path d="M12 21c-1.6 0-2.8-1.2-2.8-2.7 0-1.5 1.3-2.2 2.8-4 1.5 1.8 2.8 2.5 2.8 4 0 1.5-1.2 2.7-2.8 2.7z"/></svg></span>
         <div class="ma-t">
-          <span class="ma-l">Streak</span>
+          <span class="ma-l">Settimane di fila</span>
           <div class="ma-v"><b data-ma-val>&mdash;</b></div>
           <p class="ma-m" data-ma-motivo>logbook non ancora letto</p>
         </div>
@@ -2886,7 +2890,7 @@ document.addEventListener('DOMContentLoaded',function(){
       <div class="ma-k" data-ma-k="anno" data-stato="vuoto">
         <span class="ma-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5"/><path d="M8 13.5h2M14 13.5h2M8 17h2M14 17h2"/></svg></span>
         <div class="ma-t">
-          <span class="ma-l">Sedute nell&rsquo;anno</span>
+          <span class="ma-l" data-ma-anno-label>Sedute nell&rsquo;anno</span>
           <div class="ma-v"><b data-ma-val>&mdash;</b></div>
           <p class="ma-m" data-ma-motivo>logbook non ancora letto</p>
         </div>
@@ -2900,10 +2904,6 @@ document.addEventListener('DOMContentLoaded',function(){
         </div>
       </div>
     </div>
-    <div class="p7-note3"><b>Da dove vengono i numeri:</b> le sedute sono quelle del <b>logbook</b>, con la data che hanno davvero:
-    la griglia si accende solo nei giorni con una seduta registrata, e i mesi vuoti restano vuoti. Il totale della settimana
-    (&laquo;/ N&raquo;) &egrave; quello che dice il programma (gg/sett); senza quel dato il numero resta da solo.
-    I pesi stanno nella tab <b>Monitor peso</b>.</div>
   </div>
 </section>
 
@@ -4168,6 +4168,12 @@ body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-them
 .ov-radio.on{border-color:var(--pink);box-shadow:inset 0 0 0 3px var(--bg);background:var(--pink)}
 @media(max-width:860px){.ov-freccia{display:none}.ov-step{flex:1 1 100%}.ov-att-d{display:none}}
 /* ---- passo 119 · Monitor annuale: la griglia delle sedute e i quattro numeri della foto 06 ---- */
+.ma-testa{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ma-anno{display:flex;align-items:center;gap:6px;border:1px solid var(--linea);border-radius:999px;padding:4px 8px;background:var(--surface)}
+.ma-anno b{font-family:var(--mono);font-size:16px;color:var(--pink);min-width:52px;text-align:center}
+.ma-freccia{border:0;background:transparent;color:var(--testo);font-size:20px;line-height:1;padding:4px 10px;cursor:pointer;border-radius:999px}
+.ma-freccia:hover:not(:disabled){background:var(--surface2)}
+.ma-freccia:disabled{opacity:.3;cursor:default}
 .ma-griglia{padding:16px 16px 12px}
 .ma-gridwrap{overflow-x:auto}
 .ma-mesi{display:grid;grid-template-columns:repeat(var(--ma-sett,53),10px);gap:2px;margin-left:32px;margin-bottom:5px;font-size:8.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--fioco);font-weight:800}
@@ -4175,10 +4181,8 @@ body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-them
 .ma-giorni{display:grid;grid-template-rows:repeat(7,10px);gap:2px;width:27px;font-size:8px;color:var(--fioco);font-weight:700;align-items:center}
 .ma-celle{display:grid;grid-template-columns:repeat(var(--ma-sett,53),10px);grid-template-rows:repeat(7,10px);gap:2px}
 .ma-c{width:10px;height:10px;border-radius:2px;display:block;background:var(--surface2);border:1px solid var(--linea)}
-.ma-c.l1{background:color-mix(in srgb,var(--pink) 58%,var(--surface));border-color:transparent}
-.ma-c.l2{background:var(--pink);border-color:var(--pink)}
+.ma-c.l1{background:var(--pink);border-color:var(--pink)}
 .ma-c.fuori{visibility:hidden}
-.ma-leg{margin:10px 0 0;font-size:10.5px;color:var(--fioco);line-height:1.5}
 .ma-kpis{display:flex;flex-wrap:wrap;background:var(--surface);border:1px solid var(--linea);border-radius:14px;padding:14px 4px;margin-top:12px}
 .ma-k{flex:1 1 200px;display:flex;gap:11px;align-items:flex-start;padding:4px 16px;min-width:0}
 .ma-k + .ma-k{border-left:1px solid var(--linea)}
@@ -10950,6 +10954,12 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
     }
     /* il peso lo ridipinge la sua fonte unica (peso-pittore), come prima */
     if(typeof window.BDPESO_PITTA === 'function' && window.__BDPESO_ULTIMO) window.BDPESO_PITTA(window.__BDPESO_ULTIMO.stato, window.__BDPESO_ULTIMO.profilo);
+    /* Il «/ N» del Monitor annuale viene da qui: se il programma si disegna
+       dopo il Monitor, il Monitor si ridipinge subito invece di restare
+       senza totale fino al prossimo evento. */
+    if(window.BD_MONITOR_ANNUALE && typeof window.BD_MONITOR_ANNUALE.pitta === 'function'){
+      try { window.BD_MONITOR_ANNUALE.pitta(); } catch(e){}
+    }
   }
   window.BDOV_PITTA = pittaOverview;
   pittaOverview();
@@ -11217,50 +11227,6 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
   window.BDRESET_PITTA = pittaReset;
   pittaReset();
   window.addEventListener('bd:anagrafica-pronta', function(){ try { pittaReset(); } catch(e){} });
-
-  /* ================= MONITOR ANNUALE ================= */
-  if(false){
-    var anno = 2026;
-    var perMese = {};
-    for(var m = 0; m < 12; m++) perMese[m] = {pesi:[], sedi:{}};
-    pesi.forEach(function(p){ if(p.d.getFullYear() === anno) perMese[p.d.getMonth()].pesi.push(p.w); });
-    DULT.forEach(function(d){ if(d.getFullYear() === anno) perMese[d.getMonth()].sedi[d.toISOString().slice(0,10)] = 1; });
-    var totSedi = (window.BD_LB && window.BD_LB.sedute.length) ? window.BD_LB.sedute.length : 0; /* conto calcolato: mai un numero scritto a mano come ripiego */
-    el('ma-kpi').innerHTML = [
-      {l:'Pesate registrate', v:pesi.length, u:'dalla scheda della coach', f: primo ? gg(primo.d) + ' → ' + gg(ultimo.d) : ''},
-      {l:'Sedute in archivio', v:totSedi, u:'totali', f:'ultima ' + (DULT.length ? gg(DULT[DULT.length-1]) : '—')},
-      {l:'Peso attuale', v:it(PESO,1), u:'kg', f: primo ? (PESO - primo.w > 0 ? '+' : '') + it(PESO - primo.w,1) + ' kg dall\'inizio' : ''},
-      {l:'Mesi con dati', v:Object.keys(perMese).filter(function(k){ return perMese[k].pesi.length || Object.keys(perMese[k].sedi).length; }).length, u:'su 12', f:'gli altri sono vuoti davvero'}
-    ].map(function(k){
-      return '<div class="p7-k"><div class="kl"><i class="kd"></i>' + k.l + '</div>' +
-        '<div class="kv">' + k.v + '<small>' + k.u + '</small></div>' +
-        '<div class="kf">' + k.f + '</div></div>';
-    }).join('');
-    var maxP = Math.max.apply(null, pesi.map(function(p){ return p.w; }).concat([1]));
-    el('ma-year').innerHTML = Object.keys(perMese).map(function(k){
-      var p = perMese[k], media = p.pesi.length ? p.pesi.reduce(function(a,b){ return a+b; },0)/p.pesi.length : null;
-      var ns = Object.keys(p.sedi).length;
-      var empty = !p.pesi.length && !ns;
-      var w = media ? Math.max(12, Math.round(100 * media / maxP)) : 0;
-      return '<div class="p7-m' + (empty ? ' empty' : '') + '"><div class="mn">' + MESI[k] + '</div>' +
-        (media !== null ? '<div class="mw">' + it(media,1) + ' <small>kg</small></div>' : '<div class="mw">—</div>') +
-        '<div class="ms">' + (p.pesi.length ? p.pesi.length + ' pesate' : 'nessuna pesata') + ' · ' +
-        (ns ? ns + ' sedute' : 'sedute n/d') + '</div>' +
-        '<div class="mtrack"><div class="mfill" style="width:' + w + '%"></div></div></div>';
-    }).join('');
-    if(pesi.length > 1){
-      var pts = pesi.map(function(p, i){
-        return (3 + i * (94 / (pesi.length-1))).toFixed(1) + ',' + (40 - ((p.w - 64) / 6) * 30).toFixed(1);
-      });
-      el('ma-line').innerHTML = '<svg viewBox="0 0 100 46" preserveAspectRatio="none" style="width:100%;height:120px">' +
-        '<polyline points="' + pts.join(' ') + '" fill="none" stroke="var(--lav)" stroke-width="1" stroke-linejoin="round"/>' +
-        pesi.map(function(p, i){
-          var x = 3 + i * (94/(pesi.length-1)), y = 40 - ((p.w - 64)/6)*30;
-          return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="1.2" fill="var(--pink)"/>';
-        }).join('') + '</svg>';
-      el('ma-leg').innerHTML = pesi.map(function(p){ return '<span>' + gg(p.d) + ' · ' + it(p.w,1) + '</span>'; }).join('');
-    }
-  }
 
   /* ================= PIANIFICAZIONE ================= */
   if(el('pl-blocks')){
@@ -12502,29 +12468,6 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
     if (vistaPeso && typeof vistaPeso.pitta === 'function') {
       try { vistaPeso.pitta(st); } catch (e2) { /* la tab resta com'è */ }
     }
-
-    /* --- Monitor annuale --- */
-    var ANNO = letto ? st.anno : null;
-    var ma = uno('#ma-kpi');
-    if(ma){
-      var mm2 = P.perMese(st);
-      var mediaA = letto ? a.reduce(function(s2,x){return s2+x.kg;},0)/a.length : null;
-      ma.innerHTML = [
-        ['Pesate', letto ? String(a.length) : '—', esc(testo)],
-        ['Peso medio', letto ? P.kg(mediaA)+' kg' : '—', letto ? 'dalle '+a.length+(a.length===1?' pesata letta':' pesate lette') : esc(testo)],
-        ['Anno', ANNO ? String(ANNO) : '—', ANNO ? 'dalle pesate lette' : esc(st.stato === 'vuoto' ? 'nessun anno: nessuna pesata registrata' : testo)],
-        ['Mesi con pesate', letto ? String(mm2.length) : '—', 'i mesi vuoti restano vuoti']
-      ].map(function(x){ return '<div class="p7-k"><div class="kl">'+x[0]+'</div><div class="kv">'+x[1]+'</div><div class="kf">'+x[2]+'</div></div>'; }).join('');
-    }
-    var yr = uno('#ma-year');
-    if(yr) yr.innerHTML = ANNO ? '<b>'+ANNO+'</b>' : '<b>Nessun anno</b> ' + esc(st.stato === 'vuoto' ? 'nessuna pesata registrata' : testo);
-    var line = uno('#ma-line');
-    if(line){
-      if(letto){ disegna(line, 46, a); }
-      else { line.__bddati = []; line.innerHTML = '<div class="p7-note2">'+esc(testo)+'</div>'; }
-    }
-    var leg = uno('#ma-leg');
-    if(leg) leg.innerHTML = letto ? a.map(function(x){ return '<span>'+P.dataCorta(x.data)+' · '+P.kg(x.kg)+'</span>'; }).join('') : '';
 
     /* --- Overview atleta --- */
     var t1 = uno('#ov-pesot'); if(t1) t1.textContent = 'Andamento peso · ' + testo;

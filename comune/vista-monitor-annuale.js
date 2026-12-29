@@ -1,30 +1,38 @@
-/* Barbell Diva B — «Monitor annuale» nella forma della foto 06 (passo 119).
+/* Barbell Diva B — «Monitor annuale»: griglia dell'anno scelto e quattro numeri.
  *
- * La foto ha: il titolo, una griglia dell'anno (Lun–Dom in riga, gen–dic in
- * colonna, una cella per giorno accesa se quel giorno ha una seduta) e in
- * fondo quattro numeri: Streak, Settimana attuale x/5, Sedute nell'anno,
- * Migliore mese.
+ * Scelte di Alice (29/12/2026, opzioni 1A–7A):
+ *  - frecce ‹ anno ›: griglia, sedute dell'anno e migliore mese seguono
+ *    l'anno scelto (il 2026 resta raggiungibile anche nel 2027); settimane
+ *    di fila e settimana attuale restano di adesso;
+ *  - settimane di fila, non giorni: una settimana (lun–dom) con almeno una
+ *    seduta continua la serie, i giorni di riposo non la rompono; la
+ *    settimana corrente ancora vuota non la azzera finché non finisce;
+ *  - un rosa solo nella griglia: giorno con seduta = giorno acceso, il
+ *    numero di sedute resta nel tooltip;
+ *  - contano solo le sedute fatte: bozza/cancellata/annullata esplicite
+ *    restano fuori, lo storico vecchio senza stato resta dentro;
+ *  - il «/ N» della settimana viene dal programma (gg/sett) letto anche
+ *    direttamente dal selettore, così non sparisce se l'Overview si
+ *    ridipinge dopo il Monitor;
+ *  - nessuna frase di spiegazione: solo etichette corte.
  *
- * I numeri vengono dal logbook vero (`window.BD_LB.sedute`, date gg/mm/aaaa):
- *  - la griglia accende solo i giorni in cui UNA data è davvero registrata
- *    (più sedute nello stesso giorno = cella più chiara);
- *  - lo streak sono i giorni di fila con una seduta, fino a oggi o ieri: se
- *    l'ultima seduta è più vecchia, è zero e la card lo dice;
- *  - la settimana attuale conta le sedute da lunedì a oggi; il totale («/ 5»)
- *    è quello che il programma dice (gg/sett). Senza quel dato il numero
- *    resta da solo, col motivo;
- *  - il migliore mese è quello con più sedute dell'anno;
- *  - senza logbook letto, griglia e numeri dicono perché sono vuoti.
- *
+ * I numeri vengono dal logbook vero (`window.BD_LB.sedute`, date gg/mm/aaaa).
  * Nessuna lettura nuova: si legge il logbook che la pagina ha già.
  */
 
 export const GIORNI = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
 export const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+export const MESI_LUNGHI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno",
+  "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
 export const TRATTINO = "\u2014";
 
 function due(x) { return (x < 10 ? "0" : "") + x; }
 function iso(d) { return d.getFullYear() + "-" + due(d.getMonth() + 1) + "-" + due(d.getDate()); }
+function lunediDi(d) {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+  return x;
+}
 
 /* "gg/mm/aaaa" (la data delle sedute del logbook) → Date, o null. */
 export function dataSeduta(d) {
@@ -34,11 +42,36 @@ export function dataSeduta(d) {
   return n ? new Date(Number(n[1]), Number(n[2]) - 1, Number(n[3])) : null;
 }
 
-/* Quante sedute per giorno: chiave "AAAA-MM-GG" → numero di sedute. */
+/* Stati espliciti che NON sono una seduta fatta. Lo stato arriva in `st`
+ * (zona B, da statoDi in comune/logbook.js: status, oppure done
+ * true→completed / false→bozza, oppure vuoto) o in `status`/`stato`.
+ * Senza stato la seduta conta: lo storico vecchio senza status/done non
+ * deve sparire in silenzio. */
+const STATI_NON_FATTA = Object.freeze([
+  "bozza", "draft", "cancellata", "cancellato", "annullata", "annullato",
+  "cancelled", "canceled", "deleted", "eliminata", "eliminato"
+]);
+
+export function sedutaContata(s) {
+  if (!s || typeof s !== "object") return false;
+  let stato = String(s.st != null && s.st !== "" ? s.st
+    : (s.status != null && s.status !== "" ? s.status : (s.stato || ""))).trim().toLowerCase();
+  if (!stato && s.done === false) stato = "bozza";
+  if (STATI_NON_FATTA.indexOf(stato) >= 0) return false;
+  const cancellataIl = String(s.deletedAt || s.cancellataIl || "").trim();
+  if (cancellataIl) {
+    const completataIl = String(s.completedAt || "").trim();
+    if (!completataIl || completataIl <= cancellataIl) return false;
+  }
+  return true;
+}
+
+/* Quante sedute fatte per giorno: chiave "AAAA-MM-GG" → numero di sedute. */
 export function sedutePerGiorno(sedute) {
   const per = Object.create(null);
   (Array.isArray(sedute) ? sedute : []).forEach((s) => {
-    const d = dataSeduta(s && s.d);
+    if (!sedutaContata(s)) return;
+    const d = dataSeduta(s && (s.d || s.data || s.giorno));
     if (!d) return;
     const k = iso(d);
     per[k] = (per[k] || 0) + 1;
@@ -48,14 +81,14 @@ export function sedutePerGiorno(sedute) {
 
 /* La griglia dell'anno: una colonna per settimana (da lunedì a domenica),
  * dal lunedì della settimana del 1° gennaio alla domenica della settimana del
- * 31 dicembre. Le celle fuori dall'anno non si accendono. */
+ * 31 dicembre. Le celle fuori dall'anno non si accendono. Un rosa solo:
+ * livello 1 se quel giorno ha almeno una seduta, altrimenti 0. */
 export function grigliaAnno(sedute, anno, oggi) {
   const per = sedutePerGiorno(sedute);
   const primo = new Date(anno, 0, 1);
   const ultimo = new Date(anno, 11, 31);
-  const lun = (d) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
-  const inizio = lun(primo);
-  const fine = new Date(lun(ultimo).getTime());
+  const inizio = lunediDi(primo);
+  const fine = lunediDi(ultimo);
   fine.setDate(fine.getDate() + 6);
   const settimane = Math.round((fine - inizio) / (7 * 86400000)) + 1;
   const celle = [];
@@ -64,7 +97,7 @@ export function grigliaAnno(sedute, anno, oggi) {
     const dentro = d.getFullYear() === anno;
     const k = iso(d);
     const n = dentro ? (per[k] || 0) : 0;
-    celle.push({ iso: k, dentro, riga: i % 7, colonna: Math.floor(i / 7), sedute: n, livello: n === 0 ? 0 : n >= 2 ? 2 : 1 });
+    celle.push({ iso: k, dentro, riga: i % 7, colonna: Math.floor(i / 7), sedute: n, livello: n > 0 ? 1 : 0 });
   }
   const mesi = [];
   for (let m = 0; m < 12; m += 1) {
@@ -75,24 +108,35 @@ export function grigliaAnno(sedute, anno, oggi) {
   return { anno, settimane, celle, mesi, perGiorno: per };
 }
 
-/* I giorni di fila con una seduta, fino a oggi (o a ieri se oggi non c'è
- * ancora una seduta). */
-export function streak(sedute, oggi) {
+/* Settimane di fila con almeno una seduta, fino alla settimana corrente.
+ * Se la settimana corrente è ancora vuota non azzera: si parte dalla scorsa,
+ * come prima «oggi o ieri» per i giorni. Una settimana intera vuota chiude
+ * la serie. */
+export function settimaneDiFila(sedute, oggi) {
   const per = sedutePerGiorno(sedute);
   const base = oggi instanceof Date && !isNaN(oggi) ? oggi : new Date();
-  const d = new Date(base.getFullYear(), base.getMonth(), base.getDate());
-  if (!per[iso(d)]) d.setDate(d.getDate() - 1);
+  const conSeduta = (lun) => {
+    for (let i = 0; i < 7; i += 1) {
+      const d = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + i);
+      if (per[iso(d)]) return true;
+    }
+    return false;
+  };
+  let lun = lunediDi(base);
+  if (!conSeduta(lun)) lun.setDate(lun.getDate() - 7);
   let n = 0;
-  while (per[iso(d)]) { n += 1; d.setDate(d.getDate() - 1); }
+  while (conSeduta(lun)) { n += 1; lun.setDate(lun.getDate() - 7); }
   return n;
 }
+
+/* Nome storico della card: ora sono settimane di fila (scelta 2A). */
+export const streak = settimaneDiFila;
 
 /* Le sedute fra lunedì e domenica della settimana di `oggi`. */
 export function settimanaAttuale(sedute, oggi) {
   const per = sedutePerGiorno(sedute);
   const base = oggi instanceof Date && !isNaN(oggi) ? oggi : new Date();
-  const lun = new Date(base.getFullYear(), base.getMonth(), base.getDate());
-  lun.setDate(lun.getDate() - ((lun.getDay() + 6) % 7));
+  const lun = lunediDi(base);
   let fatte = 0;
   for (let i = 0; i < 7; i += 1) {
     const d = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + i);
@@ -116,24 +160,27 @@ export function miglioreMese(sedute, anno) {
   let max = 0;
   let idx = -1;
   perMese.forEach((n, i) => { if (n > max) { max = n; idx = i; } });
-  return idx < 0 ? null : { mese: idx, nome: MESI[idx], sedute: max };
+  return idx < 0 ? null : { mese: idx, nome: MESI[idx], nomeLungo: MESI_LUNGHI[idx], sedute: max };
 }
 
 export function contiMonitorAnnuale(opzioni) {
   const o = opzioni && typeof opzioni === "object" ? opzioni : {};
   const oggi = o.oggi instanceof Date ? o.oggi : new Date();
+  const anno = Number(o.anno) > 0 ? Math.round(Number(o.anno)) : oggi.getFullYear();
   if (!Array.isArray(o.sedute)) {
-    return { letto: false, motivo: o.motivo || "logbook non ancora letto", griglia: null, streak: null,
-      settimana: null, anno: null, migliore: null, previste: null };
+    return { letto: false, motivo: o.motivo || "logbook non ancora letto", griglia: null,
+      settimaneFila: null, streak: null, settimana: null, anno, annoSedute: null,
+      migliore: null, previste: null };
   }
-  const anno = Number(o.anno) > 0 ? Number(o.anno) : oggi.getFullYear();
   const previste = Number(o.giorniSettimana) > 0 ? Math.round(Number(o.giorniSettimana)) : null;
+  const fila = settimaneDiFila(o.sedute, oggi);
   return {
     letto: true,
     motivo: null,
     anno,
     griglia: grigliaAnno(o.sedute, anno, oggi),
-    streak: streak(o.sedute, oggi),
+    settimaneFila: fila,
+    streak: fila,
     settimana: settimanaAttuale(o.sedute, oggi),
     previste,
     annoSedute: seduteAnno(o.sedute, anno),
@@ -148,18 +195,28 @@ function n(doc, tag, classe, testo) {
   return e;
 }
 
-/* Disegna griglia e quattro numeri dentro [data-ma-monitor]. */
+/* Disegna griglia e quattro numeri dentro [data-ma-monitor], e l'anno
+ * scelto con le frecce nella testata. */
 export function pittaMonitorAnnuale(doc, opzioni) {
   if (!doc || !doc.querySelector) return { pittato: false };
   const blocco = doc.querySelector("[data-ma-monitor]");
   if (!blocco) return { pittato: false };
-  const c = contiMonitorAnnuale(opzioni);
+  const o = opzioni && typeof opzioni === "object" ? opzioni : {};
+  const oggi = o.oggi instanceof Date ? o.oggi : new Date();
+  const c = contiMonitorAnnuale(o);
+
+  const annoVal = doc.querySelector("[data-ma-anno-val]");
+  if (annoVal) annoVal.textContent = String(c.anno);
+  const prec = doc.querySelector("[data-ma-anno-prec]");
+  const succ = doc.querySelector("[data-ma-anno-succ]");
+  if (prec) prec.disabled = c.anno <= 2000;
+  if (succ) succ.disabled = c.anno >= oggi.getFullYear();
 
   const griglia = blocco.querySelector("[data-ma-griglia-vivo]");
   if (griglia) {
     griglia.textContent = "";
     if (!c.letto) {
-      griglia.appendChild(n(doc, "p", "p7-note2", "Il logbook non è ancora stato letto: la griglia si riempie quando arrivano le sedute."));
+      griglia.appendChild(n(doc, "p", "p7-note2", "Logbook non ancora letto"));
     } else {
       const g = c.griglia;
       griglia.setAttribute("data-anno", String(g.anno));
@@ -183,14 +240,12 @@ export function pittaMonitorAnnuale(doc, opzioni) {
         if (x.dentro) {
           cel.setAttribute("data-data", x.iso);
           cel.title = x.iso.split("-").reverse().join("/") + " \u00b7 " +
-            (x.sedute ? x.sedute + (x.sedute === 1 ? " seduta" : " sedute") : "nessuna seduta registrata");
+            (x.sedute ? x.sedute + (x.sedute === 1 ? " seduta" : " sedute") : "nessuna seduta");
         }
         celle.appendChild(cel);
       });
       corpo.appendChild(celle);
       griglia.appendChild(corpo);
-      griglia.appendChild(n(doc, "p", "ma-leg",
-        "Ogni colonna è una settimana (da lunedì a domenica), ogni riga un giorno. Una cella accesa è un giorno con una seduta nel logbook: qui nessun giorno si accende a stima."));
     }
   }
 
@@ -207,52 +262,104 @@ export function pittaMonitorAnnuale(doc, opzioni) {
     c1.setAttribute("data-stato", valore === TRATTINO ? "vuoto" : "letto");
   };
 
+  const etichettaAnno = blocco.querySelector("[data-ma-anno-label]");
+  if (etichettaAnno) etichettaAnno.textContent = "Sedute nel " + c.anno;
+
   if (c.letto) {
-    scrivi("streak", String(c.streak), c.streak > 0 ? "giorni di fila" : "nessuna seduta oggi o ieri: lo streak riparte dalla prossima");
+    scrivi("streak", String(c.settimaneFila), "con almeno una seduta");
     const cs = card("settimana");
     if (cs) { cs.__percento = c.previste ? Math.min(100, Math.round((c.settimana.fatte / c.previste) * 100)) : 0; }
     scrivi("settimana", c.settimana.fatte + (c.previste ? " / " + c.previste : ""),
-      c.previste
-        ? "sedute completate (" + c.settimana.da.split("-").reverse().join("/") + " \u2013 " + c.settimana.a.split("-").reverse().join("/") + ")"
-        : "sedute questa settimana: il programma non dice quante a settimana");
-    scrivi("anno", String(c.annoSedute), "sedute registrate nel " + c.anno);
+      c.previste ? "sedute completate" : "gg/sett non indicato");
+    scrivi("anno", String(c.annoSedute), "anno scelto in alto");
     scrivi("migliore", c.migliore ? c.migliore.nome : TRATTINO,
-      c.migliore ? c.migliore.sedute + (c.migliore.sedute === 1 ? " seduta" : " sedute") + " nel mese" : "nessuna seduta registrata nel " + c.anno);
+      c.migliore ? c.migliore.sedute + (c.migliore.sedute === 1 ? " seduta" : " sedute") + " nel mese"
+        : "nessuna seduta nel " + c.anno);
   } else {
     ["streak", "settimana", "anno", "migliore"].forEach((k) => scrivi(k, TRATTINO, c.motivo));
   }
   return { pittato: true, conti: c };
 }
 
-/* Aggancio della tab: legge il logbook della pagina e ridipinge quando
- * arrivano le sedute o la settimana del programma. */
+/* I gg/sett del programma: prima la fotografia dell'Overview, altrimenti il
+ * selettore vivo nel programma attivo (la stessa fonte di programmaVivo in
+ * desktop/index.html). Così il «/ N» c'è anche se l'Overview si ridipinge
+ * dopo il Monitor. */
+export function giorniSettimanaDaPagina(win) {
+  const w = win || (typeof window !== "undefined" ? window : null);
+  if (!w) return null;
+  const ov = w.__BDOV_ULTIMO;
+  if (ov && ov.programma && Number(ov.programma.giorni) > 0) return Number(ov.programma.giorni);
+  const doc = w.document;
+  const radice = doc && doc.getElementById ? doc.getElementById("programma-attivo") : null;
+  if (radice && radice.querySelectorAll) {
+    const campi = radice.querySelectorAll(".pr-f");
+    for (let i = 0; i < campi.length; i += 1) {
+      const lab = campi[i].querySelector(".pr-lab");
+      const sel = campi[i].querySelector("select");
+      if (lab && sel && /gg\/sett/i.test(lab.textContent || "")) {
+        const g = parseInt(sel.value, 10);
+        if (Number.isFinite(g) && g > 0) return g;
+      }
+    }
+  }
+  return null;
+}
+
+/* Aggancio della tab: legge il logbook della pagina, tiene l'anno scelto
+ * con le frecce e ridipinge quando arrivano sedute, programma o settimana. */
 export function collegaMonitorAnnuale(win, opzioni) {
   const w = win && win.document ? win : (typeof window !== "undefined" ? window : null);
   if (!w || !w.document) return null;
   const doc = w.document;
   if (!doc.querySelector("[data-ma-monitor]")) return null;
   const base = opzioni && typeof opzioni === "object" ? opzioni : {};
+  const oggiBase = () => (base.oggi instanceof Date ? base.oggi : new Date());
+  let annoScelto = Number(base.anno) > 0 ? Math.round(Number(base.anno)) : oggiBase().getFullYear();
 
-  const giorniSettimana = () => {
-    const ov = w.__BDOV_ULTIMO;
-    if (ov && ov.programma && Number(ov.programma.giorni) > 0) return Number(ov.programma.giorni);
-    return null;
-  };
   const pitta = () => {
     const LB = w.BD_LB;
     const letto = !!(LB && (w.BD_LB_SEED || LB.fonte));
     return pittaMonitorAnnuale(doc, {
       sedute: letto ? (LB.sedute || []) : null,
-      oggi: base.oggi instanceof Date ? base.oggi : new Date(),
-      giorniSettimana: giorniSettimana(),
-      motivo: letto ? null : "il logbook non è ancora stato letto"
+      oggi: oggiBase(),
+      anno: annoScelto,
+      giorniSettimana: giorniSettimanaDaPagina(w),
+      motivo: letto ? null : "logbook non ancora letto"
     });
   };
-  w.BD_MONITOR_ANNUALE = { pitta };
+  const cambiaAnno = (delta) => {
+    const annoCorrente = oggiBase().getFullYear();
+    annoScelto = Math.max(2000, Math.min(annoCorrente, annoScelto + delta));
+    const esito = pitta();
+    try {
+      w.dispatchEvent(new w.CustomEvent("bd-monitor-anno", { detail: { anno: annoScelto } }));
+    } catch (e) { /* la Diva si aggiorna al prossimo giro */ }
+    return esito;
+  };
+  w.BD_MONITOR_ANNUALE = { pitta, cambiaAnno, anno: () => annoScelto };
   pitta();
+
+  const prec = doc.querySelector("[data-ma-anno-prec]");
+  const succ = doc.querySelector("[data-ma-anno-succ]");
+  if (prec && !prec.__bdMaAgganciato) {
+    prec.__bdMaAgganciato = true;
+    prec.addEventListener("click", () => { try { cambiaAnno(-1); } catch (e) { /* niente */ } });
+  }
+  if (succ && !succ.__bdMaAgganciato) {
+    succ.__bdMaAgganciato = true;
+    succ.addEventListener("click", () => { try { cambiaAnno(1); } catch (e) { /* niente */ } });
+  }
+
   if (!w.__BD_MA_AGGANCIATO) {
     w.__BD_MA_AGGANCIATO = true;
-    ["bd-sedute", "bd-settimana"].forEach((ev) => w.addEventListener(ev, () => { try { pitta(); } catch (e) { /* niente */ } }));
+    ["bd-sedute", "bd-settimana", "bd-schermate-telefono"].forEach((ev) =>
+      w.addEventListener(ev, () => { try { pitta(); } catch (e) { /* niente */ } }));
+    doc.addEventListener("change", (e) => {
+      if (e.target && e.target.closest && e.target.closest("#programma-attivo")) {
+        try { pitta(); } catch (err) { /* niente */ }
+      }
+    }, true);
     if (w.BD_LB && typeof w.BD_LB.tutto === "function") {
       const prima = w.BD_LB.tutto;
       w.BD_LB.tutto = function () {
@@ -262,5 +369,5 @@ export function collegaMonitorAnnuale(win, opzioni) {
       };
     }
   }
-  return { stato: "agganciato" };
+  return { stato: "agganciato", pitta, cambiaAnno, anno: () => annoScelto };
 }
