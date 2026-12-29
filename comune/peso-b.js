@@ -17,7 +17,12 @@
 
   var FONTE_SCHEDA = "scheda coach (importata)";
 
-  /* L'unico storico che esiste: cinque pesate su carta, 13/03 -> 27/10. */
+  /* L'unico storico che esiste: cinque pesate su carta, 13/03 -> 27/10.
+   * Scelta 5A di Alice (29/12/2026): devono stare nei suoi dati veri e
+   * uscire dal codice, ma SOLO dopo aver verificato che nei suoi dati ci
+   * siano già. Finché quella verifica non è fatta restano qui: toglierle
+   * prima farebbe sparire lo storico da Monitor peso, Reset e Overview.
+   * `schedaGiaNeiDati` è il controllo per quel passaggio. */
   var PESATE_SCHEDA = Object.freeze([
     { data: "2026-03-13", kg: 68.0, fonte: FONTE_SCHEDA },
     { data: "2026-05-05", kg: 67.4, fonte: FONTE_SCHEDA },
@@ -164,7 +169,21 @@
     });
   }
 
+  /* Vero solo se TUTTE le cinque pesate della scheda esistono già in
+   * `pesate` (stessa data, stesso kg): solo allora le copie nel codice
+   * possono uscire senza perdere niente. */
+  function schedaGiaNeiDati(pesate) {
+    if (!Array.isArray(pesate)) return false;
+    return PESATE_SCHEDA.every(function (s) {
+      return pesate.some(function (p) {
+        return p && p.data === s.data && numero(p.kg) !== null &&
+          Math.abs(numero(p.kg) - s.kg) < 0.05;
+      });
+    });
+  }
+
   var API = {
+    schedaGiaNeiDati: schedaGiaNeiDati,
     FONTE_SCHEDA: FONTE_SCHEDA,
     PESATE_SCHEDA: PESATE_SCHEDA,
     leggiPeso: leggiPeso,
