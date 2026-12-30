@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.99-passo168-fase-dal-pc-refeed-minicut-20261229",
+ "build": "b2.100-passo169-seduta-senza-doppioni-20261230",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "91e73cf718fca54b944635e9f3fdc8f1d6c94e3e7ace0dd3011be7e89034d2a8",
+ "hashBundle": "ede7751ba3363fb44229877af3e1cc6856cba9dbed4737a97acf0183a199487f",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "e24ab200c3237dee8efac8f65ac1370043f027c17f743197e767563b8fce3324",
-   "bytes": 1288
+   "sha256": "06e48b3a971f33d3f246e51c97fa856c5e043b3dcc7e493ece8eb46725efb0d3",
+   "bytes": 1284
   },
   {
    "path": "comune/accesso.js",
@@ -1003,8 +1003,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "4909a760cc683813afe97f1ae694f49d10313da4e3aea04ca5897b8a25a295e3",
-   "bytes": 2771
+   "sha256": "e56c9b28bbfb7515727c2732a693442b74102302dfe9057381af17c529c3d381",
+   "bytes": 2763
   },
   {
    "path": "mobile/_anteprima-alim-fase-pc.html",
@@ -1099,8 +1099,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "b4a6074ad07704a30250ff43f4dfabc7d79de0c4735c4f35e221434cdf9dd8e6",
-   "bytes": 62457
+   "sha256": "8c38377d07549ded2a4cece4c1dd802d82c231e6670c5d1c00b94b327c5cc727",
+   "bytes": 62445
   },
   {
    "path": "mobile/lettura.html",
@@ -1153,8 +1153,8 @@
   {
    "path": "mobile/sedute.js",
    "url": "mobile/sedute.js",
-   "sha256": "617a8113610c20e83e5fa2601ce91f816a8acb10eb9f0d653624a2f36f5b9b85",
-   "bytes": 50294
+   "sha256": "b035a913a35d39d99f7fae8f86a3dbc96f236af3cd5c1afe7dec1c6bc74ebdfd",
+   "bytes": 54627
   },
   {
    "path": "mobile/sessione.js",
@@ -1183,8 +1183,8 @@
   {
    "path": "mobile/telefono.js",
    "url": "mobile/telefono.js",
-   "sha256": "3701b3de19fa4bb868bbfcb55ab45142814e5310495d8c0dcbdbb26102085612",
-   "bytes": 251532
+   "sha256": "7d8e088fc0432d7b0b25790313ce7628bfcc8a16a62b2b5955067ee71f01e12b",
+   "bytes": 253532
   },
   {
    "path": "mobile/testo-immagine.js",

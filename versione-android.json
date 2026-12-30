@@ -1,8 +1,8 @@
 {
-  "build": "b2.99-passo168-fase-dal-pc-refeed-minicut-20261229",
+  "build": "b2.100-passo169-seduta-senza-doppioni-20261230",
   "versionCode": 294,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.94/barbell-diva-2.94-v294.apk",
-  "nota": "Bundle web b2.97 (PC, nessun nuovo APK): tab Reset / Bulk / Cut rifatta dopo l’audit — il calcolatore salva le scelte (attività e fase), una formula sola (Mifflin-St Jeor), via linea del tempo e tabella con date/peso obiettivo, guida chiusa in un <details>; «Come ti senti dopo mangiato» spostato nella nuova pagina Alimentazione del PC.",
+  "nota": "Bundle web b2.100 (telefono, nessun nuovo APK): esercizi doppi nella seduta salvata risolti — leggiSeduta tiene un solo esercizio per nome e unisce le serie di quaderno e sessione; il dedupe vale anche in lettura (telefono e PC) per le sedute gia' salvate.",
   "versionCodeNativoRichiesto": 294,
   "versionCodeNativoMinimo": 237
 }

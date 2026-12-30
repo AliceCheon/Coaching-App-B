@@ -118,12 +118,34 @@ export function normalizzaSeduta(dato, id) {
      * si butta, altrimenti la nota sparisce prima dello storico. */
     .filter((e) => e.sets.length > 0 || e.nota);
   if (!exercises.length) return null;
-  const serie = exercises.reduce((a, e) => a + e.sets.length, 0);
+  /* v2.100 — documenti scritti dal telefono prima del fix con gli esercizi
+   * doppi (quaderno + sessione): si tiene una voce per nome e si uniscono le
+   * serie per numero, come fa il telefono in lettura. */
+  /* oggetto semplice: niente Map, la scansione del PC resta pulita */
+  const perNome = Object.create(null);
+  const unite = [];
+  exercises.forEach((e) => {
+    const k = nomePulito(e.name);
+    const gia = perNome[k];
+    if (!gia) { perNome[k] = e; unite.push(e); return; }
+    (e.sets || []).forEach((s) => {
+      const stessa = gia.sets.find((x) => Number(x.set) === Number(s.set));
+      if (!stessa) { gia.sets.push(s); return; }
+      if (stessa.kg == null && s.kg != null) stessa.kg = s.kg;
+      if (stessa.reps == null && s.reps != null) stessa.reps = s.reps;
+      if (stessa.rpe == null && s.rpe != null) stessa.rpe = s.rpe;
+      if (stessa.rir == null && s.rir != null) stessa.rir = s.rir;
+    });
+    if (!gia.nota && e.nota) gia.nota = e.nota;
+    if (!gia.block && e.block) gia.block = e.block;
+  });
+  unite.forEach((e) => e.sets.sort((x, y) => Number(x.set) - Number(y.set)));
+  const serie = unite.reduce((a, e) => a + e.sets.length, 0);
   return {
     data: data,
     sessionCode: sessionCode,
     week: Number.isInteger(settimana) && settimana >= 1 ? settimana : null,
-    exercises: exercises,
+    exercises: unite,
     fonte: "telefono",
     source: "telefono",
     status: "completed",

@@ -116,6 +116,72 @@ const primo = (a, b) => {
 
 /* Cosa c'è nella seduta, letto dalla pagina (se la Live è aperta) e dal
  * quaderno (se sei già su «Salva»). Null se non c'è nemmeno una serie. */
+/* Riempie i buchi di una serie con quelli di un'altra voce dello stesso
+ * esercizio: chi c'era prima vince (pagina > quaderno > sessione). */
+function unisciSerieSeduta(dest, voce) {
+  if (!dest || !voce) return dest;
+  if (dest.kg == null && voce.kg != null) dest.kg = voce.kg;
+  if (dest.reps == null && voce.reps != null) dest.reps = voce.reps;
+  if (dest.rpe == null && voce.rpe != null) dest.rpe = voce.rpe;
+  if (dest.rir == null && voce.rir != null) dest.rir = voce.rir;
+  if (voce.fatto) dest.fatto = true;
+  return dest;
+}
+
+/* v2.100 — un esercizio una volta sola. Le tre fonti (pagina, quaderno,
+ * sessione) parlano dello stesso esercizio; prima il quaderno aggiungeva la
+ * voce ma non la segnava tra i «fatti», così lo snapshot la rimetteva dentro
+ * e nella seduta salvata comparivano esercizi doppi. Qui si tiene la prima
+ * voce e si fondono per numero di serie quelle delle altre fonti. */
+export function unisciEserciziDoppi(esercizi) {
+  const lista = Array.isArray(esercizi) ? esercizi : [];
+  const mappa = new Map();
+  const ordine = [];
+  const chiave = (n) => String(n == null ? "" : n).trim().toLowerCase();
+  lista.forEach((e) => {
+    if (!e || typeof e !== "object") return;
+    const nome = String(e.name || e.nome || e.esercizio || "").trim();
+    if (!nome) return;
+    const k = chiave(nome);
+    let voce = mappa.get(k);
+    if (!voce) {
+      voce = { name: nome, block: String(e.block != null ? e.block : (e.blocco != null ? e.blocco : "")), nota: "", sets: [] };
+      mappa.set(k, voce);
+      ordine.push(voce);
+    } else if (!voce.block && (e.block || e.blocco)) {
+      voce.block = String(e.block || e.blocco);
+    }
+    const nt = String(e.nota || e.note || e.userNote || "").trim();
+    if (nt && !voce.nota) voce.nota = nt;
+    const sets = Array.isArray(e.sets) ? e.sets : (Array.isArray(e.serie) ? e.serie : []);
+    sets.forEach((s, i) => {
+      if (!s || typeof s !== "object") return;
+      const n = Number(s.set) > 0 ? Math.round(Number(s.set)) : i + 1;
+      const kg = numero(s.kg);
+      const rip = numero(s.reps != null ? s.reps : (s.rip != null ? s.rip : s.rep));
+      const rpe = numero(s.rpe);
+      const rir = numero(s.rir);
+      const fatto = !!(s.fatto || s.done);
+      if (kg == null && rip == null && rpe == null && rir == null && !fatto) return;
+      const gia = voce.sets.find((x) => x.set === n);
+      if (gia) { unisciSerieSeduta(gia, { kg: kg, reps: rip, rpe: rpe, rir: rir, fatto: fatto }); return; }
+      const nuova = { set: n, kg: kg, reps: rip };
+      if (rpe != null) nuova.rpe = rpe;
+      if (rir != null) nuova.rir = rir;
+      if (fatto) nuova.fatto = true;
+      voce.sets.push(nuova);
+    });
+  });
+  return ordine.map((v) => {
+    v.sets.sort((x, y) => x.set - y.set);
+    const voce = { name: v.name, block: v.block, sets: v.sets };
+    if (v.nota) voce.nota = v.nota;
+    return voce;
+  }).filter((e) => e.sets.length || e.nota);
+}
+
+/* Cosa c'è nella seduta, letto dalla pagina (se la Live è aperta) e dal
+ * quaderno (se sei già su «Salva»). Null se non c'è nemmeno una serie. */
 export function leggiSeduta(doc, quaderno, sessione) {
   const Q = (quaderno && quaderno.valori) || new Map();
   /* Passo 77 — le note scritte nel recupero viaggiano con la seduta. */
@@ -132,12 +198,21 @@ export function leggiSeduta(doc, quaderno, sessione) {
     return voce;
   };
   const esercizi = [];
-  const fatti = new Set();
+  /* nome (minuscolo) → indice della voce in `esercizi`: un nome, una voce. */
+  const fatti = new Map();
+  const chiave = (n) => String(n == null ? "" : n).trim().toLowerCase();
+  const segna = (nome, indice) => { if (!fatti.has(chiave(nome))) fatti.set(chiave(nome), indice); };
+  const mettiSerie = (voce, serie) => {
+    serie.forEach((s) => {
+      const gia = voce.sets.find((x) => x.set === s.set);
+      if (gia) unisciSerieSeduta(gia, s);
+      else voce.sets.push(s);
+    });
+  };
   const blocchi = doc && doc.querySelectorAll ? Array.from(doc.querySelectorAll(".setblk")) : [];
 
   blocchi.forEach((bl) => {
     const nome = nomeBlocco(bl);
-    fatti.add(nome);
     const serie = [];
     Array.from(bl.querySelectorAll(".sr")).forEach((r, i) => {
       const kgIn = r.querySelector('[data-ls="kg"]');
@@ -162,12 +237,15 @@ export function leggiSeduta(doc, quaderno, sessione) {
     });
     /* v2.41 — anche la sola nota si salva: senza serie l'esercizio resta
      * nella seduta con la sua nota, e la ritrovi nello storico. */
-    if (serie.length || note.has(nome)) esercizi.push(conNota({ name: nome, block: BLOCCO_NOME[nome] || (bl.dataset.blocco || ""), sets: serie }));
+    if (serie.length || note.has(nome)) {
+      esercizi.push(conNota({ name: nome, block: BLOCCO_NOME[nome] || (bl.dataset.blocco || ""), sets: serie }));
+      segna(nome, esercizi.length - 1);
+    }
   });
 
   /* i blocchi che la pagina non ha più (schermata «Salva») vengono dal quaderno */
   Q.forEach((serieQ, nome) => {
-    if (fatti.has(nome)) return;
+    if (fatti.has(chiave(nome))) return;
     const serie = [];
     Array.from(serieQ.keys()).sort((a, b) => a - b).forEach((n) => {
       const v = serieQ.get(n) || {};
@@ -182,15 +260,20 @@ export function leggiSeduta(doc, quaderno, sessione) {
         serie.push(voce);
       }
     });
-    if (serie.length || note.has(nome)) esercizi.push(conNota({ name: nome, block: BLOCCO_NOME[nome] || "", sets: serie }));
+    if (serie.length || note.has(nome)) {
+      esercizi.push(conNota({ name: nome, block: BLOCCO_NOME[nome] || "", sets: serie }));
+      segna(nome, esercizi.length - 1);
+    }
   });
 
   /* v2.17: unione snapshot sessione + quaderno + DOM. Prima lo snapshot
    * serviva solo per le note: esercizi reinseriti/ripristinati in sessione
-   * ma senza eventi input nel quaderno sparivano dal salvataggio (4 su tutti). */
+   * ma senza eventi input nel quaderno sparivano dal salvataggio (4 su tutti).
+   * v2.100: se l'esercizio c'è già (pagina o quaderno) NON si aggiunge una
+   * seconda voce: si completano solo le serie che mancano. */
   se.forEach((e) => {
     const nome = String((e && e.nome) || "").trim();
-    if (!nome || fatti.has(nome)) return;
+    if (!nome) return;
     const serie = [];
     (Array.isArray(e.righe) ? e.righe : []).forEach((r, i) => {
       const kg = numero(r && r.kg), rip = numero(r && r.rip), rpe = numero(r && r.rpe), rir = numero(r && r.rir);
@@ -202,9 +285,20 @@ export function leggiSeduta(doc, quaderno, sessione) {
         serie.push(voce);
       }
     });
-    if (serie.length || note.has(nome)) { esercizi.push(conNota({ name: nome, block: "", sets: serie })); fatti.add(nome); }
+    const iGia = fatti.get(chiave(nome));
+    if (iGia != null) {
+      const voce = esercizi[iGia];
+      mettiSerie(voce, serie);
+      conNota(voce);
+      return;
+    }
+    if (serie.length || note.has(nome)) {
+      esercizi.push(conNota({ name: nome, block: "", sets: serie }));
+      segna(nome, esercizi.length - 1);
+    }
   });
   if (!esercizi.length) return null;
+  esercizi.forEach((e) => e.sets.sort((x, y) => x.set - y.set));
   const serie = esercizi.reduce((a, e) => a + e.sets.length, 0);
   return { exercises: esercizi, serie: serie };
 }
@@ -219,6 +313,7 @@ export function documentoSeduta(o) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(giorno)) throw new Error("giorno non valido");
   if (!/^[A-Za-z]$/.test(scheda)) throw new Error("scheda non leggibile: la Live non dice quale scheda stai facendo");
   const n = Number(x.settimana);
+  const eserciziUniti = unisciEserciziDoppi(lettura.exercises);
   return {
     data: giorno,
     sessionCode: scheda,
@@ -239,8 +334,8 @@ export function documentoSeduta(o) {
      * copie vecchie anche se ha MENO esercizi (uno cancellato non torna). */
     ...(x.modificataIl ? { modificataIl: x.modificataIl } : {}),
     ora: x.ora || null,
-    exercises: lettura.exercises,
-    serie: lettura.serie || 0,
+    exercises: eserciziUniti,
+    serie: eserciziUniti.reduce((a, e) => a + e.sets.length, 0),
     uid: x.uid || null
   };
 }
@@ -585,7 +680,9 @@ export function sedutaPropriaPerLogbook(doc, id) {
   const cancellata = String(d.deletedAt || d.cancellataIl || "");
   const completataIl = String(d.completedAt || d.completataIl || "");
   if (cancellata && !(completataIl && completataIl > cancellata)) return null;
-  const esercizi = Array.isArray(d.exercises) ? d.exercises : (Array.isArray(d.esercizi) ? d.esercizi : []);
+  /* v2.100 — le sedute salvate prima del fix hanno gli esercizi doppi nel
+   * documento: si uniscono per nome qui, in lettura, senza toccare il cloud. */
+  const esercizi = unisciEserciziDoppi(Array.isArray(d.exercises) ? d.exercises : (Array.isArray(d.esercizi) ? d.esercizi : []));
   let serie = 0;
   let volume = 0;
   esercizi.forEach((e) => {
@@ -964,7 +1061,7 @@ export function salva() {
 }
 
 if (typeof globalThis !== "undefined") {
-  globalThis.BD_SEDUTE = { monta, salva, salvaDaSnapshot, salvaFeedback, modificaLogbook, cancellaLogbook, ripristinaLogbook, esclusioniLogbook, leggiEsclusioniSedute, normalizzaEsclusione, sedutaCancellata, filtraSeduteCancellate, cancellaSedutaLogbook, ripristinaSedutaLogbook, recuperaSedutaPiuCompleta, ricchezzaSeduta, idEsclusioneSeduta, leggi: () => corrente ? corrente.leggi() : null, svuotaQuaderno: () => corrente && corrente.svuotaQuaderno(), scriviBiglietto, firmaTelefono, leggiSeduta, nomeBlocco, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, sedutaPropriaPerLogbook, unisciSeduteLogbook, garminPulitoSeduta, unisciGarminSeduta, leggiSeduteProprie, stato: () => (corrente ? corrente.stato : null) };
+  globalThis.BD_SEDUTE = { monta, salva, salvaDaSnapshot, salvaFeedback, modificaLogbook, cancellaLogbook, ripristinaLogbook, esclusioniLogbook, leggiEsclusioniSedute, normalizzaEsclusione, sedutaCancellata, filtraSeduteCancellate, cancellaSedutaLogbook, ripristinaSedutaLogbook, recuperaSedutaPiuCompleta, ricchezzaSeduta, idEsclusioneSeduta, leggi: () => corrente ? corrente.leggi() : null, svuotaQuaderno: () => corrente && corrente.svuotaQuaderno(), scriviBiglietto, firmaTelefono, leggiSeduta, unisciEserciziDoppi, nomeBlocco, documentoSeduta, salvaSeduta, percorsoSeduta, idSeduta, creaQuaderno, numero, COLLEZIONE, sedutaPropriaPerLogbook, unisciSeduteLogbook, garminPulitoSeduta, unisciGarminSeduta, leggiSeduteProprie, stato: () => (corrente ? corrente.stato : null) };
   /* il quaderno deve ascoltare da subito: le serie si scrivono nella Live,
    * il salvataggio arriva dopo, su un'altra schermata. */
   if (globalThis.document && globalThis.document.addEventListener && globalThis.BD_TELEFONO) {
