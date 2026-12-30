@@ -705,12 +705,14 @@ const dopoMangiatoCard = () => {
  * spunte veri, niente esempi. */
 /* v2.25 — le tre fasi ESATTE della tab PC «Reset / Bulk / Cut»: stessi
  * nomi e stesse descrizioni del PC, nessuna fase inventata. */
+/* v2.102 — quinta e sesta voce: la quota in pillola e la frase corta della
+ * card (Alice, 30/12: la card Fase prende i colori del Pre-workout). */
 const FASI_ALIM = [
-  ["cut", "Cut", "dimagrimento", "−20% sul TDEE: il taglio che si tiene per settimane senza crollare."],
-  ["bulk", "Bulk", "crescita", "+10% sul TDEE: quanto basta a salire senza portarsi dietro troppa ciccia."],
-  ["refeed", "Refeed", "ricarica", "Giorno di ricarica: più carboidrati per un giorno, poi si rientra nel piano."],
-  ["mini-cut", "Mini cut", "taglio breve", "Taglio breve e deciso: poche settimane, poi si torna indietro."],
-  ["mant", "Mantenimento", "mantenimento", "Il fabbisogno: quello che mangi quando non vuoi muoverti di peso."]
+  ["cut", "Cut", "dimagrimento", "−20% sul TDEE: il taglio che si tiene per settimane senza crollare.", "−20% sul TDEE", "Il taglio che si tiene per settimane senza crollare."],
+  ["bulk", "Bulk", "crescita", "+10% sul TDEE: quanto basta a salire senza portarsi dietro troppa ciccia.", "+10% sul TDEE", "Quanto basta a salire senza portarsi dietro troppa ciccia."],
+  ["refeed", "Refeed", "ricarica", "Giorno di ricarica: più carboidrati per un giorno, poi si rientra nel piano.", "ricarica · 0% sul TDEE", "Più carboidrati per un giorno, poi si rientra nel piano."],
+  ["mini-cut", "Mini cut", "taglio breve", "Taglio breve e deciso: poche settimane, poi si torna indietro.", "−25% sul TDEE", "Poche settimane, poi si torna indietro."],
+  ["mant", "Mantenimento", "mantenimento", "Il fabbisogno: quello che mangi quando non vuoi muoverti di peso.", "il fabbisogno", "Quello che mangi quando non vuoi muoverti di peso."]
 ];
 const PASTI_NOMI = [["Colazione", "🥣"], ["Pranzo", "🍝"], ["Spuntino", "🍎"], ["Cena", "🍽"]];
 function rigaIntegratoreSpunta(x, i) {
@@ -723,11 +725,72 @@ function rigaIntegratoreSpunta(x, i) {
 function rigaIntegratoreConf(x) {
   return `<div class="srow" data-int-nome="${escAttr(x.nome)}" data-int-dose="${escAttr(x.dose || "")}" data-int-orario="${escAttr(x.orario || "")}" data-int-periodo="${escAttr(x.periodo || "")}" data-int-scorta="${escAttr(x.scorta || "")}" data-int-note="${escAttr(x.note || "")}"><div class="t">${escTesto(x.nome)}<small>${escTesto([x.dose, x.orario, x.periodo].filter(Boolean).join(" · ") + (x.note ? " · " + x.note : ""))}</small></div><button type="button" class="pill pink" data-int-rimuovi aria-label="Togli ${escAttr(x.nome)} dalla lista">✕</button></div>`;
 }
+/* v2.102 — registro delle fasi (Alice, 30/12/2026): «la data la scrivo io».
+ * La data d'inizio la scrive la coach dal PC e arriva qui dentro
+ * dettagli.faseAlimentazione (dataInizio + registro): la card Fase la legge
+ * e basta, coi colori del Pre-workout. La barretta a 6 segmenti accende una
+ * tacca per ogni settimana cominciata (18 giorni = 3, come nel mockup). */
+const MESI_LUNGHI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+function dataLungaIt(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+  if (!m) return "—";
+  return Number(m[3]) + " " + MESI_LUNGHI[Number(m[2]) - 1] + " " + m[1];
+}
+function giorniDiCalendario(daIso, aIso) {
+  const a = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(daIso || ""));
+  const b = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(aIso || ""));
+  if (!a || !b) return null;
+  return Math.round((Date.UTC(Number(b[1]), Number(b[2]) - 1, Number(b[3])) - Date.UTC(Number(a[1]), Number(a[2]) - 1, Number(a[3]))) / 86400000);
+}
+function durataGiorniTesto(g) { return g === 0 ? "oggi" : g === 1 ? "1 giorno" : g + " giorni"; }
+function durataSettimaneTesto(g) {
+  if (g < 7) return "";
+  const s = Math.floor(g / 7), r = g % 7;
+  const sett = s === 1 ? "1 settimana" : s + " settimane";
+  return r ? sett + " e " + (r === 1 ? "1 giorno" : r + " giorni") : sett;
+}
+function settimaneAccese(g) { return Math.min(6, Math.floor(g / 7) + (g % 7 ? 1 : 0)); }
+function cardFaseTelefono(f) {
+  const fase = FASI_ALIM.filter((x) => f && x[0] === f.k)[0] || null;
+  if (!fase) {
+    return `<div class="card" data-fase-telefono><div class="ch"><h3>🔄 Fase</h3><span class="pill">da scegliere</span></div>
+ <div class="sub" style="margin-top:8px">Nessuna fase scelta: la sceglie la coach dal PC.</div>
+ <div class="sub">La fase si sceglie dal PC, in <b>Reset / Bulk / Cut</b>: qui arriva e si legge, non si tocca.</div></div>`;
+  }
+  const registro = Array.isArray(f.registro) ? f.registro : [];
+  const ultima = registro.length ? registro[registro.length - 1] : null;
+  const inizio = (ultima && ultima.inizio) || f.dataInizio || f.data || null;
+  const fine = ultima && ultima.fine ? ultima.fine : null;
+  let giorni = null;
+  if (inizio) {
+    giorni = fine
+      ? Math.max(0, (giorniDiCalendario(inizio, fine) || 0) + 1)
+      : Math.max(0, giorniDiCalendario(inizio, oggiISO()) || 0);
+  }
+  const quota = fase[4] || "";
+  const desc = fase[5] || fase[3];
+  const riquadri = inizio && giorni != null
+    ? `<div class="fd-griglia">
+        <div class="fd-box"><small>${fine ? "Finita il" : "Iniziata il"}</small><b>${dataLungaIt(fine || inizio)}</b></div>
+        <div class="fd-box"><small>${fine ? "Durata" : "Da quanto dura"}</small><b>${durataGiorniTesto(giorni)}</b><span>${durataSettimaneTesto(giorni) || "&nbsp;"}</span></div>
+      </div>`
+    : "";
+  const accese = giorni == null ? 0 : settimaneAccese(giorni);
+  const barra = `<div class="fd-seg" aria-hidden="true">${[0, 1, 2, 3, 4, 5].map((i) => `<i${i < accese ? ' class="on"' : ""}></i>`).join("")}</div>`;
+  return `<div class="card fd-hero" data-fase-telefono>
+ <div class="ch"><h3>🔄 Fase</h3><span class="pill">Sei in ${fase[1]} · ${fase[2]}</span></div>
+ <div class="fd-fase"><b>${fase[1]}</b><span>${fase[2]}</span><em>${quota}</em></div>
+ <div class="sub" style="margin-top:4px">${desc}</div>
+ ${riquadri}
+ ${barra}
+ <div class="sub">La fase si sceglie dal PC, in <b>Reset / Bulk / Cut</b>: qui arriva e si legge, non si tocca. La data d'inizio la scrive la coach nel registro.</div>
+</div>`;
+}
+
 const alimentazione = () => {
   const a = DATI.alimentazione, m = DATI.macro;
   const q = (v, t) => (v == null || !t ? 0 : Math.min(100, Math.round(v / t * 100)));
   const val = (v) => (v == null ? "" : String(v).replace(".", ","));
-  const faseAttuale = FASI_ALIM.filter((f) => DATI.faseAlimentazione && f[0] === DATI.faseAlimentazione.k)[0] || null;
   const pastiSalvati = {};
   ((a && a.pasti) || DATI.pasti || []).forEach((x) => { if (x && x.nome) pastiSalvati[x.nome] = x; });
   const barra = (nome, mangiato, target, unita) => `
@@ -736,9 +799,7 @@ const alimentazione = () => {
 <div class="greet"><div><div class="eyebrow">Oggi</div><h1 style="font-size:24px">Alimentazione</h1></div>${SYNC}</div>
 ${fascia()}
 ${strip("happy", "Calorie, macro, integratori: tutto il cibo sta qui 🍽")}
-<div class="card" data-fase-telefono><div class="ch"><h3>🔄 Fase</h3><span class="pill">${faseAttuale ? "Sei in " + faseAttuale[1] + " · " + faseAttuale[2] : "da scegliere"}</span></div>
- <div class="sub" style="margin-top:8px">${faseAttuale ? "<b>" + faseAttuale[1] + " · " + faseAttuale[2] + "</b> — " + faseAttuale[3] : "Nessuna fase scelta: la sceglie la coach dal PC."}</div>
- <div class="sub">La fase si sceglie dal PC, in <b>Reset / Bulk / Cut</b>: qui arriva e si legge, non si tocca.</div></div>
+${cardFaseTelefono(DATI.faseAlimentazione)}
 <div class="card" data-alim-piano><div class="ch"><h3>🔒 Calorie e macro</h3><span class="pill">Sola lettura · dal PC</span></div>
  <div class="sub">Le scrive la coach dal PC: qui si leggono e non si toccano.</div>
  ${m && (m.kcal != null || m.proteine != null || m.carbo != null || m.grassi != null)

@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.101-passo170-torna-esercizio-dalla-salva-20261230",
+ "build": "b2.102-passo171-registro-fasi-20261230",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "069c1c0f052188b147c22555a9c208e49cae7b68e9d162b720352ab34001c355",
+ "hashBundle": "2bd33d3ad85e45619cdad23bfc90c0cb375a8a3a5839b5c064f723716acacd96",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "967fde6e63270442c068981b8e208bd94fc96233143aa3706fb9f44c88fc084e",
-   "bytes": 1290
+   "sha256": "a4a63b6720206b4299b700f4bd6b94654b3ab67bf1272b9fc6b1c9a8fcec483c",
+   "bytes": 1276
   },
   {
    "path": "comune/accesso.js",
@@ -235,8 +235,8 @@
   {
    "path": "comune/fase-alimentazione.js",
    "url": "comune/fase-alimentazione.js",
-   "sha256": "aa1fe3c6104a5dd07742aa3bfeb318d43ad6158fd15ecca127673ca52ea117ae",
-   "bytes": 2403
+   "sha256": "b8c3149a72a6f614acc351d18c046d7a6a8b349bb685d3b32b38b2a9fa92cec1",
+   "bytes": 10894
   },
   {
    "path": "comune/firebase-client.js",
@@ -1003,8 +1003,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "3b8ca4d54331f766225bd11214d6a172ed7d9b990c16c4d71cffd988f9ed926b",
-   "bytes": 2775
+   "sha256": "b42a3432c02dd2b1bf4ae07b63ed0cdb8760ab83debd92faee3811e59b24cd16",
+   "bytes": 2747
   },
   {
    "path": "mobile/_anteprima-alim-fase-pc.html",
@@ -1099,8 +1099,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "332ce1f65e5241c811fab377c6ba3b979ffa1b301dc03a5b0f874e2e20cbbce4",
-   "bytes": 62463
+   "sha256": "801fe0fe70fdbe8c6b74427e51bb41b2a1bec8ed07fd0d9bd2006534f87a4329",
+   "bytes": 65013
   },
   {
    "path": "mobile/lettura.html",
@@ -1183,8 +1183,8 @@
   {
    "path": "mobile/telefono.js",
    "url": "mobile/telefono.js",
-   "sha256": "7d8e088fc0432d7b0b25790313ce7628bfcc8a16a62b2b5955067ee71f01e12b",
-   "bytes": 253532
+   "sha256": "122c4a7dbe72f5de0ce054536b5765e348e33510c5a7cf794e9f0ad23536806b",
+   "bytes": 257086
   },
   {
    "path": "mobile/testo-immagine.js",

@@ -1,8 +1,8 @@
 {
-  "build": "b2.101-passo170-torna-esercizio-dalla-salva-20261230",
+  "build": "b2.102-passo171-registro-fasi-20261230",
   "versionCode": 294,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.94/barbell-diva-2.94-v294.apk",
-  "nota": "Bundle web b2.101 (telefono, nessun nuovo APK): la schermata Salva avvisa se un esercizio della scheda non ha nessuna serie scritta e offre «← Torna all'esercizio N · nome» che riapre la Live su quell'esercizio (scelta B+A); include il fix degli esercizi doppi di b2.100.",
+  "nota": "Bundle web b2.102 (PC e telefono, nessun nuovo APK): nella tab Reset / Bulk / Cut arriva il registro delle fasi — data d'inizio scritta a mano dalla coach, «Salva inizio», «Chiudi questa fase oggi», tabella Fase / Inizio / Fine / Durata; la fase nuova chiude da sola la precedente il giorno prima. Sul telefono la card Fase (colori del Pre-workout) mostra «Iniziata il …», «Da quanto dura …» e la barretta delle settimane.",
   "versionCodeNativoRichiesto": 294,
   "versionCodeNativoMinimo": 237
 }

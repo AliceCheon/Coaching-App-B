@@ -712,6 +712,29 @@ body[data-theme="dark"] :is(button,a,input,select,textarea):focus-visible{outlin
 body[data-theme="light"] :is(button,a,input,select,textarea):focus-visible{outline:2px solid #b0187a;outline-offset:2px}
 body[data-theme="dark"] ::selection{background:rgba(255,45,149,.45);color:#fff}
 body[data-theme="light"] ::selection{background:rgba(255,45,149,.2);color:#241238}
+
+/* v2.102 — card Fase in Alimentazione: gli stessi colori del Pre-workout
+   (carta viola in gradiente, bordo e bagliori rosa neon, testi rosa chiaro). */
+.card.fd-hero{position:relative;overflow:hidden;background:linear-gradient(165deg,#2b0a57 0%,#4b1289 52%,#7b1fbd 100%) !important;border:1px solid rgba(255,110,195,.6) !important;border-radius:24px !important;box-shadow:0 24px 60px rgba(8,2,20,.6),0 0 46px rgba(255,45,149,.35),inset 0 1px 0 rgba(255,255,255,.14) !important}
+.card.fd-hero::before{content:"";position:absolute;top:-90px;right:-70px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(255,45,149,.5) 0%,rgba(255,45,149,0) 70%);pointer-events:none}
+.card.fd-hero::after{content:"";position:absolute;bottom:-110px;left:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(200,130,255,.4) 0%,rgba(200,130,255,0) 70%);pointer-events:none}
+.card.fd-hero>*{position:relative;z-index:1}
+.card.fd-hero .ch h3{color:#fff;text-shadow:0 0 18px rgba(255,45,149,.6)}
+.card.fd-hero .pill{color:#ffd0ec;border-color:rgba(255,120,205,.65);background:rgba(255,45,149,.2);box-shadow:0 0 16px rgba(255,45,149,.3);font-weight:800}
+.fd-fase{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:8px}
+.fd-fase b{font-size:28px;letter-spacing:-.02em;color:#fff;text-shadow:0 0 22px rgba(255,45,149,.6)}
+.fd-fase span{font-size:13px;font-weight:700;color:#ffd0ec}
+.fd-fase em{font-style:normal;font-size:9.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:linear-gradient(120deg,#ff2d95,#b46eff);border-radius:99px;padding:5px 9px;box-shadow:0 0 18px rgba(255,45,149,.55)}
+.card.fd-hero .sub{color:#ffd0ec}
+.card.fd-hero .sub b{color:#fff}
+.fd-griglia{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.fd-box{border:1px solid rgba(255,140,210,.45);border-radius:16px;padding:10px 12px;background:rgba(255,255,255,.08);box-shadow:0 4px 16px rgba(10,2,26,.35),inset 0 1px 0 rgba(255,255,255,.08);display:flex;flex-direction:column;gap:3px}
+.fd-box small{font-size:9px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#ffa6db}
+.fd-box b{font-size:15px;letter-spacing:-.01em;color:#fff;text-shadow:0 0 12px rgba(255,45,149,.45)}
+.fd-box span{font-size:11px;color:#ffd0ec;font-weight:600}
+.fd-seg{display:flex;gap:6px;margin-top:12px}
+.fd-seg i{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.16)}
+.fd-seg i.on{background:linear-gradient(90deg,#ff2d95,#ff7ad9);box-shadow:0 0 10px rgba(255,45,149,.85)}
 </style>
 </head>
 <body data-theme="dark">
@@ -733,8 +756,8 @@ body[data-theme="light"] ::selection{background:rgba(255,45,149,.2);color:#24123
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="./telefono.js?v=b2.101-passo170-torna-esercizio-dalla-salva-20261230"></script>
-<script type="module" src="./sync.js?v=b2.101-passo170-torna-esercizio-dalla-salva-20261230"></script>
-<script type="module" src="./aggiornamento.js?v=b2.101-passo170-torna-esercizio-dalla-salva-20261230"></script>
+<script src="./telefono.js?v=b2.102-passo171-registro-fasi-20261230"></script>
+<script type="module" src="./sync.js?v=b2.102-passo171-registro-fasi-20261230"></script>
+<script type="module" src="./aggiornamento.js?v=b2.102-passo171-registro-fasi-20261230"></script>
 </body>
 </html>
