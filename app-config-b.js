@@ -7,7 +7,7 @@
  * - Nessun dato personale in questo file: solo identificativi di progetto.
  */
 window.BD_B = {
-  build: "b2.100-passo169-seduta-senza-doppioni-20261230",
+  build: "b2.101-passo170-torna-esercizio-dalla-salva-20261230",
   versionCodeAndroid: 280,
   nomeAppAuth: "B",
   googleWebClientId: "411536425865-77roh93f79srmsi56u3d2s2dtj08furo.apps.googleusercontent.com", // pubblico OAuth Web, Firebase Console > Authentication > Google

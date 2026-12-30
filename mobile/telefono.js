@@ -566,8 +566,32 @@ ${strip("focus", "Respira: il timer dice quando si riparte.")}
 /* ============================================================================
    5 · SALVA ALLENAMENTO (in coda)
    ============================================================================ */
+/* v2.100 — prima di salvare: se nella scheda c'è un esercizio senza nessuna
+ * serie scritta, la schermata «Salva» lo dice e offre il tasto per tornarci
+ * («capita che mi scordi un esercizio e non mi va di saltarlo»). */
+function eserciziSenzaSerie() {
+  const S = window.BD_SESSIONE;
+  try {
+    const snap = S && typeof S.snapshot === "function" ? S.snapshot() : null;
+    if (!snap || snap.libero) return [];
+    const esercizi = Array.isArray(snap.esercizi) ? snap.esercizi : [];
+    return esercizi.filter((e) => {
+      const righe = Array.isArray(e.righe) ? e.righe : [];
+      return !righe.some((r) => String((r && r.kg) || "").trim() !== "" || String((r && r.rip) || "").trim() !== "" || String((r && r.rpe) || "").trim() !== "" || String((r && r.rir) || "").trim() !== "" || !!(r && r.fatto));
+    }).map((e) => ({ indice: Number(e.indice) || 0, nome: String(e.nome || "") }));
+  } catch (e) { return []; }
+}
+function avvisoEserciziMancanti() {
+  const mancanti = eserciziSenzaSerie().filter((m) => m.indice > 0);
+  if (!mancanti.length) return "";
+  const elenco = mancanti.map((m) => "l'esercizio " + m.indice + " · " + escHtml(m.nome)).join(", ");
+  return `<div class="card" data-salva-mancante><div class="ch"><b style="font-size:14px">Manca ${elenco}</b></div>
+<div class="sub">Senza nessuna serie scritta. Se l'hai fatto, torna lì; altrimenti salta pure e salva.</div>
+${mancanti.map((m) => `<button type="button" class="btn sec" data-vai-esercizio="${m.indice}">← Torna all'esercizio ${m.indice} · ${escHtml(m.nome)}</button>`).join("")}</div>`;
+}
 const salva = () => `
 ${strip("happy", "Quasi fatta! Salva e dimmi com'è andata.")}
+${avvisoEserciziMancanti()}
 <div class="row"><button class="btn" style="background:linear-gradient(90deg,#ff4fa3,#a855f7)" data-salva="metronomo">▶ Metronomo TUT</button><button class="btn sec" data-salva="timer recupero">⏱ Timer recupero</button></div>
 <button class="btn sec" data-storico-esercizio>📈 Storico esercizio</button>
 <div class="hd"><span>In coda (1 esercizio)</span></div>
@@ -2997,6 +3021,17 @@ function tocco(e) {
   const dettaglioSeduta=t.closest("[data-dettaglio-seduta]"); if(dettaglioSeduta&&vista==="logbook"){mostraDettaglioSeduta(dettaglioSeduta.dataset.dettaglioSeduta);return;}
   const anteprima=t.closest("[data-anteprima-oggi]");
   if(anteprima && !t.closest("[data-vai]")){mostraAnteprimaOggi();return;}
+  /* v2.100 — dalla schermata «Salva» si torna all'esercizio che manca. */
+  const vaiEsercizio = t.closest("[data-vai-esercizio]");
+  if (vaiEsercizio) {
+    const n = Math.max(1, Math.round(Number(vaiEsercizio.dataset.vaiEsercizio) || 1));
+    const S = window.BD_SESSIONE;
+    if (S && typeof S.vai === "function") S.vai(n);
+    stato.esercizio = n;
+    vai("live");
+    return;
+  }
+
   const dest = t.closest("[data-vai]");
   if (dest) {
     if (dest.dataset.vai === "live" && dest.hasAttribute("data-avvia-workout") && (provaPreworkoutDaAvvia() || provaMessaggioAtletaDaAvvia())) return;

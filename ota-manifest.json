@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.100-passo169-seduta-senza-doppioni-20261230",
+ "build": "b2.101-passo170-torna-esercizio-dalla-salva-20261230",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "ede7751ba3363fb44229877af3e1cc6856cba9dbed4737a97acf0183a199487f",
+ "hashBundle": "069c1c0f052188b147c22555a9c208e49cae7b68e9d162b720352ab34001c355",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "06e48b3a971f33d3f246e51c97fa856c5e043b3dcc7e493ece8eb46725efb0d3",
-   "bytes": 1284
+   "sha256": "967fde6e63270442c068981b8e208bd94fc96233143aa3706fb9f44c88fc084e",
+   "bytes": 1290
   },
   {
    "path": "comune/accesso.js",
@@ -1003,8 +1003,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "e56c9b28bbfb7515727c2732a693442b74102302dfe9057381af17c529c3d381",
-   "bytes": 2763
+   "sha256": "3b8ca4d54331f766225bd11214d6a172ed7d9b990c16c4d71cffd988f9ed926b",
+   "bytes": 2775
   },
   {
    "path": "mobile/_anteprima-alim-fase-pc.html",
@@ -1099,8 +1099,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "8c38377d07549ded2a4cece4c1dd802d82c231e6670c5d1c00b94b327c5cc727",
-   "bytes": 62445
+   "sha256": "332ce1f65e5241c811fab377c6ba3b979ffa1b301dc03a5b0f874e2e20cbbce4",
+   "bytes": 62463
   },
   {
    "path": "mobile/lettura.html",

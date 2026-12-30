@@ -1,8 +1,8 @@
 {
-  "build": "b2.100-passo169-seduta-senza-doppioni-20261230",
+  "build": "b2.101-passo170-torna-esercizio-dalla-salva-20261230",
   "versionCode": 294,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.94/barbell-diva-2.94-v294.apk",
-  "nota": "Bundle web b2.100 (telefono, nessun nuovo APK): esercizi doppi nella seduta salvata risolti — leggiSeduta tiene un solo esercizio per nome e unisce le serie di quaderno e sessione; il dedupe vale anche in lettura (telefono e PC) per le sedute gia' salvate.",
+  "nota": "Bundle web b2.101 (telefono, nessun nuovo APK): la schermata Salva avvisa se un esercizio della scheda non ha nessuna serie scritta e offre «← Torna all'esercizio N · nome» che riapre la Live su quell'esercizio (scelta B+A); include il fix degli esercizi doppi di b2.100.",
   "versionCodeNativoRichiesto": 294,
   "versionCodeNativoMinimo": 237
 }
