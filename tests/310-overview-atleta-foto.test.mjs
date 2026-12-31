@@ -1,10 +1,10 @@
-/* tests/310 — passo 122 (22/12/2026), rifatto con l'audit del 31/12/2026
+/* tests/310 — passo 122 (22/12/2026)
  *
- * Overview atleta in tre blocchi: Oggi (peso, sonno, passi, macro — solo
- * dal telefono), Settimana in corso (aderenza 7 giorni), Fabbisogno (BMR,
- * TDEE, Target del calcolatore di Reset / Bulk / Cut: qui si leggono, non
- * si rifanno). Via il calcolo BMR in 4 passi e la tabella del livello di
- * attività: l'audit li ha tolti perché non portavano nessun dato in più.
+ * Overview atleta nella forma della foto 09: titolo, i quattro riquadri con
+ * le icone (Peso, BMR, TDEE, Target Cut), il calcolo del BMR con la formula di
+ * Mifflin St Jeor in quattro riquadri numerati e la tabella del livello di
+ * attività col fattore TDEE. I numeri sono quelli del calcolatore (Reset /
+ * Bulk / Cut): qui si leggono, e senza dati restano col motivo.
  */
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -18,7 +18,7 @@ const sorgente = readFileSync(join(radice, "desktop", "index.html"), "utf8");
 const modulo = readFileSync(join(radice, "comune", "peso-b.js"), "utf8");
 
 const iS = sorgente.indexOf('<section class="voce-pag" id="pag-overview-atleta">');
-const jS = sorgente.indexOf("</section>", iS);
+const jS = sorgente.indexOf('<div class="p7-sint">', iS);
 const sezione = sorgente.slice(iS, jS);
 
 function pagina(profiloFinto) {
@@ -39,71 +39,72 @@ function pagina(profiloFinto) {
 const testo = (w, sel) => String((w.document.querySelector(sel) || {}).textContent || "").trim();
 const CONF = { confermato: true, altezza: 165, eta: 31, sesso: "d", mancanti: [] };
 
-test("310.1 la pagina ha titolo, i tre blocchi, i quattro riquadri di oggi e la striscia del fabbisogno", () => {
+test("310.1 la pagina ha il titolo, i quattro riquadri con le icone, il BMR in 4 passi e la tabella TDEE", () => {
   const doc = new JSDOM("<section>" + sezione + "</section>").window.document;
   assert.match(String(doc.querySelector("h1").textContent), /Overview atleta/i);
-  assert.deepEqual([...doc.querySelectorAll(".ov-h2")].map((x) => x.textContent.trim()),
-    ["Oggi", "Settimana in corso", "Fabbisogno"]);
-  assert.deepEqual([...doc.querySelectorAll("#ov-oggi .ov-o .ov-o-l")].map((x) => x.textContent.trim()),
-    ["Peso", "Sonno", "Passi", "Macro"]);
-  ["peso", "sonno", "passi", "macro"].forEach((k) => {
-    assert.ok(doc.querySelector("#ov-o-" + k + " .ov-o-v b#ov-o-" + k + "-v"), "manca il valore di " + k);
-    assert.ok(doc.querySelector("#ov-o-" + k + "-f"), "manca la riga di " + k);
-  });
-  /* la striscia del fabbisogno: tre riquadri con la loro icona */
-  const l = [...doc.querySelectorAll(".ov-spesa .ov-s .ov-l")].map((x) => x.textContent.trim());
-  assert.deepEqual(l, ["BMR", "TDEE", "Target"]);
-  assert.equal(doc.querySelectorAll(".ov-spesa .ov-s .ov-ic svg").length, 3, "ogni riquadro ha la sua icona");
-  assert.ok(doc.querySelector("#ov-vai-rbc"), "manca il tasto che porta a Reset / Bulk / Cut");
-  /* l'aderenza ha la sua ciambella */
-  assert.ok(doc.querySelector("#ov-d2 #ov-c2"), "manca la ciambella dell'aderenza");
-  assert.ok(doc.querySelector("#ov-n2") && doc.querySelector("#ov-p2"), "manca il numero e il perché dell'aderenza");
+  const l = [...doc.querySelectorAll(".ov-s .ov-l")].map((x) => x.textContent.trim());
+  assert.deepEqual(l, ["Peso", "BMR", "TDEE", "Target Cut"]);
+  assert.equal(doc.querySelectorAll(".ov-s .ov-ic svg").length, 4, "ogni riquadro ha la sua icona");
+  assert.equal(doc.querySelectorAll(".ov-bmr .ov-step").length, 4);
+  assert.deepEqual([...doc.querySelectorAll(".ov-bmr .ov-num")].map((x) => x.textContent.trim()), ["1", "2", "3", "4"]);
+  assert.deepEqual([...doc.querySelectorAll(".ov-bmr .ov-snome")].map((x) => x.textContent.trim()),
+    ["Input", "Costante Mifflin", "Calcolo", "Risultato"]);
+  assert.equal(doc.querySelectorAll(".ov-freccia").length, 3, "le tre frecce fra i riquadri");
+  assert.match(document_title(doc, "#ov-bmr"), /Calcolo BMR/);
+  assert.match(document_title(doc, "#ov-bmr"), /Mifflin St Jeor/);
+  const th = [...doc.querySelectorAll(".ov-att thead th")].map((x) => x.textContent.trim()).filter(Boolean);
+  assert.deepEqual(th, ["Livello di attività", "Descrizione", "Fattore"]);
 });
 
-test("310.2 con il profilo confermato BMR, TDEE e target si vedono e sono quelli del calcolatore", () => {
+function document_title(doc, sel) { return String((doc.querySelector(sel + " h2") || {}).textContent || ""); }
+
+test("310.2 con il profilo confermato il BMR si vede con i suoi numeri veri", () => {
   const { w } = pagina(CONF);
   try {
     /* Mifflin donna: 10×67,7 + 6,25×165 − 5×31 − 161 = 1.392,25 → 1.392 */
+    assert.equal(testo(w, "#ov-bmr-peso"), "67,7 kg");
+    assert.equal(testo(w, "#ov-bmr-altezza"), "165 cm");
+    assert.equal(testo(w, "#ov-bmr-eta"), "31 anni");
+    assert.match(testo(w, "#ov-bmr-tit"), /\(donne\)/);
+    assert.equal(testo(w, "#ov-bmr-cost-nome"), "Per donne:");
+    assert.equal(testo(w, "#ov-bmr-cost-val"), "− 161");
+    assert.equal(testo(w, "#ov-bmr-ris"), "1392");
+    assert.match(testo(w, "#ov-bmr-sost"), /\(10 × 67,7\) \+ \(6,25 × 165\) − \(5 × 31\) − 161 = 1392 kcal/);
+    assert.equal(testo(w, "#ov-bmr-nota"), "");
+    /* la striscia in cima legge gli stessi numeri del calcolatore */
     assert.equal(testo(w, "#ov-sp-bmr"), "1392");
-    /* TDEE di partenza: livello 1,550 → 2.158 */
-    assert.equal(testo(w, "#ov-sp-tdee"), "2158");
-    assert.equal(testo(w, "#ov-sp-target"), "2158", "di partenza la fase è Mantenimento: il target è il TDEE");
-    assert.equal(testo(w, "#ov-sp-fase"), "mantenimento");
-    assert.match(testo(w, "#ov-sp-nota"), /Stessi numeri di Reset \/ Bulk \/ Cut/);
-    assert.match(testo(w, "#ov-sp-nota"), /67,7 kg · altezza 165 cm · 31 anni · donna/);
+    assert.equal(testo(w, "#ov-sp-peso"), "67,7");
   } finally { w.close(); }
 });
 
-test("310.3 il livello di attività si sceglie in Reset / Bulk / Cut e la striscia di Overview lo segue", () => {
+test("310.3 la tabella TDEE ha i quattro livelli e il tocco cambia livello e TDEE", () => {
   const { w } = pagina(CONF);
   try {
-    const righe = [...w.document.querySelectorAll("#tb-att [data-a]")];
-    assert.ok(righe.length >= 4, "mancano i livelli di attività del calcolatore");
-    assert.ok(righe.find((r) => r.getAttribute("data-a") === "1.55").classList.contains("on"),
-      "di partenza è selezionato Moderatamente attivo (1,55)");
-    righe.find((r) => r.getAttribute("data-a") === "1.2").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+    const righe = [...w.document.querySelectorAll("#ov-tdee-righe tr")];
+    assert.equal(righe.length, 4);
+    assert.deepEqual(righe.map((r) => r.querySelector(".ov-att-n").textContent.trim()),
+      ["SEDENTARIO", "LEGGERMENTE ATTIVO", "MODERATAMENTE ATTIVO", "MOLTO ATTIVO"]);
+    assert.deepEqual(righe.map((r) => r.querySelector(".ov-att-f").textContent.trim()), ["1,200", "1,375", "1,550", "1,725"]);
+    assert.ok(righe[2].classList.contains("on"), "di partenza è selezionato Moderatamente attivo (1,550)");
+    assert.ok(righe[2].querySelector(".ov-radio.on"));
+    /* 1.392,25 × 1,55 = 2.158 */
+    assert.equal(testo(w, "#ov-sp-tdee"), "2158");
+    righe[0].dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+    const dopo = [...w.document.querySelectorAll("#ov-tdee-righe tr")];
+    assert.ok(dopo[0].classList.contains("on"), "il tocco seleziona il livello");
     assert.equal(testo(w, "#ov-sp-tdee"), "1671", "1.392,25 × 1,2 = 1.671");
-    assert.equal(testo(w, "#ov-sp-target"), "1671");
-    /* e la fase: Cut porta il target a −20% del TDEE */
-    const cut = w.document.querySelector('#tb-fase [data-fase="cut"]');
-    assert.ok(cut, "manca il tasto Cut nel calcolatore");
-    cut.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
-    assert.equal(testo(w, "#ov-sp-target"), "1337", "1.671,3 × 0,8 = 1.337");
-    assert.match(testo(w, "#ov-sp-fase"), /definizione −20%/);
   } finally { w.close(); }
 });
 
-test("310.4 senza i dati del profilo la striscia resta a trattino e dice cosa fare", () => {
+test("310.4 senza profilo le sezioni ci sono, ma i numeri sono trattini col motivo", () => {
   const { w } = pagina();
   try {
-    assert.equal(testo(w, "#ov-sp-bmr"), "—");
-    assert.equal(testo(w, "#ov-sp-tdee"), "—");
-    assert.equal(testo(w, "#ov-sp-target"), "—");
-    assert.equal(testo(w, "#ov-sp-fase"), "non calcolabile");
-    assert.equal(testo(w, "#ov-sp-nota"), "Completa altezza, età e sesso in Dati cliente.");
-    /* nessuna formula «da donna» decisa al posto tuo */
-    assert.equal(testo(w, "#pag-overview-atleta").includes("Per donne"), false);
-    assert.equal(testo(w, "#pag-overview-atleta").includes("− 161"), false);
+    assert.equal(testo(w, "#ov-bmr-ris"), "—");
+    assert.equal(testo(w, "#ov-bmr-sost"), "—");
+    assert.match(testo(w, "#ov-bmr-nota"), /mancano altezza, età, sesso/);
+    assert.match(testo(w, "#ov-bmr-tit"), /sesso non registrato/);
+    assert.equal(w.document.querySelectorAll("#ov-tdee-righe tr").length, 4, "i livelli restano in tabella");
+    assert.equal(w.document.querySelectorAll("#ov-tdee-righe tr.on").length, 0, "nessun livello inventato come scelto");
   } finally { w.close(); }
 });
 

@@ -24,19 +24,17 @@ const radice = join(dirname(fileURLToPath(import.meta.url)), "..");
 const pagina = readFileSync(join(radice, "desktop", "index.html"), "utf8");
 
 /* 242.1 — la striscia della foto 09, con i suoi quattro numeri. */
-test("242.1 Overview atleta: la striscia BMR, TDEE, Target (audit 31/12/2026)", () => {
+test("242.1 Overview atleta: la striscia Peso, BMR, TDEE, Target", () => {
   const i = pagina.indexOf('id="ov-spesa"');
-  assert.ok(i > 0, "manca la striscia del fabbisogno");
-  const blocco = pagina.slice(i, pagina.indexOf('id="ov-sp-nota"', i));
-  ["ov-sp-bmr", "ov-sp-tdee", "ov-sp-target", "ov-sp-fase"].forEach((id) => {
+  assert.ok(i > 0, "manca la striscia della spesa energetica");
+  const blocco = pagina.slice(i, pagina.indexOf("</div>", pagina.indexOf("ov-sp-nota", i)));
+  ["ov-sp-peso", "ov-sp-bmr", "ov-sp-tdee", "ov-sp-target", "ov-sp-fase"].forEach((id) => {
     assert.ok(blocco.includes('id="' + id + '"'), "manca " + id + " nella striscia");
   });
-  /* Il peso non sta più nella striscia: ha il suo riquadro in «Oggi». */
-  assert.equal(pagina.includes('id="ov-sp-peso"'), false, "il peso è ancora mescolato alle cifre del fabbisogno");
-  /* La striscia sta nella pagina Overview, prima del Logbook. */
+  /* La striscia sta nella pagina Overview, prima del blocco di sintesi. */
   const inizio = pagina.indexOf('id="pag-overview-atleta"');
   assert.ok(inizio > 0 && i > inizio, "la striscia non è dentro Overview atleta");
-  assert.ok(i < pagina.indexOf('id="pag-logbook"'), "la striscia sta in Overview, prima del Logbook");
+  assert.ok(i < pagina.indexOf('id="ov-sint"'), "la striscia deve stare in cima");
 });
 
 /* 242.2 — le cifre sono quelle del calcolatore: la striscia legge, non rifà. */
@@ -50,14 +48,11 @@ test("242.2 la striscia legge i numeri del calcolatore, non li ricalcola", () =>
 });
 
 /* 242.3 — senza dati la striscia dice perché, e non inventa cifre. */
-test("242.3 senza i dati del profilo la striscia dice cosa fare", () => {
-  const frase = "Completa altezza, età e sesso in Dati cliente.";
-  assert.ok(pagina.includes(frase), "manca la frase che spiega perché la striscia è vuota");
-  assert.ok(pagina.includes("if(el('ov-sp-nota')) el('ov-sp-nota').textContent"), "la frase deve arrivare in #ov-sp-nota");
-  assert.equal(pagina.includes("Senza quei dati il conto sarebbe inventato"), false, "la frase dell'audit non deve tornare");
-  const iOv = pagina.indexOf('id="pag-overview-atleta"');
-  const striscia = pagina.slice(iOv, pagina.indexOf('id="pag-logbook"', iOv));
-  assert.equal(striscia.includes("BMR, TDEE e target non si mostrano"), false, "la frase vecchia non deve tornare in Overview");
+test("242.3 senza i dati del profilo la striscia dice cosa manca", () => {
+  const i = pagina.indexOf("BMR, TDEE e target non si mostrano");
+  assert.ok(i > 0, "manca la frase che spiega perché la striscia è vuota");
+  const frase = pagina.slice(i, i + 220);
+  assert.match(frase, /MANCA|mancano/);
 });
 
 /* 242.4 — Reset / Bulk / Cut dopo l'audit 29/12: niente linea del tempo,

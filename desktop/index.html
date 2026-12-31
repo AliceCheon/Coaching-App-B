@@ -2056,7 +2056,6 @@ document.addEventListener('DOMContentLoaded',function(){
       <button class="etichetta" type="button" aria-expanded="true">Programmi<span class="chev"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5L8 10.5l4-4"/></svg></span></button>
       <div class="voci">
         <button class="voce" data-vista="overview-atleta" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">🧭</span><span class="tx">Overview atleta</span></button>
-        <button class="voce" data-vista="logbook" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">📒</span><span class="tx">Logbook</span></button>
         <button class="voce" data-vista="pianificazione" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">🗓️</span><span class="tx">Pianificazione</span></button>
         <button class="voce" data-vista="database-esercizi" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">📚</span><span class="tx">Database esercizi</span></button>
         <button class="voce" data-vista="scheletri" onclick="BDVAI(this.getAttribute('data-vista'),this)"><span class="ic emo">🦴</span><span class="tx">Scheletri</span></button>
@@ -2942,57 +2941,18 @@ document.addEventListener('DOMContentLoaded',function(){
     </section>
 
     <section class="voce-pag" id="pag-overview-atleta">
-  <!-- Audit Overview atleta 31/12/2026 — tre blocchi e basta:
-       Oggi (solo quello che arriva dal telefono), Settimana in corso (aderenza
-       7 giorni), Fabbisogno (BMR, TDEE e target del calcolatore di Reset /
-       Bulk / Cut, stessi numeri: qui si leggono). Via il calcolo BMR in quattro
-       passi, la tabella del livello di attività, il carico, l'andamento peso e
-       le ultime sedute: il Logbook ha la sua voce di menu, il trend dei gruppi
-       muscolari sta in Riepilogo volume. -->
+  <!-- Passo 122 — Overview atleta nella forma della foto 09: titolo, i quattro
+       riquadri con le icone (Peso, BMR, TDEE, Target Cut), il calcolo del BMR
+       con Mifflin-St Jeor e la tabella del livello di attività. I numeri sono
+       quelli del calcolatore di Reset / Bulk / Cut: qui si leggono. -->
   <div class="p7-head ov-testa">
     <h1>Overview atleta</h1>
   </div>
-
-  <h2 class="ov-h2">Oggi</h2>
-  <div class="ov-oggi" id="ov-oggi">
-    <div class="ov-o nd" id="ov-o-peso">
-      <span class="ov-o-l">Peso</span>
-      <div class="ov-o-v"><b id="ov-o-peso-v">&mdash;</b><em></em></div>
-      <span class="ov-o-f" id="ov-o-peso-f">non arriva dal telefono</span>
-    </div>
-    <div class="ov-o nd" id="ov-o-sonno">
-      <span class="ov-o-l">Sonno</span>
-      <div class="ov-o-v"><b id="ov-o-sonno-v">&mdash;</b><em></em></div>
-      <span class="ov-o-f" id="ov-o-sonno-f">non arriva dal telefono</span>
-    </div>
-    <div class="ov-o nd" id="ov-o-passi">
-      <span class="ov-o-l">Passi</span>
-      <div class="ov-o-v"><b id="ov-o-passi-v">&mdash;</b><em></em></div>
-      <span class="ov-o-f" id="ov-o-passi-f">non arrivano dal telefono</span>
-    </div>
-    <div class="ov-o nd" id="ov-o-macro">
-      <span class="ov-o-l">Macro</span>
-      <div class="ov-o-v"><b id="ov-o-macro-v">&mdash;</b><em></em></div>
-      <span class="ov-o-f" id="ov-o-macro-f">non arrivate dal telefono</span>
-    </div>
-  </div>
-
-  <h2 class="ov-h2">Settimana in corso</h2>
-  <div class="ov-sett" id="ov-settimana">
-    <div class="p7-donut alt" id="ov-d2">
-      <div class="dv"><svg viewBox="0 0 64 64"><circle class="dc" cx="32" cy="32" r="27"/>
-      <circle class="dp" id="ov-c2" cx="32" cy="32" r="27" stroke-dasharray="0 170"/></svg>
-      <div class="dnum" id="ov-n2">&mdash;</div></div>
-      <div class="dlab">Aderenza<br>7 giorni</div>
-    </div>
-    <div class="ov-sett-x">
-      <div class="ov-sr" id="ov-s-blocco">&mdash;</div>
-      <div class="ov-sr ov-sr2" id="ov-p2">logbook non ancora letto</div>
-    </div>
-  </div>
-
-  <h2 class="ov-h2">Fabbisogno</h2>
   <div class="ov-spesa" id="ov-spesa">
+    <div class="ov-s">
+      <span class="ov-ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1.5 12H3.5z"/><circle cx="12" cy="6" r="2.2"/></svg></span>
+      <div class="ov-s-t"><span class="ov-l">Peso</span><div class="ov-v"><b id="ov-sp-peso">&mdash;</b><em>kg</em></div></div>
+    </div>
     <div class="ov-s">
       <span class="ov-ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-3.5 0-6-2.4-6-5.4 0-2.6 1.8-4 3-5.6.7-1 1.2-2 1.3-3 .8.5 1.7 1.4 2.2 2.5.6-.3 1-.8 1.3-1.3 1.4 1.3 4.2 3.9 4.2 7.4 0 3-2.5 5.4-6 5.4z"/><path d="M12 21c-1.6 0-2.8-1.2-2.8-2.7 0-1.5 1.3-2.2 2.8-4 1.5 1.8 2.8 2.5 2.8 4 0 1.5-1.2 2.7-2.8 2.7z"/></svg></span>
       <div class="ov-s-t"><span class="ov-l">BMR</span><div class="ov-v"><b id="ov-sp-bmr">&mdash;</b><em>kcal</em></div></div>
@@ -3003,33 +2963,110 @@ document.addEventListener('DOMContentLoaded',function(){
     </div>
     <div class="ov-s">
       <span class="ov-ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></span>
-      <div class="ov-s-t"><span class="ov-l">Target</span><div class="ov-v"><b id="ov-sp-target">&mdash;</b><em>kcal</em></div><span class="ov-f" id="ov-sp-fase">fase</span></div>
+      <div class="ov-s-t"><span class="ov-l">Target Cut</span><div class="ov-v"><b id="ov-sp-target">&mdash;</b><em>kcal</em></div><span class="ov-f" id="ov-sp-fase">fase</span></div>
     </div>
+    <div class="ov-sp-nota" id="ov-sp-nota">Il conto è quello di Reset / Bulk / Cut.</div>
   </div>
-  <p class="ov-sp-nota" id="ov-sp-nota">Il conto è quello di Reset / Bulk / Cut.</p>
-  <button type="button" class="ov-cta" id="ov-vai-rbc" onclick="BDVAI('reset-bulk-cut',this)">Apri Reset / Bulk / Cut</button>
-</section>
 
-    <section class="voce-pag" id="pag-logbook">
-  <!-- Audit Overview atleta 31/12/2026 — il Logbook esce dalla tab Overview e
-       prende la sua voce di menu: le sedute si leggono qui. Via i due tasti
-       spenti (Importa backup, Dimentica) e la nota sulle date «Ultima». -->
-  <div class="p7-head"><h1>Logbook</h1></div>
-  <div class="lb-wrap" id="lb-wrap">
-    <div class="lb-head">
-      <div class="lb-tit">Sedute registrate<span class="lb-fonte" id="lb-fonte"></span></div>
+  <section class="ov-sez" id="ov-bmr">
+    <h2 id="ov-bmr-tit">Calcolo BMR &ndash; formula di Mifflin St Jeor (donne)</h2>
+    <div class="ov-bmr">
+      <div class="ov-step">
+        <span class="ov-num">1</span>
+        <span class="ov-snome">Input</span>
+        <ul class="ov-in">
+          <li><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1.5 12H3.5z"/><circle cx="12" cy="6" r="2.2"/></svg><b id="ov-bmr-peso">&mdash;</b></li>
+          <li><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8.5 6.5L12 3l3.5 3.5M8.5 17.5L12 21l3.5-3.5"/><path d="M17 8h3M17 16h3"/></svg><b id="ov-bmr-altezza">&mdash;</b></li>
+          <li><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5"/><path d="M8 13.5h2M14 13.5h2M8 17h2M14 17h2"/></svg><b id="ov-bmr-eta">&mdash;</b></li>
+        </ul>
+      </div>
+      <span class="ov-freccia" aria-hidden="true">&rarr;</span>
+      <div class="ov-step">
+        <span class="ov-num">2</span>
+        <span class="ov-snome">Costante Mifflin</span>
+        <div class="ov-cost"><span id="ov-bmr-cost-nome">Per donne:</span><b id="ov-bmr-cost-val">&mdash;</b></div>
+      </div>
+      <span class="ov-freccia" aria-hidden="true">&rarr;</span>
+      <div class="ov-step ov-step-calc">
+        <span class="ov-num">3</span>
+        <span class="ov-snome">Calcolo</span>
+        <div class="ov-formula" id="ov-bmr-formula">BMR = (10 × peso) + (6,25 × altezza) − (5 × età) − 161</div>
+        <div class="ov-sost" id="ov-bmr-sost">&mdash;</div>
+      </div>
+      <span class="ov-freccia" aria-hidden="true">&rarr;</span>
+      <div class="ov-step ov-step-ris">
+        <span class="ov-num">4</span>
+        <span class="ov-snome">Risultato</span>
+        <span class="ov-ris-l">BMR</span>
+        <div class="ov-ris"><b id="ov-bmr-ris">&mdash;</b><em>kcal</em></div>
+      </div>
     </div>
-    <div class="lb-bar">
-      <select id="lb-fprog" class="lb-sel"><option value="">Programma: tutti</option></select>
-      <select id="lb-fmese" class="lb-sel"><option value="">Mese: tutti</option></select>
-      <select id="lb-fese" class="lb-sel"><option value="">Esercizio: tutti</option></select>
-      <select id="lb-fmostra" class="lb-sel"><option value="">Mostra: tutte</option><option value="completed">Mostra: completate</option><option value="bozza">Mostra: in bozza</option></select>
-      <select id="lb-ffonte" class="lb-sel"><option value="">Fonte: tutte</option><option value="App">Fonte: App</option><option value="Excel">Fonte: Excel</option><option value="Alice Logbook">Fonte: Alice Logbook</option><option value="Backup Alice 14/07/2026">Fonte: Backup Alice 14/07/2026</option><option value="Cloud">Fonte: Cloud</option><option value="Storico Excel">Fonte: Storico Excel</option></select>
-      <span class="lb-conteggio" id="lb-conteggio"></span>
+    <p class="ov-bmr-nota" id="ov-bmr-nota"></p>
+  </section>
+
+  <section class="ov-sez" id="ov-tdee">
+    <h2>Livello di attività e fattore TDEE</h2>
+    <table class="ov-att">
+      <thead><tr><th></th><th>Livello di attività</th><th>Descrizione</th><th>Fattore</th></tr></thead>
+      <tbody id="ov-tdee-righe"></tbody>
+    </table>
+  </section>
+  <div class="p7-sint">
+    <div class="t"><b>Stato di sintesi</b><span id="ov-sint">calcolo dai dati del file&hellip;</span></div>
+    <div class="p7-donut" id="ov-d1">
+      <div class="dv"><svg viewBox="0 0 64 64"><circle class="dc" cx="32" cy="32" r="27"/>
+      <circle class="dp" id="ov-c1" cx="32" cy="32" r="27" stroke-dasharray="0 170"/></svg>
+      <div class="dnum" id="ov-n1">&mdash;</div></div>
+      <div class="dlab">Carico<br>settimana</div>
+      <div class="dperche" id="ov-p1">programma non ancora letto</div>
     </div>
-    <p class="p7-note2" id="lb-nota-b" hidden></p>
-    <div class="lb-lista" id="lb-lista"></div>
+    <div class="p7-donut alt" id="ov-d2">
+      <div class="dv"><svg viewBox="0 0 64 64"><circle class="dc" cx="32" cy="32" r="27"/>
+      <circle class="dp" id="ov-c2" cx="32" cy="32" r="27" stroke-dasharray="0 170"/></svg>
+      <div class="dnum" id="ov-n2">&mdash;</div></div>
+      <div class="dlab">Aderenza<br>7 giorni</div>
+      <div class="dperche" id="ov-p2">logbook non ancora letto</div>
+    </div>
   </div>
+  <div class="p7-kpi" id="ov-kpi"></div>
+  <div class="p7-two">
+    <div class="p7-card"><h2>Trend gruppi muscolari &middot; serie in S1</h2>
+      <div class="p7-bars" id="ov-bars"></div>
+      <div class="p7-note2" id="ov-barsn"></div>
+    </div>
+    <div class="p7-card"><h2 id="ov-pesot">Andamento peso</h2>
+      <div id="ov-spark"></div>
+      <div class="p7-legend" id="ov-leg"></div>
+    </div>
+  </div>
+  <div class="p7-one">
+    <div class="p7-card"><h2>Ultime sedute registrate</h2>
+      <div class="p7-chips" id="ov-sed"></div>
+      <div class="lb-wrap" id="lb-wrap">
+        <div class="lb-head">
+          <div class="lb-tit">Logbook<span class="lb-fonte" id="lb-fonte"></span></div>
+          <div class="lb-com">
+            <button type="button" class="lb-btn" id="lb-importa">Importa backup</button>
+            <button type="button" class="lb-btn lb-btn2" id="lb-dimentica">Dimentica</button>
+            <input type="file" id="lb-file" accept="application/json,.json" hidden>
+          </div>
+        </div>
+        <div class="lb-bar">
+          <select id="lb-fprog" class="lb-sel"><option value="">Programma: tutti</option></select>
+          <select id="lb-fmese" class="lb-sel"><option value="">Mese: tutti</option></select>
+          <select id="lb-fese" class="lb-sel"><option value="">Esercizio: tutti</option></select>
+          <select id="lb-fmostra" class="lb-sel"><option value="">Mostra: tutte</option><option value="completed">Mostra: completate</option><option value="bozza">Mostra: in bozza</option></select>
+          <select id="lb-ffonte" class="lb-sel"><option value="">Fonte: tutte</option><option value="App">Fonte: App</option><option value="Excel">Fonte: Excel</option><option value="Alice Logbook">Fonte: Alice Logbook</option><option value="Backup Alice 14/07/2026">Fonte: Backup Alice 14/07/2026</option><option value="Cloud">Fonte: Cloud</option><option value="Storico Excel">Fonte: Storico Excel</option></select>
+          <span class="lb-conteggio" id="lb-conteggio"></span>
+        </div>
+        <p class="p7-note2" id="lb-nota-b" hidden></p>
+        <div class="lb-lista" id="lb-lista"></div>
+      </div>
+      <div class="p7-note2">Le date vengono dalla colonna &laquo;Ultima&raquo; delle schede: &egrave; l&rsquo;ultima volta che hai eseguito quell&rsquo;esercizio.</div>
+    </div>
+  </div>
+  <div class="p7-note3"><b>Cosa non c&rsquo;&egrave; e perch&eacute;:</b> sonno, battito, passi e macro non sono nel backup &mdash;
+  arrivano dall&rsquo;app del telefono. I riquadri restano spenti finch&eacute; non li colleghi, invece di mostrare zeri finti.</div>
 <script>
 /* Mostra (stato) e Fonte come nell app — v3: mappatura data-lb, niente osservatori */
 (function(){
@@ -3082,14 +3119,13 @@ document.addEventListener('DOMContentLoaded',function(){
    if(cnt&&(fv||fo))cnt.textContent=vis+" di "+sed().length+" sedute";
   }
   fm.addEventListener("change",applica); ff.addEventListener("change",applica);
-  ["lb-fprog","lb-fmese","lb-fese"].forEach(function(id){
+  ["lb-fprog","lb-fmese","lb-fese","lb-importa","lb-dimentica"].forEach(function(id){
    var x=document.getElementById(id); if(x)x.addEventListener("change",function(){setTimeout(applica,30);});
   });
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",avvia);else avvia();
 })();
-</script>
-</section>
+</script></section>
 
     <section class="voce-pag" id="pag-pianificazione">
   <div id="pianificazione-viva"><p class="pz-caricamento">Pianificazione: leggo programma attivo, schede e sedute…</p></div>
@@ -3779,14 +3815,7 @@ document.addEventListener('DOMContentLoaded',function(){
 </section>
     <section class="voce-pag" id="pag-riepilogo-volume">
 
-<div class="rv" id="rv-vivo"></div>
-<!-- Audit Overview atleta 31/12/2026 — il trend dei gruppi muscolari arriva qui:
-     prima stava in Overview atleta e diceva sempre «serie in S1». Ora conta la
-     settimana in corso del programma letto, e la dice nel titolo. -->
-<div class="p7-card ov-riep"><h2 id="ov-barst">Trend gruppi muscolari</h2>
-  <div class="p7-bars" id="ov-bars"></div>
-  <div class="p7-note2" id="ov-barsn"></div>
-</div><style>.rv,.sp,.db2{display:block}
+<div class="rv" id="rv-vivo"></div><style>.rv,.sp,.db2{display:block}
 .rv *,.sp *,.db2 *{box-sizing:border-box}
 .rv-testa,.sp-testa,.db-testa{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:14px}
 .rv-testa h2,.sp-testa h2,.db-testa h2{font-size:30px;line-height:1.05;font-weight:900;margin:4px 0 6px;letter-spacing:-.02em}
@@ -4380,25 +4409,6 @@ html body .voce-pag .ma-testa,html body .voce-pag .sp-testa,html body .voce-pag 
 /* ---- passo 112 · Overview atleta: la striscia della spesa energetica (foto 09) ---- */
 .ov-spesa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
 @media(max-width:900px){.ov-spesa{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* ---- v2.104 — audit Overview atleta: Oggi / Settimana in corso / Fabbisogno ---- */
-.ov-h2{margin:22px 0 10px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:900;color:var(--pink)}
-.ov-oggi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.ov-o{background:var(--surface);border:1px solid var(--linea);border-radius:14px;padding:12px 14px;min-width:0}
-.ov-o.nd{opacity:.6}
-.ov-o-l{display:block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fioco);font-weight:800;margin-bottom:5px}
-.ov-o-v{display:flex;align-items:baseline;gap:4px}
-.ov-o-v b{font-family:var(--mono);font-size:22px;font-weight:800;color:var(--testo);line-height:1.1}
-.ov-o-v em{font-style:normal;font-size:10px;color:var(--fioco);font-weight:700}
-.ov-o-f{display:block;font-size:9.5px;color:var(--fioco);font-weight:700;margin-top:4px}
-.ov-sett{display:flex;align-items:center;gap:18px;background:var(--surface);border:1px solid var(--linea);border-radius:16px;padding:16px 18px;margin:0 0 4px}
-.ov-sett-x{min-width:0;flex:1 1 auto}
-.ov-sr{font-size:12.5px;font-weight:800;color:var(--testo);line-height:1.35}
-.ov-sr2{font-size:11.5px;font-weight:700;color:var(--muted);margin-top:3px}
-#ov-spesa{grid-template-columns:repeat(3,minmax(0,1fr))}
-.ov-cta{margin:0 0 14px;background:var(--surface2);border:1px solid var(--linea);color:var(--lav);font-family:inherit;font-weight:800;font-size:12.5px;padding:9px 15px;border-radius:11px;cursor:pointer}
-.ov-cta:hover{border-color:var(--purple);color:var(--testo)}
-.ov-riep{margin:0 0 14px}
-@media(max-width:900px){.ov-oggi{grid-template-columns:repeat(2,minmax(0,1fr))}#ov-spesa{grid-template-columns:1fr}}
 .ov-s{background:var(--surface);border:1px solid var(--linea);border-radius:13px;padding:11px 13px;min-width:0}
 /* Passo 122 — la striscia ha le icone e il contenuto raggruppato in .ov-s-t. */
 .ov-sp-nota{grid-column:1/-1;font-size:10.5px;color:var(--muto);font-weight:600;padding:0 2px}
@@ -7489,7 +7499,7 @@ body[data-theme="light"] .pw-c3.su{color:color-mix(in srgb, var(--pink) 76%, var
   "pag-archivio":[["L'archivio è memoria.","Quando un blocco funziona, rileggilo prima di scriverne un altro: la ricetta era già lì."]]
  };
   var GEN=[["Ci sono.","Questa parte è ancora da riempire: i numeri arriveranno dai tuoi dati, non dalla mia fantasia."],["Sezione vuota, coscienza pulita.","Preferisco un trattino a un numero inventato."]];
- var LABEL={"pag-dashboard":"Dashboard","pag-dati-cliente":"Dati cliente","pag-salute-recupero":"Salute e recupero","pag-misure":"Misure & plicometria","pag-reset-bulk-cut":"Reset / Bulk / Cut","pag-alimentazione":"Alimentazione","pag-monitor-annuale":"Monitor annuale","pag-monitor-peso":"Monitor peso","pag-integratori":"Integratori","pag-overview-atleta":"Overview atleta","pag-logbook":"Logbook","pag-pianificazione":"Pianificazione","pag-database-esercizi":"Database esercizi","pag-scheletri":"Scheletri","pag-progressioni":"Progressioni","pag-programma-1":"Programma attivo · in corso","pag-programma-2":"Programma 2","pag-programma-3":"Programma 3","pag-riepilogo-volume":"Riepilogo volume","pag-specializzazione":"Specializzazione","pag-curve-forza":"Curve di forza","pag-programma-corsa":"Programma corsa","pag-archivio":"Archivio programmi","pag-study-time":"Study time"};
+ var LABEL={"pag-dashboard":"Dashboard","pag-dati-cliente":"Dati cliente","pag-salute-recupero":"Salute e recupero","pag-misure":"Misure & plicometria","pag-reset-bulk-cut":"Reset / Bulk / Cut","pag-alimentazione":"Alimentazione","pag-monitor-annuale":"Monitor annuale","pag-monitor-peso":"Monitor peso","pag-integratori":"Integratori","pag-overview-atleta":"Overview atleta","pag-pianificazione":"Pianificazione","pag-database-esercizi":"Database esercizi","pag-scheletri":"Scheletri","pag-progressioni":"Progressioni","pag-programma-1":"Programma attivo · in corso","pag-programma-2":"Programma 2","pag-programma-3":"Programma 3","pag-riepilogo-volume":"Riepilogo volume","pag-specializzazione":"Specializzazione","pag-curve-forza":"Curve di forza","pag-programma-corsa":"Programma corsa","pag-archivio":"Archivio programmi","pag-study-time":"Study time"};
  var SVG='<svg class="diva-bot" viewBox="0 0 240 260" aria-hidden="true" focusable="false">'+
  '<g class="diva-bot-antenna"><path d="M120 49V31" fill="none" stroke="#c7b8d8" stroke-width="7" stroke-linecap="round"/><path d="M120 29c-13-15-30 4 0 23 30-19 13-38 0-23Z" fill="#ff72c2" stroke="#ffe1f4" stroke-width="3"/></g>'+
  '<g class="diva-bot-arm diva-bot-arm-left"><circle class="diva-bot-joint" cx="68" cy="177" r="13"/><path class="diva-bot-shell" d="M64 171c-17 1-27 13-28 29-1 12 7 20 17 17 9-3 13-15 16-30Z"/><circle class="diva-bot-joint" cx="47" cy="211" r="10"/></g>'+
@@ -7721,7 +7731,6 @@ window.BD_DIVA_MIA=true;
   "integratori":["Integratori","Qui resto sul generico di proposito: la prescrizione la firma chi ha titolo per farla.","warning"],
   "alimentazione":["Alimentazione","Qui c'\u00e8 come ti senti dopo mangiato: quello che compili dal telefono arriva qui in sola lettura.","idle"],
   "overview-atleta":["Overview atleta","La fotografia di adesso: cosa c'\u00e8, cosa manca, cosa chiedere al prossimo incontro.","idle"],
-  "logbook":["Logbook","Le sedute che hai fatto davvero: qui si leggono, non si inventano.","encouraging"],
   "pianificazione":["Pianificazione","Prima scegliamo dove andare, poi come. Al contrario si finisce ad allenarsi a caso.","idle"],
   "database-esercizi":["Database esercizi","La biblioteca serve a scegliere meglio, non a riempire la scheda.","encouraging"],
   "scheletri":["Scheletri","Prima l'ossatura della seduta, poi gli esercizi. Cos\u00ec regge.","encouraging"],
@@ -9500,7 +9509,10 @@ html body .p7-num small{font:600 11px/1 'Inter',system-ui,sans-serif;color:var(-
 html body .p7-note2{font:400 10.5px/1.4 'Inter',system-ui,sans-serif;color:var(--muted);margin-top:5px}
 
 /* ---- overview: sintesi ---- */
+html body .p7-sint{display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center;margin:20px 0 14px;
   background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+html body .p7-sint .t b{display:block;font:800 13px/1.2 'Inter',system-ui,sans-serif;color:var(--text)}
+html body .p7-sint .t span{display:block;margin-top:3px;font:400 11px/1.4 'Inter',system-ui,sans-serif;color:var(--muted)}
 html body .p7-donut{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:104px}
 html body .p7-donut .dv{position:relative;width:64px;height:64px}
 html body .p7-donut svg{width:64px;height:64px;transform:rotate(-90deg)}
@@ -10049,6 +10061,8 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
     var b = e.target && e.target.closest ? e.target.closest('[data-lb]') : null;
     if (b) { LB.apri(b.getAttribute('data-lb')); return; }
     if (e.target && e.target.closest && e.target.closest('[data-lb-close]')) { LB.chiudi(); return; }
+    if (e.target && e.target.closest && e.target.closest('#lb-importa')) { var f = el('lb-file'); if (f) f.click(); return; }
+    if (e.target && e.target.closest && e.target.closest('#lb-dimentica')) { LB.dimentica(); return; }
   });
   document.addEventListener('change', function(e){
     var t = e.target, id = t && t.id;
@@ -10852,17 +10866,14 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
   }
 
   function pittaOverview(){
-    /* Audit Overview atleta 31/12/2026 — la pagina sono tre blocchi:
-     *  - Oggi: peso, sonno, passi e macro, e SOLO dal telefono (BD_TELEFONO).
-     *    Niente pesate della scheda né valori fissi: se il dato non è arrivato
-     *    la riga lo dice;
-     *  - Settimana in corso: aderenza 7 giorni dal logbook e dal programma
-     *    letto, con la settimana del blocco (comune/settimana-blocco.js);
-     *  - Fabbisogno: BMR, TDEE e target li scrive pittaReset col calcolatore
-     *    di Reset / Bulk / Cut (una cifra sola, non un secondo conto).
-     * Via carico, andamento peso, ultime sedute e sintesi: le sedute stanno
-     * nel Logbook, le barre dei gruppi muscolari in Riepilogo volume. */
-    if(!el('ov-oggi') && !el('ov-spesa') && !el('ov-bars')) return;
+    if(!el('ov-kpi')) return;
+    /* Passo 108 — le pesate del telefono arrivano dopo il primo disegno: se ci
+     * sono, la linea e il riquadro «Peso» si rifanno su quelle (prima
+     * restavano alle cinque pesate della scheda). */
+    if(Array.isArray(window.BD_PESO_PESATE) && window.BD_PESO_PESATE.length){
+      var pesiT = window.BD_PESO_PESATE.map(function(x){ var d = iso(x.data); return d ? {d:d, w:x.kg} : null; }).filter(Boolean).sort(function(a,b){ return a.d-b.d; });
+      if(pesiT.length){ pesi = pesiT; ultimo = pesi[pesi.length-1]; primo = pesi[0]; PESO = ultimo ? ultimo.w : null; }
+    }
     var OV = window.BDOverviewB;
     var PV = programmaVivo(), LV = logbookVivo();
     var oggi = new Date();
@@ -10875,74 +10886,130 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
     window.__BDOV_ULTIMO = { aderenza: aderE, carico: carE, programma: PV, logbook: { letto: LV.letto, n: LV.sedute ? LV.sedute.length : null } };
 
     /* Passo 23 — la settimana del blocco è UNA: la calcola comune/settimana-blocco.js,
-     * la stessa che usano Dashboard e Pianificazione. */
+     * la stessa che usano Dashboard e Pianificazione. Anche quando non si può
+     * calcolare, la frase e il motivo sono gli stessi nelle tre pagine. */
     var SETT = (window.BDSettimana && typeof window.BDSettimana.settimanaDelBlocco === 'function')
       ? window.BDSettimana.settimanaDelBlocco({ programmaPresente: PV.letto, inizio: PV.inizio, durata: PV.settimane, oggi: oggi })
       : { numero: null, etichetta: 'settimana non registrata: manca il modulo della settimana' };
     if (window.__BDOV_ULTIMO) window.__BDOV_ULTIMO.settimana = SETT;
+    var cOk = carE.stato === 'calcolata';
+    el('ov-c1').style.opacity = cOk ? '' : '0'; /* senza conto nemmeno il puntino dell'arco */
+    el('ov-c1').setAttribute('stroke-dasharray', cOk ? (C * carE.percento/100).toFixed(1) + ' ' + C.toFixed(1) : '0 ' + C.toFixed(1));
+    el('ov-n1').textContent = cOk ? carE.percento + '%' : '—';
+    if(el('ov-p1')) el('ov-p1').textContent = cOk
+      ? 'settimana ' + carE.settimana + ': ' + it(carE.serie) + ' serie su ' + it(carE.max) + ' della settimana più piena'
+      : 'non calcolabile: ' + carE.motivo;
 
-    /* ---------- Oggi: peso, sonno, passi, macro — solo dal telefono ---------- */
-    function boxOv(k, v, u, f, on){
-      var box = el('ov-o-' + k); if(!box) return;
-      box.classList.toggle('nd', !on);
-      var b = el('ov-o-' + k + '-v'), e = box.querySelector('em'), ff = el('ov-o-' + k + '-f');
-      if(b) b.textContent = v;
-      if(e) e.textContent = on ? (u || '') : '';
-      if(ff) ff.textContent = f;
-    }
-    var T = window.BD_TELEFONO || null;
-    /* il riquadro Peso lo dipinge la fonte unica del peso (peso-pittore), non
-       questo giro: qui si dipingono solo sonno, passi e macro del telefono. */
-    var sonnoT = T && T.sonno && T.sonno.oreSonno != null ? T.sonno : null;
-    boxOv('sonno', sonnoT ? it(sonnoT.oreSonno, 1) : '—', 'h',
-      sonnoT ? gg(iso(sonnoT.data)) + ' · dal telefono' + (sonnoT.qualita != null ? ' · qualità ' + sonnoT.qualita + '/5' : '') : 'non arriva dal telefono', !!sonnoT);
-    var passiT = T && T.passi && T.passi.passi != null ? T.passi : null;
-    boxOv('passi', passiT ? Number(passiT.passi).toLocaleString('it-IT') : '—', '',
-      passiT ? gg(iso(passiT.data)) + ' · dal telefono/orologio' : 'non arrivano dal telefono', !!passiT);
-    var alimT = T && T.alimentazione && T.alimentazione.mangiate != null ? T.alimentazione : null;
-    boxOv('macro', alimT ? it(alimT.mangiate) : '—', 'kcal',
-      alimT ? gg(iso(alimT.data)) + (alimT.proteine != null ? ' · proteine ' + it(alimT.proteine, 1) + ' g' : '')
-             + (T.macro && T.macro.kcal != null ? ' · target ' + T.macro.kcal : '') + ' · dal telefono' : 'non arrivate dal telefono', !!alimT);
-
-    /* ---------- Settimana in corso: aderenza 7 giorni ---------- */
     var aOk = aderE.stato === 'calcolata';
-    if(el('ov-c2')){
-      el('ov-c2').style.opacity = aOk ? '' : '0'; /* senza conto nemmeno il puntino dell'arco */
-      el('ov-c2').setAttribute('stroke-dasharray', aOk ? (C * aderE.percento/100).toFixed(1) + ' ' + C.toFixed(1) : '0 ' + C.toFixed(1));
-    }
-    if(el('ov-n2')) el('ov-n2').textContent = aOk ? aderE.percento + '%' : (aderE.stato === 'parziale' ? String(aderE.fatte) : '—');
+    el('ov-c2').style.opacity = aOk ? '' : '0'; /* senza conto nemmeno il puntino dell'arco */
+    el('ov-c2').setAttribute('stroke-dasharray', aOk ? (C * aderE.percento/100).toFixed(1) + ' ' + C.toFixed(1) : '0 ' + C.toFixed(1));
+    el('ov-n2').textContent = aOk ? aderE.percento + '%' : (aderE.stato === 'parziale' ? String(aderE.fatte) : '—');
     if(el('ov-p2')) el('ov-p2').textContent = aOk
       ? aderE.fatte + (aderE.fatte === 1 ? ' seduta' : ' sedute') + ' su ' + aderE.previste + ' previste · ' + aderE.finestra
       : (aderE.stato === 'parziale' ? aderE.fatte + (aderE.fatte === 1 ? ' seduta' : ' sedute') + ' in 7 giorni · ' + aderE.motivo : 'non calcolabile: ' + aderE.motivo);
-    if(el('ov-s-blocco')) el('ov-s-blocco').textContent = SETT.numero != null && SETT.etichettaMaiuscola
+
+    var ultimaS = aderE.ultima ? OV.breve(aderE.ultima) : null;
+    var settFrase = SETT.numero != null && SETT.etichettaMaiuscola
       ? SETT.etichettaMaiuscola + ' del blocco'
       : (SETT.etichettaMaiuscola || 'Settimana del blocco non registrata');
+    var eserciziFrase = PV.letto
+      ? PV.righe.length + (PV.righe.length === 1 ? ' esercizio' : ' esercizi') + ' su ' + PV.schede + (PV.schede === 1 ? ' scheda' : ' schede')
+      : PV.motivo;
+    el('ov-sint').textContent = settFrase
+      + ' · ' + eserciziFrase
+      + ' · ' + (ultimaS ? 'ultima seduta ' + ultimaS : (LV.letto ? 'nessuna seduta datata nel logbook' : LV.motivo));
 
-    /* ---------- Trend gruppi muscolari: la card ora vive in Riepilogo volume.
-     * La settimana è quella in corso del programma letto (carE.settimana), non
-     * più S1 per forza; se la settimana non si sa si legge S1 e la riga lo dice. */
-    if(el('ov-bars')){
-      var SBAR = (carE && carE.settimana) ? carE.settimana : 1;
-      var per = {};
-      PV.righe.forEach(function(r){
-        var v = Array.isArray(r.serie) ? r.serie[SBAR - 1] : null;
-        if(!r.dist || r.dist === '—' || typeof v !== 'number' || !isFinite(v) || v <= 0) return;
-        per[r.dist] = (per[r.dist] || 0) + v;
-      });
-      var arr = Object.keys(per).map(function(k){ return {k:k, n:per[k]}; }).sort(function(a,b){ return b.n - a.n; });
-      var mx = Math.max.apply(null, arr.map(function(x){ return x.n; }).concat([1]));
-      el('ov-bars').innerHTML = arr.map(function(x){
-        return '<div class="p7-bar"><span class="bt">' + (DIST[x.k] || x.k) + '</span>' +
-          '<span class="btrack"><span class="bfill" style="width:' + Math.round(100*x.n/mx) + '%"></span></span>' +
-          '<span class="bval">' + it(x.n) + '</span></div>';
-      }).join('');
-      if(el('ov-barst')) el('ov-barst').textContent = 'Trend gruppi muscolari · serie in S' + SBAR;
-      if(el('ov-barsn')) el('ov-barsn').textContent = PV.letto
-        ? arr.length + (arr.length === 1 ? ' gruppo' : ' gruppi') + ' · ' + it(arr.reduce(function(a,x){ return a + x.n; }, 0)) + ' serie in S' + SBAR
-          + (carE && carE.settimana ? ', la settimana in corso.' : ', settimana in corso non registrata.')
-        : 'Nessuna barra: ' + PV.motivo + '.';
+    function spark(vals, col){
+      if(!vals.length) return '';
+      var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), rg = (mx - mn) || 1;
+      var pts = vals.map(function(v,i){
+        var x = 2 + i * (96 / Math.max(1, vals.length - 1));
+        var y = 12 - ((v - mn) / rg) * 10;
+        return x.toFixed(1) + ',' + y.toFixed(1);
+      }).join(' ');
+      return '<svg viewBox="0 0 100 14" preserveAspectRatio="none"><polyline points="' + pts +
+             '" fill="none" stroke="' + col + '" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+    }
+    var delta = (ultimo && primo) ? (ultimo.w - primo.w) : null;
+    var KPI = [
+      {id:'ov-k-peso', l:'Peso', v:it(PESO, 1), u:'kg', f: ultimo ? gg(ultimo.d) + (delta !== null ? ' · ' + (delta > 0 ? '+' : '') + it(delta,1) + ' kg dalla prima pesata' : '') : '',
+       s: pesi.length > 1 ? spark(pesi.map(function(p){ return p.w; }), 'var(--lav)') : '', on: pesi.length > 0},
+      /* Passo 108 — sonno, passi e macro si leggono dal documento del giorno
+       * del telefono (stesso ponte di peso e pliche). Prima dicevano «serve
+       * HealthKit» / «serve il diario» anche con i numeri già arrivati. Senza
+       * dati la riga dice che non sono arrivati, mai uno zero. */
+      (function(){
+        var T = window.BD_TELEFONO || null;
+        var s = T && T.sonno && T.sonno.oreSonno != null ? T.sonno : null;
+        return {id:'ov-k-sonno', l:'Sonno', v: s ? it(s.oreSonno, 1) : '—', u:'h',
+          f: s ? gg(iso(s.data)) + ' · dal telefono' + (s.qualita != null ? ' · qualità ' + s.qualita + '/5' : '') : 'non arrivato dal telefono',
+          s:'', on: !!s};
+      })(),
+      (function(){
+        var T = window.BD_TELEFONO || null;
+        var p = T && T.passi && T.passi.passi != null ? T.passi : null;
+        return {id:'ov-k-passi', l:'Passi', v: p ? Number(p.passi).toLocaleString('it-IT') : '—', u:'',
+          f: p ? gg(iso(p.data)) + ' · dal telefono/orologio' : 'non arrivati dal telefono',
+          s:'', on: !!p};
+      })(),
+      (function(){
+        var T = window.BD_TELEFONO || null;
+        var a = T && T.alimentazione && (T.alimentazione.mangiate != null) ? T.alimentazione : null;
+        return {id:'ov-k-macro', l:'Macro', v: a ? it(a.mangiate) : '—', u:'kcal',
+          f: a ? gg(iso(a.data)) + (a.proteine != null ? ' · proteine ' + it(a.proteine, 1) + ' g' : '') + (T.macro && T.macro.kcal != null ? ' · target ' + T.macro.kcal : '') + ' · dal telefono' : 'non arrivate dal telefono',
+          s:'', on: !!a};
+      })(),
+      {l:'Carico', v: cOk ? it(carE.serie) : '—', u: cOk ? 'serie S' + carE.settimana : '',
+       f: cOk ? 'max ' + it(carE.max) + ' in una settimana' : carE.motivo,
+       s: carE.perSett && carE.perSett.length > 1 ? spark(carE.perSett, 'var(--purple)') : '', on: cOk}
+    ];
+    el('ov-kpi').innerHTML = KPI.map(function(k){
+      return '<div class="p7-k' + (k.on ? '' : ' nd') + '"' + (k.id ? ' id="' + k.id + '"' : '') + '><div class="kl"><i class="kd"></i>' + k.l + '</div>' +
+        '<div class="kv">' + k.v + (k.u ? '<small>' + k.u + '</small>' : '') + '</div>' +
+        '<div class="ks">' + (k.s || '') + '</div><div class="kf">' + k.f + '</div></div>';
+    }).join('');
+
+    var per = {};
+    PV.righe.forEach(function(r){ var v = r.serie[0]; if(!r.dist || r.dist === '—' || v === null) return; per[r.dist] = (per[r.dist] || 0) + v; });
+    var arr = Object.keys(per).map(function(k){ return {k:k, n:per[k]}; }).sort(function(a,b){ return b.n - a.n; });
+    var mx = Math.max.apply(null, arr.map(function(x){ return x.n; }).concat([1]));
+    el('ov-bars').innerHTML = arr.map(function(x){
+      return '<div class="p7-bar"><span class="bt">' + (DIST[x.k] || x.k) + '</span>' +
+        '<span class="btrack"><span class="bfill" style="width:' + Math.round(100*x.n/mx) + '%"></span></span>' +
+        '<span class="bval">' + x.n + '</span></div>';
+    }).join('');
+    el('ov-barsn').textContent = PV.letto
+      ? arr.length + ' gruppi · ' + it(arr.reduce(function(a,x){ return a + x.n; }, 0)) + ' serie totali in S1, dal programma letto'
+      : 'Nessuna barra: ' + PV.motivo + '.';
+
+    if(pesi.length > 1){
+      /* Passo 32: disegno nelle misure vere del riquadro (prima era un 100x34
+         allungato senza rapporto: la linea usciva come una striscia). */
+      var Hh = 90, spBox = el('ov-spark');
+      var W = Math.round((spBox && (spBox.clientWidth || spBox.offsetWidth)) || 0) || 420;
+      var mn = Math.min.apply(null, pesi.map(function(p){ return p.w; }));
+      var mxw = Math.max.apply(null, pesi.map(function(p){ return p.w; }));
+      var rg = (mxw - mn) || 1;
+      var xdi = function(i){ return 8 + i * ((W - 18) / (pesi.length - 1)); };
+      var ydi = function(w){ return (Hh - 10) - ((w - mn) / rg) * (Hh - 20); };
+      var pts = pesi.map(function(p, i){ return xdi(i).toFixed(1) + ',' + ydi(p.w).toFixed(1); });
+      spBox.innerHTML = '<svg class="p7-spark" viewBox="0 0 ' + W + ' ' + Hh + '" width="100%" height="' + Hh + '" preserveAspectRatio="none" style="height:' + Hh + 'px">' +
+        '<polygon points="' + pts.join(' ') + ' ' + xdi(pesi.length - 1).toFixed(1) + ',' + Hh + ' ' + xdi(0).toFixed(1) + ',' + Hh + '" fill="var(--lav)" opacity="0.12"/>' +
+        '<polyline points="' + pts.join(' ') + '" fill="none" stroke="var(--lav)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+        pesi.map(function(p, i){
+          return '<circle cx="' + xdi(i).toFixed(1) + '" cy="' + ydi(p.w).toFixed(1) + '" r="' + (i === pesi.length-1 ? 3.2 : 2.6) + '" fill="' + (i === pesi.length-1 ? 'var(--pink)' : 'var(--lav)') + '"/>';
+        }).join('') + '</svg>';
+      el('ov-leg').innerHTML = pesi.map(function(p){ return '<span>' + gg(p.d) + ' · ' + it(p.w,1) + ' kg</span>'; }).join('');
+      el('ov-pesot').textContent = 'Andamento peso · ' + P_TESTO;
+    } else {
+      el('ov-spark').innerHTML = '<div class="p7-note2">Una sola pesata registrata: serve almeno un secondo punto per disegnare la linea.</div>';
     }
 
+    if(window.BD_LB && window.BD_LB.sedute.length){
+      el('ov-sed').innerHTML = window.BD_LB.chips();
+    } else {
+      el('ov-sed').innerHTML = '<span class="p7-chip">' + (LV.letto ? 'nessuna seduta nel logbook' : LV.motivo) + '</span>';
+    }
     /* il peso lo ridipinge la sua fonte unica (peso-pittore), come prima */
     if(typeof window.BDPESO_PITTA === 'function' && window.__BDPESO_ULTIMO) window.BDPESO_PITTA(window.__BDPESO_ULTIMO.stato, window.__BDPESO_ULTIMO.profilo);
     /* Il «/ N» del Monitor annuale viene da qui: se il programma si disegna
@@ -10974,10 +11041,58 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
 
   /* ================= RESET / BULK / CUT ================= */
   function pittaReset(){
-    /* Audit Overview atleta 31/12/2026 — via il calcolo BMR in quattro passi e
-     * la tabella del livello di attività: in Overview restano BMR, TDEE e
-     * target nella striscia «Fabbisogno». Stessi numeri del calcolatore di
-     * Reset / Bulk / Cut: qui si mostrano, non si rifanno. */
+    /* Passo 122 — le due sezioni della foto 09: il calcolo del BMR con
+     * Mifflin-St Jeor e la tabella del livello di attività col fattore TDEE.
+     * Stessi numeri del calcolatore: qui si mostrano, non si rifanno. */
+    var ATT_OV = [
+      {k:1.2,  n:'Sedentario', d:'Poco o nessun esercizio, lavoro sedentario'},
+      {k:1.375,n:'Leggermente attivo', d:'Esercizio leggero 1–3 giorni a settimana'},
+      {k:1.55, n:'Moderatamente attivo', d:'Esercizio moderato 3–5 giorni a settimana'},
+      {k:1.725,n:'Molto attivo', d:'Esercizio intenso 6–7 giorni a settimana'}
+    ];
+    function pittaAttivita(att){
+      var tb = el('ov-tdee-righe'); if(!tb) return;
+      var righe = ATT_OV.slice();
+      if(att != null && !righe.some(function(a){ return a.k === att; })) righe.push({k:att, n:'Extra attivo', d:'lavoro fisico intenso'});
+      tb.innerHTML = righe.map(function(a){
+        var on = att != null && a.k === att;
+        return '<tr class="ov-att-r' + (on ? ' on' : '') + '" data-att="' + a.k + '">' +
+          '<td><i class="ov-radio' + (on ? ' on' : '') + '"></i></td>' +
+          '<td class="ov-att-n">' + a.n.toUpperCase() + '</td>' +
+          '<td class="ov-att-d">' + a.d + '</td>' +
+          '<td class="ov-att-f">' + a.k.toFixed(3).replace('.', ',') + '</td></tr>';
+      }).join('');
+    }
+    function pittaBmrOverview(bm){
+      var sesso = SESSO;
+      var pv = el('ov-bmr-peso'), av = el('ov-bmr-altezza'), ev = el('ov-bmr-eta');
+      if(pv) pv.textContent = PESO != null ? it(PESO, 1) + ' kg' : '—';
+      if(av) av.textContent = H != null ? H + ' cm' : '—';
+      if(ev) ev.textContent = ETA != null ? ETA + ' anni' : '—';
+      var tit = el('ov-bmr-tit');
+      if(tit) tit.textContent = 'Calcolo BMR – formula di Mifflin St Jeor (' +
+        (sesso === 'd' ? 'donne' : sesso === 'u' ? 'uomini' : 'sesso non registrato') + ')';
+      var nome = el('ov-bmr-cost-nome'), cval = el('ov-bmr-cost-val');
+      if(nome) nome.textContent = sesso === 'u' ? 'Per uomini:' : 'Per donne:';
+      if(cval) cval.textContent = sesso === 'u' ? '+ 5' : (sesso === 'd' ? '− 161' : '—');
+      var form = el('ov-bmr-formula'), sost = el('ov-bmr-sost'), ris = el('ov-bmr-ris'), nota = el('ov-bmr-nota');
+      var manca = [];
+      if(PESO == null) manca.push('peso');
+      if(H == null) manca.push('altezza');
+      if(ETA == null) manca.push('età');
+      if(sesso !== 'd' && sesso !== 'u') manca.push('sesso');
+      if(form) form.textContent = 'BMR = (10 × peso) + (6,25 × altezza) − (5 × età) ' + (sesso === 'u' ? '+ 5' : '− 161');
+      if(bm == null || manca.length){
+        if(sost) sost.textContent = '—';
+        if(ris) ris.textContent = '—';
+        if(nota) nota.textContent = 'Non si calcola: ' + (manca.length ? 'mancano ' + manca.join(', ') : 'profilo non confermato') + '. Senza quei dati il conto sarebbe inventato.';
+        return;
+      }
+      if(sost) sost.textContent = '= (10 × ' + it(PESO, 1) + ') + (6,25 × ' + H + ') − (5 × ' + ETA + ') ' +
+        (sesso === 'u' ? '+ 5' : '− 161') + ' = ' + it(Math.round(bm)) + ' kcal';
+      if(ris) ris.textContent = it(Math.round(bm));
+      if(nota) nota.textContent = '';
+    }
     P_PROF = window.BDPesoB ? window.BDPesoB.leggiProfilo(window.__BDPROFILO_ANAGRAFICA || null) : P_PROF;
     H = P_PROF.confermato ? P_PROF.altezza : null;
     ETA = P_PROF.confermato ? P_PROF.eta : null;
@@ -11000,10 +11115,9 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
     if(el('ov-sp-target')) el('ov-sp-target').textContent = '—';
     if(el('ov-sp-peso')) el('ov-sp-peso').textContent = PESO ? it(PESO,1) : '—';
     if(el('ov-sp-fase')) el('ov-sp-fase').textContent = 'non calcolabile';
-    /* Audit Overview atleta 31/12/2026 — una frase sola, e dice cosa fare. */
-    if(el('ov-sp-nota')) el('ov-sp-nota').textContent = (MANCA.length && MANCA.every(function(m){ return m === 'peso'; }))
-      ? 'Peso non registrato: caricalo dal telefono o dal Monitor peso.'
-      : 'Completa altezza, età e sesso in Dati cliente.';
+    pittaBmrOverview(null);
+    pittaAttivita(null);
+    if(el('ov-sp-nota')) el('ov-sp-nota').textContent = 'BMR, TDEE e target non si mostrano: ' + (MANCA.length ? 'mancano ' + MANCA.join(', ') : 'il profilo non è confermato') + '. Peso ' + P_TESTO + '.';
     if(el('tb-attsel')) el('tb-attsel').textContent = 'non calcolabile';
     if(el('tb-tphase')) el('tb-tphase').textContent = '—';
     el('tb-dati').innerHTML = '<b>Mancano ' + MANCA.join(', ') + '.</b> BMR, TDEE e target non si mostrano: senza quei campi sarebbero numeri inventati. Peso: ' + P_TESTO + '.' + (P_PROF.confermato ? '' : ' Il profilo non è confermato: i campi non valgono finché non lo confermi.');
@@ -11064,7 +11178,9 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
       if(el('ov-sp-target')) el('ov-sp-target').textContent = it(Math.round(target));
       if(el('ov-sp-peso')) el('ov-sp-peso').textContent = PESO ? it(PESO,1) : '—';
       if(el('ov-sp-fase')) el('ov-sp-fase').textContent = f.sotto;
-      if(el('ov-sp-nota')) el('ov-sp-nota').textContent = 'Stessi numeri di Reset / Bulk / Cut: peso ' + (PESO ? it(PESO,1) : '—') + ' kg · altezza ' + H + ' cm · ' + ETA + ' anni · ' + (SESSO === 'd' ? 'donna' : 'uomo') + '.';
+      pittaBmrOverview(b);
+      pittaAttivita(stato.att);
+      if(el('ov-sp-nota')) el('ov-sp-nota').textContent = 'Calcolati in Reset / Bulk / Cut con i tuoi dati: peso ' + (PESO ? it(PESO,1) : '—') + ' kg, altezza ' + H + ' cm, ' + ETA + ' anni, ' + (SESSO === 'd' ? 'donna' : 'uomo') + '.';
       var a = ATT.filter(function(x){ return x.k === stato.att; })[0] || ATT[2];
       el('tb-attsel').textContent = 'kcal/giorno · ' + a.n.toLowerCase();
       el('tb-tphase').textContent = f.sotto;
@@ -11093,6 +11209,15 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
         var b2 = e.target && e.target.closest ? e.target.closest('[data-fase]') : null;
         if(!b2) return;
         stato.fase = b2.getAttribute('data-fase'); disegna(); render();
+      });
+    }
+    if(el('ov-tdee-righe') && !el('ov-tdee-righe').__bdAgganciato){
+      el('ov-tdee-righe').__bdAgganciato = true;
+      el('ov-tdee-righe').addEventListener('click', function(e){
+        var r = e.target && e.target.closest ? e.target.closest('[data-att]') : null;
+        if(!r) return;
+        var v = parseFloat(r.getAttribute('data-att'));
+        if(isFinite(v)){ stato.att = v; disegna(); render(); }
       });
     }
   }
@@ -12148,7 +12273,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b2.104-passo173-audit-overview-atleta-20261231"></script>
+<script src="../app-config-b.js?v=b2.105-passo174-overview-atleta-come-prima-20261231"></script>
 <script id="controllo-versione-pc">
 (function(){
   var corrente = window.BD_B && window.BD_B.build ? String(window.BD_B.build) : "";
@@ -12322,17 +12447,15 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
       if(tpi) tpi.textContent = u1 ? '✓' : '!';
     }
 
-    /* --- Overview atleta, riquadro «Oggi» (audit 31/12/2026): il peso si legge
-     * dalla fonte unica, lo stesso numero e la stessa data di Monitor peso. Prima
-     * la striscia in alto prendeva anche le cinque pesate della vecchia scheda. --- */
-    var ob = uno('#ov-o-peso'), ovv = uno('#ov-o-peso-v'), ovf = uno('#ov-o-peso-f');
-    if(ob && ovv){
+    /* --- Overview: il KPI del peso si ridipinge insieme al resto (prima restava fermo al caricamento) --- */
+    var kpv = uno('#ov-k-peso');
+    if(kpv){
       var u2 = letto && a.length ? a[a.length - 1] : null;
-      var oem = ob.querySelector('em');
-      ob.classList.toggle('nd', !u2);
-      ovv.textContent = u2 ? P.kg(u2.kg) : '—';
-      if(oem) oem.textContent = u2 ? 'kg' : '';
-      if(ovf) ovf.textContent = u2 ? P.dataCorta(u2.data) + ' · dal Monitor peso' : testo;
+      var kv = kpv.querySelector('.kv'), kf = kpv.querySelector('.kf'), ks = kpv.querySelector('.ks');
+      if(kv) kv.innerHTML = u2 ? P.kg(u2.kg) + '<small>kg</small>' : '—';
+      if(ks){ disegna(ks, 14, (letto && a.length > 1) ? a : []); if(!(letto && a.length > 1)) ks.innerHTML = ''; }
+      if(kf) kf.textContent = u2 ? P.dataCorta(u2.data) : testo;
+      if(!u2) kpv.classList.add('nd'); else kpv.classList.remove('nd');
     }
 
     /* --- Monitor peso (passo 102): la tab la disegna comune/vista-monitor-peso.js ---
@@ -12344,6 +12467,17 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
       try { vistaPeso.pitta(st); } catch (e2) { /* la tab resta com'è */ }
     }
 
+    /* --- Overview atleta --- */
+    var t1 = uno('#ov-pesot'); if(t1) t1.textContent = 'Andamento peso · ' + testo;
+    var sp = uno('#ov-spark');
+    if(sp){
+      if(!letto){ sp.innerHTML = '<div class="p7-note2">'+esc(testo)+'</div>'; }
+      else if(a.length < 2){ sp.innerHTML = '<div class="p7-note2">Una sola pesata ('+P.kg(a[0].kg)+' kg del '+P.dataBreve(a[0].data)+'): serve un secondo punto per la linea.</div>'; }
+      else { disegna(sp, 90, a); }
+    }
+    var lg = uno('#ov-leg');
+    if(lg) lg.innerHTML = letto ? a.map(function(x){ return '<span>'+P.dataCorta(x.data)+' · '+P.kg(x.kg)+' kg</span>'; }).join('') : '';
+
     window.__BDPESO_ULTIMO = { stato: st, profilo: pr, testo: testo };
   }
 
@@ -12351,16 +12485,16 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b2.104-passo173-audit-overview-atleta-20261231"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b2.104-passo173-audit-overview-atleta-20261231"></script>
-<script type="module" src="./app-v31.js?v=b2.104-passo173-audit-overview-atleta-20261231"></script>
-<script type="module" src="./diva-pc.js?v=b2.104-passo173-audit-overview-atleta-20261231"></script>
-<script type="module" src="./importa-storico-a.js?v=b2.104-passo173-audit-overview-atleta-20261231"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b2.104-passo173-audit-overview-atleta-20261231"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b2.104-passo173-audit-overview-atleta-20261231"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b2.104-passo173-audit-overview-atleta-20261231"></script>
-<script type="module" src="./reset-bulk-cut-pc.js?v=b2.104-passo173-audit-overview-atleta-20261231"></script>
-<script type="module" src="./decisioni-feedback-pc.js?v=b2.104-passo173-audit-overview-atleta-20261231"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b2.105-passo174-overview-atleta-come-prima-20261231"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b2.105-passo174-overview-atleta-come-prima-20261231"></script>
+<script type="module" src="./app-v31.js?v=b2.105-passo174-overview-atleta-come-prima-20261231"></script>
+<script type="module" src="./diva-pc.js?v=b2.105-passo174-overview-atleta-come-prima-20261231"></script>
+<script type="module" src="./importa-storico-a.js?v=b2.105-passo174-overview-atleta-come-prima-20261231"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b2.105-passo174-overview-atleta-come-prima-20261231"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b2.105-passo174-overview-atleta-come-prima-20261231"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b2.105-passo174-overview-atleta-come-prima-20261231"></script>
+<script type="module" src="./reset-bulk-cut-pc.js?v=b2.105-passo174-overview-atleta-come-prima-20261231"></script>
+<script type="module" src="./decisioni-feedback-pc.js?v=b2.105-passo174-overview-atleta-come-prima-20261231"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i

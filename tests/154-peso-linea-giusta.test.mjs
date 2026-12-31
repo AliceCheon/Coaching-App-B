@@ -97,11 +97,10 @@ test("154.4 Monitor peso: grafico alto 190 e dentro il riquadro", () => {
   }
 });
 
-test("154.5 con una pesata sola non si disegna una linea (il grafico è uscito da Overview)", () => {
+test("154.5 con una pesata sola non si disegna una linea", () => {
   const w = pagina(300);
   w.BDPESO_PITTA(w.BDPesoB.leggiPeso({ pesate: [{ data: "2026-10-27", kg: 67.7, fonte: "prova" }] }));
-  assert.equal(w.document.querySelector("#ov-spark"), null, "il grafico del peso non sta più in Overview atleta");
-  /* il riquadro «Oggi» mostra cifra e data, senza linea */
-  assert.equal(String(w.document.querySelector("#ov-o-peso-v").textContent).trim(), "67,7");
-  assert.match(String(w.document.querySelector("#ov-o-peso-f").textContent), /27\/10/);
+  const svg = w.document.querySelector("#ov-spark svg");
+  assert.equal(svg, null, "con una pesata sola non deve esserci una linea");
+  assert.match(w.document.querySelector("#ov-spark").textContent, /secondo punto/i);
 });

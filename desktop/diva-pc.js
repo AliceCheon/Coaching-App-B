@@ -345,7 +345,6 @@ const ETICHETTE_PAGINA = Object.freeze({
   "monitor-peso": "Monitor peso",
   integratori: "Integratori",
   "overview-atleta": "Overview atleta",
-  logbook: "Logbook",
   pianificazione: "Pianificazione",
   "database-esercizi": "Database esercizi",
   scheletri: "Scheletri",

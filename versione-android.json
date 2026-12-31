@@ -1,8 +1,8 @@
 {
-  "build": "b2.104-passo173-audit-overview-atleta-20261231",
+  "build": "b2.105-passo174-overview-atleta-come-prima-20261231",
   "versionCode": 294,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.94/barbell-diva-2.94-v294.apk",
-  "nota": "Bundle web b2.104 (PC, nessun nuovo APK): la tab Overview atleta rifatta dopo l'audit in tre blocchi — Oggi (peso, sonno, passi, macro: solo dal telefono), Settimana in corso (aderenza 7 giorni), Fabbisogno (BMR, TDEE, Target dal calcolatore). Via il calcolo BMR in 4 passi, la tabella attività, il carico, il KPI, l'andamento peso, le ultime sedute e la sintesi; il Logbook ha la sua voce di menu; il trend dei gruppi muscolari sta in Riepilogo volume.",
+  "nota": "Bundle web b2.105 (PC, nessun nuovo APK): la tab Overview atleta torna com era prima dell audit — striscia Peso/BMR/TDEE/Target Cut, Calcolo BMR in 4 passi, tabella livello di attività, Stato di sintesi, KPI, trend gruppi muscolari, andamento peso, ultime sedute e Logbook dentro la stessa tab. Annullato il commit b2.104.",
   "versionCodeNativoRichiesto": 294,
   "versionCodeNativoMinimo": 237
 }
