@@ -1250,6 +1250,108 @@ body[data-theme="light"] .rc-fase{text-shadow:0 0 1px rgba(36,18,56,.5)}
 #st-lux.on{display:flex}
 #st-lux img{max-width:min(1100px,94vw);max-height:90vh;border-radius:12px;border:1px solid #5b3d73;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 </style>
+<style id="ovf-dash-rv">
+/* ---- passo 176 · Dashboard e Riepilogo volume in «Fascicolo Neon» (serif Georgia + vetro) ----
+   Stessi token del passo 175 (--ovf-*), stesse regole: serif per i titoli, vetro solo sui
+   dati, filetti al posto delle ombre, niente colori scritti a mano. Il radar volume non
+   si tocca: nessuna regola qui lo nomina. */
+#pag-dashboard,#pag-riepilogo-volume{--ovf-vetro:rgba(255,255,255,.045);--ovf-bordo:rgba(255,255,255,.11);--ovf-filetto:rgba(255,255,255,.085);--ovf-traccia:rgba(255,255,255,.09);--ovf-kpi:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));--ovf-serif:Georgia,"Times New Roman",serif}
+body[data-theme="light"] #pag-dashboard,body[data-theme="light"] #pag-riepilogo-volume{--ovf-vetro:rgba(45,25,65,.045);--ovf-bordo:rgba(45,25,65,.16);--ovf-filetto:rgba(45,25,65,.11);--ovf-traccia:rgba(45,25,65,.10);--ovf-kpi:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.55))}
+#pag-dashboard .ck{counter-reset:cksez}
+#pag-dashboard .ck-testa{border-bottom:1px solid var(--ovf-bordo);padding-bottom:16px}
+#pag-dashboard .ck-testa h2{font-family:var(--ovf-serif);font-size:46px;line-height:.98;font-weight:400;letter-spacing:-.03em;color:var(--testo)}
+#pag-dashboard .ck-testa h2 i{font-style:italic;font-weight:400;background:linear-gradient(95deg,var(--pink),var(--lav));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+#pag-dashboard .ck-testa p{font-size:11px;color:var(--muto);margin-top:6px}
+#pag-dashboard .ck-guida{border:1px solid var(--ovf-bordo);background:var(--ovf-vetro);border-radius:99px;font-family:var(--mono);font-size:10px;letter-spacing:.03em;color:var(--lav);padding:8px 14px}
+#pag-dashboard .ck-sez{counter-increment:cksez;display:flex;align-items:baseline;gap:12px;border-top:1px solid var(--ovf-filetto);padding:24px 0 0;margin-top:4px;font-family:var(--ovf-serif);font-size:26px;line-height:1.1;font-weight:400;letter-spacing:-.01em;text-transform:none;color:var(--testo)}
+#pag-dashboard .ck-sez::before{content:counter(cksez,decimal-leading-zero);flex:none;width:26px;font-family:var(--mono);font-size:12px;letter-spacing:.05em;color:var(--pink);font-weight:500}
+#pag-dashboard .ck-sez .ck-ic{display:none}
+#pag-dashboard .ck-ready{border:1px solid var(--ovf-bordo);border-radius:22px;background:var(--ovf-vetro);backdrop-filter:blur(14px);padding:20px 22px}
+#pag-dashboard .ck-ready-testa h3{font-family:var(--ovf-serif);font-size:19px;font-weight:400;color:var(--testo)}
+#pag-dashboard .ck-ready-testa h3 b{font-family:var(--mono);font-size:15px;font-weight:500;color:var(--pink)}
+#pag-dashboard .ck-slash{color:var(--fioco)}
+#pag-dashboard .ck-anello-sfondo{stroke:var(--ovf-traccia)}
+#pag-dashboard .ck-anello-valore{filter:drop-shadow(0 0 8px rgba(255,79,163,.55))}
+#pag-dashboard .ck-gauge-num{font-family:var(--mono);font-weight:500}
+#pag-dashboard .ck-gauge-lab{letter-spacing:.18em;color:var(--fioco)}
+#pag-dashboard .ck-ok{border:1px solid var(--ovf-bordo);background:var(--ovf-vetro);border-radius:99px;font-family:var(--mono);font-size:9px;letter-spacing:.04em;color:var(--lav)}
+#pag-dashboard .ck-chip{border:1px solid var(--ovf-bordo);background:var(--ovf-vetro);border-radius:99px;padding:5px 11px;font-family:var(--mono);font-size:10.5px;color:var(--lav)}
+#pag-dashboard .ck-chip b{font-family:var(--mono);font-weight:500;color:var(--testo)}
+#pag-dashboard .ck-frase{font-family:var(--ovf-serif);font-size:17px;line-height:1.35;color:var(--testo)}
+#pag-dashboard .ck-ready-nota{border-left:2px solid rgba(255,79,163,.5);font-size:10.5px;color:var(--fioco);line-height:1.55}
+#pag-dashboard .ck-met{border:1px solid var(--ovf-bordo);border-radius:18px;background:var(--ovf-kpi);backdrop-filter:blur(10px);padding:14px 15px 12px}
+#pag-dashboard .ck-met-t{font-size:9px;letter-spacing:.16em;color:var(--fioco);font-weight:800}
+#pag-dashboard .ck-met-v{font-family:var(--mono);font-size:24px;font-weight:500;letter-spacing:-.04em;color:var(--testo)}
+#pag-dashboard .ck-met-u{font-family:var(--mono);font-size:10px;color:var(--fioco)}
+#pag-dashboard .ck-met-n{font-size:10px;color:var(--fioco);line-height:1.4}
+#pag-dashboard .ck-card{border:1px solid var(--ovf-bordo);border-radius:22px;background:var(--ovf-vetro);backdrop-filter:blur(14px);padding:18px 20px;box-shadow:0 20px 50px rgba(0,0,0,.22)}
+#pag-dashboard .ck-card .ck-h h4,#pag-dashboard .ck-card header h4{font-family:var(--ovf-serif);font-size:20px;font-weight:400;letter-spacing:-.01em;color:var(--testo)}
+#pag-dashboard .ck-card header h4 .ck-ic{color:var(--pink)}
+#pag-dashboard .ck-sub{font-family:var(--ff);font-size:10.5px;color:var(--fioco)}
+#pag-dashboard .ck-h p{font-size:10.5px;color:var(--fioco)}
+#pag-dashboard .ck-pill{border:1px solid var(--ovf-bordo);background:var(--ovf-vetro);border-radius:99px;font-family:var(--mono);font-size:9.5px;letter-spacing:.02em;color:var(--lav)}
+#pag-dashboard .ck-piede-card{border-top:1px solid var(--ovf-filetto);font-size:10.5px;line-height:1.55;color:var(--fioco)}
+#pag-dashboard .ck-fare-tit{font-family:var(--ovf-serif);font-size:24px;font-weight:400;letter-spacing:-.01em;color:var(--testo)}
+#pag-dashboard .ck-fare-link{border:1px solid var(--ovf-bordo);border-radius:14px;background:var(--ovf-vetro);font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--lav)}
+#pag-dashboard .ck-fare-link b{font-family:var(--mono);color:var(--testo);font-weight:500}
+#pag-dashboard .ck-avviso{border:1px solid var(--ovf-bordo);border-radius:14px;background:var(--ovf-vetro);font-size:10.5px;line-height:1.55;color:var(--fioco)}
+#pag-dashboard .ck-vuoto-c{border:1px dashed var(--ovf-bordo);border-radius:16px;background:transparent}
+#pag-dashboard .ck-vuoto-c b{font-family:var(--ovf-serif);font-size:18px;font-weight:400;color:var(--testo)}
+#pag-dashboard .ck-vuoto-c p{font-size:10.5px;color:var(--fioco)}
+#pag-dashboard .ck-giorn li{border-bottom:1px solid var(--ovf-filetto);font-size:11px}
+#pag-dashboard .ck-legend{font-family:var(--mono);font-size:10.5px}
+#pag-dashboard .ck-link{font-family:var(--mono);font-size:11px;color:var(--pink)}
+#pag-dashboard .ck-piede{font-family:var(--mono);font-size:10px;color:var(--fioco)}
+#pag-dashboard .ck-ciambella{border:1px solid var(--ovf-bordo)}
+#pag-dashboard .ck-legend li,#pag-dashboard .ck-legend span{color:var(--muto)}
+#pag-dashboard .ck-legend li b,#pag-dashboard .ck-legend span b{font-family:var(--mono);font-weight:500;color:var(--testo)}
+#pag-dashboard .ck-destra .ck-card,#pag-dashboard .ck-centro .ck-card{border-radius:22px}
+#pag-riepilogo-volume .rv-testa{border-bottom:1px solid var(--ovf-bordo);padding-bottom:16px}
+#pag-riepilogo-volume .rv-testa h2{font-family:var(--ovf-serif);font-size:46px;line-height:.98;font-weight:400;letter-spacing:-.03em;color:var(--testo)}
+#pag-riepilogo-volume .rv-testa h2 i{font-style:italic;background:linear-gradient(95deg,var(--pink),var(--lav));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+#pag-riepilogo-volume .rv-k{border:1px solid var(--ovf-bordo);border-radius:18px;background:var(--ovf-kpi);backdrop-filter:blur(10px);padding:14px 15px}
+#pag-riepilogo-volume .rv-k>span{font-size:9px;letter-spacing:.16em;color:var(--fioco)}
+#pag-riepilogo-volume .rv-k>b{font-family:var(--mono);font-size:24px;font-weight:500;letter-spacing:-.04em}
+#pag-riepilogo-volume .rv-k>em{font-family:var(--mono);font-size:10px;color:var(--fioco)}
+#pag-riepilogo-volume .rv-card{border:1px solid var(--ovf-bordo);border-radius:22px;background:var(--ovf-vetro);backdrop-filter:blur(14px);padding:18px 20px}
+#pag-riepilogo-volume .rv-ch h4,#pag-riepilogo-volume .rv-ch h3{font-family:var(--ovf-serif);font-size:20px;font-weight:400;color:var(--testo)}
+#pag-riepilogo-volume .rv-ch span,#pag-riepilogo-volume .rv-chnota{font-family:var(--mono);font-size:10px;color:var(--fioco)}
+#pag-riepilogo-volume .rv-numero{border:1px solid var(--ovf-bordo);border-radius:18px;background:var(--ovf-kpi);backdrop-filter:blur(10px)}
+#pag-riepilogo-volume .rv-et{font-size:9px;letter-spacing:.16em;color:var(--fioco)}
+#pag-riepilogo-volume .rv-cifra{font-family:var(--mono);font-size:30px;font-weight:500;letter-spacing:-.04em}
+#pag-riepilogo-volume .rv-seg{border:1px solid var(--ovf-bordo);border-radius:99px;background:var(--ovf-vetro)}
+#pag-riepilogo-volume .rv-seg button{border-radius:99px;font-family:var(--mono);font-size:10.5px;color:var(--muto)}
+#pag-riepilogo-volume .rv-seg button.on{background:linear-gradient(135deg,var(--purple),var(--pink));color:white}
+#pag-riepilogo-volume .rv-tab th{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--fioco);border-bottom:1px solid var(--ovf-bordo)}
+#pag-riepilogo-volume .rv-tab td{border-bottom:1px solid var(--ovf-filetto);color:var(--muto)}
+#pag-riepilogo-volume .rv-tab td b{color:var(--testo);font-weight:600}
+#pag-riepilogo-volume .rv-tab td.num,#pag-riepilogo-volume .rv-tab-volume th.rv-tnum,#pag-riepilogo-volume .rv-tab-volume td.rv-tnum{font-family:var(--mono);font-variant-numeric:tabular-nums}
+#pag-riepilogo-volume .rv-tab-volume tbody th.rv-tlab{font-family:var(--ovf-serif);font-size:14px;font-weight:400;color:var(--testo);border-bottom:1px solid var(--ovf-filetto)}
+#pag-riepilogo-volume .rv-tab-volume td{border-bottom:1px solid var(--ovf-filetto)}
+#pag-riepilogo-volume .rv-tab-volume tfoot th,#pag-riepilogo-volume .rv-tab-volume tfoot td{border-top:1px solid var(--ovf-bordo);font-family:var(--mono)}
+#pag-riepilogo-volume .rv-hc{border-radius:8px;font-family:var(--mono);font-size:10.5px;font-weight:500;background:var(--ovf-traccia)}
+#pag-riepilogo-volume .rv-hh{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--fioco)}
+#pag-riepilogo-volume .rv-hl{font-family:var(--mono);font-size:11.5px;color:var(--testo)}
+#pag-riepilogo-volume .rv-ht{color:var(--lav);font-family:var(--mono);font-weight:500}
+#pag-riepilogo-volume .rv-barra{padding:5px 0}
+#pag-riepilogo-volume .rv-bnome{font-family:var(--ovf-serif);font-size:15px;font-weight:400;color:var(--testo)}
+#pag-riepilogo-volume .rv-bin{height:8px;border:0;border-radius:99px;background:var(--ovf-traccia)}
+#pag-riepilogo-volume .rv-bin i{border-radius:99px;background:linear-gradient(90deg,var(--purple),var(--pink));box-shadow:0 0 12px rgba(255,45,149,.45)}
+#pag-riepilogo-volume .rv-bnum b{font-family:var(--mono);font-weight:500;color:var(--pink)}
+#pag-riepilogo-volume .rv-asse{font-family:var(--mono);color:var(--fioco)}
+#pag-riepilogo-volume .rv-coltorre{border:1px solid var(--ovf-bordo);border-radius:10px;background:var(--ovf-vetro)}
+#pag-riepilogo-volume .rv-coltorre i{background:linear-gradient(180deg,var(--purple),var(--pink))}
+#pag-riepilogo-volume .rv-colval{font-family:var(--mono);font-weight:500}
+#pag-riepilogo-volume .rv-vai{border-radius:99px;background:linear-gradient(135deg,var(--pink),var(--purple));color:white}
+#pag-riepilogo-volume .rv-ponte{border-top:1px solid var(--ovf-filetto)}
+#pag-riepilogo-volume .rv-link{color:var(--testo)}
+#pag-riepilogo-volume .rv-btn,#pag-riepilogo-volume .rv-sel{border-radius:99px;border:1px solid var(--ovf-bordo);background:var(--ovf-vetro);font-family:var(--mono);font-size:10.5px;color:var(--lav)}
+#pag-riepilogo-volume .rv-nota,#pag-riepilogo-volume .rv-regola{font-size:10.5px;color:var(--fioco)}
+#pag-riepilogo-volume .rv-mini{background:var(--ovf-traccia);border-radius:99px}
+#pag-riepilogo-volume .rv-mini i{background:linear-gradient(90deg,var(--purple),var(--pink));border-radius:99px}
+#pag-riepilogo-volume .rv-sinergia{border-top:1px solid var(--ovf-filetto)}
+#pag-riepilogo-volume .rv-sin-t b{font-family:var(--ovf-serif);font-size:15px;font-weight:400}
+</style>
 <style id="dv-facce-fix">
 /* passo 67 — una sola faccia per volta, scelta da data-faccia.
    Le sette <g> le inietta comune/diva-facce.js: qui c'e' solo chi si vede. */
@@ -12318,7 +12420,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b2.106-passo175-overview-fascicolo-neon-20261231"></script>
+<script src="../app-config-b.js?v=b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231"></script>
 <script id="controllo-versione-pc">
 (function(){
   var corrente = window.BD_B && window.BD_B.build ? String(window.BD_B.build) : "";
@@ -12530,16 +12632,16 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b2.106-passo175-overview-fascicolo-neon-20261231"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b2.106-passo175-overview-fascicolo-neon-20261231"></script>
-<script type="module" src="./app-v31.js?v=b2.106-passo175-overview-fascicolo-neon-20261231"></script>
-<script type="module" src="./diva-pc.js?v=b2.106-passo175-overview-fascicolo-neon-20261231"></script>
-<script type="module" src="./importa-storico-a.js?v=b2.106-passo175-overview-fascicolo-neon-20261231"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b2.106-passo175-overview-fascicolo-neon-20261231"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b2.106-passo175-overview-fascicolo-neon-20261231"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b2.106-passo175-overview-fascicolo-neon-20261231"></script>
-<script type="module" src="./reset-bulk-cut-pc.js?v=b2.106-passo175-overview-fascicolo-neon-20261231"></script>
-<script type="module" src="./decisioni-feedback-pc.js?v=b2.106-passo175-overview-fascicolo-neon-20261231"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231"></script>
+<script type="module" src="./app-v31.js?v=b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231"></script>
+<script type="module" src="./diva-pc.js?v=b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231"></script>
+<script type="module" src="./importa-storico-a.js?v=b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231"></script>
+<script type="module" src="./reset-bulk-cut-pc.js?v=b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231"></script>
+<script type="module" src="./decisioni-feedback-pc.js?v=b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i
