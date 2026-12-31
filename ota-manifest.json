@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.108-passo177-programmi-fascicolo-neon-20261231",
+ "build": "b2.109-passo178-pianificazione-alimentazione-misure-fascicolo-neon-20261231",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "c8b5d1b769cccc0aeae8472aadf91d291af3d1a42eb05184a70ef4dec2352628",
+ "hashBundle": "cb1c1ebb1a3217b9f15fade93f23c0028ca091d8d6ef0e397093d785ff1e1651",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "e697b08e4a573833059e27ee644ec4ec869080206295d0758ddf16ec65582cf7",
-   "bytes": 1287
+   "sha256": "508af6c945b73d2928f61bcdfab2e9903ecb5b09d728021d135bd5cacebb0c2e",
+   "bytes": 1313
   },
   {
    "path": "comune/accesso.js",
@@ -1003,8 +1003,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "9ddac305f30fcf9780c6d8d07366e990506d26674ee42cc9ad2492bf41e66c88",
-   "bytes": 2769
+   "sha256": "dddb966b9b7e954c858cc1a8a85dc7196d94d83276148cae50839aa5fe6a3c52",
+   "bytes": 2821
   },
   {
    "path": "mobile/_anteprima-alim-fase-pc.html",
@@ -1099,8 +1099,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "a65ba4e5e0ede56e1f0062def91e974d919e1434f9a2c35af84cd28896d06ded",
-   "bytes": 67722
+   "sha256": "20e2404807c6c0f38b3c57b4d6e5ca6884b1bb4df027e3ecfad60a605f9ca2d0",
+   "bytes": 67800
   },
   {
    "path": "mobile/lettura.html",

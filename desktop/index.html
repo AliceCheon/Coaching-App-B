@@ -1408,6 +1408,118 @@ body[data-theme="light"] #pag-programma-1,body[data-theme="light"] #pag-scheletr
 #pag-curve-forza .rv-seg button{border-radius:99px;font-family:var(--mono);font-size:10.5px;color:var(--muto)}
 #pag-curve-forza .rv-seg button.on{background:linear-gradient(135deg,var(--purple),var(--pink));color:white}
 </style>
+<style id="ovf-pers">
+/* ---- passo 178 · Pianificazione, Alimentazione, Misure, Monitor peso, Monitor annuale,
+   Integratori, Archivio e Impostazioni in «Fascicolo Neon» ----
+   Stessi token --ovf-* del passo 175, stesse regole: serif Georgia sui titoli, vetro sui
+   contenitori, filetti hairline, numeri in mono, pillole al posto dei bottoni quadri.
+   Solo CSS, scoped su ciascuna tab. */
+#pag-pianificazione,#pag-alimentazione,#pag-misure,#pag-monitor-peso,#pag-monitor-annuale,#pag-integratori,#pag-archivio,#pag-impostazioni{--ovf-vetro:rgba(255,255,255,.045);--ovf-bordo:rgba(255,255,255,.11);--ovf-filetto:rgba(255,255,255,.085);--ovf-traccia:rgba(255,255,255,.09);--ovf-kpi:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));--ovf-serif:Georgia,"Times New Roman",serif}
+body[data-theme="light"] #pag-pianificazione,body[data-theme="light"] #pag-alimentazione,body[data-theme="light"] #pag-misure,body[data-theme="light"] #pag-monitor-peso,body[data-theme="light"] #pag-monitor-annuale,body[data-theme="light"] #pag-integratori,body[data-theme="light"] #pag-archivio,body[data-theme="light"] #pag-impostazioni{--ovf-vetro:rgba(45,25,65,.045);--ovf-bordo:rgba(45,25,65,.16);--ovf-filetto:rgba(45,25,65,.11);--ovf-traccia:rgba(45,25,65,.10);--ovf-kpi:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.55))}
+#pag-pianificazione h2,#pag-alimentazione h2,#pag-misure h2,#pag-monitor-peso h2,#pag-monitor-annuale h2,#pag-integratori h2,#pag-archivio h2,#pag-impostazioni h2,#pag-pianificazione h3,#pag-alimentazione h3,#pag-misure h3,#pag-monitor-peso h3,#pag-monitor-annuale h3,#pag-integratori h3,#pag-archivio h3,#pag-impostazioni h3{font-family:var(--ovf-serif);font-weight:400;letter-spacing:-.01em}
+/* --- Alimentazione: p7 --- */
+#pag-alimentazione .p7-head h1{font-family:var(--ovf-serif);font-weight:400;font-size:46px;line-height:.98;letter-spacing:-.03em;color:var(--testo)}
+#pag-alimentazione .p7-card{border:1px solid var(--ovf-bordo);border-radius:22px;background:var(--ovf-vetro);backdrop-filter:blur(14px)}
+#pag-alimentazione .p7-card h2{font-size:22px;color:var(--testo);margin:0 0 6px}
+#pag-alimentazione .p7-note2{font-family:var(--mono);font-size:10.5px;color:var(--fioco);line-height:1.6}
+#pag-alimentazione .p7-fasi b{font-family:var(--mono);font-weight:500}
+#pag-alimentazione .p7-chip,#pag-alimentazione .p7-lab{border:1px solid var(--ovf-bordo);border-radius:99px;background:var(--ovf-vetro);font-family:var(--mono);font-size:9.5px;color:var(--lav)}
+/* --- Monitor annuale: ma --- */
+#pag-monitor-annuale .ma-testa h1{font-family:var(--ovf-serif);font-weight:400;font-size:46px;line-height:.98;letter-spacing:-.03em;color:var(--testo)}
+#pag-monitor-annuale .ma-anno{border:1px solid var(--ovf-bordo);background:var(--ovf-vetro);border-radius:99px}
+#pag-monitor-annuale .ma-anno b{font-family:var(--mono);font-weight:500}
+#pag-monitor-annuale .ma-griglia{padding:16px 16px 12px;border:1px solid var(--ovf-bordo);border-radius:22px;background:var(--ovf-vetro);backdrop-filter:blur(14px)}
+#pag-monitor-annuale .ma-giorni,#pag-monitor-annuale .ma-mesi{font-family:var(--mono);font-size:9.5px;color:var(--fioco)}
+#pag-monitor-annuale .ma-c{background:var(--ovf-traccia);border:1px solid var(--ovf-filetto);border-radius:4px}
+#pag-monitor-annuale .ma-c.l1{background:var(--pink);border-color:var(--pink);box-shadow:0 0 8px rgba(255,45,149,.45)}
+#pag-monitor-annuale .ma-kpi,#pag-monitor-annuale .ma-k{border:1px solid var(--ovf-bordo);border-radius:22px;background:var(--ovf-kpi);backdrop-filter:blur(14px)}
+#pag-monitor-annuale .ma-l{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--fioco)}
+#pag-monitor-annuale .ma-v b{font-family:var(--mono);font-weight:500;background:linear-gradient(95deg,var(--pink),var(--lav));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+#pag-monitor-annuale .ma-m{font-family:var(--mono);font-size:10px;color:var(--fioco)}
+#pag-monitor-annuale .ma-barra{background:var(--ovf-traccia);border-radius:99px;overflow:hidden}
+#pag-monitor-annuale .ma-barra i{background:linear-gradient(90deg,var(--pink),var(--lav))}
+/* --- Misure: mv --- */
+#pag-misure .mv-tit{font-family:var(--ovf-serif);font-weight:400;font-size:46px;line-height:.98;letter-spacing:-.03em;color:var(--testo)}
+#pag-misure .mv-h3,#pag-misure .mv-ch-t{font-family:var(--ovf-serif);font-weight:400;font-size:20px;color:var(--testo)}
+#pag-misure .mv-card{border:1px solid var(--ovf-bordo);border-radius:22px;background:var(--ovf-vetro);backdrop-filter:blur(14px)}
+#pag-misure .mv-tab th{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--fioco);border-bottom:1px solid var(--ovf-bordo)}
+#pag-misure .mv-tab td{border-bottom:1px solid var(--ovf-filetto)}
+#pag-misure .mv-num,#pag-misure .mv-val,#pag-misure .mv-somma{font-family:var(--mono);font-weight:500}
+#pag-misure .mv-sel,#pag-misure .mv-pillola{border:1px solid var(--ovf-bordo);border-radius:99px;background:var(--ovf-vetro);font-family:var(--mono);font-size:10.5px;color:var(--lav)}
+#pag-misure .mv-freccia{border:1px solid var(--ovf-bordo);border-radius:50%;background:var(--ovf-vetro);color:var(--testo)}
+#pag-misure .mv-vuoto,#pag-misure .mv-nota-sagoma,#pag-misure .mv-legenda{font-family:var(--mono);font-size:10px;color:var(--fioco)}
+#pag-misure .mv-piede{border-top:1px solid var(--ovf-filetto)}
+#pag-misure .mv-spark path,#pag-misure .mv-spark polyline{stroke:var(--pink)}
+/* --- Monitor peso: pw --- */
+#pag-monitor-peso .pw-testa-t h2,#pag-monitor-peso .pw-ch h3{font-family:var(--ovf-serif);font-weight:400;font-size:46px;line-height:.98;letter-spacing:-.03em;color:var(--testo)}
+#pag-monitor-peso .pw-ch h3{font-size:20px}
+#pag-monitor-peso .pw-card{border:1px solid var(--ovf-bordo);border-radius:22px;background:var(--ovf-vetro);backdrop-filter:blur(14px)}
+#pag-monitor-peso .pw-kpi,#pag-monitor-peso .pw-k{border:1px solid var(--ovf-bordo);border-radius:14px;background:var(--ovf-kpi)}
+#pag-monitor-peso .pw-kn,#pag-monitor-peso .pw-kv{font-family:var(--mono);font-weight:500}
+#pag-monitor-peso .pw-kl{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--fioco)}
+#pag-monitor-peso .pw-tab th{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--fioco);border-bottom:1px solid var(--ovf-bordo)}
+#pag-monitor-peso .pw-tr td,#pag-monitor-peso .pw-tr th{border-bottom:1px solid var(--ovf-filetto)}
+#pag-monitor-peso .pw-nota,#pag-monitor-peso .pw-leg,#pag-monitor-peso .pw-legv{font-family:var(--mono);font-size:10px;color:var(--fioco)}
+#pag-monitor-peso .pw-badge,#pag-monitor-peso .pw-data-pill,#pag-monitor-peso .pw-ora,#pag-monitor-peso .pw-periodo{border:1px solid var(--ovf-bordo);border-radius:99px;background:var(--ovf-vetro);font-family:var(--mono);font-size:10px;color:var(--lav)}
+#pag-monitor-peso .pw-sel,#pag-monitor-peso .pw-tab{border:1px solid var(--ovf-bordo);border-radius:99px;background:var(--ovf-vetro);font-family:var(--mono);font-size:10.5px;color:var(--lav)}
+/* --- Integratori: in --- */
+#pag-integratori .in-tit{font-family:var(--ovf-serif);font-weight:400;font-size:46px;line-height:.98;letter-spacing:-.03em;text-transform:none;color:var(--testo)}
+#pag-integratori .in-sub{font-size:11.5px;color:var(--fioco);font-weight:400}
+#pag-integratori .in-periodo,#pag-integratori .in-freccia{border:1px solid var(--ovf-bordo);border-radius:99px;background:var(--ovf-vetro);font-family:var(--mono);font-size:10.5px;color:var(--lav)}
+#pag-integratori .in-card{border:1px solid var(--ovf-bordo);border-radius:22px;background:var(--ovf-vetro);backdrop-filter:blur(14px);padding:6px 12px 2px}
+#pag-integratori .in-tab th{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--pink);border-bottom:1px solid var(--ovf-bordo)}
+#pag-integratori .in-tab td{border-bottom:1px solid var(--ovf-filetto);color:var(--testo)}
+#pag-integratori .in-nome{font-family:var(--ovf-serif);font-size:16px;font-weight:400;color:var(--testo)}
+#pag-integratori .in-dose,#pag-integratori .in-quando,#pag-integratori .in-giorni,#pag-integratori .in-num,#pag-integratori .in-ader{font-family:var(--mono);font-size:10.5px;color:var(--muto)}
+#pag-integratori .in-nota,#pag-integratori .in-manca{font-family:var(--mono);font-size:10px;color:var(--fioco)}
+#pag-integratori .in-sup,#pag-integratori .in-badge{border:1px solid var(--ovf-bordo);border-radius:99px;background:var(--ovf-vetro);font-family:var(--mono);font-size:9.5px;color:var(--lav)}
+#pag-integratori .in-caselle span,#pag-integratori .in-caselle i{border-radius:4px}
+/* --- Archivio: ar --- */
+#pag-archivio .v-occhiello{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--pink)}
+#pag-archivio .ar-testa h2{font-size:46px;line-height:.98;letter-spacing:-.03em}
+#pag-archivio .ar-testa h2 i{font-style:italic;background:linear-gradient(95deg,var(--pink),var(--lav));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+#pag-archivio .v-testo{font-size:11.5px;color:var(--fioco);line-height:1.6}
+#pag-archivio .ar-esporta,#pag-archivio .rv-btn{border:1px solid var(--ovf-bordo);border-radius:99px;background:var(--ovf-vetro);color:var(--lav);font-family:var(--mono);font-size:10.5px;padding:11px 18px}
+#pag-archivio .ar-card{border:1px solid var(--ovf-bordo);border-radius:22px;background:var(--ovf-vetro);backdrop-filter:blur(14px)}
+#pag-archivio .ar-tab th{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--fioco);border-bottom:1px solid var(--ovf-bordo)}
+#pag-archivio .ar-tab td{border-bottom:1px solid var(--ovf-filetto);color:var(--muto)}
+#pag-archivio .ar-programma{font-family:var(--ovf-serif);font-size:16px;font-weight:400;color:var(--testo)}
+#pag-archivio .ar-num,#pag-archivio .ar-date,#pag-archivio .ar-periodo{font-family:var(--mono);font-size:10.5px}
+#pag-archivio .ar-pallino{border-radius:50%}
+#pag-archivio .ar-esito{border:1px solid var(--ovf-bordo);border-radius:99px;background:var(--ovf-vetro);font-family:var(--mono);font-size:9.5px;color:var(--lav);padding:4px 10px}
+#pag-archivio .mk-nota{border:1px solid var(--ovf-bordo);border-radius:14px;background:var(--ovf-vetro);font-family:var(--mono);font-size:10px;color:var(--fioco);line-height:1.6}
+#pag-archivio .ar-vuoto{font-family:var(--mono);font-size:10.5px;color:var(--fioco)}
+/* --- Impostazioni: st --- */
+#pag-impostazioni .pg-top h2,#pag-impostazioni .pg-tit{font-family:var(--ovf-serif);font-weight:400;font-size:46px;line-height:.98;letter-spacing:-.03em;background:none;color:var(--testo);-webkit-text-fill-color:currentColor}
+#pag-impostazioni .pg-sub{font-size:11.5px;color:var(--fioco);font-weight:400}
+#pag-impostazioni .st-card{border:1px solid var(--ovf-bordo);border-radius:22px;background:var(--ovf-vetro);backdrop-filter:blur(14px);box-shadow:none}
+#pag-impostazioni .st-card h3{font-family:var(--ovf-serif);font-size:20px;font-weight:400;color:var(--testo);border-bottom:1px solid var(--ovf-filetto);padding-bottom:10px;margin-bottom:4px}
+#pag-impostazioni .st-card p{font-size:11.5px;color:var(--muto);line-height:1.6}
+#pag-impostazioni .st-row{border-bottom:1px solid var(--ovf-filetto);font-size:11px;color:var(--muto)}
+#pag-impostazioni .st-row span{font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--fioco)}
+#pag-impostazioni .st-row b{font-family:var(--mono);font-weight:500;font-size:10.5px;color:var(--testo)}
+#pag-impostazioni .st-badge{border:1px solid var(--ovf-bordo);border-radius:99px;background:var(--ovf-vetro);font-family:var(--mono);font-size:9.5px}
+#pag-impostazioni .st-nota{font-family:var(--mono);font-size:9.5px;color:var(--fioco);line-height:1.6}
+#pag-impostazioni .st-act button{border:1px solid var(--ovf-bordo);border-radius:99px;background:var(--ovf-vetro);color:var(--lav);font-family:var(--mono);font-size:10px;padding:9px 16px}
+#pag-impostazioni .st-act button.prim{background:linear-gradient(135deg,var(--pink),var(--purple));border-color:transparent;color:white}
+#pag-impostazioni .st-card input[type="text"],#pag-impostazioni .st-card input[type="file"]{border:1px solid var(--ovf-bordo);border-radius:10px;background:var(--ovf-vetro);color:var(--testo);font-family:var(--mono);font-size:10.5px}
+#pag-impostazioni .st-card summary{font-family:var(--mono);font-size:10px;color:var(--lav)}
+/* --- Pianificazione: pz (la vista la disegna comune/vista-pianificazione.js) --- */
+#pag-pianificazione .pz-titolo{font-family:var(--ovf-serif);font-weight:400;font-size:46px;line-height:.98;letter-spacing:-.03em;color:var(--testo)}
+#pag-pianificazione .pz-dates{font-family:var(--mono);font-size:10.5px;color:var(--fioco)}
+#pag-pianificazione .pz-blocco{border:1px solid var(--ovf-bordo);border-radius:14px;background:var(--ovf-vetro)}
+#pag-pianificazione .pz-blocco-et{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fioco)}
+#pag-pianificazione .pz-blocco-n{font-family:var(--mono);font-weight:500}
+#pag-pianificazione .pz-blocco-pct{font-family:var(--mono);font-size:10px;color:var(--fioco)}
+#pag-pianificazione .pz-blocco-ico{border:1px solid var(--ovf-bordo);background:var(--ovf-vetro)}
+#pag-pianificazione .pz-programma,#pag-pianificazione .pz-scheda{border:1px solid var(--ovf-bordo);border-radius:22px;background:var(--ovf-vetro)}
+#pag-pianificazione .pz-testa h2,#pag-pianificazione .pz-programma h3,#pag-pianificazione .pz-scheda-nome{font-family:var(--ovf-serif);font-weight:400;color:var(--testo)}
+#pag-pianificazione .pz-tabella th,#pag-pianificazione .pz-th{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--fioco);border-bottom:1px solid var(--ovf-bordo)}
+#pag-pianificazione .pz-tabella td{border-bottom:1px solid var(--ovf-filetto)}
+#pag-pianificazione .pz-vai,#pag-pianificazione .pz-seg{border:1px solid var(--ovf-bordo);border-radius:99px;background:var(--ovf-vetro);font-family:var(--mono);font-size:10.5px;color:var(--lav)}
+#pag-pianificazione .pz-nota,#pag-pianificazione .pz-regola,#pag-pianificazione .pz-vuoto-testo{font-family:var(--mono);font-size:10px;color:var(--fioco);line-height:1.6}
+#pag-pianificazione .pz-settimana-n,#pag-pianificazione .pz-giorno-nome,#pag-pianificazione .pz-conto{font-family:var(--mono)}
+</style>
 <style id="dv-facce-fix">
 /* passo 67 — una sola faccia per volta, scelta da data-faccia.
    Le sette <g> le inietta comune/diva-facce.js: qui c'e' solo chi si vede. */
@@ -12476,7 +12588,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b2.108-passo177-programmi-fascicolo-neon-20261231"></script>
+<script src="../app-config-b.js?v=b2.109-passo178-pianificazione-alimentazione-misure-fascicolo-neon-20261231"></script>
 <script id="controllo-versione-pc">
 (function(){
   var corrente = window.BD_B && window.BD_B.build ? String(window.BD_B.build) : "";
@@ -12688,16 +12800,16 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b2.108-passo177-programmi-fascicolo-neon-20261231"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b2.108-passo177-programmi-fascicolo-neon-20261231"></script>
-<script type="module" src="./app-v31.js?v=b2.108-passo177-programmi-fascicolo-neon-20261231"></script>
-<script type="module" src="./diva-pc.js?v=b2.108-passo177-programmi-fascicolo-neon-20261231"></script>
-<script type="module" src="./importa-storico-a.js?v=b2.108-passo177-programmi-fascicolo-neon-20261231"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b2.108-passo177-programmi-fascicolo-neon-20261231"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b2.108-passo177-programmi-fascicolo-neon-20261231"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b2.108-passo177-programmi-fascicolo-neon-20261231"></script>
-<script type="module" src="./reset-bulk-cut-pc.js?v=b2.108-passo177-programmi-fascicolo-neon-20261231"></script>
-<script type="module" src="./decisioni-feedback-pc.js?v=b2.108-passo177-programmi-fascicolo-neon-20261231"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b2.109-passo178-pianificazione-alimentazione-misure-fascicolo-neon-20261231"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b2.109-passo178-pianificazione-alimentazione-misure-fascicolo-neon-20261231"></script>
+<script type="module" src="./app-v31.js?v=b2.109-passo178-pianificazione-alimentazione-misure-fascicolo-neon-20261231"></script>
+<script type="module" src="./diva-pc.js?v=b2.109-passo178-pianificazione-alimentazione-misure-fascicolo-neon-20261231"></script>
+<script type="module" src="./importa-storico-a.js?v=b2.109-passo178-pianificazione-alimentazione-misure-fascicolo-neon-20261231"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b2.109-passo178-pianificazione-alimentazione-misure-fascicolo-neon-20261231"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b2.109-passo178-pianificazione-alimentazione-misure-fascicolo-neon-20261231"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b2.109-passo178-pianificazione-alimentazione-misure-fascicolo-neon-20261231"></script>
+<script type="module" src="./reset-bulk-cut-pc.js?v=b2.109-passo178-pianificazione-alimentazione-misure-fascicolo-neon-20261231"></script>
+<script type="module" src="./decisioni-feedback-pc.js?v=b2.109-passo178-pianificazione-alimentazione-misure-fascicolo-neon-20261231"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i
