@@ -1,8 +1,8 @@
 {
-  "build": "b2.105-passo174-overview-atleta-come-prima-20261231",
+  "build": "b2.106-passo175-overview-fascicolo-neon-20261231",
   "versionCode": 294,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.94/barbell-diva-2.94-v294.apk",
-  "nota": "Bundle web b2.105 (PC, nessun nuovo APK): la tab Overview atleta torna com era prima dell audit — striscia Peso/BMR/TDEE/Target Cut, Calcolo BMR in 4 passi, tabella livello di attività, Stato di sintesi, KPI, trend gruppi muscolari, andamento peso, ultime sedute e Logbook dentro la stessa tab. Annullato il commit b2.104.",
+  "nota": "Overview atleta in stile «Fascicolo Neon» (proposta D): titolo serif Georgia con «atleta» in corsivo gradiente, sezioni numerate 00-05 con i filetti, la striscia del fabbisogno in vetro (Peso, BMR, TDEE, Target) con le note, le ciambelle neon di carico e aderenza, i cinque numeri di oggi in vetro, le barre e la linea del peso, il Logbook in vetro; via il calcolo del BMR in 4 passi; test 310 aggiornato e 349 nuovo; bump b2.106 (web, nessun APK)",
   "versionCodeNativoRichiesto": 294,
   "versionCodeNativoMinimo": 237
 }

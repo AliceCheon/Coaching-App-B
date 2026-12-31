@@ -2941,107 +2941,135 @@ document.addEventListener('DOMContentLoaded',function(){
     </section>
 
     <section class="voce-pag" id="pag-overview-atleta">
-  <!-- Passo 122 — Overview atleta nella forma della foto 09: titolo, i quattro
-       riquadri con le icone (Peso, BMR, TDEE, Target Cut), il calcolo del BMR
-       con Mifflin-St Jeor e la tabella del livello di attività. I numeri sono
-       quelli del calcolatore di Reset / Bulk / Cut: qui si leggono. -->
-  <div class="p7-head ov-testa">
-    <h1>Overview atleta</h1>
+  <!-- Passo 175 — Overview atleta in «Fascicolo Neon»: titolo serif (Georgia) con
+       «atleta» in corsivo gradiente, sezioni numerate 00–05 con i filetti, il vetro
+       solo sui dati. I numeri sono quelli del calcolatore di Reset / Bulk / Cut:
+       qui si leggono. Via il calcolo del BMR in 4 passi: il BMR resta nella
+       striscia, la formula spiegata no. -->
+  <div class="ovf-testa">
+    <div>
+      <span class="ovf-occhiello"><i></i>Barbell Diva B · overview atleta</span>
+      <h1 class="ovf-h1">Overview <em>atleta</em></h1>
+    </div>
   </div>
-  <div class="ov-spesa" id="ov-spesa">
-    <div class="ov-s">
-      <span class="ov-ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1.5 12H3.5z"/><circle cx="12" cy="6" r="2.2"/></svg></span>
-      <div class="ov-s-t"><span class="ov-l">Peso</span><div class="ov-v"><b id="ov-sp-peso">&mdash;</b><em>kg</em></div></div>
-    </div>
-    <div class="ov-s">
-      <span class="ov-ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-3.5 0-6-2.4-6-5.4 0-2.6 1.8-4 3-5.6.7-1 1.2-2 1.3-3 .8.5 1.7 1.4 2.2 2.5.6-.3 1-.8 1.3-1.3 1.4 1.3 4.2 3.9 4.2 7.4 0 3-2.5 5.4-6 5.4z"/><path d="M12 21c-1.6 0-2.8-1.2-2.8-2.7 0-1.5 1.3-2.2 2.8-4 1.5 1.8 2.8 2.5 2.8 4 0 1.5-1.2 2.7-2.8 2.7z"/></svg></span>
-      <div class="ov-s-t"><span class="ov-l">BMR</span><div class="ov-v"><b id="ov-sp-bmr">&mdash;</b><em>kcal</em></div></div>
-    </div>
-    <div class="ov-s">
-      <span class="ov-ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2.5L5 13h5.5l-1 8.5L18 11h-5.5z"/></svg></span>
-      <div class="ov-s-t"><span class="ov-l">TDEE</span><div class="ov-v"><b id="ov-sp-tdee">&mdash;</b><em>kcal</em></div></div>
-    </div>
-    <div class="ov-s">
-      <span class="ov-ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></span>
-      <div class="ov-s-t"><span class="ov-l">Target Cut</span><div class="ov-v"><b id="ov-sp-target">&mdash;</b><em>kcal</em></div><span class="ov-f" id="ov-sp-fase">fase</span></div>
-    </div>
-    <div class="ov-sp-nota" id="ov-sp-nota">Il conto è quello di Reset / Bulk / Cut.</div>
-  </div>
+  <div class="ovf-colofon"><span>peso · fabbisogno · settimana · andamento · sedute</span><span>dati: telefono + logbook</span></div>
 
-  <section class="ov-sez" id="ov-bmr">
-    <h2 id="ov-bmr-tit">Calcolo BMR &ndash; formula di Mifflin St Jeor (donne)</h2>
-    <div class="ov-bmr">
-      <div class="ov-step">
-        <span class="ov-num">1</span>
-        <span class="ov-snome">Input</span>
-        <ul class="ov-in">
-          <li><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1.5 12H3.5z"/><circle cx="12" cy="6" r="2.2"/></svg><b id="ov-bmr-peso">&mdash;</b></li>
-          <li><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8.5 6.5L12 3l3.5 3.5M8.5 17.5L12 21l3.5-3.5"/><path d="M17 8h3M17 16h3"/></svg><b id="ov-bmr-altezza">&mdash;</b></li>
-          <li><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5"/><path d="M8 13.5h2M14 13.5h2M8 17h2M14 17h2"/></svg><b id="ov-bmr-eta">&mdash;</b></li>
-        </ul>
+  <section class="ovf-sez ovf-primo">
+    <div class="ovf-num">00</div>
+    <div>
+      <div class="ovf-spesa" id="ov-spesa">
+      <div class="ovf-vetro ovf-cifre">
+        <div class="ovf-cif">
+          <div class="ovf-l">Peso</div>
+          <div class="ovf-n"><b id="ov-sp-peso">&mdash;</b><em>kg</em></div>
+          <span class="ovf-f" id="ov-sp-peso-n"></span>
+        </div>
+        <div class="ovf-cif">
+          <div class="ovf-l">BMR</div>
+          <div class="ovf-n"><b id="ov-sp-bmr">&mdash;</b><em>kcal</em></div>
+          <span class="ovf-f" id="ov-sp-bmr-n"></span>
+        </div>
+        <div class="ovf-cif">
+          <div class="ovf-l">TDEE</div>
+          <div class="ovf-n"><b id="ov-sp-tdee">&mdash;</b><em>kcal</em></div>
+          <span class="ovf-f" id="ov-sp-tdee-n"></span>
+        </div>
+        <div class="ovf-cif ovf-acc">
+          <div class="ovf-l">Target</div>
+          <div class="ovf-n"><b id="ov-sp-target">&mdash;</b><em>kcal</em></div>
+          <span class="ovf-f" id="ov-sp-fase">fase</span>
+        </div>
       </div>
-      <span class="ov-freccia" aria-hidden="true">&rarr;</span>
-      <div class="ov-step">
-        <span class="ov-num">2</span>
-        <span class="ov-snome">Costante Mifflin</span>
-        <div class="ov-cost"><span id="ov-bmr-cost-nome">Per donne:</span><b id="ov-bmr-cost-val">&mdash;</b></div>
-      </div>
-      <span class="ov-freccia" aria-hidden="true">&rarr;</span>
-      <div class="ov-step ov-step-calc">
-        <span class="ov-num">3</span>
-        <span class="ov-snome">Calcolo</span>
-        <div class="ov-formula" id="ov-bmr-formula">BMR = (10 × peso) + (6,25 × altezza) − (5 × età) − 161</div>
-        <div class="ov-sost" id="ov-bmr-sost">&mdash;</div>
-      </div>
-      <span class="ov-freccia" aria-hidden="true">&rarr;</span>
-      <div class="ov-step ov-step-ris">
-        <span class="ov-num">4</span>
-        <span class="ov-snome">Risultato</span>
-        <span class="ov-ris-l">BMR</span>
-        <div class="ov-ris"><b id="ov-bmr-ris">&mdash;</b><em>kcal</em></div>
+      <p class="ovf-frase" id="ov-sp-nota">Il conto è quello di Reset / Bulk / Cut.</p>
       </div>
     </div>
-    <p class="ov-bmr-nota" id="ov-bmr-nota"></p>
   </section>
 
-  <section class="ov-sez" id="ov-tdee">
-    <h2>Livello di attività e fattore TDEE</h2>
-    <table class="ov-att">
-      <thead><tr><th></th><th>Livello di attività</th><th>Descrizione</th><th>Fattore</th></tr></thead>
-      <tbody id="ov-tdee-righe"></tbody>
-    </table>
+  <section class="ovf-sez">
+    <div class="ovf-num">01</div>
+    <div>
+      <h2 class="ovf-tit">Settimana in corso</h2>
+      <p class="ovf-sub">aderenza e carico della settimana del blocco</p>
+      <p class="ovf-sint" id="ov-sint">calcolo dai dati del file&hellip;</p>
+      <div class="ovf-vetro ovf-ciamb">
+        <div class="ovf-donut" id="ov-d1">
+          <div class="ovf-dv">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><defs>
+              <linearGradient id="ovf-gv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--pink)"/><stop offset="1" style="stop-color:var(--purple)"/></linearGradient>
+              <linearGradient id="ovf-gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--lav)"/><stop offset="1" style="stop-color:var(--pink)"/></linearGradient>
+            </defs>
+              <circle class="ovf-dc" cx="32" cy="32" r="27"/>
+              <circle class="ovf-dp" id="ov-c1" cx="32" cy="32" r="27" stroke-dasharray="0 170"/></svg>
+            <div class="ovf-dnum" id="ov-n1">&mdash;</div>
+          </div>
+          <div>
+            <div class="ovf-dlab">Carico settimana</div>
+            <p class="ovf-dperche" id="ov-p1">programma non ancora letto</p>
+          </div>
+        </div>
+        <div class="ovf-donut" id="ov-d2">
+          <div class="ovf-dv">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <circle class="ovf-dc" cx="32" cy="32" r="27"/>
+              <circle class="ovf-dp lav" id="ov-c2" cx="32" cy="32" r="27" stroke-dasharray="0 170"/></svg>
+            <div class="ovf-dnum" id="ov-n2">&mdash;</div>
+          </div>
+          <div>
+            <div class="ovf-dlab">Aderenza 7 giorni</div>
+            <p class="ovf-dperche" id="ov-p2">logbook non ancora letto</p>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
-  <div class="p7-sint">
-    <div class="t"><b>Stato di sintesi</b><span id="ov-sint">calcolo dai dati del file&hellip;</span></div>
-    <div class="p7-donut" id="ov-d1">
-      <div class="dv"><svg viewBox="0 0 64 64"><circle class="dc" cx="32" cy="32" r="27"/>
-      <circle class="dp" id="ov-c1" cx="32" cy="32" r="27" stroke-dasharray="0 170"/></svg>
-      <div class="dnum" id="ov-n1">&mdash;</div></div>
-      <div class="dlab">Carico<br>settimana</div>
-      <div class="dperche" id="ov-p1">programma non ancora letto</div>
+
+  <section class="ovf-sez">
+    <div class="ovf-num">02</div>
+    <div>
+      <h2 class="ovf-tit">Livello di attività e fattore TDEE</h2>
+      <p class="ovf-sub">il livello si sceglie in Reset / Bulk / Cut — qui si legge, e si tocca per provarlo</p>
+      <table class="ov-att">
+        <thead><tr><th></th><th>Livello di attività</th><th>Descrizione</th><th>Fattore</th></tr></thead>
+        <tbody id="ov-tdee-righe"></tbody>
+      </table>
     </div>
-    <div class="p7-donut alt" id="ov-d2">
-      <div class="dv"><svg viewBox="0 0 64 64"><circle class="dc" cx="32" cy="32" r="27"/>
-      <circle class="dp" id="ov-c2" cx="32" cy="32" r="27" stroke-dasharray="0 170"/></svg>
-      <div class="dnum" id="ov-n2">&mdash;</div></div>
-      <div class="dlab">Aderenza<br>7 giorni</div>
-      <div class="dperche" id="ov-p2">logbook non ancora letto</div>
+  </section>
+
+  <section class="ovf-sez">
+    <div class="ovf-num">03</div>
+    <div>
+      <h2 class="ovf-tit">I numeri di oggi</h2>
+      <p class="ovf-sub">quello che arriva dal telefono, con la data</p>
+      <div class="ovf-kpi" id="ov-kpi"></div>
     </div>
-  </div>
-  <div class="p7-kpi" id="ov-kpi"></div>
-  <div class="p7-two">
-    <div class="p7-card"><h2>Trend gruppi muscolari &middot; serie in S1</h2>
-      <div class="p7-bars" id="ov-bars"></div>
-      <div class="p7-note2" id="ov-barsn"></div>
+  </section>
+
+  <section class="ovf-sez">
+    <div class="ovf-num">04</div>
+    <div>
+      <h2 class="ovf-tit">Andamento</h2>
+      <p class="ovf-sub">gruppi muscolari e peso</p>
+      <div class="ovf-and">
+        <div class="ovf-vetro ovf-panel">
+          <span class="ovf-pill">trend gruppi muscolari · serie in S1</span>
+          <div id="ov-bars"></div>
+          <p class="ovf-leg" id="ov-barsn"></p>
+        </div>
+        <div class="ovf-vetro ovf-panel">
+          <span class="ovf-pill" id="ov-pesot">Andamento peso</span>
+          <div id="ov-spark"></div>
+          <p class="ovf-leg" id="ov-leg"></p>
+        </div>
+      </div>
     </div>
-    <div class="p7-card"><h2 id="ov-pesot">Andamento peso</h2>
-      <div id="ov-spark"></div>
-      <div class="p7-legend" id="ov-leg"></div>
-    </div>
-  </div>
-  <div class="p7-one">
-    <div class="p7-card"><h2>Ultime sedute registrate</h2>
-      <div class="p7-chips" id="ov-sed"></div>
+  </section>
+
+  <section class="ovf-sez">
+    <div class="ovf-num">05</div>
+    <div>
+      <h2 class="ovf-tit">Sedute e logbook</h2>
+      <p class="ovf-sub">le date vengono dal Logbook, non dalle schede</p>
+      <div class="ovf-chips" id="ov-sed"></div>
       <div class="lb-wrap" id="lb-wrap">
         <div class="lb-head">
           <div class="lb-tit">Logbook<span class="lb-fonte" id="lb-fonte"></span></div>
@@ -3059,14 +3087,15 @@ document.addEventListener('DOMContentLoaded',function(){
           <select id="lb-ffonte" class="lb-sel"><option value="">Fonte: tutte</option><option value="App">Fonte: App</option><option value="Excel">Fonte: Excel</option><option value="Alice Logbook">Fonte: Alice Logbook</option><option value="Backup Alice 14/07/2026">Fonte: Backup Alice 14/07/2026</option><option value="Cloud">Fonte: Cloud</option><option value="Storico Excel">Fonte: Storico Excel</option></select>
           <span class="lb-conteggio" id="lb-conteggio"></span>
         </div>
-        <p class="p7-note2" id="lb-nota-b" hidden></p>
+        <p class="ovf-nota" id="lb-nota-b" hidden></p>
         <div class="lb-lista" id="lb-lista"></div>
       </div>
-      <div class="p7-note2">Le date vengono dalla colonna &laquo;Ultima&raquo; delle schede: &egrave; l&rsquo;ultima volta che hai eseguito quell&rsquo;esercizio.</div>
+      <div class="ovf-nota">Le date vengono dalla colonna &laquo;Ultima&raquo; delle schede: &egrave; l&rsquo;ultima volta che hai eseguito quell&rsquo;esercizio.</div>
     </div>
-  </div>
-  <div class="p7-note3"><b>Cosa non c&rsquo;&egrave; e perch&eacute;:</b> sonno, battito, passi e macro non sono nel backup &mdash;
-  arrivano dall&rsquo;app del telefono. I riquadri restano spenti finch&eacute; non li colleghi, invece di mostrare zeri finti.</div>
+  </section>
+
+  <p class="ovf-fine"><b>Cosa non c&rsquo;&egrave; e perch&eacute;:</b> sonno, battito, passi e macro non sono nel backup &mdash;
+  arrivano dall&rsquo;app del telefono. I riquadri restano spenti finch&eacute; non li colleghi, invece di mostrare zeri finti.</p>
 <script>
 /* Mostra (stato) e Fonte come nell app — v3: mappatura data-lb, niente osservatori */
 (function(){
@@ -4135,55 +4164,104 @@ body[data-theme="light"] .rv-btn,body[data-theme="light"] .sp-btn,body[data-them
 
 
 
-/* ---- passo 122 · Overview atleta: riquadri con icone, calcolo BMR e tabella TDEE della foto 09 ---- */
-.ov-testa h1{text-transform:uppercase;letter-spacing:.01em}
-.ov-s{display:flex;align-items:center;gap:11px}
-.ov-ic{width:40px;height:40px;border-radius:50%;border:1px solid var(--linea);color:var(--pink);display:grid;place-items:center;flex:none;background:var(--surface2)}
-.ov-s-t{min-width:0}
-.ov-l{display:block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fioco);font-weight:800;margin-bottom:3px}
-.ov-v{display:flex;align-items:baseline;gap:4px}
-.ov-v b{font-family:var(--mono);font-size:21px;font-weight:800;color:var(--testo);line-height:1.1}
-.ov-v em{font-style:normal;font-size:10px;color:var(--fioco);font-weight:700}
-.ov-f{display:block;font-size:9.5px;color:var(--fioco);font-weight:700;margin-top:2px}
-.ov-sez{background:var(--surface);border:1px solid var(--linea);border-radius:16px;padding:15px 16px;margin:0 0 14px}
-.ov-sez>h2{margin:0 0 13px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:900;color:var(--testo)}
-.ov-bmr{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
-.ov-step{flex:1 1 150px;min-width:0;background:var(--bg);border:1px solid var(--linea);border-radius:13px;padding:12px 13px;display:flex;flex-direction:column;gap:8px}
-.ov-step-calc{flex:1.5 1 220px}
-.ov-num{width:22px;height:22px;border-radius:50%;background:var(--pink);color:var(--bg);font-family:var(--mono);font-size:11px;font-weight:800;display:grid;place-items:center}
-.ov-snome{font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--fioco);font-weight:800}
-.ov-in{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
-.ov-in li{display:flex;align-items:center;gap:8px;color:var(--muto)}
-.ov-in li svg{color:var(--pink);flex:none}
-.ov-in li b{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--testo)}
-.ov-cost{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muto);font-weight:600}
-.ov-cost b{font-family:var(--mono);font-size:17px;color:var(--testo);font-weight:800}
-.ov-formula{font-family:var(--mono);font-size:10.5px;line-height:1.7;color:var(--muto)}
-.ov-sost{margin-top:auto;padding-top:8px;border-top:1px solid var(--linea);font-family:var(--mono);font-size:10.5px;line-height:1.6;color:var(--testo);overflow-wrap:anywhere}
-.ov-freccia{display:grid;place-items:center;color:var(--fioco);font-size:15px;flex:none}
-.ov-step-ris{align-items:flex-start}
-.ov-ris-l{font-size:10.5px;font-weight:800;color:var(--muto);letter-spacing:.06em}
-.ov-ris{display:flex;align-items:baseline;gap:5px;margin-top:4px}
-.ov-ris b{font-family:var(--mono);font-size:24px;font-weight:800;color:var(--pink);line-height:1.05}
-.ov-ris em{font-style:normal;font-size:10.5px;color:var(--fioco);font-weight:700}
-.ov-bmr-nota{margin:10px 0 0;font-size:10.5px;color:var(--fioco);line-height:1.5}
-.ov-bmr-nota:empty{display:none}
-.ov-att{width:100%;border-collapse:collapse}
-.ov-att thead th{text-align:left;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fioco);font-weight:800;padding:0 10px 8px;border-bottom:1px solid var(--linea)}
-.ov-att thead th:last-child,.ov-att-f{text-align:right}
-.ov-att thead th:first-child{width:34px}
-.ov-att td{padding:10px;border-bottom:1px solid var(--linea);font-size:12px;color:var(--testo);vertical-align:middle}
-.ov-att tr:last-child td{border-bottom:0}
-.ov-att-r{cursor:pointer}
-.ov-att-r.on td{background:color-mix(in srgb,var(--pink) 12%,var(--bg))}
-.ov-att-n{font-size:10.5px;font-weight:900;letter-spacing:.08em;color:var(--testo);white-space:nowrap}
-.ov-att-r.on .ov-att-n{color:var(--pink)}
-.ov-att-d{color:var(--muto);font-size:11.5px}
-.ov-att-f{font-family:var(--mono);font-weight:800;font-size:12.5px;white-space:nowrap}
-.ov-att-r.on .ov-att-f{color:var(--pink)}
-.ov-radio{width:14px;height:14px;border-radius:50%;border:1.6px solid var(--fioco);display:inline-block;vertical-align:-2px}
-.ov-radio.on{border-color:var(--pink);box-shadow:inset 0 0 0 3px var(--bg);background:var(--pink)}
-@media(max-width:860px){.ov-freccia{display:none}.ov-step{flex:1 1 100%}.ov-att-d{display:none}}
+/* ---- passo 175 · Overview atleta in stile «Fascicolo Neon» (serif Georgia + vetro, sezioni 00–05) ----
+   Il serif è quello di sempre del mockup (Georgia, nessun font da scaricare);
+   il vetro sta solo sui dati. Niente colori scritti a mano: solo token e rgba. */
+#pag-overview-atleta{--ovf-vetro:rgba(255,255,255,.045);--ovf-bordo:rgba(255,255,255,.11);--ovf-filetto:rgba(255,255,255,.085);--ovf-traccia:rgba(255,255,255,.09);--ovf-kpi:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));--ovf-serif:Georgia,"Times New Roman",serif;max-width:1180px}
+body[data-theme="light"] #pag-overview-atleta{--ovf-vetro:rgba(45,25,65,.045);--ovf-bordo:rgba(45,25,65,.16);--ovf-filetto:rgba(45,25,65,.11);--ovf-traccia:rgba(45,25,65,.10);--ovf-kpi:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.55))}
+body[data-theme="light"] .ovf-vetro{box-shadow:0 14px 34px rgba(45,25,65,.10)}
+.ovf-testa{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;border-bottom:1px solid var(--ovf-bordo);padding:0 0 16px}
+.ovf-occhiello{display:inline-flex;align-items:center;gap:8px;font:800 9.5px/1 var(--ff);letter-spacing:.2em;text-transform:uppercase;color:var(--lav);border:1px solid var(--ovf-bordo);background:var(--ovf-vetro);padding:7px 12px;border-radius:99px}
+.ovf-occhiello i{width:6px;height:6px;border-radius:50%;background:var(--pink);box-shadow:0 0 12px var(--pink)}
+#pag-overview-atleta h1.ovf-h1{font-family:var(--ovf-serif);font-size:56px;line-height:.95;letter-spacing:-.03em;font-weight:400;margin:14px 0 0;color:var(--testo)}
+#pag-overview-atleta h1.ovf-h1 em{font-style:italic;background:linear-gradient(95deg,var(--pink),var(--lav));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.ovf-colofon{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--fioco);padding:9px 0 6px}
+.ovf-sez{display:grid;grid-template-columns:56px minmax(0,1fr);gap:0 16px;border-top:1px solid var(--ovf-filetto);padding:22px 0 28px}
+.ovf-sez.ovf-primo{border-top:0;padding-top:8px}
+.ovf-num{font-family:var(--mono);font-size:12px;letter-spacing:.05em;color:var(--pink);padding-top:8px}
+.ovf-tit{font-family:var(--ovf-serif);font-size:26px;line-height:1.15;letter-spacing:-.01em;font-weight:400;margin:0;color:var(--testo)}
+.ovf-sub{font-size:11px;color:var(--fioco);margin:5px 0 16px}
+.ovf-vetro{background:var(--ovf-vetro);border:1px solid var(--ovf-bordo);border-radius:22px;backdrop-filter:blur(14px);box-shadow:0 20px 50px rgba(0,0,0,.28)}
+.ovf-cifre{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.ovf-cif{padding:20px 22px 18px;border-right:1px solid var(--ovf-filetto);min-width:0}
+.ovf-cif:last-child{border-right:0}
+.ovf-l{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--fioco);font-weight:800}
+.ovf-n{font-family:var(--mono);font-size:34px;font-weight:500;letter-spacing:-.04em;line-height:1;margin:10px 0 4px;color:var(--testo);display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.ovf-n em{font-style:normal;font-size:10.5px;color:var(--fioco);letter-spacing:0}
+.ovf-cif.ovf-acc .ovf-n b{background:linear-gradient(95deg,var(--pink),var(--lav));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.ovf-f{display:block;font-size:10.5px;color:var(--fioco);min-height:14px}
+.ovf-frase{font-size:11.5px;color:var(--muto);margin:12px 0 0}
+.ovf-sint{font-family:var(--ovf-serif);font-size:19px;line-height:1.35;margin:0 0 16px;color:var(--testo)}
+.ovf-ciamb{display:flex;gap:30px;padding:22px 24px;flex-wrap:wrap}
+.ovf-donut{flex:1 1 280px;display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;align-items:center}
+.ovf-dv{position:relative;width:92px;height:92px}
+.ovf-dv svg{width:92px;height:92px;transform:rotate(-90deg);filter:drop-shadow(0 0 9px rgba(255,79,163,.5))}
+.ovf-dc{fill:none;stroke:var(--ovf-traccia);stroke-width:7}
+.ovf-dp{fill:none;stroke:url(#ovf-gv);stroke-width:7;stroke-linecap:round;transition:stroke-dasharray .5s}
+.ovf-dp.lav{stroke:url(#ovf-gl)}
+.ovf-dnum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:17px;font-weight:500;color:var(--testo)}
+.ovf-dlab{font-family:var(--ovf-serif);font-size:17px;color:var(--testo)}
+.ovf-dperche{font-size:10.5px;color:var(--fioco);margin:3px 0 0;line-height:1.45}
+#pag-overview-atleta .ov-att{width:100%;border-collapse:collapse}
+#pag-overview-atleta .ov-att thead th{text-align:left;font:800 9px/1 var(--ff);letter-spacing:.16em;text-transform:uppercase;color:var(--fioco);padding:0 10px 9px 0;border-bottom:1px solid var(--ovf-bordo);background:transparent}
+#pag-overview-atleta .ov-att thead th:first-child{width:28px}
+#pag-overview-atleta .ov-att thead th:last-child{text-align:right;padding-right:0}
+#pag-overview-atleta .ov-att td{padding:11px 10px 11px 0;border-bottom:1px solid var(--ovf-filetto);color:var(--muto);font-size:12.5px;vertical-align:middle;background:transparent}
+#pag-overview-atleta .ov-att tr:last-child td{border-bottom:0}
+#pag-overview-atleta .ov-att-r{cursor:pointer}
+#pag-overview-atleta .ov-att-r.on td{background:transparent;color:var(--testo)}
+#pag-overview-atleta .ov-att-r.on td:first-child{box-shadow:inset 3px 0 0 var(--pink);padding-left:12px}
+#pag-overview-atleta .ov-att-n{font-size:10.5px;font-weight:900;letter-spacing:.08em;color:var(--muto);white-space:nowrap}
+#pag-overview-atleta .ov-att-r.on .ov-att-n{color:var(--testo)}
+#pag-overview-atleta .ov-att-d{color:var(--fioco);font-size:11.5px}
+#pag-overview-atleta .ov-att-f{text-align:right;padding-right:0;font-family:var(--mono);font-weight:500;font-size:12.5px;color:var(--lav);white-space:nowrap;font-variant-numeric:tabular-nums}
+#pag-overview-atleta .ov-att-r.on .ov-att-f{color:var(--pink)}
+#pag-overview-atleta .ov-radio{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--fioco);display:inline-block;vertical-align:-2px}
+#pag-overview-atleta .ov-radio.on{border-color:var(--pink);box-shadow:inset 0 0 0 3px var(--bg);background:var(--pink)}
+.ovf-kpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+#pag-overview-atleta .p7-k{border-radius:18px;padding:15px 16px;background:var(--ovf-kpi);border:1px solid var(--ovf-bordo);backdrop-filter:blur(10px);min-width:0}
+#pag-overview-atleta .p7-k .kl{font:800 9px/1 var(--ff);letter-spacing:.16em;text-transform:uppercase;color:var(--fioco);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pag-overview-atleta .p7-k .kd{width:6px;height:6px;border-radius:50%;background:var(--pink);box-shadow:0 0 10px var(--pink);flex:none}
+#pag-overview-atleta .p7-k .kv{font-family:var(--mono);font-size:25px;font-weight:500;letter-spacing:-.04em;line-height:1;margin:9px 0 2px;color:var(--testo);display:flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums}
+#pag-overview-atleta .p7-k .kv small{font:500 10px/1 var(--mono);color:var(--fioco);letter-spacing:0}
+#pag-overview-atleta .p7-k .ks{height:14px;margin-top:6px}
+#pag-overview-atleta .p7-k .ks svg{width:100%;height:14px;display:block}
+#pag-overview-atleta .p7-k .kf{font:600 10px/1.35 var(--ff);color:var(--fioco);margin-top:6px}
+#pag-overview-atleta .p7-k.nd{opacity:.62}
+#pag-overview-atleta .p7-k.nd .kd{background:var(--linea);box-shadow:none}
+.ovf-pill{display:inline-flex;font-family:var(--mono);font-size:10px;letter-spacing:.02em;font-weight:500;border:1px solid var(--ovf-bordo);background:var(--ovf-vetro);border-radius:99px;padding:5px 11px;color:var(--lav);margin:0 0 12px}
+.ovf-and{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
+.ovf-panel{padding:18px 20px;min-width:0}
+#ov-bars{display:flex;flex-direction:column;gap:3px}
+#pag-overview-atleta .p7-bar{display:grid;grid-template-columns:84px minmax(0,1fr) 28px;gap:10px;align-items:center;font:600 12px/1 var(--ff);color:var(--testo);padding:5px 0}
+#pag-overview-atleta .p7-bar .bt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pag-overview-atleta .p7-bar .btrack{display:block;height:8px;border-radius:99px;background:var(--ovf-traccia);overflow:hidden}
+#pag-overview-atleta .p7-bar .bfill{display:block;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--purple),var(--pink));box-shadow:0 0 12px rgba(255,45,149,.45)}
+#pag-overview-atleta .p7-bar .bval{text-align:right;font-family:var(--mono);color:var(--pink);font-weight:500;font-variant-numeric:tabular-nums}
+.ovf-leg{font-size:10px;color:var(--fioco);margin:10px 0 0;display:flex;gap:12px;flex-wrap:wrap;font-family:var(--mono)}
+#ov-spark svg polyline{stroke:var(--pink);filter:drop-shadow(0 0 6px rgba(255,45,149,.55))}
+#ov-spark svg circle{fill:var(--pink)}
+#ov-spark svg circle:last-child{fill:var(--lav)}
+.ovf-chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+#pag-overview-atleta .p7-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--ovf-bordo);border-radius:99px;padding:6px 12px;font-family:var(--mono);font-size:11px;letter-spacing:0;color:var(--lav);background:var(--ovf-vetro)}
+#pag-overview-atleta .p7-chip b{color:var(--pink);font-weight:500;margin-right:4px}
+#pag-overview-atleta .lb-wrap{margin-top:0;border:1px solid var(--ovf-bordo);border-radius:22px;background:var(--ovf-vetro);padding:20px 22px;backdrop-filter:blur(14px)}
+#pag-overview-atleta .lb-tit{font-family:var(--ovf-serif);font-size:22px;font-weight:400;color:var(--testo)}
+#pag-overview-atleta .lb-fonte{font-family:var(--ff);font-size:10.5px;color:var(--fioco);margin-left:8px;font-weight:400}
+#pag-overview-atleta .lb-btn{border-radius:99px;border:1px solid var(--ovf-bordo);background:var(--ovf-vetro);color:var(--testo);font-size:11px;padding:6px 13px}
+#pag-overview-atleta .lb-btn:hover{border-color:var(--pink);color:var(--pink)}
+#pag-overview-atleta .lb-sel{background:var(--ovf-vetro);border:1px solid var(--ovf-bordo);border-radius:99px;font-size:11px;color:var(--testo);padding:6px 11px}
+#pag-overview-atleta .lb-conteggio{font-family:var(--mono);font-size:11px;color:var(--fioco)}
+#pag-overview-atleta .lb-lista{margin-top:12px;border:1px solid var(--ovf-filetto);border-radius:14px}
+#pag-overview-atleta .lb-tab{font-size:11.5px}
+#pag-overview-atleta .lb-tab th{background:transparent;color:var(--fioco);font-size:9px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;border-bottom:1px solid var(--ovf-bordo)}
+#pag-overview-atleta .lb-tab td{border-bottom:1px solid var(--ovf-filetto);color:var(--muto);background:transparent}
+#pag-overview-atleta .lb-tab td:first-child{font-family:var(--mono);color:var(--pink)}
+.ovf-nota{font:400 10.5px/1.45 var(--ff);color:var(--fioco);margin-top:10px}
+.ovf-fine{font-size:11px;color:var(--fioco);border-left:2px solid rgba(255,79,163,.55);padding:2px 0 2px 14px;line-height:1.6;margin:26px 0 0}
+.ovf-fine b{color:var(--muto)}
+@media(max-width:980px){.ovf-cifre{grid-template-columns:repeat(2,minmax(0,1fr))}.ovf-cif:nth-child(2){border-right:0}.ovf-cif:nth-child(1),.ovf-cif:nth-child(2){border-bottom:1px solid var(--ovf-filetto)}.ovf-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.ovf-and{grid-template-columns:1fr}}
+@media(max-width:760px){.ovf-sez{grid-template-columns:1fr;gap:0}.ovf-num{padding-top:0;margin-bottom:6px}#pag-overview-atleta h1.ovf-h1{font-size:40px}}
 /* ---- passo 119 · Monitor annuale: la griglia delle sedute e i quattro numeri della foto 06 ---- */
 /* La lampadina del tema (#bd-tema) è fissa in alto a destra: 44px, a 20px dal
    bordo, sopra le pagine. Le testate in cima alla pagina con un tasto a destra
@@ -4407,11 +4485,6 @@ html body .voce-pag .ma-testa,html body .voce-pag .sp-testa,html body .voce-pag 
 .rb-nota{font-size:10.5px;color:var(--muto);margin-top:10px;line-height:1.5}
 @media(max-width:760px){.rb-tab th:nth-child(2),.rb-tab td:nth-child(2),.rb-tab th:nth-child(4),.rb-tab td:nth-child(4){display:none}}
 /* ---- passo 112 · Overview atleta: la striscia della spesa energetica (foto 09) ---- */
-.ov-spesa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
-@media(max-width:900px){.ov-spesa{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.ov-s{background:var(--surface);border:1px solid var(--linea);border-radius:13px;padding:11px 13px;min-width:0}
-/* Passo 122 — la striscia ha le icone e il contenuto raggruppato in .ov-s-t. */
-.ov-sp-nota{grid-column:1/-1;font-size:10.5px;color:var(--muto);font-weight:600;padding:0 2px}
 /* ---- passo 111 · Archivio programmi nella forma della foto 17 ---- */
 .ar{display:flex;flex-direction:column;gap:12px}
 .ar-testa{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -11063,36 +11136,6 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
           '<td class="ov-att-f">' + a.k.toFixed(3).replace('.', ',') + '</td></tr>';
       }).join('');
     }
-    function pittaBmrOverview(bm){
-      var sesso = SESSO;
-      var pv = el('ov-bmr-peso'), av = el('ov-bmr-altezza'), ev = el('ov-bmr-eta');
-      if(pv) pv.textContent = PESO != null ? it(PESO, 1) + ' kg' : '—';
-      if(av) av.textContent = H != null ? H + ' cm' : '—';
-      if(ev) ev.textContent = ETA != null ? ETA + ' anni' : '—';
-      var tit = el('ov-bmr-tit');
-      if(tit) tit.textContent = 'Calcolo BMR – formula di Mifflin St Jeor (' +
-        (sesso === 'd' ? 'donne' : sesso === 'u' ? 'uomini' : 'sesso non registrato') + ')';
-      var nome = el('ov-bmr-cost-nome'), cval = el('ov-bmr-cost-val');
-      if(nome) nome.textContent = sesso === 'u' ? 'Per uomini:' : 'Per donne:';
-      if(cval) cval.textContent = sesso === 'u' ? '+ 5' : (sesso === 'd' ? '− 161' : '—');
-      var form = el('ov-bmr-formula'), sost = el('ov-bmr-sost'), ris = el('ov-bmr-ris'), nota = el('ov-bmr-nota');
-      var manca = [];
-      if(PESO == null) manca.push('peso');
-      if(H == null) manca.push('altezza');
-      if(ETA == null) manca.push('età');
-      if(sesso !== 'd' && sesso !== 'u') manca.push('sesso');
-      if(form) form.textContent = 'BMR = (10 × peso) + (6,25 × altezza) − (5 × età) ' + (sesso === 'u' ? '+ 5' : '− 161');
-      if(bm == null || manca.length){
-        if(sost) sost.textContent = '—';
-        if(ris) ris.textContent = '—';
-        if(nota) nota.textContent = 'Non si calcola: ' + (manca.length ? 'mancano ' + manca.join(', ') : 'profilo non confermato') + '. Senza quei dati il conto sarebbe inventato.';
-        return;
-      }
-      if(sost) sost.textContent = '= (10 × ' + it(PESO, 1) + ') + (6,25 × ' + H + ') − (5 × ' + ETA + ') ' +
-        (sesso === 'u' ? '+ 5' : '− 161') + ' = ' + it(Math.round(bm)) + ' kcal';
-      if(ris) ris.textContent = it(Math.round(bm));
-      if(nota) nota.textContent = '';
-    }
     P_PROF = window.BDPesoB ? window.BDPesoB.leggiProfilo(window.__BDPROFILO_ANAGRAFICA || null) : P_PROF;
     H = P_PROF.confermato ? P_PROF.altezza : null;
     ETA = P_PROF.confermato ? P_PROF.eta : null;
@@ -11115,7 +11158,8 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
     if(el('ov-sp-target')) el('ov-sp-target').textContent = '—';
     if(el('ov-sp-peso')) el('ov-sp-peso').textContent = PESO ? it(PESO,1) : '—';
     if(el('ov-sp-fase')) el('ov-sp-fase').textContent = 'non calcolabile';
-    pittaBmrOverview(null);
+    if(el('ov-sp-bmr-n')) el('ov-sp-bmr-n').textContent = '';
+    if(el('ov-sp-tdee-n')) el('ov-sp-tdee-n').textContent = '';
     pittaAttivita(null);
     if(el('ov-sp-nota')) el('ov-sp-nota').textContent = 'BMR, TDEE e target non si mostrano: ' + (MANCA.length ? 'mancano ' + MANCA.join(', ') : 'il profilo non è confermato') + '. Peso ' + P_TESTO + '.';
     if(el('tb-attsel')) el('tb-attsel').textContent = 'non calcolabile';
@@ -11178,7 +11222,8 @@ window.BD_LB_EXCAT = {"Ab_Roll":"Addominali","Abductor":"Glutei","Addominali_liv
       if(el('ov-sp-target')) el('ov-sp-target').textContent = it(Math.round(target));
       if(el('ov-sp-peso')) el('ov-sp-peso').textContent = PESO ? it(PESO,1) : '—';
       if(el('ov-sp-fase')) el('ov-sp-fase').textContent = f.sotto;
-      pittaBmrOverview(b);
+      if(el('ov-sp-bmr-n')) el('ov-sp-bmr-n').textContent = 'Mifflin \u00b7 ' + (SESSO === 'd' ? 'donna' : 'uomo');
+      if(el('ov-sp-tdee-n')) el('ov-sp-tdee-n').textContent = 'livello ' + stato.att.toFixed(3).replace('.', ',');
       pittaAttivita(stato.att);
       if(el('ov-sp-nota')) el('ov-sp-nota').textContent = 'Calcolati in Reset / Bulk / Cut con i tuoi dati: peso ' + (PESO ? it(PESO,1) : '—') + ' kg, altezza ' + H + ' cm, ' + ETA + ' anni, ' + (SESSO === 'd' ? 'donna' : 'uomo') + '.';
       var a = ATT.filter(function(x){ return x.k === stato.att; })[0] || ATT[2];
@@ -12273,7 +12318,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b2.105-passo174-overview-atleta-come-prima-20261231"></script>
+<script src="../app-config-b.js?v=b2.106-passo175-overview-fascicolo-neon-20261231"></script>
 <script id="controllo-versione-pc">
 (function(){
   var corrente = window.BD_B && window.BD_B.build ? String(window.BD_B.build) : "";
@@ -12485,16 +12530,16 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b2.105-passo174-overview-atleta-come-prima-20261231"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b2.105-passo174-overview-atleta-come-prima-20261231"></script>
-<script type="module" src="./app-v31.js?v=b2.105-passo174-overview-atleta-come-prima-20261231"></script>
-<script type="module" src="./diva-pc.js?v=b2.105-passo174-overview-atleta-come-prima-20261231"></script>
-<script type="module" src="./importa-storico-a.js?v=b2.105-passo174-overview-atleta-come-prima-20261231"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b2.105-passo174-overview-atleta-come-prima-20261231"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b2.105-passo174-overview-atleta-come-prima-20261231"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b2.105-passo174-overview-atleta-come-prima-20261231"></script>
-<script type="module" src="./reset-bulk-cut-pc.js?v=b2.105-passo174-overview-atleta-come-prima-20261231"></script>
-<script type="module" src="./decisioni-feedback-pc.js?v=b2.105-passo174-overview-atleta-come-prima-20261231"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b2.106-passo175-overview-fascicolo-neon-20261231"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b2.106-passo175-overview-fascicolo-neon-20261231"></script>
+<script type="module" src="./app-v31.js?v=b2.106-passo175-overview-fascicolo-neon-20261231"></script>
+<script type="module" src="./diva-pc.js?v=b2.106-passo175-overview-fascicolo-neon-20261231"></script>
+<script type="module" src="./importa-storico-a.js?v=b2.106-passo175-overview-fascicolo-neon-20261231"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b2.106-passo175-overview-fascicolo-neon-20261231"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b2.106-passo175-overview-fascicolo-neon-20261231"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b2.106-passo175-overview-fascicolo-neon-20261231"></script>
+<script type="module" src="./reset-bulk-cut-pc.js?v=b2.106-passo175-overview-fascicolo-neon-20261231"></script>
+<script type="module" src="./decisioni-feedback-pc.js?v=b2.106-passo175-overview-fascicolo-neon-20261231"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i

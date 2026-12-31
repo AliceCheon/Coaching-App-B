@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.105-passo174-overview-atleta-come-prima-20261231",
+ "build": "b2.106-passo175-overview-fascicolo-neon-20261231",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "145e5dd9350fbeb78faad5253c92dcb29a4c2a837a346d238efdbbd43b19d69d",
+ "hashBundle": "7cf1108402025e53d34ce0daaa479b0362e84bd73b68f48c60b57a966b156edd",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "0265a053d1fcbba9a699983dbaf84b0ddeffd77899c7a30d8753dadc0d1360ef",
-   "bytes": 1289
+   "sha256": "4d31443108367f8512b8a903e7084eff559f61fe9123db591103db71883c5665",
+   "bytes": 1286
   },
   {
    "path": "comune/accesso.js",
@@ -1003,8 +1003,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "63a0970351ab01b193b559c80d024941d12879ced03fd487ddad43c080fd9c36",
-   "bytes": 2773
+   "sha256": "656cd065bc57a3328562017ceaaff76f3e1accc5755f9f55182e8d1df7c42b80",
+   "bytes": 2767
   },
   {
    "path": "mobile/_anteprima-alim-fase-pc.html",
@@ -1099,8 +1099,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "bc52d0da802bb610530f785dd427efb9b5459cebf911d8542210ed5371a28b1f",
-   "bytes": 67728
+   "sha256": "ffdee8a7544793e1e26f332d1c7188df5e84b2c24063de442e167314f36a8c53",
+   "bytes": 67719
   },
   {
    "path": "mobile/lettura.html",
