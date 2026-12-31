@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "build": "b2.102-passo171-registro-fasi-20261230",
+ "build": "b2.103-passo172-colori-preworkout-a-sprazzi-20261231",
  "versionCodeNativoMinimo": 237,
- "hashBundle": "2bd33d3ad85e45619cdad23bfc90c0cb375a8a3a5839b5c064f723716acacd96",
+ "hashBundle": "7ce76bb32d14f3f175162b3ae59b478f4d5c7e014d7f32f25ba28dbd600edad1",
  "file": [
   {
    "path": "app-config-b.js",
    "url": "app-config-b.js",
-   "sha256": "a4a63b6720206b4299b700f4bd6b94654b3ab67bf1272b9fc6b1c9a8fcec483c",
-   "bytes": 1276
+   "sha256": "3c3eea68a27886b08f10a843ba79f15f7805e5937f726039d0a8bf53a139171a",
+   "bytes": 1290
   },
   {
    "path": "comune/accesso.js",
@@ -1003,8 +1003,8 @@
   {
    "path": "index.html",
    "url": "ota-intro.html",
-   "sha256": "b42a3432c02dd2b1bf4ae07b63ed0cdb8760ab83debd92faee3811e59b24cd16",
-   "bytes": 2747
+   "sha256": "f002f0f986d6fccd3dbeb070c3b27c5324b80fed9143fe1dc3467617860da1d4",
+   "bytes": 2775
   },
   {
    "path": "mobile/_anteprima-alim-fase-pc.html",
@@ -1099,8 +1099,8 @@
   {
    "path": "mobile/index.html",
    "url": "mobile/index.html",
-   "sha256": "801fe0fe70fdbe8c6b74427e51bb41b2a1bec8ed07fd0d9bd2006534f87a4329",
-   "bytes": 65013
+   "sha256": "bcc3915a0960c4927a1cab2bbe4698bb59ac5ce8e82996a7bb70535af4d71e12",
+   "bytes": 67731
   },
   {
    "path": "mobile/lettura.html",
@@ -1183,8 +1183,8 @@
   {
    "path": "mobile/telefono.js",
    "url": "mobile/telefono.js",
-   "sha256": "122c4a7dbe72f5de0ce054536b5765e348e33510c5a7cf794e9f0ad23536806b",
-   "bytes": 257086
+   "sha256": "529f6873d0eff09a51487a6f90584f6facf0fefbcd0599e36603331e84c002c5",
+   "bytes": 257095
   },
   {
    "path": "mobile/testo-immagine.js",

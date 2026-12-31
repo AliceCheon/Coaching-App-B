@@ -735,6 +735,39 @@ body[data-theme="light"] ::selection{background:rgba(255,45,149,.2);color:#24123
 .fd-seg{display:flex;gap:6px;margin-top:12px}
 .fd-seg i{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.16)}
 .fd-seg i.on{background:linear-gradient(90deg,#ff2d95,#ff7ad9);box-shadow:0 0 10px rgba(255,45,149,.85)}
+
+/* v2.103 — i colori del Pre-workout a sprazzi: Dashboard, Workout, Corpo, Altro.
+   Gli stessi toni della card Fase (carta viola in gradiente, bagliori rosa
+   neon) ma solo su pochi punti, non su tutto: la card del saluto, il recupero,
+   la settimana in corso, l'anteprima di oggi, la card esercizio della Live,
+   le schede accese in cima, le tessere di Altro e la voce del menu in basso. */
+:root{--pw-viola:linear-gradient(165deg,#2b0a57 0%,#4b1289 52%,#7b1fbd 100%);--pw-neon:linear-gradient(120deg,#ff2d95,#b46eff);--pw-bordo:rgba(255,110,195,.6);--pw-glow:rgba(255,45,149,.32)}
+
+/* Dashboard — la card del saluto e il recupero */
+.card.hero{background:var(--pw-viola) !important;border:1px solid var(--pw-bordo) !important;box-shadow:0 16px 44px rgba(8,2,20,.5),0 0 36px var(--pw-glow) !important}
+.card.hero::before{content:"";position:absolute;top:-70px;right:-50px;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(255,45,149,.42) 0%,rgba(255,45,149,0) 70%);pointer-events:none}
+.card.hero>*{position:relative;z-index:1}
+.card.readiness{border-color:rgba(255,110,195,.5) !important;box-shadow:0 10px 26px rgba(8,2,20,.35),0 0 26px rgba(255,45,149,.2) !important}
+.card.readiness .ring{box-shadow:0 0 20px rgba(255,45,149,.45)}
+
+/* Workout — la settimana in corso, la scheda di oggi, l'anteprima */
+.weeks div.on{background:var(--pw-neon);color:#fff;box-shadow:0 0 14px rgba(255,45,149,.6)}
+.chips div.oggi{background:var(--pw-neon);color:#fff;box-shadow:0 0 14px rgba(255,45,149,.5)}
+.card[data-anteprima-oggi],.card.pw-bordo{border-color:rgba(255,110,195,.55);box-shadow:0 10px 26px rgba(8,2,20,.35),0 0 24px rgba(255,45,149,.22)}
+.card[data-anteprima-oggi] .prog i{background:linear-gradient(90deg,#ff2d95,#ff7ad9);box-shadow:0 0 10px rgba(255,45,149,.7)}
+
+/* Workout · Live — il bordo della card esercizio */
+[data-live-scheda]>.card:first-child{border-color:rgba(255,110,195,.5);box-shadow:0 10px 26px rgba(8,2,20,.35),0 0 24px rgba(255,45,149,.2)}
+
+/* le schede accese in cima alle schermate (Corpo, Workout, Alimentazione) */
+.tabs div.on{background:var(--pw-neon);color:#fff;box-shadow:0 0 14px rgba(255,45,149,.45)}
+
+/* Altro / Impostazioni — le tessere e il promemoria */
+.card.ti .ic{background:linear-gradient(140deg,#7b1fbd,#ff2d95);box-shadow:0 0 18px rgba(255,45,149,.5)}
+.card[data-vai="notifiche"]{border-color:rgba(255,110,195,.5);box-shadow:0 0 24px rgba(255,45,149,.2)}
+
+/* la voce accesa del menu in basso, in tutte le schermate */
+.nav div.on{background:linear-gradient(140deg,rgba(255,45,149,.28),rgba(180,110,255,.22));color:var(--navon);box-shadow:0 0 16px rgba(255,45,149,.28) inset}
 </style>
 </head>
 <body data-theme="dark">
@@ -756,8 +789,8 @@ body[data-theme="light"] ::selection{background:rgba(255,45,149,.2);color:#24123
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="./telefono.js?v=b2.102-passo171-registro-fasi-20261230"></script>
-<script type="module" src="./sync.js?v=b2.102-passo171-registro-fasi-20261230"></script>
-<script type="module" src="./aggiornamento.js?v=b2.102-passo171-registro-fasi-20261230"></script>
+<script src="./telefono.js?v=b2.103-passo172-colori-preworkout-a-sprazzi-20261231"></script>
+<script type="module" src="./sync.js?v=b2.103-passo172-colori-preworkout-a-sprazzi-20261231"></script>
+<script type="module" src="./aggiornamento.js?v=b2.103-passo172-colori-preworkout-a-sprazzi-20261231"></script>
 </body>
 </html>

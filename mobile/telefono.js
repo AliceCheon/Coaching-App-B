@@ -841,7 +841,7 @@ ${corpoTab(0)}
 ${fascia()}
 ${strip("idle", "Il peso è solo un numero, io guardo il trend 💜")}
 <div class="card"><div class="g2"><div class="fld"><label>Data</label><input type="date" id="pesoData" class="in" aria-label="Data della pesata"></div><div class="fld"><label>Peso (kg)</label><input type="text" inputmode="decimal" class="in" id="pesoVal" placeholder="es. 63,5" aria-label="Peso di oggi in kg"></div></div><div class="fld"><label>Note (opzionale)</label><input type="text" class="in" id="pesoNota" placeholder="es. dopo pranzo, a digiuno…" aria-label="Nota della pesata"></div><button class="btn" data-peso-salva>Registra peso</button><div class="sub" data-peso-delta role="status" aria-live="polite"></div></div>
-<div class="card"><div class="ch"><h3>Trend delle pesate</h3><span class="pill ok">${DATI.peso && DATI.peso.reale ? DATI.peso.media7 + " kg di media" : "—"}</span></div>${DATI.peso && DATI.peso.reale ? graficoPeso("C") : VUOTO((DATI.motivi || {}).peso)}<div class="sub" data-peso-periodo>${testoPeriodo((DATI.peso || {}).giorni)}</div></div>
+<div class="card pw-bordo"><div class="ch"><h3>Trend delle pesate</h3><span class="pill ok">${DATI.peso && DATI.peso.reale ? DATI.peso.media7 + " kg di media" : "—"}</span></div>${DATI.peso && DATI.peso.reale ? graficoPeso("C") : VUOTO((DATI.motivi || {}).peso)}<div class="sub" data-peso-periodo>${testoPeriodo((DATI.peso || {}).giorni)}</div></div>
 ${composizioneCard()}
 <div class="hd">● Storico · tutte le pesate</div>
 <div class="card" data-storico-peso>${storicoPesoHTML()}</div>`;
