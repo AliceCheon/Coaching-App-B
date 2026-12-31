@@ -1352,6 +1352,62 @@ body[data-theme="light"] #pag-dashboard,body[data-theme="light"] #pag-riepilogo-
 #pag-riepilogo-volume .rv-sinergia{border-top:1px solid var(--ovf-filetto)}
 #pag-riepilogo-volume .rv-sin-t b{font-family:var(--ovf-serif);font-size:15px;font-weight:400}
 </style>
+<style id="ovf-programmi">
+/* ---- passo 177 · Programmi, Scheletri, Specializzazione, Progressioni e Curva di forza in «Fascicolo Neon» ----
+   Stessi token --ovf-* del passo 175, stesse regole: serif Georgia sui titoli, vetro sui
+   contenitori, filetti al posto delle ombre, niente colori scritti a mano. Solo CSS, scoped. */
+#pag-programma-1,#pag-scheletri,#pag-specializzazione,#pag-progressioni,#pag-curve-forza{--ovf-vetro:rgba(255,255,255,.045);--ovf-bordo:rgba(255,255,255,.11);--ovf-filetto:rgba(255,255,255,.085);--ovf-traccia:rgba(255,255,255,.09);--ovf-kpi:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));--ovf-serif:Georgia,"Times New Roman",serif}
+body[data-theme="light"] #pag-programma-1,body[data-theme="light"] #pag-scheletri,body[data-theme="light"] #pag-specializzazione,body[data-theme="light"] #pag-progressioni,body[data-theme="light"] #pag-curve-forza{--ovf-vetro:rgba(45,25,65,.045);--ovf-bordo:rgba(45,25,65,.16);--ovf-filetto:rgba(45,25,65,.11);--ovf-traccia:rgba(45,25,65,.10);--ovf-kpi:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.55))}
+#pag-programma-1 h2,#pag-scheletri h2,#pag-specializzazione h2,#pag-progressioni h2,#pag-curve-forza h2,#pag-programma-1 h3,#pag-scheletri h3,#pag-specializzazione h3,#pag-progressioni h3,#pag-curve-forza h3{font-family:var(--ovf-serif);font-weight:400;letter-spacing:-.01em}
+#pag-programma-1 .pg-tit{font-family:var(--ovf-serif);font-weight:400;font-size:46px;line-height:.98;letter-spacing:-.03em;background:none;color:var(--testo);-webkit-text-fill-color:currentColor}
+#pag-programma-1 .pg-tit i,#pag-programma-1 .pg-tit em{font-style:italic;background:linear-gradient(95deg,var(--pink),var(--lav));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+#pag-programma-1 .pg-sub{font-size:11px;color:var(--fioco);font-weight:400}
+#pag-programma-1 .pg-lib{border:1px solid var(--ovf-bordo);background:var(--ovf-vetro);color:var(--lav);font-family:var(--mono);font-size:10.5px;font-weight:500;border-radius:99px;padding:11px 18px}
+#pag-programma-1 .pg-badge{font-family:var(--mono);font-size:9px;border:1px solid var(--ovf-bordo);background:var(--ovf-vetro);border-radius:99px;padding:3px 9px;color:var(--lav)}
+#pag-programma-1 .pg-num b{font-family:var(--mono);font-weight:500}
+#pag-programma-1 .pg-num span{font-size:9px;letter-spacing:.16em;color:var(--fioco)}
+#pag-programma-1 .pg-riga{border:1px solid var(--ovf-bordo);border-radius:14px;background:var(--ovf-vetro)}
+#pag-programma-1 .pg-let{border-radius:10px}
+#pag-programma-1 .pg-apri{border:1px solid var(--ovf-bordo);border-radius:99px;font-family:var(--mono);font-size:10px;color:var(--lav);background:var(--ovf-vetro)}
+#pag-programma-1 .pg-tab th{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--fioco);border-bottom:1px solid var(--ovf-bordo)}
+#pag-programma-1 .pg-tab td{border-bottom:1px solid var(--ovf-filetto);color:var(--muto)}
+#pag-programma-1 .pg-tdnome{color:var(--testo);font-weight:600}
+#pag-programma-1 .p8-box{border:1px solid var(--ovf-bordo);border-radius:22px;background:var(--ovf-vetro);backdrop-filter:blur(14px)}
+#pag-programma-1 .p8-head{border-bottom:1px solid var(--ovf-filetto)}
+#pag-programma-1 .p8-nome{font-family:var(--ovf-serif);font-weight:400;font-size:22px;background:none;-webkit-text-fill-color:currentColor;color:var(--testo)}
+#pag-programma-1 .p8-sotto{font-family:var(--mono);font-size:10px;color:var(--fioco)}
+#pag-programma-1 .p8-reset{border:1px solid var(--ovf-bordo);background:var(--ovf-vetro);border-radius:99px;font-family:var(--mono);font-size:10px;color:var(--lav)}
+#pag-programma-1 .p8-scroll{border:1px solid var(--ovf-bordo);border-radius:14px;background:transparent}
+#pag-programma-1 .p8-tab th{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--fioco);border-bottom:1px solid var(--ovf-bordo)}
+#pag-programma-1 .p8-tab td{border-bottom:1px solid var(--ovf-filetto)}
+#pag-scheletri .v-occhiello{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--pink)}
+#pag-scheletri .sk-testa h2{font-size:46px;line-height:.98;letter-spacing:-.03em}
+#pag-scheletri .sk-testa h2 i{font-style:italic;background:linear-gradient(95deg,var(--pink),var(--lav));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+#pag-scheletri .v-testo{font-size:11.5px;color:var(--fioco);line-height:1.6}
+#pag-scheletri .sk-tab{border:1px solid var(--ovf-bordo);border-radius:99px;background:var(--ovf-vetro);font-family:var(--mono);font-size:10px;color:var(--muto)}
+#pag-scheletri .sk-tab.attiva{border-color:var(--pink);color:var(--testo)}
+#pag-scheletri .sk-card{border:1px solid var(--ovf-bordo);border-radius:22px;background:var(--ovf-vetro);backdrop-filter:blur(14px)}
+#pag-scheletri .sk-h b{font-family:var(--ovf-serif);font-size:20px;font-weight:400;color:var(--testo)}
+#pag-scheletri .sk-sub{font-family:var(--ovf-serif);font-size:18px;color:var(--testo)}
+#pag-scheletri .sk-salva,#pag-scheletri .sk-crea{border-radius:99px;background:linear-gradient(135deg,var(--pink),var(--purple));color:white;font-family:var(--mono);font-size:10.5px}
+#pag-scheletri .sk-annulla,#pag-scheletri .sk-addscheda{border-radius:99px;border:1px solid var(--ovf-bordo);background:var(--ovf-vetro);color:var(--lav);font-family:var(--mono);font-size:10.5px}
+#pag-specializzazione .sp-btn{border:1px solid var(--ovf-bordo);border-radius:99px;background:var(--ovf-vetro);color:var(--lav);font-family:var(--mono);font-size:10px}
+#pag-specializzazione .sp-ord{border-radius:12px;border:1px solid transparent}
+#pag-specializzazione .sp-ord.on{border-color:var(--pink);background:var(--ovf-vetro)}
+#pag-specializzazione .sp-ordnome{font-family:var(--ovf-serif);font-size:15px;font-weight:400}
+#pag-progressioni .pv-testa h2{font-family:var(--ovf-serif);font-size:46px;line-height:.98;letter-spacing:-.03em;color:var(--testo)}
+#pag-progressioni .pv-testa h2 i{font-style:italic;background:linear-gradient(95deg,var(--pink),var(--lav));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+#pag-progressioni .pv-card{border:1px solid var(--ovf-bordo);border-radius:22px;background:var(--ovf-vetro);backdrop-filter:blur(14px)}
+#pag-progressioni .pv-ch h3{font-family:var(--ovf-serif);font-size:20px;font-weight:400;color:var(--testo)}
+#pag-progressioni .pv-blocco{border:1px solid var(--ovf-bordo);border-radius:12px;background:var(--ovf-vetro)}
+#pag-progressioni .pv-blocco.on{border-color:var(--pink)}
+#pag-curve-forza .cv-griglia{stroke:var(--ovf-traccia)}
+#pag-curve-forza .cv-linea{stroke:var(--pink);filter:drop-shadow(0 0 6px rgba(255,45,149,.55))}
+#pag-curve-forza .cv-punto{fill:var(--lav)}
+#pag-curve-forza .rv-seg{border:1px solid var(--ovf-bordo);border-radius:99px;background:var(--ovf-vetro)}
+#pag-curve-forza .rv-seg button{border-radius:99px;font-family:var(--mono);font-size:10.5px;color:var(--muto)}
+#pag-curve-forza .rv-seg button.on{background:linear-gradient(135deg,var(--purple),var(--pink));color:white}
+</style>
 <style id="dv-facce-fix">
 /* passo 67 — una sola faccia per volta, scelta da data-faccia.
    Le sette <g> le inietta comune/diva-facce.js: qui c'e' solo chi si vede. */
@@ -12420,7 +12476,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- beacon Cloudflare tolto (passo 16b): su GitHub Pages chiamava il collettore RUM di Cloudflare e rispondeva 405 -->
-<script src="../app-config-b.js?v=b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231"></script>
+<script src="../app-config-b.js?v=b2.108-passo177-programmi-fascicolo-neon-20261231"></script>
 <script id="controllo-versione-pc">
 (function(){
   var corrente = window.BD_B && window.BD_B.build ? String(window.BD_B.build) : "";
@@ -12632,16 +12688,16 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   pitta();
 })();
 </script>
-<script type="module" src="./checkin-telefono-pc.js?v=b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231"></script>
-<script type="module" src="./prescrivi-telefono.js?v=b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231"></script>
-<script type="module" src="./app-v31.js?v=b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231"></script>
-<script type="module" src="./diva-pc.js?v=b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231"></script>
-<script type="module" src="./importa-storico-a.js?v=b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231"></script>
-<script type="module" src="./misure-telefono-pc.js?v=b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231"></script>
-<script type="module" src="./peso-telefono-pc.js?v=b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231"></script>
-<script type="module" src="./ciclo-telefono-pc.js?v=b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231"></script>
-<script type="module" src="./reset-bulk-cut-pc.js?v=b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231"></script>
-<script type="module" src="./decisioni-feedback-pc.js?v=b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231"></script>
+<script type="module" src="./checkin-telefono-pc.js?v=b2.108-passo177-programmi-fascicolo-neon-20261231"></script>
+<script type="module" src="./prescrivi-telefono.js?v=b2.108-passo177-programmi-fascicolo-neon-20261231"></script>
+<script type="module" src="./app-v31.js?v=b2.108-passo177-programmi-fascicolo-neon-20261231"></script>
+<script type="module" src="./diva-pc.js?v=b2.108-passo177-programmi-fascicolo-neon-20261231"></script>
+<script type="module" src="./importa-storico-a.js?v=b2.108-passo177-programmi-fascicolo-neon-20261231"></script>
+<script type="module" src="./misure-telefono-pc.js?v=b2.108-passo177-programmi-fascicolo-neon-20261231"></script>
+<script type="module" src="./peso-telefono-pc.js?v=b2.108-passo177-programmi-fascicolo-neon-20261231"></script>
+<script type="module" src="./ciclo-telefono-pc.js?v=b2.108-passo177-programmi-fascicolo-neon-20261231"></script>
+<script type="module" src="./reset-bulk-cut-pc.js?v=b2.108-passo177-programmi-fascicolo-neon-20261231"></script>
+<script type="module" src="./decisioni-feedback-pc.js?v=b2.108-passo177-programmi-fascicolo-neon-20261231"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff72c2'/%3E%3Crect x='6' y='14' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3Crect x='25' y='10' width='4' height='12' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 /* Canarino del caricamento (passo 80m). Script classico, senza import: se i

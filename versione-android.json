@@ -1,8 +1,8 @@
 {
-  "build": "b2.107-passo176-dashboard-riepilogo-fascicolo-neon-20261231",
+  "build": "b2.108-passo177-programmi-fascicolo-neon-20261231",
   "versionCode": 294,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.94/barbell-diva-2.94-v294.apk",
-  "nota": "Dashboard e Riepilogo volume in stile «Fascicolo Neon» (blocco 2 del restyling): titolo serif Georgia con «atleta» in corsivo gradiente, sezioni della Dashboard numerate 01-06 dal contatore con i filetti, card in vetro con bordi sottili, Readiness in vetro, KPI e numeri in mono, Riepilogo volume con titolo serif, card in vetro, tabelle hairline, barre e torri col gradiente; radar volume non toccato; test 350 nuovo; bump b2.107 (web, nessun APK)",
+  "nota": "Programmi, Scheletri, Specializzazione, Progressioni e Curva di forza in stile «Fascicolo Neon» (blocco 3): titoli serif Georgia, card in vetro con bordi sottili, tabelle hairline, bottoni a pillola, numeri in mono, grafico della curva con linea fucsia; un blocco CSS solo scoped sulle cinque tab, stessi token del passo 175; Pianificazione non toccata; test 351 nuovo; bump b2.108 (web, nessun APK)",
   "versionCodeNativoRichiesto": 294,
   "versionCodeNativoMinimo": 237
 }
