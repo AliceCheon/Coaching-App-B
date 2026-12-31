@@ -79,18 +79,21 @@ test("148.3 la card «Andamento peso» non promette più 60 giorni", () => {
   } finally { w.close(); }
 });
 
-test("148.4 il KPI del peso in Overview si ridipinge con il resto", () => {
+test("148.4 il peso in Overview («Oggi») si ridipinge con il resto", () => {
   const { w } = pagina();
   try {
-    assert.match(testo(w, "#ov-k-peso .kv"), /67,7/);
+    const box = w.document.querySelector("#ov-o-peso");
+    assert.ok(box, "manca il riquadro Peso di «Oggi»");
+    assert.match(testo(w, "#ov-o-peso-v"), /67,7/);
+    assert.equal(box.classList.contains("nd"), false, "con le pesate lette il riquadro è acceso");
     w.BDPESO_PITTA(P.leggiPeso({ pesate: [] }));
-    assert.equal(testo(w, "#ov-k-peso .kv").trim(), "—");
-    assert.match(testo(w, "#ov-k-peso .kf"), /nessuna pesata registrata/);
-    assert.ok(w.document.querySelector("#ov-k-peso").classList.contains("nd"));
+    assert.equal(testo(w, "#ov-o-peso-v").trim(), "—");
+    assert.match(testo(w, "#ov-o-peso-f"), /nessuna pesata registrata/);
+    assert.ok(box.classList.contains("nd"), "senza pesate il riquadro si spegne");
     w.BDPESO_PITTA(P.leggiPeso({ errore: "permission-denied" }));
-    assert.equal(testo(w, "#ov-k-peso .kv").trim(), "—");
-    assert.match(testo(w, "#ov-k-peso .kf"), /non ho potuto leggere/);
-    assert.doesNotMatch(testo(w, "#ov-k-peso .kv"), /67,7/);
+    assert.equal(testo(w, "#ov-o-peso-v").trim(), "—");
+    assert.match(testo(w, "#ov-o-peso-f"), /non ho potuto leggere/);
+    assert.doesNotMatch(testo(w, "#ov-o-peso-v"), /67,7/);
   } finally { w.close(); }
 });
 

@@ -1,8 +1,8 @@
 {
-  "build": "b2.103-passo172-colori-preworkout-a-sprazzi-20261231",
+  "build": "b2.104-passo173-audit-overview-atleta-20261231",
   "versionCode": 294,
   "apkUrl": "https://github.com/AliceCheon/Coaching-App-B/releases/download/v2.94/barbell-diva-2.94-v294.apk",
-  "nota": "Bundle web b2.103 (telefono, nessun nuovo APK): i colori del Pre-workout arrivano a sprazzi in Dashboard (card del saluto, recupero), Workout (settimana in corso, scheda di oggi, anteprima, card esercizio della Live), Corpo (tab accese, card del trend) e Altro/Impostazioni (tessere, promemoria, voce di menu); il resto del telefono resta com'era.",
+  "nota": "Bundle web b2.104 (PC, nessun nuovo APK): la tab Overview atleta rifatta dopo l'audit in tre blocchi — Oggi (peso, sonno, passi, macro: solo dal telefono), Settimana in corso (aderenza 7 giorni), Fabbisogno (BMR, TDEE, Target dal calcolatore). Via il calcolo BMR in 4 passi, la tabella attività, il carico, il KPI, l'andamento peso, le ultime sedute e la sintesi; il Logbook ha la sua voce di menu; il trend dei gruppi muscolari sta in Riepilogo volume.",
   "versionCodeNativoRichiesto": 294,
   "versionCodeNativoMinimo": 237
 }

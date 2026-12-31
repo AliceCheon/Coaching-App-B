@@ -102,7 +102,7 @@ test("147.5 le cinque pagine dicono lo stesso numero e la stessa data", () => {
       assert.ok(t2.includes(atteso) || t2.includes("5 pesate"), dove + ": " + t2);
     }
     assert.match(testo(w, "#mp-kpi"), /67,7 kg/);
-    assert.match(testo(w, "#ov-leg"), /27\/10/);
+    assert.match(testo(w, "#ov-o-peso-f"), /27\/10/);
     assert.equal(pezzi.chi, "altezza e età non registrate");
     assert.deepEqual(rumori, []);
   } finally { w.close(); }
@@ -114,7 +114,7 @@ test("147.6 col vuoto tutte dicono nessuna pesata registrata", () => {
     const vuoto = P.leggiPeso({ pesate: [] });
     w.BDPESO_PITTA(vuoto);
     vista(w, vuoto);
-    for (const sel of ["[data-peso-p]", "#mp-badge", "#mp-kpi", "#ov-pesot", "#ov-spark"]) {
+    for (const sel of ["[data-peso-p]", "#mp-badge", "#mp-kpi", "#ov-o-peso-f"]) {
       const t2 = testo(w, sel);
       assert.ok(/nessuna pesata registrata/i.test(t2), sel + ": " + t2);
       assert.doesNotMatch(t2, /\b0 pesate\b/i, sel + ": " + t2);
@@ -127,7 +127,7 @@ test("147.7 con la lettura negata dicono non ho potuto leggere", () => {
   try {
     w.BDPESO_PITTA(P.leggiPeso({ errore: "permission-denied" }));
     vista(w, P.leggiPeso({ errore: "permission-denied" }));
-    for (const sel of ["[data-peso-p]", "#mp-badge", "#mp-kpi", "#ov-pesot"]) {
+    for (const sel of ["[data-peso-p]", "#mp-badge", "#mp-kpi", "#ov-o-peso-f"]) {
       const t2 = testo(w, sel);
       assert.match(t2, /non ho potuto leggere/i, sel + ": " + t2);
       assert.doesNotMatch(t2, /\b0 pesate\b|\b0\b/, sel + ": " + t2);
